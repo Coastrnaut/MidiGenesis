@@ -369,6 +369,17 @@ mg_apply_flags(mgl_lint_invalid_check)
 add_test(NAME backlog.cap_0255.ac02_mgl_lint_invalid_plan_not_ok COMMAND mg_core_tests mgl_lint_invalid_check)
 set_tests_properties(backlog.cap_0255.ac02_mgl_lint_invalid_plan_not_ok PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "mgl_lint_invalid_check: OK \\(2 invalid plans not ok, valid plan ok\\)")
+# MG-4674: where a campaign stops; one first reading of JSON plans with the plan limits, and old plans in mgl.lint.
+mg_test_program(mg_core_tests campaign_stop_check core_standalone/campaign_stop_check.cpp)
+target_link_libraries(campaign_stop_check PRIVATE mg_core)
+mg_apply_flags(campaign_stop_check)
+add_test(NAME core.campaign_stop COMMAND mg_core_tests campaign_stop_check "${CMAKE_CURRENT_BINARY_DIR}/mg4674_campaign_stop")
+set_tests_properties(core.campaign_stop PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "campaign_stop_check: OK")
+mg_test_program(mg_core_tests plan_limits_check core_standalone/plan_limits_check.cpp)
+target_link_libraries(plan_limits_check PRIVATE mg_mcp)
+mg_apply_flags(plan_limits_check)
+add_test(NAME core.plan_limits COMMAND mg_core_tests plan_limits_check "${CMAKE_SOURCE_DIR}/tests/fixtures/mgl/format")
+set_tests_properties(core.plan_limits PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "plan_limits_check: OK")
 # MG-4121 (re-check of MG-1710): mgl.lint agrees with mgl.validate on "not ok" (named plans, every invalid fixture,
 # valid plans unchanged), each case with today's handler as the planted fault.
 mg_test_program(mg_core_tests mgl_lint_validate_check core_standalone/mgl_lint_validate_check.cpp)

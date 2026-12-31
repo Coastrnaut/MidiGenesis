@@ -2653,6 +2653,10 @@ add_test(NAME cli.r6_campaign_guard_flag COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGE
          "-DCAMPAIGN=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/r6_campaign_guard.json"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_campaign_guard_flag" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_campaign_guard_flag.cmake")
 set_tests_properties(cli.r6_campaign_guard_flag PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_campaign_guard_flag: OK" TIMEOUT 600)
+# MG-4674: the plan limits of the mgl commands; tests/cli/plan_limits.cmake.
+add_test(NAME cli.plan_limits COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4674_plan_limits"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/plan_limits.cmake")
+set_tests_properties(cli.plan_limits PROPERTIES PASS_REGULAR_EXPRESSION "plan_limits: OK" TIMEOUT 600)
 # MG-4180: one rejected job does not end a whole campaign (run, write faults, a job with no candidate, resume);
 # tests/cli/mg4180_rejected_job.cmake.
 foreach(_mode run fault rejectfault nocandidate resume)
@@ -3392,6 +3396,15 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_dependencies(factory_model_alias midigenesis_ws midigenesis)
     add_test(NAME cli.factory_model_alias COMMAND mg_qt_tests factory_model_alias)
     set_tests_properties(cli.factory_model_alias PROPERTIES PASS_REGULAR_EXPRESSION "factory_model_alias: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4674 cli.campaign_stop: a real Ctrl+C for the real program, the resume, and a second Ctrl+C.
+    mg_test_program(mg_qt_tests campaign_stop cli/campaign/test_campaign_stop.cpp)
+    target_link_libraries(campaign_stop PRIVATE Qt6::Core)
+    target_compile_definitions(campaign_stop PRIVATE MG_CLI_EXE="$<TARGET_FILE:midigenesis>" MG_CORE_TESTS="$<TARGET_FILE:mg_core_tests>")
+    mg_apply_flags(campaign_stop)
+    add_dependencies(campaign_stop midigenesis mg_core_tests)
+    add_test(NAME cli.campaign_stop COMMAND mg_qt_tests campaign_stop)
+    set_tests_properties(cli.campaign_stop PROPERTIES PASS_REGULAR_EXPRESSION "campaign_stop: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3907 factory.parallel_processes: N = 5 (and 20 when cheap) concurrent `factory run --auto-usage` processes over
     # the fake Claude program, each with its own run folder; every run completes its own cells, nothing is shared or
