@@ -388,14 +388,21 @@ Result<ModeDecision> CollaborativeMode::decidePlan(const ws::SessionId& session,
 Status CollaborativeMode::defineMilestones(const ws::SessionId& session, const std::vector<Milestone>& milestones, const TaskActor& actor) {
     if (auto s = checkPersonDecision(actor, "", "collab"); !s.ok()) return s;
     if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is read-only");
-    auto view = collaborative(session);
+    auto tx = song_->store().write();
+    if (!tx.ok()) return tx.error();
+    if (auto s = defineMilestonesIn(*tx.value(), session, milestones, actor); !s.ok()) return s;
+    return tx.value()->commit();
+}
+
+Status CollaborativeMode::defineMilestonesIn(ws::StoreTransaction& t, const ws::SessionId& session, const std::vector<Milestone>& milestones,
+                                             const TaskActor& actor) {
+    if (auto s = checkPersonDecision(actor, "", "collab"); !s.ok()) return s;
+    auto view = loadSessionFrom(t, session);
     if (!view.ok()) return view.error();
+    if (view.value().record.mode != ws::SessionMode::Collaborative) return fail("orch.collab.mode", "the session is not in collaborative mode");
     const SessionView& v = view.value();
     if (closedStatus(v.record.status)) return fail("orch.session.closed", "the session is closed");
     const std::string digest = planDigest(v.graph);
-    auto tx = song_->store().write();
-    if (!tx.ok()) return tx.error();
-    auto& t = *tx.value();
     auto ds = sessionDecisions(t, session);
     if (!ds.ok()) return ds.error();
     if (planChoiceFor(ds.value(), digest) != DecisionChoice::Approve)
@@ -410,7 +417,7 @@ Status CollaborativeMode::defineMilestones(const ws::SessionId& session, const s
     if (!eid.ok()) return eid.error();
     const Json payload = milestonesJson(def.value().version + 1, digest, milestones);
     if (auto s = t.appendEvent(ws::EventRecord{eid.value(), kMilestonesEvent, session.str(), payload.dump(), now()}); !s.ok()) return s;
-    return t.commit();
+    return okStatus();
 }
 
 Status CollaborativeMode::checkTransition(const ws::TaskId& task, TaskState to) {

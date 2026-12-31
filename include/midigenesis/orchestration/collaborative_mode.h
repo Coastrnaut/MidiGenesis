@@ -133,6 +133,9 @@ public:
     // Errors: orch.collab.not_permitted, orch.collab.mode, orch.collab.plan_pending, orch.collab.milestones,
     // orch.collab.milestones_locked, orch.session.closed, ws.store.*.
     Status defineMilestones(const ws::SessionId& session, const std::vector<Milestone>& milestones, const TaskActor& actor);
+    // MG-4854: the same, written into a transaction the caller owns and commits; the mode is the one the transaction holds.
+    Status defineMilestonesIn(ws::StoreTransaction& tx, const ws::SessionId& session, const std::vector<Milestone>& milestones,
+                              const TaskActor& actor);
     // Collaborative sessions: starts need the plan approved, milestones defined and every earlier milestone approved
     // (orch.collab.plan_pending, orch.collab.milestone_pending). Other modes pass.
     Status checkTransition(const ws::TaskId& task, TaskState to);

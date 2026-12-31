@@ -462,10 +462,14 @@ Status SessionService::setStage(const ws::SessionId& id, DurableSessionStage sta
 }
 
 Status SessionService::setMode(const ws::SessionId& id, SessionMode mode, const TaskActor& actor) {
-    if (actor.kind != TaskActorKind::User) return fail("orch.session.actor", "only the user changes the session mode");
     auto tx = store_->write();
     if (!tx.ok()) return tx.error();
-    auto& t = *tx.value();
+    if (auto s = setModeIn(*tx.value(), id, mode, actor); !s.ok()) return s;
+    return tx.value()->commit();
+}
+
+Status SessionService::setModeIn(ws::StoreTransaction& t, const ws::SessionId& id, SessionMode mode, const TaskActor& actor) {
+    if (actor.kind != TaskActorKind::User) return fail("orch.session.actor", "only the user changes the session mode");
     auto view = loadSessionFrom(t, id);
     if (!view.ok()) return view.error();
     auto& v = view.value();
@@ -476,8 +480,20 @@ Status SessionService::setMode(const ws::SessionId& id, SessionMode mode, const 
     if (mode == v.record.mode) return okStatus();
     const std::string from(ws::sessionModeName(v.record.mode));
     v.record.mode = mode;
-    if (auto s = writeSession(t, *ids_, v, "session.mode", from, std::string(ws::sessionModeName(mode)), actor, {}, now()); !s.ok()) return s;
-    return t.commit();
+    return writeSession(t, *ids_, v, "session.mode", from, std::string(ws::sessionModeName(mode)), actor, {}, now());
+}
+
+Status commitDecision(std::unique_ptr<ws::StoreTransaction> tx, ws::WorkspaceStore& store, const ws::EventId& event, const std::string& subject) {
+    const Status committed = tx->commit();
+    if (committed.ok()) return committed;
+    tx.reset();
+    auto reader = store.read();
+    if (!reader.ok()) return committed;
+    auto events = reader.value()->eventsFor(subject);
+    if (!events.ok()) return committed;
+    for (const auto& e : events.value())
+        if (e.id == event) return okStatus();
+    return committed;
 }
 
 namespace {
