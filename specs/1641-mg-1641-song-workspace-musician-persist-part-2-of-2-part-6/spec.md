@@ -142,6 +142,6 @@ song with 6 readable versions whose music equals the source's, and lists the 2 d
 - The source is a song folder's database or a backup folder's database; for a backup folder salvage reads the database
   even when the backup's file fingerprint no longer matches (the mismatch is reported).
 - Kept versions are new versions of a new song (new ids); each records the source version it came from in its reason.
-- The studio's "Salvage restore" choice and the report view are an MG id of their own (proposed as `window-salvage-restore`),
+- The studio's "Salvage restore" choice and the report view are MG-5385 (`window-salvage-restore`),
   allocated before this feature is recorded; until then no text says that a musician can salvage a song.
 - Possible split (if over 3 hours): MG-1641 main branch only; MG-1641b other branches and re-forks.

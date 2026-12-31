@@ -10,7 +10,7 @@ change; (d) the alternative branch dropped instead of re-forked → it is missin
 calls salvage on damage → a folder is created; (f) equal versions told by their notes alone; (g) a version with new notes and new
 locks stored as a lock change; (h) a branch without an intact ancestor passed over in silence; (i) the creation time left out of
 the event. These are patches of the product; they run only on the owner's approval.
-**Split**: `window-salvage-restore` (an MG id of its own): the "Salvage restore" choice next to restore and the report view.
+**Split**: MG-5385 (`window-salvage-restore`): the "Salvage restore" choice next to restore and the report view.
 **Song kinds**: workspace songs only; classic `.mgproj` files keep their own text recovery.
 
 ## Phase 1: Setup
