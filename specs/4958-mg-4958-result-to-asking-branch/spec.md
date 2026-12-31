@@ -29,20 +29,18 @@ No other commit of the earlier branch belongs to MG-4958.
 
 - After a mere switch of branch the tab says "the song changed after this preview" (W1). Nothing is sent, but the sentence isn't
   quite true. A better one is proposed to the owner and isn't built.
-- No test has two studio windows on one song.
 
-These parts aren't built here. Each belongs to another entry; the ones without a number are rows for the lead to allocate
-(`closeout/ledger-4958-rest.tsv`).
+These parts aren't built here. Each belongs to another entry of the ledger.
 
 | Part | Where it belongs |
 |---|---|
 | Region instruction still works on the main line (story 4 of the earlier spec). It sends nothing: no caller sends a saved instruction. | MG-4686: "The panel uses the branch the person has open and names it" |
-| The overlay of AI work and the timeline comparison still show the main line. | row overlay-and-timeline-follow-the-branch |
-| The edit window of a kept candidate whose branch is gone has no message of its own. | row edit-window-of-a-removed-candidate-branch |
-| The list of kept candidates doesn't name its branch; that needs the owner's yes. | row kept-candidates-name-their-branch |
+| The overlay of AI work and the timeline comparison still show the main line. | MG-5395 |
+| The edit window of a kept candidate whose branch is gone has no message of its own. | MG-5396 |
+| The list of kept candidates doesn't name its branch; that needs the owner's yes. | MG-5397 |
 | Promote writes the main line on purpose, and its question says "into main" before anything is done. | nothing left; MG-5308 and MG-5350 hold the case of a main that changed |
-| "Brief and Write" writes the main line on purpose, but says so only after the answer. | row brief-and-write-names-main-before-write |
-| Long and unusual branch names in the scope and status lines; the screen reader's description. | row ai-verbs-scope-line-display |
+| "Brief and Write" writes the main line on purpose, but says so only after the answer. | MG-5398 |
+| Long and unusual branch names in the scope and status lines; the screen reader's description. | MG-5399 |
 
 ## Clarifications
 
@@ -154,6 +152,8 @@ A person on "idea" starts a session from a plan. Today the field "Branch" says m
 - A decline or a plain answer to a question is shown whatever branch is in front; it never changes a song.
 - An answer that was asked on another branch is judged "older version" against its own branch, not the one in front.
 - Two branches with the same music: a switch still ends a prepared text.
+- A second window shows the same song, read-only, and another branch: each window names its own branch, and the text prepared in the
+  first window is sent for the branch of the first window.
 - The new-song window has a song with one branch only: nothing changes there.
 - "Brief and Write" in the same tab still writes the main line (MG-3603 FR-012).
 
