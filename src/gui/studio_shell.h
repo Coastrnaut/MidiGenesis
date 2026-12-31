@@ -16,6 +16,7 @@
 #include <optional>
 #include <vector>
 
+#include "midigenesis/ai/connect_reopen.h"
 #include "midigenesis/ai/factory_ask.h"
 #include "midigenesis/ai/online_offer.h"
 #include "midigenesis/pianoroll/layers.h"
@@ -224,7 +225,8 @@ public:
     // Round 4 integration: the window's AI connection (provider route, key check, connect dialog) and File > Connect
     // AI...: runs the connection flow outside the start screen (announced fallback on failure).
     StudioAiConnection* aiConnection() const;
-    bool connectAi();
+    // MG-2576: `entry` says which button started it: File > Connect AI or the settings AI section.
+    bool connectAi(mg::ai::ConnectEntry entry = mg::ai::ConnectEntry::FileConnectAi);
     // File > Start screen...: opens (or raises) the start screen.
     StartScreenDialog* openStartScreen();
     StartScreenDialog* startScreen() const;
