@@ -45,4 +45,4 @@ Single story; MVP is the whole feature (about 2.5 h).
 
 ## Phase 5: Convergence
 
-- [x] T013 (gate 38, {G38}: backlog.r8_066.ac01 Passed; independent reader: yes, mg2339_cue.cmake:56-62, :69-87 through the real command, read at 61ca852466, C:/GIT/MidiGenesis-tmp/closeout/reads-night-2-fixed-g38.md, sha256 79f3ca3148, section 34.2) Add a gated (tier_gate) CLI test that runs `midigenesis mgl inspect` on the cue fixture and checks each section's start_seconds/end_seconds and the `cue` object, and that a plan without CUE has neither, per FR-004 (partial)
+- [x] T013 (gate 38, run 20261231T112840Z at 61ca852466: backlog.r8_066.ac01 Passed; independent reader: yes, mg2339_cue.cmake:56-62, :69-87 through the real command, read at 61ca852466, C:/GIT/MidiGenesis-tmp/closeout/reads-night-2-fixed-g38.md, sha256 79f3ca3148, section 34.2) Add a gated (tier_gate) CLI test that runs `midigenesis mgl inspect` on the cue fixture and checks each section's start_seconds/end_seconds and the `cue` object, and that a plan without CUE has neither, per FR-004 (partial)
