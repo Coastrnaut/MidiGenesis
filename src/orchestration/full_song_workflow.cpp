@@ -487,14 +487,12 @@ private:
     std::string key_;
 };
 
-struct WindowEnd {
-    JobOutcome outcome = JobOutcome::Failed;
-    std::string code;
-};
-
 // MG-4432: compares what was planned with what the final draft holds.
 void recordMissingParts(FullSongReport& report, const Composition& reference, const Composition& finalScore, const std::vector<StudyWindow>& windows,
-                        const std::map<std::string, WindowEnd>& ends) {
+                        const std::map<std::string, JobReport>& ends) {
+    JobReport notRun;  // a range without a job: the song stopped before it
+    notRun.outcome = JobOutcome::Cancelled;
+    notRun.errorCode = kSongStoppedCode;
     for (std::size_t i = 0; i < reference.sections.size(); ++i) {  // MG-1592
         const Section& s = reference.sections[i];
         SectionState state;
@@ -506,16 +504,15 @@ void recordMissingParts(FullSongReport& report, const Composition& reference, co
     for (const auto& w : windows) {
         SectionState& section = report.sections[static_cast<std::size_t>(w.section)];
         const auto it = ends.find(w.key);
-        const WindowEnd end = it == ends.end() ? WindowEnd{JobOutcome::Cancelled, kSongStoppedCode} : it->second;
+        const JobReport& end = it == ends.end() ? notRun : it->second;
         if (end.outcome == JobOutcome::Merged) {
             ++section.planned;
             ++section.written;
             section.draftBranch = report.finalBranch;
             continue;
         }
-        if (end.code == kSongStoppedCode && windowPatch(reference, w).add.empty()) continue;  // never asked for, nothing planned
-        MissingPart p{w.key, w.track, sectionLabel(reference.sections[static_cast<std::size_t>(w.section)], w.section), w.fromBar, w.toBar,
-                      missingReasonFor(end.outcome, end.code), end.code};
+        if (end.errorCode == kSongStoppedCode && windowPatch(reference, w).add.empty()) continue;  // never asked for, nothing planned
+        MissingPart p = missingPartOf(w, sectionLabel(reference.sections[static_cast<std::size_t>(w.section)], w.section), end, windows);
         if (end.outcome == JobOutcome::Analysis) {
             if (windowPatch(reference, w).add.empty()) continue;  // nothing was planned here
             const Track* t = trackNamed(finalScore, w.track);
@@ -761,7 +758,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     const std::vector<Stage> stages{{"foundation", {{TaskKind::Harmony}, {TaskKind::Motif}}},
                                     {"rhythm", {{TaskKind::Bass, TaskKind::Rhythm}}},
                                     {"orchestration", {{TaskKind::Orchestration}}}};
-    std::map<std::string, WindowEnd> ends;  // MG-4432: how each window's job ended
+    std::map<std::string, JobReport> ends;  // MG-4432: how each window's job ended
     const auto ended = [&] { return songStop.stopped() || report.draftMoved; };  // MG-5362: nothing more is asked
     for (const auto& stage : stages) {
         if (ended()) break;
@@ -962,7 +959,9 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                     const std::string code = songJobCode(br.value(), j);
                     records[j.key].outcome = songJobOutcome(br.value(), j);
                     records[j.key].errorCode = code;
-                    ends[j.key] = WindowEnd{records[j.key].outcome, code.empty() ? j.conflictKind : code};
+                    JobReport& end = ends[j.key] = j;  // MG-4933: with the part it clashes with and the shared bars
+                    end.outcome = records[j.key].outcome;
+                    end.errorCode = code;
                 }
                 if (br.value().baseMoved) {  // MG-5362: the changed draft is the newest one, so it is the one the song names
                     report.draftMoved = true;

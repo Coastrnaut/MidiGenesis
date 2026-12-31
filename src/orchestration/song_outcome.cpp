@@ -48,6 +48,26 @@ std::string joinedRanges(const std::vector<const MissingPart*>& parts) {
     return out;
 }
 
+// MG-4933: "bar 5", "bars 5-8", "bars 5-6 and 8" for the bars that held-back parts share with the other part.
+std::string sharedBars(const std::vector<const MissingPart*>& parts) {
+    std::set<int> bars;
+    for (const auto* p : parts) bars.insert(p->clashBars.begin(), p->clashBars.end());
+    std::vector<std::pair<int, int>> ranges;
+    for (int b : bars) {
+        if (!ranges.empty() && b == ranges.back().second + 1)
+            ranges.back().second = b;
+        else
+            ranges.emplace_back(b, b);
+    }
+    std::string out = bars.size() == 1 ? "bar " : "bars ";
+    for (std::size_t i = 0; i < ranges.size(); ++i) {
+        if (i > 0) out += i + 1 == ranges.size() ? " and " : ", ";
+        out += std::to_string(ranges[i].first);
+        if (ranges[i].second != ranges[i].first) out += "-" + std::to_string(ranges[i].second);
+    }
+    return out;
+}
+
 Json partsJson(const std::vector<MissingPart>& parts) {
     Json out = Json::array();
     for (const auto& p : parts) {
@@ -59,6 +79,12 @@ Json partsJson(const std::vector<MissingPart>& parts) {
         o["reason"] = p.reason;
         o["paused"] = isPausedReason(p.reason);
         o["code"] = p.code;
+        if (!p.clashBars.empty()) {  // MG-4933: only then, so every other part keeps its bytes
+            o["clash_with"] = p.clashWith;
+            Json bars = Json::array();
+            for (int b : p.clashBars) bars.push(Json(static_cast<std::int64_t>(b)));
+            o["clash_bars"] = bars;
+        }
         out.push(o);
     }
     return out;
@@ -95,6 +121,16 @@ std::string missingReasonFor(JobOutcome outcome, const std::string& code) {
     }
     if (code == kSongRefusedCode) return missing::kRefused;
     return code.rfind("ingest.", 0) == 0 ? missing::kInvalid : missing::kFailed;
+}
+
+MissingPart missingPartOf(const StudyWindow& window, const std::string& section, const JobReport& job, const std::vector<StudyWindow>& windows) {
+    const std::string code = job.errorCode.empty() ? job.conflictKind : job.errorCode;
+    MissingPart p{window.key, window.track, section, window.fromBar, window.toBar, missingReasonFor(job.outcome, code), code};
+    if (job.contextBars.empty()) return p;
+    p.clashBars = job.contextBars;
+    for (const auto& w : windows)
+        if (w.key == job.conflictWith) p.clashWith = w.track;
+    return p;
 }
 
 SongOutcome songOutcome(const FullSongReport& report) {
@@ -139,11 +175,16 @@ std::vector<std::string> partLines(const std::vector<MissingPart>& parts) {
         std::vector<const MissingPart*> same;
         for (std::size_t j = i; j < parts.size(); ++j) {
             const MissingPart& p = parts[j];
-            if (done[j] || p.track != first.track || p.reason != first.reason || p.code != first.code) continue;
+            if (done[j] || p.track != first.track || p.reason != first.reason || p.code != first.code || p.clashWith != first.clashWith ||
+                p.clashBars.empty() != first.clashBars.empty())
+                continue;
             done[j] = true;
             same.push_back(&p);
         }
-        out.push_back(first.track + ", bars " + joinedRanges(same) + ": " + reasonText(first.reason) + (first.code.empty() ? "" : " (" + first.code + ")"));
+        const std::string reason = first.clashBars.empty() ? std::string(reasonText(first.reason))
+                                                           : "held back, it clashes with " + (first.clashWith.empty() ? "another part" : first.clashWith) +
+                                                                 " in " + sharedBars(same);
+        out.push_back(first.track + ", bars " + joinedRanges(same) + ": " + reason + (first.code.empty() ? "" : " (" + first.code + ")"));
     }
     return out;
 }

@@ -243,6 +243,9 @@ struct MissingPart {
     int fromBar = 1, toBar = 1;  // 1-based, inclusive
     std::string reason;
     std::string code;     // the job's error or clash code, "" when there is none
+    // MG-4933, context_stale only: the other part's track ("" when it is not a planned range) and the 1-based bars both share.
+    std::string clashWith{};
+    std::vector<int> clashBars{};
 };
 inline constexpr const char* kDraftMovedCode = "orch.parallel.base_moved";  // MG-5362: the code of missing::kDraftMoved
 namespace missing {
@@ -328,6 +331,8 @@ std::vector<std::string> sectionLines(const FullSongReport& report);
 // Everything below the sentence: "missing: ..", "paused: ..", "empty: .." and, when the song is not complete, "section: ..".
 std::vector<std::string> songOutcomeDetails(const FullSongReport& report);
 std::string missingReasonFor(JobOutcome outcome, const std::string& code);
+// MG-4933: the missing part of a range from how its job ended; `windows` gives the track of the part it clashes with.
+MissingPart missingPartOf(const StudyWindow& window, const std::string& section, const JobReport& job, const std::vector<StudyWindow>& windows);
 // Adds outcome, complete, missing_parts (each with paused true or false), left_empty, stopped_at (null unless a request
 // was declined) and sections to a JSON object.
 void addSongOutcome(Json& out, const FullSongReport& report);

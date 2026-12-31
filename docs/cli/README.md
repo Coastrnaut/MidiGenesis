@@ -5322,7 +5322,9 @@ the options above win over it. What to expect:
 A song with a missing part is never called complete (MG-4432). When a planned bar range has no notes in the draft, the
 output starts with `NOT COMPLETE` or says that the song is paused, and exit 5 is returned (exit 9 after `--time-limit`):
 
-- `missing: Lead, bars 1-16: held back, it clashes with another part` names the track, the bars and the reason.
+- `missing: Lead, bars 1-16: held back, it clashes with another part` names the track, the bars and the reason. When the part was written against chords
+  that changed in the same bars, the line names the other part and those bars: `... it clashes with Piano in bars 5-8 (context_stale)`
+  (MG-4933; with `--json` in `clash_with` and `clash_bars`).
 - `missing: Bass, bars 1-8: finished, but the draft was changed meanwhile; kept as a candidate` (`reason` is `draft_moved` with
   `--json`): somebody edited the draft while the part was written. The part is among the song's candidates, no further part is
   asked for, and the named draft is the edited one (MG-5362).
