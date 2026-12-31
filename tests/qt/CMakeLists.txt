@@ -2479,6 +2479,15 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg4856.${_op_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4859: a song file that another program holds (tests/gui/test_mg4859_held_files.cpp, offscreen).
+    target_link_libraries(test_mg4859_held_files PRIVATE mg_workspace_qt)
+    foreach(_held "ac06_studio_waits;heldForAMoment" "ac07_studio_held_not_damaged;heldForLonger" "ac08_studio_only_online;onlyOnline")
+        list(GET _held 0 _held_name)
+        list(GET _held 1 _held_slot)
+        add_test(NAME backlog.mg_4859.${_held_name} COMMAND mg_studio_tests test_mg4859_held_files ${_held_slot})
+        set_tests_properties(backlog.mg_4859.${_held_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4350: the recovery question and the after-open steps from every door (tests/gui/test_mg4350_recovery_every_door.cpp,
     # offscreen; song folders in a temporary directory; the question answered by a timer with Open read-only or Escape).
     foreach(_door "backlog.mg4350.ac01_start_with_song_asked;startupWorkspace"

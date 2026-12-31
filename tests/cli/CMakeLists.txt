@@ -2491,6 +2491,21 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-4859: a song file or an export folder that another program holds (in process through mg_ws_cli).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg4859_held_song cli/ws_provider/test_mg4859_held_song.cpp)
+    target_link_libraries(mg4859_held_song PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    set_target_properties(mg4859_held_song PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg4859_held_song)
+    foreach(_hs "ac01_commands_wait;heldForAMoment" "ac02_held_is_not_damaged;heldForLonger" "ac03_held_against_writing;heldAgainstWriting"
+                "ac04_only_online;onlyOnline" "ac05_album_export_waits;albumExportWaits")
+        list(GET _hs 0 _hs_name)
+        list(GET _hs 1 _hs_slot)
+        add_test(NAME backlog.mg_4859.${_hs_name} COMMAND mg_qt_tests mg4859_held_song ${_hs_slot})
+        set_tests_properties(backlog.mg_4859.${_hs_name} PROPERTIES TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
 # MG-4145: a kept candidate edited as a child on the command line (in process through mg_ws_cli).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     mg_test_program(mg_qt_tests mg4145_candidate_edit_cli cli/ws_provider/test_mg4145_candidate_edit_cli.cpp)

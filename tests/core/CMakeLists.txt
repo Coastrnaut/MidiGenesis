@@ -3030,6 +3030,13 @@ foreach(_mg5245 held_file factory_held)
     set_tests_properties(core.${_mg5245} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg5245}_check: OK" TIMEOUT 600)
 endforeach()
 
+# MG-4859: a held file is named as held, and the exports and the .bak copy of a save wait for it
+mg_test_program(mg_core_tests mg4859_held_exports_check core_standalone/mg4859_held_exports_check.cpp)
+target_link_libraries(mg4859_held_exports_check PRIVATE mg_core)
+mg_apply_flags(mg4859_held_exports_check)
+add_test(NAME core.mg4859_held_exports COMMAND mg_core_tests mg4859_held_exports_check)
+set_tests_properties(core.mg4859_held_exports PROPERTIES PASS_REGULAR_EXPRESSION "mg4859_held_exports_check: OK" TIMEOUT 300)
+
 # MG-3590: the candidate flow (keep, list, apply, discard, undo over the song workspace; save and reopen; the stop between
 # commit and confirmation; legacy records; two windows; orphans; autonomy and the theme clone).
 mg_test_program(mg_core_tests candidate_flow_check core/test_candidate_flow.cpp)
