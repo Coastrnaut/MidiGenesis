@@ -351,7 +351,7 @@ private slots:
         QCOMPARE(int(server.connections), 0);
         QVERIFY(s.canCollect() && s.button("studioBatchStop")->isEnabled());
         endBatch(server);
-        if (stop) server.script.insert(server.script.begin(), server.script.front());  // the stop, then the state
+        if (stop) server.script.insert(server.script.begin(), {200, "OK", kCanceling, {}});  // the stop is accepted, then the state
         const QString said = s.press(stop ? "studioBatchStop" : "studioBatchCollect");
         QVERIFY2(said.contains(stop ? "Answered: status-check" : "Claude answered \"OK\""), qPrintable(said));
         QVERIFY(onlyRecord(song).contains(stateText(stop ? "cancelled" : "finished")));
@@ -434,7 +434,8 @@ private slots:
         if (stop) {
             const auto state = server.script.front();
             server.script.insert(server.script.begin(), 2, state);  // asked first, then the stop, then the state
-            server.script.front().body = kAccepted;
+            server.script[0].body = kAccepted;
+            server.script[1].body = kCanceling;
         }
         const QString done = second.press(button);
         QVERIFY2(done.contains(stop ? "was stopped" : "finished"), qPrintable(done));
