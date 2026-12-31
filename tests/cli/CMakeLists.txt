@@ -3379,7 +3379,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
         MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
     mg_apply_flags(factory_way_on)
     add_dependencies(factory_way_on midigenesis_ws)
-    foreach(_mg5375 IN ITEMS pause:pause advice_followed:advice old_folder:old_folder count:count covers:covers)
+    foreach(_mg5375 IN ITEMS pause:pause advice_followed:advice old_folder:old_folder count:count started_and_failed:failed covers:covers)
         string(REPLACE ":" ";" _mg5375 "${_mg5375}")
         list(GET _mg5375 0 _mg5375_name)
         list(GET _mg5375 1 _mg5375_mode)

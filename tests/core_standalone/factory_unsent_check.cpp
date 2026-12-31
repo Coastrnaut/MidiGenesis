@@ -1,10 +1,14 @@
 // MG-5375 Qt-free check: which songs of a run folder are surely unsent, sent, or uncertain. All attempts of a song decide, a gap in the
-// records makes a song uncertain, and a folder in use gives no list. Planted run folders only: no program is started, nothing is sent.
+// records makes a song uncertain, and a folder in use gives no list. Planted run folders, and for the count a real run over a planted
+// route: no program is started, nothing is sent.
 #include "mg_test_main.h"
 #include <cstdio>
+#include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -23,6 +27,7 @@ void check(bool ok, const std::string& what) {
 
 namespace fs = std::filesystem;
 using namespace mg;
+using namespace mg::ai;
 using namespace mg::ai::factory;
 
 constexpr std::int64_t kNow = 1800000000;
@@ -226,20 +231,95 @@ void inUse(const fs::path& root) {
 void texts() {
     expect("ranges", songRanges({2, 3, 4, 7, 9, 10}), "2-4, 7, 9-10");
     const std::string no = "Approving this plan again does not help, because it keeps the old command line. ";
+    const std::string only = " Only this run folder was looked at; songs that were sent from another one can't be seen here.";
     SongGroups g;
     g.unsent = {2, 3};
     expect("unsent songs", wayOnText(g, false), no + "Make a song list with only the unsent songs (2-3), plan it in a new run folder and approve that plan. "
-                                                     "After that, do not run this folder again, or you pay for these songs twice.");
+                                                     "After that, do not run this folder again, or you pay for these songs twice." + only + " Leave those out.");
     g.uncertain = {1};
-    check(wayOnText(g, false).find("twice. Not known whether these were sent: 1. Look at your account before you make them again.") != std::string::npos, "uncertain songs are named apart");
+    check(wayOnText(g, false).find("twice." + only + " Leave those out. Not known whether these were sent: 1. Look at your account before you make them again.") != std::string::npos, "uncertain songs are named apart");
     g.unsent.clear();
-    expect("no unsent song", wayOnText(g, false), no + "No song of this plan is surely unsent. Not known whether these were sent: 1. Look at your account before you make them again.");
+    expect("no unsent song", wayOnText(g, false), no + "No song of this plan is surely unsent." + only + " Not known whether these were sent: 1. Look at your account before you make them again.");
     g.inUse = true;
     expect("a folder in use", wayOnText(g, false), no + "This run folder is in use now, so its unsent songs can't be listed. Give the command again when that run has ended.");
     g = SongGroups();
     g.unsent = {4};
     const std::string study = wayOnText(g, true), last = " A new plan of a study needs its own protocol record.";
     check(study.size() > last.size() && study.compare(study.size() - last.size(), last.size(), last) == 0, "a study");
+}
+
+// The runner's own records: a route answers song 1 with this failure, then the person stops the run, so song 2 is never sent.
+struct FailingRoute : Route {
+    SendOutcome answer;
+    std::shared_ptr<RunControl> control;
+    std::string name() const override { return "cli"; }
+    bool isMock() const override { return true; }
+    bool usesSubscriptionGuard() const override { return true; }
+    Json identity() const override { return Json(JsonObject{{"route", Json("planted")}}); }
+    std::unique_ptr<RouteSender> makeSender() override {
+        struct Sender : RouteSender {
+            FailingRoute& r;
+            explicit Sender(FailingRoute& route) : r(route) {}
+            SendOutcome send(const StructuredRequest&, const fs::path&) override {
+                r.control->stop = true;
+                return r.answer;
+            }
+        };
+        return std::make_unique<Sender>(*this);
+    }
+};
+
+void startedAndFailed(const fs::path& root) {
+    const std::string program(64, 'e');
+    writeFile(root / "mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"x"}})");
+    const Arm arm = parseArm(Json(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("mock")}, {"model", Json("m")}, {"mock", Json("mock.json")}}), root).value();
+    const std::vector<Cell> cells{Cell{1, "Song 1", "a funk song", 1}, Cell{2, "Song 2", "another funk song", 2}};
+    struct Case {
+        const char* what;
+        FailureKind kind;
+        const char* code;
+        std::optional<bool> reached;
+        const char* want;
+        double usdEq;
+    };
+    for (const Case& c : {
+             Case{"started, then the turn limit", FailureKind::LimitExceeded, "cli.max_turns", true, "unsent 2; uncertain ; sent 1", 7},
+             Case{"started, then the connection broke", FailureKind::Network, "cli.network", true, "unsent 2; uncertain 1; sent ", 7},
+             Case{"the turn limit, and nobody says whether it started", FailureKind::LimitExceeded, "cli.max_turns", std::nullopt, "unsent 2; uncertain 1; sent ", 7},
+             Case{"NOT: known that it never started", FailureKind::PolicyRefused, "factory.argv_mismatch", false, "unsent 1-2; uncertain ; sent ", 0},
+         }) {
+        const fs::path run = root / (std::string(c.code) + (c.reached ? (*c.reached ? "-yes" : "-no") : "-unknown"));
+        const auto control = std::make_shared<RunControl>();
+        const auto go = [&](RunOptions o) {
+            o.runDir = run;
+            o.programSha256 = program;
+            o.jobs = 1;
+            o.control = control;
+            o.usage = [] { return std::optional<UsageReading>(UsageReading{1, 1, static_cast<std::int64_t>(std::time(nullptr)), "reader"}); };
+            return runFactory(arm, cells, "pool-sha",
+                              [&](const Arm&, const fs::path&) -> Result<std::unique_ptr<Route>> {
+                                  auto r = std::make_unique<FailingRoute>();
+                                  r->answer.response.failure = makeFailure(c.kind, c.code, "planted");
+                                  r->answer.reachedModel = c.reached;
+                                  r->control = control;
+                                  return std::unique_ptr<Route>(std::move(r));
+                              },
+                              o);
+        };
+        RunOptions plan;
+        plan.dryRun = true;
+        plan.caps = usdCaps("50", "7").value();
+        const auto planned = go(plan);
+        if (!planned.ok() || !writeConsent(run, planned.value().planSha256, static_cast<std::int64_t>(std::time(nullptr)), program).ok()) {
+            check(false, std::string(c.what) + ": the plan");
+            continue;
+        }
+        (void)go({});
+        check(fs::exists(attemptFolder(run, 1, 1) / "record.json") && !fs::exists(attemptFolder(run, 2, 1)), std::string(c.what) + ": song 1 only was tried");
+        expect(c.what, groups(run), c.want);
+        const double counted = spendSoFar(run, 7).usdEq;
+        check(counted == c.usdEq, std::string(c.what) + ": counts " + std::to_string(counted));
+    }
 }
 
 }  // namespace
@@ -253,6 +333,7 @@ MG_TEST_MAIN(factory_unsent_check) {
     incompleteRun(root / "run");
     inUse(root / "lock");
     texts();
+    startedAndFailed(root / "count");
     fs::remove_all(root, ec);
     if (failures == 0) std::printf("factory_unsent_check: OK\n");
     return failures == 0 ? 0 : 1;

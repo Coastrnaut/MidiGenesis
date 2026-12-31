@@ -4,6 +4,7 @@
 //   advice      the advice followed word by word: each song is sent once in all, and nothing before the new approval
 //   old_folder  run, rerun and plan in a folder whose command lines alone have changed: the true reason; every other difference as before
 //   count       a refused attempt counts 0, the song's earlier attempts keep their amount, and a lost record counts at the worst case
+//   failed      a song that started and then failed stays off the unsent list and never counts 0
 //   covers      plan and consent say whether the plan sha256 covers the command lines
 #include "mg_test_main.h"
 #include <QCoreApplication>
@@ -81,7 +82,8 @@ QString arm(const QString& route, const QString& effort) {
 const QString kFake = QStringLiteral(MG_FAKE_CLAUDE);
 const char* kNoHelp = "Approving this plan again does not help, because it keeps the old command line.";
 const char* kList = "Make a song list with only the unsent songs (2-3), plan it in a new run folder and approve that plan. After that, do not run this folder "
-                        "again, or you pay for these songs twice.";
+                        "again, or you pay for these songs twice. Only this run folder was looked at; songs that were sent from another one can't be seen here. "
+                        "Leave those out.";
 
 QByteArray pool(const std::vector<int>& songs, const QByteArray& more = {}) {
     QByteArray out = "{\"schema\":\"mg.factory.cells/1\"," + more + "\"cells\":[";
@@ -103,8 +105,8 @@ struct Batch {
     QStringList args(const QString& command, const QStringList& more = {}) const {
         return QStringList{"factory", command, "--arm", d + "/arm.json", "--pool", pool, "--run", run, "--auto-usage"} + more;
     }
-    Out send(const QString& command, const QStringList& more = {}) const {
-        return ::run(args(command, QStringList{"--fake-claude", kFake, "--jobs", "1"} + more));
+    Out send(const QString& command, const QStringList& more = {}, const QStringList& env = {}) const {
+        return ::run(args(command, QStringList{"--fake-claude", kFake, "--jobs", "1"} + more), env);
     }
     Out other(const QString& command, const QStringList& more = {}) const { return send(command, QStringList(more) << "--fake-extra-arg" << "--planted-extra"); }
     QString attempt(int song, int k) const { return QStringLiteral("%1/cells/%2/attempt-%3").arg(run).arg(song, 3, 10, QLatin1Char('0')).arg(k); }
@@ -242,6 +244,25 @@ void modeCount(const QString& d) {
     check(near(spendSoFar(folder, 7).usdEq, paid.usdEq + 7), "a start without an end counts at the worst case");
 }
 
+void modeFailed(const QString& d) {
+    using mg::ai::factory::spendSoFar;
+    struct Case {
+        const char* fixture;  // neither reports an amount
+        const char* code;
+    };
+    for (const Case& c : {Case{"max_turns", "cli.max_turns"}, Case{"net_fault_nothing", "cli.network"}}) {
+        const Batch b = oneSent(d + "/" + c.fixture, {"--cap-usd-eq", "50", "--cell-worst-usd-eq", "7"});
+        const std::filesystem::path folder(b.run.toStdWString());
+        const double paid = spendSoFar(folder, 7).usdEq;
+        const Out m = b.send("run", {}, {QStringLiteral("FAKE_CLAUDE_FIXTURE=" MG_CLAUDE_CLI_FIXTURES "/%1.jsonl").arg(c.fixture)});
+        check(read(b.attempt(2, 1) + "/record.json").contains(c.code) && starts(b.run) == 2, std::string(c.fixture) + ": song 2 started and failed, and song 3 waits:\n" + m.out.toStdString());
+        const double added = spendSoFar(folder, 7).usdEq - paid;
+        check(added > 7 - 1e-9 && added < 7 + 1e-9, std::string(c.fixture) + ": the failed song counts at the worst case, not " + std::to_string(added));
+        const Out next = b.other("run");
+        check(next.out.contains("only the unsent songs (3)"), std::string(c.fixture) + ": only song 3 is named as unsent:\n" + next.out.toStdString());
+    }
+}
+
 void modeCovers(const QString& d) {
     plantUsage(d);
     write(d + "/arm.json", arm("cli", "high").toUtf8());
@@ -277,8 +298,9 @@ MG_TEST_MAIN_ARGS(factory_way_on, int argc, char** argv) {
     else if (mode == "advice") modeAdvice(tmp.path());
     else if (mode == "old_folder") modeOldFolder(tmp.path());
     else if (mode == "count") modeCount(tmp.path());
+    else if (mode == "failed") modeFailed(tmp.path());
     else if (mode == "covers") modeCovers(tmp.path());
-    else check(false, "mode is pause, advice, old_folder, count or covers");
+    else check(false, "mode is pause, advice, old_folder, count, failed or covers");
     if (failures == 0) std::printf("factory_way_on: OK %s\n", qPrintable(mode));
     return failures == 0 ? 0 : 1;
 }
