@@ -26,7 +26,7 @@ is done. The builder ticks nothing here.
 ## Acceptance Criteria Quality
 
 - [x] CHK008 Can each success criterion be counted from a report, without a judgement of sound? [Measurability, Spec §SC-001..SC-003]
-- [ ] CHK009 Is it required that the checks fail on the code before the repair? [Measurability, Spec §SC-004]
+- [x] CHK009 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d) Is it required that the checks fail on the code before the repair? [Measurability, Spec §SC-004]
 - [x] CHK010 Is it required that rules 1 and 2 are shown with a plan where the two differ? [Acceptance Criteria, Spec §US3]
 
 ## Edge Case Coverage

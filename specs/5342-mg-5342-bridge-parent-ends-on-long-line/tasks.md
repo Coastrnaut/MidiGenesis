@@ -12,12 +12,12 @@ description: "Task list for MG-5342: the bridge's parent ends the bridge after r
 **Goal**: one refusal, then the end. **Independent test**: test_cli_bridge_host. No setup or foundation is needed.
 
 - [ ] T001 [US1] Slot lineOverTheBoundEndsTheBridge (whole with a call after it, in pieces, exactly at the bound) in `tests/qt/test_cli_bridge_host.cpp` (FR-001, FR-002, FR-003); red at the commit of the tests
-- [ ] T002 [US1] Refused state in `tests/tools/cli_bridge/bridge_host.cpp` (FR-001, FR-002)
+- [x] T002 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: test_cli_bridge_host no. 1491, test_cli_bridge_server no. 1492, test_cli_tool_loop no. 1494 Passed) Refused state in `tests/tools/cli_bridge/bridge_host.cpp` (FR-001, FR-002)
 
 ## Phase 2: Polish
 
-- [ ] T003 Describe the end in the comments of `tests/tools/cli_bridge/bridge_host.h`
-- [ ] T004 Build and run the test selection of `quickstart.md` green
+- [x] T003 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: bridge_host.h:71) Describe the end in the comments of `tests/tools/cli_bridge/bridge_host.h`
+- [x] T004 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: test_cli_bridge_host no. 1491, test_cli_bridge_server no. 1492, test_cli_tool_loop no. 1494 Passed) Build and run the test selection of `quickstart.md` green
 
 ## Dependencies
 

@@ -12,18 +12,18 @@ description: "Task list for MG-5346: a bundle export isn't stopped by a Mac's hi
 **Goal**: such a bundle is replaced. **Independent test**: export.bundle_safety. No setup or foundation is needed.
 
 - [ ] T001 [US1] Case replace_mac_files in `tests/export/bundle_safety/bundle_interrupted_cases.cpp` and `expected.txt` (FR-001, FR-003); red at the commit of the tests
-- [ ] T002 [US1] Pass over the Mac's hidden file of a bundle's own file in `src/export/bundle_recovery.cpp` (FR-001, FR-002)
+- [x] T002 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: export.bundle_safety no. 4683 Passed) Pass over the Mac's hidden file of a bundle's own file in `src/export/bundle_recovery.cpp` (FR-001, FR-002)
 
 ## Phase 2: User Story 2 - Nothing foreign is deleted (P1)
 
 **Goal**: every other `._` entry still stops the export. **Independent test**: export.bundle_safety.
 
-- [ ] T003 [US2] Cases replace_mac_foreign_files, replace_mac_name_own_content and replace_mac_name_folder in `tests/export/bundle_safety/bundle_interrupted_cases.cpp` and `expected.txt` (FR-002, FR-004)
+- [x] T003 [US2] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: export.bundle_safety no. 4683 Passed) Cases replace_mac_foreign_files, replace_mac_name_own_content and replace_mac_name_folder in `tests/export/bundle_safety/bundle_interrupted_cases.cpp` and `expected.txt` (FR-002, FR-004)
 
 ## Phase 3: Polish
 
-- [ ] T004 Name the rule in the comment of `src/export/bundle_recovery.h`
-- [ ] T005 Build and run the test selection of `quickstart.md` green
+- [x] T004 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: bundle_recovery.h:33) Name the rule in the comment of `src/export/bundle_recovery.h`
+- [x] T005 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: export.bundle_safety no. 4683 Passed) Build and run the test selection of `quickstart.md` green
 
 ## Dependencies
 

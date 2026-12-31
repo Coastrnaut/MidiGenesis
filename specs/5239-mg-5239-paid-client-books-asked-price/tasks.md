@@ -136,12 +136,12 @@
 ## Phase 6: Together
 
 - [x] T029 (`closeout/converge-5268.md` at c50f725a52: the build logs of wide2, red6, red7 and wide3 in `mg5239-run` compiled the changed files) Syntax check of every changed .cpp in the quick pool, after gate 10 has ended
-- [ ] T030 Build `mg_core_tests`, `mg_qt_tests` and `mg_studio_tests` on the lead's word; run the line of quickstart.md; keep the log (SC-001 to SC-006)
+- [x] T030 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: the quickstart tests, e.g. cli.mg5239_busy_key_ring no. 4540, core.key_ring_file no. 4518, fullsong.fsc_* no. 1718 to 1737 Passed) Build `mg_core_tests`, `mg_qt_tests` and `mg_studio_tests` on the lead's word; run the line of quickstart.md; keep the log (SC-001 to SC-006)
 - [x] T031 (first 13 patches, now one for each of these rules in their final form, in `C:/GIT/MidiGenesis-tmp/mg5239-faults`, `apply-check.log` there, 6c79b57dc0; none was run) Write one patch for each of FR-001, FR-006, FR-009, FR-012, FR-014, FR-021, FR-022, FR-024, FR-026, FR-027 and FR-028 outside the repository, one more for `price_unknown`, and check only that each can be applied (FR-020)
 - [ ] T032 Run the planted faults, after the owner has agreed; each turns its test red (FR-020)
 - [ ] T033 An outside reader compares the new words with contracts/booking-and-refusals.md and hands the list to the owner (FR-018)
 - [x] T034 (`closeout/converge-5268.md` at c50f725a52: N2 to N8 stand as T068 to T070) An outside reader converges this folder with the code after the last change and adds what is missing as tasks
-- [ ] T035 The gate with this feature is green, `test_real_validation_connect` among its tests (SC-005)
+- [x] T035 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, green: test_real_validation_connect no. 1554 Passed) The gate with this feature is green, `test_real_validation_connect` among its tests (SC-005)
 - [ ] T036 The engineering lead decides about the ban, after this feature has passed (FR-019)
 
 ## Order

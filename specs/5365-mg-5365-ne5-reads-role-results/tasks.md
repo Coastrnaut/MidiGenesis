@@ -14,7 +14,7 @@ T001, T011 and T012 are texts, which no log proves. The green log tests only one
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `tests/oracles/ne5/q10_role/** -text` to .gitattributes, and create tests/oracles/ne5/q10_role/ with README.md (one line per folder: what is true or planted)
+- [x] T001 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: .gitattributes:206 and the README; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: ne5.role_results no. 6482 Passed) Add `tests/oracles/ne5/q10_role/** -text` to .gitattributes, and create tests/oracles/ne5/q10_role/ with README.md (one line per folder: what is true or planted)
 
 ## Phase 2: Foundational
 
@@ -55,11 +55,11 @@ T001, T011 and T012 are texts, which no log proves. The green log tests only one
 
 ## Phase 7: Polish
 
-- [ ] T011 Fill the field map in specs/1149-mg-1149-ne5-b-lineage-wire-receipts-instrument-errors/contracts/q10-input-records.md: no "not yet fixed", the closed gaps, the limits that stay
-- [ ] T012 State in tests/oracles/ne5/PROTOCOL.md what was read of the product for this feature, the new rules and that another reader works out the overlap values of R-14 to R-19 and R-24 again
+- [x] T011 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: the field map has no "not yet fixed") Fill the field map in specs/1149-mg-1149-ne5-b-lineage-wire-receipts-instrument-errors/contracts/q10-input-records.md: no "not yet fixed", the closed gaps, the limits that stay
+- [x] T012 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: tests/oracles/ne5/PROTOCOL.md:52-63) State in tests/oracles/ne5/PROTOCOL.md what was read of the product for this feature, the new rules and that another reader works out the overlap values of R-14 to R-19 and R-24 again
 - [ ] T013 That reader's report on the overlap values and on the reading of rule section 4(2); research's word on the latter (not the author)
 - [x] T014 (Red log, green log) Red run at the test commit and green run at the tip: `ctest -R "^ne5\."`, with `ne5.lineage_receipts` 54/54 and `ne5.independent_multiset` unchanged (quickstart.md)
-- [ ] T015 Row for `ne5.role_results` in the generated test lists, in a last commit of its own
+- [x] T015 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: rows in both lists; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: ne5.role_results no. 6482 Passed) Row for `ne5.role_results` in the generated test lists, in a last commit of its own
 
 ## Dependencies
 

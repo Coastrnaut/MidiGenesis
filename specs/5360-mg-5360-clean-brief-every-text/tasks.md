@@ -59,7 +59,7 @@ Tasks about texts only (T001, T002) have no such log; an independent reader's wr
   `editNamesTheBrief` red, 9 pass), `red2-test.log` (bf838eda42: only `sanitiseAtTheAiBriefTakesRepeats` red, 13 pass), `green-test.log` (d080e59a7d: all three and `test_proof_e_gui`
   pass). T003 to T011, T015 and T016 are ticked from these logs and `green-build.log`.
 - [ ] T013 Plants P1 to P5 (plan.md), only after the owner's own yes to them; until then they stay unrun patches.
-- [ ] T014 Area tests of `tests/ai` and `tests/gui`, `agent-ninja-product`, and the renewed lists if the check asks for them.
+- [x] T014 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, run 20261230T231236Z, 6137 of 6137 Passed) Area tests of `tests/ai` and `tests/gui`, `agent-ninja-product`, and the renewed lists if the check asks for them.
 
 ## Dependencies
 
