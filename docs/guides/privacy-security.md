@@ -91,6 +91,9 @@ A record of each batch is kept in the folder "batches" of the open song: names, 
 address and its name for the batch, never text or keys. Archives and backup copies do not hold it. When you open the song
 again, an open batch still counts against your limits and you can get its results; nothing is contacted until you ask. A
 batch whose answer never came is shown as uncertain and is not sent again.
+If the record of a batch can't be written, the window names its file and tries it again at the next save. No new batch is
+sent before. If MidiGenesis closes first, the batch is shown at the next start as it was last saved; it is not sent again.
+When the song's folder is gone for good, close MidiGenesis and start it again.
 
 ## What is sent and what is not
 
