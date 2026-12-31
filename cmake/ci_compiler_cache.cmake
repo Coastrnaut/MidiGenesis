@@ -138,7 +138,17 @@ elseif(MODE STREQUAL "compile")
     endif()
     # "<object file>: <rule>" per line
     file(STRINGS "${BUILD}/ci-targets.txt" lines REGEX "[.](obj|o): ")
-    set(text "include build-Release.ninja\nbuild ci-shard: phony")
+    # Object files of tests wait for whole programs (add_dependencies: the test starts them), so a shard would compile and
+    # link most of the build. Compiling needs no program, so this copy of the build leaves that wait out.
+    set(impl "${BUILD}/CMakeFiles/impl-Release.ninja")
+    file(READ "${impl}" build_text)
+    file(STRINGS "${impl}" waits REGEX "^build cmake_object_order_depends_target_.*[.]exe")
+    foreach(line IN LISTS waits)
+        string(REGEX REPLACE " [^ ]+[.]exe" "" without "${line}")
+        string(REPLACE "${line}\n" "${without}\n" build_text "${build_text}")
+    endforeach()
+    file(WRITE "${BUILD}/CMakeFiles/ci-impl.ninja" "${build_text}")
+    set(text "include CMakeFiles/ci-impl.ninja\nbuild ci-shard: phony")
     set(at 0)
     set(n 0)
     foreach(line IN LISTS lines)
