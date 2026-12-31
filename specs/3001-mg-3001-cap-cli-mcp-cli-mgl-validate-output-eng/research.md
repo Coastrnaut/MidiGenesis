@@ -22,3 +22,6 @@
   grouped, the harmony word) and `_planted`. The grouped line is compared with the skipped rules of `--lint --json`, so a
   rule lost in the grouping is found. Each planted output must be refused for its own fault, not for any fault.
 - So F3 turns `_once` red, F4 and F5 turn `_words` red (T005 and the fault list name one run mode for all three).
+- The analysis of 2026-12-31 asked for a test of a name declared three times: three_times.mgl, two error lines, one per later
+  declaration. US2/AC2 and AC3 (one rule alone, two reasons) cannot be reached with a plan today: at least five rules are
+  always skipped together and for one reason.
