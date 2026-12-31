@@ -9,7 +9,7 @@
 **Marker Semantics**: `[x]` means the criterion has been reviewed and satisfied for requirements quality. It does not mean implementation work is complete.
 
 ## Unchanged report
-- [x] CHK001 - Is the report for plans without PICKUP required to be byte-identical? [Completeness, Spec Â§FR-002] (Met: FR-002 and US1 scenario 3.)
+- [ ] **text changed 12-31, to be read again** CHK001 - Is the report for plans without PICKUP required to be byte-identical? [Completeness, Spec Â§FR-002] (Met: FR-002 and US1 scenario 3.)
 - [x] CHK002 - Is it stated that the pickup part is kept out of the failed list and the existing parts? [Consistency, Spec Â§FR-003] (Met: FR-003.)
 - [x] CHK003 - Is it stated that the baseline attainment keeps its meaning? [Consistency, Spec Â§FR-003] (Met: FR-003 names the baseline attainment (MG-2632).)
 - [ ] **text changed 12-31, to be read again** CHK004 - Is it stated whether the report's schema name changes? [Gap] (Met: FR-008 now keeps the schema name and states the part is optional.)
@@ -17,7 +17,7 @@
 ## Pickup part
 - [ ] **text changed 12-31, to be read again** CHK005 - Is every field of the pickup part defined, with its unit? [Clarity, Spec Â§FR-001, Clarifications] (Met: FR-001 lists the fields; Clarifications give ticks and the fraction.)
 - [ ] **text changed 12-31, to be read again** CHK006 - Is "first note" defined over which tracks (pitched and drum)? [Ambiguity, Spec Â§Assumptions] (Met: Assumptions now say every track, drums included.)
-- [x] CHK007 - Is the value given when the song has no notes? [Edge Case, Spec Â§US1-4] (Met: US1 scenario 4: no first note, false.)
+- [ ] **text changed 12-31, to be read again** CHK007 - Is the value given when the song has no notes? [Edge Case, Spec Â§US1-4] (Met: US1 scenario 4: no first note, false.)
 - [ ] **text changed 12-31, to be read again** CHK008 - Is the case of a song not made from the plan (no pickup bar) covered? [Edge Case, Spec Â§Edge Cases] (Met: Edge Cases: a song without a pickup bar has realised 0 and is still reported.)
 - [ ] **text changed 12-31, to be read again** CHK009 - Is "sounds before the downbeat" defined exactly? [Clarity, Spec Â§FR-001] (Met: FR-001 now defines it (first note exists and tick < downbeat).)
 

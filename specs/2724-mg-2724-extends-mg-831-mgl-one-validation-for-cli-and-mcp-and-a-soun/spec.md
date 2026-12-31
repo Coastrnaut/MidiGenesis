@@ -65,10 +65,10 @@ first note sounds before the downbeat.
 1. **Given** a plan with PICKUP 1/4 whose melody starts with an upbeat, and the song compiled from it, **When** the
    adherence report is made, **Then** its pickup part gives requested 1/4 (480 ticks at 480 per quarter), realised 480,
    first note at tick 0, downbeat at 480, and `sounds_before_downbeat` true.
-2. **Given** the same plan and a song whose first note is on the downbeat (the pickup bar silent), **Then** the part
-   gives first note at 480 and `sounds_before_downbeat` false.
-3. **Given** a plan without PICKUP, **Then** the report has no pickup part and is byte-identical to today's.
-4. **Given** a song with no notes, **Then** the part gives no first note and `sounds_before_downbeat` false.
+2. **Given** the same plan and a song whose first note is on the downbeat (the pickup bar silent), **When** the report is made,
+   **Then** the part gives first note at 480 and `sounds_before_downbeat` false.
+3. **Given** a plan without PICKUP, **When** the report is made, **Then** the report has no pickup part and is byte-identical to today's.
+4. **Given** a plan with PICKUP and a song with no notes, **When** the report is made, **Then** the part gives no first note and `sounds_before_downbeat` false.
 5. **Given** a plan with PICKUP and a song whose pickup bar is silent, **When** the report is made with and without the pickup part, **Then**
    the outcome, the failed fields and the baseline attainment are the same, the schema name stays `midigenesis.adherence_instrument/1`, and
    the part is the only difference (backlog.r8_451.ac01).
@@ -88,8 +88,8 @@ first note sounds before the downbeat.
    hint of `mgl.sem.unknown_engine` is exactly "did you mean bass_octave?" in both.
 3. **Given** a plan without a header and a plan with `MGL 2`, **When** each is validated by the command line and by MCP,
    **Then** the hint names the header exactly as `MGL 1`.
-4. **Given** an engine name with no near registered name, **Then** the hint is "list registered strategies with
-   `midigenesis catalog`" in both outputs.
+4. **Given** a plan whose engine name has no near registered name, **When** it is validated by the command line and by MCP, **Then** the
+   hint is "list registered strategies with `midigenesis catalog`" in both outputs.
 
 ### Edge Cases
 
