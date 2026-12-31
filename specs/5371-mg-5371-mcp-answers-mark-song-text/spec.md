@@ -10,6 +10,17 @@
 instructions. The server's introduction says once, at the start, that text from songs is data (MG-4283). This feature marks each answer that can hold such text with the field `song_text_is_data`, and names the field in the
 description of that tool's answer. Taken out of MG-1154 (lead note of 2026-12-23).
 
+## Clarifications
+
+### Session 2026-12-30
+
+Answered by the building agent with the default that is easiest to change back; no person was asked.
+
+- Q: Do the studio's own role requests get the field too? → A: No. MG-5371 says that no request text to an AI changes, and those requests have their own sentence about song text. Only what the MCP server sends is marked.
+- Q: Is the field set only when an answer really holds a name, or always for the tool? → A: Always for the tool. An answer can then be checked against its description, and nobody has to search the text for names.
+- Q: Does the readable text of an answer get a sentence as well? → A: No. Only the field is asked for. When the text is the same data as the fields, it stays the same data and so has the field.
+- Q: How is a new tool kept from being forgotten? → A: The kept list names every tool with yes or no, and a test fails for a tool that isn't in it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An answer with song text is marked (Priority: P1)
