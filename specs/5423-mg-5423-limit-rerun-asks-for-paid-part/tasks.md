@@ -35,7 +35,7 @@
 
 **Independent Test**: test_factory_panel.
 
-- [ ] T007 [US2] tests/gui/test_factory_panel.cpp: Yes for a song with one answer and for an unknown number: one question, one new try, no refusal; a table older than the folder: nothing sent, the message without `--pay-again`, and the next press asks
+- [ ] T007 [US2] tests/gui/test_factory_panel.cpp: Yes for a song with one answer and for an unknown number: one question, one new try, no refusal; a table older than the folder: the page looks at the folder and asks (a change after that look is the case between the two looks in T003)
 - [ ] T008 [US2] src/gui/factory_run_page.cpp: ask by `limitNeedsYes` and hand the yes to `launch`
 
 ## Phase 5: User Story 3 - Everything else starts as before (P1)

@@ -731,7 +731,7 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
             std::ifstream in(recPath, std::ios::binary);
             before.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
         }
-        const auto plant = [&](std::optional<int> answers) {
+        const auto plant = [&](std::optional<int> answers, bool seen = true) {
             Json r = Json::parse(before).value();
             r["state"] = Json("refused");
             r["class"] = Json("spend");
@@ -739,8 +739,19 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
             r["limit"] = Json(mg::JsonObject{{"kind", Json("weekly")}});
             if (answers) r["limit_answers"] = Json(static_cast<std::int64_t>(*answers));
             std::ofstream(recPath, std::ios::binary | std::ios::trunc) << r.dump();
+            if (!seen) return;  // the table stays older than the folder
             page->refresh();
             table->selectRow(1);
+        };
+        const auto bytes = [](const fs::path& p) {
+            std::ifstream in(p, std::ios::binary);
+            return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        };
+        const std::string log = bytes(run / "events.log");
+        const auto takeBack = [&] {  // the new try and its lines, so that no try counts as lost
+            std::error_code gone;
+            fs::remove_all(fac::attemptFolder(run, 2, held + 1), gone);
+            std::ofstream(run / "events.log", std::ios::binary | std::ios::trunc) << log;
         };
         answer = false;
         for (const std::optional<int> answers : {std::optional<int>(1), std::optional<int>()}) {
@@ -765,8 +776,27 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
         QVERIFY2(page->rerunSelected(), qPrintable(page->runStateText()));
         QCOMPARE(asked, was);
         QVERIFY(fs::exists(fac::attemptFolder(run, 2, held + 1) / "record.json"));
-        std::error_code gone;
-        fs::remove_all(fac::attemptFolder(run, 2, held + 1), gone);
+        takeBack();
+        // MG-5423: the page's yes goes to the runner, which has the same rule: one question, one send, no second refusal.
+        answer = true;
+        for (const std::optional<int> answers : {std::optional<int>(1), std::optional<int>()}) {
+            plant(answers);
+            const int before2 = asked;
+            QVERIFY2(page->rerunSelected(), qPrintable(page->runStateText()));
+            QCOMPARE(asked, before2 + 1);
+            QVERIFY(fs::exists(fac::attemptFolder(run, 2, held + 1) / "record.json"));
+            QVERIFY(!fs::exists(fac::attemptFolder(run, 2, held + 2)));
+            QVERIFY(bytes(run / "events.log").find("\tpaid_part_accepted\t2\t" + std::to_string(held) + "\trefused\t") != std::string::npos);
+            takeBack();
+        }
+        // The table is older than the folder: the page looks at the folder, so it asks all the same.
+        plant(0);
+        plant(1, false);
+        answer = false;
+        const int older = asked;
+        QVERIFY(!page->rerunSelected());
+        QCOMPARE(asked, older + 1);
+        QVERIFY(!fs::exists(fac::attemptFolder(run, 2, held + 1)));
         std::ofstream(recPath, std::ios::binary | std::ios::trunc) << before;
         page->refresh();
     }

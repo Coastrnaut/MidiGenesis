@@ -1934,7 +1934,7 @@ MG_TEST_MAIN(factory_run_check) {
             std::string lines;
             std::istringstream log(readFile(r.run / "events.log"));
             for (std::string l; std::getline(log, l);)
-                if (l.find("uncertain_accepted") != std::string::npos) lines += l.substr(l.find('\t')) + "\n";
+                if (l.find("uncertain_accepted") != std::string::npos || l.find("paid_part_accepted") != std::string::npos) lines += l.substr(l.find('\t')) + "\n";
             return lines;
         };
         const auto isRefusal = [](const Result<RunResult>& r) {
@@ -1952,7 +1952,7 @@ MG_TEST_MAIN(factory_run_check) {
             check(isRefusal(no), "MG-4409: an uncertain song is refused: " + (no.ok() ? no.value().state : no.error().code + " " + no.error().message));
             check(resolved == 0 && r.planted.sends == 0 && !fs::exists(r.run / "cells" / "001" / "attempt-2") && !fs::exists(r.run / "runner.lock"),
                   "MG-4409: refused before any program is asked or started");
-            check(!checkUncertainRerun(r.run, 1, r.clock).ok() && checkUncertainRerun(r.run, 2, r.clock).ok() && checkUncertainRerun(r.run, 9, r.clock).ok(),
+            check(!checkSecondPayment(r.run, 1, r.clock).ok() && checkSecondPayment(r.run, 2, r.clock).ok() && checkSecondPayment(r.run, 9, r.clock).ok(),
                   "MG-4409: only the uncertain song needs the yes, not one without a try or outside the plan");
             const auto yes = rerunFirst(r, true, resolved);
             check(yes.ok() && resolved == 1 && r.planted.sends == 1 && readJson(r.run / "cells" / "001" / "attempt-2" / "record.json")["state"].asString() == "replied" &&
@@ -2015,6 +2015,88 @@ MG_TEST_MAIN(factory_run_check) {
             check(res.ok() && r.planted.sends == 2 && res.value().exitCode == 3 && readFile(first) == before && !fs::exists(first.parent_path().parent_path() / "attempt-2") &&
                       accepted(r).empty(),
                   "MG-4409: a batch goes on around an uncertain song as before: " + (res.ok() ? res.value().state : res.error().code));
+        }
+
+        // MG-5423: a usage limit stopped the song after an answer that is already paid for, or nobody can read whether one had come: the same yes
+        const auto stop = [&](const fs::path& file, int answers, const std::vector<std::string>& files) {  // -1: a record without the number
+            Json rec = readJson(file);
+            rec["state"] = Json("refused");
+            rec["class"] = Json("spend");
+            rec["code"] = Json("cli.weekly_limit");
+            rec["limit"] = Json(JsonObject{{"kind", Json("weekly")}});
+            if (answers >= 0) rec["limit_answers"] = Json(static_cast<std::int64_t>(answers));
+            JsonArray names;
+            for (const auto& f : files) names.push_back(Json(f));
+            if (!names.empty()) rec["limit_text"] = Json(JsonObject{{"files", Json(names)}});
+            writeFile(file, rec.dump());
+        };
+        struct Stopped {
+            const char* folder;
+            int answers;
+            std::vector<std::string> files;
+            const char* message;
+        };
+        const std::vector<Stopped> paid = {
+            {"paid-one", 1, {"reply-1.txt"},
+             "cell 1 was stopped by the weekly usage limit after 1 answer had come. That answer is already paid for (or counted against your allowance). "
+             "Its text is incomplete: reply-1.txt in cells/001/attempt-1. Nothing was sent now."},
+            {"paid-three", 3, {"reply-1.txt", "reply-3.txt"},
+             "cell 1 was stopped by the weekly usage limit after 3 answers had come. Those answers are already paid for (or counted against your allowance). "
+             "Their text is incomplete: reply-1.txt, reply-3.txt in cells/001/attempt-1. Nothing was sent now."},
+            {"paid-no-text", 2, {},
+             "cell 1 was stopped by the weekly usage limit after 2 answers had come. Those answers are already paid for (or counted against your allowance). "
+             "Nothing was sent now."},
+            {"paid-unknown", -1, {},
+             "cell 1 was stopped by the weekly usage limit, and it can't be read whether an answer had come before. A part of this song may already have "
+             "been paid for (or counted against your allowance). Nothing was sent now. Check the account first."}};
+        for (const Stopped& c : paid) {
+            Runner r;
+            r.run = root / c.folder;
+            const fs::path first = plant(r, 2, 1);
+            stop(first, c.answers, c.files);
+            const std::string before = readFile(first), what = std::string("MG-5423 ") + c.folder + ": ";
+            int resolved = 0;
+            const auto no = rerunFirst(r, false, resolved);
+            check(!no.ok() && no.error().code == "factory.rerun_paid_part" && no.error().message == c.message,
+                  what + "refused, and the message names what was paid for: " + (no.ok() ? no.value().state : no.error().code + " " + no.error().message));
+            check(resolved == 0 && r.planted.sends == 0 && !fs::exists(r.run / "cells" / "001" / "attempt-2") && !fs::exists(r.run / "runner.lock") &&
+                      !checkSecondPayment(r.run, 1, r.clock).ok() && limitNeedsYes(cellStates(r.run).value()[0]),
+                  what + "refused before any program is asked or started");
+            const auto yes = rerunFirst(r, true, resolved);
+            check(yes.ok() && resolved == 1 && r.planted.sends == 1 && readJson(r.run / "cells" / "001" / "attempt-2" / "record.json")["state"].asString() == "replied" &&
+                      readFile(first) == before,
+                  what + "with the yes it is sent once, the first try unchanged");
+            check(accepted(r) == "\tpaid_part_accepted\t1\t1\trefused\tattempt 2\n", what + "the event log says that the second payment was accepted: " + accepted(r));
+        }
+        {  // refused before it answered: nothing was paid, so nothing is asked, and a yes that isn't needed leaves no line
+            Runner r;
+            r.run = root / "paid-nothing";
+            stop(plant(r, 2, 1), 0, {});
+            int resolved = 0;
+            const auto res = rerunFirst(r, false, resolved);
+            check(res.ok() && r.planted.sends == 1, "MG-5423: a song refused before any answer is sent again without a yes: " + (res.ok() ? res.value().state : res.error().code));
+            check(rerunFirst(r, true, resolved).ok() && r.planted.sends == 2 && accepted(r).empty(), "MG-5423: no line for a yes that wasn't needed: " + accepted(r));
+        }
+        {  // the folder changes between the two looks
+            Runner r;
+            r.run = root / "paid-between";
+            const fs::path first = plant(r, 2, 1);
+            stop(first, 0, {});
+            int resolved = 0;
+            const auto res = rerunFirst(r, false, resolved, [&] { stop(first, 1, {}); });
+            check(!res.ok() && res.error().code == "factory.rerun_paid_part" && resolved == 1 && r.planted.sends == 0 && !fs::exists(r.run / "cells" / "001" / "attempt-2"),
+                  "MG-5423: the second look, under the lock, refuses it: " + (res.ok() ? res.value().state : res.error().code));
+        }
+        {  // a batch never asks
+            Runner r;
+            r.run = root / "paid-batch";
+            const fs::path first = plant(r, 3, 2);
+            stop(first, 1, {"reply-1.txt"});
+            const std::string before = readFile(first);
+            const auto res = r.go(arm, pool(3), RunOptions{});
+            check(res.ok() && r.planted.sends == 2 && res.value().exitCode == 3 && readFile(first) == before && accepted(r).empty() &&
+                      res.value().message == "1 cell was stopped by a usage limit and stays open; `factory status` shows what to do",
+                  "MG-5423: a batch goes on around such a song as before: " + (res.ok() ? res.value().message : res.error().code));
         }
     }
 

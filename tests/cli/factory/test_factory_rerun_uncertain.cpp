@@ -1,7 +1,7 @@
 // MG-4409 cli.factory_rerun_uncertain: `factory rerun` typed in both programs on planted run folders. A song whose last send
 // has no known end is refused with factory.rerun_uncertain before any program starts, also with --detach; with
 // --pay-again it is sent exactly once more. Songs with a known end start as before, and no other command takes the
-// option. `midigenesis_ws` runs the stand-in for Claude Code, which counts usage questions and notes each send; its version and
+// option. The same yes is needed for a song that a usage limit stopped after an answer (MG-5423). `midigenesis_ws` runs the stand-in for Claude Code, which counts usage questions and notes each send; its version and
 // help questions leave no note, so the refusal is also asked with a program that does not exist: any start would say so
 // first. Every record is a mock, no model and no network.
 #include "mg_test_main.h"
@@ -70,7 +70,7 @@ struct Rig {
     QStringList files(const QString& arm, const QString& run) const {
         return {"--arm", dir + "/" + arm, "--pool", dir + "/pool.json", "--run", run};
     }
-    // Plans a run folder (and approves it for the Claude Code arm), then plants each song's first try with the given state;
+    // Plans a run folder (and approves it for the Claude Code arm), then plants each song's first try with the given state, or "limit:N";
     // "" leaves the song without a try.
     QString planted(const QString& name, const QString& arm, const QStringList& states) const {
         const QString run = dir + "/" + name;
@@ -84,8 +84,20 @@ struct Rig {
         for (int i = 0; i < states.size(); ++i) {
             if (states[i].isEmpty()) continue;
             log += "2027-01-15T08:00:00Z\tstart\t" + QByteArray::number(i + 1) + "\t1\tsending\t\n";
-            const QJsonObject record{{"schema", "mg.factory.attempt/1"}, {"state", states[i]}, {"cell", i + 1}, {"attempt", 1}, {"started_at", 1800000000},
-                                     {"request_sha256", cells.at(i).toObject().value("request_sha256")}};
+            QJsonObject record{{"schema", "mg.factory.attempt/1"}, {"state", states[i]}, {"cell", i + 1}, {"attempt", 1}, {"started_at", 1800000000},
+                               {"request_sha256", cells.at(i).toObject().value("request_sha256")}};
+            if (states[i].startsWith("limit:")) {  // MG-5423: stopped by a usage limit after that many answers; "?": not on record
+                record["state"] = "refused";
+                record["class"] = "spend";
+                record["code"] = "cli.weekly_limit";
+                record["limit"] = QJsonObject{{"kind", "weekly"}};
+                const int answers = states[i] == "limit:?" ? -1 : states[i].mid(6).toInt();
+                if (answers >= 0) record["limit_answers"] = answers;
+                if (answers > 0) {
+                    record["limit_text"] = QJsonObject{{"files", QJsonArray{"reply-1.txt"}}};
+                    write(attempt(run, i + 1, 1) + "/reply-1.txt", "SONG \"m\"\n");
+                }
+            }
             write(record0(run, i + 1), QJsonDocument(record).toJson(QJsonDocument::Compact) + "\n");
         }
         if (!log.isEmpty()) write(run + "/events.log", log);
@@ -102,6 +114,11 @@ struct Rig {
 bool refused(const Out& o) {
     return o.code == 2 && o.text.contains("factory.rerun_uncertain") && o.text.contains("may already have been paid for") &&
            o.text.contains("Nothing was sent now") && o.text.contains("add --pay-again");
+}
+// MG-5423: the refusal of a song that a usage limit stopped, with the part of it that this song needs.
+bool paidPart(const Out& o, const QString& says) {
+    return o.code == 2 && o.text.contains("factory.rerun_paid_part") && o.text.contains("the weekly usage limit") && o.text.contains(says) &&
+           o.text.contains("Nothing was sent now") && o.text.contains("To send the song again and pay again, add --pay-again.");
 }
 }  // namespace
 
@@ -158,6 +175,52 @@ MG_TEST_MAIN_ARGS(factory_rerun_uncertain, int argc, char** argv) {
                   read(Rig::record0(run, 1)) == first,
               who + "the planned text is sent and the first try stays byte for byte");
         check(!r.command(c.program, QStringList(rerun) << "--dry-run").text.contains("--pay-again"), who + "a song with an answer needs no option");
+    }
+
+    // MG-5423: a usage limit stopped song 1 after an answer and song 3 before one; for song 2 nobody can read it.
+    for (const Case& c : cases) {
+        const std::string who = std::string("limit, ") + c.what + ": ";
+        const QString run = r.planted(QStringLiteral("limit-") + c.what, c.arm, {"limit:1", "limit:?", "limit:0"});
+        const QByteArray starts = r.starts();
+        const auto rerun = [&](int cell) { return QStringList{"rerun"} + r.files(c.arm, run) + QStringList{"--cell", QString::number(cell)} + c.more; };
+        const QString says[] = {"after 1 answer had come. That answer is already paid for (or counted against your allowance). Its text is incomplete: "
+                                "reply-1.txt in cells/001/attempt-1.",
+                                "it can't be read whether an answer had come before. A part of this song may already have been paid for"};
+        for (int cell = 1; cell <= 2; ++cell) {
+            const std::string song = who + "song " + std::to_string(cell) + ": ";
+            const QByteArray first = read(Rig::record0(run, cell));
+            const QByteArray quiet = r.starts();
+            const Out no = r.command(c.program, rerun(cell));
+            check(paidPart(no, says[cell - 1]), song + "refused, and the message names what was paid for: " + no.text.left(700).toStdString());
+            const Out dry = r.command(c.program, rerun(cell) << "--dry-run");
+            check(dry.code == 0 && dry.text.contains(QStringLiteral("cell %1 may already have been paid for: the real start needs --pay-again").arg(cell)),
+                  song + "the dry run names the option: " + dry.text.left(700).toStdString());
+            if (c.program == ws) {
+                QStringList absent = rerun(cell);
+                absent.replace(absent.indexOf("--fake-claude") + 1, r.dir + "/no-such-program.exe");
+                const Out before = r.command(c.program, absent);
+                check(paidPart(before, says[cell - 1]), song + "refused before any program is asked: " + before.text.left(700).toStdString());
+            }
+            check(r.starts() == quiet && !QDir(Rig::attempt(run, cell, 2)).exists(), song + "no program was started and nothing was sent");
+            const Out yes = r.command(c.program, rerun(cell) << "--pay-again");
+            check(yes.code != 2 && json(Rig::attempt(run, cell, 2) + "/record.json").value("state").toString() == "replied" &&
+                      !QDir(Rig::attempt(run, cell, 3)).exists() && read(Rig::record0(run, cell)) == first,
+                  song + "with the option it is sent once and the first try stays: " + yes.text.left(700).toStdString());
+            check(read(run + "/events.log").contains("\tpaid_part_accepted\t" + QByteArray::number(cell) + "\t1\trefused\tattempt 2"),
+                  song + "the event log names the accepted second payment");
+        }
+        const Out free = r.command(c.program, rerun(3));
+        check(free.code != 2 && json(Rig::attempt(run, 3, 2) + "/record.json").value("state").toString() == "replied" && !QDir(Rig::attempt(run, 3, 3)).exists() &&
+                  !read(run + "/events.log").contains("paid_part_accepted\t3"),
+              who + "a song refused before any answer needs no option: " + free.text.left(700).toStdString());
+        check(c.program != ws || r.starts() != starts, who + "the stand-in notes the sends");
+    }
+    {
+        const QString run = r.planted("limit-detached", "mockarm.json", {"limit:1"});
+        const Out no = r.command(ws, QStringList{"rerun"} + r.files("mockarm.json", run) + QStringList{"--cell", "1", "--detach"});
+        check(paidPart(no, "after 1 answer had come") && !no.text.contains("runner pid") && !QFile::exists(run + "/runner.log") &&
+                  !QFile::exists(run + "/runner.lock") && !QDir(Rig::attempt(run, 1, 2)).exists(),
+              "limit, --detach: refused before the runner starts: " + no.text.left(700).toStdString());
     }
 
     {  // the same with --detach: refused to the person, before a background runner starts; the option goes with the runner
