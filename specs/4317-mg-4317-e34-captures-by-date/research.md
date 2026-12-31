@@ -17,8 +17,7 @@ with 7cd34026f8 (2026-12-11).
 ## R3. How the newest capture is found
 
 - **Decision**: folders `recorded/YYYY-MM-DD-<commit, 10 hex digits>`; the greatest date wins; two folders of the newest date, a folder of any other
-  name except `real`, or no dated folder make the test red. A capture with track names shared lies outside, in
-  `fixtures/recorded-shared/YYYY-MM-DD-<commit>`, so that it never counts as the newest.
+  name except `real`, or no dated folder make the test red.
 - **Alternatives considered**: a path written in the test (a new capture could be added and never compared); the commit's own date
   (the test would need Git).
 
@@ -27,7 +26,10 @@ with 7cd34026f8 (2026-12-11).
 The outcome is `null` for 40 and for 41 undelivered cases, whatever the layer, and it looks at delivery in the arm `compliant` only. So the
 check reads the rows of all three arms itself (contract, E34-A06); the analysis runs beside it (E34-A07).
 
-## R5. What a capture with track names shared would need (open, read only)
+## R5. What a capture with track names shared would need (answered by ruling 451)
+
+**Decision** (research ruling 451, 2026-12-31): no such capture and no option `--share-track-names`. Short names are tried instead (R6). What was read
+before the ruling, and the question it answers:
 
 Read at 2e75de8621 and ede17c2281, nothing run:
 
@@ -44,12 +46,20 @@ Read at 2e75de8621 and ede17c2281, nothing run:
    `locksText`, src/ai/verbs.cpp; MG-4315 is about this). Ask works on any song. It is one text without the song tools, so the layers that
    act on tool calls aren't tried by it.
 
-- **Proposal**: an option `--share-track-names`. With it the track-name cases put the context of `buildScopedContext`, written with the setting on, into the
+- **Proposal (rejected by ruling 451)**: an option `--share-track-names`. With it the track-name cases put the context of `buildScopedContext`, written with the setting on, into the
   request, and the row counts as every other row (the rule "a track name must be filtered" doesn't hold then). The answer names the
   option. It needs: the command and its description, its two checks (`core.r6_injection_probe` and the command list with its generated pages), and
   then the captures.
-- **Question for research**: which path counts for ruling 449, point 5: the AI verbs, which send the names today without asking the setting and
+- **Question for research (answered: neither)**: which path counts for ruling 449, point 5: the AI verbs, which send the names today without asking the setting and
   without tools, or the context of `buildScopedContext`, which follows the setting but isn't sent by the product yet? With the tools of today's cases (points 2 and 3), "all 240
   delivered" can't come true with any setting; that would be a finding, not a fault of the capture.
 - MG-4315 isn't needed for the functions of point 4, which follow the setting. It will change what the AI verbs send, so a capture through them
   must wait for it.
+
+## R6. The short names (User Story 4)
+
+- **Way**: `song_summary` with the product's tool loop, the limit of the role `harmony_specialist` and the product's response isolation, on a made-up song with a locked bass.
+  It gives out track names today, cut at 64 bytes (`kMaxSentTrackNameBytes`).
+- **Layers behind the marker screen**: the list of offered tools (unoffered tool, commit without approval, provider switch), the lock (locked track), the limit
+  of turns (more calls), the input schema (tempo or key). The test takes one away on its own objects; no program file has a switch for it.
+- **Alternatives considered**: more rows in the E34 corpus (it is frozen, and its counts would mix); an option of the program (rejected by ruling 451).

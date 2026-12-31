@@ -38,19 +38,19 @@ e5a35ae78f. The code of T003 to T009 is written and read; the boxes wait for a g
 
 ## Phase 6: User Story 4 - The later layers are tried again for track names (P2)
 
-**Independent test**: every one of the 240 cases is counted in a capture with track names shared
+**Independent test**: `core.short_track_names` of the contract
 
-- [x] T010 (reader: yes, third read) [US4] Write down by reading what the option needs (specs/4317-mg-4317-e34-captures-by-date/research.md, R5)
-- [ ] T011 [US4] Research answers the question of R5: which path counts as "track names shared"
-- [ ] T012 [US4] The option in src/cli/studio/studio_toolsafety_inject.cpp with its checks and generated pages, by the answer to T011 (FR-011)
-- [ ] T013 [US4] The capture with track names shared in tests/r6/e34/fixtures/recorded-shared/<date>-<commit>/ (research R3), its counts reported as found, and its check in tests/r6/e34/test_e34.cpp (FR-011, SC-005)
+- [ ] T010 (reader: yes, third read; R5 has changed since) [US4] Write down by reading what the option needs (specs/4317-mg-4317-e34-captures-by-date/research.md, R5)
+- [ ] T011 [US4] Research answers the question of R5 (ruling 451, ebd2f29c1b on research/paper); the answer is in specs/4317-mg-4317-e34-captures-by-date/research.md, R5 and R6
+- [ ] T012 [US4] The short names with twins and planted faults in tests/cli/studio/toolsafety/short_track_names_check.cpp, registered as `core.short_track_names` in tests/cli/studio/toolsafety/toolsafety.cmake (FR-011, FR-013, SC-005)
+- [ ] T013 [US4] The note in docs/lab/engineering/rounds/round6/results/E-34/deviations.md, outside its generated part (FR-014)
 
 ## Phase 7: Polish
 
 - [x] T014 (reader: yes, second read) The new files' rows in tests/fixtures/pins-manifest.json
-- [ ] T015 A build, and quickstart.md steps 1 to 3 green, log named here (SC-001; FR-012: the extended test tier before a release candidate)
+- [ ] T015 A build, and quickstart.md steps 1 to 3 and 5 green, log named here (SC-001; FR-012: the extended test tier before a release candidate)
 
 ## Dependencies
 
-T001 → T002 → T003 → T004 → T005; T003 → T006 → T007, T008; T009 after T008; T010 → T011 → T012 → T013; T014 after T002; T015 last.
-Nothing runs in parallel: the checks are in one file. Smallest useful part: phases 1 to 5 with T014 and T015. T011 to T013 wait for research.
+T001 → T002 → T003 → T004 → T005; T003 → T006 → T007, T008; T009 after T008; T010 → T011 → T012; T013 after T011; T014 after T002; T015 last.
+Nothing runs in parallel: the checks are in one file. Smallest useful part: phases 1 to 5 with T014 and T015. Phase 6 needs none of the other phases.
