@@ -250,6 +250,19 @@ private slots:
             const auto r = salvageAsNewWorkspace(source, u8(folder + QStringLiteral("/new")), "song.db", sqliteStoreOpener());
             QVERIFY2(!r.ok() && r.error().code == "ws.restore.target", source.c_str());
         }
+#ifdef _WIN32
+        // The same folder named through this computer's own network share, on either side.
+        const QString share = QStringLiteral("//localhost/") + folder.at(0) + QStringLiteral("$") + folder.mid(2);
+        if (folder.at(1) == QLatin1Char(':') && QFileInfo::exists(share)) {
+            for (const auto& [source, target] : {std::pair{file, u8(share + QStringLiteral("/new"))}, std::pair{u8(share) + leaf, u8(folder + QStringLiteral("/new"))}}) {
+                const auto r = salvageAsNewWorkspace(source, target, "song.db", sqliteStoreOpener());
+                QVERIFY2(!r.ok() && r.error().code == "ws.restore.target", target.c_str());
+            }
+            qInfo("the network share of this computer was tried");
+        } else {
+            qInfo("this computer's own network share can't be reached: not tried");
+        }
+#endif
         QCOMPARE(QDir(folder).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot), before);
         QVERIFY(verifyBackupFolder(backup->directory, sqliteStoreOpener()).ok());
         // Beside it is a good place, also by a relative path.

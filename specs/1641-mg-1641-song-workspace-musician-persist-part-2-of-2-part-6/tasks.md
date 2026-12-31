@@ -70,6 +70,8 @@ the event. These are patches of the product; they run only on the owner's approv
 
 ## Phase 5: Polish
 
+- [ ] T011 [US2] `targetInsideTheBackupIsRefused` also names the backup through `\\localhost\C$` (as target and as source; it says so when the
+  share can't be reached); `checkRestoreTarget` in src/workspace/restore.cpp compares each parent folder by identity (`holdsByIdentity`)
 - [ ] T008 Re-configure, build `mg_qt_tests`, run `^backlog\.cap_0229\.ac06_` and the reruns; add the honesty-reasons entry
   (`tests/r6/end_user_paths/honesty-reasons.json`) and run `^governance\.(interface_index|r6_test_honesty)$`.
 
