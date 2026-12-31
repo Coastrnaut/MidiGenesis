@@ -3490,6 +3490,12 @@ END OF SONG
                 check(!j.resolved && j.unresolvedNote.find("repeats a bar or goes back") != std::string::npos,
                       "BAR 3 twice, held: a BARS line between the two: " + (j.resolved ? std::string("taken") : j.unresolvedNote));
             }
+            for (const char* overlay : {"SWELL 1 40 > 120 16", "CC 11 1 40 > 120 16"}) {  // MG-4208 T004, T014: a line that sets something and writes no note
+                const std::string song = bassSong("4/4", "PAT bassA BASS\n" + one + two + "BAR 3\n" + overlay + "\nBAR 3\n" + more, 3);
+                const Join j = joinContinued(pieces(song, "120 16\nBAR 3", 10, false), "funk");
+                check(!j.resolved && j.unresolvedNote.find("repeats a bar or goes back") != std::string::npos,
+                      std::string("BAR 3 twice, held: ") + overlay + " between the two: " + (j.resolved ? std::string("taken") : j.unresolvedNote));
+            }
             const std::string content = bassSong("4/4", "PAT bassA BASS\n" + one + two + "BAR 3\nBAR 3 A1\n" + more, 3);
             check(!joinContinued(pieces(content, "BAR 3\nBAR 3", 8, false), "funk").resolved, "BAR 3 twice, held: a chord on the second line");
             for (const char* d : {"industrial", "mixed", "unknown", ""})  // the lane is known in both dialects
