@@ -482,6 +482,7 @@ void AiAnswerBox::remove() {
     tellKept(ai::apiroute::kDropped);
     clear();
     emit said(tr("The reply was deleted. The song is unchanged."));
+    emit deleted();
 }
 
 bool AiAnswerBox::mayDrop(Leave how) {

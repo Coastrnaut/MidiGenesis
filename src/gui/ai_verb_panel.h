@@ -246,6 +246,7 @@ private:
     void layAside();
     bool takeBack(const QString& said);  // true: the answer of the branch in front is shown, after `said` on the status line
     void markShown();                    // the answer on the screen counts as seen when there is nothing to apply
+    void offerNextKept();                // after a stored answer was applied, put aside or deleted
     void sayWhoWaits();
     void refuseForGoneBranch();
     std::shared_ptr<VerbTransport> transport_;

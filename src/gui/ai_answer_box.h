@@ -91,6 +91,7 @@ signals:
     void aboutToAsk();                 // MG-5292: the question whether the answer may be lost comes next; its tab comes to the front
     void said(const QString& status);  // what Copy and Delete did
     void saved(const QString& file);   // save() wrote it
+    void deleted();                    // MG-4958: after `said`, when Delete removed the answer
     // MG-4803: once per answer: it is safe now, or the person let it go. `way` is one of ai::apiroute's (in_song, file, ...).
     void kept(const std::string& callId, const std::string& way);
 

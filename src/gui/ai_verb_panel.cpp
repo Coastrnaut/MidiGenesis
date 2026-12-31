@@ -12,6 +12,7 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QScopeGuard>
 #include <QSpinBox>
@@ -280,6 +281,9 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     connect(cancel_, &QPushButton::clicked, this, [this] { cancel(); });
     connect(answerLabel_, &QLabel::linkActivated, this, [this](const QString& l) { openBarLink(l); });
     connect(answerBox_, &AiAnswerBox::said, this, [this](const QString& t) { setStatus(t); });
+    connect(answerBox_, &AiAnswerBox::deleted, this, [this] {
+        if (!claimed_.isEmpty()) offerNextKept();
+    });
     connect(answerBox_, &AiAnswerBox::kept, this, [this](const std::string& call, const std::string& way) {
         writeKeptLine(*song_, answerKey_, keptLinesOff_, keptFolder_, answeredBy_.get(), call, way);
     });
@@ -886,6 +890,19 @@ void AiVerbPanel::offerKeptAnswer() {
     // MG-5284 (FR-007): after the check, the first that can be applied (newest first); then whole ones whose facts are unknown; then
     // the ones that can't be applied, with the reason; then the rest. Only the first is put into the panel.
     (void)offerAnswers(resolveKeptAnswers(*song_, t->keptAnswers(song_->info().id.str()), createDialect_));  // T021: resolved first
+}
+
+// MG-4958: two branches can each have a stored answer. The next one is shown without a restart, after what became of the one before.
+void AiVerbPanel::offerNextKept() {
+    if (songInMemory_ || song_->readOnly() || busy() || check_ || answerBox_->hasAnswer()) return;
+    const auto t = transport_ ? transport_ : currentVerbTransport();
+    if (!t) return;  // offerKeptAnswer comes with the next connection
+    releaseClaim();
+    auto rest = resolveKeptAnswers(*song_, t->keptAnswers(song_->info().id.str()), createDialect_);
+    std::erase_if(rest, [](const auto& a) { return keptAnswerClaims().contains(q(a.file)); });  // shown elsewhere, or laid aside here
+    const QString before = statusText();
+    if (offerAnswers(rest)) setStatus(before + QLatin1Char(' ') + statusText());
+    updateHeader();
 }
 
 bool AiVerbPanel::offerAnswers(const std::vector<ai::apiroute::UnusedAnswer>& all) {
@@ -1742,7 +1759,10 @@ bool AiVerbPanel::applyResult() {
         announce(this, AlertLevel::Assertive, statusText());  // MG-4866
     }
     updateHeader();
+    const bool wasStored = !claimed_.isEmpty();
+    const QPointer<AiVerbPanel> here(this);
     emit songChanged();
+    if (here && wasStored) offerNextKept();
     return true;
 }
 
@@ -1750,6 +1770,8 @@ void AiVerbPanel::cancelResult() {
     if (busy()) return;
     if (!check_ && !answerBox_->hasAnswer()) return;
     bool putAside = false;
+    // A stored answer that stays unused (its file could not be marked) isn't followed: it would come back at once.
+    const bool wasStored = !claimed_.isEmpty(), settled = !answerBox_->hasAnswer() || answerBox_->routeFile().endsWith(QStringLiteral(".used.txt"));
     if (song_->readOnly() && !answerBox_->routeFile().isEmpty()) {
         answerBox_->dropQuietly();  // N10: a read-only window marks and writes nothing; the answer is offered again
     } else if (answerBox_->putAside()) {
@@ -1771,7 +1793,7 @@ void AiVerbPanel::cancelResult() {
     releaseClaim();  // T027: let go
     preview_->clear();
     if (!putAside) setStatus(tr("Result discarded. The song is unchanged."));
-    (void)takeBack({});
+    if (!takeBack({}) && wasStored && (settled || putAside)) offerNextKept();
     updateHeader();
 }
 

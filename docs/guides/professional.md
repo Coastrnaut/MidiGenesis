@@ -1139,7 +1139,8 @@ you typed into the field stays. The AI gets the song of the branch you see, and 
 above the text to be sent names it. If you switch before the request leaves, nothing is sent. If you switch while it runs, the
 answer waits for its branch: the tab names that branch, and Apply is on again when you go back to it. Meanwhile you can ask on
 the branch you see: the waiting answer stays as it is, and a line in the tab names its branch. If the branch is gone by
-then, the answer stays in the tab and no branch is changed. Brief and Write in the AI verbs tab always put their song on the
+then, the answer stays in the tab and no branch is changed. If two stored answers of the Claude API wait when you open the song, the
+next one is shown once you apply, put aside or delete the first. Brief and Write in the AI verbs tab always put their song on the
 main line.
 
 Tested by `backlog.mg_4428.ac01_window_two_authors`, `backlog.mg_4428.ac03_export_and_history_name_model` and
