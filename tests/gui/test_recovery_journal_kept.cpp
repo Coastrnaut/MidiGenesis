@@ -454,6 +454,56 @@ private slots:
         QCOMPARE(QFileInfo(w.document()->journalPath()).fileName(), QString("recovery-3.mgj"));
     }
 
+    // MG-4790: a recovery file that this version can't read keeps its bytes through the start, an autosave, a save, more work and a normal
+    // close, and only this window's own file goes. A file with a whole song and a newer version's record behind it is such a file too.
+    void unreadableFileSurvivesSaveAndClose() {
+        const auto record = [](const std::string& body) { return "MGJ1 " + std::to_string(body.size()) + " " + sha256Hex(body) + "\n" + body + "\n"; };
+        std::string newerSong = toJson(song(0)).dump();
+        const auto at = newerSong.find("\"schemaVersion\":");
+        QVERIFY(at != std::string::npos);
+        newerSong.replace(at, newerSong.find_first_of(",}", at) - at, "\"schemaVersion\":9999");
+        const std::vector<std::pair<std::string, bool>> files{  // the bytes, and whether a newer version wrote them
+            {"MGJ1 99999 deadbeef\n{\"tracks\":[", false}, {record(newerSong), true}, {record(toJson(song(0)).dump()) + record(newerSong), true}};
+        for (const auto& [data, newer] : files) {
+            QTemporaryDir d;
+            const QString journal = d.filePath("recovery.mgj");
+            const QByteArray before = QByteArray::fromStdString(data);
+            {
+                QFile f(journal);
+                QVERIFY(f.open(QIODevice::WriteOnly));
+                QCOMPARE(f.write(before), qint64(before.size()));
+            }
+            MainWindow w(opts(d));
+            int offered = 0;
+            w.setRecoveryOfferDecider([&] {
+                ++offered;
+                return JournalOffer::Keep;
+            });
+            QVERIFY(!w.checkRecovery());
+            QCOMPARE(offered, 0);
+            const QStringList aside = QDir(d.path()).entryList({"recovery.unreadable-*.mgj"}, QDir::Files);
+            QCOMPARE(aside.size(), newer ? 0 : 1);
+            const QString kept = newer ? journal : d.filePath(aside.first());
+            QVERIFY2(w.statusText().contains(QFileInfo(kept).fileName()), qPrintable(w.statusText()));
+            QCOMPARE(bytes(kept), before);
+            for (const int pitch : {5, 7}) {
+                w.document()->setComposition(song(pitch), "work");
+                QVERIFY(w.document()->autosave().ok());
+                const QString own = w.document()->journalPath();
+                QVERIFY(QFileInfo(own) != QFileInfo(kept) && QFile::exists(own));
+                QCOMPARE(bytes(kept), before);
+                if (pitch == 5) {
+                    QVERIFY(w.document()->save(d.filePath("song.mgproj")).ok());
+                } else {
+                    w.setCloseDecider([] { return 1; });
+                    QVERIFY(w.close());
+                }
+                QVERIFY(!QFile::exists(own));
+                QCOMPARE(bytes(kept), before);
+            }
+        }
+    }
+
     // MG-4496 (ruling 510, R1): after an unreadable recovery file, a later crash is still offered at the next start.
     void laterCrashOfferedAfterAnUnreadableFile() {
         QTemporaryDir d;
