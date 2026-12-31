@@ -526,6 +526,23 @@ AttemptsSeen attemptsSeen(const std::filesystem::path& runDir, int cell);
 bool startedLogGone(const std::filesystem::path& runDir);
 // A song was sent and nothing says which one: the log is gone or can't be read, or an unexplained start line names no song.
 bool startsUnknown(const std::filesystem::path& runDir);
+// MG-5375: the songs of a plan, each in one group. unsent: over all its attempts, none was ever started or is uncertain, and the records of
+// the run are complete, so it can go into a new plan. sent: an attempt surely started and its end is recorded. uncertain: everything else.
+struct SongGroups {
+    std::vector<int> unsent, uncertain, sent;
+    bool inUse = false;  // another run holds the folder, or that can't be told: no list
+};
+// Reads the records only; the caller sees to it that no other run starts meanwhile. ownRun: asked by the run that is going, whose end
+// isn't in events.log yet.
+SongGroups songGroupsNow(const std::filesystem::path& runDir, bool ownRun);
+// The same while no other run can start in the folder. `owner`: the token of the run that asks and holds runner.lock; "" for a command that
+// holds no lock. Leaves nothing in the folder.
+SongGroups songGroups(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {}, const std::string& owner = "");
+// The record says that this attempt was refused before the program or the request started, and nothing in it speaks against that.
+bool surelyNeverStarted(const Json& record);
+std::string songRanges(const std::vector<int>& songs);  // "2-4, 7"
+// What helps when the planned command line has changed: which songs to plan again, and which not.
+std::string wayOnText(const SongGroups& songs, bool study);
 // The lost records that the approval of this plan does not list.
 std::vector<LostRecord> undecidedRecords(const std::filesystem::path& runDir, const std::string& planSha256);
 // factory.record_unreadable for the first lost record that the approval of this plan does not list.

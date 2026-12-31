@@ -247,7 +247,115 @@ std::vector<std::pair<int, int>> withoutFolder(const fs::path& runDir, const Sta
     return out;
 }
 
+// MG-5375: "nobody started this song" is proven only by records without a gap.
+bool recordsComplete(const fs::path& runDir, const std::vector<int>& songs, bool ownRun) {
+    if (startsUnknown(runDir)) return false;
+    const auto status = Json::parse(guard::look(runDir / "status.json", kMaxRecordBytes).text);
+    if (!status.ok() || !status.value().isObject()) return false;
+    const Json& st = status.value();
+    const std::string state = st["state"].isString() ? st["state"].asString() : std::string();
+    if (state.empty() || (state == "running" && !ownRun)) return false;
+    std::error_code ec;
+    const guard::Look log = guard::look(runDir / "events.log", kMaxRecordBytes);
+    if (!log.usable()) return false;
+    if (log.state == guard::State::Readable && (log.text.empty() || log.text.back() != '\n')) return false;  // cut off
+    bool runs = false, ended = false;
+    std::istringstream lines(log.text);
+    for (std::string line; std::getline(lines, line);) {
+        std::istringstream row(line);
+        std::string time, kind;
+        if (!std::getline(row, time, '\t') || !std::getline(row, kind, '\t')) return false;
+        if (kind == "runner_start") runs = true, ended = false;
+        // A runner that was superseded writes its end behind the start of the next one.
+        if (kind == "runner_end" && line.find("factory.runner_superseded") == std::string::npos) ended = true;
+    }
+    const StartLog told = startLog(runDir);
+    bool attempts = false;
+    for (const int song : songs) {
+        bool listed = true;
+        for (const auto& a : attemptFolders(runDir, song, &listed)) {
+            attempts = true;
+            if (told.named.count(a)) continue;
+            const auto rec = Json::parse(guard::look(cellFolder(runDir, song) / ("attempt-" + std::to_string(a.second)) / "record.json", kMaxRecordBytes).text);
+            if (!rec.ok() || !surelyNeverStarted(rec.value())) return false;  // a line of the log is lost
+        }
+        if (!listed) return false;
+    }
+    if (runs) return ended || ownRun;
+    return state == "planned" && !attempts && told.starts.empty() && !fs::exists(runDir / "runner.epoch", ec) && !ec;
+}
+
 }  // namespace
+
+bool surelyNeverStarted(const Json& r) {
+    if (!outcomeProblem(r).empty()) return false;
+    const std::string state = r["state"].asString();
+    if (state != "refused" && state != "failed") return false;
+    // This code is written only in the last check before the start, so it proves it in records from before MG-5375 too.
+    if (!(r["sent"].isBool() && !r["sent"].asBool()) && r["code"].asString() != "factory.argv_mismatch") return false;
+    if (r["cost_usd_eq"].isNumber() ? r["cost_usd_eq"].asDouble() != 0 : !r["cost_usd_eq"].isNull()) return false;
+    return !r["reply_sha256"].isString() && !r["bench"]["reached_model"].asBool(false);
+}
+
+SongGroups songGroupsNow(const fs::path& runDir, bool ownRun) {
+    SongGroups out;
+    const auto pin = Json::parse(guard::look(runDir / "run.json", kMaxRecordBytes).text);
+    if (!pin.ok()) return out;
+    std::vector<int> songs;
+    for (const auto& c : pin.value()["cells"].asArray()) songs.push_back(static_cast<int>(c["number"].asInt()));
+    const bool complete = recordsComplete(runDir, songs, ownRun);
+    for (const int song : songs) {
+        bool sent = false, never = complete;
+        std::error_code ec;
+        for (fs::directory_iterator it(cellFolder(runDir, song), ec), end; !ec && it != end; it.increment(ec)) {
+            std::error_code in;
+            if ((it->is_directory(in) || in) && attemptOf(it->path()) == 0) never = false;  // what this is, nobody knows
+        }
+        if (ec && !notThere(ec)) never = false;
+        // All attempts, not the last one only: a rerun that was refused says nothing about the attempt before it.
+        for (int k = 1, last = attemptsSeen(runDir, song).last; k <= last; ++k) {
+            const fs::path dir = cellFolder(runDir, song) / ("attempt-" + std::to_string(k));
+            const auto rec = Json::parse(guard::look(dir / "record.json", kMaxRecordBytes).text);
+            if (!rec.ok() || !outcomeProblem(rec.value()).empty() || rec.value()["cell"].asInt() != song || rec.value()["attempt"].asInt() != k) {
+                never = false;
+                continue;
+            }
+            const Json& r = rec.value();
+            const std::string state = r["state"].asString();
+            if (state == "replied" || state == "held" || r["reply_sha256"].isString() || (r["cost_usd_eq"].isNumber() && r["cost_usd_eq"].asDouble() > 0) ||
+                (state != "sending" && state != "uncertain" && r["bench"]["reached_model"].asBool(false)))
+                sent = true;
+            never = never && surelyNeverStarted(r);
+            for (const char* file : {"stream.jsonl", "reply.txt", "recovery.json", kReplyReceiptFile})
+                if (fs::exists(dir / file, ec) || ec) never = false;  // something came, whatever the record says
+        }
+        (sent ? out.sent : never ? out.unsent : out.uncertain).push_back(song);
+    }
+    return out;
+}
+
+std::string songRanges(const std::vector<int>& songs) {
+    std::string out;
+    for (std::size_t i = 0; i < songs.size();) {
+        std::size_t j = i;
+        while (j + 1 < songs.size() && songs[j + 1] == songs[j] + 1) ++j;
+        out += (out.empty() ? "" : ", ") + std::to_string(songs[i]) + (j > i ? "-" + std::to_string(songs[j]) : std::string());
+        i = j + 1;
+    }
+    return out;
+}
+
+std::string wayOnText(const SongGroups& songs, bool study) {
+    std::string out = "Approving this plan again does not help, because it keeps the old command line. ";
+    if (songs.inUse) return out + "This run folder is in use now, so its unsent songs can't be listed. Give the command again when that run has ended.";
+    out += songs.unsent.empty() ? std::string("No song of this plan is surely unsent.")
+                                : "Make a song list with only the unsent songs (" + songRanges(songs.unsent) +
+                                      "), plan it in a new run folder and approve that plan. After that, do not run this folder again, or you pay for these songs twice.";
+    if (!songs.uncertain.empty())
+        out += " Not known whether these were sent: " + songRanges(songs.uncertain) + ". Look at your account before you make them again.";
+    if (study) out += " A new plan of a study needs its own protocol record.";
+    return out;
+}
 
 bool startedLogGone(const fs::path& runDir) {
     std::error_code ec;

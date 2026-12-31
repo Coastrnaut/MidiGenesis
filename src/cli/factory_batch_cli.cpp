@@ -84,6 +84,16 @@ const char* kUsage =
     "       (run, rerun and interleave take --gate-ref TEXT: the gate record of this build, recorded as gated in every\n"
     "        attempt's build block; without it the build is recorded as not gated)\n";
 
+// MG-5375: whether the approval covers the command lines of this plan. A plan without them (a mock arm) prints nothing new.
+std::string commandLinesLine(const std::filesystem::path& run) {
+    auto text = platform::readLimited(run / "run.json", std::size_t{64} << 20);
+    const auto pin = text.ok() ? Json::parse(text.value()) : Result<Json>::fail("factory.run", "no plan");
+    if (!pin.ok() || pin.value()["cells"].size() == 0 || !pin.value()["cells"].asArray().front().contains("argv_sha256")) return "";
+    return pin.value()["plan_version"].asInt(1) >= fac::kPlanVersionArgv
+               ? "the plan sha256 covers the command lines\n"
+               : "the plan sha256 does not cover the command lines; each one is compared with the plan right before its song is sent\n";
+}
+
 // MG-3909: the plan line of an alias arm (fixed-id arms print nothing new).
 std::string aliasLine(const fac::Arm& a) {
     return "model: alias: " + a.modelAlias + " (the CLI resolves it at send time; each cell records the model that answered)\n";
@@ -451,7 +461,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (auto text = platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())
             if (auto planned = Json::parse(text.value()); planned.ok() && planned.value()["arm"]["allow_continuation"].asBool(false))
                 out << kContinuationLine << joinChecksLine(planned.value()["arm"]);
-        out << "consent recorded: this exact plan is approved (any other bytes are refused)\n" << fac::kRestartCostText << "\n";
+        out << "consent recorded: this exact plan is approved (any other bytes are refused)\n" << commandLinesLine(run) << fac::kRestartCostText << "\n";
         if (const std::string dir = fac::consentConfigDir(run); !dir.empty())  // MG-3911: which login, by its path
             out << "Claude Code config folder: " << dir << "\n";
         return 0;
@@ -712,7 +722,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     const auto& r = res.value();
     if (ro.dryRun) {
         auto pin = fac::runStatus(run);
-        out << "factory arm label " << arm.value().label << "\nplan sha256 " << r.planSha256 << "\n";
+        out << "factory arm label " << arm.value().label << "\nplan sha256 " << r.planSha256 << "\n" << commandLinesLine(run);
         if (!arm.value().modelAlias.empty()) out << aliasLine(arm.value());  // MG-3909
         out << plannedUseLine(arm.value());
         out << fac::kRestartCostText << "\n";

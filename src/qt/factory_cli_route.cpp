@@ -69,7 +69,7 @@ public:
             if (const std::string now = cliArgvSha256(args); !planned.empty() && now != planned)
                 return makeFailure(FailureKind::PolicyRefused, "factory.argv_mismatch",
                                    "the command line differs from the approved plan (planned " + planned + ", now " + now +
-                                       "); read the plan and approve it again with `factory consent --run DIR --plan-sha256 SHA`; nothing was sent");
+                                       "); nothing was sent now");  // MG-5375: the run adds what helps, with the songs
             // MG-4562, MG-4852: another song could not be stored, STOP, PAUSE, the window's Stop, a withdrawn consent ... since the
             // runner booked this one. Last, because the checks above take a moment, so that no other check follows it.
             if (look)

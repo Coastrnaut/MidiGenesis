@@ -750,8 +750,13 @@ run was sent. Each cell record holds `effort_control` (`passed`, `not_controlled
 `effort` (the level passed, or empty).
 The plan shows the command-line hash of every call (MG-4574): each cell line of `factory plan` reads
 `cell N request_sha256 <hash> argv_sha256 <hash>  <title>` (`argv_sha256 -` for a mock arm), followed by cell 1's command
-line, one argument per line, and both are part of the plan that `factory consent` approves. A send with another command line
-is refused with `factory.argv_mismatch` (exit 4) before Claude Code starts; read the plan and approve it again. A `cli` run
+line, one argument per line. Both are pinned in `run.json`. For a pool that names `"plan_version": 2`, as `factory import`
+writes it, the plan hash that `factory consent` approves covers them too. For a pool without `plan_version` the plan hash
+leaves them out, so that earlier approvals stay valid; there the check before each send protects them. `factory plan` and
+`factory consent` say which of the two it is. A send with another command line is refused with `factory.argv_mismatch`
+(exit 4) before Claude Code starts. Approving again does not help: make a pool with only the unsent songs, plan it in a new
+run folder, approve that plan and leave the old folder alone. The message lists those songs. After an update of MidiGenesis
+that builds other command lines, `factory run`, `rerun` and `plan` refuse the old folder with the same code. A `cli` run
 folder planned before command lines were pinned is refused with `factory.plan_without_argv` (exit 4); plan it again in a new
 run folder.
 A `cli` run starts only

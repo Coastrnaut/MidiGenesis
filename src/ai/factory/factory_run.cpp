@@ -502,7 +502,8 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     // MG-4116: Claude Code changed during the run and the check before the song refused it. The next song would meet the same
     // refusal, so the run stops with the songs that are left untouched.
     // MG-4574: the command line differs from the approved plan; nothing started, the person approves the plan again.
-    if (f.code == "factory.argv_mismatch") return {"argv_mismatch", "refused", "pause", "read the plan and approve it again, " + again};
+    if (f.code == "factory.argv_mismatch") return {"argv_mismatch", "refused", "pause", "nothing was sent now; approving this plan again does not help; plan the unsent songs in a new "
+                                                                                       "run folder and approve that plan (the run's message lists them)"};
     // MG-4562: the run was told to stop between the booking of this song and its start; the reason to stop is the run's, not this song's.
     if (f.code == kRunStoppingCode) return {"run_stopping", "refused", "", "nothing was sent; read why the run stopped, " + again};
     // MG-4698: the program was ended before the request; the run pauses and the cells not sent wait. The next song would
@@ -725,6 +726,16 @@ Result<std::vector<std::string>> plannedCliArgs(const Arm& arm, const std::strin
     return built.args->args;
 }
 
+// MG-4574: a plan without its pinned command lines.
+static Json withoutCommandLines(const Json& pin) {
+    Json copy = Json::parse(pin.dump()).value();  // a deep copy: Json copies share their object
+    if (copy.contains("cells") && copy["cells"].isArray())
+        for (Json& row : copy.mutObject()["cells"].mutArray())
+            if (row.isObject())
+                for (const char* key : {"argv_sha256", "argv", "argv_error"}) row.mutObject().erase(key);
+    return copy;
+}
+
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const fs::path& runDir,
                      int pilot, const std::string& purpose, const std::string& poolSchema, const std::string& protocolSha256,
                      const std::string& pinLockSha256, const Json& interleave, const Json& caps, bool replanCaps,
@@ -835,6 +846,9 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         }
         if ((*old)["purpose"].asString() == "study" && !old->contains("study"))
             return Result<Json>::fail("study.unpinned", "this study run was planned without a protocol and pin-lock record; it is not a study");
+        if (!(*old == again) && withoutCommandLines(*old) == withoutCommandLines(again))  // MG-5375: another MidiGenesis planned it
+            return Result<Json>::fail("factory.argv_mismatch", "this MidiGenesis builds other command lines than the plan in this folder has; nothing was written or sent. " +
+                                                                   wayOnText(songGroups(runDir, systemNow()), (*old)["purpose"].asString() == "study"));
         if (!(*old == again))
             return Result<Json>::fail("factory.mixed", "this run folder belongs to another factory arm label or pool; runs never pool");
         if (recap) {
@@ -1056,12 +1070,7 @@ std::string planSha256(const Json& pin) {
     if (pin.contains("plan_version") && pin["plan_version"].asInt(1) >= kPlanVersionArgv) return sha256Hex(pin.dump());
     // MG-4574: a plan without a version hashes as before MG-4574: its pinned command lines are left out of the hash and are
     // checked at each send instead (factory.argv_mismatch), so a pool recorded before keeps its plan hash and its approval.
-    Json copy = Json::parse(pin.dump()).value();  // a deep copy: Json copies share their object
-    if (copy.contains("cells") && copy["cells"].isArray())
-        for (Json& row : copy.mutObject()["cells"].mutArray())
-            if (row.isObject())
-                for (const char* key : {"argv_sha256", "argv", "argv_error"}) row.mutObject().erase(key);
-    return sha256Hex(copy.dump());
+    return sha256Hex(withoutCommandLines(pin).dump());
 }
 
 
@@ -1736,6 +1745,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::mutex m;
     std::size_t next = 0;
     std::string halt, haltCode, haltMessage;
+    bool argvChanged = false;  // MG-5375: a song was refused because its command line isn't the planned one
     std::string gateMessage;  // MG-4810: the reason why no next song starts; the songs sent before are put in when the last one has ended
     // MG-4562: an ended song has found a reason to stop the run. Set before that song waits for m, which another job may hold through a slow
     // usage reading; the song then sets halt under m. Only lastLook() asks it, for a song that is booked and not yet started: a song
@@ -2897,7 +2907,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (settled) b["usage_after_source"] = Json(after->source);  // MG-3929
                 rec["budget"] = b;
             }
-            if (heldBack) {  // MG-5245 FR-017: it never started, so nothing is kept back for it
+            // MG-5375 FR-004: refused before the start, the route knows of no start, and nothing came. Only this attempt counts 0.
+            const bool neverStarted = !resp.ok && !out.reachedModel.value_or(false) && failedBeforeSending(resp.failure) && out.rawStream.empty() &&
+                                      !resp.usage.reported && !out.costUsdEq && resp.model.empty();
+            if (heldBack || neverStarted) {  // MG-5245 FR-017: it never started, so nothing is kept back for it
+                rec["sent"] = Json(false);
                 rec["cost_usd_eq"] = Json(0);
                 rec["budget"]["settled"] = Json(true);
             }
@@ -3002,6 +3016,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     halt = "stopped"; haltCode = "factory.login";
                     haltMessage = at + "; the run stops; log in again" + stays;
                 } else if (code == "factory.argv_mismatch") {  // MG-4574: a pause, as consent.stale
+                    argvChanged = true;
                     halt = "paused"; haltCode = code;
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + resp.failure.message;
                 } else if (code == "identity.write_failed") {  // MG-1228: nothing started; every later song would be refused the same way
@@ -3315,6 +3330,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         appendEvent(run, now(), "runner_end", 0, 0, res.state, res.code);
         return res;
     }
+    if (argvChanged)  // MG-5375: this run's songs have ended and it still holds its lock, so the list can't grow old meanwhile
+        res.message += (res.message.empty() || res.message.back() == '.' ? " " : ". ") + wayOnText(songGroups(run, now(), opt.liveness, owner), pin.value()["purpose"].asString() == "study");
     // MG-5006: the message is stored first. runner_end (or the stop line) says that the person was told, so a program that ends between
     // the two tells it again at the next start.
     const auto keepStatus = [&] {

@@ -271,6 +271,25 @@ std::optional<bool> runnerAlive(const fs::path& runDir, std::int64_t now, const 
     return !l.ok() || holderAlive(l.value(), now, live);  // unreadable: treated as held, never silently freed
 }
 
+SongGroups songGroups(const fs::path& runDir, std::int64_t now, const Liveness& live, const std::string& owner) {
+    SongGroups busy;
+    busy.inUse = true;
+    std::lock_guard<std::mutex> lock(lockMutex());
+    if (!owner.empty()) {  // the run that is going; if it lost its lock, another one may send meanwhile
+        if (!lockIsOurs(readLock(runDir), owner).ok()) return busy;
+        const SongGroups own = songGroupsNow(runDir, true);
+        return lockIsOurs(readLock(runDir), owner).ok() ? own : busy;
+    }
+    // Every run needs this claim before it can write runner.lock. runner.lock itself isn't taken: that would leave runner.epoch in a folder
+    // that was never run.
+    const Claim claim(runDir, "list-" + std::to_string(platform::currentProcessId()) + "-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    if (!claim.ours()) return busy;
+    const auto held = readLock(runDir);
+    if (held.ok() ? holderAlive(held.value(), now, live) : held.error().code != "factory.runner_lost") return busy;
+    const SongGroups out = songGroupsNow(runDir, false);
+    return claim.ours() ? out : busy;
+}
+
 std::string replyReceiptMismatch(const fs::path& runDir, int cell, int attempt, const Json& record) {
     const fs::path dir = attemptDir(runDir, cell, attempt);
     auto receipt = loadJson(dir / kReplyReceiptFile);
