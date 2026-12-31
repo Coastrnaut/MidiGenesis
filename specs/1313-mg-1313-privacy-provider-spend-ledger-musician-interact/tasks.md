@@ -36,13 +36,12 @@
 
 ## Phase 4: Resume and what is kept (P1)
 
-**Goal**: the settings hold after a stop, and the offline roles stay named. **Independent test**: test_role_tool_option.
+**Goal**: the settings hold after a stop, and the offline roles stay named. **Independent test**: test_composer_resume_run, test_role_tool_option.
 
-- [ ] T011 [US2] Test in tests/gui/test_role_tool_option.cpp: a run stopped after 1 of 2 saved requests of a role and resumed with a new window sends at most 1 more for it, though looser settings were saved meanwhile; a record without the
-  field takes the settings of now; a record whose field can't be read isn't offered [planted: the field not written; the count starting at 0 on resume] (FR-002, FR-006)
+- [ ] T011 [US2] Test in tests/gui/test_composer_resume_run.cpp: a run stopped after 1 of 2 saved requests of a role and resumed with a new window sends at most 1 more for it, though looser settings were saved meanwhile [planted: the field not written; the count starting at 0 on resume] (FR-002, FR-006)
 - [ ] T012 [US1] Test in tests/gui/test_role_tool_option.cpp: after the run and after reopening the song the offline role and its reason are named [planted: `offlineRoles` without the roles offline by setting] (FR-006, SC-004)
 - [ ] T013 [US2] `role_limits` in the resume record, `stricterLimits`, `offlineRoles` in src/gui/composer_session.cpp and src/orchestration/roles/role_configuration.cpp
-- [ ] T014 [US2] Test in tests/gui/test_role_tool_option.cpp: a resume after every role was set to offline ends offline, asks nothing and sends nothing [planted: MG-4765's refusal not asked for the case] (Edge Cases)
+- [ ] T014 [US2] Test in tests/gui/test_composer_resume_run.cpp: a resume after every role was set to offline ends offline, asks nothing and sends nothing [planted: MG-4765's refusal not asked for the case] (Edge Cases)
 
 ## Phase 5: Pages and proof
 

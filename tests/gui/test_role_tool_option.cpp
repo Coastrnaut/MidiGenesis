@@ -14,6 +14,7 @@
 #include "../support/role_recorder.h"
 #include "composer_session.h"
 #include "document.h"
+#include "midigenesis/workspace/session_record.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/orchestration/provider_handoff.h"
 #include "midigenesis/orchestration/resume_routing.h"
@@ -215,6 +216,13 @@ void TestRoleToolOption::offlineRoleSendsNothing() {
         if (QTest::currentTestFailed()) return;
         const QString named = QStringLiteral("Lead composer (set to offline)");
         QCOMPARE(w.composerSession()->findChild<QLabel*>("sessionPlan")->text().contains(named), offline);
+        const auto draft = w.document()->draft(QString::fromUtf8(ws::kSessionDraftKey));  // FR-006: what the opened song names again
+        QVERIFY(draft.has_value());
+        const auto kept = ws::parseSessionRecord(draft->toStdString());
+        QVERIFY(kept.ok());
+        int listed = 0;
+        for (const auto& o : kept.value().offlineRoles) listed += o.role == "lead_composer" && o.reason == "set to offline" ? 1 : 0;
+        QCOMPARE(listed, offline ? 1 : 0);
         QVERIFY2(offline ? ai->of("lead_composer") == 0 : ai->of("lead_composer") > 0,
                  qPrintable(QStringLiteral("offline %1: %2 request(s) of the lead composer").arg(offline).arg(ai->of("lead_composer"))));
     }

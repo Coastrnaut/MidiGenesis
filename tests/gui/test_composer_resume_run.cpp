@@ -21,6 +21,7 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
+#include "midigenesis/orchestration/role_configuration.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -52,10 +53,12 @@ public:
         ai::StructuredResponse r;
         r.isMock = true;
         r.providerName = name();
+        ++byRole_[req.role];
         if (req.tools.empty()) return answer(r);
         ++toolSends_;
         if (blockAfter_ >= 0 && toolSends_ == blockAfter_ + 1) {
             --toolSends_;  // refused before the request: not a send
+            --byRole_[req.role];
             blocked = true;
             lock.unlock();
             while (!release.load()) std::this_thread::sleep_for(std::chrono::milliseconds(5));
@@ -87,6 +90,10 @@ public:
         std::lock_guard<std::mutex> l(mutex_);
         return toolSends_;
     }
+    std::map<std::string, int> byRole() const {  // requests of each role
+        std::lock_guard<std::mutex> l(mutex_);
+        return byRole_;
+    }
     std::atomic<bool> blocked{false}, release{false};
 
 private:
@@ -111,6 +118,7 @@ private:
     int blockAfter_;
     int calls_ = 0, toolSends_ = 0, serial_ = 0;
     bool proposed_ = false;
+    std::map<std::string, int> byRole_;
 };
 
 // One durable session with one task; every role's loops are recorded on it (loop ids carry the role).
@@ -173,6 +181,28 @@ int stagedWithReason(const ComposerSessionService& svc) {
     return n;
 }
 
+// The person saves this for every role of the run: `requests` with the AI of the run, or offline (0).
+bool saveForRoles(ws::WorkspaceService& song, const ai::ProviderProfile& ai, int requests) {
+    ai::ProviderProfileRegistry registry;
+    if (!registry.add(ai).ok()) return false;
+    orch::RoleConfigService saved(song.store());
+    for (const auto& role : orch::aiSongSessionRoles()) {
+        const auto* profile = orch::findRoleProfile(role);
+        if (!profile || !profile->mayUseProvider) continue;
+        const auto before = saved.current(role);
+        if (!before.ok()) return false;
+        orch::RoleConfiguration c = orch::defaultRoleConfiguration(role);
+        if (requests > 0) {
+            c.providerProfile = ai.id;
+            c.model = ai.model;
+            c.budget.maxRequests = requests;
+            c.settings.toolsEnabled = true;
+        }
+        if (!saved.save(c, before.value() ? before.value()->version : 0, orch::TaskActor::user(), true, registry, {}).ok()) return false;
+    }
+    return true;
+}
+
 void waitIdle(ComposerSessionService& svc) {
     QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
     QCoreApplication::processEvents();
@@ -185,6 +215,8 @@ class TestComposerResumeRun : public QObject {
 private slots:
     void interruptedRunResumesAtTheNextTurn_data();
     void interruptedRunResumesAtTheNextTurn();
+    void savedRoleSettingsHoldAfterAStop_data();
+    void savedRoleSettingsHoldAfterAStop();
 };
 
 // MG-3947: a run over a song with a locked track is resumed over that lock too.
@@ -333,6 +365,71 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
     QCOMPARE(second->calls(), before);
     qInfo("composer resume: %d turn(s) before the interruption, %d after the resume, %zu loop(s) finished; mock provider only",
           firstSends, second->toolSends(), loops.size());
+}
+
+// MG-1313 FR-002, FR-006: 2 saved requests for each role, stopped after 1. Whatever is saved until the resume, the run keeps the
+// stricter of both, and what was sent before the stop counts.
+void TestComposerResumeRun::savedRoleSettingsHoldAfterAStop_data() {
+    QTest::addColumn<int>("savedMeanwhile");
+    QTest::newRow("more requests saved meanwhile") << 5;
+    QTest::newRow("offline saved meanwhile") << 0;
+}
+
+void TestComposerResumeRun::savedRoleSettingsHoldAfterAStop() {
+    QFETCH(int, savedMeanwhile);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    ai::ProfileCapabilities caps;
+    caps.toolUse = true;
+    const auto chosen = ai::makeProviderProfile(ai::ProviderKind::LocalCompatible, "http://localhost:1234", "resume-fixture", caps);
+    QVERIFY2(chosen.ok(), chosen.ok() ? "" : chosen.error().code.c_str());
+    const QString profile = QString::fromStdString(chosen.value().id);
+    DurableTask dt;
+    std::map<std::string, int> sent;
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(dir.path()).ok());
+        QVERIFY(saveForRoles(*doc.workspaceService(), chosen.value(), 2));
+        const auto made = makeDurableTask(*doc.workspaceService());
+        QVERIFY(made.has_value());
+        dt = *made;
+        ComposerSessionService svc(&doc);
+        svc.setDurableLoopTaskResolver(resolverFor(dt.task));
+        svc.setDurableLoopSession(dt.session);
+        auto first = std::make_shared<Responder>(false, 1);  // stopped while the second turn is in flight
+        ComposerSessionService::StartParams p;
+        p.useProvider = true;
+        p.useTools = true;
+        p.providerCalls = 32;
+        p.roles = orch::aiSongSessionRoles();
+        QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), p, first, {}, profile), qPrintable(svc.statusText()));
+        QTRY_VERIFY_WITH_TIMEOUT(first->blocked.load(), 120000);
+        svc.cancel();
+        first->release = true;
+        waitIdle(svc);
+        QCOMPARE(first->toolSends(), 1);
+        sent = first->byRole();
+        QVERIFY2(svc.resumeInfo().available, qPrintable(svc.resumeInfo().reason));
+        QVERIFY(saveForRoles(*doc.workspaceService(), chosen.value(), savedMeanwhile));
+    }
+
+    StudioDocument doc2;
+    QVERIFY(doc2.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc2(&doc2);
+    svc2.setDurableLoopTaskResolver(resolverFor(dt.task));
+    svc2.restoreFromWorkspace();
+    auto second = std::make_shared<Responder>(false, -1);
+    QVERIFY2(svc2.resumeRun(second, {}, profile), qPrintable(svc2.statusText()));
+    waitIdle(svc2);
+    if (savedMeanwhile == 0) {
+        QCOMPARE(second->calls(), 0);
+        QCOMPARE(svc2.providerModeText(), QStringLiteral("offline"));
+        QVERIFY2(svc2.roleNotice().contains(QStringLiteral("(set to offline)")), qPrintable(svc2.roleNotice()));
+        return;
+    }
+    QVERIFY(second->calls() > 0);
+    for (const auto& [role, n] : second->byRole()) sent[role] += n;
+    for (const auto& [role, n] : sent) QVERIFY2(n <= 2, qPrintable(QStringLiteral("%1: %2 requests").arg(QString::fromStdString(role)).arg(n)));
 }
 
 MG_QTEST_MAIN(test_composer_resume_run, TestComposerResumeRun)
