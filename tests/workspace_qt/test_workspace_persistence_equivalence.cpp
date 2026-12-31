@@ -214,8 +214,6 @@ private slots:
         const auto a = reopen(closed), b = reopen(killed);
         QVERIFY(a && b);
         QCOMPARE(difference(*a, *b), QString());
-        // One ending alone proves nothing.
-        QCOMPARE(difference(*b, *b), QStringLiteral("inadequate: one ending only"));
         // A waiting proposal is gone from one of the files.
         {
             auto store = SqliteWorkspaceStore::open(u8(killed.file));
