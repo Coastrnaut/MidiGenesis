@@ -10924,3 +10924,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-31 07:22 EST, PM: **next target `b7f1f5ef58`** (main; gate 38 green on `61ca852466`, same program code). Please run the 13 repaired tests first.
 
 - 2026-12-31 07:32 EST, PM: **next target `ee3f57000f`** (main; replaces `b7f1f5ef58`, only ledger and spec files changed since gate 38). Please run the 13 repaired tests first.
+
+- 2026-12-31 18:25 EST, PM: next build target main 38b31c4d2a (gate 39 green, 6,298 of 6,298, run 20261231T223911Z). It holds the cli.screen_default_report and test_offline_journey_window mends; please build and run the full suite there and report reds here.
