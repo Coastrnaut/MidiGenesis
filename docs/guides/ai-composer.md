@@ -1106,8 +1106,8 @@ project, so they survive closing the app and hold across every chain working on 
   arranger may use 5 requests"). Limits: requests, input tokens, output tokens and cost in micro-units of your price
   currency. 0 means unlimited; only the tab **AI verbs** with the Claude API sends nothing with a cost limit of 0. A role budget
   never lifts the session limit. In the studio a limit you type counts when you finish typing it (Enter, Tab, or a click
-  on another field or button); until then the stored limit stays in force. When a role's tokens left are below one turn,
-  its request is sent without tools, so no tool round is cut off and paid for.
+  on another field or button); until then the stored limit stays in force. When a role's tokens left are below two turns,
+  its request is sent without tools and asks for the answer, so no tool round is paid for without an answer after it.
 - **Reserve before sending.** When a chain is built with a workspace budget binding (factory layer
   `persistent_budget`, directly below `budget`), every attempt reserves its preflight estimate first: one request, the
   input estimate (a character heuristic, not a provider count), the full `max_tokens` and, when you entered a price,
