@@ -101,6 +101,8 @@ Result<bool> SessionOnlyKey::setRecord(bool on) const {
     return Result<bool>::fail("cred.record_failed", "the note about the session's key can't be written beside the settings " + s->fileName().toStdString());
 }
 
+QString SessionOnlyKey::recordPlace() const { return storedRecordPlace(*openUserSettings(settingsFile_)); }
+
 Result<bool> SessionOnlyKey::keep(const QString& key) {
     auto v = validateClaudeApiKey(key);
     if (!v.ok()) return Result<bool>::fail(v.error().code, v.error().message);
@@ -152,8 +154,13 @@ bool keyErrorIsItsOwnSentence(const std::string& code) { return code == kKeyStor
 Result<bool> enterClaudeKey(CredentialStore& store, const QString& target, const QString& key) {
     auto w = writeClaudeKey(store, target, key);
     if (!w.ok() || !store.sessionKey()) return w;
-    if (const auto c = store.sessionKey()->confirmStoredKey(); !c.ok())
-        return Result<bool>::fail(kKeyNotConfirmedCode, "the key is stored, but it is not used yet: " + c.error().message);
+    if (const auto c = store.sessionKey()->confirmStoredKey(); !c.ok()) {
+        // While a key of this session is in use, the settings show no button "Use the stored key".
+        if (store.sessionKey()->held())
+            return Result<bool>::fail(kKeyNotConfirmedCode, "The new key is not used yet: the key is stored, but it is not used yet: " + c.error().message);
+        return Result<bool>::fail(kKeyNotConfirmedCode, "The new key is stored, but it isn't used yet: a note beside the settings could not be written (" +
+                                                            store.sessionKey()->recordPlace().toStdString() + "). Press \"Use the stored key\" to try again.");
+    }
     return w;
 }
 

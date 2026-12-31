@@ -564,7 +564,7 @@ inline constexpr const char* kTakenOverSchema = "mg.factory.taken_over/1";
 // The same words in the plan's output, the guide and the spec.
 inline constexpr const char* kTakeOverLimits =
     "Only the old run folder was looked at; songs that were sent from another one can't be seen here. "
-    "Don't copy run folders: a copy of the old or the new folder can send the same songs again, and you pay twice. "
+    "Don't copy run folders or put a backup of one back: a copy of the old or the new folder can send the same songs again, and you pay twice. "
     "Don't lose the new folder: the old one never sends these songs again. "
     "End every run of the old folder first, also one that hangs: it could still send its next song. "
     "Don't approve or run the old folder with a MidiGenesis from before this command: it doesn't know which songs were taken.";

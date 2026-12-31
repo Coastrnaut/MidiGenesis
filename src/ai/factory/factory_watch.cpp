@@ -381,7 +381,7 @@ Status takeOver(const fs::path& newRun, const Json& pin, bool approvedBefore, st
     Json all = note.note.isObject() ? note.note : Json(JsonObject{{"schema", Json(kTakenOverSchema)}});
     all["plans"] = Json(std::move(plans));
     // A refusal after the first write: the old folder may be closed already.
-    const std::string kClosed = ". Perhaps neither folder sends these songs until this plan is approved";
+    const std::string kClosed = ". Until you approve this plan, it may be that neither folder sends these songs. Approve it again";
     const auto unwritten = [&](const fs::path& what, const Error& e) {
         return no(pathToUtf8(fs::path(what).make_preferred()) + " could not be written (" + e.message + "), so the plan is not approved; nothing was sent" + kClosed);
     };

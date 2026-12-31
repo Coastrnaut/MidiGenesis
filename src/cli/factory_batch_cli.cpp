@@ -101,8 +101,8 @@ std::string commandLinesLine(const std::filesystem::path& run) {
     const auto pin = text.ok() ? Json::parse(text.value()) : Result<Json>::fail("factory.run", "no plan");
     if (!pin.ok() || pin.value()["cells"].size() == 0 || !pin.value()["cells"].asArray().front().contains("argv_sha256")) return "";
     return pin.value()["plan_version"].asInt(1) >= fac::kPlanVersionArgv
-               ? "the plan sha256 covers the command lines\n"
-               : "the plan sha256 does not cover the command lines; each one is compared with the plan right before its song is sent\n";
+               ? "your approval of this plan covers the command lines too\n"
+               : "your approval doesn't cover the command lines; each one is compared with the plan right before its song is sent\n";
 }
 
 // MG-3909: the plan line of an alias arm (fixed-id arms print nothing new).

@@ -1107,8 +1107,9 @@ wrapped around any provider:
   - HTTP 400 from Claude's own address;
   - HTTP 400 from another address, when it names a spend limit or the context length.
 
-  Claude also doesn't bill a failed request of a batch, so it costs nothing at Claude's own address. After every
-  other error (500, 529, a lost connection, an error inside a started answer) the estimate is counted, because
+  Claude also doesn't bill a failed request of a batch, so it costs nothing at Claude's own address. A request that
+  expired or was canceled before Claude processed it is the exception: its highest possible cost stays booked. After
+  every other error (500, 529, a lost connection, an error inside a started answer) the estimate is counted, because
   nobody knows the cost. When an error names tokens, the estimate is counted, or the tokens when they cost more.
   The ledger holds counts and codes only, never prompt text or keys. It is a local estimate: your provider's console
   is the authoritative bill.

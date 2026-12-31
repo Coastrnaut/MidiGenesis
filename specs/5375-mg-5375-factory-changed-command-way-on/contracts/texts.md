@@ -7,7 +7,7 @@ Numbers of songs are written as ranges: `2-4, 7`.
 ## The way on (one text, used at the pause and in the old folder)
 
 ```text
-Approving this plan again does not help, because it keeps the old command line. Plan the unsent songs ({numbers}) in a new run folder with `factory plan --unsent-from` and approve that plan. From then on this folder doesn't send them any more. Only this run folder was looked at; songs that were sent from another one can't be seen here. If there are such songs, don't approve the new plan, because it would send them again.
+Approving this plan again does not help, because it keeps the old command line. Plan the unsent songs ({numbers}) in a new run folder with `factory plan --unsent-from` and approve that plan. From then on this folder doesn't send them any more. Only this run folder was looked at; songs that were sent from another one can't be seen here. If there are such songs, don't approve the new plan and don't run this folder again, because both would send them again.
 ```
 
 With uncertain songs, added at the end:
@@ -61,13 +61,13 @@ this MidiGenesis builds other command lines than the plan in this folder has; no
 Plan version 2:
 
 ```text
-the plan sha256 covers the command lines
+your approval of this plan covers the command lines too
 ```
 
 Without a plan version:
 
 ```text
-the plan sha256 does not cover the command lines; each one is compared with the plan right before its song is sent
+your approval doesn't cover the command lines; each one is compared with the plan right before its song is sent
 ```
 
 ## Guide (docs/cli/README.md)

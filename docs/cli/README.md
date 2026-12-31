@@ -780,9 +780,10 @@ leaves them out, so that earlier approvals stay valid; there the check before ea
 (exit 4) before Claude Code starts. Approving again does not help. Plan the unsent songs in a new run folder:
 `factory plan --arm ARM.json --pool POOL.json --run NEW_DIR --unsent-from OLD_DIR`, with the same `POOL.json` as before. The new
 plan holds only the songs that were surely never sent; the message lists them. Songs of which nobody knows whether they were sent
-are named and never taken. If some of the songs were sent from another folder, don't approve the new plan, because it would send
-them again. Only the old run folder was looked at; songs that were sent from another one can't be seen here. Don't copy run
-folders: a copy of the old or the new folder can send the same songs again, and you pay twice. Don't lose the new folder: the old
+are named and never taken. If some of the songs were sent from another folder, don't approve the new plan and don't
+run the old folder again, because both would send them again. Only the old run folder was looked at; songs that were sent from
+another one can't be seen here. Don't copy run folders or put a backup of one back: a copy of the old or the new folder can send
+the same songs again, and you pay twice. Don't lose the new folder: the old
 one never sends these songs again. End every run of the old folder first, also one that hangs: it could still send its next song.
 Don't approve or run the old folder with a MidiGenesis from before this command: it doesn't know which songs were taken. When you
 approve the new plan, the file `taken-over.json` is written into the old folder first, with a copy beside it
@@ -4254,6 +4255,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio budget show` | budget sessions of the song with limits, usage and attempts by state | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-budget-show) |
 | `studio budget check` | would a request be admitted by a budget session? (verdict in result.outcome; reserves nothing) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-budget-check) |
 | `studio budget set` | open a named budget session with explicit limits (0 = unlimited); an existing session keeps its limits | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-budget-set) |
+| `studio budget overruns` | how often and by how much reported usage passed the preflight estimate of a budget session (input and output apart; reads only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-budget-overruns) |
 | `studio budget uncertainty` | a budget session's attempts grouped as uncertain, retained, completed without a result, failed, cancelled and open, with each group's charge (reads only; sends nothing) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-budget-uncertainty) |
 | `studio budget verify` | check a budget session's uncertain calls against stored proof: a stored receipt completes a call, a request never dispatched releases it, the rest is held (sends nothing) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-budget-verify) |
 | `studio budget breaker-reset` | the person closes a budget session's call breaker (recorded as budget.breaker_reset; sends nothing) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-budget-breaker-reset) |

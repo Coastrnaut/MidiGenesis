@@ -370,7 +370,7 @@ QString AiSettingsPage::replaceKey(const QString& key) {
         if (!now.keyFilePath.isEmpty())
             text += tr(" The accounts of the key file %1 are not used until you choose one in the Models panel.").arg(QFileInfo(now.keyFilePath).fileName());
         text += tr(" Test it to check it with Claude.");
-    } else text = (r.error().code == qt::kKeyNotConfirmedCode ? tr("The new key is not used yet: %1") : tr("The key was not stored: %1")).arg(qt::redactSecrets(QString::fromStdString(r.error().message), {key}));
+    } else text = (r.error().code == qt::kKeyNotConfirmedCode ? QStringLiteral("%1") : tr("The key was not stored: %1")).arg(qt::redactSecrets(QString::fromStdString(r.error().message), {key}));
     sayAboutKeys(text);
     post(text, !r.ok());
     return text;

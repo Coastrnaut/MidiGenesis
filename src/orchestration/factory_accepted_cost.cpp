@@ -180,8 +180,8 @@ std::string acceptedCostText(const AcceptedCostReport& r) {
     for (const auto& e : r.errors) t += "cell " + std::to_string(e.cell) + ": " + e.message + " (" + e.code + ")\n";
     if (joins > 0) t += counted(joins, "song was", "songs were") + " joined from several replies and not accepted by a person: cell " + joined + "\n";
     t += std::string(r.picks ? "picked songs " : "delivered songs ") + std::to_string(r.songs.size()) + " of " + std::to_string(r.cells) + ", attempts " +
-         std::to_string(r.total.attempts) + "\ntotal " + costText(r.total) + "\nof it discards " + costText(r.discards) + " in " +
-         counted(r.discardedCells, "cell", "cells") + "\nof it fallbacks " + costText(r.fallbacks) + " in " + counted(r.fallbacks.attempts, "attempt", "attempts") +
+         std::to_string(r.total.attempts) + "\ntotal " + costText(r.total) + "\nof that, for songs thrown away " + costText(r.discards) + " in " +
+         counted(r.discardedCells, "cell", "cells") + "\nof that, on another route " + costText(r.fallbacks) + " in " + counted(r.fallbacks.attempts, "attempt", "attempts") +
          "\nper " + (r.picks ? "picked" : "delivered") + " song " + (r.songs.empty() ? std::string("none") : costFigure(costPerSong(r.total, static_cast<int>(r.songs.size())))) + "\n";
     return t;
 }

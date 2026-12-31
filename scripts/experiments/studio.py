@@ -996,7 +996,7 @@ class api:
 
     @staticmethod
     def budget_check(client, *words, calls: int = None, max_tokens: int = None, model: str = None, prompt: str = None,
-                     provider: str = None, session: str = None, **host) -> Result:
+                     provider: str = None, retained_tokens: int = None, session: str = None, **host) -> Result:
         return client.call("budget check", *words, **given(locals()))
 
     @staticmethod
@@ -1516,8 +1516,8 @@ class api:
 
     @staticmethod
     def provider_send(client, *words, max_tokens: int = None, model: str = None, out: str = None,
-                      overwrite: bool = None, prompt: str = None, provider: str = None, session: str = None,
-                      **host) -> Result:
+                      overwrite: bool = None, prompt: str = None, provider: str = None, retained_tokens: int = None,
+                      session: str = None, **host) -> Result:
         return client.call("provider send", *words, **given(locals()))
 
     @staticmethod

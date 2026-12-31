@@ -251,6 +251,29 @@ private slots:
         QVERIFY(!key.noteBatch(b, Key::Session).ok() && key.batchKey(a) == Key::Unknown);
     }
 
+    // The record can't be cleared: the entered key is stored and waits, and the message says what to do.
+    void anEnteredKeyWaitsWhileTheRecordStays() {
+        QTemporaryDir dir;
+        const auto store = std::make_shared<OpenStore>();
+        Window w(dir.path(), store);
+        const QString record = w.settings + QStringLiteral(".stored");
+        QVERIFY(QDir().mkpath(record + QStringLiteral("/in the way")));  // a folder with something in it can't be removed as a file
+        AiAccountService account(store);
+        const auto r = account.replaceKey(kStoredKey);
+        QVERIFY(!r.ok());
+        QCOMPARE(r.error().code, std::string(kKeyNotConfirmedCode));
+        QCOMPARE(QString::fromStdString(r.error().message),
+                 QStringLiteral("The new key is stored, but it isn't used yet: a note beside the settings could not be written (%1). Press \"Use the stored key\" to try again.").arg(record));
+        QCOMPARE(account.keyState(), KeyState::NotConfirmed);  // the state in which the settings show that button
+        QVERIFY(store->sessionKey()->keep(kCanary).ok());
+        const auto held = account.replaceKey(kStoredKey);
+        QVERIFY(!held.ok() && !QString::fromStdString(held.error().message).contains(QStringLiteral("Press")));
+        QCOMPARE(account.keyState(), KeyState::SessionOnly);
+        QVERIFY(QDir(record).removeRecursively());
+        QVERIFY(account.replaceKey(kStoredKey).ok());
+        QCOMPARE(w.code(), std::string("ok"));
+    }
+
     // The program ends after any step of keeping a key for this session: an older stored key still waits for the person's yes.
     void aStopAfterAnyStepNeedsTheYes() {
         for (int step = 1; step <= 4; ++step) {

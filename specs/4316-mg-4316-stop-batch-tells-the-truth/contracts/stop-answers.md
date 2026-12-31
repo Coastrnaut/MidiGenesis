@@ -2,7 +2,7 @@
 
 | Case | Text (names are examples) |
 |---|---|
-| stopped | unchanged: "Batch msgbatch_1 was stopped. Answered: a. Cancelled: b, c. Nothing was sent again." |
+| stopped | unchanged: "Batch msgbatch_1 was stopped. Answered: a. Cancelled: b, c. Nothing was sent again."; after the cancelled names MG-2354 says when their highest possible cost stays booked |
 | stop accepted, still working | "Batch msgbatch_1: the provider accepted the stop and is finishing the requests it had already begun. They may be charged. Press \"Get the batch results\" later." |
 | refused | "Batch msgbatch_1 was not stopped: the provider refused it (reason). It may go on and be charged. It stays open." |
 | not sent | "Batch msgbatch_1 was not stopped: nothing was sent (the network is set to Offline). It may go on and be charged. It stays open." |

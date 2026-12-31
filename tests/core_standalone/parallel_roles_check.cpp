@@ -671,6 +671,7 @@ int checkOneEarlyNoteTwoTasks() {
     CHECK(person.edit(c, "seed").ok());
     w.base = w.svc->snapshot("main").take();
     addPlan(w.plan, "bass", TaskKind::Bass, 3, 6);
+    addPlan(w.plan, "bass2", TaskKind::Bass, 5, 8);
     const auto with = [](RoleJob j, IngestScope scope, NotePatch p) {
         j.scope = std::move(scope);
         j.work = [p](const ws::Snapshot&, SharedBudget&) -> Result<Json> { return roleResultDocument("one note", {}, p); };

@@ -1165,7 +1165,7 @@ Result<MutationReport> applyMutation(Composition& c, const std::string& opId, co
         const Track& orig = c.tracks[static_cast<std::size_t>(x.ti)];
         if (!x.lead.empty() || bars.endIsLine) {  // MG-5404: the leads come back; a note written new or moved makes room for a kept note of its pitch
             std::vector<Note> outside;
-            std::unordered_map<StableId, const Note*> was;
+            std::map<StableId, const Note*> was;
             for (const auto& n : orig.notes) {
                 was[n.id] = &n;
                 if (!bars.contains(n)) outside.push_back(n);

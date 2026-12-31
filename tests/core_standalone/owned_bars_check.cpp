@@ -342,13 +342,14 @@ int ways() {
     for (Note& n : other.tracks[0].notes) n.pitch += 2;
     auto bridge = ws::DocumentBridge::attach(service, "take").take();
     CHECK(bridge.edit(other, "take").ok());
+    CHECK(service.createBranch("spare", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());  // a comp needs two takes
     const auto sounds = [](const Composition& c, Tick start, int pitch) {
         return std::count_if(c.tracks[0].notes.begin(), c.tracks[0].notes.end(), [&](const Note& n) { return n.start == start && n.pitch == pitch; }) == 1;
     };
-    auto one = ws::TakeComp::start(service, "main", {"take"});
+    auto one = ws::TakeComp::start(service, "main", {"take", "spare"});
     CHECK(one.ok() && one->pick(0, kLead, 0, 1).ok());
     CHECK(sounds(one->comp(), 0, 62) && sounds(one->comp(), kBar - 2, 67) && !sounds(one->comp(), kBar - 2, 69));
-    auto two = ws::TakeComp::start(service, "main", {"take"});
+    auto two = ws::TakeComp::start(service, "main", {"take", "spare"});
     CHECK(two.ok() && two->pick(0, kLead, 1, 1).ok());
     CHECK(sounds(two->comp(), 0, 60) && sounds(two->comp(), kBar - 2, 69) && !sounds(two->comp(), kBar - 2, 67));
     return 0;

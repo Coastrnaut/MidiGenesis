@@ -2,6 +2,7 @@
 #include "mg_test_main.h"
 #include <QtTest>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/midi/smf.h"
 
@@ -100,8 +101,9 @@ private slots:
             const auto& old = lockedBefore.tracks[i];
             if (now.id != lead->id) { QCOMPARE(now.notes, old.notes); QCOMPARE(now.controls, old.controls); continue; }
             std::vector<Note> outsideNow, outsideOld;
-            for (auto& n : now.notes) if (n.start < a || n.start >= b) outsideNow.push_back(n); else QVERIFY(n.end() <= b);
-            for (auto& n : old.notes) if (n.start < a || n.start >= b) outsideOld.push_back(n);
+            const OwnedBars own = ownedBars(before, a, b);  // MG-5404: the early first note of bar 9 is replaced, that of bar 13 stays
+            for (auto& n : now.notes) if (!own.contains(n)) outsideNow.push_back(n); else QVERIFY(n.end() <= b);
+            for (auto& n : old.notes) if (!own.contains(n)) outsideOld.push_back(n);
             QCOMPARE(outsideNow, outsideOld);  // byte-equivalent events outside the selection
         }
         QVERIFY(c.chords == before.chords);

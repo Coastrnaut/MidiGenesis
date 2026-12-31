@@ -1015,21 +1015,35 @@ QString ProviderStudio::batchEndText(const std::string& batchId, const mg::ai::B
     const QString name = QString::fromStdString(batchId);
     QStringList said;
     if (c.closed == mg::ai::BatchState::Cancelled) {
+        // MG-2354: closing the batch has just booked one entry for each item, in the same order. Without a known price no amount can stay booked.
+        const auto& booked = batch_->ledger.attempts();
+        const auto worstBooked = [&booked, n = c.items.size()](std::size_t item) {
+            if (booked.size() < n) return false;
+            const auto& entry = booked[booked.size() - n + item];
+            return !entry.usageReported && entry.cost.known;
+        };
         QStringList answered, cancelled, answers;
-        for (const auto& i : c.items) {
+        bool cancelledStayBooked = true;
+        for (std::size_t n = 0; n < c.items.size(); ++n) {
+            const auto& i = c.items[n];
             const QString item = QString::fromStdString(i.name);
             const auto& f = i.response.failure;
             const bool unprocessed = !i.missing && !i.response.ok && mg::ai::sentButNotProcessed(f.code);  // MG-2354: no answer came
             const bool wasCancelled = i.missing || unprocessed || (!i.response.ok && f.kind == mg::ai::FailureKind::Cancelled);
+            if (wasCancelled && !worstBooked(n)) cancelledStayBooked = false;
             (wasCancelled ? cancelled : answered) << item;
-            if (unprocessed && f.kind != mg::ai::FailureKind::Cancelled) answers << tr("The request %1 failed: %2.").arg(item, QString::fromStdString(f.message));
+            if (unprocessed && f.kind != mg::ai::FailureKind::Cancelled) {
+                answers << tr("The request %1 failed: %2.").arg(item, QString::fromStdString(f.message));
+                if (worstBooked(n)) answers << tr("Its highest possible cost stays booked.");
+            }
             if (wasCancelled) continue;  // MG-4316: every answer is shown, as after Get results
             answers << (i.response.ok ? tr("Claude answered %1: \"%2\".").arg(item, QString::fromStdString(i.response.text).left(40))
                                       : tr("The request %1 failed: %2.").arg(item, QString::fromStdString(i.response.failure.message)));
         }
         const QString none = tr("none");
-        said << tr("Batch %1 was stopped. Answered: %2. Cancelled: %3. Nothing was sent again.")
-                    .arg(name, answered.isEmpty() ? none : answered.join(QStringLiteral(", ")), cancelled.isEmpty() ? none : cancelled.join(QStringLiteral(", ")));
+        const QString stays = !cancelled.isEmpty() && cancelledStayBooked ? tr(" The highest possible cost of the cancelled requests stays booked.") : QString();
+        said << tr("Batch %1 was stopped. Answered: %2. Cancelled: %3.%4 Nothing was sent again.")
+                    .arg(name, answered.isEmpty() ? none : answered.join(QStringLiteral(", ")), cancelled.isEmpty() ? none : cancelled.join(QStringLiteral(", ")), stays);
         said << answers;
         for (const auto& i : c.items)
             if (i.servedModel) said << QString::fromStdString(i.name) + QStringLiteral(": ") + QString::fromStdString(mg::ai::otherModelText(*i.servedModel, c.model));  // MG-1329

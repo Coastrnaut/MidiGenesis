@@ -13,7 +13,7 @@ factory plan --arm ARM.json --pool POOL.json --run NEW_DIR --unsent-from OLD_DIR
 ```text
 taken from {old}: songs {numbers}. Approving this plan stops {old} from sending them.
 not taken, because it isn't known whether they were sent: {numbers}. Look at your account before you make them again.
-Only the old run folder was looked at; songs that were sent from another one can't be seen here. Don't copy run folders: a copy of the old or the new folder can send the same songs again, and you pay twice. Don't lose the new folder: the old one never sends these songs again. End every run of the old folder first, also one that hangs: it could still send its next song. Don't approve or run the old folder with a MidiGenesis from before this command: it doesn't know which songs were taken.
+Only the old run folder was looked at; songs that were sent from another one can't be seen here. Don't copy run folders or put a backup of one back: a copy of the old or the new folder can send the same songs again, and you pay twice. Don't lose the new folder: the old one never sends these songs again. End every run of the old folder first, also one that hangs: it could still send its next song. Don't approve or run the old folder with a MidiGenesis from before this command: it doesn't know which songs were taken.
 ```
 
 ## Refusals of the plan and of the approval (`factory.unsent_from`; nothing is written)
@@ -38,7 +38,7 @@ Only the old run folder was looked at; songs that were sent from another one can
 
 An approval of such a plan also says `{old} doesn't send songs {numbers} any more. For its other songs it needs a new approval`.
 
-`{closed}`: `. Perhaps neither folder sends these songs until this plan is approved`
+`{closed}`: `. Until you approve this plan, it may be that neither folder sends these songs. Approve it again`
 
 The hint about a plan, at the end of a refusal that names it:
 
@@ -100,7 +100,7 @@ songs {numbers} are in the plan {new} now, so this folder doesn't send them any 
 ## The way on of MG-5375 (replaces its second and third sentence)
 
 ```text
-Plan the unsent songs ({numbers}) in a new run folder with `factory plan --unsent-from` and approve that plan. From then on this folder doesn't send them any more. Only this run folder was looked at; songs that were sent from another one can't be seen here. If there are such songs, don't approve the new plan, because it would send them again.
+Plan the unsent songs ({numbers}) in a new run folder with `factory plan --unsent-from` and approve that plan. From then on this folder doesn't send them any more. Only this run folder was looked at; songs that were sent from another one can't be seen here. If there are such songs, don't approve the new plan and don't run this folder again, because both would send them again.
 ```
 
 With a note that can't be read, added:
