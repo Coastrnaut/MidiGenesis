@@ -532,8 +532,8 @@ bool startsUnknown(const std::filesystem::path& runDir);
 struct SongGroups {
     std::vector<int> unsent, uncertain, sent;
     bool inUse = false;  // another run holds the folder, or that can't be told: no list
-    std::vector<int> taken;  // MG-5386: another plan has them now, whatever the records say; in no other group
-    std::string takenText;   // "songs 2-3 are in the plan ... now"
+    std::vector<int> taken;  // MG-5386: another plan has them now. A taken song that was started here all the same is in sent or uncertain
+    std::string takenText;   // "songs 2-3 are in the plan ... now", and which of them were sent from here all the same
     bool noteUnreadable = false;
 };
 // Reads the records only; the caller sees to it that no other run starts meanwhile. ownRun: asked by the run that is going, whose end
@@ -548,31 +548,47 @@ std::string songRanges(const std::vector<int>& songs);  // "2-4, 7"
 // MG-5386: factory plan --unsent-from. The new plan pins `taken_from` {run, plan_sha256, songs}: where its songs come from. Its approval
 // first writes the note taken-over.json into the old folder and only then stores itself, so at no moment both folders can send a song.
 inline constexpr const char* kTakenOverFile = "taken-over.json";  // {schema, plans [{run, run_id, plan_sha256, songs, at, at_utc}]}
+inline constexpr const char* kTakenOverCopy = "taken-over.copy.json";  // the same bytes, written last: with it the take-over is complete
 inline constexpr const char* kTakenOverSchema = "mg.factory.taken_over/1";
+// The same words in the plan's output, the guide and the spec.
+inline constexpr const char* kTakeOverLimits =
+    "Only the old run folder was looked at; songs that were sent from another one can't be seen here. "
+    "Don't copy run folders: a copy of the old or the new folder can send the same songs again, and you pay twice. "
+    "Don't lose the new folder: the old one never sends these songs again.";
 struct TakenOver {
     struct Plan {
-        std::string run, runId;
+        std::string run, runId, planSha256;
         std::vector<int> songs;
     };
     std::vector<Plan> plans;  // empty: no note
-    bool unreadable = false;  // the note is there but doesn't count: nobody knows which songs are taken
+    bool unreadable = false;  // the note doesn't read, or only its copy is left: nobody knows which songs are taken
+    Json note;                // as it was read
 };
 TakenOver takenOver(const std::filesystem::path& runDir);
 std::string takenText(const TakenOver& note);  // "songs 2-3 are in the plan ... now"; "" without a note
+// Is this the plan in that folder? The run id and the place; the place doesn't count when nothing lies there any more (it was moved).
+bool isPlanOf(const TakenOver::Plan& plan, const std::filesystem::path& runDir);
+// "" or a sentence: the plan's folder is gone, or the plan was never approved.
+std::string planHint(const TakenOver::Plan& plan);
 // May this folder send these songs? factory.songs_taken_over or factory.taken_over_unreadable, with `ending` behind the reason.
 Status checkTakenOver(const std::filesystem::path& runDir, const std::vector<int>& songs, const std::string& ending = "; nothing was sent");
+// The other side: a folder whose plan took songs over sends them only while the old folder, if it exists, names this plan and hasn't started
+// them itself. factory.take_over_lost.
+Status checkTakeOverStands(const std::filesystem::path& runDir, const std::vector<int>& songs, const std::string& ending = "; nothing was sent");
 struct UnsentPlan {
     Json takenFrom;  // for RunOptions::takenFrom
     std::vector<int> uncertain;
 };
-// The surely unsent songs of oldRun for a new plan in newRun with the same song list. Writes nothing. Errors: factory.unsent_from.
+// The surely unsent songs of oldRun for a new plan in newRun with the same song list. `route`: the new arm's; mock takes nothing from a real
+// one. Writes nothing. Errors: factory.unsent_from.
 Result<UnsentPlan> planUnsentFrom(const std::filesystem::path& oldRun, const std::filesystem::path& newRun, const std::string& poolSha256,
-                                  const std::vector<Cell>& cells, std::int64_t now, const Liveness& live = {});
+                                  const std::vector<Cell>& cells, const std::string& route, std::int64_t now, const Liveness& live = {});
 // The songs of the list that belong to this folder's plan: all, unless the plan (or the one to be made) took them over.
 std::vector<Cell> onlyPlanned(const std::filesystem::path& runDir, const std::vector<Cell>& cells, const Json& takenFrom = Json());
-// Writes the note for the plan in newRun into the old folder, while no run can start there. Called only by writeConsent, right before the
-// approval is stored. An error (factory.unsent_from): this plan may not be approved.
-Status takeOver(const std::filesystem::path& newRun, const Json& pin, std::int64_t now, const Liveness& live = {});
+// While no run can start in the old folder: writes the note for the plan in newRun, then moves the old approval aside (programs from before
+// MG-5386 don't know the note), then writes the note's copy. Called only by writeConsent, at every approval, right before it is stored. When all
+// is in place nothing changes. approvedBefore: only then may the old folder be gone. An error (factory.unsent_from): this plan may not be approved.
+Status takeOver(const std::filesystem::path& newRun, const Json& pin, bool approvedBefore, std::int64_t now, const Liveness& live = {});
 // What helps when the planned command line has changed: which songs to plan again, and which not.
 std::string wayOnText(const SongGroups& songs, bool study);
 // The lost records that the approval of this plan does not list.

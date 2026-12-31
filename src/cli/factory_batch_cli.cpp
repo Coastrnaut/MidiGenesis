@@ -468,7 +468,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             if (auto planned = Json::parse(text.value()); planned.ok() && planned.value().contains("taken_from")) {
                 std::vector<int> songs;
                 for (const auto& s : planned.value()["taken_from"]["songs"].asArray()) songs.push_back(static_cast<int>(s.asInt()));
-                out << planned.value()["taken_from"]["run"].asString() << " doesn't send " << (songs.size() == 1 ? "song " : "songs ") << fac::songRanges(songs) << " any more\n";
+                out << planned.value()["taken_from"]["run"].asString() << " doesn't send " << (songs.size() == 1 ? "song " : "songs ") << fac::songRanges(songs) << " any more. For its other songs it needs a new approval\n";
             }
         if (const std::string dir = fac::consentConfigDir(run); !dir.empty())  // MG-3911: which login, by its path
             out << "Claude Code config folder: " << dir << "\n";
@@ -593,6 +593,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             }
             status["taken_over"] = plans;
         }
+        if (taken.unreadable) status["taken_over_unreadable"] = Json(true);
         if (has("--json")) {
             out << status.dump() << "\n";
         } else {
@@ -628,7 +629,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                 else
                     out << "the runner that waited for the usage reset is gone; run the same command to go on\n";
             }
-            if (!taken.plans.empty()) out << fac::takenText(taken) << "; this folder doesn't send them any more\n";
+            if (!taken.plans.empty()) out << fac::takenText(taken) << "; this folder doesn't send them any more" << fac::songGroupsNow(run, false).takenText.substr(fac::takenText(taken).size()) << "\n";
             if (taken.unreadable) out << fac::checkTakenOver(run, {1}, "; nothing is sent from it").error().message << "\n";
         }
         return 0;
@@ -646,7 +647,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     std::vector<int> notTaken;  // MG-5386
     if (has("--unsent-from")) {
         if (sub != "plan") return refuse(err, "cli.usage", "--unsent-from belongs to factory plan");
-        auto from = fac::planUnsentFrom(pathFromUtf8(opt["--unsent-from"]), run, poolSha, pool.value(), now);
+        auto from = fac::planUnsentFrom(pathFromUtf8(opt["--unsent-from"]), run, poolSha, pool.value(), arm.value().route, now);
         if (!from.ok()) return refuse(err, from.error().code, from.error().message);
         ro.takenFrom = from.value().takenFrom;
         notTaken = from.value().uncertain;
@@ -767,6 +768,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                         << " from sending " << (songs.size() == 1 ? "it" : "them") << ".\n";
                     if (!notTaken.empty())
                         out << "not taken, because it isn't known whether they were sent: " << fac::songRanges(notTaken) << ". Look at your account before you make them again.\n";
+                    out << fac::kTakeOverLimits << "\n";
                 }
                 if (planned.value().contains("dialect")) out << "dialect " << planned.value()["dialect"].asString() << "\n";  // MG-4210
                 if (planned.value().contains("caps"))

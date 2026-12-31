@@ -1249,10 +1249,10 @@ Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int
                                                                      "another folder, and approve again; nothing was sent");
         }
     }
-    // MG-5386: the old folder is closed for these songs before this approval exists. An earlier approval proves that the note was written.
+    // MG-5386: the old folder is closed for these songs before this approval exists, and looked at again at every later one.
     if (pin->contains("taken_from")) {
-        if (!before || !before->contains("taken_from") || !((*before)["taken_from"] == (*pin)["taken_from"]))
-            if (auto s = takeOver(runDir, *pin, now); !s.ok()) return s;
+        const bool again = before && before->contains("taken_from") && (*before)["taken_from"] == (*pin)["taken_from"];
+        if (auto s = takeOver(runDir, *pin, again, now); !s.ok()) return s;
         consent["taken_from"] = (*pin)["taken_from"];
     }
     // MG-3909 amendment 001: the consent first. If it can't be stored, the change still waits; if only the mark can't, the consent names it.
@@ -1621,6 +1621,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         if (!yes || !yes->contains("taken_from") || !((*yes)["taken_from"] == pin.value()["taken_from"]))
             return R::fail("consent.required", "this plan took songs over from " + pin.value()["taken_from"]["run"].asString() +
                                                    ", so it needs your approval first: `factory consent --run DIR --plan-sha256 SHA`; nothing was sent");
+        if (auto s = checkTakeOverStands(run, firstSongs); !s.ok()) return R(s.error());
     }
     for (const Cell* c : first.value())  // MG-4833: only now, and only for these songs
         if (auto s = frozen(c->number); !s.ok()) return R(s.error());
@@ -1753,6 +1754,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     if (!songs.ok()) return R(songs.error());
     work = std::move(songs).take();
     if (opt.faultsOnly) work.clear();
+    std::vector<int> workSongs;  // MG-5386: this list, not the one from before the lock
+    for (const Cell* c : work) workSongs.push_back(c->number);
     for (const auto& [file, text] : missingTexts)  // MG-4833: the person approved these bytes; the song's folder names them again
         if (auto s = saveText(file, text); !s.ok()) return R(s.error());
     if (!work.empty() && !pin.value().contains("dialect"))  // MG-4210 FR-010: with the lock held, so of two runs only one can keep its dialect
@@ -1976,8 +1979,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             return Stop{"paused", "factory.config_dir_changed", other, "config_dir_changed", ""};  // MG-3911: approved anew for another login
         return std::nullopt;
     };
-    auto takenAway = [&]() -> std::optional<Stop> {  // MG-5386: another plan took this run's songs over since it started
-        const Status s = checkTakenOver(run, firstSongs, "; no further song was started, and the songs so far are saved");
+    auto takenAway = [&]() -> std::optional<Stop> {  // MG-5386: another plan took this run's songs over since it started, or the old folder doesn't name this one any more
+        const std::string ending = "; no further song was started, and the songs so far are saved";
+        Status s = checkTakenOver(run, workSongs, ending);
+        if (s.ok()) s = checkTakeOverStands(run, workSongs, ending);
         return s.ok() ? std::nullopt : std::optional<Stop>(Stop{"paused", s.error().code, s.error().message, "", ""});
     };
     // MG-4562: a song is booked, but the way to the program's start (a new sender, the check of the program) can take seconds: the last
@@ -2983,7 +2988,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             --going;  // MG-4573: an ended song reserves nothing, settled or not
             ++endings;
             if (!heldBack) lastEnded = std::max(lastEnded, ended);  // ruling 356: a reading from before this no longer answers the check
-            if (!resp.ok && !out.reachedModel.value_or(!failedBeforeSending(resp.failure))) --res.songsSent;  // MG-4810
+            if (!resp.ok && !out.reachedModel.value_or(true)) --res.songsSent;  // MG-4810; not known counts as sent
             if (opt.control) --opt.control->going;  // MG-4852
             if (!saved.ok()) {
                 halt = "stopped"; haltCode = saved.error().code;

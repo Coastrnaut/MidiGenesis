@@ -398,8 +398,9 @@ void newFolderAsks(const fs::path& root) {
         fs::copy(p.fresh(), p.fresh("copy"), fs::copy_options::recursive, ec);
         lost(p, p.fresh("copy"), "a copy of the new folder beside it", 2);
         fs::rename(p.old(), p.root / "away", ec);
+        check(!ec && p.approve(p.fresh()).ok(), "NOT: approved again when the old folder isn't there any more");
         (void)p.go(p.fresh());
-        check(!ec && p.startsIn("new") == 2, "NOT: the old folder isn't there any more");
+        check(p.startsIn("new") == 2, "NOT: a run when the old folder isn't there any more");
     }
     {   // the old folder sent a taken song all the same (an older MidiGenesis)
         const Place p = approved(root / "older");
@@ -416,6 +417,8 @@ void newFolderAsks(const fs::path& root) {
               "song 3 is shown as sent, with its answer: sent " + songRanges(g.sent) + ", " + g.takenText);
         const Status s = p.approve(p.fresh());
         check(!s.ok() && has(s.error().message, "song 3 of "), "the new plan isn't approved again: " + (s.ok() ? std::string("approved") : s.error().message));
+        const auto r = p.go(p.fresh());
+        check(codeOf(r) == "factory.take_over_lost" && has(textOf(r), "song 3 may have been sent") && p.startsOf(3) == 1, "nor does it send with its first approval: " + codeOf(r) + " " + textOf(r));
     }
 }
 

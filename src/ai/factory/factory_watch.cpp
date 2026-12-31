@@ -290,14 +290,16 @@ SongGroups songGroups(const fs::path& runDir, std::int64_t now, const Liveness& 
     return claim.ours() ? out : busy;
 }
 
-Status takeOver(const fs::path& newRun, const Json& pin, std::int64_t now, const Liveness& live) {
+Status takeOver(const fs::path& newRun, const Json& pin, bool approvedBefore, std::int64_t now, const Liveness& live) {
     const auto no = [](const std::string& why) { return Status::fail("factory.unsent_from", why); };
     const Json from = pin["taken_from"];
     const fs::path old = pathFromUtf8(from["run"].asString()), file = old / kTakenOverFile;
     const std::string shown = from["run"].asString(), kNotApproved = "; this plan is not approved";
+    const std::string kNotThatFolder = shown + " isn't the run folder that these songs were taken from, or it is gone" + kNotApproved;
+    std::error_code gonec;
+    if (approvedBefore && !fs::exists(old, gonec) && !gonec) return okStatus();  // it was closed at that approval, and nothing can start there
     const auto was = loadJson(old / "run.json");
-    if (!was || (*was)["pool_sha256"].asString() != pin["pool_sha256"].asString())
-        return no(shown + " isn't the run folder that these songs were taken from, or it is gone" + kNotApproved);
+    if (!was) return no(kNotThatFolder);
     const auto id = loadJson(newRun / kRunIdFile);
     const std::string runId = id ? (*id)["run_id"].asString() : std::string();
     std::error_code ec;
@@ -313,35 +315,62 @@ Status takeOver(const fs::path& newRun, const Json& pin, std::int64_t now, const
     const auto held = readLock(old);
     if (held.ok() ? holderAlive(held.value(), now, live) : held.error().code != "factory.runner_lost") return no(busy);
     const TakenOver note = takenOver(old);
-    if (note.unreadable) return no(pathToUtf8(fs::path(file).make_preferred()) + " can't be read" + kNotApproved);
+    if (note.unreadable)
+        return no(pathToUtf8(fs::path(file).make_preferred()) + " can't be read" + kNotApproved + ". Put back its copy, " + pathToUtf8((old / kTakenOverCopy).make_preferred()));
+    const std::string sha = planSha256(pin);
+    const auto isMine = [&](const TakenOver::Plan& p) { return p.planSha256 == sha && isPlanOf(p, newRun); };
+    const auto entry = std::find_if(note.plans.begin(), note.plans.end(), isMine);
+    const bool mine = entry != note.plans.end();
+    const auto oldId = loadJson(old / kRunIdFile);
+    const std::string fromId = from["run_id"].asString();
+    if (!mine && ((*was)["pool_sha256"].asString() != pin["pool_sha256"].asString() || planSha256(*was) != from["plan_sha256"].asString() ||
+                  (!fromId.empty() && (!oldId || (*oldId)["run_id"].asString() != fromId))))
+        return no(kNotThatFolder);
     const SongGroups groups = songGroupsNow(old, false);
     std::vector<int> gone, others;
-    std::string other;
-    bool mine = false;
+    std::string other, hint;
     for (const auto& s : from["songs"].asArray()) {
         const int song = static_cast<int>(s.asInt());
-        const auto p = std::find_if(note.plans.begin(), note.plans.end(), [&](const auto& x) { return std::count(x.songs.begin(), x.songs.end(), song) > 0; });
-        if (p == note.plans.end()) {
-            if (!std::count(groups.unsent.begin(), groups.unsent.end(), song)) gone.push_back(song);
-            continue;
-        }
-        std::error_code same;
-        if (p->runId == runId && (p->run == here || (fs::equivalent(pathFromUtf8(p->run), newRun, same) && !same))) mine = true;
-        else others.push_back(song), other = p->run;
+        const auto p = std::find_if(note.plans.begin(), note.plans.end(), [&](const auto& x) { return std::count(x.songs.begin(), x.songs.end(), song) > 0 && !isMine(x); });
+        const std::vector<int>& free = mine ? groups.taken : groups.unsent;
+        if (p != note.plans.end()) others.push_back(song), other = p->run, hint = planHint(*p);
+        else if (!std::count(free.begin(), free.end(), song)) gone.push_back(song);
     }
     const auto named = [](const std::vector<int>& v) { return (v.size() == 1 ? "song " : "songs ") + songRanges(v); };
-    if (!others.empty()) return no(named(others) + " of " + shown + (others.size() == 1 ? " is" : " are") + " in the plan " + other + " already" + kNotApproved);
+    if (!others.empty()) return no(named(others) + " of " + shown + (others.size() == 1 ? " is" : " are") + " in the plan " + other + " already" + kNotApproved + hint);
     if (!gone.empty())
         return no(named(gone) + " of " + shown + (gone.size() == 1 ? " isn't" : " aren't") + " surely unsent any more" + kNotApproved + ". Make a new plan in a new run folder");
-    // Written again also when it is there already: the last time the disk may not have confirmed it.
-    Json all = loadJson(file).value_or(Json(JsonObject{{"schema", Json(kTakenOverSchema)}, {"plans", Json(JsonArray{})}}));
-    if (!mine)
-        all["plans"].push(Json(JsonObject{{"run", Json(here)}, {"run_id", Json(runId)}, {"plan_sha256", Json(planSha256(pin))}, {"songs", from["songs"]},
-                                          {"at", Json(now)}, {"at_utc", Json(iso(now))}}));
+    // Built from what was read above, never from a second look: a note that doesn't read now must not be replaced by a new one.
+    JsonArray plans = note.note["plans"].asArray();
+    if (mine) plans[static_cast<std::size_t>(entry - note.plans.begin())]["run"] = Json(here);  // it may have been moved
+    else
+        plans.push_back(Json(JsonObject{{"run", Json(here)}, {"run_id", Json(runId)}, {"plan_sha256", Json(sha)}, {"songs", from["songs"]},
+                                        {"at", Json(now)}, {"at_utc", Json(iso(now))}}));
+    Json all = note.note.isObject() ? note.note : Json(JsonObject{{"schema", Json(kTakenOverSchema)}});
+    all["plans"] = Json(std::move(plans));
+    // The copy is written last, so with this plan in it the old approval was withdrawn. One that a person gave after that stays.
+    const auto copied = loadJson(old / kTakenOverCopy);
+    bool withdrawn = false;
+    if (mine && copied)
+        for (const auto& p : (*copied)["plans"].asArray()) withdrawn = withdrawn || (p["run_id"].asString() == runId && p["plan_sha256"].asString() == sha);
+    const auto unwritten = [&](const fs::path& what, const Error& e) {
+        return no(pathToUtf8(fs::path(what).make_preferred()) + " could not be written (" + e.message + "), so the plan is not approved; nothing was sent");
+    };
+    // From the first of these steps on neither folder sends these songs until this plan is approved.
     if (!claim.ours()) return no(busy);
-    if (const auto s = saveJson(file, all); !s.ok())
-        return no(pathToUtf8(fs::path(file).make_preferred()) + " could not be written (" + s.error().message + "), so the plan is not approved; nothing was sent");
-    return claim.ours() ? okStatus() : no(busy);  // the note stays: then neither folder sends these songs until this plan is approved
+    if (const auto s = saveJson(file, all); !s.ok()) return unwritten(file, s.error());  // also when it is there already: the disk may not have confirmed it
+    const fs::path yes = old / "consent.json";
+    if (std::error_code there; !withdrawn && (fs::exists(yes, there) || there)) {
+        Status moved = Status::fail("io.exists", "too many are kept there already");
+        for (int n = 1; n < 1000 && !moved.ok() && moved.error().code == "io.exists"; ++n) {
+            moved = platform::placeNewFile(yes, old / ("consent.before-taken-over-" + std::to_string(n) + ".json"));
+            if (!moved.ok() && moved.error().code == "io.folder_flush") moved = okStatus();  // it has its new name
+        }
+        if (!moved.ok())
+            return no("the approval of " + shown + " could not be withdrawn (" + moved.error().message + "), so this plan is not approved; nothing was sent. Approve it again when the file is free");
+    }
+    if (const auto s = saveJson(old / kTakenOverCopy, all); !s.ok()) return unwritten(old / kTakenOverCopy, s.error());
+    return claim.ours() ? okStatus() : no(busy);
 }
 
 std::string replyReceiptMismatch(const fs::path& runDir, int cell, int attempt, const Json& record) {

@@ -273,7 +273,8 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         std::vector<int> open;
         for (const auto& p : order)
             if (static_cast<std::size_t>(p.run) == r && !attempted(r, p.cell).first) open.push_back(p.cell);
-        if (auto s = checkTakenOver(plan.runs[r].run, open); !s.ok()) return R::fail(s.error().code, "run " + plan.runs[r].name + ": " + s.error().message);
+        for (const Status& s : {checkTakenOver(plan.runs[r].run, open), checkTakeOverStands(plan.runs[r].run, open)})
+            if (!s.ok()) return R::fail(s.error().code, "run " + plan.runs[r].name + ": " + s.error().message);
     }
     const auto stopAsked = [&] { return opt.base.control && opt.base.control->stop; };  // MG-4848: Ctrl+C
     // MG-3915 FR-003: every run with a cell still to send resolves its route (and so its effort check) before the first

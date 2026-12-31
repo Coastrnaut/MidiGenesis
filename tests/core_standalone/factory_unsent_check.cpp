@@ -265,7 +265,7 @@ void takenSongs(const fs::path& root) {
     expect("the plan is named", songGroups(two, kNow, kDead).takenText, "songs 2-3 are in the plan X now");
     const auto refused = checkTakenOver(two, {3, 4});
     check(!refused.ok() && refused.error().code == "factory.songs_taken_over" &&
-              refused.error().message == "song 3 is in the plan X now, so this folder doesn't send it any more; nothing was sent",
+              refused.error().message == "song 3 is in the plan X now, so this folder doesn't send it any more; nothing was sent. The folder X isn't there any more. If you moved it, approve its plan again in its new place",
           "a start with song 3 is refused");
     check(checkTakenOver(two, {1, 4}).ok(), "NOT: songs that nobody took");
     int n = 0;

@@ -298,6 +298,37 @@ bool surelyNeverStarted(const Json& r) {
     return !r["reply_sha256"].isString() && !r["bench"]["reached_model"].asBool(false);
 }
 
+namespace {
+struct SongPast {
+    bool sent = false, started = false;  // started: at least one attempt isn't surely a refusal before the start
+    std::string answer;                  // the last answer's file, or its attempt folder
+};
+// All attempts, not the last one only: a rerun that was refused says nothing about the attempt before it.
+SongPast songPast(const fs::path& runDir, int song) {
+    SongPast out;
+    std::error_code ec;
+    for (int k = 1, last = attemptsSeen(runDir, song).last; k <= last; ++k) {
+        const fs::path dir = cellFolder(runDir, song) / ("attempt-" + std::to_string(k));
+        const auto rec = Json::parse(guard::look(dir / "record.json", kMaxRecordBytes).text);
+        if (!rec.ok() || !outcomeProblem(rec.value()).empty() || rec.value()["cell"].asInt() != song || rec.value()["attempt"].asInt() != k) {
+            out.started = true;
+            continue;
+        }
+        const Json& r = rec.value();
+        const std::string state = r["state"].asString();
+        if (state == "replied" || state == "held" || r["reply_sha256"].isString() || (r["cost_usd_eq"].isNumber() && r["cost_usd_eq"].asDouble() > 0) ||
+            (state != "sending" && state != "uncertain" && r["bench"]["reached_model"].asBool(false))) {
+            out.sent = true;
+            out.answer = pathToUtf8((fs::exists(dir / "reply.txt", ec) ? dir / "reply.txt" : dir).make_preferred());
+        }
+        if (!surelyNeverStarted(r)) out.started = true;
+        for (const char* file : {"stream.jsonl", "reply.txt", "recovery.json", kReplyReceiptFile})
+            if (fs::exists(dir / file, ec) || ec) out.started = true;  // something came, whatever the record says
+    }
+    return out;
+}
+}  // namespace
+
 SongGroups songGroupsNow(const fs::path& runDir, bool ownRun) {
     SongGroups out;
     const auto pin = Json::parse(guard::look(runDir / "run.json", kMaxRecordBytes).text);
@@ -309,35 +340,24 @@ SongGroups songGroupsNow(const fs::path& runDir, bool ownRun) {
     out.takenText = takenText(note);
     out.noteUnreadable = note.unreadable;
     for (const int song : songs) {
+        const SongPast past = songPast(runDir, song);
         if (std::any_of(note.plans.begin(), note.plans.end(), [&](const auto& p) { return std::count(p.songs.begin(), p.songs.end(), song) > 0; })) {
-            out.taken.push_back(song);
-            continue;
+            if (!past.started) {
+                out.taken.push_back(song);
+                continue;
+            }
+            const std::string which = "; song " + std::to_string(song);  // an older MidiGenesis, or the note was away for a while
+            out.takenText += past.sent ? which + " was sent from this folder all the same; its answer is in " + past.answer
+                                       : which + " was started from this folder all the same, and it isn't known whether it was sent";
         }
-        bool sent = false, never = complete && !note.unreadable;
+        bool never = complete && !note.unreadable && !past.started;
         std::error_code ec;
         for (fs::directory_iterator it(cellFolder(runDir, song), ec), end; !ec && it != end; it.increment(ec)) {
             std::error_code in;
             if ((it->is_directory(in) || in) && attemptOf(it->path()) == 0) never = false;  // what this is, nobody knows
         }
         if (ec && !notThere(ec)) never = false;
-        // All attempts, not the last one only: a rerun that was refused says nothing about the attempt before it.
-        for (int k = 1, last = attemptsSeen(runDir, song).last; k <= last; ++k) {
-            const fs::path dir = cellFolder(runDir, song) / ("attempt-" + std::to_string(k));
-            const auto rec = Json::parse(guard::look(dir / "record.json", kMaxRecordBytes).text);
-            if (!rec.ok() || !outcomeProblem(rec.value()).empty() || rec.value()["cell"].asInt() != song || rec.value()["attempt"].asInt() != k) {
-                never = false;
-                continue;
-            }
-            const Json& r = rec.value();
-            const std::string state = r["state"].asString();
-            if (state == "replied" || state == "held" || r["reply_sha256"].isString() || (r["cost_usd_eq"].isNumber() && r["cost_usd_eq"].asDouble() > 0) ||
-                (state != "sending" && state != "uncertain" && r["bench"]["reached_model"].asBool(false)))
-                sent = true;
-            never = never && surelyNeverStarted(r);
-            for (const char* file : {"stream.jsonl", "reply.txt", "recovery.json", kReplyReceiptFile})
-                if (fs::exists(dir / file, ec) || ec) never = false;  // something came, whatever the record says
-        }
-        (sent ? out.sent : never ? out.unsent : out.uncertain).push_back(song);
+        (past.sent ? out.sent : never ? out.unsent : out.uncertain).push_back(song);
     }
     return out;
 }
@@ -361,18 +381,21 @@ std::string shownPath(fs::path p) { return pathToUtf8(p.make_preferred()); }
 TakenOver takenOver(const fs::path& runDir) {
     TakenOver out;
     const guard::Look look = guard::look(runDir / kTakenOverFile, kMaxRecordBytes);
-    if (look.state == guard::State::Never) return out;
     const auto bad = [] {
         TakenOver none;
         none.unreadable = true;
         return none;
     };
+    if (look.state == guard::State::Never) {
+        std::error_code ec;
+        return fs::exists(runDir / kTakenOverCopy, ec) || ec ? bad() : out;  // there was a note, and it is gone
+    }
     const auto note = Json::parse(look.text);
     if (!look.usable() || !note.ok() || !note.value().isObject()) return bad();
     const Json& n = note.value();
     if (n["schema"].asString() != kTakenOverSchema || n["plans"].asArray().empty()) return bad();
     for (const auto& p : n["plans"].asArray()) {
-        TakenOver::Plan plan{p["run"].asString(), p["run_id"].asString(), {}};
+        TakenOver::Plan plan{p["run"].asString(), p["run_id"].asString(), p["plan_sha256"].asString(), {}};
         for (const auto& s : p["songs"].asArray()) {
             if (!s.isInt() || s.asInt() < 1) return bad();
             plan.songs.push_back(static_cast<int>(s.asInt()));
@@ -380,8 +403,30 @@ TakenOver takenOver(const fs::path& runDir) {
         if (plan.run.empty() || plan.songs.empty()) return bad();
         out.plans.push_back(std::move(plan));
     }
+    out.note = n;
     return out;
 }
+
+bool isPlanOf(const TakenOver::Plan& plan, const fs::path& runDir) {
+    const auto id = Json::parse(guard::look(runDir / kRunIdFile, kMaxRecordBytes).text);
+    if (!id.ok() || plan.runId.empty() || id.value()["run_id"].asString() != plan.runId) return false;
+    std::error_code ec, same;
+    const fs::path noted = pathFromUtf8(plan.run);
+    if (!fs::exists(noted, ec) && !ec) return true;
+    return fs::equivalent(noted, runDir, same) && !same;
+}
+
+std::string planHint(const TakenOver::Plan& plan) {
+    std::error_code ec;
+    const fs::path run = pathFromUtf8(plan.run);
+    if (!fs::exists(run, ec) && !ec) return ". The folder " + plan.run + " isn't there any more. If you moved it, approve its plan again in its new place";
+    if (guard::look(run / "consent.json", kMaxRecordBytes).state == guard::State::Never) return ". That plan was never approved. Approve it to send them from there";
+    return "";
+}
+
+namespace {
+std::string putBack(const fs::path& runDir) { return ". Put back its copy, " + shownPath(runDir / kTakenOverCopy) + ", under the name " + kTakenOverFile; }
+}  // namespace
 
 std::string takenText(const TakenOver& note) {
     std::string out;
@@ -394,20 +439,48 @@ Status checkTakenOver(const fs::path& runDir, const std::vector<int>& songs, con
     const TakenOver note = takenOver(runDir);
     if (note.unreadable)
         return Status::fail("factory.taken_over_unreadable", shownPath(runDir / kTakenOverFile) +
-                                                                 " can't be read, so it isn't known which songs of this folder are in another plan" + ending + ". Put back a copy of the file");
+                                                                 " can't be read, so it isn't known which songs of this folder are in another plan" + ending + putBack(runDir));
     for (const auto& p : note.plans) {
         std::vector<int> gone;
         for (const int s : songs)
             if (std::count(p.songs.begin(), p.songs.end(), s)) gone.push_back(s);
         if (!gone.empty())
             return Status::fail("factory.songs_taken_over", songsAre(gone) + " in the plan " + p.run + " now, so this folder doesn't send " +
-                                                                (gone.size() == 1 ? "it" : "them") + " any more" + ending);
+                                                                (gone.size() == 1 ? "it" : "them") + " any more" + ending + planHint(p));
     }
     return okStatus();
 }
 
+Status checkTakeOverStands(const fs::path& runDir, const std::vector<int>& songs, const std::string& ending) {
+    const auto pin = Json::parse(guard::look(runDir / "run.json", kMaxRecordBytes).text);
+    if (songs.empty() || !pin.ok() || !pin.value().contains("taken_from")) return okStatus();
+    const auto lost = [&](const std::string& why, const std::string& then) { return Status::fail("factory.take_over_lost", why + ending + then); };
+    const std::string shown = pin.value()["taken_from"]["run"].asString();
+    const fs::path old = pathFromUtf8(shown);
+    std::error_code ec;
+    if (!fs::exists(old, ec)) return ec ? lost(shown + " can't be looked at (" + ec.message() + "), so it isn't known whether it sends the same songs", "") : okStatus();
+    const TakenOver note = takenOver(old);
+    if (note.unreadable) return lost(shownPath(old / kTakenOverFile) + " can't be read, so it isn't known whether that folder sends the same songs", putBack(old));
+    const std::string sha = planSha256(pin.value());
+    const auto mine = std::find_if(note.plans.begin(), note.plans.end(), [&](const auto& p) { return p.planSha256 == sha && isPlanOf(p, runDir); });
+    if (mine == note.plans.end()) {
+        const auto id = Json::parse(guard::look(runDir / kRunIdFile, kMaxRecordBytes).text);
+        for (const auto& p : note.plans)
+            if (id.ok() && !p.runId.empty() && p.runId == id.value()["run_id"].asString() && p.planSha256 == sha)
+                return lost("the songs of this plan belong to the folder " + p.run + ", and this folder is a copy of it", ". Go on in that folder");
+        return lost(shown + " doesn't name this plan any more, so it could send the same songs", ". Approve this plan again; then they are taken over again");
+    }
+    std::vector<int> started;
+    for (const int song : songs)
+        if (!std::count(mine->songs.begin(), mine->songs.end(), song) || songPast(old, song).started) started.push_back(song);
+    if (!started.empty())
+        return lost((started.size() == 1 ? "song " : "songs ") + songRanges(started) + " may have been sent from " + shown + " all the same",
+                    ". Look at `factory status` of that folder. Plan the other songs with a song list without " + std::string(started.size() == 1 ? "it" : "them"));
+    return okStatus();
+}
+
 Result<UnsentPlan> planUnsentFrom(const fs::path& oldRun, const fs::path& newRun, const std::string& poolSha256, const std::vector<Cell>& cells,
-                                  std::int64_t now, const Liveness& live) {
+                                  const std::string& route, std::int64_t now, const Liveness& live) {
     const auto no = [](const std::string& why) { return Result<UnsentPlan>::fail("factory.unsent_from", why); };
     std::error_code ec, same;
     fs::path from = fs::weakly_canonical(fs::absolute(oldRun, ec), ec);
@@ -419,6 +492,7 @@ Result<UnsentPlan> planUnsentFrom(const fs::path& oldRun, const fs::path& newRun
     const auto pin = pinOf(oldRun);
     if (!pin.ok() || !pin.value()["cells"].isArray()) return no(shown + " is not a factory run folder; nothing was planned");
     if (pin.value()["pool_sha256"].asString() != poolSha256) return no(shown + " was planned with another song list; give the one it was planned with");
+    if (route == "mock" && pin.value()["arm"]["route"].asString() != "mock") return no("a mock plan can't take songs from a real one; nothing was planned");
     UnsentPlan out;
     if (const auto made = pinOf(newRun); made.ok() && made.value()["taken_from"]["run"].asString() == shown) {  // the same command again
         out.takenFrom = made.value()["taken_from"];
@@ -439,7 +513,8 @@ Result<UnsentPlan> planUnsentFrom(const fs::path& oldRun, const fs::path& newRun
             return no("song " + std::to_string(n) + " has another text, title or seed now than in " + shown + "; nothing was planned");
         taken.push_back(Json(n));
     }
-    out.takenFrom = Json(JsonObject{{"run", Json(shown)}, {"plan_sha256", Json(planSha256(pin.value()))}, {"songs", Json(std::move(taken))}});
+    const auto id = Json::parse(guard::look(oldRun / kRunIdFile, kMaxRecordBytes).text);
+    out.takenFrom = Json(JsonObject{{"run", Json(shown)}, {"run_id", Json(id.ok() ? id.value()["run_id"].asString() : std::string())}, {"plan_sha256", Json(planSha256(pin.value()))}, {"songs", Json(std::move(taken))}});
     out.uncertain = songs.uncertain;
     return out;
 }
@@ -463,9 +538,9 @@ std::string wayOnText(const SongGroups& songs, bool study) {
                                 : "Plan the unsent songs (" + songRanges(songs.unsent) + ") in a new run folder with `factory plan --unsent-from` and approve that plan. "
                                       "From then on this folder doesn't send them any more.";
     out += " Only this run folder was looked at; songs that were sent from another one can't be seen here.";
-    if (!songs.unsent.empty()) out += " If there are such songs, make a song list without them instead.";
+    if (!songs.unsent.empty()) out += " If there are such songs, make a song list without them instead, and don't run this folder again.";
     if (!songs.takenText.empty()) out += " S" + songs.takenText.substr(1) + ".";
-    if (songs.noteUnreadable) out += " " + std::string(kTakenOverFile) + " can't be read, so it isn't known which songs are in another plan. Put back a copy of the file.";
+    if (songs.noteUnreadable) out += " " + std::string(kTakenOverFile) + " can't be read, so it isn't known which songs are in another plan. Put back its copy, " + kTakenOverCopy + ".";
     if (!songs.uncertain.empty())
         out += " Not known whether these were sent: " + songRanges(songs.uncertain) + ". Look at your account before you make them again.";
     if (study) out += " A new plan of a study needs its own protocol record.";
