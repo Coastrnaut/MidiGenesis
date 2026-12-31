@@ -46,6 +46,7 @@ public:
     Result<bool> confirmStoredKey();        // clears the record and forgets a held key
     // The record alone: while it is on, a stored key waits for the person's yes. Connecting writes it before anything else.
     Result<bool> setRecord(bool on) const;
+    QString recordPlace() const;  // where that record lies, for the person
 
 private:
     QString settingsFile_;
@@ -89,7 +90,7 @@ Result<QString> readClaudeKey(const CredentialStore& store, const QString& targe
 // MG-1302: whether the message of this code is a sentence for the person by itself (no key is missing or malformed).
 bool keyErrorIsItsOwnSentence(const std::string& code);
 // MG-1302: writeClaudeKey for a key that the person just entered: it is confirmed by that. kKeyNotConfirmedCode: it is stored, but
-// the record could not be cleared.
+// the record could not be cleared; its message is a whole sentence for the person.
 Result<bool> enterClaudeKey(CredentialStore& store, const QString& target, const QString& key);
 
 // MG-4741: every platform store below asks mg::ai::credentialRefusal before it uses its backend. With MG_NO_LIVE_CALLS=1

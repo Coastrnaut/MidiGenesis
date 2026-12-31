@@ -7,7 +7,7 @@
 | "Keep it for this session only" | `commit` of the same checked outcome with `KeyCustody::SessionOnly`: the earlier yes must still stand; the record is written first, then consent and settings, the key last; a failure puts everything back, the record last; no request |
 | `readClaudeKey` in that window | the session's key first; else the stored one, unless the record is set: `cred.not_confirmed` |
 | `testKey` then | `key.not_confirmed`, the tester is not called |
-| "Use the stored key", or a key that the person enters | clears the record; when it can't be cleared, the key stays unused and the message names the file |
+| "Use the stored key", or a key that the person enters | clears the record; when it can't be cleared, the key stays unused and the message names the file. For a key that was just entered: "The new key is stored, but it isn't used yet: a note beside the settings could not be written ({file}). Press "Use the stored key" to try again."; while a key of this session is in use, the message says no button, because the settings don't show it then |
 | Closing the window, "Remove key", the permission for Claude revoked (whichever provider is chosen), another key | the session's key is forgotten |
 
 | Test | Checks |

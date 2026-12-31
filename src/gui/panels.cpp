@@ -1290,7 +1290,7 @@ bool ModelManager::saveApiKey(const QString& key) {
     refreshProvider();
     if (!r) {
         const bool stored = r.error().code == qt::kKeyNotConfirmedCode;  // MG-1302: stored, but not to be used yet
-        apiKeyStatus_->setText((stored ? tr("Key not used yet: %1") : tr("Key not saved: %1")).arg(qt::redactSecrets(QString::fromStdString(r.error().message), {key})));
+        apiKeyStatus_->setText((stored ? QStringLiteral("%1") : tr("Key not saved: %1")).arg(qt::redactSecrets(QString::fromStdString(r.error().message), {key})));
         return false;
     }
     return true;

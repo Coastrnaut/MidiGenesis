@@ -202,6 +202,8 @@ QStringList storedRecord(const QSettings& s) {
     return reads ? names : recordNames();
 }
 
+QString storedRecordPlace(const QSettings& s) { return keptAsText(s) ? recordFile(s) : s.fileName(); }
+
 void setStoredRecord(QSettings& s, const QStringList& names) {
     if (lastResort(s)) return;
     QStringList sorted;
