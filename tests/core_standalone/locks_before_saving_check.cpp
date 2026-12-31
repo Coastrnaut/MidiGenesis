@@ -635,21 +635,6 @@ void beatFeelCases(const Commands& x) {
         check((after->tracks[1].notes[15] == c.tracks[1].notes[15]) == k.stayed, std::string("bar 4 beat 4 stays only when it would move into locked material, ") + k.name);
         check(has(r.out, "note: 1 note would have moved into locked bars and stayed where it was") == k.stayed, std::string("beat-feel says how many notes stayed, ") + k.name + ": " + r.out);
     }
-    {  // MG-3496: the line of each region counts the locked notes it left alone, and says when every eighth of it is locked
-        Composition c = base;
-        for (std::size_t i = 0; i < 16; ++i) {
-            Note& n = c.tracks[1].notes[i];  // eighth notes in bars 1 and 2
-            n.start = static_cast<Tick>(i) * 240;
-            n.duration = 200;
-            n.locked = i == 1 || (i > 8 && i % 2 == 1);
-        }
-        x.save("feel-regions.mgproj", c);
-        const auto r = x.run({"beat-feel", "feel-regions.mgproj", "--track", "Lead", "--regions", "1-1:0.6,2-2:0.6,5-5:0.6", "--out", "feel-regions-out.mgproj"});
-        check(r.exitCode == 0 && has(r.out, "region 1 bars 1-1 swing 0.6: done (3 moved, 1 locked note left alone)") &&
-                  has(r.out, "region 2 bars 2-2 swing 0.6: not done (every off-beat eighth is locked, 4 locked notes left alone)") &&
-                  has(r.out, "region 3 bars 5-5 swing 0.6: not done (nothing to swing)"),
-              "beat-feel names the locked notes of a region: " + r.out + r.err);
-    }
     {  // a note that starts before the locked bars and sounds into them stays
         Composition c = base;
         (void)setRegionLocks(c, {region("rl1", kBar, 2 * kBar)});

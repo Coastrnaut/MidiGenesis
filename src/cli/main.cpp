@@ -2171,10 +2171,8 @@ int cmdBeatFeel(const Args& a) {
                                                                       : " notes would have moved into locked bars and stayed where they were\n");
     for (std::size_t i = 0; i < regionResults.size(); ++i) {
         const auto& r = regionResults[i];
-        std::string left;
-        if (r.lockedLeft > 0) left = ", " + std::to_string(r.lockedLeft) + (r.lockedLeft == 1 ? " locked note left alone" : " locked notes left alone");
         std::cout << "region " << (i + 1) << " bars " << (comp.timeMap.tickToBar(r.region.start).bar + 1) << "-" << comp.timeMap.tickToBar(r.region.end).bar
-                  << " swing " << r.region.ratio << ": " << (r.done ? "done (" + std::to_string(r.moved) + " moved" : "not done (" + r.reason) << left << ")\n";
+                  << " swing " << r.region.ratio << ": " << (r.done ? "done (" + std::to_string(r.moved) + " moved)" : "not done (" + r.reason + ")") << "\n";
     }
     return 0;
 }
@@ -2201,25 +2199,12 @@ int cmdBassLag(const Args& a) {
     const auto& l = lag.value();
     std::cout << "bass_lag bass=" << bass->name << " drums=" << drums->name << " bass_notes=" << l.bassNotes << " matched=" << l.matched
               << " offsets=" << l.minOffset << ".." << l.maxOffset << "\n";
-    std::cout << "constant lag: ";
     if (l.constant) {
-        const auto ms = [](int decimals, double value) {
-            char text[32];
-            std::snprintf(text, sizeof text, "%.*f", decimals, value);
-            return std::string(text);
-        };
-        if (!l.sameTicks) std::cout << ms(0, l.lagMs) << " ms (" << l.minOffset << " to " << l.maxOffset << " ticks)";
-        else if (l.tempoChanges) std::cout << l.lagTicks << " ticks (" << ms(1, l.minMs) << " to " << ms(1, l.maxMs) << " ms)";
-        else std::cout << l.lagTicks << " ticks (" << ms(1, l.lagMs) << " ms)";
-        std::cout << ", " << l.matched << " of " << l.bassNotes << " bass notes matched\n";
-    } else if (l.kicks == 0) {
-        std::cout << "not measured, the drums have no kick\n";
-    } else if (l.kicksWithBassBefore > 0) {
-        std::cout << "not measured, the bass plays before " << l.kicksWithBassBefore << (l.kicksWithBassBefore == 1 ? " kick\n" : " kicks\n");
-    } else if (l.matched == 0) {
-        std::cout << "not measured, no bass note starts close after a kick\n";
+        char ms[32];
+        std::snprintf(ms, sizeof ms, "%.1f", l.lagMs);
+        std::cout << "constant lag: " << l.lagTicks << " ticks (" << ms << " ms)\n";
     } else {
-        std::cout << "none\n";
+        std::cout << "constant lag: none\n";
     }
     return 0;
 }
