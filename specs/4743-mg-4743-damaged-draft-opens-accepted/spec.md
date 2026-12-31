@@ -133,7 +133,7 @@ MG-4049 has one rule: a song file in which the check finds damage is opened for 
 - **FR-007**: In a song with damage every damaged draft MUST be named at opening, on every branch and also under newer records.
 - **FR-008**: The damage report of the window and of the commands MUST call a damaged draft a saved draft, with its branch, time and record.
 - **FR-009**: Songs without an unreadable draft MUST open, switch and save as before, with the same records, and with no additional read of the song file.
-- **FR-010**: When the look at the saved text of a branch fails, the opening and the change of the branch MUST succeed with the music. The window MUST say in one warning that the saved drafts couldn't be checked, with the reason, that what is stored is kept, and which version is heard, and in the status line in a few words. It MUST NOT show any of that text.
+- **FR-010**: When the look at the saved text of a branch fails, the opening and the change of the branch MUST succeed with the music. The window MUST say in one warning that the saved drafts couldn't be checked, with the reason, that what is stored is kept, and which version is heard, and in the status line in a few words. The recovery check MUST say it too, with the reason, when its own look at the drafts fails for another cause than damage of a draft. It MUST NOT show any of that text.
 - **FR-011**: While a newer text of a branch is damaged or couldn't be checked, no record that the window makes by itself (start, stage, timer, close) MUST hold an older text or anything built on it. What the person types then MUST be stored. An answer for a branch that isn't in front MUST be refused with the reason.
 
 ### Key Entities

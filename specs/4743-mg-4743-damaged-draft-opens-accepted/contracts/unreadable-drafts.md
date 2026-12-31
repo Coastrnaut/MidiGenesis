@@ -33,6 +33,8 @@ Both read only, hold no reader, and pass on every error that is not about the co
 
 `create` fails only for wrong options. `heldBack()` says why the stored text isn't the base. `StudioDocument::saveDraftOn` refuses with that reason.
 
+The recovery check (`scanRecovery`) lists "the saved drafts could not be checked (REASON)" among its reasons when its look at the drafts fails for another cause than damage of a draft; it still succeeds. When the newest record itself can't be read, the check fails as before.
+
 ## Window
 
 | When | Warning | Status line |

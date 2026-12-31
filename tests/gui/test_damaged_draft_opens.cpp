@@ -6,6 +6,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QPlainTextEdit>
+#include <QRegularExpression>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QStatusBar>
@@ -120,9 +121,10 @@ void damage(const QString& song, const ws::CheckpointRecord& r, bool windowOpen 
     QCOMPARE(onFile(song, QStringLiteral("UPDATE blobs SET data = ? WHERE hash = ?"), {data, QString::fromStdString(*r.draftHash)}, windowOpen).toInt(), 1);
 }
 // Makes the record itself unusable: its time is no time any more. Every look at the drafts of its branch fails then.
-void breakRecord(const QString& song, const ws::CheckpointRecord& r, bool windowOpen = false) {
-    QCOMPARE(onFile(song, QStringLiteral("UPDATE checkpoints SET created_at = replace(created_at, ':', ';') WHERE id = ?"),
-                    {QString::fromStdString(r.id.str())}, windowOpen).toInt(), 1);
+// ';' sorts it before the other records of its hour, as if it were the newest one; '.' leaves it older.
+void breakRecord(const QString& song, const ws::CheckpointRecord& r, bool windowOpen = false, const char* sign = ";") {
+    QCOMPARE(onFile(song, QStringLiteral("UPDATE checkpoints SET created_at = replace(created_at, ':', ?) WHERE id = ?"),
+                    {QString::fromLatin1(sign), QString::fromStdString(r.id.str())}, windowOpen).toInt(), 1);
 }
 QString timeOf(const QString& song, const ws::CheckpointRecord& r, bool windowOpen = false) {
     return onFile(song, QStringLiteral("SELECT created_at FROM checkpoints WHERE id = ?"), {QString::fromStdString(r.id.str())}, windowOpen).toString();
@@ -388,6 +390,26 @@ private slots:
             close(w);
         }
         QVERIFY(songBytes(song) == before);
+    }
+
+    // The check of the last session says it too, with the reason, when an older record is the broken one. (The check itself needs the
+    // newest record.)
+    void recoveryCheckSaysWhatWasNotChecked() {
+        QTemporaryDir tmp;
+        const QString song = tmp.filePath("song.mgworkspace");
+        makeSong(song);
+        ws::CheckpointRecord first;
+        withSong(song, [&](ws::WorkspaceService& s) {
+            saveText(s, "main", kOld, &first);
+            saveText(s, "main", kNew, nullptr);
+        });
+        breakRecord(song, first, false, ".");
+        MainWindow w(options(tmp, song));
+        QVERIFY2(w.document()->attached(), qPrintable(status(w)));
+        const QString check = w.document()->recoverySummary();
+        QVERIFY2(QRegularExpression(QStringLiteral("the saved drafts could not be checked \\([^)]+\\)")).match(check).hasMatch(), qPrintable(check));
+        QTRY_COMPARE(notChecked(w).size(), 1);
+        close(w);
     }
 
     // The same at a change of the branch in a song that is open for writing: the branch comes to the front with its music, its text
