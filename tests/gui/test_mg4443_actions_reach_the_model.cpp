@@ -15,6 +15,7 @@
 //     other's request alone.
 //   - closingTheWindowAsks, closingTheStudioAsks: Escape keeps the window; Stop ends the request, an answer that came while the question
 //     was open is stored, and the window closes by itself.
+//   - aSecondCloseAsksNothing: Close again while the request is being stopped: no second question.
 //   - standInClosesWithoutQuestion: a stand-in model isn't a paid one.
 //   - unstoredAnswerKeepsItOpen: the song can't be written when the answer arrives: the window stays open and says so.
 //   - noSendWithoutConsentOrNetwork: No at the consent question sends nothing; after the switch to Offline nothing more is sent.
@@ -374,6 +375,7 @@ private slots:
     void composeWithAiKeepsItsRequest();
     void closingTheWindowAsks();
     void closingTheStudioAsks();
+    void aSecondCloseAsksNothing();
     void standInClosesWithoutQuestion_data();
     void standInClosesWithoutQuestion();
     void unstoredAnswerKeepsItOpen_data();
@@ -860,6 +862,65 @@ void TestMg4443ActionsReachTheModel::closingTheStudioAsks() {
     s.w = std::make_unique<MainWindow>(s.o);
     QVERIFY(s.w->document()->workspaceService());
     QCOMPARE(s.waiting(), 1);
+}
+
+// The person presses Close again at the moment the stop is under way: Cancel has just gone off, and the request hasn't ended.
+class ClosesWhenCancelGoesOff : public QObject {
+public:
+    explicit ClosesWhenCancelGoesOff(ContextActionDialog* dlg) : dlg_(dlg) { cancel()->installEventFilter(this); }
+    bool armed = false;
+    int closes = 0, questions = 0;
+    bool ranThen = false;
+
+protected:
+    bool eventFilter(QObject* o, QEvent* e) override {
+        if (armed && o == cancel() && e->type() == QEvent::EnabledChange && !cancel()->isEnabled()) {
+            armed = false;
+            QTimer lookout;  // a second question would wait for an answer here
+            connect(&lookout, &QTimer::timeout, this, [this] {
+                if (QMessageBox* box = question()) {
+                    ++questions;
+                    box->reject();
+                }
+            });
+            lookout.start(50);
+            ranThen = dlg_->requestRuns();
+            dlg_->close();
+            ++closes;
+        }
+        return QObject::eventFilter(o, e);
+    }
+
+private:
+    QPushButton* cancel() const { return dlg_->findChild<QPushButton*>("contextActionCancel"); }
+    ContextActionDialog* dlg_;
+};
+
+void TestMg4443ActionsReachTheModel::aSecondCloseAsksNothing() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.holdFrom = 1;
+    QPointer<ContextActionDialog> dlg = s.action(ContextActionKind::Vary, 2);
+    QVERIFY(dlg);
+    ClosesWhenCancelGoesOff again(dlg);
+    // The first time with Escape: a close() inside a close() would do nothing.
+    Meanwhile person(s, {{[&] { return s.asked() == 1; }, [&] { QTest::keyClick(dlg.data(), Qt::Key_Escape); }},
+                         {[] { return question() != nullptr; }, [&] {
+                             isTheQuestion(question());
+                             again.armed = true;
+                             press(question(), QStringLiteral("Stop the request and close"));
+                         }}});
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QVERIFY2(person.done(), qPrintable(person.text()));
+    QCOMPARE(again.closes, 1);
+    QVERIFY(again.ranThen);
+    QCOMPARE(again.questions, 0);
+    QTRY_VERIFY(!dlg || !dlg->isVisible());
+    QCOMPARE(s.asked(), 1);
+    QCOMPARE(s.waiting(), 0);
+    QVERIFY(s.w->isVisible());
 }
 
 void TestMg4443ActionsReachTheModel::standInClosesWithoutQuestion_data() {
