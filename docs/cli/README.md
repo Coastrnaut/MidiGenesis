@@ -861,13 +861,15 @@ Claude Code's own error result counts, and, when no result line came, its own la
 without extra usage (MG-4745). The same words in a song or an ordinary answer do not count, and neither does a sign that an
 answer of Claude follows: extra usage may have paid for that answer. A continuation that the factory ends at a usage limit is
 recorded as that limit. The refused cell stays open: a later `factory run` sends the cells that were not sent, and only
-`factory rerun --cell N` sends the refused one again.
+`factory rerun --cell N` sends the refused one again (with `--pay-again` when an answer had already come).
 
 The advice (`next_action`) is to wait for the reset, or, for a spend or credit limit, to add credit or change the limit in the
 account, because waiting alone may not help there. It names every file that holds text from before the limit and says when a
 second send uses allowance again; `limit_answers` in the record is the number of answers that came first (0: Claude refused the
 request before it answered). It names no rerun command. The Run page asks before it sends such a song again, unless no answer had
-come. Runs recorded before MG-4745 keep their files as they are: `factory status` and the Run page add a note, for example "cell 3
+come. `factory rerun` follows the same rule (MG-5423): when an answer had come, or when that can't be read, it sends nothing and
+stops with `factory.rerun_paid_part` (exit 2). It names the limit, the number of answers that are already paid for and the files with
+their text; add `--pay-again` to send the song again and pay again. A song that was refused before any answer needs no option. Runs recorded before MG-4745 keep their files as they are: `factory status` and the Run page add a note, for example "cell 3
 was stopped by the weekly usage limit (recorded as cli.model_swap)", and `status --json` gives `limit_recorded_as`.
 A run with such a cell ends as `incomplete` (exit 3), not as `done`. `reset_text` is the time as Claude Code wrote it; it names
 no time zone, so the program does not work out a clock time from it. When Claude Code gives the reset time in seconds
@@ -950,7 +952,8 @@ printed; an attempt with no outcome is `uncertain` and is sent again only by `fa
 the same request. Such a song may already have been paid for, so `factory rerun` first refuses it (`factory.rerun_uncertain`,
 exit 2, before any program starts; nothing is sent). Check your account first; then add
 `--pay-again` to send it once more. The run's `events.log` then gets a line `uncertain_accepted` that names both
-attempts. A held, failed or refused song needs no option for that, `rerun --dry-run` says when the option is needed, every other
+attempts. A held, failed or refused song needs no option for that, unless a usage limit stopped it after an answer (`factory.rerun_paid_part`, above;
+its line in `events.log` is `paid_part_accepted`), `rerun --dry-run` says when the option is needed, every other
 `factory` command refuses the option, and `factory run` never asks: it goes on with the other songs. A reply in several turns is flagged; `joined.txt` joins it by the seam rule (`repeat`, `line_end`,
 `cut_line`, each recorded; a turn with no text is no seam) and a seam the rule cannot read holds the cell
 (`factory.seam_unresolved`). A replied or held cell whose `reply.txt` is gone or no longer matches its recorded sha256 is
@@ -1157,7 +1160,7 @@ One runner works on a run folder at a time: `runner.lock` (process number, start
 a second runner (`factory.runner_busy`) until its holder is gone (process ended, or no heartbeat for 120 s); the takeover
 is logged. On start a runner marks every send left without an outcome `uncertain` (`factory.runner_gone`), or `failed` when its
 stored output shows a wrong login or another fault that stops a batch (above); it is never
-resent, only `factory rerun --cell N --pay-again` sends it again. With `--detach` too, an uncertain song is refused
+resent, only `factory rerun --cell N --pay-again` sends it again. With `--detach` too, such a song, or one with a paid part, is refused
 in your window, before the runner starts. Before a song's program starts, one line about the
 call goes into the run folder's `provider-calls.jsonl` (MG-1228, no text); when it can't be written, nothing is sent and the run stops
 (`factory.call_log_unwritable`). A valid reply gets a receipt (`reply-receipt.json`,
@@ -1167,7 +1170,7 @@ rewritten; when the runner ended between the two, the next start checks the rece
 worst case (`spend: unknown_at_bound`) (MG-1373). `factory post`, `factory record from-cell`, `factory record event --kind result --attempt` and
 `factory accept-join` use such a kept answer like any other. `factory rerun --cell N` first says that the answer is stored
 (`factory.reply_stored`, exit 2, nothing is sent); `--pay-again` sends the song once more all the same. The same option is the yes for an uncertain song without a stored answer
-(`factory.rerun_uncertain`, MG-4409). Before that rerun the song
+(`factory.rerun_uncertain`, MG-4409) and for a song that a usage limit stopped after an answer (`factory.rerun_paid_part`, MG-5423). Before that rerun the song
 commands refuse such a song and name the rerun as the way on. `--detach` starts this program's own executable once more without
 the flag (output in `runner.log`); the Qt-free `midigenesis` refuses it (exit 7). Every guard still applies to the
 detached runner. The runner appends `events.log` (time in universal time, kind, cell, attempt, state, code) and rewrites `status.tsv`

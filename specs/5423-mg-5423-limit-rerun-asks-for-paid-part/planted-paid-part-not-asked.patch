@@ -1,0 +1,16 @@
+Planted fault of MG-5423 (AC-1): the shared runner knows only songs without a known end, as before this feature. Kept as a patch; not applied, not built, not run (needs the owner's yes).
+It must turn cli.factory_rerun_uncertain red: "limit, midigenesis: song 1: refused, and the message names what was paid for", the same for midigenesis_ws and for "limit, --detach"; and core.factory_run: "MG-5423 paid-one: refused".
+
+diff --git a/src/ai/factory/factory_run.cpp b/src/ai/factory/factory_run.cpp
+index 093f8c577c..7867edde8e 100644
+--- a/src/ai/factory/factory_run.cpp
++++ b/src/ai/factory/factory_run.cpp
+@@ -1467,7 +1467,7 @@ static SecondPayment secondPayment(const fs::path& runDir, int cell, bool runner
+     if (!states.ok()) return {};  // no run folder: the plan check refuses it
+     for (const auto& s : states.value()) {
+         if (s.number != cell || s.attempt <= 0) continue;
+-        const bool paidPart = limitNeedsYes(s);
++        const bool paidPart = s.attempt < 0;
+         if ((!paidPart && s.state != "uncertain") || !storedReply(runDir, cell).empty()) return {};
+         if (paidPart)
+             return {s.attempt, s.state, "paid_part_accepted",

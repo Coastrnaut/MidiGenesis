@@ -52,8 +52,8 @@ lost. Each answer is the careful and reversible default.
 - Q: A song without a known end whose answer is stored? → A: `factory.reply_stored` of MG-1373 answers, not this refusal: the song needs no second send at all.
 - Q: A song whose record can't be read? → A: `factory.safety_stop_unknown` of MG-4833, before this check, and `--pay-again` doesn't lift it: nobody knows whether Claude's safety check
   stopped the song.
-- Q: A song that a usage limit stopped after a first answer (MG-4745)? → A: It has a known end, so the command sends it without the option. The studio asks its own question. This is a
-  difference between the two; it is written down here and not changed by this feature.
+- Q: A song that a usage limit stopped after a first answer (MG-4745)? → A: It has a known end, so the command sends it without the option. The studio asks its own question. This
+  feature doesn't change that difference; MG-5423, on the same branch, closes it.
 
 ## User Scenarios & Testing *(mandatory)*
 
