@@ -160,7 +160,9 @@ file: lock bars, make two edits in two drafts from the same version, merge both;
   current side) MUST stay a plan conflict with its question, whose only answer is that the target keeps its own plan
   (plan=keep_current); nothing is written until it is answered.
 - **FR-005**: The accepted proposal MUST be listed as accepted, not as staged. When the studio window cannot write that
-  record after storing the music, it MUST say so with the reason (the proposal then stays listed as staged).
+  record after storing the music, it MUST say so with the reason; the proposal is listed as accepted all the same, because the version names it (MG-2901).
+  This holds for every way of promoting a proposal: the studio window, `studio branch promote`, `midigenesis_ws promote`
+  and an assistant's song.promote.
 - **FR-006**: Locked material and stale bases MUST still be refused as today.
 - **FR-007**: The acceptance test MUST go the person's way: the studio command line run in process and the studio window
   offscreen, with no provider and no network; a planted fault (today's comparison, which counts the attached or detached
@@ -174,6 +176,8 @@ file: lock bars, make two edits in two drafts from the same version, merge both;
 - **FR-010**: Locking bars MUST leave the plan attached. Applying a changed plan that leaves the locked bars as they are MUST
   succeed without `--replace` when the song's plan is attached, no note was edited by hand and no words are fitted to the melody (MG-4123); one that would
   change them MUST be refused with the lock named and nothing written.
+- **FR-011**: When an assistant's song.merge or song.promote is refused because of conflicts, the refusal itself MUST name
+  each cause once, in the words the merge window uses (for the plan: "Plans are never merged; the target keeps its plan.").
 
 ### Key Entities
 

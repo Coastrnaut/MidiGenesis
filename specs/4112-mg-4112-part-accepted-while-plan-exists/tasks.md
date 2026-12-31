@@ -130,3 +130,11 @@ project file; a changed plan is applied beside locked bars.
   taken over; plan text that cannot be read gives no question when both sides have the same and one when they differ per
   spec Edge Cases, FR-009 (partial)
   Result 2026-12-23: both cases pass.
+
+## Phase 10: After the outside read of 2026-12-30
+
+- [ ] T026 [US3] tests/gui/test_mg4888_rejected_everywhere.cpp, `acceptedWhenPromoted`: a proposal promoted through
+  `studio branch promote`, `midigenesis_ws promote --apply` and song.promote is listed as accepted with the version that took
+  it, per FR-005. Planted fault: the list reads only the stored accepted records (src/cli/studio/studio_proposals.cpp)
+- [ ] T027 [US2] src/mcp/tools/song_workspace_tools.cpp: a refused song.merge or song.promote names its causes in its text, per
+  FR-011; tests/core_standalone/r6_mcp_promote_merge_check.cpp (`checkConflicts`, `checkPromoteConflict`)
