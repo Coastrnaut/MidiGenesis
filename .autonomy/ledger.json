@@ -101754,7 +101754,7 @@
       "attempts": 1,
       "source_revision": "47b9068df948504645f6c4715fed6137e1ab4acf",
       "started_utc": "2026-12-10T05:03:06+00:00",
-      "updated_utc": "2026-12-31T07:25:47+00:00",
+      "updated_utc": "2026-12-31T07:39:52+00:00",
       "checks": [
         {
           "name": "configure",
@@ -101799,7 +101799,8 @@
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge on fc642405e1, 2026-12-24: 16 gaps (report-00.tsv); records after its gaps are closed",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md.",
+        "Lead note 2026-12-31: amendments/002.md keeps an open box A001 that mg_ledger does not see. The reading it asks for is closeout/reads-night-2.md section 18; the box stays as it is, because a recorded feature is not edited."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -160661,11 +160662,11 @@
       "spec_path": "specs/2415-mg-2415-extends-mg-270-originality-and-diversity",
       "scope": "Rule-8 addition to the passed MG-270 (a change to a passed feature gets a new id). Class rule-8. Source R8-142; source units: CX008-0180. Start: owner-start",
       "acceptance": "AC-1: compare batch diversity reference set @ diversity-report [test-addition]. Test backlog.r8_142.ac01 [fail: planted: MG-270 behaviour reverted to its passed state, so this ask fails]",
-      "state": "pass",
+      "state": "pending",
       "attempts": 1,
       "source_revision": "cd0451833da082ff362e33aa93fd1603e270d158",
       "started_utc": null,
-      "updated_utc": "2026-12-31T04:06:33+00:00",
+      "updated_utc": "2026-12-31T07:38:15+00:00",
       "checks": [
         {
           "name": "configure",
@@ -160708,7 +160709,9 @@
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G067 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-10 (352bcde3df), merged with integ/specs-only. The feature stays open: nothing is built.",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md.",
-        "Library only (ruling 572, lead, reversible): no command, tool or window passes references. The way in for a person is MG-4908 AC-1, which can no longer close without one. closeout/alloc-next.md (reader a7b4), 2026-12-30, ruling 572"
+        "Library only (ruling 572, lead, reversible): no command, tool or window passes references. The way in for a person is MG-4908 AC-1, which can no longer close without one. closeout/alloc-next.md (reader a7b4), 2026-12-30, ruling 572",
+        "owner reopen 2026-12-31T07:38:15+00:00 (pass -> pending): lead correction under the owner's standing rule of 2026-12-06: passed too early on 2026-12-30 (ruling 572); an outside read shows that its only caller passes no references (diversity_search.cpp:310), so a person can't get what it promises",
+        "Lead note 2026-12-31 (ruling 582): is recorded again together with MG-4908."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -161569,7 +161572,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
+      "updated_utc": "2026-12-31T07:39:52+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -161582,7 +161585,8 @@
         "outside converge on fc642405e1, 2026-12-24: 5 gaps (report-00.tsv); records after its gaps are closed",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md.",
-        "Acceptance narrowed to the built part (residual after MG-327). T011: the notice and its Reapply button are MG-3892, which has MG-2440 as its predecessor; close T011 with that sentence (decision 322)"
+        "Acceptance narrowed to the built part (residual after MG-327). T011: the notice and its Reapply button are MG-3892, which has MG-2440 as its predecessor; close T011 with that sentence (decision 322)",
+        "Lead note 2026-12-31 (ruling 582): waits for MG-3892; what is left has no way in for a person."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -173760,7 +173764,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-31T07:39:52+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -173774,7 +173778,8 @@
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge on fc642405e1, 2026-12-24: 3 gaps (report-00.tsv); records after its gaps are closed",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "T020: the check in the studio window is MG-4225 AC-2, and the window's mute button is MG-4225 AC-1; MG-4225 has MG-2725 as its predecessor. T019 (a cancel in the middle of a round) stays open here"
+        "T020: the check in the studio window is MG-4225 AC-2, and the window's mute button is MG-4225 AC-1; MG-4225 has MG-2725 as its predecessor. T019 (a cancel in the middle of a round) stays open here",
+        "Lead note 2026-12-31 (ruling 582): waits for MG-4225; the promised mute has no way in."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -184457,7 +184462,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2026-12-31T07:39:52+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -184467,7 +184472,8 @@
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G030 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-2 (fd7b3abed3), merged with integ/specs-only. The feature stays open: nothing is built.",
         "Research 2026-12-26: raised to HIGH (rulings 411, 437, 434, 414, 438, 440, 441, 431 where named).",
-        "Research 2026-12-26: don't record."
+        "Research 2026-12-26: don't record.",
+        "Lead note 2026-12-31 (research ruling 454): shown means that a person sees the states in the product; recordable when --json and the song tool give the list per window from one function with the record, and a run stopped by its time limit is tested by the user path; plain text gives three counts and one line per window that was not accepted; the provider half is proven with a stand-in, and says so."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -200083,7 +200089,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-18T15:39:22+00:00",
-      "updated_utc": "2026-12-26T01:34:57+00:00",
+      "updated_utc": "2026-12-31T07:39:52+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -200093,7 +200099,8 @@
         "Lead note 2026-12-23: it holds the fault that was reserved for a moment as MG-4366 (accented letters in paths and words). Its finished repair is on feat/mg-3462-unicode-args (3bf8d1eec9), on main since 336579c95f (gate MG-1807/20261223T204027Z): 5 of 5 tasks, red before and green after. Found since and not named in its text: mg_evidence_poll --spec ends with exit 127 without a message for an accented path, and by reading mg_ledger --root and midigenesis_mcp --print-config have the fault too; accented lyrics are refused. Compare with the manifest of mg_evidence on fix/g011-reader-faults.",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md.",
-        "Acceptance addition 2026-12-25: song.mid is unchanged byte for byte after --out with a differently spelled name (\u015bong.mid)."
+        "Acceptance addition 2026-12-25: song.mid is unchanged byte for byte after --out with a differently spelled name (\u015bong.mid).",
+        "Lead note 2026-12-31: the three faults named on 2026-12-23 have entries of their own now: paths of the other programs (tools-take-unicode-paths) and accented lyrics (accented-lyrics-accepted)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -236743,7 +236750,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-31T07:39:52+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -236760,7 +236767,8 @@
         "Research 2026-12-25 (outside read, group TT, READY AFTER THESE SENTENCES): Moved to MG-4231 AC-3, which adds the first caller.",
         "Research 2026-12-25 (outside read, group TT, READY AFTER THESE SENTENCES): The message names the locked part and the kind of lock.",
         "Order 2026-12-25 (research): MG-4203, MG-4231, MG-1751",
-        "Lead ruling 576 (2026-12-31, reversible): the smaller AC-2 and AC-3 are research's words of 2026-12-25 (group TT). T013 is closed with: a walk through a window or a command on a locked and a read-only song is MG-4231 AC-3, which adds the first caller. MG-4231 gets MG-4203 as its predecessor"
+        "Lead ruling 576 (2026-12-31, reversible): the smaller AC-2 and AC-3 are research's words of 2026-12-25 (group TT). T013 is closed with: a walk through a window or a command on a locked and a read-only song is MG-4231 AC-3, which adds the first caller. MG-4231 gets MG-4203 as its predecessor",
+        "Lead note 2026-12-31 (ruling 582): is recorded together with MG-4231; its walk has no caller of its own."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -237738,7 +237746,9 @@
       "id": "MG-4231",
       "name": "A person can walk through a set of proposed changes and accept only some of them",
       "phase": "Backlog",
-      "predecessors": [],
+      "predecessors": [
+        "MG-4203"
+      ],
       "slug": "mg-4231-change-walk-can-be-reached",
       "spec_path": "specs/4231-mg-4231-change-walk-can-be-reached",
       "scope": "The change walk (src/orchestration/change_walk.cpp) is built and tested, but no window and no command uses it, found by an agent and by an independent reader on 2026-12-22. An accepted part also names neither its draft nor its model (change_walk.cpp:199)",
@@ -240564,9 +240574,7 @@
       "id": "MG-4317",
       "name": "The attack test compares with the newest captures and keeps the old ones",
       "phase": "Backlog",
-      "predecessors": [
-        "MG-4315"
-      ],
+      "predecessors": [],
       "slug": "mg-4317-e34-captures-by-date",
       "spec_path": "specs/4317-mg-4317-e34-captures-by-date",
       "scope": "The attack test of E34 compares with captures from before track names were withheld, so 40 of its rows no longer try the later layers of protection; a hole there would go unnoticed. No paper result rests on these rows. Ruled by research from reading. Goes with MG-4298 AC-3",
@@ -254727,13 +254735,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T23:44:41+00:00",
+      "updated_utc": "2026-12-31T07:39:52+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research sweep E (by its reader), reserved 2026-12-25"
+        "research sweep E (by its reader), reserved 2026-12-25",
+        "Lead note 2026-12-31: it is the first feature that sends buildScopedContext to a provider; a test with a planted track name (Share track names off) is missing and is part of its acceptance."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -272375,9 +272384,150 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5388",
+      "name": "A copied factory run folder can't send with the approval of the original",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5386"
+      ],
+      "slug": "mg-5388-factory-copied-run-folder-needs-approval",
+      "spec_path": "specs/5388-mg-5388-factory-copied-run-folder-needs-approval",
+      "scope": "What a person does: they approve a song batch (factory plan, factory consent) and copy its run folder, for example as a backup or to another disk. Later they start both, or a script does. What they see today: both start without a question, because the approval (consent.json) is copied with the folder and names only the plan, not the place. Each unsent song is sent and paid for twice. MG-5386 covers this only for a plan that took songs over, and only while the original lies in its place. MG-4218 and MG-4937 cover copied songs, not run folders",
+      "acceptance": "AC-1: in a copy of an approved run folder, factory run, rerun and interleave send nothing while the original is in its place; the message names the copy and the original and says that the copy needs an approval of its own [planted: the approval is compared by its plan only, as today]; AC-2: the approval of the copy says before it is stored which songs both folders could send, and never opens a song that may have been sent from the original [planted: the copy's own records decide alone]; AC-3: a folder that was moved or renamed (nothing lies in the old place) goes on or asks for one new approval, and says which; no record is lost; AC-4: approvals given before this change stay valid in the folder where they were given; AC-5: no moment, also after a stop between two steps, in which both folders can send the same song; AC-6: when the original can't be looked at (another disk or computer), that is said openly as a limit; AC-7: tested with the stand-in program only, each song started at most once in all",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T07:38:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 from the outside read of MG-5386 (closeout/reads-night-2.md, section 16, finding 4); true of every approved run folder before MG-5386 too; needs new texts, so the owner's yes"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5389",
+      "name": "The switches Share the title and Share track names do on every route what the guide says",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4315",
+        "MG-4324"
+      ],
+      "slug": "mg-5389-share-switch-every-route",
+      "spec_path": "specs/5389-mg-5389-share-switch-every-route",
+      "scope": "PRIVACY. The switch Share track names in the provider studio reaches only Check status and the test batch (provider_studio.cpp:1487), and those hold no song. The chains for the Composer roles, Compose and AI Regenerate, Vary and Revise are built without the person's setting (ai_connection.cpp, defaultPrivacyPolicy), so names are always withheld there, also with the switch on; the AI verbs send the whole song with real names, also with the switch off. The guide (privacy-security.md, table 'What is sent and what is not') says that Regenerate, Vary and Revise send real track names; the code withholds them. Seen in the code, not run through the window. MG-4315 AC-1 holds only the side 'setting off', MG-4324 only the words; no row promises that a switch turned on has an effect, or that the person sees before the send whether names go out. OWNER'S CHOICE, no code and no change of the guide before it: (a) the switches act on every route that carries a song, or (b) they are taken away and names are always withheld. The song tools already take the setting from the privacy layer of the send (fix/tool-answer-track-names). The command line and research side, by reading: batch_send, studio_auto, studio_critique and pairwise_judge hold providers of their own that don't report the setting. A song tool behind one of them would withhold names although sharing is on; that is safe, but nothing says it, and today no song tool runs there. The other way round, `studio critique run` with a local model sends findings with real track names also with sharing off (no track list goes with the request, so the filter can't replace them); the guide says so. Song tools with a real provider run only in the Composer roles today",
+      "acceptance": "AC-1: for every route that carries a song (roles with and without tools, critique rounds, Compose, Regenerate, Vary, Revise, Ask, Section edit, Global change, over the API, Claude Code and a local model), what a stand-in receives agrees with the guide's table for that route, with each switch on and off [planted: the setting not given to one route's chain] [planted: one route left out] | AC-2: before each such send the person sees in words whether the title and the track names go out, and the received bytes agree with it [planted: a fixed sentence that ignores the switch] | AC-3: a setting that is missing or can't be read counts as off, and nothing is shared [planted: read as on] | AC-4: a switch changed during a run counts from the next request, and the person sees it [planted: the setting read once at the start] | AC-5: the guide, the settings page and the consent questions say the same as AC-1's table, in words that the owner has agreed to [planted: today's row for Regenerate, Vary and Revise]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T07:38:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 from the sweep of MG-4315 (fix/tool-answer-track-names); checked: MG-4303 and MG-4338 to MG-4345 are the private marks, MG-4315 AC-1 to AC-10 and MG-4324 don't promise it. Waits for the owner's choice (a) or (b); AC-1 to AC-4 are written for (a)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5390",
+      "name": "The evidence, ledger and MCP programs take paths with accented letters",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3462"
+      ],
+      "slug": "mg-5390-tools-take-unicode-paths",
+      "spec_path": "specs/5390-mg-5390-tools-take-unicode-paths",
+      "scope": "What a person does: they run mg_evidence_poll --spec, mg_ledger --root or midigenesis_mcp --print-config with a folder or file name that has accented letters. What they see today: mg_evidence_poll ends with exit 127 without a message; the other two have the same fault by reading. MG-3462 repaired midigenesis and midigenesis_ws only",
+      "acceptance": "AC-1: each of the three commands works with an accented path and gives the same output as with a plain path [planted: main reads the narrow argv]; AC-2: a path that does not exist gives a message that shows the accented name correctly and exit code other than 0 and 127; AC-3: every program with a main in src and tools is listed, and the list turns red when a new one reads the narrow argv",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T07:38:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split from MG-3462 on 2026-12-31 (lead note of 2026-12-23; outside read, closeout/reads-night-2.md section 18)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5391",
+      "name": "A song text with accented letters is accepted",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3462"
+      ],
+      "slug": "mg-5391-accented-lyrics-accepted",
+      "spec_path": "specs/5391-mg-5391-accented-lyrics-accepted",
+      "scope": "What a person does: they give lyrics with accented letters (for example Spanish or German) to a command that takes lyrics. What they see today: the text is refused (lead note of 2026-12-23 on MG-3462). First step: find the exact command and refusal, and whether another entry already holds it",
+      "acceptance": "AC-1: lyrics with accented letters in UTF-8 are taken by every command and window that takes lyrics, and stand unchanged in the exported MIDI file read back by an independent reader [planted: letters outside ASCII dropped]; AC-2: a file that is not UTF-8 is refused with a message that says so and names the line; AC-3: plain lyrics give the same bytes as before",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T07:38:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split from MG-3462 on 2026-12-31 (lead note of 2026-12-23; outside read, closeout/reads-night-2.md section 18)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5392",
+      "name": "The program connects to the address that it has checked",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2876"
+      ],
+      "slug": "mg-5392-connect-to-checked-address",
+      "spec_path": "specs/5392-mg-5392-connect-to-checked-address",
+      "scope": "What a person does: they allow a provider host, or use a model on this computer by the name localhost. What happens today: netpolicy looks the name up and checks every address (checkResolvedAddresses), then Qt looks the name up again when it connects, so the address used can differ from the checked one. A name server that changes its answer in between could lead to a private address. TLS still guards approved remote hosts, and localhost is harmless. Seen by reading, not shown by a run",
+      "acceptance": "AC-1: with a stand-in name lookup that gives a public address at the check and a private one at the connection, nothing is sent and the person sees why [planted: connect by the name again, as today]; AC-2: the TLS name check still uses the host name, not the address; AC-3: a host with several addresses still connects when the first does not answer, only within the checked addresses; AC-4: a system proxy: said plainly what is checked and what the proxy decides; AC-5: nothing real is contacted in the tests",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T07:38:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found on 2026-12-31 while the macOS test test_studio_chain_live_network was mended"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T07:26:12+00:00",
+  "updated_utc": "2026-12-31T07:40:15+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -272791,7 +272941,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4101,
+    "count": 4106,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
