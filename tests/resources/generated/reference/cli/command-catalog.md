@@ -1908,6 +1908,12 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "retained_tokens": {
+      "description": "tokens of the conversation that the provider keeps; they count as input, default 0",
+      "maximum": 1000000000000,
+      "minimum": 0,
+      "type": "integer"
+    },
     "session": {
       "description": "budget session label, default studio",
       "maxLength": 64,
@@ -2015,6 +2021,11 @@ Output schema (`result`):
         false
       ],
       "type": "boolean"
+    },
+    "retained_context_tokens": {
+      "description": "the kept context that was counted as input; only with --retained-tokens",
+      "minimum": 1,
+      "type": "integer"
     },
     "sent": {
       "type": "boolean"
@@ -2771,6 +2782,12 @@ Parameter schema:
       "maxLength": 4100,
       "minLength": 1,
       "type": "string"
+    },
+    "retained_tokens": {
+      "description": "tokens of the conversation that the provider keeps; they count as input, default 0",
+      "maximum": 1000000000000,
+      "minimum": 0,
+      "type": "integer"
     },
     "session": {
       "description": "budget session label, default studio",

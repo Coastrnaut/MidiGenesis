@@ -135,7 +135,7 @@ send one request through the consent gate and a budget reservation to the select
 
 - Side effect: provider
 - Needs: song folder, consent, budget, base revision none
-- Answer fields: `cost_usd`, `cut`, `delivery`, `exit`, `fallback`, `fence_removed`, `format`, `is_mock`, `live`, `outcome`, `provider`, `provider_calls`, `provider_class`, `received_bytes`, `received_sha256`, `redaction_altered`, `reply`, `request_hash`, `resent`, `sent`, `stop_reason`, `stop_reason_raw`, `switched`, `version`
+- Answer fields: `cost_usd`, `cut`, `delivery`, `exit`, `fallback`, `fence_removed`, `format`, `is_mock`, `live`, `outcome`, `provider`, `provider_calls`, `provider_class`, `received_bytes`, `received_sha256`, `redaction_altered`, `reply`, `request_hash`, `resent`, `retained_context_tokens`, `sent`, `stop_reason`, `stop_reason_raw`, `switched`, `version`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 8 consent_required, 9 budget, 10 provider_failure
 
 ### studio consent show
