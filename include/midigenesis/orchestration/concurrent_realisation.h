@@ -6,6 +6,7 @@
 // against the plan. Offline only: a provider that is not a mock is refused before any send, as are plans that do not
 // compile or have no pitched track. A dry plan lists the calls each arm would make and sends nothing. Part of mg_core:
 // no Qt, no network.
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -14,6 +15,8 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/orchestration/result_ingestion.h"
 
 namespace mg::orch {
 
