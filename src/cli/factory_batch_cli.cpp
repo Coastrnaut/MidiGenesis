@@ -615,12 +615,12 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             if (status["code"].asString().rfind("factory.usage_headroom", 0) == 0 && !status["message"].asString().empty())
                 out << ": " << status["message"].asString();
             if (status["code"].asString() == "factory.argv_mismatch" && !status["runner_live"].asBool(false)) {  // MG-5375: the way on, as the folder is now
-                fac::SongGroups songs = fac::songGroupsNow(run, false);
-                songs.takenText.clear();  // both are said below
-                songs.noteUnreadable = false;
+                fac::SongGroups open = fac::songGroupsNow(run, false);
+                open.takenText.clear();  // both are said below
+                open.noteUnreadable = false;
                 const auto text = mg::platform::readLimited(run / "run.json", std::size_t{64} << 20);
                 const auto pin = text.ok() ? Json::parse(text.value()) : Result<Json>::fail("io.open", "");
-                out << ": " << fac::wayOnText(songs, pin.ok() && pin.value()["purpose"].asString() == "study");
+                out << ": " << fac::wayOnText(open, pin.ok() && pin.value()["purpose"].asString() == "study");
             }
             out << "\n";
             if (status.contains("ignored_marks")) {  // MG-4188
