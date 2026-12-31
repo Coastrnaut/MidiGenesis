@@ -204,7 +204,7 @@ int draft() {
 }
 
 // The pad's section A comes from a provider that never gives a valid answer, so it is not written.
-int missing() {
+int missingPart() {
     const Composition made = gen::composeSong(request()).take();
     const auto windows = studyWindows(made);
     Song song;
@@ -261,7 +261,7 @@ int again() {
 MG_TEST_MAIN_ARGS(early_note_check, int argc, char** argv) {
     const std::string name = argc > 1 ? argv[1] : "";
     const std::vector<std::pair<std::string, int (*)()>> cases{{"rule", rule},       {"parts", parts},       {"check", check}, {"draft", draft},
-                                                               {"missing", missing}, {"provider", provider}, {"again", again}};
+                                                               {"missing", missingPart}, {"provider", provider}, {"again", again}};
     for (const auto& [id, run] : cases) {
         if (id != name) continue;
         if (run()) return 1;

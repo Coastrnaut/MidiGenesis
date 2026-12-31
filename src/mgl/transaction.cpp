@@ -391,10 +391,10 @@ OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry, std::ve
     }
     const Tick s0 = timeline.barStart(fromBar).value(), s1 = timeline.barStart(toBar + 1).value();
     voicing = voicing && followsVoicing(scoreTrack(p.score, op.track)->role) && !p.score.metadata.count(kVoicingMetadataKey);
-    const OwnedBars bars = writtenBars(p.score, op, s0, s1);
+    const OwnedBars owned = writtenBars(p.score, op, s0, s1);
     if (dry) {
         if (voicing) notes.push_back(voicingRegionNote(t.name));
-        return replaceRegion(p.score, t.name, bars, {}, dry, "regenerate", op.section ? *op.section : firstSection, firstEngine);
+        return replaceRegion(p.score, t.name, owned, {}, dry, "regenerate", op.section ? *op.section : firstSection, firstEngine);
     }
     const gen::PadBassGuard guard = gen::padBassGuardOf(p.score);  // MG-1544
     std::vector<gen::PadBassRepair> made1;
@@ -404,7 +404,7 @@ OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry, std::ve
     const Composition& made = std::get<Composition>(fresh);
     if (voicing && made.metadata.count(kVoicingMetadataKey)) notes.push_back(voicingRegionNote(t.name));
     const StableId firstNew = p.score.nextId;
-    if (auto e = replaceRegion(p.score, t.name, bars, notesOf(made, t.name), nullptr, {}, {}, {}, dropped)) return e;
+    if (auto e = replaceRegion(p.score, t.name, owned, notesOf(made, t.name), nullptr, {}, {}, {}, dropped)) return e;
     if (swaps) gen::writeOverEngineSwaps(*swaps, t.name, fromBar, toBar, swapped);  // MG-4274: only the bars written here
     if (guard.on) {
         std::erase_if(made1, [&](const gen::PadBassRepair& r) {  // only the repairs of the bars that were written
