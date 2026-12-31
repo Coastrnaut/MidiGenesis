@@ -3,14 +3,18 @@
 // the test's, in the year 2030, so two saves in one minute of the test have two times that can be told apart.
 #include "mg_test_main.h"
 #include <QAction>
+#include <QDir>
 #include <QLabel>
+#include <QStatusBar>
 #include <QTemporaryDir>
 #include <QtTest>
 
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/transport.h"
+#include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 
 using namespace mg;
@@ -56,7 +60,10 @@ MainWindow::Options options(const QTemporaryDir& d, bool songFolder = true) {
 }
 // A moment of 2 January 2030, in the time of this computer.
 qint64 at(int hour, int minute) { return QDateTime(QDate(2030, 1, 2), QTime(hour, minute)).toMSecsSinceEpoch(); }
-QString lastSaved(const char* time) { return QStringLiteral("Last saved at 02 Jan 2030 %1.").arg(QLatin1String(time)); }
+// Written by hand for the German locale, which init() sets: day, month and year with two digits each, then hours and minutes.
+// Qt's documentation (QLocale::dateTimeFormat) gives an example for en_US only; this form was read from Qt 6.11.1's own data
+// ("dd.MM.yy HH:mm", its qml program, 2026-12-31). en_US would need a narrow no-break space before AM.
+QString lastSaved(const char* time) { return QStringLiteral("Last saved at 02.01.30 %1.").arg(QLatin1String(time)); }
 }  // namespace
 
 class TestMg1835TimeShown : public QObject {
@@ -72,10 +79,13 @@ class TestMg1835TimeShown : public QObject {
     }
 private slots:
     void init() {
-        QLocale::setDefault(QLocale::c());  // "02 Jan 2030 09:05"
+        QLocale::setDefault(QLocale(QLocale::German, QLocale::Germany));
         StudioDocument::setWallClockForTest([this] { return now_; });
     }
-    void cleanup() { StudioDocument::setWallClockForTest({}); }
+    void cleanup() {
+        StudioDocument::setWallClockForTest({});
+        QLocale::setDefault(QLocale::c());
+    }
 
     void nothingSavedYet() {
         QTemporaryDir d;
@@ -163,7 +173,7 @@ private slots:
     }
 
     // Undo stores a version past the automatic save. Its time is the stored version's own, so the real clock is read here.
-    void undoIsASaveAndASwitchOfBranchIsNone() {
+    void undoIsASave() {
         QTemporaryDir d;
         {
             MainWindow w(options(d));
@@ -176,17 +186,86 @@ private slots:
         QCOMPARE(shows(w, kNothing), QString());
         QVERIFY(w.document()->canUndo());
         const auto text = [](const QDateTime& t) {
-            return QStringLiteral("Last saved at %1.").arg(t.toString(QStringLiteral("dd MMM yyyy hh:mm")));
+            return QStringLiteral("Last saved at %1.").arg(t.toString(QStringLiteral("dd.MM.yy HH:mm")));
         };
         const QString before = text(QDateTime::currentDateTime());
         w.document()->undo();
         const QString after = text(QDateTime::currentDateTime());
         const QString wrong = shows(w, before);
         QVERIFY2(wrong.isEmpty() || shows(w, after).isEmpty(), qPrintable(wrong));
-        const QString shown = w.saveBadgeLabel()->toolTip().section("Last saved at", 1);
+    }
+
+    // Ruling 584: the time belongs to the branch in front.
+    void eachBranchHasItsOwnTime() {
+        QTemporaryDir d;
+        MainWindow w(options(d));
+        now_ = at(9, 5);
+        QVERIFY(w.document()->apply("seed", [](Composition& c) { c = song(); return okStatus(); }));
+        QCOMPARE(w.document()->storePendingEdits(), QString());
+        QCOMPARE(shows(w, lastSaved("09:05")), QString());
         QVERIFY(w.document()->workspaceService()->createBranch("alt", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+
+        // Nothing was stored on "alt" here, but something was in the song: neither sentence would be true.
+        now_ = at(10, 20);
         QVERIFY(w.document()->switchBranch("alt"));
-        QCOMPARE(w.saveBadgeLabel()->toolTip().section("Last saved at", 1), shown);
+        QVERIFY2(w.saveBadgeLabel()->accessibleDescription().isEmpty(), qPrintable(w.saveBadgeLabel()->accessibleDescription()));
+        QCOMPARE(w.saveBadgeLabel()->toolTip(), w.saveBadgeLabel()->text());
+
+        QVERIFY(edit(w, 1));
+        QCOMPARE(w.document()->storePendingEdits(), QString());
+        QCOMPARE(shows(w, lastSaved("10:20")), QString());
+        now_ = at(11, 40);
+        QVERIFY(w.document()->switchBranch("main"));
+        QCOMPARE(shows(w, lastSaved("09:05")), QString());
+        QVERIFY(w.document()->switchBranch("alt"));
+        QCOMPARE(shows(w, lastSaved("10:20")), QString());
+    }
+
+    // A second program stores a version while an edit of the person waits, and the edit is refused: the version is no save of
+    // the person, and the window goes on saying what became of the edit. The test's clock is in the past here, because the
+    // other version has the real time.
+    void anotherProgramsVersionIsNoSave_data() {
+        QTest::addColumn<bool>("savedBefore");
+        QTest::newRow("after a save of this window") << true;
+        QTest::newRow("nothing saved here yet") << false;
+    }
+    void anotherProgramsVersionIsNoSave() {
+        QFETCH(bool, savedBefore);
+        QTemporaryDir d;
+        const auto o = options(d);
+        {
+            MainWindow w(o);
+            QVERIFY(w.document()->apply("seed", [](Composition& c) { c = song(); return okStatus(); }));
+            QVERIFY(w.close());
+        }
+        MainWindow w(o);
+        w.show();
+        now_ = QDateTime(QDate(2020, 1, 2), QTime(9, 5)).toMSecsSinceEpoch();
+        if (savedBefore) {
+            QVERIFY(edit(w, 1));
+            QCOMPARE(w.document()->storePendingEdits(), QString());
+        }
+        const QString expected = savedBefore ? QStringLiteral("Last saved at 02.01.20 09:05.") : kNothing;
+        QCOMPARE(shows(w, expected), QString());
+
+        now_ = QDateTime(QDate(2020, 1, 2), QTime(10, 20)).toMSecsSinceEpoch();
+        QVERIFY(edit(w, 1));
+        QVERIFY(w.document()->hasPendingEdits());
+        auto store = ws::SqliteWorkspaceStore::open(QDir(o.workspaceDir).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString());
+        QVERIFY(store.ok());
+        auto service = ws::WorkspaceService::open(*store.value());
+        QVERIFY(service.ok());
+        auto theirs = ws::DocumentBridge::attach(service.value());
+        QVERIFY(theirs.ok());
+        Composition c = theirs->score();
+        c.title = "Theirs";
+        QVERIFY(theirs->edit(c, "other program").ok());
+
+        QTRY_COMPARE_WITH_TIMEOUT(w.document()->comp().title, std::string("Theirs"), 10000);  // the edit was refused
+        QVERIFY(!w.document()->hasPendingEdits());
+        QCOMPARE(shows(w, expected), QString());
+        QVERIFY2(w.statusBar()->currentMessage().contains("Taken back: edit. Reason: the song was changed elsewhere."),
+                 qPrintable(w.statusBar()->currentMessage()));
     }
 
     // Another branch's older version is no save of this session.
