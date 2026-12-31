@@ -18,7 +18,7 @@
 - [ ] **text changed 12-31, to be read again** Success criteria are measurable (met: SC-001 and SC-002 give exact labels, counts and the number of planted faults)
 - [ ] **text changed 12-31, to be read again** Success criteria are technology-agnostic (no implementation details) (met: SC-001..SC-003 describe outcomes, not code)
 - [ ] **text changed 12-31, to be read again** All acceptance scenarios are defined (met: User Story 1 has five Given/Then scenarios)
-- [x] Edge cases are identified (met: Edge Cases cover the reference place, uncheckable themes, an undeclared hook and scale moves)
+- [ ] **text changed 12-31, to be read again** Edge cases are identified (met: Edge Cases cover the reference place, uncheckable themes, an undeclared hook and scale moves)
 - [x] Scope is clearly bounded (met: the reading section and "already on main" bound the scope to the recurrence report)
 - [x] Dependencies and assumptions identified (met: Assumptions (no score, no CHART input) and "already on main" (MG-680 unchanged))
 

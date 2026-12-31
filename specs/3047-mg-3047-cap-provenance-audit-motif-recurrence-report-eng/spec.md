@@ -65,7 +65,7 @@ double speed), transformed (timing shifted), and counts exact 2, transformed 4.
 
 1. **Given** the fixture song and labels requested, **When** the report is made, **Then** each place carries the label and the changes above, and the counts match.
 2. **Given** a recall that is both transposed and at double speed, **When** the report is made with labels, **Then** both changes are listed.
-3. **Given** a place whose onsets differ from the reference place within the tolerance, **When** the report is made with labels, **Then** it is a transformed recall with "timing shifted", never exact.
+3. **Given** a place that the report finds although an onset differs from the reference place's by some ticks, **When** the report is made with labels, **Then** it is a transformed recall with "timing shifted", never exact.
 4. **Given** a planted report (an exact place labelled transformed, a transposed place labelled exact, a change missing, a wrong count), **When** the check reads it, **Then** the check rejects it.
 5. **Given** any song, **When** the report is made without a label request, **Then** the report is byte-identical to today's.
 6. **Given** a theme recorded in eighths, first played in quarters and later in sixteenths, **When** the report is made with labels,
@@ -82,6 +82,10 @@ double speed), transformed (timing shifted), and counts exact 2, transformed 4.
 - A theme that is not checkable has no places and no counts; its reason stays.
 - A hook in the "not declared" or "not played" state has no places to label; the counts are 0 and 0.
 - A place matched along the scale has no single semitone shift: "moved along the scale" is its change, without a number.
+- A return with a rest after every note, so that every gap is twice as long: half speed fits it exactly, so it is half speed with changed
+  durations, not timing shifted (FR-003).
+- A reference gap or length that can't be halved or quartered in whole ticks (481 ticks at double speed: 240.5): both ticks beside the
+  exact value count as equal to it (FR-003).
 
 ## Requirements *(mandatory)*
 
@@ -92,9 +96,11 @@ double speed), transformed (timing shifted), and counts exact 2, transformed 4.
 - **FR-003**: A transformed place MUST list each change from: transposed (with semitones), moved along the scale,
   quarter speed, half speed, double speed, four times speed, timing shifted, durations changed. The speed is the one of quarter, half,
   same, double and four times whose scaled reference gaps are closest to the gaps of the place, that is, with the smallest sum of the
-  differences between them, gap by gap (a gap is the time from one note's start to the next one's). On equal sums the first of this order
-  counts: same, half, double, quarter, four times. Timing shifted means that any gap differs from the scaled reference gap, by however
-  little and for whatever reason: a shift or an added rest.
+  absolute differences between them, gap by gap (a gap is the time from one note's start to the next one's). On equal sums the first of this order
+  counts: same, half, double, quarter, four times. The scaled reference gap is the reference gap at that speed: twice as long at half speed,
+  half as long at double speed, and so on. Timing shifted means that any gap differs from the scaled reference gap by a tick or more, for
+  whatever reason: a shift or an added rest. Durations changed means that any note's length differs from the reference note's length, scaled
+  in the same way, by a tick or more.
 - **FR-004**: Each theme, the hook and each figure MUST carry the counts of exact and transformed places.
 - **FR-005**: Without the request, the report, the place-finding rules and the metrics `longform.theme_recurrence`, `song.hook_recurrence` and `song.hook_distinctiveness` are unchanged; read-only, offline.
 
@@ -108,7 +114,8 @@ double speed), transformed (timing shifted), and counts exact 2, transformed 4.
 ### Measurable Outcomes
 
 - **SC-001**: On the fixture the six places get exactly the labels and changes of User Story 1, and counts exact 2 and transformed 4 (backlog.mg_3047.ac01_exact_and_transformed_apart). A theme recorded in
-  eighths, first played in quarters and later in sixteenths, gives the later place exactly one change: four times speed.
+  eighths, first played in quarters and later in sixteenths, gives the later place exactly one change: four times speed; the other way
+  round, quarter speed. Each return of scenario 7 has exactly one change, timing shifted.
 - **SC-002**: Four planted faults are each rejected (backlog.mg_3047.ac01_planted).
 - **SC-003**: The default report of the test's song (the MGL song that cli.studio_hook_recurrence writes) is byte for byte that of the
   build before this feature (c3c9a59fe9), apart from the envelope's content hash and revision, which are new in every run; the test holds
@@ -122,4 +129,4 @@ double speed), transformed (timing shifted), and counts exact 2, transformed 4.
 ## Notes
 
 - **GUI split (studio window slot)**: an exact/transformed marker in the studio's recurrence view is a separate split.
-- Labels are strict to the tick: in a humanised song nearly every return is a transformed recall with "timing shifted".
+- Labels are strict to the tick (a difference of one tick counts, less than one tick can't be played): in a humanised song nearly every return is a transformed recall with "timing shifted".

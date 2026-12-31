@@ -59,6 +59,10 @@ on a later place are on main (c7291e2340, the same change as 27cb22459d) and are
 - [ ] T014 [US1] US1 scenario 7 in case `recall`: a rest added inside a return, and rests that let the same speed and half speed fit equally
   well. Wrong programs it catches: an added rest called exact; the first of two equally good speeds not being 1:1. Written, not built.
 
+- [ ] T015 [US1] No rounding of the scaled gaps and lengths in `recallChanges`, with a case in `recall`: a reference in gaps of 481 ticks, returns at
+  double and four times speed as even as ticks allow (one change), and with the last onset two ticks late (timing shifted too). Wrong program it
+  catches: the scaled gap rounded down. Written, not built.
+
 T011 and T012 are in the code and were first run green in test-1.log; T014 is written and not built. No gate has run any of them yet, and
 they stay open until an outside reader has read them.
 
