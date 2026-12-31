@@ -272689,9 +272689,175 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5394",
+      "name": "A whole tempo is shown as 90.00 BPM in the evidence of an edit",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5394-whole-tempo-shown-with-decimals",
+      "spec_path": "specs/5394-mg-5394-whole-tempo-shown-with-decimals",
+      "scope": "Seen on 2026-12-31 in feat/mgl2-r2 (backlog.mg_4914.ac04_dotted_tempo): src/analysis/edit_turn.cpp:107 leaves the decimals out only when the tempo equals its whole number exactly. A stored tempo of 90 comes back from the MIDI microseconds as slightly less than 90, so the evidence says tempo 90.00 BPM. The transport bar shows 90 BPM for the same song",
+      "acceptance": "AC-1: tempos of 90, 97 and 110 stored in a song are shown as 90 BPM, 97 BPM and 110 BPM, for the new and the earlier value [planted: compared for exact equality]; AC-2: 97.5 stays 97.50 BPM, and 90.01 stays 90.01 BPM; AC-3: the notes, the verdict and the other fields of the edit's result stay the same; AC-4: the recorded results that hold the old text are named before the change",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T09:08:01+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 by the lead from two builders' reports. Look for the same comparison in other places that show a tempo"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5395",
+      "name": "The AI work overlay and the timeline comparison follow the branch in front",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4958"
+      ],
+      "slug": "mg-5395-overlay-and-timeline-follow-the-branch",
+      "spec_path": "specs/5395-mg-5395-overlay-and-timeline-follow-the-branch",
+      "scope": "What a person does: they switch to a second branch and look at AI work overlay or Timeline comparison. What they see today (by reading at a2062dac2b, not run): the overlay reads the AI work of main (agentOverlayFor(*svc, \"main\"), src/gui/agent_overlay_panel.cpp:69) but draws it into the tracks and sections of the song shown (rebuildGrid uses doc_->comp()), so with other tracks on the second branch a proposal can stand in the wrong row or in none. The comparison offers versions of main only (svc->history(\"main\", 50), src/gui/timeline_compare_panel.cpp:166) and starts with main as Before; the second branch can be chosen only as a whole, not one of its versions. Nothing is stored, sent or lost. MG-4686 connects the overlay to the timelines, but says nothing of the branch",
+      "acceptance": "AC-1: with main and a second branch of other tracks, each with its own stored proposal, the overlay shows after a switch only the second branch's proposal, in the row of its track; back on main only main's [planted: main at every switch]; AC-2: Timeline comparison offers the versions of the branch in front beside the branches, and says of which branch they are; after a switch the list is that branch's [planted: history of main]; AC-3: a comparison chosen by the person before a switch isn't changed to other versions without a word; AC-4: a song with one branch shows what it shows today",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T09:08:01+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found with MG-4958 (left open in its spec); build together with or after MG-4686, which touches the same panels. A shown text that names the branch needs the owner's yes; \"Branch: X\" exists already (mainwindow.cpp, status bar)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5396",
+      "name": "The edit window of a kept candidate says when its branch is gone and keeps the edit",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4958"
+      ],
+      "slug": "mg-5396-edit-window-of-a-removed-candidate-branch",
+      "spec_path": "specs/5396-mg-5396-edit-window-of-a-removed-candidate-branch",
+      "scope": "What a person does: they open a kept candidate in its edit window, change notes, remove that branch in the meantime (Storage, clean-up; or a second program) and press Keep as child. What they see today (by reading at a2062dac2b, not run): \"Not kept (code): message.\" with the general text of the store (CandidateEditWindow::keepAsChild, src/gui/candidate_edit_window.cpp:74-84). It doesn't say that the branch is gone or what can be done with the changed notes; closing the window loses them. First step: a run that shows the real code and message, and whether the clean-up can remove the branch of an open window at all",
+      "acceptance": "AC-1: with an open edit window whose branch the clean-up removed, Keep as child stores nothing, says that the branch is gone, and the changed notes stay in the window [planted: today's general message]; AC-2: the person can still keep the notes in one named way (for example as a kept candidate of the branch in front), and the result says where they are; AC-3: when the branch still exists all is as before; AC-4: if the first step shows that this can't happen, a test holds that and no text is added",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T09:08:01+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found with MG-4958 (left open in its spec). Small and rare; possible loss of an edit that isn't stored. New texts need the owner's yes. MG-4691 A2 (an unreadable branch in the candidate list) is another case"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5397",
+      "name": "The list of kept candidates names its branch",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4958"
+      ],
+      "slug": "mg-5397-kept-candidates-name-their-branch",
+      "spec_path": "specs/5397-mg-5397-kept-candidates-name-their-branch",
+      "scope": "What a person does: they work in a song with several branches and open Kept candidates. What they see today: since MG-4958 the list follows the branch in front, but nothing in the list says so (src/gui/candidate_flow_panel.cpp, five columns: Candidate, Source, Tool, Scope, State); after a switch the candidates of the other branch are gone from the list without a word, which looks like a loss. Nothing is lost",
+      "acceptance": "AC-1: in a song with more than one branch the list shows \"Branch: X\" for the branch whose candidates it lists, also after a switch [planted: the name of the branch before the switch]; AC-2: a screen reader gets the same words; AC-3: with candidates on another branch only, the empty list doesn't read as if no candidates exist in the song; AC-4: a song with one branch shows no such line",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T09:08:01+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found with MG-4958 (left open in its spec). The words \"Branch: X\" exist already; their new place and any sentence for AC-3 need the owner's yes. MG-4691 A2 covers unreadable branches, MG-4257 long workspaces; neither names the branch"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5398",
+      "name": "Brief and Write says before Write that the song goes to the main line",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4958"
+      ],
+      "slug": "mg-5398-brief-and-write-names-main-before-write",
+      "spec_path": "specs/5398-mg-5398-brief-and-write-names-main-before-write",
+      "scope": "What a person does: with a second branch in front they press Brief and Write and then Write. What they see today (by reading at a2062dac2b, not run): that the song belongs to the main line is said only after the answer (\"Apply keeps it on the main line\", src/gui/brief_editor.cpp:1112) and to a screen reader on Apply (:413); before Write, which can be a paid send, nothing says it, and after an offline Write the status says only \"Apply keeps it\". The song goes to main on purpose (:623, :1174, :1189). Promote draft needs no entry: its question already says \"into main\" before anything is done (session_controls_bar.cpp:313), a changed main is MG-5308 (pass), and Edit > Merge from branch and Promote candidate are MG-5350",
+      "acceptance": "AC-1: with another branch than main in front, the window says before Write that the song will go to the main line and that the branch in front stays as it is [planted: said only after the answer]; AC-2: the offline Write says the same before Apply; AC-3: with main in front no new line appears; AC-4: Write, the bytes that are sent and Apply stay as they are",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T09:08:01+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found with MG-4958 (left open in its spec). The new sentence needs the owner's yes. Whether Write should follow the branch in front instead is a question for the owner, not part of this row"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5399",
+      "name": "The scope and status lines of the AI verbs tab show long and unusual branch names as they are",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4958"
+      ],
+      "slug": "mg-5399-ai-verbs-scope-line-display",
+      "spec_path": "specs/5399-mg-5399-ai-verbs-scope-line-display",
+      "scope": "What a person does: they give a branch a long name (up to 128 bytes) or a name like <b>idea and open AI verbs. What they see today (by reading at a2062dac2b, not run): the scope line has no word wrap (scope_, src/gui/ai_verb_panel.cpp:85), so a long name widens the whole tab; scope and status line are labels that guess the format, so <b>idea can appear as bold \"idea\" without its brackets; the description for screen readers says only \"The part of the song the request is about\" although the line also names the branch",
+      "acceptance": "AC-1: with a name of 128 letters the tab's minimum width is the same as with a short name, and the whole name can be read [planted: no word wrap]; AC-2: a branch named <b>idea is shown letter for letter in the scope line and in the status line [planted: the automatic format]; AC-3: the description for screen readers names the branch as well; AC-4: a short name without special letters looks as today",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T09:08:01+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found by the outside reader of MG-4958 (closeout/reads-night-2.md section 24). The text of AC-3 needs the owner's yes. Other labels that show names of a song may have the same fault: list them in the spec, mend only these two here"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T08:37:19+00:00",
+  "updated_utc": "2026-12-31T09:08:19+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -273105,7 +273271,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4107,
+    "count": 4113,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
