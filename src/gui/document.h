@@ -410,10 +410,14 @@ public:
     // MG-5402: with `wait` its writes share that waiting time; the wait for a store on its way counts too.
     Status shutdown(const std::function<void()>& stopDispatch = {}, QString* summary = nullptr, bool stayOpenWhenTakenBack = false,
                     ws::WriteWait* wait = nullptr);
-    // MG-5402: true while the window closes. An automatic save runs then only beside an open question: it waits a quarter of a
-    // second, so that the question answers. Returns the value before.
-    bool setClosing(bool closing) { return std::exchange(closing_, closing); }
-    std::unique_ptr<ws::SharedWriteWait> shortTryWhileClosing();  // null: as long as usual
+    // MG-5402: true while the window closes. An automatic save runs then only beside an open question. Returns the value before.
+    bool setClosing(bool closing) {
+        askHeldAgainAt_ = 0;
+        return std::exchange(closing_, closing);
+    }
+    // Asked by an automatic save that is due. True: the window closes and another program holds the song, so the save comes later;
+    // it has not failed and nothing is told. Waits a quarter of a second at most, once in 5 s, so that the question answers.
+    bool heldWhileClosing();
 
     // ---- MG-4370 edits that could not be saved (contract: specs/4370-.../contracts/kept-edits.md) ----
     // While a refused or failed save leaves edits in the window, they also lie in a file of the song folder, or of the second
@@ -711,6 +715,7 @@ private:
     QString keptSecondFolder_;
     QTimer* keepTimer_ = nullptr;
     bool closing_ = false;  // MG-5402
+    qint64 askHeldAgainAt_ = 0;  // on clock_
     QTimer* saveTimer_ = nullptr;
     QTimer* checkpointTimer_ = nullptr;  // MG-343: 1 s wake-up; the scheduler decides due-ness
     QTimer* journalTimer_ = nullptr;     // MG-344: 30 s maintenance request

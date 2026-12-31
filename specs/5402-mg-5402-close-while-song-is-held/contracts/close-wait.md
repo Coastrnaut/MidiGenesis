@@ -19,7 +19,7 @@
 1. A close starts with a fresh `WriteWait` of 5000 ms.
 2. These steps use it: an unsaved answer of an AI action window, the unsaved answers and rejections of the composer session, the view, `StudioDocument::shutdown`.
 3. It is renewed when a question has been answered, and before each Retry save.
-4. While the window closes, the automatic saves (checkpoint timer, waiting edits stored on the window's thread, view timer) wait 250 ms at most.
+4. While the window closes, an automatic save that is due (checkpoint timer, waiting edits stored on the window's thread, view timer) first asks `StudioDocument::heldWhileClosing`. It takes the write lock for 250 ms at most and gives it back. With the song held, the save is put off without a failure (the save state stays as it was), and the lock is asked for again after 5 s at the earliest. Otherwise the save runs as usual.
 5. Everything else that writes while a question is open waits as usual.
 
 ## `SessionService::recoverAfterRestart`

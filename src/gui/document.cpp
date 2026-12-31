@@ -385,7 +385,10 @@ void StudioDocument::onSaveTimer() {
         if (!ws_->inflight) armSaveTimer();
         return;
     }
-    const auto brief = shortTryWhileClosing();  // MG-5402
+    if (heldWhileClosing()) {  // MG-5402
+        saveTimer_->start(1000);
+        return;
+    }
     auto r = ws_->autosave->tick(clock_.elapsed());
     if (r.outcome == ws::FlushOutcome::Nothing) {
         armSaveTimer();
@@ -1278,9 +1281,14 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
     return Status::fail("ws.shutdown.incomplete", "the close could not be recorded");
 }
 
-std::unique_ptr<ws::SharedWriteWait> StudioDocument::shortTryWhileClosing() {
-    if (!closing_ || !ws_) return nullptr;
-    return std::make_unique<ws::SharedWriteWait>(ws_->store.get(), 250);
+bool StudioDocument::heldWhileClosing() {
+    if (!closing_ || !ws_) return false;
+    if (clock_.elapsed() < askHeldAgainAt_) return true;
+    const ws::SharedWriteWait brief(ws_->store.get(), 250);
+    const auto lock = ws_->store->write();  // writes nothing: given back at the end of this function
+    if (lock.ok() || lock.error().code != "ws.store.busy") return false;  // any other fault: the save itself meets it and tells it
+    askHeldAgainAt_ = clock_.elapsed() + 5000;
+    return true;
 }
 
 ws::WorkspaceService* StudioDocument::workspaceService() { return ws_ ? &*ws_->service : nullptr; }
@@ -1483,7 +1491,7 @@ std::optional<ws::MaintenanceReport> StudioDocument::journalReport() const {
 
 void StudioDocument::onCheckpointTimer() {
     if (!ws_ || ws_->bridge->readOnly()) return;
-    const auto brief = shortTryWhileClosing();  // MG-5402
+    if (const auto due = ws_->checkpoints->nextDue(); !due || clock_.elapsed() < *due || heldWhileClosing()) return;  // MG-5402
     const bool hadError = ws_->checkpoints->view().error.has_value();
     auto r = ws_->checkpoints->tick(clock_.elapsed());
     if (!r.ok() || (r.value() && hadError)) emit saveStateChanged();

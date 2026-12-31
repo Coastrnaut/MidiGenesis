@@ -11,7 +11,20 @@ Expected: all pass. The first window test prints the allowed waits of each part 
 
 Red run on the older code (after the gate): put these files back to integ/g38 (1710715a7c) and keep the rest of the feature, so that the tests still compile:
 
-- `src/gui/mainwindow.cpp`: red are firstQuestionComesSoon, editOnItsWayCounts, freeBetweenWrites (Retry save) and automaticSavesTryBriefly. shortHoldSavesAll and arrivingAnswerKeepsItsWait stay green: they guard what must not change.
+- `src/gui/mainwindow.cpp`: red are firstQuestionComesSoon, editOnItsWayCounts, freeBetweenWrites (Retry save), automaticSavesTryBriefly and automaticSaveComesLater. shortHoldSavesAll and arrivingAnswerKeepsItsWait stay green: they guard what must not change.
 - `src/orchestration/session_service.cpp`: red is `core.mg5402_close_wait` ("sessions with nothing to record").
+
+Planted faults (written, not run):
+
+| Fault | Red |
+|---|---|
+| `mainwindow.cpp`: no `closeWait_.renew()` in the event filter | firstQuestionComesSoon (the second question's first write is allowed about 0 ms) |
+| `mainwindow.cpp`: no `closeWait_.renew()` before the Retry's `shutdown`, and none in the filter | freeBetweenWrites |
+| `document.cpp`: the wait for a save on its way isn't charged | editOnItsWayCounts |
+| `document.cpp`: `heldWhileClosing` always answers false | automaticSavesTryBriefly, automaticSaveComesLater |
+| `document.cpp`: `heldWhileClosing` answers false after its own busy answer, so the save runs and fails | automaticSaveComesLater |
+| `write_wait.h`: nothing is charged in `withWriteWait` | core.mg5402_close_wait, firstQuestionComesSoon |
+| `store.h`: `~SharedWriteWait` doesn't put the wait back | core.mg5402_close_wait |
+| `session_service.cpp`: the read before the write is left out | core.mg5402_close_wait |
 
 By hand: open a song folder in the studio, make an edit, and hold the file `workspace.sqlite` with another SQLite program (`BEGIN IMMEDIATE`). Close the studio. "Changes not saved" comes after about 5 s. Let the file go and press Retry save: the studio closes.

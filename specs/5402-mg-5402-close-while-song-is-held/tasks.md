@@ -37,7 +37,8 @@ Boxes are ticked only from an independent reader's report or a build and test lo
 **Independent test**: `automaticSavesTryBriefly`, `arrivingAnswerKeepsItsWait`
 
 - [ ] T013 [P] [US3] Window cases: an automatic save while the question is open, and after "Go back"; an answer that arrives while a question is open
-- [ ] T014 [US3] `src/gui/document.cpp` and `src/gui/studio_shell.cpp`: brief automatic saves while the window closes
+- [ ] T014 [US3] `src/gui/document.cpp` and `src/gui/studio_shell.cpp`: `heldWhileClosing`; an automatic save beside a question comes later instead of failing
+- [ ] T017 [US3] Window case `automaticSaveComesLater`: no failed save is told, and the draft and the edit are stored once the song is free
 
 ## Phase 6: Polish
 
@@ -46,4 +47,4 @@ Boxes are ticked only from an independent reader's report or a build and test lo
 
 ## Dependencies
 
-T002 -> T003 -> T004 -> T007 -> T008, T009, T014. The checks (T005, T006, T010, T011, T013) can be written beside them. User Story 1 alone is the smallest useful part; User Story 2 guards it and belongs to the same merge.
+T002 -> T003 -> T004 -> T007 -> T008, T009, T014, T017. The checks (T005, T006, T010, T011, T013) can be written beside them. User Story 1 alone is the smallest useful part; User Story 2 guards it and belongs to the same merge.

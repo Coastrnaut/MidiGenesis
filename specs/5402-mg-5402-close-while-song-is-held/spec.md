@@ -52,7 +52,7 @@ While a question of the close is open, automatic saves try only briefly, so the 
 
 **Acceptance Scenarios**:
 
-1. **Given** a question of the close is open and the song is held, **When** an automatic save is due, **Then** it waits 0.25 s at most.
+1. **Given** a question of the close is open and the song is held, **When** an automatic save is due, **Then** it waits 0.25 s at most, comes later, and no failed save is shown beside the question.
 2. **Given** the person pressed "Go back", **When** the next automatic save is due, **Then** it has its usual 5 s again, and an answer that waited is stored once the song is free.
 3. **Given** "Changes not saved" and the song free again, **When** the person presses "Retry save", **Then** the save has its own 5 s, and the window closes.
 
@@ -77,7 +77,7 @@ While a question of the close is open, automatic saves try only briefly, so the 
 - **FR-002**: When the shared waiting time is used up, each later write of the same close MUST still be tried once, without waiting.
 - **FR-003**: No write MAY be left out, moved or split because of the shared waiting time. The order of a close stays: answers of AI action windows, the session's answers and rejections, the view, the save on its way, the waiting edits, the open sessions, the close record.
 - **FR-004**: The shared waiting time MUST start fresh with each close, after each question of the close, and with each "Retry save". Saves outside a close MUST have their usual waiting time.
-- **FR-005**: While a question of the close is open, the automatic saves of the session draft, the view and waiting edits that run on the window's thread MUST wait 0.25 s at most each. Afterwards they MUST have their usual waiting time again.
+- **FR-005**: While a question of the close is open, the automatic saves of the session draft, the view and waiting edits that run on the window's thread MUST wait 0.25 s at most each while another program holds the song. Such a save has not failed: it MUST come later by itself, and no failed save is shown. Afterwards they MUST have their usual waiting time again.
 - **FR-006**: An answer of a request that arrives while a question is open MUST keep the usual waiting time.
 - **FR-007**: An open AI session without a running or queued step that a close has to mark MUST NOT be written at closing. One that has such a step MUST be marked as interrupted, as today.
 - **FR-008**: The questions, their buttons, their words and what they list MUST stay as they are. No new text is shown.

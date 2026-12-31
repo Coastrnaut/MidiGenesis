@@ -32,7 +32,7 @@ Every write of the song starts with taking the write lock, and that is the only 
 1. **The wait is shared at the lock, not in the steps.** `gracefulShutdown`, the composer session and the AI action windows keep their code and their order. They only meet a store that waits less.
 2. **Each step of the close is wrapped, the questions are not.** Work that arrives while a question is open (an answer of a paid request) therefore keeps the usual 5 s (FR-006) without a rule of its own.
 3. **A question renews the wait by the window's own "unblocked" event.** Every message box of the close blocks the main window and lets it go again, so one place covers all questions, also later ones. "Retry save" renews it by itself as well, because tests answer that question without a box.
-4. **Automatic saves try briefly while the window closes.** The checkpoint timer, the timer of waiting edits and the timer of the view can only run during a close when a question is open. They use 0.25 s then.
+4. **Automatic saves try briefly while the window closes.** The checkpoint timer, the timer of waiting edits and the timer of the view can only run during a close when a question is open. They first ask for the song for 0.25 s then. When another program holds it, the save comes later. It must not run and fail: a failed save shows "not saved" beside the question, and a waiting edit would not be tried again by its timer.
 5. **A session with nothing to record is read, not written.** `recoverAfterRestart` looks first with a read. The write checks again inside its transaction, as today.
 6. **After the lock is taken, the usual waiting time is set again,** so a commit is never hurried.
 

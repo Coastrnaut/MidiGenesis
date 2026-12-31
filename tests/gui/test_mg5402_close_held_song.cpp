@@ -7,6 +7,8 @@
 //   shortHoldSavesAll           the song is let go after 2 s: saved, no question
 //   freeBetweenWrites           let go after the first write gave up: the later ones are stored; Retry save has its own 5000 ms
 //   automaticSavesTryBriefly    250 ms while the question is open, 5000 ms after Go back; then the answer is stored
+//   automaticSaveComesLater     a draft and an edit that are due beside the question: no "not saved" is told; once the song is
+//                               free they are stored without the person's help
 //   arrivingAnswerKeepsItsWait  an answer that arrives while a question is open waits 5000 ms as always
 #include "mg_test_main.h"
 #include <QAction>
@@ -308,6 +310,7 @@ private slots:
     void shortHoldSavesAll();
     void freeBetweenWrites();
     void automaticSavesTryBriefly();
+    void automaticSaveComesLater();
     void arrivingAnswerKeepsItsWait();
 };
 
@@ -448,6 +451,46 @@ void TestMg5402CloseHeldSong::automaticSavesTryBriefly() {
     st.window->findChild<QAction*>("actionRetrySave")->trigger();
     QTRY_VERIFY2_WITH_TIMEOUT(st.shown().contains(QStringLiteral("saved in the song now")), qPrintable(st.shown()), 30000);
     QCOMPARE(waiting(st.session()), open);
+}
+
+void TestMg5402CloseHeldSong::automaticSaveComesLater() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    Studio st(song, 2000);
+    st.doc().setOffThreadStoreAllowed(false);  // the edit is stored on the window's thread
+    auto model = std::make_shared<StandIn>();
+    model->stepwise = true;
+    model->paid = true;
+    QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(st.shown()));
+    QVERIFY2(answerArrived(st, *model, [&] { return st.session().statusText().contains(QStringLiteral("stored so far")); }), "no answer was stored");
+    QVERIFY(st.doc().saveView().state != ws::SaveState::Failed);
+    bool toldFailed = false;
+    QObject::connect(&st.doc(), &StudioDocument::saveStateChanged, st.window.get(),
+                     [&] { toldFailed = toldFailed || st.doc().saveView().state == ws::SaveState::Failed; });
+    Answers answers(st, {QStringLiteral("Keep the window open")});
+    std::vector<int> beside;
+    bool held = false, edited = false, failed = true, stored = false;
+    answers.beforePress = [&] {
+        {
+            const Hold hold(song);
+            held = hold.held();
+            st.writes.clear();
+            edited = personEdits(st) && st.doc().setDraftDirty(QStringLiteral("mgl.source"), QStringLiteral("MGL 1")).ok();
+            (void)QTest::qWaitFor([&] { return st.writes.size() >= 2; }, 20000);
+            for (const auto& w : st.writes) beside.push_back(w.allowedMs);
+            failed = st.doc().saveView().state == ws::SaveState::Failed;
+        }
+        stored = QTest::qWaitFor([&] { return st.doc().saveView().state == ws::SaveState::Saved; }, 20000);
+    };
+    QVERIFY(!st.window->close());
+    qInfo().noquote() << "beside the question," << waitsText(beside);
+    QVERIFY(held && edited);
+    QVERIFY2(beside.size() >= 2, "no automatic save was due while the question was open");
+    QVERIFY2(std::all_of(beside.begin(), beside.end(), [](int w) { return w <= 250; }), qPrintable(waitsText(beside)));
+    QVERIFY2(!failed && !toldFailed, qPrintable(QString::fromStdString(st.doc().saveBadge().text)));
+    QVERIFY2(stored, "the edit was not stored after the song was free");
+    model->allowed = 1000;
+    waitIdle(st.session());
 }
 
 void TestMg5402CloseHeldSong::arrivingAnswerKeepsItsWait() {
