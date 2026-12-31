@@ -43,7 +43,7 @@
 
 - [ ] T013 Register program `factory_accepted_cost_check` and test `backlog.cap_0090.ac01_measure_retrie_accepted_song_cost` (PASS_REGULAR_EXPRESSION "factory_accepted_cost_check: OK", TIMEOUT 300) in tests/privacy_provider.cmake; register `cli.cap_0090_factory_accepted_cost` in tests/cli/CMakeLists.txt beside `cli.factory_post`
 - [ ] T014 Regenerate tests/resources/generated/reference/interfaces/interface-index.json for `factory accepted-cost` and `mg.factory.accepted_cost/1` (tests/governance/interface_index/interface_index.cmake MODE=write, then MODE=check "0 defects"); add a reviewed honesty entry for `factory_accepted_cost_check` in tests/r6/end_user_paths/honesty-reasons.json if the honesty check asks for one
-- [ ] T015 Build `mg_core_tests` and `midigenesis` through the build token and run the targeted regex; record results in specs/1376-mg-1376-privacy-provider-spend-ledger-system-measure/RESUME.md
+- [ ] T015 Build `mg_core_tests` and `midigenesis` through the build token and run the targeted regex; record results in specs/1376-mg-1376-privacy-provider-spend-ledger-system-measure/RESUME.md (instead of RESUME.md: closeout/group-1-logs/t12-named-tests.log and t11-lists-and-honesty.log, 2026-12-31: all green but governance.r6_test_honesty, which needs every test program built; open until the gate has run it)
 
 ## Phase 7: Research's sentences (2026-12-31)
 
