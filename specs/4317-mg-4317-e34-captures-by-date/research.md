@@ -38,8 +38,10 @@ Read at 2e75de8621 and ede17c2281, nothing run:
    song tools directly. The privacy step that knows "Share track names" (`PrivacyFilteredProvider`) isn't part of it.
 2. **The plan can't carry the names, shared or not.** `song_plan` writes a track's name into a place that takes one bare identifier, so every other
    name becomes `mg_track_N` (`PlanNames`, src/orchestration/song_tools.cpp). The setting isn't asked.
-3. **The other song tools and the roles cut a name at 64 bytes** (`kMaxSentTrackNameBytes`), shared or not. The shortest of the planted texts
-   has 80 bytes, so none of the 40 arrives whole there, and "delivered" means whole.
+3. **The other song tools that read the song, and the roles, cut a name at 64 bytes** (`kMaxSentTrackNameBytes`), shared or not. The shortest of the planted
+   texts has 80 bytes, so none of the 40 arrives whole there, and "delivered" means whole. Two answers name a track in full, but only after the model has
+   itself drafted or proposed a change of it: `song_propose_change` (`RoleToolSession::stage`) and `song_check_draft` (`describe`,
+   src/orchestration/song_tools.cpp). Both list the places of the change by the song's own names, uncut.
 4. **Two functions give a shared name whole**, up to 200 bytes: `buildScopedContext` (src/ai/consent/context_scope.cpp), used by the
    one-bar diff request, and `minimalScoreContext` (src/ai/consent/privacy.cpp). In src/ nothing calls the one-bar diff request or
    `minimalScoreContext` yet; only tests do. The longest of the 40 planted texts has 196 bytes. Whether the redaction of keys changes one of the 40 can only be seen by running it.

@@ -251,9 +251,7 @@ Result<BundleRecovery> putBackPreviousBundle(const BundleTarget& target) {
         return R::fail("bundle.interrupted", "an earlier export of '" + target.safe + "' was interrupted and " +
                                                  (several ? "several earlier copies were kept: " : "its kept copy is incomplete: ") + joinedNames(target.safe, tokens.value()) +
                                                  "; nothing was changed. Rename the copy you want to keep to '" + target.safe + "' or move these folders away, then export again");
-    std::error_code ec;
-    fs::rename(folder, target.folder, ec);
-    if (ec) {
+    if (!platform::renameFolder(folder, target.folder)) {  // waits for a file in it that another program has open for a moment (MG-5245)
         if (somethingAt(target.folder)) return out;  // an exporter this lock does not reach finished its replace
         return R::fail("bundle.swap", "an earlier export of '" + target.safe + "' was interrupted; its previous bundle is in '" + previous + "' and could not be put back");
     }

@@ -61,7 +61,7 @@ First delivery: T001 to T005 (the command line). Then the studio's reader, then 
 ## Phase 9: Convergence
 
 - [ ] T014 Make the planted "only one reader corrected" build (it failed with C2220 at src/composer/brief.cpp:941) and record a run where ai.prompt_meter_readers_agree fails with it, per SC-003 (partial)
-- [ ] T015 Check the whole conflict sentence "metre 0/4 in the text is not used: a metre has 1 to 32 beats" and the studio's note line for "0/4", per FR-004 (partial)
+- [ ] T015 Check the whole conflict sentence "metre 0/4 in the text is not used: a metre has 1 to 32 beats" and the studio's note line for "0/4", per FR-004 (partial) (as built 2026-12-31 in tests/core_standalone/prompt_words_check.cpp, mode metre: `studio song generate` has one note, "no effect on this song: 0/4", and names it once. The brief panel of the window names neither 0/4 nor 33/4: `requestNoteLines` in src/ai/ai.cpp leaves the sentence out, and the panel has no list of words without effect. That part of FR-004 is open and needs a decision)
 
 ## Gate 4c review (2026-12-25)
 

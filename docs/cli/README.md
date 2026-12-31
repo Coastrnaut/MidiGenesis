@@ -1230,7 +1230,7 @@ no guess (`continuation.rule`):
   `bar_rule_version` 3, and the note of a held song begins with `bar rule 3:`. Version 3 also judges a cut right after a `PAT` line, also when the
   next reply writes that line again; version 2 took a song that lost its bar 1 there. A record keeps the number of the version that judged it and is never judged again by itself:
   `factory status` (`--json`: `bar_rule_version` of the cell), the warnings of the song and `factory reprove` (`bar_rule_version` of a song that the
-  rule took) name that number. Records without the number were judged by an earlier rule, and the readers name none.
+  rule took, or held until a person accepted it) name that number. Records without the number were judged by an earlier rule, and the readers name none.
   Repeated lines are joined once when the last line was cut off in the middle, when they are drum or `N` lines, or when the
   last bar is written again with the same lines (or its first copy was cut off). The record (`removed`) and the import warning show
   the lines that were taken out. A whole `M`, `G`, `S` or `A` line that comes again can be a second bar, so it holds the cell; so do

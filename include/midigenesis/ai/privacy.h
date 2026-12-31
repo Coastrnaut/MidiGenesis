@@ -77,6 +77,8 @@ std::string minimalScoreContext(const Composition& c, const PrivacyPolicy& p, Re
 // MG-611/MG-179 privacy fix: the song's tracks with their "<role> <n>" alias, numbered per role in track order exactly
 // as minimalScoreContext and the scoped context name them.
 std::vector<TrackAlias> songTrackAliases(const Composition& c);
+// MG-4315: the alias of each track, in track order ("lead 1").
+std::vector<std::string> trackAliasNames(const Composition& c);
 // The aliases that are applied: a track is left out when its name is empty, already its alias, or a role name (any
 // case; it says nothing private and replacing it would rewrite role fields); later duplicates of a name are left out.
 std::vector<TrackAlias> effectiveTrackAliases(const std::vector<TrackAlias>& tracks);
@@ -118,6 +120,7 @@ public:
     std::optional<ProviderFailure> refusalBeforeSend(const StructuredRequest& req) const override;  // MG-4314
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
+    bool sharesTrackNames() const override { return policy_.shareTrackNames; }  // MG-4315: what this very filter does
     const RedactionReport& lastReport() const { return last_; }
     // MG-3799: requests that passed this step; lastReport() belongs to the last request, passed or refused.
     std::int64_t preparedCount() const { return prepared_; }
@@ -144,6 +147,7 @@ public:
     std::optional<ProviderFailure> refusalBeforeSend(const StructuredRequest& req) const override;  // MG-4314: with the tracks
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
 
 private:
     ModelProvider& inner_;
