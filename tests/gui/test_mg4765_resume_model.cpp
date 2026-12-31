@@ -5,6 +5,8 @@
 #include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QApplication>
+#include <QCheckBox>
+#include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QTimer>
@@ -306,6 +308,10 @@ void TestMg4765ResumeModel::anotherModelIsAsked() {
     const QString before = record(s);
     const std::string notes = toJson(s.w->document()->comp()).dump();
     choose(s, qt::ProviderChoice::Claude, kOther);
+    s.w->composerSession()->providerCheck()->setChecked(false);
+    // MG-4844 amendment 001: the AI of now stands beside the button before the press.
+    QCOMPARE(s.w->composerSession()->findChild<QLabel*>("sessionGoesTo")->text(),
+             QStringLiteral("Resume interrupted run: Goes to: Claude API, claude-other-model (paid)."));
 
     for (const QString& no : {QStringLiteral("Cancel"), QString(), QStringLiteral("(Escape)")}) {
         Presser answer(no);

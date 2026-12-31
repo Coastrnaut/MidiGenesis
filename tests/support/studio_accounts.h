@@ -298,6 +298,7 @@ struct StudioWindow {
             "MGL 1\nCOMPOSITION \"Session fixture\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\n"
             "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
             "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK DRUMS { ENGINE drums_rock; ROLE drums; CHANNEL 10 }\n"));
+        session->providerCheck()->setChecked(false);  // MG-4844: ticked anew, the page names the AI of now
         session->providerCheck()->setChecked(true);
         session->callsBox()->setValue(providerCalls);
         session->answerBox()->setQuestionRunner([](const QString&) { return true; });  // MG-5293: the unused answer of the run before may go

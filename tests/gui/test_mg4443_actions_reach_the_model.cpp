@@ -54,7 +54,10 @@
 #include "ai_connection.h"
 #include "ai_connection_wiring.h"
 #include "brief_panel.h"
+#include "ai_song_flow.h"
 #include "ai_verb_transport.h"
+#include "composer_session.h"
+#include "midigenesis/mgl/examples.h"
 #include "context_action_dialog.h"
 #include "context_ai_actions.h"
 #include "document.h"
@@ -375,6 +378,7 @@ private slots:
     void namedModelIsAsked();
     void modelsPanelRenamesTheRoute();
     void paidRouteIsNamed();
+    void startGenerationAfterARestart();
     void switchedOffAsksNoMore();
     void lockWhileItWaitsForItsTurn();
     void cancelStopsTheRest();
@@ -724,6 +728,82 @@ void TestMg4443ActionsReachTheModel::paidRouteIsNamed() {
     const auto none = connection->namedNow();
     QVERIFY(none.key.isEmpty() && !none.unavailable.isEmpty());
     QCOMPARE(s.asked(), 0);
+}
+
+// MG-4844 amendment 001, the case as it was found: a plan is approved with a model on this computer and its generation doesn't start. The
+// Claude API is chosen and always allowed, and the studio is started again. No question comes then, so the page itself names the new AI
+// before the press, and a change after that sends nothing.
+void TestMg4443ActionsReachTheModel::startGenerationAfterARestart() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    ai::StructuredResponse plan;
+    for (const auto& e : mgl::modelExamples())
+        if (e.id == "minimal_form") plan.text = e.text;
+    plan.stopReason = ai::StopReason::EndTurn;
+    const auto standIn = std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{plan});
+    const auto page = [&s] { return s.w->findChild<AiSongFlowPanel*>(); };
+    const auto line = [&page] { return page()->findChild<QLabel*>(QStringLiteral("aiSongRolesGoTo"))->text(); };
+    AiSongFlow* flow = s.w->studioShell()->aiSongFlow();
+    flow->setProviderSource([standIn] { return AiSongFlow::Connection{standIn, {}, {}}; });
+    s.w->composeWithAi();
+    composer::SongBrief brief;
+    brief.prompt = "A warm evening song.";
+    flow->setBriefSource([brief] { return brief; });
+    QVERIFY2(flow->askForPlan(), qPrintable(flow->statusText()));
+    flow->waitForIdle();
+    QTRY_COMPARE(flow->step(), composer::AiFlowStep::Review);
+    const QString first = "LM Studio on this computer, " + QString::fromLatin1(kModel);
+    QCOMPARE(line(), "Goes to: " + first + ". The roles send up to 32 requests.");
+    s.w->document()->saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+    QVERIFY(!flow->approvePlan());
+    s.w->document()->saveTracker()->clearFailure();
+    QVERIFY2(flow->canStartGeneration(), qPrintable(flow->statusText()));
+
+    QVERIFY(s.o.credentialStore->write(QString::fromLatin1(qt::kClaudeCredentialTarget), mgtest::keyOf(mgtest::kStored)).ok());
+    const auto choose = [&s](const QString& model) {
+        QSettings ini(s.o.settingsFile, QSettings::IniFormat);
+        qt::NetworkSettings n;
+        n.mode = qt::NetworkMode::ApprovedRemote;
+        n.allowlist.push_back({QStringLiteral("api.anthropic.com"), 443, QStringLiteral("Anthropic API"), true});
+        qt::saveNetworkSettings(ini, n);
+        qt::StudioProviderPrefs prices = qt::loadStudioProviderPrefs(ini);
+        prices.priceModel = model;
+        prices.inputPerMTok = 10.0;
+        prices.outputPerMTok = 50.0;
+        prices.cacheWritePerMTok = 12.5;
+        prices.cacheReadPerMTok = 1.0;
+        prices.budgetMaxCost = 5.0;
+        qt::saveStudioProviderPrefs(ini, prices);
+        qt::ProviderSettings p = qt::loadProviderSettings(ini);
+        p.provider = qt::ProviderChoice::Claude;
+        p.claudeModel = model;
+        qt::saveProviderSettings(ini, p);
+        s.w->consentStore().grant(qt::consentRequestFor(p), qt::ConsentScope::Persistent);  // "Always allow"
+        return s.w->consentStore().grantFor(qt::consentRequestFor(p)) == qt::ConsentScope::Persistent;
+    };
+    const QString claude = QString::fromLatin1(mgtest::kStudioModel);
+    QVERIFY(choose(claude));
+
+    s.w.reset();  // the restart
+    s.w = std::make_unique<MainWindow>(s.o);
+    int questions = 0;
+    s.w->setConsentPrompter([&questions](const qt::ConsentRequest&) { return ++questions, qt::ConsentScope::None; });
+    s.w->show();
+    QVERIFY(QTest::qWaitForWindowExposed(s.w.get()));
+    flow = s.w->studioShell()->aiSongFlow();
+    s.w->composeWithAi();
+    QTRY_VERIFY2(flow->canStartGeneration(), qPrintable(flow->statusText()));
+    QCOMPARE(line(), "Goes to: Claude API, " + claude + " (paid). The roles send up to 32 requests. The plan was approved with " + first + ".");
+
+    QVERIFY(choose(QStringLiteral("claude-other-model")));
+    QVERIFY(!page()->triggerPrimary());  // the studio's own connection stands behind the button here
+    QVERIFY2(flow->statusText().startsWith("Nothing was started or sent: "), qPrintable(flow->statusText()));
+    QVERIFY2(line().startsWith("Goes to: Claude API, claude-other-model (paid)."), qPrintable(line()));
+    QCOMPARE(questions, 0);
+    QCOMPARE(s.asked(), 0);
+    QVERIFY(flow->canStartGeneration() && !s.w->composerSession()->service()->isRunning());
 }
 
 // MG-4844: AI is switched off while the first of three alternatives is asked. Its answer is stored and the other two are not asked.

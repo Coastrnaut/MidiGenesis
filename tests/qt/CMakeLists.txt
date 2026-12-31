@@ -2809,7 +2809,11 @@ if(MIDIGENESIS_BUILD_QT)
                 "backlog.mg4844.ac06_models_panel;test_mg4443_actions_reach_the_model;modelsPanelRenamesTheRoute"
                 "backlog.mg4844.ac07_claude_code_search;test_verb_api_route_follows_limits;searchForClaudeCodeSendsNothingToTheApi"
                 "backlog.mg4844.ac08_paid_route;test_mg4443_actions_reach_the_model;paidRouteIsNamed"
-                "backlog.mg4844.ac09_switched_off;test_mg4443_actions_reach_the_model;switchedOffAsksNoMore")
+                "backlog.mg4844.ac09_switched_off;test_mg4443_actions_reach_the_model;switchedOffAsksNoMore"
+                "backlog.mg4844.ac10_start_generation;test_ai_song_flow;startGenerationNamesItsAi"
+                "backlog.mg4844.ac11_start_after_restart;test_mg4443_actions_reach_the_model;startGenerationAfterARestart"
+                "backlog.mg4844.ac12_older_approval;test_ai_song_flow;olderApprovalNamesThePlansModel"
+                "backlog.mg4844.ac13_session_tab;test_composer_session;sessionNamesItsAi")
         list(GET _nm 0 _nm_name)
         list(GET _nm 1 _nm_test)
         list(GET _nm 2 _nm_slot)
