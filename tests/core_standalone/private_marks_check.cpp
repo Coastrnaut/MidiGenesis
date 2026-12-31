@@ -7,6 +7,7 @@
 //   rebuild  a song that is made anew keeps its marks, or is private as a whole
 //   follow   old music that comes to the front again (new branch, restore, promoted or accepted draft, merge, undo) is still private; only the person
 //            ends a mark, also when the marked part was deleted
+//   copy     a restored copy is closed to an AI until it was compared with its original or the person opens it
 #include "mg_test_main.h"
 #include <cstdio>
 #include <optional>
@@ -21,6 +22,7 @@
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/service.h"
 #include "private_canary.h"
+#include "private_closed_copy.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -535,7 +537,8 @@ int follow() {
         CHECK(y.s().restore("main", y.s().snapshot("main")->token.str(), y.early, ChangeKind::Restore, "restore", Actor::user()).ok());
         CHECK(songAt(y.s(), "main").tracks.size() == 3 && privateMarkCovers(marksAt(y.s(), "main").marks.at(0), yard));
     }
-    {  // 3. The same with undo, back over the deletion and over the mark.
+    {  // 3. The same with undo, back over the deletion and over the mark. A guard, not a proof: it passes without the mend, because the
+       // version that the first undo restores has the mark itself. Case 2 is the proof.
         Yard y;
         CHECK(y.make(pc::trackMark(plain, 2, "")));
         CHECK(y.deleteTrack());
@@ -545,6 +548,14 @@ int follow() {
             CHECK(y.s().restore("main", y.s().snapshot("main")->token.str(), u->undoTarget->str(), ChangeKind::Undo, "undo", Actor::user()).ok());
             CHECK(privateMarkCovers(marksAt(y.s(), "main").marks.at(0), yard));
         }
+        // Redo, up to the version without the track: the mark stays.
+        for (int i = 0; i < 2; ++i) {
+            const auto u = y.s().undoState("main");
+            CHECK(u.ok() && u->redoTarget);
+            CHECK(y.s().restore("main", y.s().snapshot("main")->token.str(), u->redoTarget->str(), ChangeKind::Redo, "redo", Actor::user()).ok());
+            CHECK(marksAt(y.s(), "main").any() && closedToAi(y.s()));
+        }
+        CHECK(songAt(y.s(), "main").tracks.size() == 2);
     }
     {  // 4. Marked bars that were deleted: the mark stays, and lies on the music when it comes back.
         Yard y;
@@ -638,7 +649,91 @@ int follow() {
         CHECK(s.createBranch("Fourth", BranchKind::Alternative, start.str(), Actor::user()).ok());
         CHECK(marksAt(s, "Fourth").state == PrivateState::Unreadable);
     }
+    {  // 9. The person took the mark off, then an old version that still has it is restored: the mark comes back with it (wanted, amendment 001).
+        Yard y;
+        CHECK(y.make(pc::trackMark(plain, 2, "")));
+        const std::string marked = y.s().snapshot("main")->revision.id.str();
+        CHECK(y.s().changePrivateMarks(removing("pm1"), Actor::user()).ok() && !closedToAi(y.s()));
+        CHECK(y.s().restore("main", y.s().snapshot("main")->token.str(), marked, ChangeKind::Restore, "restore", Actor::user()).ok());
+        CHECK(find(marksAt(y.s(), "main"), "pm1") && closedToAi(y.s()));
+        CHECK(y.s().changePrivateMarks(removing("pm1"), Actor::user()).ok() && !closedToAi(y.s()));
+    }
+    // Not covered here: two different copies that get the same number on two branches (MG-5426). That is a fault of its own.
     std::puts("private_marks_check follow: OK");
+    return 0;
+}
+
+int copy() {
+    const Composition plain = pc::song();
+    struct Song {
+        MemoryWorkspaceStore store;
+        std::optional<WorkspaceService> service;
+        WorkspaceService& s() { return *service; }
+        bool make(const Composition& c) {
+            auto made = WorkspaceService::create(store, "Yard");
+            if (!made.ok()) return false;
+            service.emplace(std::move(made).take());
+            return s().commit(request(s(), "main", c), Actor::user()).ok();
+        }
+        std::string said() {
+            const auto no = ai::privateRefusal(s().presentPrivateMarks().marks);
+            return no ? no->code + ": " + no->message : std::string();
+        }
+        bool settleAndRemove() {  // the way the sentence names
+            PrivateMarksChange settle;
+            settle.settle = true;
+            if (!s().changePrivateMarks(settle, Actor::user()).ok()) return false;
+            const auto whole = s().presentPrivateMarks().marks;
+            return whole.state == PrivateState::Whole && whole.marks.size() == 1 && s().changePrivateMarks(removing(whole.marks[0].id), Actor::user()).ok();
+        }
+    };
+    {  // 1. Closed, with the reason and the way out; nothing the person does beside that opens it, and an AI's answer isn't taken over.
+        Song y;
+        CHECK(y.make(plain) && y.said().empty());
+        CHECK(pc::closeAsRestoredCopy(y.store));
+        CHECK(y.said().find(pc::kClosedCopyWords) != std::string::npos && y.said().rfind("private.unreadable", 0) == 0);
+        CHECK(y.said().find("Settle as private song") != std::string::npos && y.said().find("remove that mark") != std::string::npos);
+        CHECK(ai::privateRefusal(y.s().privateMarksSource()()).has_value());
+        auto idea = plain;
+        idea.tracks[1].notes[0].pitch += 1;
+        CHECK(code(y.s().commit(request(y.s(), "main", idea, ChangeKind::AgentPatch), Actor::agent("bassist"))) == "private.unreadable");
+        CHECK(code(y.s().changePrivateMarks(adding(pc::trackMark(plain, 2, "")), Actor::user())) == "private.unreadable");
+        CHECK(y.s().commit(request(y.s(), "main", idea), Actor::user()).ok());
+        CHECK(y.s().createBranch("Early", BranchKind::Alternative, "main", Actor::user()).ok());
+        CHECK(!y.said().empty());
+        CHECK(hasPrivateMarks(withPresentPrivateMarks(plain, y.s().presentPrivateMarks().marks)));  // a file made from it
+        CHECK(y.settleAndRemove() && y.said().empty());
+    }
+    // 2. A field or a record that can't be read counts as closed; the person can open that copy too.
+    for (const char* damaged : {R"({"privateMarksOpen":"no"})", R"({"privateMarksOpen":0})", R"({"privateMarksOpen":null})", R"({"privateMarksOpen":fal)", "[]", ""}) {
+        Song y;
+        CHECK(y.make(plain) && pc::closeAsRestoredCopy(y.store, damaged));
+        if (y.said().find(pc::kClosedCopyWords) == std::string::npos) std::fprintf(stderr, "open with: %s\n", damaged);
+        CHECK(y.said().find(pc::kClosedCopyWords) != std::string::npos);
+        CHECK(y.settleAndRemove() && y.said().empty());
+    }
+    // 3. The limit: a copy restored by a program from before the field stays as it was. And a copy that says it isn't closed.
+    for (const char* open : {R"({"actor":"system"})", R"({"privateMarksOpen":false})"}) {
+        Song y;
+        CHECK(y.make(plain) && pc::closeAsRestoredCopy(y.store, open));
+        CHECK(y.said().empty());
+    }
+    {  // 4. Compared with the original: open. A copy of a copy that was never compared stays closed until the person opens it.
+        Song y;
+        CHECK(y.make(plain) && pc::closeAsRestoredCopy(y.store));
+        CHECK(y.s().openRestoredCopy().ok() && y.said().empty());
+        CHECK(pc::closeAsRestoredCopy(y.store) && !y.said().empty() && y.s().openRestoredCopy().ok() && y.said().empty());
+        CHECK(pc::closeAsRestoredCopy(y.store) && pc::closeAsRestoredCopy(y.store));
+        CHECK(code(y.s().openRestoredCopy()) == "private.unreadable" && !y.said().empty());
+        CHECK(y.settleAndRemove() && y.said().empty());
+    }
+    {  // 5. A copy with marks of its own: they are kept, and opening it leaves the song private for them.
+        Song y;
+        CHECK(y.make(pc::withParts()) && pc::closeAsRestoredCopy(y.store));
+        CHECK(y.said().find(pc::kClosedCopyWords) != std::string::npos);
+        CHECK(y.s().openRestoredCopy().ok() && y.said().rfind("private.part", 0) == 0);
+    }
+    std::puts("private_marks_check copy: OK");
     return 0;
 }
 
@@ -653,6 +748,7 @@ MG_TEST_MAIN_ARGS(private_marks_check, int argc, char** argv) {
     if (which == "actors") return actors();
     if (which == "rebuild") return rebuild();
     if (which == "follow") return follow();
+    if (which == "copy") return copy();
     std::fprintf(stderr, "unknown case\n");
     return 2;
 }

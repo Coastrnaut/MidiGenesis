@@ -21,6 +21,7 @@ namespace mg::ws {
 namespace {
 
 PrivateMarks unreadable() { return PrivateMarks{PrivateState::Unreadable, {}}; }
+PrivateMarks uncheckedCopy() { return PrivateMarks{PrivateState::Unreadable, {}, true}; }
 
 // What one stored score says. A score is stored under the hash of its bytes, so an answer stays right for ever.
 struct StoredMarks {
@@ -77,12 +78,14 @@ Removals removalsOf(StoreReader& reader, const WorkspaceId& workspace) {
     for (const auto& e : events.value()) {
         if (e.kind != kPrivateMarksRemovedEvent && e.kind != kPrivateMarksFollowedEvent && e.kind != kWorkspaceRestoredEvent) continue;
         auto j = Json::parse(e.payload);
-        if (!j.ok() || !j->isObject()) continue;  // a damaged record removes nothing
         if (e.kind == kWorkspaceRestoredEvent) {
             out.newestCopy = e.id.str();
-            if (j.value()[kPrivateMarksOpenField].asBool(false)) out.openCopies.push_back(e.id.str());
+            // A field that can't be read counts as closed. Without the field the copy was restored by a program from before it.
+            const bool readable = j.ok() && j->isObject();
+            if (!readable || (j->contains(kPrivateMarksOpenField) && j.value()[kPrivateMarksOpenField].asBool(true))) out.openCopies.push_back(e.id.str());
             continue;
         }
+        if (!j.ok() || !j->isObject()) continue;  // a damaged record removes nothing
         if (j.value()["restored"].isArray())
             for (const auto& id : j.value()["restored"].asArray())
                 if (id.isString()) followed.insert(id.asString());
@@ -128,7 +131,8 @@ PresentPrivateMarks presentPrivateMarks(StoreReader& reader, const WorkspaceId& 
         out.removed.assign(removed.ids.begin(), removed.ids.end());
         out.highestNumber = removed.highest;
         out.fault = removed.fault;
-        if (!removed.readable || !removed.openCopies.empty()) out.marks = unreadable();
+        if (!removed.openCopies.empty()) out.marks = uncheckedCopy();
+        if (!removed.readable) out.marks = unreadable();
         return out;
     }
     const Removals removed = removalsOf(reader, workspace);
@@ -155,7 +159,7 @@ PresentPrivateMarks presentPrivateMarks(StoreReader& reader, const WorkspaceId& 
         }
         out.marks = joinPrivateMarks(out.marks, m);
     }
-    if (!removed.openCopies.empty()) out.marks = unreadable();
+    if (!removed.openCopies.empty() && out.marks.state != PrivateState::Unreadable) out.marks = uncheckedCopy();
     return out;
 }
 
@@ -566,7 +570,10 @@ Result<OriginalMarks> takeMarksOfOriginal(const std::string& restoredDatabase, c
         at = at.parent_path();
         std::error_code none;
         const fs::path beside = at / pathFromUtf8(restoredDatabase).filename();
-        if (!fs::is_regular_file(beside, none)) continue;
+        const auto kind = fs::status(beside, none).type();
+        if (kind == fs::file_type::none || kind == fs::file_type::unknown)  // something may be there: in doubt the copy stays closed
+            return Error{"private.unreadable", "it can't be told whether the original song lies beside the copy"};
+        if (kind != fs::file_type::regular) continue;
         auto original = open(pathToUtf8(beside), true);
         if (!original.ok()) return original.error();
         auto taken = song->takePrivateMarksOf(*original.value(), Actor::user());

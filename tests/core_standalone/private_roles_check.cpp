@@ -60,7 +60,7 @@ public:
 };
 
 int session(bool tools) {
-    for (const std::string state : {"open", "parts", "whole", "unreadable", "marked while it works"}) {
+    for (const std::string state : {"open", "parts", "whole", "unreadable", "unchecked copy", "marked while it works"}) {
         Receiver receiver;
         receiver.useTools = tools;
         ai::PrivateGateProvider gate(receiver);
@@ -74,6 +74,7 @@ int session(bool tools) {
         cfg.provider = &gate;
         cfg.model = "mock-model";
         PrivateMarks present = privateMarksOf(song);
+        if (state == "unchecked copy") present = PrivateMarks{PrivateState::Unreadable, {}, true};  // the song itself has no mark
         cfg.privateMarks = [&present] { return present; };
         if (tools) cfg.tools = std::make_shared<RoleToolPolicy>();
         if (state == "marked while it works") receiver.after = [&](int) { present = privateMarksOf(pc::withParts()); };

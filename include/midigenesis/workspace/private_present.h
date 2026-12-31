@@ -25,7 +25,7 @@ inline constexpr const char* kPrivateMarksFollowedEvent = "private.marks_followe
 
 // Owner wording (draft): a restored copy couldn't take over the marks of its song, or its song wasn't found.
 inline constexpr const char* kMarksNotTaken = "The private marks of the original song could not be taken over, so the whole copy counts as private. "
-                                              "Open \"Private parts\" to settle it.";
+                                              "If an AI may see it, open the copy, press \"Settle as private song\" in \"Private parts\" and then remove that mark.";
 inline constexpr const char* kOriginalNotFound = "The song this copy was made from was not found here. If you marked parts of it as private after the copy "
                                                  "was made, those marks are missing: mark the parts again before you use AI.";
 

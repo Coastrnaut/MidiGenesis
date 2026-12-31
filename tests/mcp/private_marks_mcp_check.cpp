@@ -13,6 +13,7 @@
 #include <string>
 
 #include "../core_standalone/private_canary.h"
+#include "../core_standalone/private_closed_copy.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/private_marks.h"
 #include "midigenesis/workspace/envelope.h"
@@ -163,6 +164,27 @@ private slots:
             Server s;
             QVERIFY(s.start(MG_WS_MCP_EXE, {"--workspace", QString::fromStdString(dir)}));
             for (const char* t : {"song.read", "song.history", "score.summary"}) QVERIFY2(refused(s.tool(t)), t);
+        }
+    }
+
+    // A restored copy that nobody compared with its original: every tool and page of the song is refused, though it has no mark.
+    void r12_closed_copy() {
+        QTemporaryDir d;
+        const std::string dir = d.filePath("song.mgworkspace").toStdString();
+        QVERIFY(store(dir, pc::song()));
+        {
+            auto opened = ws::openWorkspaceDirectory(dir, "test-private-mcp-3");
+            QVERIFY(opened.ok() && !opened->readOnly && pc::closeAsRestoredCopy(*opened->store));
+        }
+        Server s;
+        QVERIFY(s.start(MG_WS_MCP_EXE, {"--workspace", QString::fromStdString(dir)}));
+        const auto tools = s.list("tools/list", "tools", "name");
+        QVERIFY(tools.size() > 20 && tools.count("song.read"));
+        for (const auto& t : tools)
+            if (!kNoSong.count(t)) QVERIFY2(refused(s.tool(t)), t.c_str());
+        for (const auto& uri : s.list("resources/list", "resources", "uri")) {
+            const Json page = s.ask("resources/read", "{\"uri\":\"" + uri + "\"}");
+            QVERIFY2(!page["result"]["contents"].isArray(), uri.c_str());
         }
     }
 

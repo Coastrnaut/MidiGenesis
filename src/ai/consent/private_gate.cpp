@@ -33,7 +33,12 @@ std::optional<Error> privateRefusal(const PrivateMarks& marks) {
         case PrivateState::Unsettled:
             return Error{"private.unsettled", "Not sent: a private part of this song lost its place, so the whole song counts as private. "
                                               "Open \"Private parts\" to settle it."};
-        case PrivateState::Unreadable: break;
+        case PrivateState::Unreadable:
+            if (marks.uncheckedCopy)  // owner wording (draft): words-private.md 901
+                return Error{"private.unreadable", "Not sent: this song was restored from a copy, and it was not checked whether its original has private "
+                                                   "marks, so the whole song counts as private. If an AI may see it, press \"Settle as private song\" in "
+                                                   "\"Private parts\" and then remove that mark."};
+            break;
     }
     return Error{"private.unreadable", "Not sent: the private marks of this song can't be read, so the whole song counts as private. "
                                        "Open \"Private parts\" to settle it."};
