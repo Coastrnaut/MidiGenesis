@@ -89,7 +89,8 @@ Status refuseBefore(ws::WorkspaceService& service, const Run& run, const char* s
 
 // MG-4447: whether a whole new song of this run could be stored on its own draft line, asked of the workspace service
 // with a stand-in (an empty song by the run's writer) that is staged and never written. Asked before Write's request is
-// shown and again right before it is sent, so a store that would be refused costs no request.
+// shown and again right before it is sent, so a store that would be refused costs no request. Before the AI brief in the
+// same way: a song that could not take the Write (a private mark, for example) would leave a paid brief without use.
 Status canStoreSong(ws::WorkspaceService& service, const Run& run) {
     if (auto st = readOnlyIn(service); !st.ok()) return notSent(st.error());
     auto head = service.snapshot(run.branch);
@@ -252,6 +253,7 @@ Result<PreparedSend> prepareBrief(ws::WorkspaceService& service, const Run& run,
     using R = Result<PreparedSend>;
     if (sentence.empty() || sentence.size() > br::kMaxSentenceChars * 4) return R::fail("brief.sentence", "write a sentence of 1 to 4000 characters");
     if (auto st = refuseBefore(service, run, "brief"); !st.ok()) return st.error();
+    if (auto st = canStoreSong(service, run); !st.ok()) return st.error();
     PreparedSend p;
     p.step = "brief";
     p.text = br::interpreterText(sentence);
@@ -282,6 +284,7 @@ Result<br::Brief> sendBrief(ws::WorkspaceService& service, Run& run, const Prepa
     // MG-1365 FR-003: one log line of the local reading beside the run's send records, before the send (counts only).
     if (auto st = ai::personal::checkSend(send.personal, run.personalKept); !st.ok()) return st.error();
     if (auto st = refuseBefore(service, run, send.step.c_str()); !st.ok()) return st.error();
+    if (auto st = canStoreSong(service, run); !st.ok()) return st.error();  // again right before the send and its records
     if (backend != run.backend || sha256Hex(send.text) != send.sha256) return sendOnce(service, run, send, backend, transport, br::kMaxReplyBytes).error();
     {
         auto bid = branchIdOf(service, run.branch);

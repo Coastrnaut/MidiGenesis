@@ -21,6 +21,7 @@
 
 #include "midigenesis/ai/brief.h"
 #include "midigenesis/ai/verbs.h"
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/chart_check.h"
@@ -841,6 +842,62 @@ int caseLocks() {
     return 0;
 }
 
+// MG-4447: a song whose workspace would refuse the Write gets no AI brief either: not prepared, not sent, nothing recorded.
+int caseBriefNeedsAPlaceForTheSong() {
+    const auto markLead = [](ws::WorkspaceService& svc) {
+        PrivateMarkPlace place;
+        const Composition now = svc.snapshot("main").value().envelope.score;
+        place.kind = PrivateMarkKind::Track;
+        place.tracks = {now.tracks.at(0).id};
+        auto mark = privateMarkFor(now, place);
+        if (!mark.ok()) return false;
+        ws::PrivateMarksChange step;
+        step.branch = "main";
+        step.add = std::move(mark).take();
+        return svc.changePrivateMarks(step, ws::Actor::user()).ok();
+    };
+    const auto recorded = [](ws::WorkspaceService& svc) { return svc.store().read().value()->events(100000).value().size(); };
+    const auto refused = [](const auto& r, const std::string& code) {
+        if (!r.ok()) std::printf("text: %s: %s\n", r.error().code.c_str(), r.error().message.c_str());
+        return !r.ok() && r.error().code.rfind(code, 0) == 0 && r.error().message.find("Nothing was sent") != std::string::npos;
+    };
+    {  // the control: no mark, as before
+        Project p;
+        CHECK(open(p) && edit(*p.svc, "main", addLead));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        Captured cap;
+        cap.replies = {ok(fixture("brief_funk.json"))};
+        const auto pb = se::prepareBrief(*p.svc, r, kFunk);
+        CHECK(pb.ok() && se::sendBrief(*p.svc, r, pb.value(), kBackend, cap.transport()).ok());
+        CHECK(cap.requests.size() == 1 && r.sends == 1);
+    }
+    {  // marked before the run
+        Project p;
+        CHECK(open(p) && edit(*p.svc, "main", addLead) && markLead(*p.svc));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        const auto before = recorded(*p.svc);
+        CHECK(refused(se::prepareBrief(*p.svc, r, kFunk), "private."));
+        CHECK(recorded(*p.svc) == before && r.sends == 0 && r.steps.size() == 0);
+    }
+    // Between the preview and Send: a track is marked, or the run's line no longer takes a whole new song.
+    for (const bool marked : {true, false}) {
+        Project p;
+        CHECK(open(p) && edit(*p.svc, "main", addLead) && (marked || edit(*p.svc, "main", madeByAi)));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        const auto pb = se::prepareBrief(*p.svc, r, kFunk);
+        CHECK(pb.ok());
+        if (marked) CHECK(markLead(*p.svc));
+        else CHECK(edit(*p.svc, r.branch, [](Composition& c) { c.title = "changed on the draft"; }));
+        Captured cap;
+        cap.replies = {ok(fixture("brief_funk.json"))};
+        const auto before = recorded(*p.svc);
+        CHECK(refused(se::sendBrief(*p.svc, r, pb.value(), kBackend, cap.transport()), marked ? "private." : ws::chartproj::kProtectedCode));
+        CHECK(cap.requests.empty() && recorded(*p.svc) == before && r.sends == 0 && r.steps.size() == 0);
+        CHECK(se::openRunSends(*p.svc, r).value().empty());
+    }
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(proof_e_flow_check, int argc, char** argv) {
@@ -857,6 +914,7 @@ MG_TEST_MAIN_ARGS(proof_e_flow_check, int argc, char** argv) {
     if (int rc = caseCutOff()) return rc;  // MG-4619
     if (int rc = caseCutRepair()) return rc;  // MG-4619
     if (int rc = caseLocks()) return rc;  // MG-4740
+    if (int rc = caseBriefNeedsAPlaceForTheSong()) return rc;  // MG-4447
     if (int rc = caseUnreadableRegionLocks()) return rc;  // MG-5098
     std::printf("proof_e_flow_check: OK\n");
     return 0;
