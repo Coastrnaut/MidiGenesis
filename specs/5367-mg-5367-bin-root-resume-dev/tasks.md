@@ -36,14 +36,14 @@ T007 stays open: the green log proves the message (RRR-003, RRR-004), but no log
 **Independent test**: RRR-003, RRR-004
 
 - [x] T006 [US2] (Red log, green log) Tests: a development folder whose second entry is registered, resumed with `--bin-root` and with `--dev-bin`: refused, one file of each kind named, unchanged (RRR-003, RRR-004)
-- [ ] T007 [US2] In tools/evidence/runall.cpp, the message for a mixed folder, the same for both resumes (FR-004); specs/5366-mg-5366-resume-keeps-run-folders/contracts/run-all-resume-kind.md points to it
+- [x] T007 [US2] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: runall.cpp:385-405; contracts/run-all-resume-kind.md:17-18) In tools/evidence/runall.cpp, the message for a mixed folder, the same for both resumes (FR-004); specs/5366-mg-5366-resume-keeps-run-folders/contracts/run-all-resume-kind.md points to it
 
 ## Phase 6: Polish
 
 - [x] T008 (Red log, green log) Red run on the tests' commit and green run on the tip: quickstart.md steps 1 and 2, logs named here. The gate doesn't run this test, so a green gate is no proof
 - [x] T009 (Unchanged log; the first two tests in the green log) The resume tests that must not change pass: quickstart.md step 3 (SC-003): `evidence.run_all_resume_rerun_all`, `evidence.run_all_resume_kind`, `evidence.r7_run_all`, `evidence.run_all_named_sealed_refused`, `evidence.run_all_left_out_recorded`, `evidence.run_preflight_selftest`. A run stopped at every point is MG-5368
 - [ ] T010 The owner approves the two messages of contracts/run-all-registered-resume.md
-- [ ] T011 Rows for `evidence.run_all_resume_registered` in tests/test-audit.tsv and tests/governance/gate_core_step/core-step-dropped-tests.tsv, in a last commit of their own
+- [x] T011 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: one row in each table) Rows for `evidence.run_all_resume_registered` in tests/test-audit.tsv and tests/governance/gate_core_step/core-step-dropped-tests.tsv, in a last commit of their own
 
 ## Dependencies
 

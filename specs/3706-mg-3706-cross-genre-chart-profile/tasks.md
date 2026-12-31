@@ -83,7 +83,7 @@ Lakh dataset.
 ## Phase 8: Polish
 
 - [x] T036 [P] Scan the feature diff per SC-006 (no MIDI outside `tests/resources/analysis/range/`, no MidiGenesis-tmp or Lakh path, no md5/sha256-led tab rows) and record the result in `specs/3706-mg-3706-cross-genre-chart-profile/evidence/data-boundary.md`
-- [ ] T037 Targeted tests after the final `git merge main`: `ctest -R "^analysis\.(range_|edit_operators)"`, the analysis, CLI and studio suites, and `ctest --preset agent-ninja-product` (CMake and tests changed)
+- [x] T037 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB4.md, sha256 96d7854de8, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: analysis.range_* nos. 5494-5512 and 5542, edit_operators nos. 5497-5500 Passed) Targeted tests after the final `git merge main`: `ctest -R "^analysis\.(range_|edit_operators)"`, the analysis, CLI and studio suites, and `ctest --preset agent-ninja-product` (CMake and tests changed)
 
 ## Dependencies
 

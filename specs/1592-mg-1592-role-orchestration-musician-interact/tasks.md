@@ -5,30 +5,30 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `paused_or_failed_check` as CTest `backlog.cap_0216.ac01_separate_paused_work_failed_composit` in tests/orchestration/song_outcome/song_outcome.cmake
+- [x] T001 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: converge.md, FR-001 to FR-003; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: backlog.cap_0216.ac01_separate_paused_work no. 6035 Passed) Register `paused_or_failed_check` as CTest `backlog.cap_0216.ac01_separate_paused_work_failed_composit` in tests/orchestration/song_outcome/song_outcome.cmake
 
 ## Phase 2: User Story 1 - paused is not failed (P1)
 
 **Independent test**: see spec.md, this story.
 
-- [ ] T002 [US1] Add outcome paused, SectionState (planned = written + paused + failed + empty) and `sections` to include/midigenesis/orchestration/full_song_workflow.h
-- [ ] T003 [US1] Split paused and failed parts and fill the section states in src/orchestration/song_outcome.cpp and src/orchestration/full_song_workflow.cpp
+- [x] T002 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: converge.md, FR-001 to FR-003; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 6035 Passed) Add outcome paused, SectionState (planned = written + paused + failed + empty) and `sections` to include/midigenesis/orchestration/full_song_workflow.h
+- [x] T003 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: converge.md, FR-001 to FR-003; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 6035 Passed) Split paused and failed parts and fill the section states in src/orchestration/song_outcome.cpp and src/orchestration/full_song_workflow.cpp
 - [ ] T004 [US1] Section lines in the text and JSON of `compose` (src/cli_ws/ws_cli.cpp) and in `song.compose_draft` (src/mcp/tools/song_workspace_tools.cpp)
-- [ ] T005 [US1] Write tests/orchestration/song_outcome/paused_or_failed_check.cpp: budget, mixed, failed only, sums per section, planted version that calls a budget stop a failure
+- [x] T005 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: converge.md, FR-001 to FR-003; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 6035 Passed) Write tests/orchestration/song_outcome/paused_or_failed_check.cpp: budget, mixed, failed only, sums per section, planted version that calls a budget stop a failure
 
 ## Phase 3: User Story 2 - the song flow shows the sections waiting for a decision (P2)
 
 **Independent test**: see spec.md, this story.
 
-- [ ] T006 [US2] `sectionsWithChanges` in include/midigenesis/orchestration/section_changes.h and src/orchestration/section_changes.cpp
-- [ ] T007 [US2] Paused or failed and the waiting sections in the last step's text in src/gui/ai_song_flow.cpp
-- [ ] T008 [US2] Case `sections` in tests/orchestration/song_outcome/paused_or_failed_check.cpp and the paused text in tests/gui/status_text/test_status_text_outcome.cpp
+- [x] T006 [US2] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 6035 and 2446 Passed) `sectionsWithChanges` in include/midigenesis/orchestration/section_changes.h and src/orchestration/section_changes.cpp
+- [x] T007 [US2] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 6035 and 2446 Passed) Paused or failed and the waiting sections in the last step's text in src/gui/ai_song_flow.cpp
+- [x] T008 [US2] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 6035 and 2446 Passed) Case `sections` in tests/orchestration/song_outcome/paused_or_failed_check.cpp and the paused text in tests/gui/status_text/test_status_text_outcome.cpp
 
 ## Phase 4: Polish
 
-- [ ] T009 Add the rows of the new tests to tests/test-audit.tsv and, for names the core step leaves out, to docs/lab/engineering/gates/core-step-dropped-tests.tsv
-- [ ] T010 Compile the changed targets through the build token (quickstart.md)
-- [ ] T011 Run the tests named in quickstart.md (run deferred to the final test run)
+- [x] T009 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: tests/test-audit.tsv:5130-5131; note: the other list is now tests/governance/gate_core_step/core-step-dropped-tests.tsv:347) Add the rows of the new tests to tests/test-audit.tsv and, for names the core step leaves out, to docs/lab/engineering/gates/core-step-dropped-tests.tsv
+- [x] T010 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: built and run in gate 32; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 6035 and 2446 Passed) Compile the changed targets through the build token (quickstart.md)
+- [x] T011 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: built and run in gate 32; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 6035 and 2446 Passed) Run the tests named in quickstart.md (run deferred to the final test run)
 
 ## Dependencies
 

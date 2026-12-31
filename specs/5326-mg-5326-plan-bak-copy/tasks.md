@@ -41,7 +41,7 @@ None.
 - [x] T011 [P] (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d, with reads-5326-5327.md) `docs/mgl/README.md` and `docs/cli/README.md`, "Existing files": the copy and its limit (FR-008); new words into closeout/words-g17.md for the owner's yes
 - [ ] T012 Planted fault SC-001: the plan is written without a copy in `src/core/plan_project_pair.cpp`; `cli.mgl_pair_together` turns red (waits for the owner's yes on plants)
 - [ ] T013 Planted fault SC-002: the plan's older copy isn't put back in `src/core/plan_project_pair.cpp`; `mg5271_pair_check` turns red (waits likewise)
-- [ ] T014 Run quickstart.md and the area tests of tests/cli, and note the log in plan.md "Results" (FR-007)
+- [x] T014 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, last section, sha256 6197395896, read at 2a09e6ba67: the log is noted; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: cli.mgl_pair_together no. 4414 Passed, tests/cli/mgl_pair_together.cmake:119-124) Run quickstart.md and the area tests of tests/cli, and note the log in plan.md "Results" (FR-007)
 
 ## Dependencies
 

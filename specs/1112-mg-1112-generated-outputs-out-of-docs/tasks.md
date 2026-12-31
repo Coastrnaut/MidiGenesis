@@ -23,7 +23,7 @@
 ## Phase 4: User Story 2 - Byte-identical regeneration (P1)
 
 - [ ] T009 [US2] Regenerate every moved output in the change's own build tree; fill `new_sha256` in the move table; every row has `base_sha256 == new_sha256` unless `difference = self-path` _[the moves are byte-identical; pages whose own path or links changed were edited together with their generators, and their regeneration check is in the final test run]_
-- [ ] T010 [US2] Run `ctest -L generated-staleness` and `governance.generated_staleness_labels` and the metric-card checks -> pass _[run deferred to the final test run]_
+- [x] T010 [US2] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB1.md, sha256 3330585a8f, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: governance.generated_staleness_labels no. 3510; label tests nos. 4473, 4334, 3479, 4601, 3396, 4474, 877; metric cards nos. 515, 4228, 4225 Passed) Run `ctest -L generated-staleness` and `governance.generated_staleness_labels` and the metric-card checks -> pass _[run deferred to the final test run]_
 
 ## Phase 5: User Story 3 - Ledger views only with the owner's words (P2)
 
@@ -32,7 +32,7 @@
 
 ## Phase 6: User Story 4 - No disguised prose (P2)
 
-- [ ] T013 [US4] For every tracked row of the move table, name at least one machine reader (CTest test, tool, CMake script or CI step); run `governance.r8_docs_count_selftest` -> the planted negative is counted _[readers are named in move-table.tsv; run deferred to the final test run]_
+- [x] T013 [US4] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB1.md, sha256 3330585a8f, read at cd0451833d: all 186 rows of move-table.tsv checked against the tree; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: governance.r8_docs_count_selftest no. 3752 Passed) For every tracked row of the move table, name at least one machine reader (CTest test, tool, CMake script or CI step); run `governance.r8_docs_count_selftest` -> the planted negative is counted _[readers are named in move-table.tsv; run deferred to the final test run]_
 
 ## Phase 7: Polish
 

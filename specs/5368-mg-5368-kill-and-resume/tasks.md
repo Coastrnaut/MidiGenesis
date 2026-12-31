@@ -12,11 +12,11 @@ T001 and T002 stay open: they are proven by reading the text or the code, not by
 
 ## Phase 1: Setup
 
-- [ ] T001 Add tests/evidence/run_all_stops/run_all_stops.cpp as a program of `mg_core_tests` and the three CTest entries of the contract to tests/r6/experiments.cmake; correct the comment there that still names the retired tests
+- [x] T001 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: tests/r6/experiments.cmake:71-83; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 3352-3354 Passed) Add tests/evidence/run_all_stops/run_all_stops.cpp as a program of `mg_core_tests` and the three CTest entries of the contract to tests/r6/experiments.cmake; correct the comment there that still names the retired tests
 
 ## Phase 2: Foundational
 
-- [ ] T002 In tests/evidence/run_all_stops/run_all_stops.cpp, the stand-in entry (mode `entry`): the files of data-model.md, one line in the list of starts, and the waiting form that stops half-way and ends by itself after 60 s (research R3, R5; FR-009)
+- [x] T002 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: run_all_stops.cpp:3-7, 44-63; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 3352-3354 Passed) In tests/evidence/run_all_stops/run_all_stops.cpp, the stand-in entry (mode `entry`): the files of data-model.md, one line in the list of starts, and the waiting form that stops half-way and ends by itself after 60 s (research R3, R5; FR-009)
 - [x] T003 (Green log) In the same file, the made-up root of two entries, the uninterrupted run, the list of points and its check (RSP-000, RSP-001; FR-001, FR-002)
 - [x] T004 (Green log) In the same file, the stop at a point, the state of a stopped run, a temporary folder inside the root for the started programs, and the comparison after its resume, with the refusal before the plan is written (RSP-002 to RSP-008; FR-003 to FR-005, FR-007)
 
@@ -42,7 +42,7 @@ T001 and T002 stay open: they are proven by reading the text or the code, not by
 
 - [x] T008 (Green log: all three tests have the label `tier_gate`, none has `full`; ruling 568) Add the three names to `MG_GATE_JOINED_TESTS` in tests/gate_scope.cmake (FR-010)
 - [x] T009 (Green log; other resume tests) Green run and times: quickstart.md steps 2 to 4, log named here; it shows all three names; a test over its limit in FR-010 leaves the list of T008
-- [ ] T010 Rows for the three tests in tests/test-audit.tsv and tests/governance/gate_core_step/core-step-dropped-tests.tsv, in a last commit of their own
+- [x] T010 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: the rows stand in both tables) Rows for the three tests in tests/test-audit.tsv and tests/governance/gate_core_step/core-step-dropped-tests.tsv, in a last commit of their own
 
 ## Dependencies
 

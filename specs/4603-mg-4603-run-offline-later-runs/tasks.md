@@ -5,7 +5,7 @@ Boxes ticked by hand from the implementer's own logs.
 
 ## Phase 1: Setup
 
-- [ ] T001 Read what reopen does with a task left in progress by a kill (session recovery under src/orchestration and the studio open
+- [x] T001 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: the answer stands in the task, read at f834d3941f) Read what reopen does with a task left in progress by a kill (session recovery under src/orchestration and the studio open
   path, src/gui/document.cpp:1617-1634); write the answer here; if it stays in progress for ever, add the recovery step of plan
   Design (interrupted offline task back to queued) as an added task, and whether the panel still offers the task (FR-004), or split it to a new id if it passes 3 h
   Answer (read at f834d3941f): reopen runs ws::recoverSession (src/gui/document.cpp:1617-1619, src/workspace/startup_recovery.cpp:172-186), which

@@ -13,7 +13,7 @@ New tests: `backlog.cap_0029.ac01_warn_project_synced_cloud_folder` (Qt-free pro
 
 ## Phase 1: Setup
 
-- [ ] T001 Re-read the plan's "Shared with" line and `git diff main...` of src/gui/mainwindow.cpp before editing; keep this feature's hunks to one member, one private slot and two lines after the studio shell is created (mainwindow.cpp:777)
+- [x] T001 (independent reader: yes, as overtaken, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: a read before the build; the build is there) Re-read the plan's "Shared with" line and `git diff main...` of src/gui/mainwindow.cpp before editing; keep this feature's hunks to one member, one private slot and two lines after the studio shell is created (mainwindow.cpp:777)
 
 ## Phase 2: Foundational (Qt-free)
 
@@ -27,14 +27,14 @@ New tests: `backlog.cap_0029.ac01_warn_project_synced_cloud_folder` (Qt-free pro
 
 - [x] T005 [P] [US1] Write tests/core_standalone/synced_open_notice_check.cpp (prints `synced_open_notice_check: OK`): planted paths `<tmp>/OneDrive/Songs/A`, the same with `\`, trailing `/` and other case (Windows), `<tmp>/Dropbox/B`, `<tmp>/Local/C`, `\\server\share\D`, `<tmp>/MyDropboxIdeas/E`, a `.mgproj` path with `isWorkspace = false`; A, A-variants, B gives 2 notices, C, E and the classic path give 0, D names the network share, both texts name both File menu labels; a planted tracker that returns a notice on every open gives 3 for A, A, B and the check reports it as rejected; a fresh `SyncedOpenNotices` (a new session) gives 1 notice for A again; `checkLocation` warnings for the same parents are unchanged (FR-001..006, SC-001..004)
 - [x] T006 [US1] Register it in tests/privacy_provider.cmake: `mg_test_program(mg_core_tests synced_open_notice_check core_standalone/synced_open_notice_check.cpp)`, `target_link_libraries(synced_open_notice_check PRIVATE mg_core)`, `mg_apply_flags(synced_open_notice_check)`, `add_test(NAME backlog.cap_0029.ac01_warn_project_synced_cloud_folder COMMAND mg_core_tests synced_open_notice_check)`, `PASS_REGULAR_EXPRESSION "synced_open_notice_check: OK" TIMEOUT 300`
-- [ ] T007 [US1] In src/gui/mainwindow.h add a `mg::shell::SyncedOpenNotices syncedOpen_` member and a private slot `noticeSyncedLocation()`; in src/gui/mainwindow.cpp implement it (when `doc_->attached()`, `syncedOpen_.onOpened(doc_->workspaceFolder().toStdString(), true)` and post the notice to `findChild<NotificationHub*>()->center()`, skipping the post when there is no hub), call it once right after the studio shell is created (:777) and connect `StudioDocument::projectOpened` to it (FR-001..003, FR-007)
+- [x] T007 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d; note: done in the studio shell, src/gui/studio_shell.cpp, projectOpened to noticeSyncedLocation, not in the main window, as research ruled) In src/gui/mainwindow.h add a `mg::shell::SyncedOpenNotices syncedOpen_` member and a private slot `noticeSyncedLocation()`; in src/gui/mainwindow.cpp implement it (when `doc_->attached()`, `syncedOpen_.onOpened(doc_->workspaceFolder().toStdString(), true)` and post the notice to `findChild<NotificationHub*>()->center()`, skipping the post when there is no hub), call it once right after the studio shell is created (:777) and connect `StudioDocument::projectOpened` to it (FR-001..003, FR-007)
 - [x] T008 [US1] In src/gui/notification_area.cpp `NotificationHub::runAction` (:71) add `exportArchive`: `w_->findChild<QAction*>("actionExportArchive")` and trigger it (no new MainWindow accessor) (its own dialog chooses the target; nothing is exported otherwise)
 - [ ] T009 [US1] Write tests/gui/test_synced_open_notice.cpp (`MG_QTEST_MAIN(test_synced_open_notice, ...)`): offscreen MainWindow, planted workspaces created under a QTemporaryDir in folders named `OneDrive` and `Dropbox` and a plain one, attached through `document()->attachWorkspace`; A twice then B gives 2 notices with key prefix `location:` and count 1; the plain one gives none; a classic `.mgproj` saved under the planted `OneDrive` folder and opened with `openProject` gives none (it emits `projectOpened` detached); the notice text contains the File menu texts of `actionExportArchive` and `actionImportArchive` with `&` removed; running the notice action reaches the export action (dialog stubbed or the action's `triggered` signal observed)
 
 ## Phase 4: Polish
 
 - [x] T010 [P] Re-run `cmake --preset windows-msvc-ninja` (new shell source) and build Release through the build token
-- [ ] T011 Run the targeted regex above after the final `git merge main`; `core.composer_quickstart` must pass unchanged
+- [x] T011 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 6274, 6002, 1904 Passed) Run the targeted regex above after the final `git merge main`; `core.composer_quickstart` must pass unchanged
 
 ## Dependencies
 

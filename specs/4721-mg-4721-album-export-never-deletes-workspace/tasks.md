@@ -215,7 +215,7 @@ top-level `.DS_Store` does not count against an unchanged export (FR-013).
 - [ ] T067 Plant patches p21 (the call replaced by `remove_all` with no checks: ALB-069/070 red on Windows, ALB-071 red on the Mac) and p22 (`.DS_Store` counted: ALB-072 red) in MidiGenesis-tmp/spec-handover/mg-4721/; each red with its own failure, then green; builds only after gate 6 (lead)
 - [x] T068 Targeted tests through the test token as T057 after gate 6, plus `core.*platform*` tests of the touched platform files
 - [x] T069 Mac: `workspace.album_cli` on platform/macos-arm64 or the Mac drop, ALB-057 and ALB-071 lines (the lead relays it)
-- [ ] T070 Rerun speckit-converge and update converge.md (new owner wording, skips, open items)
+- [x] T070 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: converge.md is the rerun, with wording, skips and open items) Rerun speckit-converge and update converge.md (new owner wording, skips, open items)
 - [x] T071 [US2] In tests/scripts/album_cli_check.cpp add ALB-073: a file added to the set-aside copy during the removal pause keeps the copy whole, the file with its bytes (FR-016, research S1)
 - [x] T072 [US2] In src/cli_ws/ws_cli.cpp run `notAnUnchangedExport` on the set-aside copy just before `removeFolderWhole`; a failure keeps it whole and named (FR-016)
 - [ ] T073 Plant p23 (the S1 check off: ALB-073 red) with T067

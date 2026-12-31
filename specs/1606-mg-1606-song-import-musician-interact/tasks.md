@@ -12,7 +12,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge main into the slot branch; build Release with the build token (`cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmake --build --preset agent-ninja-release`)
+- [x] T001 (independent reader: yes, as overtaken, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: merged and built in gate 32) Merge main into the slot branch; build Release with the build token (`cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmake --build --preset agent-ninja-release`)
 
 ## Phase 2: Foundational
 
@@ -33,12 +33,12 @@
 - [X] T006 [US2] In src/midi/smf.cpp, in the `for (auto& [ch, tr] : byChannel)` loop (line 952) before `tr.sortEvents()`: if the part has notes, let `first` = earliest note start and `current = tr.program`; walk its ProgramChange controls in tick order; for each with `tick > first` and `value != current` push `{kChannelInstrumentChange, "channel <ch+1> changes instrument; its notes stay in one part", static_cast<int>(ti), tick, "instrument <current+1> -> <value+1>"}`; set `current = value` for every change. Rule (data-model.md): "changes before the first note set the current instrument silently. Parts without notes give no warning."
 - [X] T007 [US2] In src/workspace/legacy_import.cpp lines 160 and 162 replace `midi::isPlausibilityWarning` with `midi::isPlacedImportWarning` (one line each via `describeImportWarning`, not summed)
 - [X] T008 [US2] Extend `format0Split()`: (a) channel 0 changes to program 48 at bar 9 after its notes started -> exactly 1 `kChannelInstrumentChange` warning with track 0, the tick, value `instrument 1 -> 49`; the part keeps all notes; (b) a change back to the same program and changes before the first note -> 0 warnings; (c) a format 1 file with the same mid-song change on one track -> 1 warning; (d) the score is untouched: the part keeps its ProgramChange control at the change tick with value 48, `tr.program` stays 0, and `projectText` of the song has no `instrument_change` text (FR-005; the unchanged bytes of existing fixtures are held by the area regex); (e) `readLegacy` of the file written to a ScopedTempDir gives a warning line starting `import.channel_instrument_change at track 1 tick `
-- [ ] T009 [P] [US2] Add the row `| import.channel_instrument_change | a channel changes to another instrument after its first note; its notes stay in one part |` to the table in docs/cli/README.md:2801-2806 and name it in the section text as MG-1606
+- [x] T009 [P] [US2] (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d; note: written as a paragraph, docs/cli/README.md:3516-3519, not as a table row) Add the row `| import.channel_instrument_change | a channel changes to another instrument after its first note; its notes stay in one part |` to the table in docs/cli/README.md:2801-2806 and name it in the section text as MG-1606
 
 ## Phase 5: Polish
 
 - [ ] T010 Run the CTest regex, the area regex and `ctest --preset agent-ninja-product` through the test token; apply each planted fault in turn, confirm the new test fails, revert, confirm it passes
-- [ ] T011 Report per FR; note the studio display split (src/gui/mainwindow.cpp:2223) for the studio window slot
+- [x] T011 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: converge.md reports per requirement and names the studio split) Report per FR; note the studio display split (src/gui/mainwindow.cpp:2223) for the studio window slot
 
 ## Dependencies
 

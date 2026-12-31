@@ -24,9 +24,9 @@
 
 - [x] T008 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4608-no-cipher.patch (drop the cipher argument); on Windows only the T003 test turns red. This plant is Windows-only: on Linux and macOS the platform cipher is unavailable, so T003 expects 2 with or without the fix and stays green (spec SC-003). Keep the CTest log beside it (ticked by hand from C:/GIT/MidiGenesis-tmp/t1-build-logs/repairs-final.log and C:/GIT/MidiGenesis-tmp/spec-handover/4608-plants-run-2026-12-24/)
 - [ ] T012 Write and run the other plants beside T008, each with its CTest log, red on every platform: planted-4608-skip-decrypt.patch (a same-scheme transcript counted readable without decrypting; T005 red), planted-4608-skip-magic.patch (the `MGTX1` check left out; T005 red), planted-4608-print-text.patch (the report prints decrypted text; T004 red), planted-4608-exit-code.patch (a report failure changes the exit code; the T007 damaged-store row of T003 red); never in the repository
-- [ ] T009 Check the `restore` row of docs/cli/README.md (:3437) names the counts as they now are; change it in the same commit if it says otherwise
+- [x] T009 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: docs/cli/README.md:3656 names no counts, so it says nothing wrong; converge.md records it) Check the `restore` row of docs/cli/README.md (:3437) names the counts as they now are; change it in the same commit if it says otherwise
 - [x] T010 Run the feature tests and the CLI suite through the test token (`ctest --preset agent-ninja-release -R "archive_open_report|restore" -j 8`); tick from that log only (ticked by hand from C:/GIT/MidiGenesis-tmp/t1-build-logs/repairs-final.log and C:/GIT/MidiGenesis-tmp/spec-handover/4608-plants-run-2026-12-24/)
-- [ ] T011 Converge table (FR/SC to `midigenesis_ws restore`, file:line, registered test) for the outside converge
+- [x] T011 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: converge.md) Converge table (FR/SC to `midigenesis_ws restore`, file:line, registered test) for the outside converge
 
 ## Dependencies
 

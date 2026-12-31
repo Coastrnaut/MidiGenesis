@@ -20,7 +20,7 @@ Test names (ledger): `backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency`
 
 ## Phase 1: Setup
 
-- [ ] T001 Read `src/ai/api_verb_route.cpp:100-120,236-262`, `include/midigenesis/ai/api_verb_route.h:73-115`, `include/midigenesis/ai/privacy.h:19-104`, `src/ai/consent/privacy.cpp`, `include/midigenesis/ai/failover_policy.h`, `include/midigenesis/orchestration/role.h:24-40` and `tests/qt/CMakeLists.txt:680-683` to confirm plan.md references.
+- [x] T001 (independent reader: yes, as overtaken, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: a read) Read `src/ai/api_verb_route.cpp:100-120,236-262`, `include/midigenesis/ai/api_verb_route.h:73-115`, `include/midigenesis/ai/privacy.h:19-104`, `src/ai/consent/privacy.cpp`, `include/midigenesis/ai/failover_policy.h`, `include/midigenesis/orchestration/role.h:24-40` and `tests/qt/CMakeLists.txt:680-683` to confirm plan.md references.
 
 ## Phase 2: Foundational
 
@@ -43,7 +43,7 @@ Test names (ledger): `backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency`
 
 - [x] T010 [US3] Create `include/midigenesis/ai/intent_words.h` and `src/ai/consent/intent_words.cpp` (fixed list; `intentConflicts`); add `intentConflicts` to `RedactionReport` in `include/midigenesis/ai/privacy.h` ("excluded from total()") and fill it in `redactText`. (slot-6 145e9d7be1, 2026-12-24: built; backlog.cap_0078.ac04 passed; plant PF4 red)
 - [x] T011 [US3] Add mode `brief` to `tests/ai/privacy/payload_guard_check.cpp`: the planted brief keeps every tempo and mood word and loses "Maria" and "Leeds"; PF-4 gives intentConflicts 1. (slot-6 145e9d7be1, 2026-12-24: backlog.cap_0078.ac04 passed; plant PF4 red)
-- [ ] T012 [US3] Add a case to `tests/core_standalone/failover_policy_check.cpp`: 429, 402, 529, 500 with `keyFileAccountActive` true give `accountSwitchAllowed` false; 401/403 give KeyFailover; PF-5.
+- [x] T012 [US3] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: failover_policy_check.cpp:27-42; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 941 and 942 Passed) Add a case to `tests/core_standalone/failover_policy_check.cpp`: 429, 402, 529, 500 with `keyFileAccountActive` true give `accountSwitchAllowed` false; 401/403 give KeyFailover; PF-5.
 - [x] T013 [US3] Register `backlog.cap_0078.ac04_redact_personal_term_brief_keeping_i`, `backlog.cap_0078.ac05_refuse_alternate_account_provider_fa` (`tests/core/CMakeLists.txt`, `tests/workspace/CMakeLists.txt`) and `backlog.cap_0078.ac06_refuse_relaying_host_side_channel` as a second name for `mg_qt_tests test_redirect_allowlist` in `tests/qt/CMakeLists.txt` with the same ENVIRONMENT as lines 681-683. (slot-6 145e9d7be1, 2026-12-24: ac04, ac05 and ac06 registered and run, passed; ac04 in tests/core/CMakeLists.txt)
 
 ## Phase 6: Polish
