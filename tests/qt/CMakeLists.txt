@@ -2807,7 +2807,9 @@ if(MIDIGENESIS_BUILD_QT)
                 "backlog.mg4844.ac04_write_panel;test_proof_e_gui;sendsOnlyToTheNamedAi"
                 "backlog.mg4844.ac05_compose_with_ai;test_ai_song_flow;rolesAskOnlyTheNamedAi"
                 "backlog.mg4844.ac06_models_panel;test_mg4443_actions_reach_the_model;modelsPanelRenamesTheRoute"
-                "backlog.mg4844.ac07_claude_code_search;test_verb_api_route_follows_limits;searchForClaudeCodeSendsNothingToTheApi")
+                "backlog.mg4844.ac07_claude_code_search;test_verb_api_route_follows_limits;searchForClaudeCodeSendsNothingToTheApi"
+                "backlog.mg4844.ac08_paid_route;test_mg4443_actions_reach_the_model;paidRouteIsNamed"
+                "backlog.mg4844.ac09_switched_off;test_mg4443_actions_reach_the_model;switchedOffAsksNoMore")
         list(GET _nm 0 _nm_name)
         list(GET _nm 1 _nm_test)
         list(GET _nm 2 _nm_slot)

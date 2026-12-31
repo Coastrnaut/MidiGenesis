@@ -683,8 +683,10 @@ bool ContextActionDialog::createCandidates() {
     (void)sayResult(stored);
     emit requestEnded(answersKept_);
     if (closesWhenEnded_ && answersKept_) QDialog::reject();
-    else if (asked_ == 0 && takeOverNewModel() && !notRecorded_.isEmpty())  // MG-4844: the connection refused, because only it knew of the change
-        status_->setText(status_->text() + QLatin1Char(' ') + notRecorded_);  // and a fault of the storage is not hidden
+    else if (asked_ == 0 && takeOverNewModel()) {  // MG-4844: the connection refused, because only it knew of the change
+        if (!notRecorded_.isEmpty()) status_->setText(status_->text() + QLatin1Char(' ') + notRecorded_);  // a fault of the storage is not hidden
+        (void)sayResult(false);
+    }
     closesWhenEnded_ = false;
     return stored;
 }

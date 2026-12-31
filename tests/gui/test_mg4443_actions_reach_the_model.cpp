@@ -33,6 +33,7 @@
 #include <QProgressBar>
 #include <QRegularExpression>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QSpinBox>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -57,6 +58,7 @@
 #include "context_action_dialog.h"
 #include "context_ai_actions.h"
 #include "document.h"
+#include "panels.h"
 #include "midigenesis/core/jobs.h"
 #include "midigenesis/orchestration/approval_inbox.h"
 #include "midigenesis/orchestration/candidate_store.h"
@@ -372,6 +374,8 @@ private slots:
     void lockElsewhereSameBytesOfVary();
     void namedModelIsAsked();
     void modelsPanelRenamesTheRoute();
+    void paidRouteIsNamed();
+    void switchedOffAsksNoMore();
     void lockWhileItWaitsForItsTurn();
     void cancelStopsTheRest();
     void oneActionAsks();
@@ -648,6 +652,87 @@ void TestMg4443ActionsReachTheModel::modelsPanelRenamesTheRoute() {
     QVERIFY(note && note->isVisibleTo(dlg));
     QCOMPARE(note->text(), QStringLiteral("Claude Code isn't used for this action."));
     QCOMPARE(s.asked(), 0);
+    dlg->close();
+}
+
+// MG-4844: the studio's own words for the Claude API, in the action window and beside the approval of a plan. Nothing is sent.
+void TestMg4443ActionsReachTheModel::paidRouteIsNamed() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    StudioAiConnection* connection = findStudioAiConnection(s.w.get());
+    const auto here = connection->namedNow();
+    QVERIFY(!here.key.isEmpty());
+    QCOMPARE(here.goesTo, QStringLiteral("Goes to: LM Studio on this computer, ") + QString::fromLatin1(kModel));
+
+    QVERIFY(s.o.credentialStore->write(QString::fromLatin1(qt::kClaudeCredentialTarget), mgtest::keyOf(mgtest::kStored)).ok());
+    const QString claude = QString::fromLatin1(mgtest::kStudioModel);
+    {
+        QSettings ini(s.o.settingsFile, QSettings::IniFormat);
+        qt::NetworkSettings n;
+        n.mode = qt::NetworkMode::ApprovedRemote;
+        n.allowlist.push_back({QStringLiteral("api.anthropic.com"), 443, QStringLiteral("Anthropic API"), true});
+        qt::saveNetworkSettings(ini, n);
+        qt::StudioProviderPrefs prices = qt::loadStudioProviderPrefs(ini);
+        prices.priceModel = claude;
+        prices.inputPerMTok = 10.0;
+        prices.outputPerMTok = 50.0;
+        prices.cacheWritePerMTok = 12.5;
+        prices.cacheReadPerMTok = 1.0;
+        prices.budgetMaxCost = 5.0;
+        qt::saveStudioProviderPrefs(ini, prices);
+        qt::ProviderSettings p = qt::loadProviderSettings(ini);
+        p.provider = qt::ProviderChoice::Claude;
+        p.claudeModel = claude;
+        qt::saveProviderSettings(ini, p);
+    }
+    connection->configurationChanged();
+    const auto paid = connection->namedNow();
+    QVERIFY2(paid.unavailable.isEmpty(), qPrintable(paid.unavailable));
+    QCOMPARE(paid.goesTo, "Goes to: Claude API, " + claude + " (paid)");
+    QVERIFY(paid.key != here.key);
+    ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 1);
+    QVERIFY(dlg);
+    QCOMPARE(dlg->routeBox()->currentText(), "Goes to: Claude API, " + claude + " (paid)");
+    dlg->close();
+
+    s.w->models()->setProvider(qt::ProviderChoice::Offline);
+    const auto none = connection->namedNow();
+    QVERIFY(none.key.isEmpty() && !none.unavailable.isEmpty());
+    QCOMPARE(s.asked(), 0);
+}
+
+// MG-4844: AI is switched off while the first of three alternatives is asked. Its answer is stored and the other two are not asked.
+// An action whose request failed is not announced as one with candidates.
+void TestMg4443ActionsReachTheModel::switchedOffAsksNoMore() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.model.body = QByteArray("{}");
+    ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 1);
+    QVERIFY(dlg);
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QCOMPARE(s.asked(), 1);
+    QCOMPARE(s.waiting(), 0);
+    qInfo("%s", qPrintable(s.acts->statusText()));
+    QVERIFY2(!s.acts->statusText().contains("wait in Approvals"), qPrintable(s.acts->statusText()));
+    dlg->close();
+
+    s.holdFrom = 2;
+    dlg = s.action(ContextActionKind::Vary, 3);
+    QVERIFY(dlg);
+    {
+        Meanwhile person(s, {{[&] { return s.asked() == 2; }, [&] { s.w->models()->setProvider(qt::ProviderChoice::Offline); }},
+                             {after(200), [&] { s.answerHeld(answer(41)); }}});
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QVERIFY2(person.done(), qPrintable(person.text()));
+    }
+    QTest::qWait(300);
+    QCOMPARE(s.asked(), 2);
+    QCOMPARE(s.waiting(), 1);
+    QVERIFY2(dlg->statusText().contains("1 of 3 alternatives stored") && dlg->statusText().contains("AI was switched off"), qPrintable(dlg->statusText()));
     dlg->close();
 }
 
