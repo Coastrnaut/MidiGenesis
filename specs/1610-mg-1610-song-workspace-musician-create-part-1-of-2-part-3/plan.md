@@ -5,7 +5,7 @@
 ## Summary
 
 Coverage of existing service rules as the CAP-0223 AC-3 acceptance test: a new Qt-free core check `lock_clear_edit_check` drives
-`WorkspaceService` on one in-memory song through three refused attempts and the allowed two-version path, and reads the stored record of the
+`WorkspaceService` on one in-memory song through the refused attempts and the allowed two-version path, and reads the stored record of the
 lock change. No product change is expected. Test `backlog.cap_0223.ac03_lock_clear_then_edit_two_commits`.
 
 ## Technical Context

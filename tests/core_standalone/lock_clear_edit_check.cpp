@@ -4,6 +4,8 @@
 // clears the lock is refused (ws.service.locked), and none of them stores anything (head and history unchanged). The
 // person's lock change that only clears the lock is stored as one version recorded as theirs (author "user", author type
 // the person, operation lock_change) with the note unchanged; the edit of the now unlocked note is a second version.
+// Research's sentences of 2026-12-25: a compile, a merge and an approval clear no lock; a command line clears one only with
+// the override flag, and the version then names its real driver (MG-1226); the person's undo clears it (MG-4688).
 // Qt-free; no provider, no spend.
 #include "mg_test_main.h"
 #include <cstdio>
@@ -104,6 +106,56 @@ MG_TEST_MAIN(lock_clear_edit_check) {
     auto c = s.commit(request(s, ws::ChangeKind::ManualEdit, clearOnly), ws::Actor::user());
     CODE(c, "ws.service.locked");
     CHECK(same(state(s), start));
+    // (c2) A compile, a merge and an approval clear no lock either, also when the person sends them (FR-002).
+    const auto first = s.history("main", 100).take().back().record.id;
+    for (const ws::ChangeKind kind : {ws::ChangeKind::MglCompile, ws::ChangeKind::Merge, ws::ChangeKind::Approval}) {
+        auto other = request(s, kind, clearOnly);
+        if (kind == ws::ChangeKind::Merge) other.mergeParents = {first};
+        auto refused = s.commit(other, ws::Actor::user());
+        if (refused.ok() || refused.error().code != "ws.service.locked") std::printf("kind %s\n", std::string(ws::changeKindName(kind)).c_str());
+        CODE(refused, "ws.service.locked");
+        CHECK(same(state(s), start));
+    }
+    // (f), (g) A command line, on a draft of its own: refused without the flag; with it one version is stored that names
+    // the real driver (FR-001, FR-004).
+    for (const ws::CliDriver driver : {ws::CliDriver::Script, ws::CliDriver::AgentSession}) {
+        const std::string name = "cli-" + std::string(ws::cliDriverName(driver));
+        CHECK(s.createBranch(name, ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+        const auto versions = s.history(name, 100).take().size();
+        const std::string head = s.snapshot(name).take().revision.id.str();
+        auto cli = request(s, ws::ChangeKind::LockChange, clearOnly);
+        cli.branch = name;
+        cli.baseToken = s.snapshot(name).take().token.str();
+        auto without = s.commit(cli, ws::Actor::cli(false, driver));
+        CODE(without, "ws.service.lock_override_required");
+        CHECK(s.history(name, 100).take().size() == versions && s.snapshot(name).take().revision.id.str() == head);
+        auto with = s.commit(cli, ws::Actor::cli(true, driver));
+        CHECK(with.ok());
+        CHECK(s.history(name, 100).take().size() == versions + 1);
+        auto recorded = s.revisionMetadata(with.value().revision.str());
+        CHECK(recorded.ok());
+        std::printf("command line (%s): author %s\n", std::string(ws::cliDriverName(driver)).c_str(), recorded.value().author.c_str());
+        CHECK(recorded.value().author == ws::lockOverrideAuthor(driver) && recorded.value().author != "user");
+        CHECK(recorded.value().operation == "lock_change");
+        CHECK(same(state(s), start));
+    }
+    // (h) The person's undo of the version that locked the note clears the lock and leaves the note as it was (FR-002, by
+    // the rule of MG-4688); on a draft, so main keeps the lock.
+    CHECK(s.createBranch("undo-draft", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+    CHECK(s.commit([&] {
+                       auto lockOther = request(s, ws::ChangeKind::LockChange, [](Composition& x) { x.tracks[0].notes[0].locked = true; });
+                       lockOther.branch = "undo-draft";
+                       lockOther.baseToken = s.snapshot("undo-draft").take().token.str();
+                       return lockOther;
+                   }(),
+                   ws::Actor::user())
+              .ok());
+    const auto back = s.undoState("undo-draft");
+    CHECK(back.ok() && back.value().canUndo());
+    CHECK(s.restore("undo-draft", s.snapshot("undo-draft").take().token.str(), back.value().undoTarget->str(), ws::ChangeKind::Undo, "undo the lock", ws::Actor::user()).ok());
+    const Composition undone = s.snapshot("undo-draft").take().envelope.score;
+    CHECK(!undone.tracks[0].notes[0].locked && undone.tracks[0].notes[0].pitch == 60 && note2(undone) && note2(undone)->locked);
+    CHECK(same(state(s), start));
 
     // (d) The person's lock change that only clears the lock: one version, recorded as theirs, note unchanged.
     auto d = s.commit(request(s, ws::ChangeKind::LockChange, clearOnly), ws::Actor::user());
@@ -120,6 +172,6 @@ MG_TEST_MAIN(lock_clear_edit_check) {
     const Composition edited = s.snapshot("main").take().envelope.score;
     CHECK(note2(edited) && note2(edited)->pitch == 67);
     CHECK(state(s).history == start.history + 2);
-    std::printf("lock_clear_edit_check: OK (3 refusals stored nothing; unlock and edit stored 2 versions)\n");
+    std::printf("lock_clear_edit_check: OK (every refusal stored nothing; unlock and edit stored 2 versions)\n");
     return 0;
 }
