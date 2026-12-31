@@ -64,6 +64,12 @@ ends at beat 32 after the last note, reports note 4 beats, pedal-sustained 2 bea
    length is the scope's length (to the section end), not the last note's end.
 3. **Given** a scope (track and tick range), **When** the report is made, **Then** all three are measured inside the
    scope.
+4. **Given** a pedal pressed only after the note has ended (D5), or down only before and during the first note (D6), **When** the report is
+   made, **Then** the pedal-sustained time is 0. **Given** a pedal pressed on the tick where the note ends, **Then** it counts from that tick
+   (backlog.mg_3378.ac01_planted).
+5. **Given** a scope that starts after the note's end, **When** the pedal has held that note since before its end (D7), **Then** the time from
+   the scope's start to the lift counts; **When** the pedal was pressed in the silence before the scope (D8), **Then** the pedal-sustained
+   time is 0 (backlog.mg_3378.ac01_planted).
 
 ---
 
