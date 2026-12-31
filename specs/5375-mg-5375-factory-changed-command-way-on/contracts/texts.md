@@ -26,6 +26,12 @@ No song of this plan is unsent.
 song {N}: the command line differs from the approved plan (planned {sha}, now {sha}); nothing was sent for it. {the way on}
 ```
 
+When only options are missing that the installed Claude Code does not have (`factory.argv_mismatch`, exit 4 as today):
+
+```text
+song {N}: the command line differs from the approved plan, because the installed Claude Code does not have {options}; nothing was sent for it. A new plan would be refused in the same way. Use a version of Claude Code that has them, then run this plan again.
+```
+
 ## Next step of that song in the state of the run
 
 ```text

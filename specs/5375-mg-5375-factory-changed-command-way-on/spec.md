@@ -19,7 +19,7 @@ Answered by the building agent with the default that is easiest to change back; 
 - Q: How does a person get a plan with only the unsent songs? → A: The message names their numbers, and the person makes a song list with only those. A new option of `factory plan` that picks them from the old folder would be safer, but it is a new command on the money path and isn't in the approved text of this feature.
 - Q: Which songs count as "not sent"? → A: Only those for which the program surely never started. A song whose start or answer is uncertain is named apart and isn't in the list, because sending it again could pay twice.
 - Q: Are the counts of older run folders made again? → A: No. A record that is already written keeps its count. Only songs refused from now on count 0.
-- Q: What if the new folder refuses for the same reason? → A: Then nothing is sent there either, and the text is the same. The person hasn't lost money, and the run stays paused.
+- Q: What if a new plan would be refused for the same reason? → A: That happens when the installed Claude Code doesn't know an option that every plan has. Then a new plan is not advised. The message names the missing options and says that a version of Claude Code that has them is needed.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -102,7 +102,7 @@ Before approving, a person reads whether the check sum of the plan covers the co
 
 ### Edge Cases
 
-- The new folder refuses for the same reason: the same message, nothing sent.
+- The installed Claude Code lacks an option of the plan: a new plan would meet the same refusal, so the message names the options and the version as the way on, not a new plan.
 - All songs were sent and only a rerun is refused: the message says that no song is unsent.
 - More unsent songs than fit in a line: ranges ("2-4, 7"), never a cut list, because a missing number would be a missing song and an extra one could be paid twice.
 - A run with several folders in a fixed order (interleave): the message is about the folder of the refused song; the other folders stay as they are.
@@ -118,6 +118,7 @@ Before approving, a person reads whether the check sum of the plan covers the co
   approval of that plan. The message of the pause, the state of the run and the song's next step MUST NOT contradict one another.
 - **FR-002**: The message MUST name every song that surely wasn't sent, and MUST name apart those whose sending is uncertain or still running.
 - **FR-003**: When a folder is planned, run or rerun and only its command lines differ from the plan, the refusal MUST say so and MUST name the same way on. Every other difference MUST keep today's text and code.
+- **FR-008**: When the only difference is options that the installed Claude Code doesn't have, the refusal MUST name them and MUST NOT advise a new plan.
 - **FR-004**: A song refused before the program started MUST count 0 against the limit. Every song whose start isn't surely excluded, and every record that is missing or unreadable, MUST count at the worst case.
 - **FR-005**: The output of the plan, the output of the approval and the guide MUST say whether the check sum of this plan covers the command lines.
 - **FR-006**: No check sum of an existing plan or approval may change, and every approval given before MUST stay valid.

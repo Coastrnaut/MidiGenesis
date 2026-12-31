@@ -29,6 +29,13 @@
 - Rationale: a mistake to this side costs a song that isn't made; a mistake to the other side costs money.
 - Alternatives considered: a new option of `factory plan` that takes the unsent songs of an old folder. It would take the numbers out of the person's hands. It is a new command on the money path, so it is left to a decision (Clarifications).
 
+## The two causes of a difference
+
+- MidiGenesis builds another command line (an update): a new plan has the new one, so a new plan helps.
+- The installed Claude Code doesn't list an option in its help, so the option is left out at the send (`src/ai/provider/claude_cli_args.cpp:195-212`), while a plan always counts on every option: a new plan has the same check sum and is refused again. There only another
+  version of Claude Code helps.
+- Decision: compare the command line once more with every option taken as known. If it is equal to the plan then, the second cause applies.
+
 ## The count
 
 - Decision: write cost 0 and "settled" for a song that surely never started, as `heldBack` does today for a song that waited (`factory_run.cpp:2486`, `:2900-2903`). The rule of `spendSoFar` (`:895-925`) stays.

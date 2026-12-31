@@ -21,8 +21,8 @@
 
 **Independent test**: change the command line after the approval; read the pause, the state and the next step.
 
-- [ ] T004 [US1] Write `backlog.mg_5375.pause` in `tests/cli/` with its line in `tests/cli/CMakeLists.txt`: exit 4, no start of the stand-in program, the texts of the contract, "2-3" as the unsent songs, an uncertain song apart, and nowhere the advice to approve again; see it fail (FR-001, FR-002, SC-001)
-- [ ] T005 [US1] Use the text in `src/qt/factory_cli_route.cpp` and in the next step of `factory.argv_mismatch` in `src/ai/factory/factory_run.cpp` (FR-001, FR-007)
+- [ ] T004 [US1] Write `backlog.mg_5375.pause` in `tests/cli/` with its line in `tests/cli/CMakeLists.txt`: exit 4, no start of the stand-in program, the texts of the contract, "2-3" as the unsent songs, an uncertain song apart, and nowhere the advice to approve again; with a stand-in program whose help lacks an option, the text that names the option and advises no new plan; see it fail (FR-001, FR-002, FR-008, SC-001)
+- [ ] T005 [US1] Use the text in `src/qt/factory_cli_route.cpp` and in the next step of `factory.argv_mismatch` in `src/ai/factory/factory_run.cpp`, and tell the two causes apart (FR-001, FR-007, FR-008)
 
 ## Phase 4: User Story 2 - The advice works and sends nothing twice (P1)
 
