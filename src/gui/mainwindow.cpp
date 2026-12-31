@@ -791,16 +791,13 @@ void MainWindow::build() {
     });
     // MG-611: roles whose stored Roles-panel configuration names a provider profile with tools switched off run without
     // tools; every other provider role uses its tools when the provider reports tool use.
-    session_->service()->setRoleToolsDisabled([this]() {
+    session_->service()->setRoleToolsDisabled([this]() -> mg::Result<std::set<std::string>> {
         std::set<std::string> off;
         if (ws::WorkspaceService* svc = doc_->workspaceService()) {
             auto all = orch::RoleConfigService(svc->store()).all();
-            if (all.ok())
-                for (const auto& c : all.value())
-                    if (c.config.providerProfile != "offline" && !c.config.settings.toolsEnabled) off.insert(c.config.role);
-            // MG-1375: a saved limit that can't be read can't be kept, so no role gets a tool loop (the session says so).
-            if (!all.ok())
-                for (const auto& r : orch::builtinRoleProfiles()) off.insert(r.id);
+            if (!all.ok()) return all.error();  // MG-1375: a saved limit that can't be read can't be kept; the session switches the tools off and says so
+            for (const auto& c : all.value())
+                if (c.config.providerProfile != "offline" && !c.config.settings.toolsEnabled) off.insert(c.config.role);
         }
         return off;
     });

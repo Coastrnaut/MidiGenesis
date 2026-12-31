@@ -174,6 +174,7 @@ frequencies and size statistics match values computed by hand.
   and the window MUST announce the offline part with that reason (MG-4735). Paid answers MUST stay in the record.
 - **FR-011**: When the saved role settings can't be read, no role MUST get a tool loop in the window's run, and the outcome of the run MUST
   say so with the reason.
+  One failed read is enough, also when a later one works. The run's record keeps it: a resumed run, also after a restart, stays without tools and says it again.
 - **FR-005**: The AC-2 guarantee MUST be checked under the ledger's test name on the existing declared-scope rule, with a
   planted count-only comparison proven to miss a content change.
 - **FR-006**: The overrun report MUST give, for input and output tokens separately: comparable attempts, overrun count,

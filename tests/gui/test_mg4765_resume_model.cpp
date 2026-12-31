@@ -275,6 +275,7 @@ private slots:
     void toolsSwitchedOffAsks();
     void savedInputLimitHoldsAfterResume();
     void unreadableRoleSettingsAreSaid();  // MG-1375
+    void oneFailedReadIsSaid();
     void lostRequestAsksToo();
     void unusableAnswerAsks();
     void goingBackToTheSettingsAsks();
@@ -726,6 +727,38 @@ void TestMg4765ResumeModel::unreadableRoleSettingsAreSaid() {
     for (const auto& l : ws::recordedLoops(svc->store(), {}).value()) QVERIFY2(!l.withTools, song.told());
     QVERIFY2(service(s)->statusText().contains("The saved settings of the roles could not be read: ") &&
                  service(s)->statusText().contains("So no role used musical tools in this run."), song.told());
+}
+
+// MG-1375: only one of the two reads at the start fails and the other one works: the run goes without tools, so this run says it. Its
+// record keeps that: after a restart of the studio, with settings that can be read, the resumed run still has no tools and says it again.
+void TestMg4765ResumeModel::oneFailedReadIsSaid() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    int reads = 0;
+    service(s)->setRoleToolsDisabled([&reads]() -> Result<std::set<std::string>> {
+        if (++reads == 1) return Error{"ws.busy", "the song was busy"};
+        return std::set<std::string>{};
+    });
+    const QString notice = QStringLiteral("The saved settings of the roles could not be read: the song was busy. So no role used musical tools in this run.");
+    song.run(1, 32, Song::twoRoles());
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(reads, 1);
+    for (const auto& l : ws::recordedLoops(s.w->document()->workspaceService()->store(), {}).value()) QVERIFY2(!l.withTools, song.told());
+    QVERIFY2(service(s)->statusText().contains(notice), song.told());
+    QCOMPARE(fields(s)["tools_off_why"].asString(), std::string("the song was busy"));
+
+    song.reopenWithRecord(record(s));
+    if (QTest::currentTestFailed()) return;
+    Presser answer(kGoOn);
+    interruptAt(s, 1);
+    pressResume(s);
+    interrupted(s, 2);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(answer.asked.isEmpty(), qPrintable(answer.asked.join('\n')));
+    for (const auto& l : ws::recordedLoops(s.w->document()->workspaceService()->store(), {}).value()) QVERIFY2(!l.withTools, song.told());
+    QVERIFY2(service(s)->statusText().contains(notice), song.told());
 }
 
 // A request of the first part got no answer and may have been charged. With the same settings too, the person decides about it before the
