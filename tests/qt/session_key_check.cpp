@@ -245,10 +245,8 @@ private slots:
         QVERIFY(key.batchKey(a) == Key::Unknown);
         QVERIFY(key.noteBatch(c, Key::Other).ok() && key.batchKey(c) == Key::Other && key.batchKey(a) == Key::Unknown);
         QVERIFY(key.noteBatch(c, Key::None).ok() && key.noteBatch(b, Key::Session).ok() && key.batchKey(b) == Key::Session);
-        tear();
-        setDamagedSettingsLeftAlone(true);  // the damaged file isn't written anew: a temporary file stands in for it from here on
-        (void)openUserSettings(file);
-        setDamagedSettingsLeftAlone(false);
+        // A folder in place of the file can't be copied or written anew: a temporary file stands in for it until the program ends.
+        QVERIFY(QFile::remove(file) && QDir().mkdir(file));
         QVERIFY(settingsForThisRunOnly(*openUserSettings(file)));
         QVERIFY(!key.noteBatch(b, Key::Session).ok() && key.batchKey(a) == Key::Unknown);
     }
