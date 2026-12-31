@@ -609,6 +609,7 @@ backlog.mg_2609.ac06_changed_file_refused	same test, same sources, runs in test-
 backlog.mg_2609.ac07_two_builds	same test, same sources, runs in test-release	yes
 backlog.mg_2609.ac09_audit_build	same test, same sources, runs in test-release	yes
 backlog.mg_2738.ac01_negative_needs_a_reason	same test, same sources, runs in test-release	yes
+backlog.mg_2738.sc001_real_records_covered	same test, same sources, runs in test-release	yes
 backlog.mg_2802.ac01_note_origin	same test, same sources, runs in test-release	yes
 backlog.mg_2802.ac02_held_note_at_the_edge	same test, same sources, runs in test-release	yes
 backlog.mg_2882.ac01_planted	same test, same sources, runs in test-release	yes

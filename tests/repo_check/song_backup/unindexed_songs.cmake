@@ -376,6 +376,27 @@ if(NOT hex MATCHES "${wanted}" OR hex MATCHES "${closed_1}|${closed_2}|${closed_
     fail("Git's list lacks the song or holds a closed name")
 endif()
 
+# A check program from before Git's list was handed over refuses every worktree for the committed tests/pair/songs/index.csv.
+# The answer must name the old program, not that file. The program of today gives its own reason (index-in-git-changed).
+new_case(old-check-program)
+file(WRITE "${WORK}/old.cmake" [=[
+message("REFUSED malformed_index tests/pair/songs/index.csv")
+cmake_language(EXIT 2)
+]=])
+make_stand_in("${WORK}/old" "${WORK}/old.cmake" old)
+set(CHECK "${old}")
+run_script(-DCHECK_ONLY=ON "-DBACKUP=${bk}")
+expect(2 "is too old for this check; build mg_repo_check from the current source" "was not removed")
+if(out MATCHES "malformed_index")
+    fail("the answer names a file that isn't the cause: ${out}")
+endif()
+run_script("-DBACKUP=${bk}")
+expect(2 "is too old for this check" "was not removed")
+if(NOT EXISTS "${wt}/.git")
+    fail("the worktree was removed")
+endif()
+set(CHECK "${real_check}")
+
 # --- story 3: the check-only mode for other tools --------------------------------------------------------------------
 new_case(no-backup)
 run_script(-DCHECK_ONLY=ON)
