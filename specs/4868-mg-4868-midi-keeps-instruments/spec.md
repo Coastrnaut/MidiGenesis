@@ -41,6 +41,8 @@ Answered by the lead or, where marked, by the author with a documented default; 
 - Q: Does the role of a part change when its sound comes from another track? (author) → A: No. Roles are the subject of MG-4724; a part keeps
   the role it gets today, by its name or its own program.
 - Q: What wins when a part and a set-up track both name a sound at tick 0? (author) → A: The part's own.
+- Q: What does `midigenesis_ws export` do when all parts come from the second port, or the second of two files cannot be written? (author) →
+  A: The first is decided by the channel plan, as in `midigenesis export`. In the second case neither file is replaced.
 - Q: What happens to a program for a channel on which nothing plays? (author) → A: It is not kept, and one line names the channels.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -122,7 +124,8 @@ writes them.
    `export.channels.needs_ports`, names `--ports 2`, and no file is written or changed.
 2. **Given** the same song, **When** it is exported with `--ports 2`, **Then** two files are written, the names end in `-port1.mid` and
    `-port2.mid`, both are named in the output and in `--json`, and each part has its channel and program from the source file.
-3. **Given** one of the two files exists, **When** the command runs without `--overwrite`, **Then** it refuses and writes neither.
+3. **Given** one of the two files exists, **When** the command runs without `--overwrite`, **Then** it refuses and writes neither. When one of
+   them cannot be written, neither is replaced.
 4. **Given** a song without a part from the second port, **When** it is exported with or without `--ports 2`, **Then** one file with today's
    bytes is written under the given name.
 
