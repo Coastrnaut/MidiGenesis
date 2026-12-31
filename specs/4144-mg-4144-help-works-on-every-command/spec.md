@@ -144,7 +144,7 @@ A person adds `--help` to a line that is already typed, to look up an option. Th
 ## Assumptions
 
 - The repository has no separate release notes; the guide of the command line carries the list of changed exit codes, and the release text takes it from there.
-- Programs that only run another program's line (`mg_job_run`, `mg_evidence_poll`) stay as they are, because `--help` in their line belongs to that other program. Test programs aren't meant.
+- Programs and commands that take another program's line (`mg_job_run`, `mg_evidence_poll`, `mg_evidence op`) stay as they are, because `--help` in their line belongs to that other program. Test programs aren't meant.
 - The generated lists of commands gain the verbs of `recipes` and `nollm`.
 
 ## Dependencies
