@@ -25,13 +25,15 @@ Planted: `planted-nonempty-empty` (ac01), `planted-missing-change` (ac02).
 - [ ] T005 Mode `ac02` of the same file: for every case of ac01 compute the oracle from `ws::diffEnvelopes(before, after)` (version_diff.h:99): Added -> added, Removed -> removed, Modified/Moved whose `fields` meet {duration, pitch, start, track, velocity} -> changed; include a note whose only change is articulation (absent from both); compare lists for equality; planted `planted-missing-change` (product list with one changed id removed) must be reported unequal
 - [ ] T006 Register in tests/regen_scope.cmake: `mg_test_program(mg_core_tests restore_difference_check core_standalone/restore_difference_check.cpp)`, link mg_core, `add_test(NAME backlog.mg3494.ac01 COMMAND mg_core_tests restore_difference_check ac01)` and `backlog.mg3494.ac02 ... ac02`, PASS_REGULAR_EXPRESSION "restore_difference_check: OK", TIMEOUT 300; add the program to the core-only test list rows the build checks require
 
+- [ ] T008 Mode `ac01`: the undo of a version that only locked a note gives three empty lists, and a change of the release velocity alone isn't listed (spec Edge Cases)
+
 ## Phase 5: Polish
 
 - [ ] T007 Run the feature and regression regexes through the test pool (quickstart.md)
 
 ## Dependencies
 
-T001 -> T002, T003 -> T004 -> T005 -> T006 -> T007.
+T001 -> T002, T003 -> T004 -> T005 -> T006 -> T008 -> T007.
 
 ## Parallel
 

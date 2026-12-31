@@ -1,7 +1,8 @@
 // MG-3494 backlog.mg3494.ac01 / ac02: the note difference after an undo, a redo and a reject (orch::undoDifference,
 // orch::rejectDifference). ac01: a person's edit that changes two notes (pitch; start), moves one note to another track,
 // removes one, adds one and changes only the articulation of another is undone: the difference lists exactly the ids
-// added back, removed and changed (articulation-only not listed), each sorted; redo swaps added and removed; a rejected
+// added back, removed and changed (articulation-only not listed), each sorted; the undo of a lock or of a release velocity
+// alone lists nothing; redo swaps added and removed; a rejected
 // proposal gives its base-to-result lists marked not applied, the song unchanged; a proposal equal to its base gives
 // empty lists; a first version, a pending proposal and an unknown proposal are refused; reading writes nothing.
 // ac02: every case of ac01 plus an accepted regeneration and its undo is compared with the whole-version comparison
@@ -146,6 +147,18 @@ int run(bool ac02) {
     CHECK(dr.ok());
     CHECK(dr->added == du->removed && dr->removed == du->added && dr->changed == du->changed);
     cases.push_back({"redo", listsOf(dr.value()), oracle(s.snapshotAt(u->revision.str()).take().envelope, s.snapshotAt(r->revision.str()).take().envelope)});
+
+    // The undo of a version that only locked a note, or only changed how fast it ends, lists no note.
+    for (const bool lockOnly : {true, false}) {
+        Composition only = s.snapshot("main").take().envelope.score;
+        if (lockOnly) only.tracks[0].notes[0].locked = true;
+        else only.tracks[0].notes[0].releaseVelocity = 20;
+        CHECK(person.edit(only, lockOnly ? "lock a note" : "release velocity").ok());
+        auto back = person.undo();
+        CHECK(back.ok());
+        auto none = orch::undoDifference(s, back->revision.str(), orch::RestoreAction::Undo);
+        CHECK(none.ok() && none->applied && none->empty());
+    }
 
     // A first version has nothing before it.
     const auto hist = s.history("main", ws::kMaxHistoryLimit).take();

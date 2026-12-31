@@ -23,7 +23,7 @@ Autonomous spec-ahead run: recommended documented defaults under the owner's sta
 - Q: Is the difference stored with the undo or computed when asked? → A: Computed when asked from the two stored
   versions; nothing new is stored, so stored songs replay unchanged and older versions give their difference too.
 - Q: Which note fields make a note "changed"? → A: Track, start, pitch, duration and velocity (the fields a person sees
-  in the roll). A note whose only change is its articulation or motif tag is not listed here (the version comparison of
+  in the roll). A note whose only change is its articulation, release velocity or motif tag is not listed here (the version comparison of
   MG-383 reports it); the separate comparison in the tests applies the same five fields.
 - Q: Which two versions does an undo compare? → A: The version the undo started from (the head just before it) and the
   version the undo wrote (the restored head); for redo the same, in its direction.
@@ -71,7 +71,8 @@ separate comparison of the base and the proposal's result. Planted: a non-empty 
 - Undo of a version that only changed locks or song settings: the note list is empty (lock and setting changes are
   reported by MG-383, not here).
 - A note whose start or track changed counts as changed, not as removed plus added.
-- A note whose only change is its articulation or motif tag: not listed (see Clarifications).
+- A note whose only change is its articulation, release velocity or motif tag: not listed (see Clarifications).
+- A note that was made again with a new id and equal content: one removed and one added id, because the list is by id.
 - Reject all: one list per proposal, in proposal order.
 - A version with no earlier version (the first version of a song): refused with a clear code; there is nothing to
   compare.
