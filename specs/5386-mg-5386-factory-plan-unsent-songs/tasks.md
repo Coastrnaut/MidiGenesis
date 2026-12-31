@@ -1,0 +1,54 @@
+# Tasks: factory plan takes the unsent songs of an old run folder itself
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/command.md](contracts/command.md)
+
+**Tests**: written first; the run without the code must be red.
+
+## Phase 1: Setup
+
+- [ ] T001 Register the test program `factory_take_over_check` in tests/CMakeLists.txt (tests `mg_5386.*`)
+
+## Phase 2: Foundational
+
+- [ ] T002 [P] Test the note: missing, readable, unreadable, wrong shape; the taken group; the texts, in tests/core_standalone/factory_unsent_check.cpp
+- [ ] T003 Add `TakenOver` and `takenOver` (reading `taken-over.json`), the group `taken` and the texts in include/midigenesis/ai/factory.h and src/ai/factory/factory_guards.cpp
+
+## Phase 3: User Story 1 - The new plan takes the unsent songs itself (P1)
+
+**Goal**: a plan with exactly the surely unsent songs. **Independent test**: sent, uncertain and unsent songs in one folder; read the new plan.
+
+- [ ] T004 [US1] Test the plan and its refusals in tests/core_standalone/factory_take_over_check.cpp
+- [ ] T005 [US1] Pin `taken_from` and drop other songs on later commands in src/ai/factory/factory_run.cpp (`planRun`, `onlyPlanned`)
+- [ ] T006 [US1] Add `--unsent-from` with its output and refusals in src/cli/factory_batch_cli.cpp
+
+## Phase 4: User Story 3 - No moment in which both folders can send a song (P1)
+
+**Goal**: the note first, then the approval. **Independent test**: end the program at three points, start both folders in both orders.
+
+- [ ] T007 [US3] Test the approval: song sent meanwhile, taken by another plan, folder in use, note not writable, approval repeated, in tests/core_standalone/factory_take_over_check.cpp
+- [ ] T008 [US3] Test the three stops with a child process, both orders each, in tests/core_standalone/factory_take_over_check.cpp
+- [ ] T009 [US3] Write the note under the claim (`takeOver`) in src/ai/factory/factory_watch.cpp
+- [ ] T010 [US3] Call it as the last step before `consent.json` is stored in src/ai/factory/factory_run.cpp (`writeConsent`)
+
+## Phase 5: User Story 2 - The old folder no longer sends these songs (P1)
+
+**Goal**: run, rerun and interleave refuse. **Independent test**: count the starts after the approval.
+
+- [ ] T011 [US2] Test run, rerun, interleave and a note that appears during a run, in tests/core_standalone/factory_take_over_check.cpp
+- [ ] T012 [US2] Refuse before the first start and in the last look before each start in src/ai/factory/factory_run.cpp
+- [ ] T013 [US2] Name the taken songs in `factory status` in src/cli/factory_batch_cli.cpp
+
+## Phase 6: Polish
+
+- [ ] T014 Test the whole way with the stand-in program in tests/cli/factory/test_factory_way_on.cpp
+- [ ] T015 [P] Describe the command in docs/cli/README.md
+- [ ] T016 [P] Keep the planted faults as patches in this folder; don't build them
+- [ ] T017 Run [quickstart.md](quickstart.md); check sums of older plans unchanged
+
+## Dependencies
+
+T001 to T003 come first. US1 before US3 (a plan is needed to approve), US3 before US2 (a note is needed to refuse). T014 needs all three. T015 and T016 can go beside each other.
+
+## Implementation strategy
+
+No part of this is useful or safe alone: without US3 and US2 the plan of US1 allows a double payment. All three stories join together, and only with MG-5375 (ruling 578).
