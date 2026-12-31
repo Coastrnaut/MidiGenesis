@@ -502,6 +502,10 @@ void setOutputProbeForTest(std::function<void(const std::vector<OutputItem>& ite
 // metamorphic --max-seconds` compares with its budget before each pair. Pass an empty function to remove.
 void setValidityElapsedForTest(std::function<double()> elapsedSeconds);
 
+// MG-5012 test only (listen.unblind_write_together): `studio listen unblind` puts its result files in place as one set; a
+// file whose name makes `failsAt` true fails there as if the system call had failed. Pass an empty function to remove.
+void setUnblindWriteFaultForTest(std::function<bool(const std::string& fileName)> failsAt);
+
 // Runs `studio <command words> [options]` (args[0] must be "studio"). One envelope on `out` with --json; diagnostics
 // on `err`; `in` is read only by `--request -`. Returns the exit code.
 int run(const std::vector<std::string>& args, const Host& host, std::ostream& out, std::ostream& err, std::istream& in,

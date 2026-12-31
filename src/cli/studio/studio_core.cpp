@@ -1220,7 +1220,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (fileInput) params["input"] = *fileInput;
             if (row->name.rfind("listen ", 0) == 0)  // MG-1140: listen packet|unblind
                 for (const char* k : {"config", "packet", "key-dir", "bin-manifest", "build-branch", "build-commit", "renderer",
-                                      "packet-id", "sheet", "locked-sha256"})
+                                      "packet-id", "sheet", "locked-sha256", "save-as"})  // MG-5012: save-as
                     if (p.has(k)) {
                         std::string name(k);
                         std::replace(name.begin(), name.end(), '-', '_');
