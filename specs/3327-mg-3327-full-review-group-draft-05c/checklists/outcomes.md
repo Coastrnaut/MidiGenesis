@@ -18,7 +18,7 @@
 
 - [ ] CHK004 - Is "same notes" defined by an exact list of note fields and a stated resolution rule? [Clarity, Spec §FR-003] -- FR-003 lists track index, start, length, pitch, velocity and channel; the clarification fixes exact rescaling to the LCM. -- **text changed 12-31, to be read again**
 - [ ] CHK005 - Is "available" defined once, and does it say whether a silent preview is available? [Clarity, Spec §FR-005] -- Met after a fix: FR-005 now defines available as not unavailable, with silent counting as available; data-model.md says the same. -- **text changed 12-31, to be read again**
-- [x] CHK006 - Is the choice of reference preview defined when the first input is unavailable or silent? [Clarity, Spec §Edge Cases] -- Met after a fix: the edge case now says the reference is the first preview that is neither unavailable nor silent.
+- [ ] **text changed 12-31, to be read again** CHK006 - Is the choice of reference preview defined when the first input is unavailable or silent? [Clarity, Spec §Edge Cases] -- Met after a fix: the edge case now says the reference is the first preview that is neither unavailable nor silent.
 
 ## Requirement Consistency
 

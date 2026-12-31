@@ -115,6 +115,10 @@ misleads the person choosing.
 3. **Given** a preview set where a rest was meant to be silent, or a value was replaced with the same value, **When** it is
    labelled, **Then** the outcome is `silent` or `identical`. The command exits 0, because these labels describe the music
    and are not errors.
+4. **Given** one input, 33 inputs, or a file that is neither a plan nor a MIDI file, **When** the command runs, **Then** it exits 2
+   with `studio.usage.input`, and nothing is labelled.
+5. **Given** an input path into the sealed holdout, **When** the command runs, **Then** it exits 7 with
+   `studio.refused.holdout_path` before any file is opened, also when no such file exists.
 
 ### Edge Cases
 
@@ -141,12 +145,14 @@ misleads the person choosing.
 
   The rules apply in this order: unavailable, silent, reference, identical, changed.
 
-  The reference is the first available, non-silent preview, and is labelled `reference`.
+  The reference is the first preview that is neither unavailable nor silent, and is labelled `reference`.
 - **FR-003**: Notes MUST be compared as a multiset of (channel, start, length, pitch, velocity), whatever track holds them,
   with starts and lengths as exact fractions of a quarter note. Muted tracks and notes of velocity 0 are left out. Track names,
-  text, markers, sections and key or time signatures are metadata, reported as `metadata_differs`.
+  text, markers, sections, key or time signatures and the title are metadata, reported as `metadata_differs`. Between two MIDI files the
+  title isn't compared by itself: a file without a name has its file name as the title, and the texts hold a written one.
 - **FR-004**: For plan inputs, the report MUST list per track the declared engine and the compiler's engine swaps: section, first
-  and last bar, the engine that played (null and `silent` true when no engine could write the bars), code and reason.
+  and last bar, the engine the plan asked for (`asked`), the engine that played (null and `silent` true when no engine could write
+  the bars), code and reason.
 - **FR-005**: The summary MUST give the count per label, the number of distinct outputs (what is heard, among previews that
   are neither unavailable nor silent), and `insufficient` when fewer than two previews are neither unavailable nor silent. The
   exit code is 0 for any labels, 2 for a usage error (fewer than 2 or more than 32 inputs, or an unknown file type:
@@ -174,6 +180,6 @@ misleads the person choosing.
 - The engine fallback in US1 scenario 6 comes from the compiler's list of engine swaps. The test uses `ra_reversible_palindrome`, which
   refuses a one-bar section.
 - Estimate: about 3 h. Splits: MG-3327 (core labeller and CLI); MG-3327b (the studio preview chooser shows the labels, GUI).
-- Shared code with MG-3335 (the SMF note and metadata layers) and MG-3331 (plan compile at a seed). Whichever lands first
-  owns the shared helper, and the other reuses it. Decided 2026-12-31: nothing is shared with MG-3335, which compares the
-  events of two files by track and order; this feature compares songs, and a plan has no file.
+- No code is shared with MG-3335 or MG-3331, so neither has to land first. MG-3335 compares the events of two files by track and
+  order; this feature compares songs, and a plan has no file. MG-3331 and this feature each compile a plan through the function that
+  main already has for `studio plan diff`.

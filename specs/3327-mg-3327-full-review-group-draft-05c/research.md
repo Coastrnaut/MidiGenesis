@@ -19,6 +19,5 @@
   overflow and nothing to refuse. The largest product compared is a tick (32 bit) times a resolution (15 bit).
 
 ## R4. Shared helpers
-- MG-3335 specifies note and metadata layers for SMF diff. Whichever of MG-3335 and MG-3327 lands first owns a shared
-  note-key helper. Decided 2026-12-31: nothing is shared. MG-3335 compares events of two files by track and order, this feature
-  compares songs whatever track holds a note.
+- None. MG-3335 compares events of two files by track and order, this feature compares songs whatever track holds a note. MG-3331
+  and this feature both call `orch::wb::loadPlan`, which main has already.

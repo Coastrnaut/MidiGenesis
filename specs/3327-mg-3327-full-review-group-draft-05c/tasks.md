@@ -91,8 +91,10 @@ whose plan text the fallback fixture copies (read only).
   - the swapped engine (CX016-0012): one plan declares `ra_reversible_palindrome` for one bar, the other the engine that played
     instead. The first shows the swap with its bar, and the second is `identical` (US1 scenario 6; if the first run shows other
     notes, that is a finding for the lead and the case is not weakened, research R2);
-  - exit 0 with silent, identical and unavailable outputs (CX015-0123); exit 2 for 1 input and for a `.txt` input; a truncated `.mid` (the
-    first 10 bytes of a valid file) is `unavailable` with its smf or io code, never zero change;
+  - exit 0 with silent, identical and unavailable outputs (CX015-0123); exit 2 for 1 input, 33 inputs and a `.txt` input (US2 scenario
+    4); a truncated `.mid` (only the first four bytes) is `unavailable` with its smf or io code, never zero change;
+  - exit 7 (US2 scenario 5): not written yet. The builder's orders keep that guard's code and names closed to them, so the lead names
+    the test of the shared guard that covers it, or who writes the case;
   - two runs give the same bytes; the work folder holds no new file.
 
 ## Dependencies
