@@ -7,8 +7,8 @@
 AC-1: a new Qt-free module `mg::ai` outcome tally (include/midigenesis/ai/outcome_tally.h,
 src/ai/provider/outcome_tally.cpp, globbed by src/CMakeLists.txt:19) with `classifyUnitOutcome` (six groups) and
 `tallyOutcomes(plannedNames, outcomes)` (denominator = planned names, missing → not attempted, unknown or duplicate →
-`outcome.tally_invalid`). One caller is wired now: `tallyBatch` over `BatchCollected` (include/midigenesis/ai/batch_send.h:129),
-where a caller-supplied check says whether each item's music was validated and stored.
+`outcome.tally_invalid`). The caller is a factory run's song cost (MG-4019,
+src/orchestration/factory_song_cost.cpp). `tallyBatch` over a collected batch was taken out on 2026-12-31: nothing called it.
 
 AC-2: the resend rule already holds in code (`isAutoResendable` and `validateRetryPolicy` in
 src/ai/provider/resilience.cpp:30/45, `decideRetry` line 66). This feature pins it with a table test and records the
@@ -23,8 +23,8 @@ rule between the two.
 
 **Language/Version**: C++20 (MSVC primary; GCC/Clang dev builds)
 **Primary Dependencies**: mg_core only (`include/midigenesis/ai/provider.h`, `resilience.h`, `budget.h`,
-`batch_send.h`, new `outcome_tally.h`; `src/ai/provider/resilience.cpp`, `src/ai/keys/budget.cpp`,
-`src/ai/provider/batch_send.cpp`, new `src/ai/provider/outcome_tally.cpp`); no Qt, no network
+new `outcome_tally.h`; `src/ai/provider/resilience.cpp`, `src/ai/keys/budget.cpp`,
+new `src/ai/provider/outcome_tally.cpp`); no Qt, no network
 **Storage**: none (the tally is computed; the held mark lives on the in-memory result)
 **Testing**: new program `outcome_denominator_check` (tests/core_standalone/outcome_denominator_check.cpp) registered in
 tests/privacy_provider.cmake as `backlog.r8_081.ac01` (tally) and `backlog.r8_081.ac02` (resend table, held mark,
@@ -66,7 +66,6 @@ include/midigenesis/ai/outcome_tally.h, src/ai/provider/outcome_tally.cpp   # Un
 include/midigenesis/ai/provider.h        # ProviderFailure.held
 include/midigenesis/ai/resilience.h, src/ai/provider/resilience.cpp         # possiblyProcessed(); comment of the rule
 src/ai/keys/budget.cpp                   # BudgetedProvider marks held on the not-retried path
-include/midigenesis/ai/batch_send.h, src/ai/provider/batch_send.cpp         # tallyBatch()
 tests/core_standalone/outcome_denominator_check.cpp, tests/privacy_provider.cmake   # backlog.r8_081.ac01/ac02
 ```
 

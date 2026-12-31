@@ -37,7 +37,7 @@
   success counts 2.
 - Rationale: code already enforces the rule; the test prevents regression and is the evidence for FR-005.
 
-## R5 Batch wiring
+## R5 Batch wiring (taken out on 2026-12-31: the one-request batch gets no tally, spec.md, session 2026-12-31)
 - Decision: `OutcomeTally tallyBatch(const BatchCollected&, const std::vector<std::string>& planned,
   const std::function<bool(const BatchItemOutcome&)>& musicStored)`; `missing` items are sent with no result →
   uncertain (held) when the batch was submitted (`ok`), and the whole tally is refused when `pending`.

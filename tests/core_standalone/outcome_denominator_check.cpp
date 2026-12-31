@@ -1,7 +1,7 @@
 // MG-2354 (R8-081, extends MG-177): every planned musical unit is counted once, and a request that may already have
 // been processed is held for the person. Qt-free (links mg_core only); scripted and fault-injection mocks with a fake
 // clock; nothing is sent anywhere.
-//   tally  (backlog.r8_081.ac01): the outcome tally of planned units, its bounds and refusals, the batch tally, and the
+//   tally  (backlog.r8_081.ac01): the outcome tally of planned units, its bounds and refusals, batch items by their codes, and the
 //          planted MG-177 summary that counted successful answers only.
 //   resend (backlog.r8_081.ac02): only rate limits repeat; a sent, possibly processed failure is held with the hold
 //          text; refusals before sending, spend limits and an exhausted rate limit are not held; the fallback keeps the
@@ -12,10 +12,8 @@
 #include <memory>
 #include <set>
 #include <string>
-#include <tuple>
 #include <vector>
 
-#include "midigenesis/ai/batch_send.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/fault_injection_provider.h"
 #include "midigenesis/ai/outcome_tally.h"
@@ -170,43 +168,14 @@ int partTally() {
     auto twice = tallyOutcomes({"a"}, {unit("a", okReply(), true, true), unit("a", okReply(), true, true)});
     CHECK(!twice.ok() && twice.error().code == "outcome.tally_invalid");
 
-    // Batch: one missing item of a submitted batch is held; a pending batch is refused.
-    BatchCollected c;
-    c.ok = true;
-    for (int i = 1; i <= 3; ++i) {
-        BatchItemOutcome item;
-        item.name = "b-" + std::to_string(i);
-        item.response = okReply(true);
-        c.items.push_back(item);
-    }
-    c.items[2].missing = true;
-    c.items[2].response = StructuredResponse{};
-    auto bt = tallyBatch(c, names(4, "b"), [](const BatchItemOutcome& i) { return i.name != "b-2"; });
-    CHECK(bt.ok() && tallyMeetsPlan(bt.value(), 4, 1));
-    CHECK(bt->counts.at(OutcomeGroup::UncertainHeld) == 1 && bt->units.at(OutcomeGroup::UncertainHeld)[0] == "b-3");
-    CHECK(bt->counts.at(OutcomeGroup::AnsweredNoMusic) == 1 && bt->counts.at(OutcomeGroup::NotAttempted) == 1);
-    // FR-006 (2026-12-31): the provider says that these two were not processed, so neither is held. Without a result it is.
-    BatchCollected ended;
-    ended.ok = true;
-    for (const auto& [name, kind, code] : {std::tuple("b-1", FailureKind::Cancelled, "batch.canceled"), std::tuple("b-2", FailureKind::Timeout, "batch.expired")}) {
-        BatchItemOutcome item;
-        item.name = name;
-        item.response = failed(kind, code);
-        ended.items.push_back(item);
-    }
-    BatchItemOutcome gone;
-    gone.name = "b-3";
-    gone.missing = true;
-    ended.items.push_back(gone);
-    const auto et = tallyBatch(ended, names(3, "b"), {});
+    // FR-006 (2026-12-31): the provider says that these two were not processed, so neither is held. One without a result is.
+    const auto et = tallyOutcomes(names(3, "b"), {unit("b-1", failed(FailureKind::Cancelled, "batch.canceled"), true, false), unit("b-2", failed(FailureKind::Timeout, "batch.expired"), true, false),
+                                                  unit("b-3", failed(FailureKind::Network, "batch.missing"), true, false)});
     CHECK(et.ok() && et->units.at(OutcomeGroup::Cancelled) == std::vector<std::string>{"b-1"} && et->units.at(OutcomeGroup::RefusedBeforeSend) == std::vector<std::string>{"b-2"});
     CHECK(et->units.at(OutcomeGroup::UncertainHeld) == std::vector<std::string>{"b-3"} && et->heldFailures.size() == 1 && et->heldFailures[0].code == "batch.missing");
     // FR-008: both were sent, and the tally says so beside the group.
     CHECK(et->notProcessed.size() == 2 && et->notProcessed[0].name == "b-1" && et->notProcessed[0].code == "batch.canceled" && et->notProcessed[0].last);
     CHECK(et->notProcessed[1].name == "b-2" && et->notProcessed[1].code == "batch.expired");
-    BatchCollected pending;
-    pending.pending = true;
-    CHECK(tallyBatch(pending, names(4, "b"), {}).error().code == "outcome.tally_invalid");
 
     // Planted revert (SC-005): the MG-177 summary counted successful answers only, so its denominator is 8, not 12.
     OutcomeTally old;

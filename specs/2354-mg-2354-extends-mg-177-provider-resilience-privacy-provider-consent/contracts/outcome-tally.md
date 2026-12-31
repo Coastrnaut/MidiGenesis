@@ -7,8 +7,6 @@ std::string outcomeGroupName(OutcomeGroup g);            // music_kept | answere
 bool possiblyProcessed(const ProviderFailure& f);        // resilience.h; pure
 OutcomeGroup classifyUnitOutcome(const UnitOutcome& u);  // research.md R2
 Result<OutcomeTally> tallyOutcomes(const std::vector<std::string>& planned, const std::vector<UnitOutcome>& outcomes);
-Result<OutcomeTally> tallyBatch(const BatchCollected& c, const std::vector<std::string>& planned,
-                                const std::function<bool(const BatchItemOutcome&)>& musicStored);
 }
 ```
 
@@ -19,6 +17,8 @@ kind) and `UnitOutcome.earlier` (the unit's earlier attempts, oldest first; the 
 `OutcomeTally.notProcessed` lists the attempts with `batch.canceled` or `batch.expired` (`sentButNotProcessed(code)` in resilience.h, the
 one place that names the two codes). Their unit stands in `cancelled` or `refused_before_send`; a text must take it out of that line and
 say that it was sent, that the provider did not process it, and that its highest possible cost stays booked.
+
+`tallyBatch` was taken out on 2026-12-31: the one-request batch of the Provider studio gets no tally, and nothing else called it.
 
 ## Resend rule (replaces the wording of MG-177 FR-006)
 

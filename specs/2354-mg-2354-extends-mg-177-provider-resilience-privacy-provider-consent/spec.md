@@ -219,6 +219,6 @@ text; the durable policy for the same failure asks the person or pauses; the con
 ## Assumptions
 
 - Callers that plan musical units (batch, full-song runner, factory runs) name their units; wiring each caller to build
-  a tally and show it in the studio window or reports is follow-up work (the first is MG-4019, a factory run's song cost); this feature delivers the rule, the held mark
-  and the batch collection's tally.
+  a tally and show it in the studio window or reports is follow-up work (the first is MG-4019, a factory run's song cost); this feature delivers the rule and the held
+  mark. The one-request batch of the Provider studio gets no tally.
 - "Validated and stored" is supplied by the caller (it knows whether its music passed validation and was saved).

@@ -26,7 +26,7 @@
 | notProcessed | list of (name, kind, code, last) | attempts with `batch.canceled` or `batch.expired`: sent, not processed, worst case still booked; never also in heldFailures |
 
 Errors: `outcome.tally_invalid` (empty or oversized plan, duplicate planned name, outcome for an unplanned or
-duplicated name, a pending batch).
+duplicated name).
 
 ## ProviderFailure (extended)
 - `held` (bool, default false): set by the in-memory pipeline when the request was sent and `possiblyProcessed`.
