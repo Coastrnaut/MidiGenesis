@@ -74,9 +74,34 @@ bool replyHolds(const DiagFn& fn) {
     ReplyFacts httpError = cut("bass_specialist", 1800, 24);
     httpError.httpStatus = 529;
     const auto error = fn(httpError);
-    if (error.status != DeliveryStatus::NoAnswer || error.cause != ClipCause::None || error.material != InterruptedMaterial::None ||
+    if (error.status != DeliveryStatus::NoAnswer || error.cause != ClipCause::ProviderError || error.material != InterruptedMaterial::None ||
         error.recoverable || error.recoveredNotes != 0)
         return false;
+    // Ended normally with nothing to see: no answer, unless the reply is a tool call.
+    ReplyFacts nothing = complete("arranger");
+    nothing.visibleChars = 0;
+    ReplyFacts callOnly = nothing;
+    callOnly.toolCall = true;
+    const auto none = fn(nothing);
+    if (none.status != DeliveryStatus::NoAnswer || none.recoveredNotes != 0 || none.recoverable || none.cause != ClipCause::None ||
+        fn(callOnly).status != DeliveryStatus::Delivered)
+        return false;
+    // A refusal delivers nothing, also when it says why.
+    ReplyFacts refused = complete("lead_composer");
+    refused.stopReason = "refusal";
+    const auto no = fn(refused);
+    if (no.status != DeliveryStatus::NoAnswer || no.cause != ClipCause::Refusal || no.recoveredNotes != 0 || no.material != InterruptedMaterial::None) return false;
+    // Cut by the context window: cut off, with its own cause, also when the answer is empty.
+    ReplyFacts window = cut("bass_specialist", 1800, 24), windowEmpty = cut("bass_specialist", 0, 0, 4096, 3900);
+    window.stopReason = windowEmpty.stopReason = "model_context_window_exceeded";
+    if (fn(window).status != DeliveryStatus::DeliveredPartial || !fn(window).recoverable || fn(window).cause != ClipCause::ContextExhausted ||
+        fn(window).material != InterruptedMaterial::RoleAnswer || fn(windowEmpty).status != DeliveryStatus::NoAnswer ||
+        fn(windowEmpty).cause != ClipCause::ContextExhausted)
+        return false;
+    // Cut off inside a tool call, no visible text: a part arrived.
+    ReplyFacts callCut = cut("bass_specialist", 0, 0, 4096, 3900);
+    callCut.toolCall = true;
+    if (fn(callCut).status != DeliveryStatus::DeliveredPartial || fn(callCut).recoverable || fn(callCut).cause != ClipCause::OutputLimit) return false;
     // Cut off without usage: the status is still set, the use is not reported and no reasoning share is claimed.
     ReplyFacts noUsage = cut("bass_specialist", 1800, 24);
     noUsage.usageReported = false;
@@ -121,6 +146,26 @@ int replyMode() {
     planted("HTTP error reported as a partial answer", !replyHolds([](const ReplyFacts& r) {
         ReplyFacts f = r;
         f.httpStatus = 200;
+        return diagnoseReply(f);
+    }));
+    planted("0 characters reported as delivered", !replyHolds([](const ReplyFacts& r) {
+        RoleDiagnosis d = diagnoseReply(r);
+        if (r.stopReason == "end_turn" && d.status == DeliveryStatus::NoAnswer && d.cause == ClipCause::None) d.status = DeliveryStatus::Delivered;
+        return d;
+    }));
+    planted("refusal reported as an answer", !replyHolds([](const ReplyFacts& r) {
+        ReplyFacts f = r;
+        if (f.stopReason == "refusal") f.stopReason = "end_turn";
+        return diagnoseReply(f);
+    }));
+    planted("provider error without its cause", !replyHolds([](const ReplyFacts& r) {
+        RoleDiagnosis d = diagnoseReply(r);
+        if (d.cause == ClipCause::ProviderError) d.cause = ClipCause::None;
+        return d;
+    }));
+    planted("context window reported as the output limit", !replyHolds([](const ReplyFacts& r) {
+        ReplyFacts f = r;
+        if (f.stopReason == "model_context_window_exceeded") f.stopReason = "max_tokens";
         return diagnoseReply(f);
     }));
     planted("material not given reported as the role's answer", !replyHolds([](const ReplyFacts& r) {
@@ -180,6 +225,21 @@ bool batchHolds(const BatchFn& fn) {
     return noCand == 7 && r["totals"]["no_candidate"].asInt() == 7;
 }
 
+using CountFn = std::function<int(const std::vector<ReplyFacts>&)>;
+// A resumed project: 5 replies over 3 lineages. Replies without an id are not counted, neither as one lineage nor as one each.
+bool lineagesHold(const CountFn& fn) {
+    std::vector<ReplyFacts> resumed;
+    for (const char* id : {"lin-a", "lin-b", "lin-a", "lin-c", "lin-b"}) {
+        ReplyFacts f = complete("lead_composer");
+        f.lineageId = id;
+        resumed.push_back(f);
+    }
+    auto withUnnamed = resumed;
+    withUnnamed.push_back(complete("lead_composer"));
+    withUnnamed.push_back(complete("arranger"));
+    return fn(resumed) == 3 && fn(withUnnamed) == 3 && fn({complete("lead_composer"), complete("arranger")}) == 0;
+}
+
 int batchMode() {
     const auto briefs = plantedBatch();
     int without = 0;
@@ -189,20 +249,7 @@ int batchMode() {
     const Json r = batchReport(briefs);
     std::printf("batch totals: %s\n", r["totals"].dump().c_str());
     check(r["totals"]["no_answer"].asInt() == 5 && r["totals"]["delivered"].asInt() == 41, "batch totals");
-    // A resumed project: 5 replies over 3 lineages.
-    std::vector<ReplyFacts> resumed;
-    for (const char* id : {"lin-a", "lin-b", "lin-a", "lin-c", "lin-b"}) {
-        ReplyFacts f = complete("lead_composer");
-        f.lineageId = id;
-        resumed.push_back(f);
-    }
-    check(countLineages(resumed) == 3, "lineages counted once");
-    // Replies without a lineage id are not counted, neither as one lineage nor as one each.
-    auto withUnnamed = resumed;
-    withUnnamed.push_back(complete("lead_composer"));
-    withUnnamed.push_back(complete("arranger"));
-    check(countLineages(withUnnamed) == 3, "replies without a lineage id are not counted");
-    check(countLineages({complete("lead_composer"), complete("arranger")}) == 0, "no id at all: no lineage");
+    check(lineagesHold(countLineages), "US2 lineages counted once");
     planted("role reasons for briefs without a route-ok plan", !batchHolds([](const std::vector<BriefOutcome>& in) {
         auto copy = in;
         for (auto& b : copy)
@@ -212,8 +259,11 @@ int batchMode() {
             }
         return batchReport(copy);
     }));
-    const auto countEveryReply = [](const std::vector<ReplyFacts>& r) { return static_cast<int>(r.size()); };
-    planted("lineage counted twice", countEveryReply(resumed) != 3);
+    planted("lineage counted twice", !lineagesHold([](const std::vector<ReplyFacts>& r) {
+        int named = 0;
+        for (const auto& f : r) named += f.lineageId.empty() ? 0 : 1;
+        return named;
+    }));
     if (failures) return 1;
     std::printf("mg2871_truncation_diagnosis_check batch: OK\n");
     return 0;

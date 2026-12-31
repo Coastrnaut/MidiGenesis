@@ -32,6 +32,18 @@ Answers are the independent reader's repair sentences (reader ae11, 2026-12-23).
 
 - Q: Which replies can have the cause "music that does not validate"? → A: A complete reply only. A clipped reply also says whether the model spent its room on reasoning; a complete reply whose music does not validate says that (US1).
 
+### Session 2026-12-30
+
+The answers are the sentences of research's outside read of 2026-12-25 (ledger notes, group MM).
+
+- Q: What is an HTTP 200 reply with an empty visible answer and no tool call? → A: `no_answer` with 0 notes, whatever its stop reason.
+- Q: And a refusal, and a reply cut by the context window? → A: A refusal is `no_answer` with cause `refusal`. The other counts as cut off, with cause `context_exhausted`.
+- Q: What does a reply that is not HTTP 200 give? → A: `no_answer`, material `none` and cause `provider_error`.
+- Q: When is a reply that ended normally `delivered`? → A: When it has visible text or a tool call, whatever its length.
+- Q: When is cut-off material `unknown`? → A: When the caller didn't name it; it is never guessed.
+- Q (writer's default): What is a cut-off reply without visible text but with a tool call? → A: `delivered_partial`; recoverable notes are yes only when notes still parse.
+- Q (writer's default): An empty reply with a candidate count of 0? → A: `no_answer`; an empty reply holds no array.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each role reply gets one plain diagnosis (Priority: P1)
@@ -57,7 +69,10 @@ diagnoses that merge the cases are rejected.
    cause is `reasoning_exhausted`; **given** a complete reply with music that fails validation, **Then** the cause is
    `invalid_music`.
 5. **Given** a truncated reply, **When** it is diagnosed, **Then** the interrupted material is named: `plan`,
-   `role_tool_call` or `role_answer`.
+   `role_tool_call` or `role_answer`, or `unknown` when it wasn't given.
+6. **Given** a reply that ended normally with 0 characters and no tool call, **When** it is diagnosed, **Then** the status is `no_answer` with 0 notes; with a tool call it is `delivered`.
+7. **Given** a refusal, **Then** the status is `no_answer` and the cause `refusal`; **given** a reply cut by the context window, **Then** it is treated as cut off with cause `context_exhausted`.
+8. **Given** an answer that is not HTTP 200, **Then** the status is `no_answer`, the material `none` and the cause `provider_error`.
 
 ### User Story 2 - A batch says which briefs never got a plan (Priority: P1)
 
@@ -99,7 +114,7 @@ share; a planted merged line ("completed") is rejected.
 ### Edge Cases
 
 - A reply with no usage reported: status still set; use shown as `not reported`, never 0.
-- A reply that ended normally (not at the limit) is `delivered`, whatever its length.
+- A reply that ended normally and has visible text or a tool call is `delivered`, whatever its length.
 - A reasoning share with 0 output tokens is `not reported`.
 - Stage lines for stages that did not happen are left out, never shown as done.
 - No reply text, key or account detail appears in any diagnosis or line (counts and codes only).
@@ -109,11 +124,12 @@ share; a planted merged line ("completed") is rejected.
 ### Functional Requirements
 
 - **FR-001**: One diagnosis per role reply MUST give: status (`delivered` | `delivered_partial` | `no_answer` |
-  `no_viable_candidate`), interrupted material (`plan` | `role_tool_call` | `role_answer` | `none`), cause (`none` |
-  `output_limit` | `reasoning_exhausted` | `invalid_music`), recoverable notes (yes/no) and recovered note count.
+  `no_viable_candidate`), interrupted material (`plan` | `role_tool_call` | `role_answer` | `unknown` | `none`), cause (`none` |
+  `output_limit` | `reasoning_exhausted` | `context_exhausted` | `invalid_music` | `refusal` | `provider_error`), recoverable notes (yes/no) and recovered note count.
 - **FR-002**: An HTTP 200 output-limit reply with usage and parseable notes MUST be `delivered_partial` with recoverable yes;
   without parseable notes, `delivered_partial` with recoverable no when it has visible text, and `no_answer` with 0 notes when
-  the answer is empty.
+  the answer is empty. An HTTP 200 reply with an empty visible answer and no tool call is `no_answer` with 0 notes, whatever its stop reason. A refusal is `no_answer` with cause `refusal`. A reply cut by the context
+  window is treated as cut off, with cause `context_exhausted`. A reply that is not HTTP 200 is `no_answer` with material `none` and cause `provider_error`.
 - **FR-003**: An empty candidate array MUST give `no_viable_candidate`.
 - **FR-004**: A clipped reply MUST be `reasoning_exhausted` when reasoning tokens are at least 90% of the output tokens and the
   visible answer is empty; a complete reply whose music fails validation MUST be `invalid_music`; otherwise an output-limit
@@ -128,7 +144,8 @@ share; a planted merged line ("completed") is rejected.
   reported`); a reasoning share line MUST follow the clarified wording.
 - **FR-009**: CTests `backlog.mg2871.ac01` (US1: FR-001..FR-004), `backlog.mg2871.ac02` (US2: FR-005, FR-006) and
   `backlog.mg2871.ac03` (US3: FR-007, FR-008) MUST each reject planted diagnoses: a truncated reply reported as delivered, an
-  empty answer counted with notes, reasoning exhaustion reported as invalid music (ac01); role reasons for unreached briefs and a
+  empty answer counted with notes, reasoning exhaustion reported as invalid music, a normally ended reply with 0 characters reported as delivered, a refusal reported as an answer, a provider error without its
+  cause (ac01); role reasons for unreached briefs and a
   lineage counted twice (ac02); commentary reported as notes and the stages merged into one line (ac03).
 
 ### Key Entities
@@ -145,10 +162,10 @@ share; a planted merged line ("completed") is rejected.
 
 ### Measurable Outcomes
 
-- **SC-001**: 4 of 4 status kinds and 3 of 3 causes are told apart on the synthetic replies.
+- **SC-001**: 4 of 4 status kinds and 6 of 6 causes are told apart on the synthetic replies.
 - **SC-002**: In the planted batch, exactly 7 of 30 briefs are `no_candidate` and 0 role reasons appear for them.
 - **SC-003**: A resumed project with 5 replies over 3 lineages counts 3.
-- **SC-004**: All 7 planted wrong diagnoses are rejected (7 of 7).
+- **SC-004**: Every planted wrong diagnosis is rejected (100%); the wrong counter goes through the same check as the right one.
 
 ## Assumptions
 
@@ -156,5 +173,7 @@ share; a planted merged line ("completed") is rejected.
   window display of the stage lines (src/gui, slot 8); preserving brief and seed history and draft variants; planning by
   section or role with user control and separate caps; the audible-difference comparison at a fixed input room; capturing
   provider identity limits per replay in the replay tool. Each needs the run paths or the window and is larger than this id.
+- Library only: nothing shows it yet. The ledger's acceptance text is research's replacement of 2026-12-25 (AC-1: FR-001 to FR-004; AC-2: FR-005, FR-006; AC-3: FR-007, FR-008).
+- MG-1366 uses the same words for an empty answer.
 - Inputs are synthetic facts; no reply text is read or stored.
 - The 90% reasoning threshold is a lead-agent default, reversible, recorded in the clarifications.

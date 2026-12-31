@@ -32,6 +32,9 @@ std::string clipCauseName(ClipCause c) {
     case ClipCause::OutputLimit: return "output_limit";
     case ClipCause::ReasoningExhausted: return "reasoning_exhausted";
     case ClipCause::InvalidMusic: return "invalid_music";
+    case ClipCause::ContextExhausted: return "context_exhausted";
+    case ClipCause::Refusal: return "refusal";
+    case ClipCause::ProviderError: return "provider_error";
     case ClipCause::None: break;
     }
     return "none";
@@ -45,27 +48,29 @@ RoleDiagnosis diagnoseReply(const ReplyFacts& r) {
         d.outputTokens = r.outputTokens;
         d.reasoningTokens = r.reasoningTokens;
     }
-    if (r.httpStatus != 200) {  // an error reply delivered nothing and was not cut off at the output limit
+    if (r.httpStatus != 200 || r.stopReason == "refusal") {  // nothing was delivered, and nothing was cut off
         d.status = DeliveryStatus::NoAnswer;
+        d.cause = r.httpStatus != 200 ? ClipCause::ProviderError : ClipCause::Refusal;
         return d;
     }
-    const bool cutOff = r.stopReason == "max_tokens";
+    const bool contextCut = r.stopReason == "model_context_window_exceeded";
+    const bool cutOff = contextCut || r.stopReason == "max_tokens";
+    const bool empty = r.visibleChars == 0 && !r.toolCall;
     if (cutOff) {
         d.material = r.material == InterruptedMaterial::None ? InterruptedMaterial::Unknown : r.material;
-        const bool reasoningOnly = r.usageReported && r.visibleChars == 0 && r.outputTokens > 0 && r.reasoningTokens * 10 >= r.outputTokens * 9;
-        d.cause = reasoningOnly ? ClipCause::ReasoningExhausted : ClipCause::OutputLimit;
-    } else if (!r.musicValid) {
-        d.cause = ClipCause::InvalidMusic;
+        const bool reasoningOnly = r.usageReported && empty && r.outputTokens > 0 && r.reasoningTokens * 10 >= r.outputTokens * 9;
+        d.cause = contextCut ? ClipCause::ContextExhausted : reasoningOnly ? ClipCause::ReasoningExhausted : ClipCause::OutputLimit;
     }
+    if (empty) {
+        d.status = DeliveryStatus::NoAnswer;  // recovered notes stay 0
+        return d;
+    }
+    if (!cutOff && !r.musicValid) d.cause = ClipCause::InvalidMusic;
     if (r.candidateCount == 0) {
         d.status = DeliveryStatus::NoViableCandidate;
         return d;
     }
     if (cutOff) {
-        if (r.visibleChars == 0) {
-            d.status = DeliveryStatus::NoAnswer;  // recovered notes stay 0
-            return d;
-        }
         d.status = DeliveryStatus::DeliveredPartial;
         d.recoverable = r.parseableNotes > 0;
         d.recoveredNotes = std::max(0, r.parseableNotes);

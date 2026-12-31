@@ -31,6 +31,13 @@
 - [x] T009 Register the program and backlog.mg2871.ac01..ac03 in tests/privacy_provider_r7.cmake and add their rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv
 - [x] T010 Reconfigure, build mg_core_tests, run the quickstart regex and tick the tasks
 
+## Phase 7: Research's sentences of 2026-12-25
+
+- [ ] T011 [US1] Red cases in tests/core_standalone/mg2871_truncation_diagnosis_check.cpp: ended normally with 0 characters (with and without a tool call), refusal, context window, provider error; planted: 0 characters reported as delivered, a refusal as an answer, an error without its cause
+- [ ] T012 [US2] Pass the wrong lineage counter through the same check function as the right one, in the same file
+- [ ] T013 [US1] `toolCall`, `ContextExhausted`, `Refusal` and `ProviderError` in include/midigenesis/orchestration/truncation_diagnosis.h and src/orchestration/truncation_diagnosis.cpp
+- [ ] T014 Run `ctest --preset agent-ninja-release -R "backlog\.mg2871" -j 8` and name the log here
+
 ## Dependencies
 
 T001 → T002 → US1 → US2 (uses diagnoseReply) → US3 → T009 → T010. One source and one test file, so the stories run in order.

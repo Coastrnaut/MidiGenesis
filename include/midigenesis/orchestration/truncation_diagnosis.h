@@ -16,14 +16,16 @@ std::string interruptedMaterialName(InterruptedMaterial m);  // none | plan | ro
 enum class DeliveryStatus { Delivered, DeliveredPartial, NoAnswer, NoViableCandidate };
 std::string deliveryStatusName(DeliveryStatus s);  // delivered | delivered_partial | no_answer | no_viable_candidate
 
-enum class ClipCause { None, OutputLimit, ReasoningExhausted, InvalidMusic };
-std::string clipCauseName(ClipCause c);  // none | output_limit | reasoning_exhausted | invalid_music
+enum class ClipCause { None, OutputLimit, ReasoningExhausted, InvalidMusic, ContextExhausted, Refusal, ProviderError };
+// none | output_limit | reasoning_exhausted | invalid_music | context_exhausted | refusal | provider_error
+std::string clipCauseName(ClipCause c);
 
 struct ReplyFacts {
     std::string role;
     InterruptedMaterial material = InterruptedMaterial::None;  // what the reply carried; None = not given (named only when cut off)
     int httpStatus = 200;
-    std::string stopReason = "end_turn";  // max_tokens on an HTTP 200 reply = cut off at the output limit
+    std::string stopReason = "end_turn";  // max_tokens, model_context_window_exceeded: cut off; refusal: no answer
+    bool toolCall = false;                // the reply holds a tool call
     bool usageReported = false;           // false: the token counts below are not read
     std::int64_t outputTokens = 0, reasoningTokens = 0;
     std::int64_t visibleChars = 0;  // length of the visible answer (0 = empty)
@@ -43,8 +45,9 @@ struct RoleDiagnosis {
     bool usageReported = false;  // false: the use is "not reported", never 0
     std::int64_t outputTokens = 0, reasoningTokens = 0;
 };
-// A reply that is not HTTP 200 delivered nothing: no_answer, no notes, no material and no cause, whatever its other facts.
-// Reasoning exhaustion: cut off, usage reported, empty visible answer and reasoning tokens >= 90% of output tokens (output > 0).
+// A reply that is not HTTP 200 delivered nothing: no_answer, no notes, no material, cause provider_error, whatever its other facts.
+// Empty visible answer and no tool call: no_answer with 0 notes, whatever the stop reason. A refusal is no_answer too.
+// Reasoning exhaustion: cut off at the output limit, usage reported, empty visible answer, no tool call and reasoning tokens >= 90% of output tokens (output > 0).
 RoleDiagnosis diagnoseReply(const ReplyFacts& r);
 Json roleDiagnosisToJson(const RoleDiagnosis& d);  // role, status, material, cause, recoverable_notes ("yes"|"no"), recovered_notes,
                                                    // output_tokens, reasoning_tokens (numbers, or "not reported")

@@ -1,17 +1,19 @@
 # Data model: MG-2871
 
 ## ReplyFacts (input)
-role, material (`plan` | `role_tool_call` | `role_answer`), httpStatus, stopReason (`end_turn` | `max_tokens` | other),
+role, material (`plan` | `role_tool_call` | `role_answer`; none = not given), httpStatus, stopReason (`end_turn` | `max_tokens` |
+`model_context_window_exceeded` | `refusal` | other), toolCall (the reply holds a tool call),
 usageReported, outputTokens, reasoningTokens, visibleChars, candidateCount (-1 = not a candidate reply), parseableNotes,
 musicValid (for a complete reply), lineageId.
 
 ## RoleDiagnosis
 status (`delivered` | `delivered_partial` | `no_answer` | `no_viable_candidate`), material (`none` unless cut off), cause
-(`none` | `output_limit` | `reasoning_exhausted` | `invalid_music`), recoverable (bool), recoveredNotes (int).
+(`none` | `output_limit` | `reasoning_exhausted` | `context_exhausted` | `invalid_music` | `refusal` | `provider_error`), recoverable (bool), recoveredNotes (int).
 
-Rules: candidateCount == 0 → no_viable_candidate. Cut off (stopReason max_tokens): visibleChars == 0 → no_answer, 0 notes;
-otherwise delivered_partial, recoverable = parseableNotes > 0. Cause for a cut-off reply: reasoning_exhausted when
-visibleChars == 0 and reasoning*10 >= output*9 (output > 0), else output_limit. A complete reply with musicValid false →
+Rules, in this order: not HTTP 200 → no_answer, provider_error, material none. Refusal → no_answer, cause refusal. visibleChars == 0 and no tool call →
+no_answer, 0 notes, whatever the stop reason. candidateCount == 0 → no_viable_candidate. Cut off (max_tokens or model_context_window_exceeded):
+delivered_partial, recoverable = parseableNotes > 0. Cause for a cut-off reply: context_exhausted at the context window; reasoning_exhausted when
+visibleChars == 0, no tool call, usage reported and reasoning*10 >= output*9 (output > 0), else output_limit. A complete reply with musicValid false →
 cause invalid_music (status delivered). 
 
 ## BriefOutcome → batch report
