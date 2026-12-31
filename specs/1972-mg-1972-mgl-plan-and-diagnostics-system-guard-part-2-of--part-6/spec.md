@@ -100,6 +100,7 @@ range the engine needs and names a built-in engine of the same role that works i
 - **SC-002**: On the version corpus and the MGL fixtures, validation outcomes (valid or not) and compile hashes are
   unchanged.
 - **SC-003**: The planted fault "compile clamps notes into the register without a message" fails `mgl.register_warning`.
+  Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.
 
 ## Assumptions
 
