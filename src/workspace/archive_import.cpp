@@ -263,17 +263,14 @@ Result<ImportReport> importArchiveAsNewWorkspace(const std::string& archive, con
     return report;
 }
 
-}  // namespace mg::ws
-
-namespace mg::ws {
-
 std::string_view importedAssetStateName(ImportedAssetState s) {
     switch (s) {
         case ImportedAssetState::Present: return "present";
         case ImportedAssetState::Missing: return "missing";
         case ImportedAssetState::Changed: return "changed";
+        case ImportedAssetState::Unreadable: return "unreadable";
     }
-    return "changed";
+    return "unreadable";
 }
 
 Result<ImportedAssetList> listImportedAssets(const std::string& songFolder) {
@@ -285,7 +282,7 @@ Result<ImportedAssetList> listImportedAssets(const std::string& songFolder) {
     const fs::path assets = folder / kImportedAssetsFolder;
     const fs::path listingFile = assets / kImportedLicencesFile;
     if (!fs::is_regular_file(fs::symlink_status(listingFile, ec)) || fs::is_symlink(fs::symlink_status(assets, ec))) {
-        out.note = "this song was not imported with assets";
+        out.note = "no asset listing was found in this song's folder";
         return out;
     }
     out.listing = true;
@@ -305,9 +302,11 @@ Result<ImportedAssetList> listImportedAssets(const std::string& songFolder) {
         ImportedAsset a{e["name"].asString(), e["licence"].asString(), e["sha256"].asString(), ImportedAssetState::Present};
         const fs::path file = assets / pathFromUtf8(a.name);
         const auto st = fs::symlink_status(file, ec);
-        if (ec || !fs::exists(st)) a.state = ImportedAssetState::Missing;
-        else if (fs::is_symlink(st) || !fs::is_regular_file(st)) a.state = ImportedAssetState::Changed;
-        else if (auto h = sha256File(pathToUtf8(file)); !h.ok() || h->first != a.sha256) a.state = ImportedAssetState::Changed;
+        if (st.type() == fs::file_type::not_found) a.state = ImportedAssetState::Missing;
+        else if (st.type() == fs::file_type::none || st.type() == fs::file_type::unknown) a.state = ImportedAssetState::Unreadable;
+        else if (!fs::is_regular_file(st)) a.state = ImportedAssetState::Changed;  // a link or a folder in its place
+        else if (auto h = sha256File(pathToUtf8(file)); !h.ok()) a.state = ImportedAssetState::Unreadable;
+        else if (h->first != a.sha256) a.state = ImportedAssetState::Changed;
         ec.clear();
         out.assets.push_back(a);
     }
