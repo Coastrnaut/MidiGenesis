@@ -7,8 +7,10 @@ restore and damage handling unchanged).
 **Planted faults** (each must fail the test): (a) salvage skips the content hash check → a version with a changed blob
 is kept; (b) lost versions dropped from the report → saved + lost ≠ total; (c) the source opened writable → its bytes
 change; (d) the alternative branch dropped instead of re-forked → it is missing in the new song; (e) strict restore
-calls salvage on damage → a folder is created.
-**Split**: MG-1641-gui (studio window slot): the "Salvage restore" choice next to restore and the report view.
+calls salvage on damage → a folder is created; (f) equal versions told by their notes alone; (g) a version with new notes and new
+locks stored as a lock change; (h) a branch without an intact ancestor passed over in silence; (i) the creation time left out of
+the event. These are patches of the product; they run only on the owner's approval.
+**Split**: `window-salvage-restore` (an MG id of its own): the "Salvage restore" choice next to restore and the report view.
 **Song kinds**: workspace songs only; classic `.mgproj` files keep their own text recovery.
 
 ## Phase 1: Setup
@@ -40,14 +42,14 @@ calls salvage on damage → a folder is created.
   `ws.restore.target`); classify every version (research R2: `snapshotAt` ok and no `verifyGraph(true)` finding with it
   as subject); `ws.salvage.nothing` when none is intact; in a staging folder next to the target, create the new song,
   re-commit kept versions per branch in sequence order (main first, then branches by fork sequence; fork from the new
-  copy of the nearest intact first-parent ancestor, recorded as a `Refork`; merges keep the first parent), kind manual
-  edit by the person, reason "Salvaged version #N (<source id>)"; write one `workspace.salvaged` event (ids and numbers
-  only, no paths, no music); rename staging to the target; on any failure remove staging and made folders.
+  copy of the nearest intact first-parent ancestor, recorded as a `Refork`; merges keep the first parent), kind
+  restore by the person, reason "Salvaged version #N (<source id>)"; write one `workspace.salvaged` event (ids, numbers,
+  codes and branch names, no paths, no music); rename staging to the target; on any failure remove staging and made folders.
 - [ ] T005 [US2] Add slot `salvageKeepsIntactAndListsLost`: on the T003 damaged backup → saved 6, lost 2, total 8;
   `lostVersions` names main #4 and the alternative's #2 with their branch and a `ws.*` code; main of the new song holds
   versions equal (canonical score hash) to source 1, 2, 3, 5, 6 in that order; the alternative is re-forked from the copy
   of #3 and `reforks` says so; `notCarried` lists sessions, proposals, named versions, checkpoints; the alternative's damaged head
-  is listed as lost and its kept line ends at its copy of #3's fork; `fingerprintMismatch` is true (the backup database
+  is listed as lost and its kept line ends at its own first version; `fingerprintMismatch` is true (the backup database
   was changed); the event is in the new song's history; neither the report fields nor the event payload contain the
   source or target folder text; the source database's SHA-256 is unchanged.
 - [ ] T006 [US2] Add slot `salvageRefusals`: every version damaged → `ws.salvage.nothing`, no folder; a truncated source
@@ -59,17 +61,23 @@ calls salvage on damage → a folder is created.
   `add_test(NAME backlog.cap_0229.ac06_salvage_lists_damaged_versions COMMAND mg_qt_tests test_salvage_restore)` with
   TIMEOUT 600 and the same ENVIRONMENT as the neighbouring `backlog.cap_0497.ac02_*` test.
 
+- [ ] T009 [US2] Slots of the same program: `lostUnlock` (the version that cleared a lock is lost, the next has other notes), `restoreThatClearsAndChanges`
+  (a restore by the command line's override), `equalVersionsAreNamed` (the version between two equal ones is lost; versions that differ only in
+  constraints or a region lock are kept), `branchWithoutIntactAncestor`, `changedBackupFile` (strict refuses, salvage says that the fingerprint
+  differs), `mergeKeepsFirstParent`, `reportIsReadBack` (the stored report equals the returned one, also with 150 lost versions)
+- [ ] T010 [US2] The stored copy in the workspace service: a private step that only salvage can make, without the lock rule, the AI-notes rule and
+  the private-marks rule; the content is validated and the base version checked as for every version
+
 ## Phase 5: Polish
 
-- [ ] T008 Re-configure, build `mg_qt_tests`, run `^backlog\.cap_0229\.ac06_` and the reruns; apply planted faults
-  (a)-(e) one at a time and confirm each fails; add the honesty-reasons entry
+- [ ] T008 Re-configure, build `mg_qt_tests`, run `^backlog\.cap_0229\.ac06_` and the reruns; add the honesty-reasons entry
   (`tests/r6/end_user_paths/honesty-reasons.json`) and run `^governance\.(interface_index|r6_test_honesty)$`.
 
 ## Dependencies
 
-T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008 (one test file; no [P] tasks). If the work exceeds about 3 h,
+T001 → T002 → T003 → T004 → T005 → T006 → T007 → T009 → T010 → T008 (one test file; no [P] tasks). If the work exceeds about 3 h,
 split per spec Assumptions: MG-1641 main branch only (T004 without re-forks), MG-1641b re-forks.
 
 ## Implementation strategy
 
-MVP is both stories: the strict refusal and the salvage report are the two halves of the acceptance. GUI split follows.
+MVP is both stories: the strict refusal and the salvage report are the two halves of the acceptance. The window part follows.

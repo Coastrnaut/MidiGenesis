@@ -7,6 +7,7 @@
 | every version damaged | refused | `ws.salvage.nothing`, nothing created |
 | does not open | refused | `ws.salvage.open`, nothing created |
 | target exists | `ws.restore.exists` | `ws.restore.exists` |
+| target inside the source's folder | `ws.restore.target` | `ws.restore.target` |
 
-Guarantees: the source is opened read-only and its bytes do not change; saved + lost = total; no paths in the report or
+Guarantees: the source is opened read-only and its bytes do not change; saved + same as before + lost = total; no paths in the report or
 event; no network.
