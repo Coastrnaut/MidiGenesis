@@ -10,7 +10,7 @@ New test names: `backlog.cap_0091.ac01_credit_refusal_one_subsequent_key`, `back
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1377-mg-1377-privacy-provider-spend-ledger-system-persist/RESUME.md
+- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1377-mg-1377-privacy-provider-spend-ledger-system-persist/RESUME.md Waived by amendments/001.md (ruling 573).
 
 ## Phase 2: Foundational
 

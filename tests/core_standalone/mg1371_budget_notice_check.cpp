@@ -90,12 +90,26 @@ std::string lastText(const StructuredRequest& r) { return r.turns.empty() ? std:
 
 const char* const kWant[] = {"Budget: 3 of 4 calls left; about 2500 output tokens left.", "Budget: 2 of 4 calls left; about 1800 output tokens left.",
                              "Budget: 1 of 4 calls left; about 1400 output tokens left."};
+// Requests `from`.. of a conversation with the notice on, in every field.
+bool sameRequests(const std::vector<StructuredRequest>& whole, std::size_t from, const std::vector<StructuredRequest>& rest) {
+    if (whole.size() != from + rest.size()) return false;
+    for (std::size_t i = 0; i < rest.size(); ++i)
+        if (requestHash(whole[from + i], 2) != requestHash(rest[i], 2) || lastText(whole[from + i]) != lastText(rest[i])) return false;
+    return true;
+}
 // SC-001/SC-003: the three follow-up requests state 3, 2 and 1 calls and 2500, 1800 and 1400 tokens left.
 bool statesCountdown(const std::vector<StructuredRequest>& sent) {
     if (sent.size() != 4) return false;
     for (std::size_t i = 1; i < 4; ++i)
         if (lastText(sent[i]) != kWant[i - 1]) return false;
     return true;
+}
+
+// The notice stands on the newest user turn only: the system text and the song-context turn are those of the first request.
+bool fixedPartsStay(const std::vector<StructuredRequest>& sent) {
+    return !sent.empty() && std::all_of(sent.begin(), sent.end(), [&](const StructuredRequest& r) {
+        return r.system == sent[0].system && !r.turns.empty() && r.turns[0].text == sent[0].turns[0].text && r.system.find("Budget:") == std::string::npos;
+    });
 }
 
 void countsDown() {
@@ -117,11 +131,20 @@ void countsDown() {
         (void)runToolLoop(fixed, request(), tools(), f);
         expect(fixed.sent.size() == 4 && !statesCountdown(fixed.sent), "planted: a fixed starting figure is rejected");
     }
+    expect(fixedPartsStay(p.sent), "the system text and the song-context turn never change");
+    {
+        auto moved = p.sent;  // planted (PF-2): the notice in the system text
+        for (std::size_t i = 1; i < moved.size(); ++i) {
+            moved[i].system += moved[i].turns.back().text;
+            moved[i].turns.back().text.clear();
+        }
+        expect(!fixedPartsStay(moved), "planted: a notice in the system text is rejected");
+    }
     for (int i = 1; i < 4; ++i) {
         expect(lastText(p.sent[i]) == kWant[i - 1], "request " + std::to_string(i + 1) + " states '" + kWant[i - 1] + "' (got '" + lastText(p.sent[i]) + "')");
         expect(!p.sent[i].turns.back().toolResults.empty(), "the notice is on the turn with the tool results");
-        expect(p.sent[i].system == p.sent[0].system, "the system text never changes");
-        expect(p.sent[i].turns[0].text == p.sent[0].turns[0].text, "the song-context turn never changes");
+        for (const char* word : {"remaining", "elapsed", "allowance"})
+            expect(lastText(p.sent[i]).find(word) == std::string::npos, std::string("the notice does not say ") + word);
         int withText = 0;
         for (std::size_t t = 1; t < p.sent[i].turns.size(); ++t)
             if (p.sent[i].turns[t].role == "user" && !p.sent[i].turns[t].text.empty()) ++withText;
@@ -193,6 +216,37 @@ public:
         return std::nullopt;
     }
 };
+
+// FR-006: a run with the notice on that was stopped after two calls goes on with the requests of the run that wasn't stopped.
+void resumedWithNotice() {
+    ToolLoopOptions o;
+    o.maxIterations = 4;
+    o.outputBudgetTokens = 3000;
+    o.budgetNotice = line;
+    Saved journal;
+    o.journal = &journal;
+    Script whole;
+    (void)runToolLoop(whole, request(), tools(), o);
+    expect(statesCountdown(whole.sent), "notice on with a journal: the counts go down");
+    const auto stopAfterTwo = [&] {
+        journal.answers.erase(3);
+        journal.answers.erase(4);
+        journal.results.erase("call-3");
+    };
+    stopAfterTwo();
+    Script rest;
+    rest.before = 2;
+    const auto resumed = runToolLoop(rest, request(), tools(), o);
+    expect(resumed.ok && resumed.replayedTurns == 2 && rest.sent.size() == 2 && sameRequests(whole.sent, 2, rest.sent),
+           "notice on: a saved run goes on with the same counts");
+    // Planted: a resumed run that counts from its own start.
+    stopAfterTwo();
+    Script again;
+    again.before = 2;
+    o.budgetNotice = [](const BudgetNoticeCounts& n) { return line(BudgetNoticeCounts{n.callsLeft + 2, n.callLimit, n.tokensLeft}); };
+    (void)runToolLoop(again, request(), tools(), o);
+    expect(!sameRequests(whole.sent, 2, again.sent), "planted: a resumed run that counts anew is rejected");
+}
 
 void finalTurnHasNone() {
     ToolLoopOptions o;
@@ -294,6 +348,7 @@ MG_TEST_MAIN(mg1371_budget_notice_check) {
     countsDown();
     finalTurnHasNone();
     afterAPause();
+    resumedWithNotice();
     offIsUnchanged();
     if (g_fail) {
         std::printf("mg1371_budget_notice_check: %d failure(s)\n", g_fail);
