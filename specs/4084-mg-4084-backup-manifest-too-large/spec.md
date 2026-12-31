@@ -100,8 +100,8 @@ it.
 
 1. **Given** a backup folder whose manifest is 70 MiB of valid content, **When** it is listed, verified and checked for
    restore, **Then** all three succeed with every check run.
-2. **Given** the same manifest in a portable archive, **When** the archive is imported, **Then** it is refused with the
-   archive's size limit as today (64 MiB).
+2. **Given** a portable archive, **When** it is imported, **Then** its backup manifest entry keeps the 64 MiB cap of
+   today (`ws.archive.limit`); this code path is unchanged and stays covered by the existing archive import tests.
 3. **Given** a manifest larger than 256 MiB in a backup folder, **When** it is read, **Then** it is refused with
    `ws.backup.manifest` ("the backup manifest is too large").
 
@@ -142,8 +142,9 @@ a backup whose copy cannot be written (full disk, injected) is refused and its s
   left out: too large"; the command line's backup output and the scheduler's status sentence MUST show it, the status
   for the last successful backup only (a later backup with history clears it).
 - **FR-003**: Before the database is copied, the backup MUST estimate the manifest without the history description from
-  the live song; when that is already over the limit, it MUST refuse with `ws.backup.manifest` and create no folder. After
-  the copy, a manifest still over the limit MUST be refused the same way and its staging folder removed.
+  the live song; when that is already over the limit, it MUST refuse with `ws.backup.manifest` ("the backup manifest is
+  too large even without the history description") and create no folder. After the copy, a manifest still over the
+  limit MUST be refused the same way and its staging folder removed.
 - **FR-004**: A backup MUST count as made only after its manifest was read back from the staging folder by the same
   reading step that listing, verification and restore use, with the same limit, and the read manifest equals the written
   one; otherwise it MUST be refused and the staging folder removed.
@@ -154,13 +155,18 @@ a backup whose copy cannot be written (full disk, injected) is refused and its s
   at the earliest when no readable scheduled backup is newer than T.
 - **FR-007**: The clean-up MUST never remove an unreadable folder, and the space-limit rule MUST count only readable
   backups' bytes when deciding to remove a readable backup.
-- **FR-008**: The status MUST name unreadable folders with their count and total size.
+- **FR-008**: The status MUST name unreadable folders with their count and total size ("N unreadable backup folder(s)
+  (S MB) are kept untouched."). The status's total space used still counts every folder, readable or not; only the
+  space rule's decision to remove (FR-007) counts readable backups alone.
 - **FR-009**: Reading a backup folder's manifest MUST accept up to 256 MiB, with the file size limit and the JSON reading
-  limit raised together; the portable archive's backup manifest entry MUST keep its 64 MiB limit.
+  limits (bytes, and the element count by the same factor) raised together; the portable archive's backup manifest
+  entry MUST keep its 64 MiB limit.
 - **FR-010**: Every existing verification check (exact files, file hash and size, integrity report, recomputed summary,
   branch heads, version decoding at restore) MUST stay unchanged.
 - **FR-011**: A smaller manifest limit MUST be settable for tests only (default the written-manifest limit), used by both
-  the write decision and the read-back.
+  the write decision and the read-back; a test-only step fault (default none) may fail a backup at a named step. With the
+  defaults, product behaviour is as FR-001..FR-010 say.
+- **FR-012**: No new message carries an absolute path (as the backup messages today, backup.h).
 
 ### Key Entities
 
@@ -183,6 +189,8 @@ a backup whose copy cannot be written (full disk, injected) is refused and its s
 - **SC-005**: A 70 MiB valid backup manifest is listed, verified and checked for restore: 3 of 3 succeed; with only the
   file limit raised it is refused (planted).
 - **SC-006**: A partial `.staging-` folder is listed 0 times; a full-disk backup leaves 0 folders.
+- **SC-007**: Each of SC-001..SC-006 has a plant that turns its test red; the plants and their red logs are kept in
+  MidiGenesis-tmp/spec-handover/mg-4084/, and every plant is reverted. Tests are named `backlog.mg4084.<case>`.
 
 ## Assumptions
 
