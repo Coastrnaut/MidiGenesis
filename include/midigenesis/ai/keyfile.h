@@ -73,6 +73,15 @@ Result<std::string> upsertKeyFileAccount(std::string_view text, std::string_view
 // Overwrites the characters of a string before releasing it (best effort; the optimiser may not elide it).
 void wipeString(std::string& s);
 
+// MG-4337: who pays for a request: the name under which the window shows the account, and the key that goes with it. Kept for one
+// send only; the key is overwritten when the object goes.
+struct PayingAccount {
+    std::string name;
+    std::string key;
+    ~PayingAccount() { wipeString(key); }
+    bool operator==(const PayingAccount&) const = default;
+};
+
 // ---------------- key source precedence ----------------
 inline constexpr const char* kCredentialManagerAccount = "credential-manager";  // persisted selection token
 enum class KeySource { None, ExplicitSelection, KeyFileFirst, CredentialManager, KeyRing };
@@ -119,6 +128,7 @@ public:
     int activeIndex() const;
     std::string activeEmail() const;           // empty when no key-file account is active
     std::optional<std::string> activeKey() const;
+    std::optional<PayingAccount> activeAccount() const;  // MG-4337: name and key of the same moment
     bool isUnusable(int index) const;
     // Marks the active account unusable for this session and activates the next usable one in file order
     // (wrapping around). Returns the new index, or nullopt when no usable account is left (active becomes none).
