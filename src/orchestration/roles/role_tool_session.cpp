@@ -33,6 +33,7 @@ std::vector<ai::ClientTool> RoleToolSession::clientTools(const std::optional<Jso
             t.role = role_;
             t.answerSchema = answerSchema;
             t.scope = policy_->contentScope;
+            t.namesWithheld = !namesShared_;
             if (e.cls == ToolClass::Propose) t.propose = [this](const ProposedChange& c) { return stage(c); };
             out.push_back(songClientTool(*spec, std::move(t)));
         } else if (policy_->registryTool) {
@@ -82,10 +83,7 @@ Result<Json> RoleToolSession::stage(const ProposedChange& c) {
     Json r = Json::object();
     r["staged"] = Json(true);
     r["id"] = Json(id);
-    Json fp = Json::array();
-    const auto d = c.footprint.describe();
-    for (std::size_t i = 0; i < d.size() && i < 40; ++i) fp.push(Json(d[i]));
-    r["footprint"] = fp;
+    r["footprint"] = footprintForModel(c.footprint, ToolTrackNames(snapshot_->project.score, !namesShared_));
     r["note"] = Json("handed to the session's review; the person approves or rejects it; nothing changed yet");
     return r;
 }

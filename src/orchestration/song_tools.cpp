@@ -3,6 +3,7 @@
 #include "midigenesis/orchestration/song_tools.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <map>
 #include <set>
@@ -277,22 +278,28 @@ void visitPlanTracks(Doc& doc, F visit) {
     for (auto& patch : doc.patches) visit(patch.track);
 }
 
+constexpr std::size_t kShortNameBytes = 3;  // below this the privacy layer cannot tell a name from a word
+
 struct PlanNames {
     std::map<std::string, std::string> sent, original;
 
-    explicit PlanNames(const mgl::Project& p) {
+    // With `withheld` (MG-4315) names of one or two letters get an alias too. They come last: the other aliases stay the same.
+    explicit PlanNames(const mgl::Project& p, bool withheld = true) {
         std::set<std::string> taken;
         for (const auto& t : p.score.tracks) taken.insert(t.name);
         const auto& plan = p.plan;
         visitPlanTracks(plan, [&](const std::string& name) { taken.insert(name); });
         int next = 1;
-        visitPlanTracks(plan, [&](const std::string& name) {
-            if (sent.count(name) || (mgl::isIdentifier(name) && ai::nameForProvider(name, ai::PrivacyPolicy{}) == name)) return;
+        const auto plain = [](const std::string& name) { return mgl::isIdentifier(name) && ai::nameForProvider(name, ai::PrivacyPolicy{}) == name; };
+        const auto add = [&](const std::string& name) {
+            if (sent.count(name)) return;
             std::string alias;
             do { alias = "mg_track_" + std::to_string(next++); } while (!taken.insert(alias).second);
             sent.emplace(name, alias);
             original.emplace(alias, name);
-        });
+        };
+        visitPlanTracks(plan, [&](const std::string& name) { if (!plain(name)) add(name); });
+        if (withheld) visitPlanTracks(plan, [&](const std::string& name) { if (name.size() < kShortNameBytes) add(name); });
     }
 
     void restore(std::string& name) const {
@@ -300,14 +307,14 @@ struct PlanNames {
     }
 };
 
-ai::ToolOutcome plan(const mgl::Project& p) {
+ai::ToolOutcome plan(const mgl::Project& p, bool withheld) {
     Json j = Json::object();
     if (p.plan.sections.empty() && p.plan.tracks.empty()) {
         j["plan"] = Json("");
         j["note"] = Json("this song version has no MGL plan; MGL patches and plan revisions cannot be applied to it");
         return ok(j);
     }
-    const PlanNames names(p);
+    const PlanNames names(p, withheld);
     auto doc = p.plan;
     visitPlanTracks(doc, [&](std::string& name) {
         if (auto i = names.sent.find(name); i != names.sent.end()) name = i->second;
@@ -382,11 +389,12 @@ ai::ToolOutcome metrics(const Json& in, const Composition& c) {
 
 // Every "bar" number and "track"/"tracks" name in an answer must exist in the song.
 void referenceIssues(const Json& node, const Composition& c, const PlanNames& planNames, const ai::SentTrackNames& trackNames,
+                     const ToolTrackNames& shown,
                      std::vector<std::string>& issues, const std::string& path) {
     if (issues.size() >= kSongToolMaxIssues) return;
     if (node.isArray()) {
         std::size_t i = 0;
-        for (const auto& x : node.asArray()) referenceIssues(x, c, planNames, trackNames, issues, path + "/" + std::to_string(i++));
+        for (const auto& x : node.asArray()) referenceIssues(x, c, planNames, trackNames, shown, issues, path + "/" + std::to_string(i++));
         return;
     }
     if (!node.isObject()) return;
@@ -398,6 +406,7 @@ void referenceIssues(const Json& node, const Composition& c, const PlanNames& pl
         auto trackKnown = [&](std::string name) {
             if (name.empty()) return true;
             planNames.restore(name);
+            shown.restore(name);
             return !trackNames.tracksNamed(name).empty();
         };
         if (k == "track" && v.isString() && !trackKnown(v.asString()))
@@ -405,7 +414,7 @@ void referenceIssues(const Json& node, const Composition& c, const PlanNames& pl
         if (k == "tracks" && v.isArray())
             for (const auto& t : v.asArray())
                 if (t.isString() && !trackKnown(t.asString())) issues.push_back("orch.songtool.answer " + p + ": no track named '" + t.asString() + "'");
-        referenceIssues(v, c, planNames, trackNames, issues, p);
+        referenceIssues(v, c, planNames, trackNames, shown, issues, p);
     }
 }
 
@@ -417,7 +426,22 @@ struct ChangeCheck {
     std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: in the new notes of `result`
 };
 
-ChangeCheck checkChange(const Snapshot& base, const std::string& role, std::string_view kind, const std::string& text) {
+// MG-4315: why a change is refused, worked out on a copy of the song whose tracks have their shown names, so that no text is made
+// from a name that is not shown. `why` stays when the names of the song are the shown ones.
+std::string refusalForModel(const Snapshot& base, ChangeRequest r, const ToolTrackNames& names, std::string why) {
+    if (names.sameAsSong()) return why;
+    Snapshot named = base;
+    const auto show = [&](std::string& name) { names.show(name); };
+    visitPlanTracks(named.project.plan, show);
+    for (std::size_t i = 0; i < named.project.score.tracks.size(); ++i) named.project.score.tracks[i].name = names.at(i);
+    for (auto& op : r.transaction.ops) names.show(op.track);
+    if (r.plan) visitPlanTracks(*r.plan, show);
+    std::string shown;
+    (void)footprintOf(named, r, &shown);
+    return shown.empty() ? "the change cannot be applied to this song" : shown;
+}
+
+ChangeCheck checkChange(const Snapshot& base, const std::string& role, std::string_view kind, const std::string& text, const ToolTrackNames& names) {
     ChangeCheck out;
     auto req = parseDraftChange(base, role, kind, text);
     if (!req.ok()) {
@@ -427,6 +451,7 @@ ChangeCheck checkChange(const Snapshot& base, const std::string& role, std::stri
     std::string why;
     out.footprint = footprintOf(base, req.value(), &why);
     if (!why.empty()) {
+        why = refusalForModel(base, req.value(), names, std::move(why));
         out.issues.push_back((why.rfind("lock violation", 0) == 0 ? std::string("orch.songtool.locked: ") : std::string("orch.songtool.change: ")) + why);
         return out;
     }
@@ -439,15 +464,9 @@ ChangeCheck checkChange(const Snapshot& base, const std::string& role, std::stri
         out.engineSwaps = std::move(dry.engineSwaps);
         if (dry.ok) out.result = std::move(dry.project);
     }
+    for (auto& s : out.engineSwaps) names.show(s.track);
     out.request = std::move(req).take();
     return out;
-}
-
-Json describe(const Footprint& f) {
-    Json a = Json::array();
-    const auto d = f.describe();
-    for (std::size_t i = 0; i < d.size() && i < 40; ++i) a.push(Json(text::oneLine(d[i])));
-    return a;
 }
 
 // ---- MG-1227: drafts under the statistics-only scope ----
@@ -479,7 +498,7 @@ struct NotelessCheck {
     std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: worked out without the song's notes; told without reason or pitch
 };
 
-NotelessCheck checkWithoutNotes(const Snapshot& base, const std::string& role, std::string_view kind, const std::string& text) {
+NotelessCheck checkWithoutNotes(const Snapshot& base, const std::string& role, std::string_view kind, const std::string& text, const ToolTrackNames& names) {
     NotelessCheck out;
     auto req = parseDraftChange(base, role, kind, text);  // its errors are about the draft text alone
     if (!req.ok()) {
@@ -491,7 +510,7 @@ NotelessCheck checkWithoutNotes(const Snapshot& base, const std::string& role, s
     auto region = [&](const char* what, const std::string& track, int from, int to) {
         Json r = Json::object();
         r["what"] = Json(what);
-        if (!track.empty()) r["track"] = Json(track);
+        if (!track.empty()) r["track"] = Json(names.shownFor(track).front());
         r["from_bar"] = Json(from);
         r["to_bar"] = Json(to);
         if (out.regions.size() < 40) out.regions.push(r);
@@ -504,6 +523,7 @@ NotelessCheck checkWithoutNotes(const Snapshot& base, const std::string& role, s
         }
         region("song", "", 1, std::max(1, dry.project.score.totalBars()));
         out.engineSwaps = dry.engineSwaps;
+        for (auto& s : out.engineSwaps) names.show(s.track);
         out.request = std::move(req).take();
         return out;
     }
@@ -520,6 +540,7 @@ NotelessCheck checkWithoutNotes(const Snapshot& base, const std::string& role, s
         return out;
     }
     out.engineSwaps = receipt.engineSwaps;
+    for (auto& s : out.engineSwaps) names.show(s.track);
     const auto planned = mgl::previewTransaction(song, tx);
     for (const auto& c : planned.changes)
         if (c.kind == "retile" || c.kind == "regenerate") region("notes", c.track, barOf(song.score, c.start), barOf(song.score, std::max(c.start, c.end - 1)));
@@ -531,7 +552,7 @@ NotelessCheck checkWithoutNotes(const Snapshot& base, const std::string& role, s
 }
 
 ai::ToolOutcome checkDraftWithoutNotes(const Json& in, const SongToolTarget& t, const std::string& kind) {
-    const auto c = checkWithoutNotes(*t.snapshot, t.role, kind, in["draft"].asString());
+    const auto c = checkWithoutNotes(*t.snapshot, t.role, kind, in["draft"].asString(), ToolTrackNames(t.snapshot->project.score, t.namesWithheld));
     Json j = Json::object();
     j["kind"] = Json(kind);
     j["accepted"] = Json(c.issues.empty());
@@ -548,6 +569,7 @@ ai::ToolOutcome checkDraftWithoutNotes(const Json& in, const SongToolTarget& t, 
 
 ai::ToolOutcome checkDraft(const Json& in, const SongToolTarget& t) {
     const Snapshot& base = *t.snapshot;
+    const ToolTrackNames names(base.project.score, t.namesWithheld);
     const std::string kind = in["kind"].asString();
     Json j = Json::object();
     j["kind"] = Json(kind);
@@ -565,7 +587,7 @@ ai::ToolOutcome checkDraft(const Json& in, const SongToolTarget& t) {
             if (t.answerSchema)
                 if (auto v = ai::validateJsonSchema(parsed.value(), *t.answerSchema))
                     found.push_back("orch.songtool.answer " + (v->path.empty() ? std::string("/") : v->path) + ": " + v->message);
-            referenceIssues(parsed.value(), base.project.score, PlanNames(base.project), ai::SentTrackNames(base.project.score), found, "");
+            referenceIssues(parsed.value(), base.project.score, PlanNames(base.project), ai::SentTrackNames(base.project.score), names, found, "");
         }
         for (std::size_t i = 0; i < found.size() && i < kSongToolMaxIssues; ++i) issues.push(Json(found[i]));
         j["accepted"] = Json(found.empty());
@@ -575,12 +597,12 @@ ai::ToolOutcome checkDraft(const Json& in, const SongToolTarget& t) {
     }
     if (kind != "transaction" && kind != "plan") return err("orch.songtool.input", "kind must be answer, transaction or plan");
     if (t.scope == ContentScope::StatisticsOnly) return checkDraftWithoutNotes(in, t, kind);
-    auto c = checkChange(base, t.role, kind, in["draft"].asString());
+    auto c = checkChange(base, t.role, kind, in["draft"].asString(), names);
     for (std::size_t i = 0; i < c.issues.size() && i < kSongToolMaxIssues; ++i) issues.push(Json(c.issues[i]));
     j["accepted"] = Json(c.issues.empty());
     j["issues"] = issues;
     if (c.issues.empty()) {
-        j["footprint"] = describe(c.footprint);
+        j["footprint"] = footprintForModel(c.footprint, names);
         gen::addEngineSwaps(j, c.engineSwaps);
         const std::string family = in["family"].asString();
         if (!family.empty() && c.result) {
@@ -614,8 +636,9 @@ ai::ToolOutcome propose(const Json& in, const SongToolTarget& t) {
     std::string reason = in["reason"].asString();
     if (reason.empty()) return err("orch.songtool.input", "give a one-line reason");
     if (reason.size() > 500) reason.resize(500);
+    const ToolTrackNames names(t.snapshot->project.score, t.namesWithheld);
     if (t.scope == ContentScope::StatisticsOnly) {  // MG-1227: staged after the check without notes; the review decides
-        auto c = checkWithoutNotes(*t.snapshot, t.role, kind, in["change"].asString());
+        auto c = checkWithoutNotes(*t.snapshot, t.role, kind, in["change"].asString(), names);
         if (!c.request) return {false, "refused, nothing staged: " + (c.issues.empty() ? std::string("the change cannot be applied") : c.issues.front())};
         c.request->rationale = reason;
         auto receipt = t.propose(ProposedChange{*c.request, reason, Footprint{}});
@@ -628,7 +651,7 @@ ai::ToolOutcome propose(const Json& in, const SongToolTarget& t) {
         j["checked"] = Json(kCheckedWithoutNotes);
         return ok(j);
     }
-    auto c = checkChange(*t.snapshot, t.role, kind, in["change"].asString());
+    auto c = checkChange(*t.snapshot, t.role, kind, in["change"].asString(), names);
     if (!c.issues.empty() || !c.request) {
         std::string all;
         for (std::size_t i = 0; i < c.issues.size() && i < 4; ++i) all += (i ? "; " : "") + c.issues[i];
@@ -844,6 +867,58 @@ ai::ToolOutcome laneInfo(const Json& in, const Composition& song, const Composit
 
 }  // namespace
 
+ToolTrackNames::ToolTrackNames(const Composition& song, bool withheld) {
+    const ai::SentTrackNames sent(song);
+    const auto aliases = ai::trackAliasNames(song);
+    const auto isTrack = [&](const std::string& alias) {
+        return std::any_of(song.tracks.begin(), song.tracks.end(), [&](const Track& t) {
+            return std::equal(t.name.begin(), t.name.end(), alias.begin(), alias.end(),
+                              [](char a, char b) { return std::tolower(static_cast<unsigned char>(a)) == b; });
+        });
+    };
+    for (std::size_t i = 0; i < song.tracks.size(); ++i) {
+        own_.push_back(song.tracks[i].name);
+        sent_.push_back(sent.at(i));
+        const bool unusual = own_[i] != sent_[i] || own_[i].size() < kShortNameBytes;
+        // An alias that is another track's real name would mean that track.
+        alias_.push_back(unusual && !isTrack(aliases[i]) ? aliases[i] : std::string());
+        shown_.push_back(withheld && !alias_[i].empty() ? alias_[i] : sent_[i]);
+    }
+}
+
+std::vector<std::string> ToolTrackNames::shownFor(const std::string& songName) const {
+    std::vector<std::string> out;
+    for (std::size_t i = 0; i < own_.size(); ++i)
+        if (own_[i] == songName && std::find(out.begin(), out.end(), shown_[i]) == out.end()) out.push_back(shown_[i]);
+    if (out.empty()) out.push_back(songName);
+    return out;
+}
+
+void ToolTrackNames::restore(std::string& name) const {
+    if (name.empty() || std::find(own_.begin(), own_.end(), name) != own_.end()) return;
+    for (std::size_t i = 0; i < own_.size(); ++i)
+        if ((sent_[i] == name || alias_[i] == name) && !own_[i].empty() && std::count(own_.begin(), own_.end(), own_[i]) == 1) {
+            name = own_[i];
+            return;
+        }
+}
+
+Json footprintForModel(const Footprint& f, const ToolTrackNames& names) {
+    Footprint shown = f;
+    if (!names.sameAsSong()) {
+        shown.cells.clear();
+        shown.tracks.clear();
+        for (const auto& [track, bar] : f.cells)
+            for (const auto& name : names.shownFor(track)) shown.cells.insert({name, bar});
+        for (const auto& track : f.tracks)
+            for (const auto& name : names.shownFor(track)) shown.tracks.insert(name);
+    }
+    Json a = Json::array();
+    const auto d = shown.describe();
+    for (std::size_t i = 0; i < d.size() && i < 40; ++i) a.push(Json(text::oneLine(d[i])));
+    return a;
+}
+
 std::string plainChartName(std::string_view name) { return ai::nameForProvider(name, ai::PrivacyPolicy{}); }
 
 std::string plainChartText(std::string_view source) {
@@ -929,7 +1004,11 @@ Result<ChangeRequest> parseDraftChange(const Snapshot& base, const std::string& 
         r.transaction = std::move(*tx.transaction);
         r.transaction.baseRevision = base.contentRevision;
         const PlanNames names(base.project);
-        for (auto& op : r.transaction.ops) names.restore(op.track);
+        const ToolTrackNames shown(base.project.score, true);
+        for (auto& op : r.transaction.ops) {
+            names.restore(op.track);
+            shown.restore(op.track);
+        }
         return r;
     }
     if (kind == "plan") {
@@ -942,7 +1021,11 @@ Result<ChangeRequest> parseDraftChange(const Snapshot& base, const std::string& 
         ChangeRequest r = requestOn(base, role, ChangeKind::PlanRevision);
         r.plan = std::move(*p.document);
         const PlanNames names(base.project);
-        visitPlanTracks(*r.plan, [&](std::string& name) { names.restore(name); });
+        const ToolTrackNames shown(base.project.score, true);
+        visitPlanTracks(*r.plan, [&](std::string& name) {
+            names.restore(name);
+            shown.restore(name);
+        });
         r.seed = base.project.score.seed ? base.project.score.seed : 1;
         return r;
     }
@@ -954,8 +1037,10 @@ ai::ToolOutcome runSongTool(std::string_view name, const Json& input, const Song
     if (t.scope == ContentScope::StatisticsOnly && isWithheldTool(name))
         return err("orch.songtool.unavailable", "this task shares statistics only; the song's notes, plan and motifs are not given out");
     const Composition& song = t.snapshot->project.score;
-    const bool plain = ai::hasPlainNames(song);
-    const Composition cleaned = plain ? Composition{} : ai::songForProvider(song);  // MG-3551: names from files as plain lines
+    const ToolTrackNames shown(song, t.namesWithheld);
+    const bool plain = ai::hasPlainNames(song) && shown.sameAsSong();
+    Composition cleaned = plain ? Composition{} : ai::songForProvider(song);  // MG-3551: names from files as plain lines
+    for (std::size_t i = 0; i < cleaned.tracks.size(); ++i) cleaned.tracks[i].name = shown.at(i);
     const Composition& c = plain ? song : cleaned;
     if (name == "song.summary") return ok(summary(c));
     if (name == "song.sections") return ok(sections(c));
@@ -963,12 +1048,13 @@ ai::ToolOutcome runSongTool(std::string_view name, const Json& input, const Song
         const ai::SentTrackNames names(song);
         std::string track = input["track"].asString();
         PlanNames(t.snapshot->project).restore(track);
+        shown.restore(track);
         const auto asked = names.tracksNamed(track);
-        return notes(input, c, asked.empty() ? input["track"].asString() : names.at(asked.front()));
+        return notes(input, c, asked.empty() ? input["track"].asString() : shown.at(asked.front()));
     }
     if (name == "song.harmony") return harmony(input, c);
     if (name == "song.motifs") return ok(motifs(c));
-    if (name == "song.plan") return plan(t.snapshot->project);
+    if (name == "song.plan") return plan(t.snapshot->project, t.namesWithheld);
     if (name == "song.metrics") return metrics(input, c);
     if (name == "chart.read") return chartRead(input, song, c);
     if (name == "lane.info") return laneInfo(input, song, c);

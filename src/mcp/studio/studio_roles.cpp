@@ -124,6 +124,7 @@ public:
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ai::StructuredResponse r = inner_.send(req);
         r.model = req.model;
@@ -142,6 +143,7 @@ public:
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ai::StructuredResponse r = inner_.send(req);
         if (const auto& a = inner_.lastAttempt(); a && (attempts.empty() || attempts.back() != a->str())) attempts.push_back(a->str());
@@ -162,6 +164,7 @@ public:
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ++sends;
         return inner_.send(req);

@@ -18,6 +18,7 @@
 #include "midigenesis/ai/redaction_surfaces.h"
 #include "midigenesis/ai/secret_scan.h"
 #include "midigenesis/core/text.h"
+#include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/grammar_export.h"
 #include "midigenesis/theory/theory.h"
 
@@ -330,7 +331,7 @@ std::string minimalScoreContext(const Composition& c, const PrivacyPolicy& p, Re
 // ---- MG-611/MG-179: withheld track names in everything sent (prompts, tool results, tool inputs) ----
 
 namespace {
-constexpr std::size_t kMinTextNameChars = 3;  // shorter names are replaced only where they are a whole JSON value
+constexpr std::size_t kMinTextNameChars = 3;  // shorter names are replaced only as a whole JSON value and where namesTrack() holds
 
 std::string lowerAscii(std::string_view s) {
     std::string out(s);
@@ -346,16 +347,56 @@ bool isRoleName(std::string_view s) {
 }
 
 struct NamePattern {
-    std::string lowerFrom;
+    std::string from, lowerFrom;
     std::string to;
     bool wordStart = false, wordEnd = false;  // the pattern's edge is a word character: the text's must not be
+    bool shortName = false;                   // MG-4315: replaced only where the text names a track
 };
+
+bool endsWith(std::string_view s, std::string_view end) { return s.size() >= end.size() && s.substr(s.size() - end.size()) == end; }
+
+// MG-4315: a name of one or two letters at [from, end) stands where a tool answer or a refusal names a track: "Qx@3", "track:Qx",
+// "track 'Qx'", "no track named 'Qx'", TRACK Qx, or a whole value "Qx" of JSON text (never a key); in a role's own sentences, where
+// the letters are `exact`ly the name's: "Bass Qx: ", "Bar 3, Qx: ", "Qx:upper/Qx:lower", "on Qx". `in` and `lower` are the same text.
+bool namesTrack(std::string_view in, std::string_view lower, std::size_t from, std::size_t end, bool exact) {
+    const bool wordBefore = from > 0 && wordChar(in[from - 1]) && !secretscan::escapeEndsAt(in, from);
+    const bool wordAfter = end < in.size() && wordChar(in[end]);
+    const std::string_view before = lower.substr(0, from), after = lower.substr(end);
+    if (endsWith(before, "track:") && !wordAfter) return true;
+    if (endsWith(in.substr(0, from), "TRACK ") && !wordAfter) return true;
+    if (!wordBefore && after.size() > 1 && after[0] == '@' && std::isdigit(static_cast<unsigned char>(after[1]))) return true;
+    if (exact && !wordBefore && !wordAfter) {
+        const bool colon = !after.empty() && after[0] == ':';
+        if (colon && (endsWith(before, ", ") || endsWith(before, "/") || after.substr(0, 7) == ":upper/")) return true;
+        if (const std::size_t space = before.rfind(' '); colon && space != std::string_view::npos && space + 1 == before.size()) {
+            const std::size_t start = before.find_last_not_of("abcdefghijklmnopqrstuvwxyz_", space - (space > 0));
+            if (isRoleName(before.substr(start == std::string_view::npos ? 0 : start + 1, space - (start == std::string_view::npos ? 0 : start + 1)))) return true;
+        }
+        // Not a single letter and not a chord ("on Am"): such words stand for themselves.
+        const bool two = end - from == 2;
+        const bool chord = two && in[from] >= 'A' && in[from] <= 'G' && (lower[from + 1] == 'm' || lower[from + 1] == 'b' || std::isdigit(static_cast<unsigned char>(in[from + 1])));
+        const bool capital = std::isupper(static_cast<unsigned char>(in[from])) != 0;
+        if (two && capital && !chord && (endsWith(before, " on ") || endsWith(before, " of "))) return true;
+    }
+    for (const std::string_view quote : {"\\\"", "\"", "'"}) {
+        if (!endsWith(before, quote) || after.substr(0, quote.size()) != quote) continue;
+        const std::string_view words = before.substr(0, before.size() - quote.size());
+        if (endsWith(words, "track ") || endsWith(words, "track named ")) return true;
+        if (quote == "'") return false;
+        const auto next = after.find_first_not_of(" \t\r\n", quote.size());
+        const auto last = words.find_last_not_of(" \t\r\n");
+        const bool value = last != std::string_view::npos && (words[last] == ':' || words[last] == '[' || words[last] == ',');
+        return value && next != std::string_view::npos && (after[next] == ',' || after[next] == ']' || after[next] == '}');
+    }
+    return false;
+}
 
 std::vector<NamePattern> namePatterns(const std::vector<TrackAlias>& aliases, bool restore) {
     std::vector<NamePattern> out;
-    auto add = [&out](const std::string& from, const std::string& to) {
-        if (from.size() < kMinTextNameChars) return;
-        out.push_back({lowerAscii(from), to, wordChar(from.front()), wordChar(from.back())});
+    auto add = [&out, restore](const std::string& from, const std::string& to) {
+        const bool shortName = from.size() < kMinTextNameChars;
+        if (from.empty() || (shortName && restore)) return;
+        out.push_back({from, lowerAscii(from), to, wordChar(from.front()), wordChar(from.back()), shortName});
     };
     for (const auto& a : aliases) {
         const std::string& from = restore ? a.alias : a.name;
@@ -385,6 +426,7 @@ std::string replacePatterns(std::string_view in, const std::vector<NamePattern>&
             if (p.wordStart && i > 0 && wordChar(in[i - 1]) && !secretscan::escapeEndsAt(in, i)) continue;
             const std::size_t end = i + p.lowerFrom.size();
             if (p.wordEnd && end < in.size() && wordChar(in[end])) continue;
+            if (p.shortName && !namesTrack(in, lower, i, end, in.compare(i, p.from.size(), p.from) == 0)) continue;
             hit = &p;
             break;
         }
@@ -413,6 +455,14 @@ Json replaceInJson(const Json& v, const std::vector<TrackAlias>& aliases, const 
             if (l == lowerAscii(restore ? a.alias : a.name)) {
                 if (count) ++*count;
                 return Json(restore ? a.name : a.alias);
+            }
+        // MG-4315: JSON text in an answer (a draft change) takes a name with quotes or backslashes as a JSON value.
+        if (const auto first = s.find_first_not_of(" \t\r\n"); restore && first != std::string::npos && (s[first] == '{' || s[first] == '['))
+            if (auto parsed = Json::parse(s); parsed.ok()) {
+                int n = 0;
+                const Json replaced = replaceInJson(parsed.value(), aliases, pats, restore, &n);
+                if (count) *count += n;
+                return Json(n == 0 ? s : replaced.dump());
             }
         return Json(replacePatterns(s, pats, restore, count));
     }
@@ -450,13 +500,20 @@ std::string replaceInContent(const std::string& content, const std::vector<Track
 }
 }  // namespace
 
+std::vector<std::string> trackAliasNames(const Composition& c) {
+    std::vector<std::string> out;
+    std::map<TrackRole, int> perRole;
+    for (const Track& t : c.tracks) out.push_back(roleName(t.role) + " " + std::to_string(++perRole[t.role]));
+    return out;
+}
+
 std::vector<TrackAlias> songTrackAliases(const Composition& c) {
     std::vector<TrackAlias> out;
-    std::map<TrackRole, int> perRole;
     const SentTrackNames names(c);
+    const std::vector<std::string> aliases = trackAliasNames(c);
     for (std::size_t i = 0; i < c.tracks.size(); ++i) {
         const Track& t = c.tracks[i];
-        const std::string alias = roleName(t.role) + " " + std::to_string(++perRole[t.role]);
+        const std::string& alias = aliases[i];
         // MG-3551: the cleaned name is withheld too. It comes first, so that an answer leads back to exactly this track.
         if (names.at(i) != t.name) out.push_back({names.at(i), alias});
         out.push_back({t.name, alias});
@@ -466,12 +523,18 @@ std::vector<TrackAlias> songTrackAliases(const Composition& c) {
 
 std::vector<TrackAlias> effectiveTrackAliases(const std::vector<TrackAlias>& tracks) {
     std::vector<TrackAlias> out;
-    for (const auto& t : tracks) {
-        if (t.name.empty() || t.alias.empty() || lowerAscii(t.name) == lowerAscii(t.alias) || isRoleName(t.name)) continue;
-        const std::string l = lowerAscii(t.name);
-        if (std::any_of(out.begin(), out.end(), [&](const TrackAlias& o) { return lowerAscii(o.name) == l; })) continue;
-        out.push_back(t);
-    }
+    std::set<std::string> known;
+    const auto add = [&](const std::string& name, const std::string& alias) {
+        if (name.empty() || alias.empty() || lowerAscii(name) == lowerAscii(alias) || isRoleName(name)) return;
+        if (known.insert(lowerAscii(name)).second) out.push_back({name, alias});
+    };
+    for (const auto& t : tracks) add(t.name, t.alias);
+    // MG-4315: the forms that a text may give a name: readable letters, one line, cleaned, or with \x0a for a line break. They
+    // come after every name of the song, so an answer leads back to the name itself.
+    for (const auto& t : tracks)
+        for (const std::string& form : {text::readableText(t.name), text::oneLine(t.name), nameForProvider(t.name, PrivacyPolicy{}),
+                                        mgl::sanitizeText(t.name, t.name.size() * 8)})
+            add(form, t.alias);
     return out;
 }
 

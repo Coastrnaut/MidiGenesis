@@ -378,6 +378,7 @@ public:
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ai::StructuredResponse r = inner_.send(req);
         if (!r.ok && ai::failedBeforeSending(r.failure)) {
