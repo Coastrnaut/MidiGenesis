@@ -11,7 +11,7 @@ description: "Task list for MG-5339: a motif that was not searched gets its stat
 
 **Goal**: no pairs for an unsearched motif. **Independent test**: core.r6_album_motif_map. No setup or foundation is needed.
 
-- [ ] T001 [P] [US1] Links of the two-note and the five-note motif in `tests/r6/autonomy/album_motif/album_motif_map_check.cpp` (FR-001, FR-002); red at the commit of the tests
+- [x] T001 [P] [US1] (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-b.md, sha256 edaf57e0d3; gate 38, run 20261231T112840Z, no. 547 and 4362 Passed) Links of the two-note and the five-note motif in `tests/r6/autonomy/album_motif/album_motif_map_check.cpp` (FR-001, FR-002); red at the commit of the tests (decision 494: judged by the reader's report reads-494-b.md; no red run seen)
 - [x] T002 [P] [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: cli.r6_album_motif_map no. 4341 Passed) The same through the command in `tests/cli/studio/album_g146/album_g146_check.cpp` (FR-001, FR-002)
 - [x] T003 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.r6_album_motif_map no. 543, cli.r6_album_motif_map no. 4341, core.album_motif_map_exact_sites no. 545 Passed) Return no pairs in `src/analysis/album/album_motif_order_links.cpp` (FR-001)
 

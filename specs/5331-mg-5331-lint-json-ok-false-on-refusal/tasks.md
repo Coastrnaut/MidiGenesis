@@ -20,7 +20,7 @@ description: "Task list for MG-5331: the lint's JSON answer says ok false for a 
 
 **Goal**: `ok` false and an error finding. **Independent test**: `ctest -R mg_5331`
 
-- [ ] T003 [US1] Test in `tests/mcp/mgl_lint_cli_check.cpp`: a patch overlap, an unknown engine, an engine that refuses its register and a conflict with the brief; red at the commit of this test
+- [x] T003 [US1] (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-b.md, sha256 edaf57e0d3; gate 38, run 20261231T112840Z, no. 898 Passed) Test in `tests/mcp/mgl_lint_cli_check.cpp`: a patch overlap, an unknown engine, an engine that refuses its register and a conflict with the brief; red at the commit of this test (decision 494: judged by the reader's report reads-494-b.md; no red run seen)
 - [x] T004 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: backlog.mg_5331.ac01_refused_plans no. 890 Passed) Add the errors of the plan check to the JSON answer in cmdValidate in `src/cli/mgl_cli.cpp` (FR-001, FR-002)
 - [x] T005 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: backlog.mg_5331.ac02_listed_once no. 891 Passed) Test `ac02_listed_once` in `tests/mcp/mgl_lint_cli_check.cpp`: an error that is already a finding, and one that the check gives twice, is listed once; more errors than the list holds are counted (FR-002)
 
@@ -31,7 +31,7 @@ description: "Task list for MG-5331: the lint's JSON answer says ok false for a 
 - [x] T006 [US3] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: backlog.mg_5331.ac01_refused_plans no. 890 Passed) In the same test: exit code 5 or 6 for the refused plans, 0 and no error for a good plan (FR-003)
 - [x] T007 [US3] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: backlog.mg_5331.ac01_refused_plans no. 890, backlog.mg_5331.ac02_listed_once no. 891 Passed) Renew `ok`, `errors` and `findings` in `tests/r6/mgl/fixits/golden/unknown-chord.lint.json` and `fixable.lint.json`, and compare these fields of `fixable` in `tests/r6/mgl/fixits/validate_fix_json.cmake`
 
-- [ ] T012 [US3] Plan many_warnings and the cut lists in `tests/mcp/mgl_lint_cli_check.cpp` (FR-006); red at the commit "MG-5331 mend test"
+- [x] T012 [US3] (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-b.md, sha256 edaf57e0d3; gate 38, run 20261231T112840Z, no. 898 and 899 Passed) Plan many_warnings and the cut lists in `tests/mcp/mgl_lint_cli_check.cpp` (FR-006); red at the commit "MG-5331 mend test" (decision 494: judged by the reader's report reads-494-b.md; no red run seen)
 - [x] T013 [US3] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: backlog.mg_5331.ac01_refused_plans no. 890, backlog.mg_5331.ac02_listed_once no. 891 Passed) Severity of the closing line in `src/mgl/diagnostic.cpp`, and its comment in `include/midigenesis/mgl/diagnostic.h` (FR-006)
 
 ## Phase 5: User Story 2 - The command and the MCP tool give the same errors (P2)
