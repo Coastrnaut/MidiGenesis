@@ -2,7 +2,7 @@
 // before it on the drafts, reports the complete sections and the last playable one, lists the parts not written
 // because of the cancel apart from its message, and skips the review stage; without a cancel nothing changes. A
 // counting cancel check and one worker make the cancel fall on a known part. Qt-free, offline, nothing sent.
-// Modes: playable | missing | sent (scripted provider) | planted.
+// Modes: playable | missing | review (the cancel comes during it) | sent (scripted provider) | planted.
 #include "mg_test_main.h"
 #include <algorithm>
 #include <atomic>
@@ -194,6 +194,31 @@ int checkMissing(const std::vector<StudyWindow>& windows) {
     return 0;
 }
 
+// The cancel comes after the review has begun: the song is whole and stays, and the report says that the review was cancelled.
+int checkReview(const std::vector<StudyWindow>& windows) {
+    Run whole;
+    if (compose(whole, 1000000)) return 1;
+    CHECK(!composeCancelled(*whole.report) && whole.asked > static_cast<std::int64_t>(windows.size()) + 1);  // also asked during the review
+    // Every question of the review: before its round and after its end.
+    for (std::int64_t at = static_cast<std::int64_t>(windows.size()) + 2; at <= whole.asked; ++at) {
+        Run run;
+        if (compose(run, at)) return 1;
+        const FullSongReport& rep = *run.report;
+        std::printf("cancel at question %lld: %s; %s\n", static_cast<long long>(at), rep.critiqueStop.c_str(), rep.critiqueDetail.c_str());
+        CHECK(run.asked == at);  // never again after the yes
+        CHECK(composeCancelled(rep) && !rep.cancelStop && songOutcome(rep) == SongOutcome::Complete);
+        CHECK(rep.critiqueStop == kCancelDuringCritique && rep.critiqueDetail.find("cancelled during the review") != std::string::npos);
+        CHECK(rep.critiqueDetail.find(std::to_string(rep.roundsRun) + " of 1 ") != std::string::npos);
+        if (at == static_cast<std::int64_t>(windows.size()) + 2) CHECK(rep.roundsRun == 0);
+        CHECK(rep.notes == whole.report->notes && rep.missing.empty());
+        const auto draft = run.svc->snapshot(rep.finalBranch).take();
+        std::size_t notes = 0;
+        for (const auto& t : draft.envelope.score.tracks) notes += t.notes.size();
+        CHECK(notes == rep.notes);
+    }
+    return 0;
+}
+
 // A part that was sent before the cancel finishes, with its repair; what the report calls missing was never asked.
 int checkSent() {
     namespace mocks = song_outcome_mocks;
@@ -275,12 +300,14 @@ MG_TEST_MAIN_ARGS(cancel_stop_check, int argc, char** argv) {
             if (checkPlayable(reference, windows, 135, true) || checkPlayable(reference, windows, 1, false)) return 1;
         } else if (mode == "missing") {
             if (checkMissing(windows)) return 1;
+        } else if (mode == "review") {
+            if (checkReview(windows)) return 1;
         } else if (mode == "sent") {
             if (checkSent()) return 1;
         } else if (mode == "planted") {
             if (checkPlanted()) return 1;
         } else {
-            std::fprintf(stderr, "usage: cancel_stop_check playable|missing|sent|planted\n");
+            std::fprintf(stderr, "usage: cancel_stop_check playable|missing|review|sent|planted\n");
             return 2;
         }
     } catch (const std::exception& e) {

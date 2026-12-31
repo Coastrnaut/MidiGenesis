@@ -231,6 +231,25 @@ private slots:
         QVERIFY(j["complete"].asBool() && j["cancelled"].asBool() && !j["ok"].asBool(true));
         QCOMPARE(j["report"]["critique_stop"].asString(), std::string("skipped_cancel"));
     }
+    // The review has begun: the song is whole and stays, but the answer is not that of a compose that ran to its end.
+    void cancelDuringTheReview_data() { failedStageNamesItsDrafts_data(); }
+    void cancelDuringTheReview() {
+        QFETCH(bool, json);
+        const QString dir = makeSong(json ? "during-review-json.mgworkspace" : "during-review-text.mgworkspace");
+        QVERIFY(!dir.isEmpty());
+        LineTrap trap("review: running", [] { mg::platform::StopKey::pressed(mg::platform::StopKey::Press::Key); });
+        const Out r = compose(dir, json ? std::vector<std::string>{"--json"} : std::vector<std::string>{}, trap, "1");
+        QVERIFY2(trap.fired && r.code == 5, (std::to_string(r.code) + r.out.substr(0, 600)).c_str());
+        if (!json) {
+            QVERIFY2(r.out.rfind("cancelled: the compose was cancelled during the review; 0 of 1 review rounds ran, and the song is whole\n", 0) == 0, r.out.c_str());
+            QVERIFY(r.out.find("NOT COMPLETE") == std::string::npos && r.out.find("proposal on draft branch ") != std::string::npos);
+            return;
+        }
+        const mg::Json j = r.json();
+        QVERIFY(j["complete"].asBool() && j["cancelled"].asBool() && !j["ok"].asBool(true) && j["missing_parts"].asArray().empty());
+        QCOMPARE(j["report"]["critique_stop"].asString(), std::string("cancelled"));
+        QVERIFY(!j["proposal"]["branch"].asString().empty());
+    }
     // Nobody stops it: every part is accepted, and no field or line of a stop is there.
     void wholeSongShowsNoStop_data() { failedStageNamesItsDrafts_data(); }
     void wholeSongShowsNoStop() {

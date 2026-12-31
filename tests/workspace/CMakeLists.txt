@@ -549,7 +549,7 @@ set_tests_properties(backlog.cap_0228.ac02_time_stop_keeps_last_section PROPERTI
 mg_test_program(mg_core_tests cancel_stop_check core_standalone/cancel_stop_check.cpp)
 target_link_libraries(cancel_stop_check PRIVATE mg_core)
 mg_apply_flags(cancel_stop_check)
-foreach(_m playable:ac01_cancel_keeps_last_playable_section missing:ac01_cancel_lists_missing_coverage sent:ac01_cancel_lets_sent_parts_finish planted:ac01_planted_cancel_record_rejected)
+foreach(_m playable:ac01_cancel_keeps_last_playable_section missing:ac01_cancel_lists_missing_coverage review:ac01_cancel_during_the_review sent:ac01_cancel_lets_sent_parts_finish planted:ac01_planted_cancel_record_rejected)
   string(REPLACE ":" ";" _p "${_m}")
   list(GET _p 0 _mode)
   list(GET _p 1 _name)

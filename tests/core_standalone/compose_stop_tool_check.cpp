@@ -149,6 +149,21 @@ std::string cancelAnswerFault(const Json& a) {
     if (missing == 0 || inState(a, "never_attempted", "cancel") != missing) return "the parts that were not written aren't all named as never attempted";
     if (count(note, "\nnever attempted: ") != missing) return "the text doesn't have one line for each of them";
     if (note.find("it was cancelled") == std::string::npos) return "the text doesn't say that it was cancelled";
+    // The last section that is whole, from the tool's own list of sections, in the record and in the text.
+    int last = -1;
+    const auto& sections = a["sections"].asArray();
+    for (std::size_t i = 0; i < sections.size(); ++i)
+        if (sections[i]["paused"].asInt() == 0 && sections[i]["failed"].asInt() == 0) last = static_cast<int>(i);
+    if (last < 0) {
+        if (!a["cancel_stop"].contains("last_complete_section") || !a["cancel_stop"]["last_complete_section"].isNull()) return "the record names a section that isn't whole";
+        if (note.find("\nNo section is complete yet.\n") == std::string::npos) return "the text doesn't say that no section is whole";
+    } else {
+        const Json& s = sections[static_cast<std::size_t>(last)];
+        if (a["cancel_stop"]["last_complete_section"].asInt(-1) != last) return "the record doesn't name the last whole section";
+        if (note.find("\nThe last complete section is number " + std::to_string(last + 1) + ", " + s["label"].asString() + " (bars " + std::to_string(s["from_bar"].asInt()) +
+                      "-" + std::to_string(s["to_bar"].asInt()) + ").\n") == std::string::npos)
+            return "the text doesn't name the last whole section";
+    }
     if (a["proposal_branch"].asString().empty() || a["proposal_branch"].asString() == "main") return "it names no draft";
     return {};
 }
@@ -172,6 +187,26 @@ void cancelMode() {
     check(draft.ok() && notes > 0 && static_cast<std::int64_t>(notes) == a["notes"].asInt(), "the finished notes are in the draft: " + std::to_string(notes));
     check(h.svc.snapshot("main").take().revision.id == before, "main is unchanged");
 
+    // Only the last part is left: a section is whole, and the answer names it.
+    const std::size_t parts = a["windows"].asArray().size();
+    {
+        Host late;
+        late.cancelAt = static_cast<int>(parts);
+        const Json b = late.compose(song("A:8,B:8"))["result"]["structuredContent"];
+        check(cancelAnswerFault(b).empty(), cancelAnswerFault(b) + ": " + b.dump().substr(0, 1200));
+        check(b["missing_parts"].asArray().size() == 1 && !b["cancel_stop"]["last_complete_section"].isNull(), "one part is missing and one section is whole");
+    }
+    // During the review: the song is whole, and the answer says that it was cancelled.
+    {
+        Host review;
+        review.cancelAt = static_cast<int>(parts) + 2;
+        const Json b = review.compose(song("A:8,B:8"))["result"]["structuredContent"];
+        const std::string text = b["note"].asString();
+        check(b["cancelled"].asBool(false) && b["complete"].asBool(false) && !b.contains("cancel_stop"), "a whole song whose review was cancelled: " + b.dump().substr(0, 600));
+        check(b["critique_stop"].asString() == "cancelled" && review.asked == review.cancelAt, "the review was cancelled before its round");
+        check(text.rfind("the compose was cancelled during the review", 0) == 0 && text.find("revised by the critique rounds") == std::string::npos, "the text begins with it: " + text);
+    }
+
     // Planted answers: each hides the cancel in one way.
     Json complete = a, unsaid = a, attempted = a, hidden = a;
     complete["complete"] = true;
@@ -186,7 +221,10 @@ void cancelMode() {
     std::string note = a["note"].asString();
     if (const auto at = note.find("\nnever attempted: "); at != std::string::npos) note.erase(at, note.find('\n', at + 1) - at);
     hidden["note"] = note;
-    for (const Json& planted : {complete, unsaid, attempted, hidden}) check(!cancelAnswerFault(planted).empty(), "a planted answer is refused");
+    Json wrongSection = a, noSection = a;
+    wrongSection["cancel_stop"]["last_complete_section"] = 1;
+    noSection.mutObject().erase("cancel_stop");
+    for (const Json& planted : {complete, unsaid, attempted, hidden, wrongSection, noSection}) check(!cancelAnswerFault(planted).empty(), "a planted answer is refused");
 }
 
 void wholeMode() {

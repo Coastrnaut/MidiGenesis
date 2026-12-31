@@ -112,7 +112,7 @@ mg_add_qtest(mg_qt_tests test_ws_cli_compose_stops workspace_qt/test_ws_cli_comp
 target_link_libraries(test_ws_cli_compose_stops PRIVATE mg_ws_cli Qt6::Sql)
 add_test(NAME backlog.mg_1457.compose_names_kept_drafts COMMAND mg_qt_tests test_ws_cli_compose_stops failedStageNamesItsDrafts)
 add_test(NAME backlog.mg_3034.time_limit_shows_timeline COMMAND mg_qt_tests test_ws_cli_compose_stops timeLimitShowsTheTimeline)
-add_test(NAME backlog.mg_3028.ac01_command_cancel COMMAND mg_qt_tests test_ws_cli_compose_stops cancelNamesWhatIsLeft cancelBeforeTheReview wholeSongShowsNoStop)
+add_test(NAME backlog.mg_3028.ac01_command_cancel COMMAND mg_qt_tests test_ws_cli_compose_stops cancelNamesWhatIsLeft cancelBeforeTheReview cancelDuringTheReview wholeSongShowsNoStop)
 set(_mg3028_tests backlog.mg_1457.compose_names_kept_drafts backlog.mg_3034.time_limit_shows_timeline backlog.mg_3028.ac01_command_cancel)
 # The same through the released programs: the key is sent to a hidden console of the program's own.
 if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
