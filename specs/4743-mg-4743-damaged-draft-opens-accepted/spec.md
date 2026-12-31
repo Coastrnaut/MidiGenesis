@@ -24,7 +24,7 @@ Decided with documented, reversible defaults under the standing rule for autonom
 - Q: Several records can hold the same damaged draft, because Pause and Resume name it again. Which one is told? → A: The first: that is when the text was saved.
 - Q: A damaged song opens on main, whatever branch was in front last. Is a damaged draft of another branch named? → A: Yes. Every damaged draft of the song is named at opening, each with its branch.
 - Q: In which time is the draft's time told? → A: In UTC, with the letters UTC, because the damage report beside it does so and the record in the song folder has the same time.
-- Q: How long is a draft named that is whole but is no draft? → A: At every opening of its branch until a newer draft with a typed text is saved there; from then on that one is the newest draft.
+- Q: How long is a draft named that is whole but is no draft? → A: Until a newer draft with a typed text is stored on its branch. When there is an older draft with a typed text, that happens at once: the first opening for writing names the foreign draft, shows the older one and stores it again as the window's start record. So the foreign draft is named at that first opening and no more. An opening for reading only stores nothing, and the next opening names it again. Without an older typed text it is named at every opening until something is typed and stored.
 - Q: A status line always leaves a line in the list of notices. Does that count as a second notice? → A: No. The whole sentence stands in one warning; the status line says in a few words that there is an unreadable draft and on which branch.
 
 - Q: What happens when the look at the saved text itself fails, not only one draft? (Lead, 31 December) → A: The song opens with its music all the same. The window says that the saved text couldn't be checked, shows none of it as today's, and leaves the bytes alone. The same holds for a change of the branch.
@@ -95,7 +95,7 @@ The musician or a helper asks what is damaged. The report of the window and of t
 
 ### Edge Cases
 
-- The draft's bytes are whole but are no draft (another program wrote them): that is no damage. The song opens for writing, with the sentence and the older draft as in stories 1 and 2.
+- The draft's bytes are whole but are no draft (another program wrote them): that is no damage. The song opens for writing, with the sentence and the older draft as in stories 1 and 2. That first opening for writing stores the older text again, so the next one says nothing more about the foreign draft.
 - More than three unreadable drafts: the newest three are named, the others are counted.
 - A newer record without a draft, or the studio's own start record, lies on a damaged draft: the draft is named all the same.
 - An older draft is damaged and the newest is whole: the newest is restored as always; the damaged one is named, without the words about an older draft.

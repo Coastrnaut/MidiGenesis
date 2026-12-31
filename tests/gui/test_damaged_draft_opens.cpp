@@ -333,6 +333,13 @@ private slots:
             QCOMPARE(warnings(w).front(), named(strange, "main") + older(first, "is shown instead.") + heard(newest, "main"));
             close(w);
         }
+        {  // that opening has stored the older text again, so it is the newest draft now and nothing is said any more
+            MainWindow w(options(tmp, song));
+            QTest::qWait(100);
+            QCOMPARE(w.mglEditor()->planText(), QString::fromStdString(kOld));
+            QVERIFY2(warnings(w).isEmpty() && !status(w).contains(QStringLiteral("could not be read")), qPrintable(status(w)));
+            close(w);
+        }
         QCOMPARE(draftBytes(song, strange), QByteArray("not a draft"));
     }
 
