@@ -2,11 +2,16 @@
 // seeds 1..N and reports the seed variance of every registered metric through the one registry report engine
 // (midigenesis/analysis/registry_report.h). Offline, writes nothing. Contract:
 // docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md. Qt-free.
+#include <filesystem>
 #include <string>
+#include <system_error>
+#include <vector>
 
 #include "studio_core.h"
 
 #include "midigenesis/analysis/registry_report.h"
+#include "midigenesis/analysis/seed_plan_distance.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/workspace/legacy_import.h"
 
 namespace mg::studio {
@@ -33,6 +38,50 @@ Result<int> seedCount(const Json& n) {
     return v;
 }
 
+// MG-2309: --compare PLAN2[,PLAN3...], up to 7 other MGL plans; every check runs before any song is made.
+constexpr std::size_t kMaxComparePlans = 7;
+
+// The same file, however it is spelled: the same path text, or (for files that exist) the same file on disk.
+bool samePlanFile(const std::string& a, const std::string& b) {
+    const auto pa = pathFromUtf8(a), pb = pathFromUtf8(b);
+    std::error_code ec;
+    return pa.lexically_normal() == pb.lexically_normal() || (std::filesystem::equivalent(pa, pb, ec) && !ec);
+}
+
+Result<std::vector<std::string>> comparePlans(const Json& param, const std::string& spec, int n) {
+    std::vector<std::string> plans;
+    if (!param.isString() || param.asString().empty())
+        return Result<std::vector<std::string>>::fail("studio.usage.compare", "--compare names other MGL plans, comma-separated");
+    const std::string text = param.asString();
+    std::size_t from = 0;
+    while (true) {
+        const auto comma = text.find(',', from);
+        plans.push_back(text.substr(from, comma == std::string::npos ? std::string::npos : comma - from));
+        if (comma == std::string::npos) break;
+        from = comma + 1;
+    }
+    if (plans.size() > kMaxComparePlans)
+        return Result<std::vector<std::string>>::fail("studio.usage.compare", "--compare takes at most 7 plans");
+    for (const auto& p : plans) {
+        if (p.empty()) return Result<std::vector<std::string>>::fail("studio.usage.compare", "--compare names an empty plan");
+        const auto fmt = ws::legacyFormatForPath(p);
+        if (!fmt || *fmt != ws::LegacyFormat::Mgl)
+            return Result<std::vector<std::string>>::fail("studio.usage.spec_format",
+                                                          "--compare plans must be MGL plans (.mgl or .json); MIDI and project files carry no seed");
+    }
+    for (std::size_t i = 0; i < plans.size(); ++i) {
+        if (samePlanFile(plans[i], spec))
+            return Result<std::vector<std::string>>::fail("studio.usage.compare", "--compare must not name the --spec plan");
+        for (std::size_t k = 0; k < i; ++k)
+            if (samePlanFile(plans[i], plans[k]))
+                return Result<std::vector<std::string>>::fail("studio.usage.compare", "--compare names the same plan twice");
+    }
+    if ((plans.size() + 1) * static_cast<std::size_t>(n) > static_cast<std::size_t>(analysis::kMaxComparedSongs))
+        return Result<std::vector<std::string>>::fail(
+            "studio.usage.compare", "--compare takes at most " + std::to_string(analysis::kMaxComparedSongs) + " songs in all (plans x --n)");
+    return plans;
+}
+
 Result<Json> cmdAnalyzeSeeds(Invocation& inv) {
     const Json& specParam = inv.params["spec"];
     if (!specParam.isString() || specParam.asString().empty())
@@ -43,15 +92,24 @@ Result<Json> cmdAnalyzeSeeds(Invocation& inv) {
     const auto fmt = ws::legacyFormatForPath(spec);
     if (!fmt || *fmt != ws::LegacyFormat::Mgl)
         return Result<Json>::fail("studio.usage.spec_format", "--spec must be an MGL plan (.mgl or .json); MIDI and project files carry no seed");
+    const bool comparing = inv.params.contains("compare");  // MG-2309
+    std::vector<std::string> others;
+    if (comparing) {
+        auto c = comparePlans(inv.params["compare"], spec, n.value());
+        if (!c.ok()) return Result<Json>(c.error());
+        others = std::move(c.value());
+    }
 
     std::string sourceSha;
     std::string fileName;
+    std::vector<Composition> firstSongs;  // MG-2309: the first plan's songs, kept only when comparing
     Json swapsBySeed = Json::array();  // MG-4278: only the seeds with a swap, so the pinned answers stay as they are
     auto realise = [&](std::uint64_t seed) -> Result<analysis::SeedRealisation> {
         auto read = ws::readLegacy(spec, ws::LegacyFormat::Mgl, seed);
         if (!read.ok()) return Result<analysis::SeedRealisation>(read.error());
         sourceSha = read->sourceSha256;
         fileName = read->fileName;
+        if (comparing) firstSongs.push_back(read->envelope.score);
         if (!read->engineSwaps.empty()) {
             Json entry = Json::object();
             entry["seed"] = Json(seed);
@@ -67,6 +125,28 @@ Result<Json> cmdAnalyzeSeeds(Invocation& inv) {
     s["file"] = fileName;  // last path component only, never a directory
     s["sha256"] = sourceSha;
     j["spec"] = s;
+    if (comparing) {  // MG-2309: every plan with the same seeds 1..N
+        std::vector<analysis::PlanSongs> plans(1);
+        plans[0].file = fileName;
+        plans[0].sha256 = sourceSha;
+        plans[0].songs = std::move(firstSongs);
+        for (int seed = 1; seed <= n.value(); ++seed) plans[0].seeds.push_back(static_cast<std::uint64_t>(seed));
+        for (const auto& path : others) {
+            analysis::PlanSongs p;
+            for (int seed = 1; seed <= n.value(); ++seed) {
+                auto read = ws::readLegacy(path, ws::LegacyFormat::Mgl, static_cast<std::uint64_t>(seed));
+                if (!read.ok()) return Result<Json>(read.error());
+                p.file = read->fileName;
+                p.sha256 = read->sourceSha256;
+                p.seeds.push_back(static_cast<std::uint64_t>(seed));
+                p.songs.push_back(read->envelope.score);
+            }
+            plans.push_back(std::move(p));
+        }
+        auto cmp = analysis::seedPlanDistanceJson(plans);
+        if (!cmp.ok()) return Result<Json>(cmp.error());
+        j["distance_comparison"] = cmp.value();
+    }
     if (swapsBySeed.size() > 0) j["engine_swaps_by_seed"] = swapsBySeed;
     return j;
 }
@@ -81,11 +161,23 @@ CatalogInfo analyzeSeedsCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "required": ["n", "spec"], "properties": {
         "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head the envelope reports"},
+        "compare": {"type": "string", "minLength": 1, "maxLength": 32768, "description": "other MGL plans to compare, comma-separated, 1..7"},
         "n": {"type": "string", "minLength": 1, "maxLength": 3, "pattern": "^[0-9]+$",
               "description": "number of seeds as a decimal string, 1..100 (seeds 1..N)"},
         "spec": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "generator spec: an MGL plan (.mgl or .json)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "interpretation", "spec", "seeds", "realisations", "bootstrap",
         "registry_size", "metric_count", "metrics"], "properties": {
+        "distance_comparison": {"type": "object", "description": "only with --compare: invariant fingerprint distances between songs of the same plan (between_seed) and of two plans (between_plan); every pair, a distance of null is unknown and never in a mean",
+            "required": ["distance", "version", "unit_steps", "voices", "statement", "seeds", "plans", "pairs", "between_seed", "between_plan"], "properties": {
+            "distance": {"type": "string", "enum": ["invariant_fingerprint"]}, "version": {"type": "string"},
+            "unit_steps": {"type": "integer"}, "voices": {"type": "string"}, "statement": {"type": "string"},
+            "seeds": {"type": "array", "items": {"type": "integer", "minimum": 1}},
+            "plans": {"type": "array", "items": {"type": "object", "required": ["file", "sha256"], "properties": {"file": {"type": "string"}, "sha256": {"type": "string"}}}},
+            "pairs": {"type": "array", "items": {"type": "object", "required": ["kind", "plan_a", "seed_a", "plan_b", "seed_b"], "properties": {
+                "kind": {"type": "string", "enum": ["between_seed", "between_plan"]}, "plan_a": {"type": "integer"}, "seed_a": {"type": "integer"},
+                "plan_b": {"type": "integer"}, "seed_b": {"type": "integer"}}, "description": "distance (not declared: a number from 0 to 1, or null when unknown)"}},
+            "between_seed": {"type": "object", "description": "pooled and per_plan groups {pairs, unknown, mean, min, max}"},
+            "between_plan": {"type": "object", "description": "pooled and per_pair groups {pairs, unknown, mean, min, max}; difference (not declared): the pooled between_plan mean minus the pooled between_seed mean, a number or null when either is unknown"}}},
         "schema": {"type": "string", "enum": ["mg.analyze_seeds.v1"]},
         "interpretation": {"type": "string"},
         "spec": {"type": "object", "required": ["file", "sha256"], "properties": {"file": {"type": "string"}, "sha256": {"type": "string"}}},
@@ -226,7 +318,7 @@ void addAnalyzeSeedsCompareCommand(Registry& r) {
 }
 
 void addAnalyzeSeedsCommand(Registry& r) {
-    CommandRow row{"analyze seeds", "seed variance of every registered metric over seeds 1..N of an MGL plan (--spec FILE --n N)", nullptr,
+    CommandRow row{"analyze seeds", "seed variance of every registered metric over seeds 1..N of an MGL plan (--spec FILE --n N [--compare PLAN,...])", nullptr,
                    false, {0, 1, 2, 3, 4, 5}, cmdAnalyzeSeeds};
     row.catalog = analyzeSeedsCatalog();
     r.add(std::move(row));
