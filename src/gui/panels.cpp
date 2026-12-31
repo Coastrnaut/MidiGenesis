@@ -13,6 +13,7 @@
 #include "typed_again.h"
 #include "typed_limit.h"
 #include "private_line.h"
+#include "promotion_notice.h"
 #include <algorithm>
 #include <memory>
 #include <QSignalBlocker>
@@ -280,12 +281,17 @@ Status VariationBrowser::useCandidate(std::size_t i) {
         return st;
     };
     if (i >= cands_.size()) return refuse(Status::fail("variant.unknown", "there is no such variant; nothing was changed"));
-    const auto stale = [] {
-        return Status::fail("variant.stale", "the song changed after these variations were made; nothing was changed. Make variations again.");
+    bool saved = false;  // MG-4931: waiting edits became a version just now
+    const auto stale = [&saved] {
+        return Status::fail("variant.stale", "the song changed after these variations were made" +
+                                                 (saved ? ". " + savedEditsKept().toStdString() : std::string("; nothing was changed.")) +
+                                                 " Make variations again.");
     };
+    const QString was = doc_->committedRevisionToken();
     // MG-4132: an edit that can't be saved is never written along with the variant.
     if (const QString why = doc_->storePendingEdits(); !why.isEmpty())
         return refuse(Status::fail("variant.unsaved_edits", why.toStdString() + " Nothing was changed."));
+    saved = doc_->committedRevisionToken() != was;
     if (doc_->revisionToken() != baseToken_) return refuse(stale());
     auto p = edit::adoptVariant(doc_->comp(), baseToken_.toStdString(), cands_[i].comp);
     if (!p) return refuse(p.error());

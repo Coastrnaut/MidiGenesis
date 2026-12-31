@@ -366,13 +366,16 @@ bool CompareDock::askAccept(const QString& question, QWidget* parent) {
 }
 
 QString CompareDock::acceptOpened() {
-    const QString unchanged = tr(" Nothing was changed.");
+    QString unchanged = tr(" Nothing was changed.");
     auto refused = [&](const Error& e) { return tr("Not accepted (%1): %2.").arg(q(e.code), q(e.message)) + unchanged; };
     ws::WorkspaceService* song = workspace_ ? workspace_() : nullptr;
     if (!song || current_.isEmpty()) return tr("Open a candidate in the Candidates tab first.") + unchanged;
     ws::DocumentBridge* person = bridge_ ? bridge_() : nullptr;
     if (!person) return tr("No branch of the song is open for editing here.") + unchanged;
+    const auto was = person->token();
     if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) return why + unchanged;
+    const bool saved = person->token() != was;  // MG-4931: waiting edits are a version now
+    if (saved) unchanged = QLatin1Char(' ') + savedEditsKept();  // after a refusal the song may have changed, so no more is said
     auto c = orch::loadCandidate(*song, current_.toStdString());
     if (!c.ok()) return refused(c.error());
     const auto& record = c.value().record;
@@ -404,12 +407,13 @@ QString CompareDock::acceptOpened() {
             if (!places.isEmpty())  // owner wording, draft
                 text = changedBranchText(branch, places) + "\n\n" + tr("Your yes is for this version of the branch only.") + "\n\n";
             text += tr("Accept candidate %1 (side B) into %2?\n\n%3\n\nThe candidate itself is kept.")
-                        .arg(id, branch, q(preview->diff.summary()) + changedSinceDraftBelow(preview->staged.changed));  // MG-4737
+                        .arg(id, branch, q(preview->diff.summary()) + changedSinceDraftBelow(preview->staged.changed)) +  // MG-4737
+                    (saved ? editsSavedForQuestion() : QString());
             QPointer<QWidget> focus = QApplication::focusWidget();
             const bool yes = ask && ask(text);
             if (!self || !page) return {};
             if (focus && page->isAncestorOf(focus)) focus->setFocus();  // the next shortcut works at once
-            if (!yes && places.isEmpty()) return tr("Nothing was changed.");
+            if (!yes && places.isEmpty()) return saved ? savedEditsStay() : tr("Nothing was changed.");
             if (!yes) {
                 emit workspaceChanged();  // the studio shows the branch as it is now
                 if (!self || !page) return {};

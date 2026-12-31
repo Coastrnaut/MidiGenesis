@@ -88,4 +88,11 @@ QString changedSinceDraftBelow(const ws::ChangedSinceDraft& changed) {
     return text.isEmpty() ? text : QStringLiteral("\n\n") + text;
 }
 
+QString editsSavedForQuestion() {
+    return QStringLiteral("\n\n") + PromotionNotice::tr("Your latest edits were saved in the song before this question. If you answer No, they stay there "
+                                                                 "and nothing is taken from the draft.");
+}
+QString savedEditsKept() { return PromotionNotice::tr("Your latest edits stay saved as a version."); }
+QString savedEditsStay() { return PromotionNotice::tr("Your latest edits stay saved as a version; nothing else was changed."); }
+
 }  // namespace mg::gui

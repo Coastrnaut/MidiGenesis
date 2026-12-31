@@ -189,6 +189,58 @@ private slots:
         QCOMPARE(asked, 41);
         QCOMPARE(loudness(), 41);  // the merge keeps it
     }
+    // MG-4931: No takes nothing from the draft; edits that were saved for the question stay, and both texts say so.
+    void noKeepsTheSavedEdit_data() {
+        QTest::addColumn<bool>("session");
+        QTest::newRow("run controls") << true;
+        QTest::newRow("A/B panel") << false;
+    }
+    void noKeepsTheSavedEdit() { answerNo(true); }
+    void noWithoutWaitingEdits_data() { noKeepsTheSavedEdit_data(); }
+    void noWithoutWaitingEdits() { answerNo(false); }
+    // MG-4931: Yes, but the song or the draft moved while the question was open: the refusal says that the saved edits stay.
+    void refusalAfterTheSaveSaysWhatStays_data() { noKeepsTheSavedEdit_data(); }
+    void refusalAfterTheSaveSaysWhatStays() {
+        QFETCH(bool, session);
+        for (const bool edit : {true, false}) {
+            Studio studio(Case::Unchanged, session, 2000);
+            auto* bar = session ? runControls(studio) : nullptr;
+            auto* dock = session ? nullptr : studio.window->studioShell()->compareDock();
+            if (session) QVERIFY(bar);
+            else QVERIFY(dock && dock->openCandidate(q(studio.draft.recordHash)));
+            if (edit)
+                QVERIFY(studio.window->document()->apply(QStringLiteral("softer"), [](Composition& c) {
+                    c.tracks[0].notes[0].velocity = 41;
+                    return okStatus();
+                }));
+            std::string moved;
+            int asked = 0;
+            const auto yes = [&](const QString&) {
+                if (++asked > 1) return false;  // MG-5308, MG-5370: the changed song is asked about in its turn
+                ws::RevisionEnvelope e = changed_song::head(studio.song());
+                changed_song::addNote(e.score, 0, 6, 2, 84);
+                changed_song::save(studio.song(), "main", e, "written meanwhile");
+                moved = studio.head();
+                return true;
+            };
+            QString answer;
+            if (session) {
+                bar->setConfirmer(yes);
+                QVERIFY(!bar->promote());
+                answer = bar->statusText();
+            } else {
+                dock->setConfirmer(yes);
+                dock->abPanel()->requestAccept();
+                answer = dock->abPanel()->outcomeText();
+            }
+            QVERIFY(!moved.empty());
+            QCOMPARE(asked, 2);
+            QCOMPARE(studio.head(), moved);
+            if (edit) QCOMPARE(studio.song().snapshot("main").value().envelope.score.tracks[0].notes[0].velocity, 41);
+            QVERIFY2(answer.startsWith("Not ") && answer.contains("Your latest edits stay saved as a version") == edit, qPrintable(answer));
+            QVERIFY2(!edit || (!answer.contains("Nothing was changed") && !answer.contains("nothing else was changed")), qPrintable(answer));
+        }
+    }
     void promoteCandidate() {
         eachCase(false, [](Studio& studio) {
             Seen seen;
@@ -235,6 +287,52 @@ private slots:
             seen.after = dock->abPanel()->outcomeText();
             return seen;
         });
+    }
+
+private:
+    static void answerNo(bool edit) {
+        QFETCH(bool, session);
+        Studio studio(Case::Unchanged, session, 2000);
+        auto* bar = session ? runControls(studio) : nullptr;
+        auto* dock = session ? nullptr : studio.window->studioShell()->compareDock();
+        if (session) QVERIFY(bar);
+        else QVERIFY(dock && dock->openCandidate(q(studio.draft.recordHash)));
+        const std::string head = studio.head();
+        const Composition song = studio.song().snapshot("main").value().envelope.score;
+        const std::size_t versions = studio.song().history("main", 100).value().size();
+        if (edit)
+            QVERIFY(studio.window->document()->apply(QStringLiteral("softer"), [](Composition& c) {
+                c.tracks[0].notes[0].velocity = 41;
+                return okStatus();
+            }));
+        QString question, answer;
+        const auto no = [&](const QString& text) {
+            question = text;
+            return false;
+        };
+        if (session) {
+            bar->setConfirmer(no);
+            QVERIFY(!bar->promote());
+            answer = bar->statusText();
+        } else {
+            dock->setConfirmer(no);
+            dock->abPanel()->requestAccept();
+            answer = dock->abPanel()->outcomeText();
+        }
+        QVERIFY(!question.isEmpty());
+        const Composition now = studio.song().snapshot("main").value().envelope.score;
+        for (std::size_t i = 0; i < now.tracks[1].notes.size(); ++i) QCOMPARE(now.tracks[1].notes[i].pitch, song.tracks[1].notes[i].pitch);
+        if (!edit) {
+            QCOMPARE(studio.head(), head);
+            QVERIFY2(!question.contains("Your latest edits"), qPrintable(question));
+            QCOMPARE(answer, session ? QStringLiteral("Not promoted; main is unchanged.") : QStringLiteral("Nothing was changed."));
+            return;
+        }
+        QCOMPARE(now.tracks[0].notes[0].velocity, 41);
+        QCOMPARE(studio.song().history("main", 100).value().size(), versions + 1);
+        QVERIFY2(question.endsWith("Your latest edits were saved in the song before this question. If you answer No, they stay there and "
+                                   "nothing is taken from the draft."), qPrintable(question));
+        QCOMPARE(answer, QString(session ? "Not promoted. " : "") + "Your latest edits stay saved as a version; nothing else was changed.");
     }
 };
 
