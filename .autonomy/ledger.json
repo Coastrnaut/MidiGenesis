@@ -161498,7 +161498,7 @@
       "slug": "mg-2440-extends-mg-327-document-bridge",
       "spec_path": "specs/2440-mg-2440-extends-mg-327-document-bridge",
       "scope": "Rule-8 addition to the passed MG-327 (a change to a passed feature gets a new id). Class rule-8. Source R8-167; source units: codex-wave-009:276; codex-wave-009:277. Start: owner-start",
-      "acceptance": "AC-1: intervening change shown with reapply; assertion that discarded redo revision stays reachable (residual after MG-327)",
+      "acceptance": "AC-1: the document bridge gives the changes that were stored on the branch since the version a gesture started from, and carries the person's gesture onto the newest version only when it touches nothing they touched; a clash, a lock, nothing to carry over and a read-only song are refused and store nothing | AC-2: a redo version that was discarded by a new edit can still be opened by its id and stands in the branch history. Library only: nothing in the program calls the first part yet",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -161515,7 +161515,8 @@
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge on fc642405e1, 2026-12-24: 5 gaps (report-00.tsv); records after its gaps are closed",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md.",
+        "Acceptance narrowed to the built part (residual after MG-327). T011: the notice and its Reapply button are MG-3892, which has MG-2440 as its predecessor; close T011 with that sentence (decision 322)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -173555,7 +173556,7 @@
       "slug": "mg-2722-extends-mg-830-midi-fidelity-markers-key-changes-and-one-exp",
       "spec_path": "specs/2722-mg-2722-extends-mg-830-midi-fidelity-markers-key-changes-and-one-exp",
       "scope": "Rule-8 addition to the passed MG-830 (a change to a passed feature gets a new id). Class rule-8. Source R8-449; source units: CX008-0114; CX015-0021; CX016-0083; R-IDEA-11516; R-IDEA-22002:child; R-IDEA-30762; R-IDEA-30910. Start: owner-start",
-      "acceptance": "AC-1: AC1 lock guard by event identity; AC2 unresolved note matches in merge report; AC3 DAW display comparison; AC4 provenance mark; AC5 untrusted key meta and bad-note report (contradicted FR-004); AC6 plan fields kept (residual after MG-830) | AC-2: Single report comparison does not establish every MIDI export surface and overlap diagnostics. [r8_covered R-IDEA-6169]",
+      "acceptance": "AC-1: the export report of song.mid names the mode fallback of a key signature (backlog.r8_449.ac03) | AC-2: the provenance mark is on the exported MIDI file and score of a bundle (ac04) | AC-3: an import warns of a C major signature at the start that fewer than 70% of the notes fit, and of notes that are struck again while they sound; notes and key stay as read (ac05) | AC-4: the plan fields are kept through export and import (ac06)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -173577,7 +173578,8 @@
         "Research 2026-12-25 (outside read, group QTC, READY AFTER THESE SENTENCES (built; record after the split)): FR-002: \"Only notes before the first later key signature count; fewer than 16 there means no warning.\" [planted: 16 notes in C, then a signature of E major and 48 E major notes: today 57%, warning]. New id if MG-2722 is recorded first.",
         "Research 2026-12-25 (outside read, group QTC, READY AFTER THESE SENTENCES (built; record after the split)): FR-001: \"A note-on at the tick at which the sounding note of that pitch ends is no duplicate, in whichever order the file writes the two events. Two notes that start at the same tick are always duplicates.\" [planted: on 0, on 480, off 480, off 960]",
         "Research 2026-12-25 (outside read, group QTC, READY AFTER THESE SENTENCES (built; record after the split)): Header and help: \"No warning does not mean the key is right: near keys such as G, F, D and B flat major share most notes with C major.\"",
-        "Research 2026-12-26: record after the ledger split (T009; three new ids to come)."
+        "Research 2026-12-26: record after the ledger split (T009; three new ids to come).",
+        "The built part (research 2026-12-25: tests backlog.r8_449.ac03 to ac06). The old AC1, AC2 and AC-2 are the rows reimport-locked-notes-by-identity, reimport-report-unmatched-notes and overlap-song-every-midi-route of ledger-group-g36.tsv; put this row in only after they have ids, and close T009 with those ids. AC3 'DAW display comparison' is what ac03 proves in the file; no DAW is run"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -173687,7 +173689,7 @@
       "slug": "mg-2725-extends-mg-832-provider-cancel-and-timeouts-one-cancel-stops",
       "spec_path": "specs/2725-mg-2725-extends-mg-832-provider-cancel-and-timeouts-one-cancel-stops",
       "scope": "Rule-8 addition to the passed MG-832 (a change to a passed feature gets a new id). Class rule-8. Source R8-452; source units: CX008-0118; R-IDEA-7539:res1; codex-wave-009:239. Start: owner-start",
-      "acceptance": "AC-1: AC1 revision count, note diff and rendered change in critique round record; AC2 state verification and reconciliation after uncertain call; AC3 mute acknowledged within 100 ms (residual after MG-832)",
+      "acceptance": "AC-1: the record of a critique round holds the revision count, the note difference and the rendered change | AC-2: after an uncertain call the state is checked and reconciled where possible, on the command line, and nothing is sent again | AC-3: a mute made while a request is running is stored and answered within 100 ms; the request goes on, and its answer does not undo the mute",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -173705,7 +173707,8 @@
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. The feature stays open: its code is not on main yet (see the note on its code branch).",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge on fc642405e1, 2026-12-24: 3 gaps (report-00.tsv); records after its gaps are closed",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "T020: the check in the studio window is MG-4225 AC-2, and the window's mute button is MG-4225 AC-1; MG-4225 has MG-2725 as its predecessor. T019 (a cancel in the middle of a round) stays open here"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -187319,7 +187322,7 @@
       "slug": "mg-3082-bundled-rr16-0007",
       "spec_path": "specs/3082-mg-3082-bundled-rr16-0007",
       "scope": "unbundle after the full review; source r8-decisions.tsv:351; entry studio window: piano-roll-screen#2; start notes100k fixture",
-      "acceptance": "raster p95 under 33 ms; clicks select same note with level of detail; oracle: planted: piano-roll-screen#2 where the zoom whole song within frame budget step is skipped, so \"raster p95 under 33 ms; clicks select same note with level of detail\" does not hold",
+      "acceptance": "AC-1: on notes100k the piano roll's whole-song view is drawn in under 33 ms at the 95th percentile, proven by rr16_alone on a quiet machine in an optimized build (one warm-up, then five runs of 20 warm frames; at least one run under 33 ms; exactly 33.0 ms is a miss) [planted: 40 ms added to every frame] | AC-2: in the gate, on a busy machine, the same measurement fails only when all five runs are above 100 ms [planted: 101 ms added to every frame] | AC-3: a click selects the same note with and without level of detail [planted: a click that selects another note]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -187337,7 +187340,8 @@
         "Research 2026-12-25 (outside read, group ZXX, READY AFTER THESE SENTENCES): Ledger note, replace \"built and gated at 8d6b3e0d23 (gate 3), waits for converge\" with: \"Built on feat/group-12-studio-window (7cee8a82c0, ticks 48ed9b70fd); not in gate 3 (8d6b3e0d23), gate 6 (c4f3744e99) or main. Open: merge the test, then record it from the first gate that contains backlog.rr16_0007.ac01_notes100k_p95_required.\"",
         "Research 2026-12-25 (outside read, group ZXX, READY AFTER THESE SENTENCES): FR-001: \"In an optimized build the test warms up once, then makes five runs of 20 warm frames on notes100k, prints every p95 (nearest rank) and marks each run at 33 ms or more MISSED. It passes when at least one run is under 33 ms and fails when all five miss.\" Edge case \"slow or loaded host\": \"Other work can only add time, so the least disturbed run is judged; five misses block the batch and the numbers go to the lead.\"",
         "Research 2026-12-25 (outside read, group ZXX, READY AFTER THESE SENTENCES): FR-003: \"A planted renderer that adds 40 ms to every frame MUST miss the target in all five runs.\" Add: \"A p95 of exactly 33.0 ms is a miss for this id (the bench line may still print met).\"",
-        "Correction 2026-12-26: not built and gated on main. Its tests are only on the branch feat/group-12-studio-window and are not in gate 7's product run; don't record it from gate 7."
+        "Correction 2026-12-26: not built and gated on main. Its tests are only on the branch feat/group-12-studio-window and are not in gate 7's product run; don't record it from gate 7.",
+        "Ruling 571: two limits, 33 ms alone and 100 ms in the gate. The log of rr16_alone comes from the candidate builder. Replaces the single sentence with its bundled oracle; the promise of 33 ms is unchanged. The research note of 2026-12-25 (plant of 40 ms misses in all five) applies to rr16_alone only"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -188674,7 +188678,7 @@
       "slug": "mg-3122-c-rr05-0014",
       "spec_path": "specs/3122-mg-3122-c-rr05-0014",
       "scope": "can_allocate after the full review; source e5-c-destinations.tsv:25; entry per target; start not stated in the source; per the target spec preconditions",
-      "acceptance": "Zoom into bar 12, then to bar 40, press View Back: the roll returns to bar 12's zoom and scroll and the revision is unchanged; oracle: pass when \"Zoom into bar 12, then to bar 40, press View Back: the roll returns to bar 12's zoom and scroll and the revision is unchanged\" holds; planted run where it does not (test must reject)",
+      "acceptance": "AC-1: zoom into bar 12, then to bar 40, press View Back: the roll returns to bar 12's zoom and scroll, and the version of the song is unchanged [planted: PF-1 to PF-4, one at a time; each fails backlog.rr05_0014.ac01_view_back_bar12]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -188693,7 +188697,8 @@
         "Research 2026-12-25 (outside read, group ZRR, READY (built, not on main)): Ledger note: \"The test backlog.rr05_0014.ac01_view_back_bar12 (013acdd4cf) is on feat/group-12-studio-window only; gates 2 and 3 did not contain it. Record this id only from a gate whose commit contains 013acdd4cf or its repaired successor.\"",
         "Research 2026-12-25 (outside read, group ZRR, READY (built, not on main)): In barTwelveThenForty replace QTest::qWait(900) by: \"QVERIFY(s->viewResting()); QTRY_VERIFY_WITH_TIMEOUT(!s->viewResting(), 30000);\" and keep main's other waits when merging.",
         "Research 2026-12-25 (outside read, group ZRR, READY (built, not on main)): After the merge with main, PF-1 to PF-4 are run again on the merged stepView; each must fail backlog.rr05_0014.ac01_view_back_bar12, PF-3 and PF-4 must still pass backlog.cap_0570.ac01_back_forward_view_history, and the four results are named in the evidence.",
-        "Correction 2026-12-26: not built and gated on main. Its tests are only on the branch feat/group-12-studio-window and are not in gate 7's product run; don't record it from gate 7."
+        "Correction 2026-12-26: not built and gated on main. Its tests are only on the branch feat/group-12-studio-window and are not in gate 7's product run; don't record it from gate 7.",
+        "By reading, until a run has shown it: the research note of 2026-12-25 that PF-3 and PF-4 must still pass backlog.cap_0570.ac01_back_forward_view_history can't hold any more. That test runs the whole program, the new slot included, so it fails under every PF plant. Its case backAndForward must still pass with PF-3 and PF-4. The four results are named in the evidence"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -236535,7 +236540,7 @@
       "slug": "mg-4203-refusals-and-tables-without-a-test",
       "spec_path": "specs/4203-mg-4203-refusals-and-tables-without-a-test",
       "scope": "MG-2498's change walk can end with ws.service.locked (contracts/change-walk.md:9-10) and ws.service.read_only (change_walk.h:65), but neither is in FR-006 or in tests/core_standalone/change_walk_check.cpp. governance.r8_dispositions is named in dispositions.json but not registered, so nothing checks that table",
-      "acceptance": "AC-1: a walk on a locked part and one on a read-only workspace are refused with their codes and write nothing [planted: the lock check left out] | AC-2: the check of dispositions.json runs again, or the spec says which entry replaced it and the table no longer names it | AC-3: what the renewed check finds is listed; rows are corrected, not removed to make it pass",
+      "acceptance": "AC-1: a walk on a locked part and one on a read-only workspace are refused with their codes and write nothing [planted: the lock check left out] | AC-2: the table of governance checks says since when and by which commit its own check is retired and that nothing replaced it, and a gate test keeps those sentences true [planted: a copy of the table without them] | AC-3: what one last comparison of the table with the registered tests finds is listed by name; no row is removed or changed because of it",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -236556,7 +236561,8 @@
         "Research 2026-12-25 (outside read, group TT, READY AFTER THESE SENTENCES): What one last comparison finds is listed by name. No row is removed or changed because of it.",
         "Research 2026-12-25 (outside read, group TT, READY AFTER THESE SENTENCES): Moved to MG-4231 AC-3, which adds the first caller.",
         "Research 2026-12-25 (outside read, group TT, READY AFTER THESE SENTENCES): The message names the locked part and the kind of lock.",
-        "Order 2026-12-25 (research): MG-4203, MG-4231, MG-1751"
+        "Order 2026-12-25 (research): MG-4203, MG-4231, MG-1751",
+        "Lead ruling 576 (2026-12-31, reversible): the smaller AC-2 and AC-3 are research's words of 2026-12-25 (group TT). T013 is closed with: a walk through a window or a command on a locked and a read-only song is MG-4231 AC-3, which adds the first caller. MG-4231 gets MG-4203 as its predecessor"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -238212,7 +238218,7 @@
       "slug": "mg-4251-lost-lines-at-a-join-are-noticed",
       "spec_path": "specs/4251-mg-4251-lost-lines-at-a-join-are-noticed",
       "scope": "Research cut songs that had joined correctly: with one line lost, 25 of 40 were accepted with a wrong MIDI file; with one repeated, none. No real case was found in 158 joined songs. Five checks written as a script (MidiGenesis-tmp/research-r/runs-29/checks.py) caught 56% of the wrong ones, 55% on songs not used to choose them, for one needless hold in 158; they were adjusted after the first results",
-      "acceptance": "AC-1: a joined song is held when the part at the cut has an unusual length and fits none of its places, another part is never placed, the drum rows of the part differ in length, a BAR line at the cut has nothing under it, or a line stands twice at the cut; a made-up case for each, and each can be switched off alone [planted: each check off] | AC-2: a held song keeps both answers, names the check and the place, and can be accepted by the person | AC-3: only joined songs are checked | AC-4: the text says that some losses can't be seen from the text alone; nothing claims that a passed join is complete | AC-5: research repeats its test with the finished build before the checks hold songs by default",
+      "acceptance": "AC-1: a joined song in which one of the five checks finds something has the sign in its record and its warnings, and is held when the plan names that check: the part at the cut has an unusual length and fits none of its places, another part is never placed, the drum rows of the part differ in length, a BAR line at the cut has nothing under it, or a line stands twice at the cut; a made-up case for each, and each can be switched off alone [planted: each check off] | AC-2: a held song keeps both answers, names the check and the place, and can be accepted by the person | AC-3: only joined songs are checked | AC-4: the text says that some losses can't be seen from the text alone; nothing claims that a passed join is complete | AC-5: no check holds a song unless the plan names it",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -238232,7 +238238,8 @@
         "Research 2026-12-25 (outside read, group M, SPLIT): A joined song in which one of the five checks finds something has the sign in its record and its warnings; it is held when the plan names that check. AC-5: No check holds a song unless the plan names it.",
         "Research 2026-12-25 (outside read, group M, SPLIT): Holding by default may be proposed only if the five checks together object to at most 5% of the real joins (at most 7 of 158) and each alone to at most 3% (at most 4 of 158); the lead decides, in an id of its own.",
         "Research 2026-12-25 (outside read, group M, SPLIT): Add to the guide: a 4-bar part that lost one bar and plays over 12 bars, because 3 bars fit 12.",
-        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: Split AC-5/SC-006 into its own id. Then the built part is ready: gate 6 may record if its tests are green there"
+        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: Split AC-5/SC-006 into its own id. Then the built part is ready: gate 6 may record if its tests are green there",
+        "Research 2026-12-25 (group M): AC-1 and AC-5 in its words. The old AC-5 (research repeats its test) is the row join-checks-hold-by-default of ledger-group-g36.tsv; put this row in after it has an id, and close T019 with it"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -271381,9 +271388,153 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5380",
+      "name": "An edited MIDI file is taken back in when the locked notes are unchanged",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1392",
+        "MG-2722"
+      ],
+      "slug": "mg-5380-reimport-locked-notes-by-identity",
+      "spec_path": "specs/5380-mg-5380-reimport-locked-notes-by-identity",
+      "scope": "midigenesis_ws reimport refuses every song with a lock today (ws.reimport.locked, src/workspace/midi_reimport.cpp:79), also when the person changed only other parts in the DAW. This row compares the locked notes one by one. It changes a refusal that protects locks, so it is an id of its own",
+      "acceptance": "AC-1: a file in which every locked note comes back with the same track, start, pitch and length is stored as a new version, and the locks stay on it [planted: today's refusal of any locked song] | AC-2: when a locked note is missing or changed, nothing is stored and the refusal lists each such note by track, bar, beat and pitch [planted: only the number of notes is compared] | AC-3: a lock on anything a MIDI file can't hold still refuses, with that reason [planted: such a lock is dropped] | AC-4: two locked notes with the same track, start, pitch and length count as two",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T05:13:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 from MG-2722 AC1 (test backlog.r8_449.ac01), research 2026-12-25 group QTC sentence 1. The refusal's list is a new shown text: owner's yes"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5381",
+      "name": "The report of a reimport names the notes that have no certain counterpart",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1392",
+        "MG-3676",
+        "MG-2722"
+      ],
+      "slug": "mg-5381-reimport-report-unmatched-notes",
+      "spec_path": "specs/5381-mg-5381-reimport-report-unmatched-notes",
+      "scope": "After a reimport the notes of the old and the new version are matched (mg.match/1). Groups that can't be matched one to one are not shown to the person today",
+      "acceptance": "AC-1: the reimport report counts these notes and lists them by track, bar, beat and pitch, on the command line and in the JSON answer [planted: a group with two possible counterparts is settled by the first] | AC-2: without such notes the report says 0 and lists none | AC-3: the stored song is the same as without the report",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T05:13:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 from MG-2722 AC2 (test backlog.r8_449.ac02), research 2026-12-25 group QTC sentence 2. New shown text: owner's yes"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5382",
+      "name": "Every way to export MIDI reports the same losses for one song",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-830",
+        "MG-2722"
+      ],
+      "slug": "mg-5382-overlap-song-every-midi-route",
+      "spec_path": "specs/5382-mg-5382-overlap-song-every-midi-route",
+      "scope": "cli.r6_export_report_every_path compares six export paths. There are more today, among them the lanes export, the export assistant and the studio window's production export. A route without a report line loses notes in silence",
+      "acceptance": "AC-1: the overlap song of RP-178 goes through every route that writes a MIDI file; each route reports the same rewrites and approximations, or a table beside the test names the difference and its reason [planted: one route drops its report] | AC-2: the test walks a list of routes, and a route that writes MIDI and isn't in the list turns the test red [planted: a listed route removed from the list] | AC-3: no exported file changes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T05:13:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 from MG-2722 AC-2 (R-IDEA-6169), research 2026-12-25 group QTC sentence 3. Test only, unless a route turns out to be silent"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5383",
+      "name": "The two import warnings of MG-2722 judge the right notes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2722"
+      ],
+      "slug": "mg-5383-import-warnings-count-the-right-notes",
+      "spec_path": "specs/5383-mg-5383-import-warnings-count-the-right-notes",
+      "scope": "Two reading errors that research found in src/midi/smf.cpp. The key warning counts all notes, also those after a later key signature. The duplicate warning calls a note a duplicate that starts at the tick at which the note before it ends, when the file writes the start first",
+      "acceptance": "AC-1: only notes before the first later key signature count for the key warning, and fewer than 16 there give none [planted: 16 notes in C, then a signature of E major and 48 E major notes: today 57% and a warning] | AC-2: a note that starts at the tick at which the sounding note of that pitch ends is no duplicate, in whichever order the file writes the two events; two notes that start at the same tick always are [planted: on 0, on 480, off 480, off 960] | AC-3: the help says that no warning doesn't mean the key is right, because near keys share most notes with C major | AC-4: notes, key and exported files stay as they are",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T05:13:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 research 2026-12-25 group QTC: 'New id if MG-2722 is recorded first'. The key part of AC-2 also decides which of the four expectations of export.smf_contract stay"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5384",
+      "name": "Research repeats the lost-line test, and the lead decides whether the checks hold songs by default",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4251"
+      ],
+      "slug": "mg-5384-join-checks-hold-by-default",
+      "spec_path": "specs/5384-mg-5384-join-checks-hold-by-default",
+      "scope": "MG-4251 names a sign and holds a song only when the plan asks for it. Whether the five checks hold by default needs research's test with the finished build, outside the repository",
+      "acceptance": "AC-1: research repeats its test with the finished build and reports the share of wrong songs with a sign and the needless signs in the 158 real joins, for each check alone and for all five | AC-2: holding by default is proposed only when the five checks together object to at most 7 of 158 real joins and each alone to at most 4 of 158 | AC-3: the lead decides in writing; until then a plan without the setting holds nothing [planted: a check that holds without the setting]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T05:13:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 from MG-4251 AC-5, SC-006 and T019, research 2026-12-25 group M. Research's work first; no code unless the lead decides for it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T05:03:32+00:00",
+  "updated_utc": "2026-12-31T05:16:01+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -271797,7 +271948,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4093,
+    "count": 4098,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
