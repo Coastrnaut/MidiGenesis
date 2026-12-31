@@ -781,6 +781,50 @@ Result<RejectAllResult> VariantJobService::rejectAll(const ws::TaskId& task, con
     return out;
 }
 
+Result<std::vector<NearPair>> VariantJobService::binding(const ws::EventId& job) {
+    auto v = load(job);
+    if (!v.ok()) return v.error();
+    BindingInput in;
+    in.scope.tracks = v.value().spec.tracks;
+    std::optional<std::string> baseRevision;
+    for (const auto& row : v.value().rows) {
+        if (row.state != VariantRowState::Stored || !row.result || row.result->candidate.empty()) continue;
+        auto loaded = loadCandidate(*song_, row.result->candidate);
+        if (!loaded.ok()) return loaded.error();
+        const std::string rev = loaded.value().record.baseRevision.str();
+        if (!baseRevision) {
+            auto base = song_->snapshotAt(rev);
+            if (!base.ok()) return base.error();
+            baseRevision = rev;
+            in.base = base.value().envelope.score;
+            in.plan = base.value().envelope.plan;
+            in.constraints = base.value().envelope.constraints;
+        } else if (rev != *baseRevision) {
+            continue;  // another base: never compared
+        }
+        in.variants.emplace_back(row.index, loaded.value().envelope.score);
+        in.candidates.emplace_back(row.index, row.result->candidate);
+    }
+    if (!baseRevision) return std::vector<NearPair>{};
+    auto view = sessionOfTask(*song_, *sessions_, v.value().spec.task);
+    if (!view.ok()) return view.error();
+    const auto* t = view.value().task(v.value().spec.task);
+    if (!t) return fail("orch.variant.unknown_job", "the job's task is not in its session");
+    const IngestScope scope = ingestScopeOf(t->assignment);
+    if (scope.wholeSong) {
+        int bars = 1;
+        for (const auto& sec : in.base.sections) bars = std::max(bars, sec.startBar + sec.bars);
+        for (const auto& tr : in.base.tracks)
+            for (const auto& n : tr.notes) bars = std::max(bars, in.base.timeMap.tickToBar(n.start).bar + 1);
+        in.scope.fromBar = 1;
+        in.scope.toBar = bars;
+    } else {
+        in.scope.fromBar = scope.fromBar;
+        in.scope.toBar = scope.toBar;
+    }
+    return variantBinding(in);
+}
+
 Result<VariantDifference> VariantJobService::difference(const VariantResult& stored) {
     if (stored.outcome != VariantOutcome::Stored || stored.candidate.empty())
         return fail("orch.variant.not_stored", "the variant has no stored candidate");

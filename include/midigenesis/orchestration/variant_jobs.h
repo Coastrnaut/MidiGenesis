@@ -23,6 +23,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/generators/steering.h"
+#include "midigenesis/orchestration/variant_binding.h"
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/orchestration/task_lifecycle.h"
@@ -242,6 +243,10 @@ public:
                                       const ws::Actor& caller);
     // MG-1072: see VariantDifference. Errors: orch.variant.not_stored, cand.*, ws.*.
     Result<VariantDifference> difference(const VariantResult& stored);
+    // MG-1458: the near-identical pairs of the job's stored variants and what bound them (variant_binding.h), over the
+    // job's tracks and the task's bars, with the base song, plan and constraints of the variants' base version. Variants
+    // on another base are not compared. Stores nothing. Errors: orch.variant.unknown_job, cand.*, ws.*.
+    Result<std::vector<NearPair>> binding(const ws::EventId& job);
 
 private:
     ws::UtcTime now() const;

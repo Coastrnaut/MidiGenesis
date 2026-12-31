@@ -372,6 +372,18 @@ mg_test_program(mg_core_tests full_song_core_check core_standalone/full_song_che
 target_link_libraries(full_song_core_check PRIVATE mg_core)
 mg_apply_flags(full_song_core_check)
 add_test(NAME core.full_song_standalone COMMAND mg_core_tests full_song_core_check)
+# MG-3034: the run timeline (not-accepted parts in run order, the earliest cascading failure, planted false timelines).
+mg_test_program(mg_core_tests run_timeline_check core_standalone/run_timeline_check.cpp)
+target_link_libraries(run_timeline_check PRIVATE mg_core)
+mg_apply_flags(run_timeline_check)
+add_test(NAME backlog.mg_3034.ac01_rejected_and_stopped_listed COMMAND mg_core_tests run_timeline_check listed)
+add_test(NAME backlog.mg_3034.ac01_earliest_cascading_failure COMMAND mg_core_tests run_timeline_check cascade)
+add_test(NAME backlog.mg_3034.ac01_planted_timeline_rejected COMMAND mg_core_tests run_timeline_check planted)
+add_test(NAME backlog.mg_3034.ac01_real_run_order COMMAND mg_core_tests run_timeline_check order)
+set_tests_properties(backlog.mg_3034.ac01_real_run_order PROPERTIES PASS_REGULAR_EXPRESSION "run_timeline_check: OK order" TIMEOUT 300)
+set_tests_properties(backlog.mg_3034.ac01_rejected_and_stopped_listed PROPERTIES PASS_REGULAR_EXPRESSION "run_timeline_check: OK listed" TIMEOUT 300)
+set_tests_properties(backlog.mg_3034.ac01_earliest_cascading_failure PROPERTIES PASS_REGULAR_EXPRESSION "run_timeline_check: OK cascade" TIMEOUT 300)
+set_tests_properties(backlog.mg_3034.ac01_planted_timeline_rejected PROPERTIES PASS_REGULAR_EXPRESSION "run_timeline_check: OK planted" TIMEOUT 300)
 set_tests_properties(core.full_song_standalone PROPERTIES PASS_REGULAR_EXPRESSION "full_song_check: OK")
 # MG-1342 (specs/1342-mg-1342-privacy-provider-provider-keys-and-connection-researcher-cre): the draft a check accepted is the answer.
 add_test(NAME backlog.cap_0056.ac02_accept_on_check_harness_takes_the_ch COMMAND mg_core_tests full_song_core_check accept-on-check
@@ -598,6 +610,29 @@ target_link_libraries(time_stop_check PRIVATE mg_core)
 mg_apply_flags(time_stop_check)
 add_test(NAME backlog.cap_0228.ac02_time_stop_keeps_last_section COMMAND mg_core_tests time_stop_check)
 set_tests_properties(backlog.cap_0228.ac02_time_stop_keeps_last_section PROPERTIES PASS_REGULAR_EXPRESSION "time_stop_check: OK" TIMEOUT 600)
+# MG-3028 (CAP-0228 AC-1): a cancel keeps the parts written before it, the last playable section and the missing parts.
+mg_test_program(mg_core_tests cancel_stop_check core_standalone/cancel_stop_check.cpp)
+target_link_libraries(cancel_stop_check PRIVATE mg_core)
+mg_apply_flags(cancel_stop_check)
+foreach(_m playable:ac01_cancel_keeps_last_playable_section missing:ac01_cancel_lists_missing_coverage review:ac01_cancel_during_the_review nothing:parts_with_nothing_to_write sent:ac01_cancel_lets_sent_parts_finish planted:ac01_planted_cancel_record_rejected)
+  string(REPLACE ":" ";" _p "${_m}")
+  list(GET _p 0 _mode)
+  list(GET _p 1 _name)
+  add_test(NAME backlog.mg_3028.${_name} COMMAND mg_core_tests cancel_stop_check ${_mode})
+  set_tests_properties(backlog.mg_3028.${_name} PROPERTIES PASS_REGULAR_EXPRESSION "cancel_stop_check: OK ${_mode}" TIMEOUT 600)
+endforeach()
+# MG-3020: each window outcome says accepted, attempted or never attempted, why an unsent window was not sent and which
+# recorded response a provider window came from; the batch summary counts the three states.
+mg_test_program(mg_core_tests window_state_check core_standalone/window_state_check.cpp)
+target_link_libraries(window_state_check PRIVATE mg_core)
+mg_apply_flags(window_state_check)
+foreach(_m states:ac01_window_states_with_response planted:ac02_planted_state_rejected summary:ac03_summary_counts workflow:ac01_declined_song_names_every_part counted:sent_parts_never_read_as_unsent shown:ac01_time_stop_names_unwritten_parts)
+  string(REPLACE ":" ";" _p "${_m}")
+  list(GET _p 0 _mode)
+  list(GET _p 1 _name)
+  add_test(NAME backlog.mg_3020.${_name} COMMAND mg_core_tests window_state_check ${_mode})
+  set_tests_properties(backlog.mg_3020.${_name} PROPERTIES PASS_REGULAR_EXPRESSION "window_state_check: OK ${_mode}" TIMEOUT 300)
+endforeach()
 
 # MG-1637 (CAP-0229 AC-2): a reference licence declaration is saved with the song (workspace version, .mgproj, song
 # text, later edits) and exported with it (bundle manifest); every refusal stores nothing.

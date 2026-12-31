@@ -65,6 +65,8 @@ struct StudyWindow {
     StableId trackId = 0;        // MG-4717: the reference track's stable id (0 = unknown)
 };
 std::vector<StudyWindow> studyWindows(const Composition& reference, int windowBars = kStudyWindowBars);
+// MG-3034: the positions of `windows` in the order the workflow starts them (stages, then its batches).
+std::vector<std::size_t> windowRunOrder(const std::vector<StudyWindow>& windows);
 Result<TaskGraph> studyPlan(const std::vector<StudyWindow>& windows);
 // Notes of the window's track whose onset lies in the window; sustains are clipped at the section end (counted). MG-5403: a note that
 // starts a little early for the next section (startsEarlyFor) belongs to the first window of that section, not to the one before.
@@ -125,7 +127,7 @@ struct FsdWindowCounts {
 struct StageProgress {
     std::string name;          // plan | foundation | rhythm | orchestration | review
     int index = 1, count = 1;  // place from 1, stages of this compose (no review stage: one fewer)
-    std::string state;         // running | done | partly deferred | deferred
+    std::string state;         // running | done | partly deferred | deferred | failed (MG-1457)
     std::size_t planned = 0, written = 0, deferred = 0, notAccepted = 0;
     double seconds = 0;  // since the stage started
 };
@@ -145,6 +147,10 @@ struct FullSongOptions {
     int critiqueRounds = 1;  // 0..kMaxWorkflowCritiqueRounds (0 = no review stage)
     std::int64_t inputTokenEstimate = 2000;
     int maxOutputTokens = 4096;
+    // MG-1457: when a stage after the plan fails, keep the drafts already written and report the failure (stage_failure)
+    // instead of returning the error; the review stage does not run. Off = the error is returned (unchanged behaviour).
+    // Plan-stage errors are errors in both modes.
+    bool salvageOnStageFailure = false;
     // Reduced provider runs (a budget-limited real run): when set, only the windows it selects go to the provider;
     // every other window is composed by the native engine exactly as in the offline variant. Empty = every window.
     std::function<bool(const StudyWindow&)> providerWindows;
@@ -178,6 +184,11 @@ struct FullSongOptions {
     std::function<void(const StudyWindow& w, const DraftCheck& check)> onDraftChecked;
     // MG-3019: called when a stage starts, after each batch of parts and when it ends. Empty = no call and no clock reading.
     std::function<void(const StageProgress& progress)> onStage;
+    // MG-3028: the caller's cancel check, asked before every part starts (before the time check), once before the
+    // review, before each of its rounds and once after it. Once it answers true no further part starts; the parts not started are cancelled and the report carries
+    // cancelStop. A part that was already sent finishes, with its repairs. The check is asked from the threads that
+    // write the parts, by one at a time. Empty = never cancelled.
+    std::function<bool()> cancelRequested;
 };
 
 struct StageReport {
@@ -201,6 +212,8 @@ struct WindowAttempt {
     // checkedReply is the text the model sent beside that call, by which its request is found.
     int fromCheck = -1;
     std::string checkedReply;
+    // MG-3020: the requests of this attempt that left this program. Empty: not known (a loop runner that sends by itself).
+    std::optional<int> requestsSent;
 };
 struct WindowReport {
     StudyWindow window;
@@ -234,6 +247,13 @@ struct TimeStop {
     std::optional<int> lastCompleteSection;
     std::vector<RemainingWindow> remaining;  // plan order
 };
+// MG-3028: what a cancel kept and what it left, in the time stop's shape: the complete sections, the last playable one and
+// the parts not written because of the cancel (cancelled, plan order). Parts refused for other reasons keep their own
+// outcome and are not listed.
+inline constexpr const char* kCancelStopCritique = "skipped_cancel";
+using CancelStop = TimeStop;
+// MG-3028: critiqueStop after a cancel that came when the review had begun. The song is whole and stays; no cancelStop then.
+inline constexpr const char* kCancelDuringCritique = "cancelled";
 
 // MG-4432: a planned bar range of one track that the song does not have. Reasons: the constants in `missing`.
 struct MissingPart {
@@ -272,6 +292,20 @@ struct SectionState {
     std::string draftBranch;  // the draft that holds the written ranges, "" when there are none
 };
 
+// MG-1457: a draft kept after a stage failed: the plan draft, then each completed stage's draft, in order, and last the
+// draft of the failed stage when parts of it were written (unfinished).
+struct KeptDraft {
+    std::string stage, branch, revision;
+    bool unfinished = false;
+};
+// MG-1457: the stage that failed (salvageOnStageFailure), its error and the drafts kept before it.
+struct StageFailure {
+    std::string stage, code, message;
+    std::vector<KeptDraft> kept;
+    // Plain text for the person: where the compose stopped and why, then one line for each kept draft.
+    std::string text() const;
+};
+
 struct FullSongReport {
     WorkflowVariant variant = WorkflowVariant::Offline;
     bool mock = false;
@@ -295,6 +329,8 @@ struct FullSongReport {
     std::vector<FsdWindowCounts> fsdWindows;  // MG-1144: window order; not in toJson
     // MG-1631: set when the time limit stopped the stages (JSON time_stop only then); the review stage did not run.
     std::optional<TimeStop> timeStop;
+    // MG-3028: set when the caller's cancel check stopped parts (JSON cancel_stop only then); the review stage did not run.
+    std::optional<CancelStop> cancelStop;
     // MG-4274: parts of the proposed draft (the newest version the review kept, else the final draft) that another engine wrote
     // or that are silent; only bars an engine was asked for, never those of a provider or of a part not written. Not in toJson.
     std::vector<gen::EngineSwap> engineSwaps;
@@ -305,6 +341,8 @@ struct FullSongReport {
     // MG-5362: the draft changed while a group was written. That group is kept as candidates (its ranges are in `missing`), nothing
     // more is asked, no review runs, and the final draft is the changed one. Not in toJson; `missing` says it.
     bool draftMoved = false;
+    // MG-1457: set only when a stage failed with salvageOnStageFailure on (JSON stage_failure only then).
+    std::optional<StageFailure> stageFailure;
     std::vector<SectionState> sections;  // MG-1592, song order
     Json toJson() const;
 };
@@ -319,6 +357,16 @@ std::string_view songOutcomeName(SongOutcome outcome);  // complete | incomplete
 std::string songOutcomeSentence(const FullSongReport& report);
 std::vector<std::string> missingPartLines(const FullSongReport& report);
 std::vector<std::string> leftEmptyLines(const FullSongReport& report);
+// MG-3020: first the counts (accepted, attempted, never attempted), then one line for each part that is not accepted, with its
+// reason. The states are those of windowOutcomesJson. `listedAbove`: parts named already (a stop's remaining list), only counted.
+std::vector<std::string> windowStateLines(const FullSongReport& report, const std::vector<RemainingWindow>& listedAbove = {});
+// What the compose command and the song tool show below their first sentence: the window states, then those details that the
+// states do not say (a track whose valid answers had no notes, ranges left empty, the sections).
+std::vector<std::string> composeDetailLines(const FullSongReport& report, const std::vector<RemainingWindow>& listedAbove = {});
+// The fields both answers have besides addSongOutcome: `windows` (windowOutcomesJson), `cancelled` and `time_stop` (only when true).
+void addComposeStop(Json& out, const FullSongReport& report);
+// The caller's cancel stopped parts or the review.
+bool composeCancelled(const FullSongReport& report);
 // The missing parts in two lists without a common range: stopped by a limit or the person, and everything else.
 bool isPausedReason(const std::string& reason);  // budget | cancelled
 std::vector<MissingPart> pausedParts(const FullSongReport& report);
@@ -326,7 +374,8 @@ std::vector<MissingPart> failedParts(const FullSongReport& report);
 // "Verse (bars 17-48): 20 of 28 ranges written, 8 paused; draft parallel/batch-5", one line per section.
 std::vector<std::string> sectionLines(const FullSongReport& report);
 // Everything below the sentence: "missing: ..", "paused: ..", "empty: .." and, when the song is not complete, "section: ..".
-std::vector<std::string> songOutcomeDetails(const FullSongReport& report);
+// `statesShown`: the parts that windowStateLines has a line for are left out.
+std::vector<std::string> songOutcomeDetails(const FullSongReport& report, bool statesShown = false);
 std::string missingReasonFor(JobOutcome outcome, const std::string& code);
 // Adds outcome, complete, missing_parts (each with paused true or false), left_empty, stopped_at (null unless a request
 // was declined) and sections to a JSON object.

@@ -14,6 +14,7 @@
 #include <atomic>
 #include <chrono>
 #include <filesystem>
+#include <set>
 #include <system_error>
 #include <thread>
 
@@ -114,6 +115,7 @@ private slots:
     void loopsNeedTheirLinesOnDisk();
     void midiParityAcrossBackends();
     void stableRequestIdsAcrossResume();
+    void aRefusedAnswerIsNeverSentAgain();
     void recordsOfOneBackendNeverApproveTheOther();
     void deniedConsentStopsACliRun();
     void theCliDryRunPrintsItsPlan();
@@ -927,6 +929,92 @@ void TestRealValidationCli::midiParityAcrossBackends() {
 
 // MG-2775 (backlog.r8_502.ac01): every wire-log line about a request names it by its checkpoint key (request_key) and
 // the run's attempt, so a resumed run's served and refused requests join the first run's lines. Fakes only.
+// MG-3020: Claude Code ran and answered with another model, so the answer is refused. The request left all the same: it is
+// in the records and the usage file, its part doesn't read as never attempted, and a restart doesn't send it again. The same
+// holds for a checkpoint of an older program, which wrote "before_sending" for it.
+void TestRealValidationCli::aRefusedAnswerIsNeverSentAgain() {
+    const auto back = qScopeGuard([] { mgrv::testing::setMockAnswerModel({}); });
+    for (const char* variant : {"plan_only", "tool_use"}) {
+        const QString v = QString::fromLatin1(variant), cp = path(v + "-swap-cp.jsonl"), older = path(v + "-swap-older.jsonl");
+        const bool loop = v == "tool_use";
+        auto args = [&](const QString& out, const QString& checkpoint) {
+            return QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--variant", v, "--windows", "first-window-per-track",
+                               "--repairs", "0", "--critique", "0", "--loop-turn-budget", "3", "--out", out, "--work", out + "-work",
+                               "--checkpoint", checkpoint} + fakeSingle() + fakeLoop();
+        };
+        // 1. every answer comes from another model
+        mgrv::testing::setMockAnswerModel("claude-other-model");
+        const QString first = path(v + "-swap-1");
+        QVERIFY(run("fullsong", args(first, cp)) != 0);
+        std::set<std::string> sent;
+        for (const auto& w : readLines(QDir(first).filePath("wire.jsonl")))
+            if (w["event"].asString() == "dispatch") sent.insert(w["request_key"].asString());
+        QVERIFY(!sent.empty());
+        std::size_t swapped = 0, usageLines = 0;
+        for (const auto& c : readLines(QDir(first).filePath("cli-cells.jsonl"))) {
+            if (c["failure_code"].asString() != "cli.model_swap") continue;
+            ++swapped;
+            QVERIFY2(loop || c["started"].asBool(), c.dump().c_str());
+        }
+        QCOMPARE(swapped, sent.size());
+        for (const auto& u : readLines(QDir(first).filePath("cli-usage.jsonl"))) {
+            ++usageLines;
+            QVERIFY2(!u["usage_source"].asString().empty(), u.dump().c_str());  // reported, or named as not reported
+        }
+        QCOMPARE(usageLines, sent.size());
+        const Json result = readJson(QDir(first).filePath("result.json"));
+        QCOMPARE(result["generation"]["provider_calls"].asInt(), std::int64_t(sent.size()));
+        std::size_t attempted = 0;
+        for (const auto& w : result["window_outcomes"].asArray())
+            if (w["attempt_state"].asString() == "attempted") ++attempted;
+        QVERIFY2(attempted == sent.size(), result["window_outcomes"].dump().c_str());
+        // 2. the restart, now with the right model, and once more over the lines of an older program
+        QByteArray text = readAll(cp);
+        QVERIFY(!text.contains("\"before_sending\":true"));
+        if (!loop) QVERIFY(text.contains("\"before_sending\":false"));
+        if (!loop) QVERIFY(text.contains("\"request_left\":true"));
+        text.replace("\"before_sending\":false", "\"before_sending\":true").replace("\"request_left\":true,", "").replace(",\"request_left\":true", "");
+        QVERIFY(!text.contains("request_left"));
+        QFile f(older);
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write(text) == text.size());
+        f.close();
+        mgrv::testing::setMockAnswerModel({});
+        for (const QString& from : {cp, older}) {
+            const QString again = path(v + (from == cp ? "-swap-2" : "-swap-3"));
+            run("fullsong", args(again, from));
+            std::set<std::string> held;
+            for (const auto& w : readLines(QDir(again).filePath("wire.jsonl"))) {
+                const std::string key = w["request_key"].asString();
+                if (w["event"].asString() == "dispatch") QVERIFY2(!sent.count(key), ("sent again: " + key).c_str());
+                if (w["event"].asString() == "uncertain_not_resent") held.insert(key);
+            }
+            QVERIFY2(held == sent, qPrintable(from));
+        }
+        if (loop) continue;
+        // 3. a line of an older program with each code that comes after the start, one that nobody knows and one from before the start
+        for (const char* code : {"cli.max_turns", "cli.max_budget", "cli.isolation_void", "cli.api_key_source", "cli.continued", "cli.output_too_large",
+                                 "cli.a_code_of_tomorrow", "cli.request_too_large"}) {
+            const bool free = std::string(code) == "cli.request_too_large";
+            const QString one = path(QStringLiteral("old-line-") + code + ".jsonl"), out = path(QStringLiteral("old-line-") + code);
+            QByteArray lines = text;
+            QVERIFY(lines.contains("\"cli.model_swap\""));
+            lines.replace("\"cli.model_swap\"", QByteArray("\"") + code + "\"");
+            QFile o(one);
+            QVERIFY(o.open(QIODevice::WriteOnly) && o.write(lines) == lines.size());
+            o.close();
+            run("fullsong", args(out, one));
+            std::set<std::string> again, held;
+            for (const auto& w : readLines(QDir(out).filePath("wire.jsonl"))) {
+                const std::string key = w["request_key"].asString();
+                if (w["event"].asString() == "dispatch" && sent.count(key)) again.insert(key);
+                if (w["event"].asString() == "uncertain_not_resent") held.insert(key);
+            }
+            QVERIFY2(again == (free ? sent : std::set<std::string>{}), code);
+            QVERIFY2(held == (free ? std::set<std::string>{} : sent), code);
+        }
+    }
+}
+
 void TestRealValidationCli::stableRequestIdsAcrossResume() {
     const QString cp = path("ids-cp.jsonl");
     auto args = [&](const QString& out, bool withCheckpoint) {

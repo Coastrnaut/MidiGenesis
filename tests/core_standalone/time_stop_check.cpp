@@ -128,7 +128,8 @@ int checkStop(const Composition& reference, const std::vector<StudyWindow>& wind
     const auto order = startOrder(windows);
     CHECK(order.size() == windows.size());
     std::set<std::string> remaining;
-    for (std::size_t i = static_cast<std::size_t>(limitMs - 1); i < order.size(); ++i) remaining.insert(order[i].key);
+    for (std::size_t i = static_cast<std::size_t>(limitMs - 1); i < order.size(); ++i)
+        if (!windowPatch(reference, order[i]).add.empty()) remaining.insert(order[i].key);  // MG-3020: a part with nothing to write is never missing
     return checkStopped(reference, windows, run, remaining, expectComplete);
 }
 

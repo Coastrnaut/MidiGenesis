@@ -1072,6 +1072,14 @@ private slots:
         QVERIFY(failed.started);
         QCOMPARE(f.route->programStarts(), 1);
     }
+    // MG-3020: the failure that names the person's stop says whether Claude Code had started, for every reader.
+    void aStopByOfflineKeepsWhetherItHadStarted() {
+        for (const bool started : {false, true}) {
+            const ProviderFailure f = offlineStopped(started, NetworkHold::Offline);
+            QCOMPARE(f.requestLeft, started);
+            QCOMPARE(failedBeforeSending(f), !started);
+        }
+    }
     // MG-4353 US1, FR-007: the consent is taken back while Claude Code runs. The program ends, the send says why and that it may be
     // charged, and it is not started again. After the same withdrawal the settings of the route are as they were.
     void withdrawalEndsTheRunningProgram() {
@@ -1097,6 +1105,7 @@ private slots:
             QVERIFY(stored && done.stopped && done.stored.ok() && done.cleared.ok());
             QVERIFY(out.started && !out.response.ok);
             QCOMPARE(QString::fromStdString(out.response.failure.code), QString("consent.revoked"));
+            QVERIFY(!failedBeforeSending(out.response.failure));  // MG-3020: it had started
             QVERIFY2(out.response.failure.message.find("may be charged") != std::string::npos, out.response.failure.message.c_str());
             QCOMPARE(r.route->programStarts(), 1);
             r.t += 10;

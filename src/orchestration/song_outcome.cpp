@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "midigenesis/orchestration/full_song_workflow.h"
+#include "midigenesis/orchestration/fullsong_records.h"
 
 namespace mg::orch {
 
@@ -99,6 +100,7 @@ std::string missingReasonFor(JobOutcome outcome, const std::string& code) {
 
 SongOutcome songOutcome(const FullSongReport& report) {
     if (report.stop) return SongOutcome::Stopped;
+    if (report.stageFailure) return SongOutcome::Incomplete;  // MG-1457
     if (report.missing.empty()) return SongOutcome::Complete;
     return failedParts(report).empty() ? SongOutcome::Paused : SongOutcome::Incomplete;
 }
@@ -124,6 +126,8 @@ std::string songOutcomeSentence(const FullSongReport& report) {
                counted(report.missing.size(), "bar range is", "bar ranges are") + " not written yet; what was written is kept. To finish it, compose again" +
                (budget ? " with a higher limit." : ".");
     }
+    if (report.stageFailure)
+        return "The song is not complete: the " + report.stageFailure->stage + " stage failed (" + report.stageFailure->code + "). What was written before is kept.";
     return "The song is not complete: " + counted(report.missing.size(), "bar range is", "bar ranges are") + " missing in " +
            counted(trackCount(report.missing), "track", "tracks") + ".";
 }
@@ -165,14 +169,71 @@ std::vector<std::string> sectionLines(const FullSongReport& report) {
     return out;
 }
 
-std::vector<std::string> songOutcomeDetails(const FullSongReport& report) {
+std::vector<std::string> songOutcomeDetails(const FullSongReport& report, bool statesShown) {
     std::vector<std::string> out;
-    for (const auto& line : partLines(failedParts(report))) out.push_back("missing: " + line);
-    for (const auto& line : partLines(pausedParts(report))) out.push_back("paused: " + line);
+    const auto shown = [&](const MissingPart& p) {  // MG-3020: windowStateLines has a line for it
+        return statesShown && std::any_of(report.windows.begin(), report.windows.end(), [&](const WindowReport& w) {
+            return w.window.key == p.key && !windowAccepted(w) && !nothingPlanned(w);
+        });
+    };
+    auto failed = failedParts(report), paused = pausedParts(report);
+    std::erase_if(failed, shown);
+    std::erase_if(paused, shown);
+    for (const auto& line : partLines(failed)) out.push_back("missing: " + line);
+    for (const auto& line : partLines(paused)) out.push_back("paused: " + line);
     for (const auto& line : leftEmptyLines(report)) out.push_back("empty: " + line);
     if (songOutcome(report) != SongOutcome::Complete)
         for (const auto& line : sectionLines(report)) out.push_back("section: " + line);
     return out;
+}
+
+// MG-3020: the states of the record (windowAttemptState) in words.
+std::vector<std::string> windowStateLines(const FullSongReport& report, const std::vector<RemainingWindow>& listedAbove) {
+    std::size_t accepted = 0, attempted = 0, never = 0, nothing = 0, unknown = 0;
+    std::vector<std::string> out(1);
+    for (const auto& w : report.windows) {
+        if (nothingPlanned(w)) {
+            ++nothing;
+            continue;
+        }
+        const WindowState s = windowAttemptState(w, kNoRequestLog, report.timeStop ? &*report.timeStop : nullptr);
+        if (s.state == WindowAttemptState::Accepted) {
+            ++accepted;
+            continue;
+        }
+        const bool tried = s.state == WindowAttemptState::Attempted, untold = s.state == WindowAttemptState::Unknown;
+        ++(tried ? attempted : untold ? unknown : never);
+        if (std::any_of(listedAbove.begin(), listedAbove.end(), [&](const RemainingWindow& r) { return r.key == w.window.key; })) continue;
+        std::string why;
+        if (untold) why = "it isn't recorded whether a request was sent";
+        else if (tried) why = reasonText(missingReasonFor(w.outcome, w.errorCode));
+        else if (s.notSentReason == "time_stop") why = "the time limit was reached";
+        else if (s.notSentReason == "budget") why = reasonText(missing::kBudget);
+        else if (s.notSentReason == "cancel") why = reasonText(missing::kCancelled);
+        else if (s.notSentReason == "halt") why = reasonText(missing::kNotAsked);
+        else why = "refused before it was sent";
+        out.push_back(std::string(tried ? "attempted: " : untold ? "unknown: " : "never attempted: ") + w.window.track + ", bars " + std::to_string(w.window.fromBar) + "-" +
+                      std::to_string(w.window.toBar) + ": " + why + (w.errorCode.empty() ? "" : " (" + w.errorCode + ")"));
+    }
+    out[0] = "parts: " + std::to_string(accepted) + " accepted, " + std::to_string(attempted) + " attempted, " + std::to_string(never) + " never attempted" +
+             (unknown > 0 ? ", " + std::to_string(unknown) + " unknown" : "") + (nothing > 0 ? ", " + std::to_string(nothing) + " with nothing to write" : "");
+    return out;
+}
+
+std::vector<std::string> composeDetailLines(const FullSongReport& report, const std::vector<RemainingWindow>& listedAbove) {
+    std::vector<std::string> out = windowStateLines(report, listedAbove);
+    for (auto& line : songOutcomeDetails(report, true)) out.push_back(std::move(line));
+    return out;
+}
+
+bool composeCancelled(const FullSongReport& report) {
+    return report.cancelStop || report.critiqueStop == kCancelStopCritique || report.critiqueStop == kCancelDuringCritique;
+}
+
+void addComposeStop(Json& out, const FullSongReport& report) {
+    out["windows"] = windowOutcomesJson(report.windows, kNoRequestLog, report.timeStop ? &*report.timeStop : nullptr);
+    if (composeCancelled(report)) out["cancelled"] = true;
+    if (report.timeStop) out["time_stop"] = true;  // MG-1631: the record itself is report.time_stop
 }
 
 std::vector<std::string> leftEmptyLines(const FullSongReport& report) {

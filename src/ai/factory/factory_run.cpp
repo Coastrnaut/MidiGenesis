@@ -2593,6 +2593,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             const Json& identitySeen = out.identity;  // read only: never adds a key
             const Json& streamSeen = identitySeen["cell"]["stream"];
             const std::string authSeen = streamSeen["auth_source"].asString();
+            const bool ran = resp.failure.requestLeft;  // MG-3020: a clearer failure below keeps what is known about the start
             const bool keyToo = !authSeen.empty() && authSeen != "none";
             if (const std::string seen = streamSeen["failure_code"].asString();
                 !resp.ok && (sessionFault(seen) || seen == "cli.model_swap") && resp.failure.code != seen && !networkHolds(resp.failure.code))
@@ -2621,6 +2622,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             // Research's ruling (2026-12-22) on an answer after Claude Code's own retry: held when the arm allows no
             // continuation, or when model text came before the stop (the second try may repeat or skip something); else it
             // is an answer with a mark (stops, retries, category) under the usual join checks, accepted by no person.
+            if (!resp.ok && ran) resp.failure.requestLeft = true;
             const bool safetyStopped = resp.failure.code == "cli.safety_stop" || (!resp.ok && facts.safetyStop && !facts.otherModel && !sessionFault(resp.failure.code) &&
                                         streamSeen["failure_code"].asString() != "cli.model_swap");
             const bool afterRetry = !safetyStopped && resp.ok && facts.refusalRetries > 0;
@@ -2634,6 +2636,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (limitReached && !arm.allowContinuation) {  // Claude Code came to its own end before the factory could end it: the same answer
                     limitReached = false;
                     resp.failure = makeFailure(FailureKind::LimitExceeded, "cli.continued", "Claude Code continued the reply past the output limit");
+                    resp.failure.requestLeft = true;  // MG-3020
                 }
                 for (std::size_t i = 0; i < facts.replies.size(); ++i)
                     if (!facts.replies[i].text.empty())

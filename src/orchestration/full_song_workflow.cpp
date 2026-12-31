@@ -7,6 +7,7 @@
 #include <chrono>
 #include <cmath>
 #include <iterator>
+#include <memory>
 #include <mutex>
 #include <utility>
 
@@ -356,15 +357,32 @@ Json FullSongReport::toJson() const {
     // MG-4432: only when something is missing or was left empty, so the report of a complete song keeps its bytes.
     if (songOutcome(*this) != SongOutcome::Complete || !leftEmpty.empty()) addSongOutcome(j, *this);
     j["basis"] = kMeasurementBasis;
-    if (timeStop) {  // MG-1631: only after a time stop, so other reports keep their bytes
+    if (stageFailure) {  // MG-1457: only after a salvaged stage failure, so other reports keep their bytes
+        Json f = Json::object();
+        f["stage"] = stageFailure->stage;
+        f["code"] = stageFailure->code;
+        f["message"] = stageFailure->message;
+        Json k = Json::array();
+        for (const auto& d : stageFailure->kept) {
+            Json o = Json::object();
+            o["stage"] = d.stage;
+            o["branch"] = d.branch;
+            o["revision"] = d.revision;
+            o["unfinished"] = d.unfinished;
+            k.push(o);
+        }
+        f["kept"] = k;
+        j["stage_failure"] = f;
+    }
+    auto stopJson = [](const TimeStop& stop) {
         Json t = Json::object();
-        t["message"] = timeStop->message;
+        t["message"] = stop.message;
         Json cs = Json::array();
-        for (int c : timeStop->completeSections) cs.push(Json(c));
+        for (int c : stop.completeSections) cs.push(Json(c));
         t["complete_sections"] = cs;
-        t["last_complete_section"] = timeStop->lastCompleteSection ? Json(*timeStop->lastCompleteSection) : Json();
+        t["last_complete_section"] = stop.lastCompleteSection ? Json(*stop.lastCompleteSection) : Json();
         Json rem = Json::array();
-        for (const auto& r : timeStop->remaining) {
+        for (const auto& r : stop.remaining) {
             Json o = Json::object();
             o["section"] = r.section;
             o["track"] = r.track;
@@ -375,8 +393,10 @@ Json FullSongReport::toJson() const {
             rem.push(o);
         }
         t["remaining"] = rem;
-        j["time_stop"] = t;
-    }
+        return t;
+    };
+    if (timeStop) j["time_stop"] = stopJson(*timeStop);        // MG-1631: only after a time stop, so other reports keep their bytes
+    if (cancelStop) j["cancel_stop"] = stopJson(*cancelStop);  // MG-3028: only after a cancel
     return j;
 }
 
@@ -412,6 +432,15 @@ struct Stage {
     const char* name;
     std::vector<std::vector<TaskKind>> batches;  // run one after the other; a later batch reads the earlier one's merged draft
 };
+
+// MG-1237: harmony and lead windows cover the same bars. In one batch the lead would be written against the harmony
+// before the merge and held back as context_stale, so the lead windows run after the harmony windows are merged.
+const std::vector<Stage>& workflowStages() {
+    static const std::vector<Stage> stages{{"foundation", {{TaskKind::Harmony}, {TaskKind::Motif}}},
+                                           {"rhythm", {{TaskKind::Bass, TaskKind::Rhythm}}},
+                                           {"orchestration", {{TaskKind::Orchestration}}}};
+    return stages;
+}
 
 // The windows of one parallel batch: even or odd windows of the given kinds. MG-4432: a harmony batch holds one track,
 // because two harmony tracks over the same bars would hold each other back (MG-1237); the second is written after the
@@ -455,6 +484,27 @@ private:
     std::map<std::string, std::string> codes_;
 };
 
+// MG-3028: the caller's cancel check. The parts run on several threads: it is asked by one at a time, and never again once
+// it has answered true.
+class CancelCheck {
+public:
+    explicit CancelCheck(std::function<bool()> asked) : asked_(std::move(asked)) {}
+    bool ask() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        hit_ = hit_ || (asked_ && asked_());
+        return hit_;
+    }
+    bool hit() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return hit_;
+    }
+
+private:
+    std::function<bool()> asked_;
+    std::mutex mutex_;
+    bool hit_ = false;
+};
+
 // Wraps the provider of one window: sends nothing once the song has stopped, and stops the song on a refusal. A tool
 // conversation sends through it too, so every turn is covered.
 class StopOnRefusalProvider final : public ai::ModelProvider {
@@ -463,10 +513,12 @@ public:
     std::string name() const override { return inner_.name(); }
     bool isMock() const override { return inner_.isMock(); }
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    void countIn(WindowAttempt& attempt) { attempt_ = &attempt; }  // MG-3020
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         if (stop_.stopped())
             return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, kSongStoppedCode, "the song stopped; nothing was sent"));
         ai::StructuredResponse r = inner_.send(req);
+        count(r);
         if (isRefusal(r)) stop_.declined(key_, r.ok ? std::string("refusal") : r.failure.code);
         return r;
     }
@@ -476,8 +528,16 @@ public:
 
 private:
     ai::ModelProvider& inner_;
+    void count(const ai::StructuredResponse& r) {
+        if (!attempt_) return;
+        const std::string& code = r.failure.code;
+        if (r.ok || r.usage.reported || !ai::failedBeforeSending(r.failure)) attempt_->requestsSent = attempt_->requestsSent.value_or(0) + 1;
+        // These can come before or after the sending, so a count of 0 would claim too much.
+        else if (attempt_->requestsSent.value_or(0) == 0 && (code.rfind("cli.", 0) == 0 || code.rfind("response.", 0) == 0)) attempt_->requestsSent.reset();
+    }
     SongStop& stop_;
     std::string key_;
+    WindowAttempt* attempt_ = nullptr;
 };
 
 struct WindowEnd {
@@ -635,12 +695,12 @@ public:
         now_.notAccepted = notAccepted;
         send("running");
     }
-    void end(std::size_t written, std::size_t deferred, std::size_t notAccepted) {
+    void end(std::size_t written, std::size_t deferred, std::size_t notAccepted, bool failed = false) {
         if (!options_.onStage) return;
         now_.written = written;
         now_.deferred = deferred;
         now_.notAccepted = notAccepted;
-        send(deferred == 0 ? "done" : (written + notAccepted == 0 ? "deferred" : "partly deferred"));
+        send(failed ? "failed" : deferred == 0 ? "done" : (written + notAccepted == 0 ? "deferred" : "partly deferred"));
     }
 
 private:
@@ -687,6 +747,21 @@ Status refuseComposeOnLocks(const Composition& head, const LockSummary& locks, c
 
 }  // namespace
 
+std::string StageFailure::text() const {
+    std::string t = "The compose stopped in the " + stage + " stage: " + code + ": " + message + ". Kept drafts:";
+    for (const auto& d : kept) t += "\n  " + d.stage + (d.unfinished ? " (unfinished)" : "") + ": draft branch " + d.branch;
+    return t;
+}
+
+std::vector<std::size_t> windowRunOrder(const std::vector<StudyWindow>& windows) {
+    std::vector<std::size_t> order;
+    for (const auto& stage : workflowStages())
+        for (int parity = 0; parity < 2; ++parity)
+            for (const auto& batch : stageBatches(windows, stage, parity))
+                for (const StudyWindow* w : batch) order.push_back(static_cast<std::size_t>(w - windows.data()));
+    return order;
+}
+
 Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const FullSongOptions& options) {
     using R = Result<FullSongReport>;
     if (options.workers < 1 || options.workers > kMaxParallelWorkers || options.maxRepairs < 0 || options.maxRepairs > kMaxWorkflowRepairs ||
@@ -701,6 +776,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     if (options.variant != WorkflowVariant::Offline)
         if (auto no = ai::privateRefusal(ai::SongContent::askedIn(privateMarks))) return *no;
     SharedBudget budget(options.budget, options.clock);  // MG-1631: the time limit counts from the start of the compose
+    auto cancel = std::make_shared<CancelCheck>(options.cancelRequested);  // MG-3028
     gen::ComposeReport made;
     auto ref = gen::composeSong(options.request ? *options.request : referenceStudyRequest(), &made);
     if (!ref.ok()) return R::fail("orch.fullsong.reference", ref.error().message);
@@ -738,21 +814,40 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
 
     SongStop songStop;  // MG-1370
     std::atomic<std::int64_t> toolCalls{0}, repairs{0};
-    int clipped = 0;
-    for (const auto& w : windows) (void)windowPatch(reference, w, &clipped);
     // MG-1134: one record per window; each job writes only its own entry, so the workers need no lock.
     std::map<std::string, WindowReport> records;
-    for (const auto& w : windows) records[w.key].window = w;
+    std::set<std::string> nothingToWrite;  // MG-3020: windows of the engine for bars in which the track rests; no stop makes them missing
+    int clipped = 0;
+    for (const auto& w : windows) {
+        const bool nothingPlanned = windowPatch(reference, w, &clipped).add.empty();
+        WindowReport& r = records[w.key];
+        r.window = w;
+        // MG-3020: until its turn comes, a window was not asked for. It keeps this when the song stops before it.
+        r.provider = options.variant != WorkflowVariant::Offline && (!options.providerWindows || options.providerWindows(w));
+        r.outcome = !r.provider && nothingPlanned ? JobOutcome::Analysis : JobOutcome::Cancelled;
+        if (r.outcome == JobOutcome::Cancelled) r.errorCode = kSongStoppedCode;
+        else nothingToWrite.insert(w.key);
+    }
     report.clippedNotes = static_cast<std::size_t>(clipped);
 
-    // MG-1237: harmony and lead windows cover the same bars. In one batch the lead would be written against the harmony
-    // before the merge and held back as context_stale, so the lead windows run after the harmony windows are merged.
-    const std::vector<Stage> stages{{"foundation", {{TaskKind::Harmony}, {TaskKind::Motif}}},
-                                    {"rhythm", {{TaskKind::Bass, TaskKind::Rhythm}}},
-                                    {"orchestration", {{TaskKind::Orchestration}}}};
     std::map<std::string, WindowEnd> ends;  // MG-4432: how each window's job ended
-    const auto ended = [&] { return songStop.stopped() || report.draftMoved; };  // MG-5362: nothing more is asked
-    for (const auto& stage : stages) {
+    // MG-1457: the drafts written so far (plan, then each completed stage), kept when a later stage fails.
+    std::vector<KeptDraft> kept{{"plan", base.value().branch.name, base.value().revision.id.str()}};
+    std::optional<StageFailure> failed;
+    // Off: the error is returned unchanged. On: the failure is recorded and the stage loop ends.
+    // The parts of the group that failed are failed parts: they may have been sent, so they never read as not asked for.
+    auto stageError = [&](const std::string& stage, const Error& e, const std::vector<RoleJob>& group) -> std::optional<Error> {
+        if (!options.salvageOnStageFailure) return e;
+        failed = StageFailure{stage, e.code, e.message, {}};
+        for (const auto& job : group) {
+            records[job.key].outcome = JobOutcome::Failed;
+            records[job.key].errorCode = e.code;
+            ends[job.key] = WindowEnd{JobOutcome::Failed, e.code};
+        }
+        return std::nullopt;
+    };
+    const auto ended = [&] { return songStop.stopped() || report.draftMoved || failed; };  // MG-5362, MG-1457: nothing more is asked
+    for (const auto& stage : workflowStages()) {
         if (ended()) break;
         StageReport sr;
         sr.name = stage.name;
@@ -785,7 +880,6 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                     } else {
                         job.providerProfile = report.mock ? "mock" : "provider";
                         job.model = report.mock ? "scripted-mock" : "provider";
-                        record->provider = true;
                         const IngestScope scope = job.scope;
                         job.work = [&options, &toolCalls, &repairs, &songStop, &privateMarks, w, scope, record](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
                             std::unique_ptr<ai::ModelProvider> provider = options.providers();
@@ -833,6 +927,8 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                 std::string text;
                                 std::optional<DraftCheck> checked;  // P+ checks its drafts inside the attempt
                                 WindowAttempt& att = record->attempts.emplace_back();
+                                if (!options.toolLoopRunner) att.requestsSent = 0;
+                                guarded.countIn(att);
                                 const auto failed = [&att](const ai::ProviderFailure& f) {
                                     att.failureCode = f.code;
                                     att.failureKind = f.kind;
@@ -935,16 +1031,30 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                 if (jobs.empty()) continue;
                 // MG-1631: every window checks the time limit before it starts; a refused window writes nothing.
                 for (auto& job : jobs)
-                    job.work = [inner = std::move(job.work), limit = options.budget.maxWallMs](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
-                        if (shared.timeUp())
+                    job.work = [inner = std::move(job.work), limit = options.budget.maxWallMs, free = nothingToWrite.count(job.key) > 0](
+                                   const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
+                        if (shared.timeUp() && !free)
                             return Error{"orch.parallel.budget_time", "the time limit of " + std::to_string(limit) + " ms was reached before this part started"};
                         return inner(b, shared);
                     };
+                // MG-3028: the caller's cancel check is asked first; once it answers true no further part starts. A part that was
+                // already sent finishes with its repairs: the shared budget itself is not cancelled.
+                if (options.cancelRequested)
+                    for (auto& job : jobs)
+                        job.work = [inner = std::move(job.work), cancel, free = nothingToWrite.count(job.key) > 0](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
+                            if (cancel->ask() && !free) {
+                                return Error{"orch.parallel.cancelled", "the compose was cancelled before this part started"};
+                            }
+                            return inner(b, shared);
+                        };
                 ParallelOptions po;
                 po.workers = options.workers;
                 po.storeJobCandidates = false;  // the merged draft is the stage's durable result
                 auto br = runParallelBatch(service, ids, plan.value(), base.value(), jobs, budget, po);
-                if (!br.ok()) return br.error();
+                if (!br.ok()) {
+                    if (auto e = stageError(stage.name, br.error(), jobs)) return *e;
+                    break;
+                }
                 tally(sr, br.value());
                 progress.counts(writtenParts(sr), sr.budgetExhausted, notAcceptedParts(sr));
                 for (const auto& j : br.value().jobs) {
@@ -956,18 +1066,27 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                 if (br.value().baseMoved) {  // MG-5362: the changed draft is the newest one, so it is the one the song names
                     report.draftMoved = true;
                     auto now = service.snapshot(base.value().branch.name);
-                    if (!now.ok()) return now.error();
+                    if (!now.ok()) {
+                        if (auto e = stageError(stage.name, now.error(), jobs)) return *e;
+                        break;
+                    }
                     base = std::move(now);
                 } else if (br.value().mergedBranch) {
                     auto next = service.snapshot(*br.value().mergedBranch);
-                    if (!next.ok()) return next.error();
+                    if (!next.ok()) {
+                        if (auto e = stageError(stage.name, next.error(), jobs)) return *e;
+                        break;
+                    }
                     base = std::move(next);
                 }
             }
         sr.draftBranch = base.value().branch.name;
         sr.draftHash = base.value().revision.envelopeHash;
         report.stages.push_back(sr);
-        progress.end(writtenParts(sr), sr.budgetExhausted, notAcceptedParts(sr));
+        // MG-1457: of a failed stage only a draft that holds something new is kept, and it is called unfinished.
+        if (!failed || kept.back().revision != base.value().revision.id.str())
+            kept.push_back({stage.name, base.value().branch.name, base.value().revision.id.str(), failed.has_value()});
+        progress.end(writtenParts(sr), sr.budgetExhausted, notAcceptedParts(sr), failed.has_value());
     }
 
     // ---- MG-1631: time stop record (the merged windows stay on the drafts; the rest is listed apart) ----
@@ -997,6 +1116,32 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         }
     }
 
+    // ---- MG-3028: cancel stop record (the parts written before the cancel stay on the drafts) ----
+    if (cancel->hit()) {
+        CancelStop cs;
+        std::map<int, bool> complete;
+        for (const auto& w : windows) {
+            const WindowReport& r = records[w.key];
+            auto [it, fresh] = complete.emplace(w.section, true);
+            (void)fresh;
+            if (r.outcome != JobOutcome::Merged && r.outcome != JobOutcome::Analysis) it->second = false;
+            // Only what the cancel stopped: a part that was not asked for after a declined request is cancelled too (MG-1370).
+            if (r.outcome == JobOutcome::Cancelled && r.errorCode != kSongStoppedCode) {
+                const char* stage = (w.kind == TaskKind::Harmony || w.kind == TaskKind::Motif) ? "foundation"
+                                    : (w.kind == TaskKind::Bass || w.kind == TaskKind::Rhythm)  ? "rhythm"
+                                                                                                : "orchestration";
+                cs.remaining.push_back({w.section, w.track, w.fromBar, w.toBar, stage, w.key});
+            }
+        }
+        if (!cs.remaining.empty()) {
+            for (const auto& [section, done] : complete)
+                if (done) cs.completeSections.push_back(section);
+            if (!cs.completeSections.empty()) cs.lastCompleteSection = cs.completeSections.back();
+            cs.message = "the compose was cancelled; it stopped before the next part";
+            report.cancelStop = std::move(cs);
+        }
+    }
+
     // MG-4274: what the generator said holds for the windows it filled; a provider's window and one not written have no engine.
     report.engineSwaps = gen::engineSwaps(made);
     for (const auto& w : windows) {
@@ -1009,6 +1154,11 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         if (const auto it = songStop.codes().find(w.key); !report.stop && it != songStop.codes().end())
             report.stop = StopRecord{w.key, w.track, w.fromBar, w.toBar, it->second};
 
+    if (failed) {  // MG-1457: the song is the last kept draft
+        failed->kept = kept;
+        report.stageFailure = std::move(failed);
+    }
+
     // ---- final draft and review ----
     const ws::Snapshot finalDraft = base.value();
     report.finalBranch = finalDraft.branch.name;
@@ -1017,6 +1167,18 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     if (report.timeStop) {  // MG-1631: no review after a time stop
         report.critiqueStop = kTimeStopCritique;
         report.critiqueDetail = "the review stage did not run: the time limit was reached";
+        if (options.critiqueRounds > 0) {
+            progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
+            progress.end(0, static_cast<std::size_t>(options.critiqueRounds), 0);
+        }
+    } else if (report.stageFailure && !report.cancelStop) {  // MG-1457: no review after a stage failure
+        if (options.critiqueRounds > 0) {
+            progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
+            progress.end(0, static_cast<std::size_t>(options.critiqueRounds), 0);
+        }
+    } else if (report.cancelStop || cancel->ask()) {  // MG-3028
+        report.critiqueStop = kCancelStopCritique;
+        report.critiqueDetail = "the review stage did not run: the compose was cancelled";
         if (options.critiqueRounds > 0) {
             progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
             progress.end(0, static_cast<std::size_t>(options.critiqueRounds), 0);
@@ -1038,12 +1200,18 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         cc.options.margin = 0.0;
         cc.options.seed = 1;
         cc.engineSwaps = &report.engineSwaps;
+        if (options.cancelRequested) cc.cancelRequested = [&cancel] { return cancel->ask(); };
         auto cr = DurableCritiqueLoop(service).run(cc);
         if (!cr.ok()) return cr.error();
         report.critiqueStop = cr.value().stop ? cr.value().stop->stop : std::string("unfinished");
         report.roundsRun = cr.value().rounds.size();  // MG-834: the stop is reported with its detail, never silently
         report.critiqueDetail = cr.value().stop ? cr.value().stop->detail + " (" + std::to_string(cr.value().stop->finalFindings) + " findings left)"
                                                 : std::string("the loop did not record a stop");
+        if (cancel->ask()) {  // MG-3028: also when it came during the last round
+            report.critiqueStop = kCancelDuringCritique;
+            report.critiqueDetail = "the compose was cancelled during the review; " + std::to_string(report.roundsRun) + " of " +
+                                    std::to_string(options.critiqueRounds) + " review rounds ran, and the song is whole";
+        }
         StageReport rv;
         rv.name = "review";
         rv.jobs = cr.value().rounds.size();

@@ -88,10 +88,36 @@ struct RequestRecord {
     std::int64_t inputTokens = 0, outputTokens = 0, wallMs = 0;
 };
 
-// Window class of data-model.md "Window class".
-std::string windowClass(const WindowReport& w);
+// The default of `requests` below: the caller has no request log. An empty log, on the other hand, says that nothing was sent.
+inline const std::vector<RequestRecord> kNoRequestLog;
+
+// Window class of data-model.md "Window class". MG-3020: not_sent only when no request of the window left; stopped_after_sending
+// when one had left before a stop refused the next one; unknown when that can't be told.
+std::string windowClass(const WindowReport& w, const std::vector<RequestRecord>& requests = kNoRequestLog);
 bool windowAccepted(const WindowReport& w);
-Json windowOutcomesJson(const std::vector<WindowReport>& windows);
+// MG-3020 (contracts/window-state.md of specs/3020-...): whether a window was accepted, attempted or never attempted. It was
+// attempted as soon as one request of it was sent, in this process or an earlier one, also when a later one was refused.
+// Why a never-attempted window was not sent, the first that fits: time_stop, budget (the shared budget), cancel, halt (the
+// run's own stops, a song that stopped, a window whose turn never came), before_sending. The offline engine sends nothing:
+// its window was attempted when its turn came.
+// An engine window for bars in which its track has nothing to play. It is no part of the song: never missing, never listed.
+bool nothingPlanned(const WindowReport& w);
+// Unknown: without a request log, for a part of the AI service whose attempt ended in a refusal before sending and doesn't
+// say how many requests had left before (WindowAttempt::requestsSent).
+enum class WindowAttemptState { Accepted, Attempted, NeverAttempted, Unknown };
+std::string_view windowAttemptStateName(WindowAttemptState s);  // accepted | attempted | never_attempted | unknown
+struct WindowState {
+    WindowAttemptState state = WindowAttemptState::Attempted;
+    std::string notSentReason;  // never attempted only
+};
+WindowState windowAttemptState(const WindowReport& w, const std::vector<RequestRecord>& requests = kNoRequestLog, const TimeStop* timeStop = nullptr);
+// Every entry: window, index, route, status, class, attempts, tool_calls, stopped_at_tool_limit, notes_added (as before),
+// attempt_state and, never attempted, not_sent_reason. Accepted and attempted windows have source_response: a provider
+// window's request ({"source": "provider", "recorded": true, request_id, text_sha256, stop_reason, failure_code}: the one
+// whose answer was merged, else the last one sent; {"source": "provider", "recorded": false} when `requests` has none), an
+// offline window {"source": "offline_engine"}. nothing_planned: true only when it holds.
+Json windowOutcomesJson(const std::vector<WindowReport>& windows, const std::vector<RequestRecord>& requests = kNoRequestLog,
+                        const TimeStop* timeStop = nullptr);
 
 struct RunIdentity {
     std::string runLabel, binaryIdentity, actualRunLabel, actualBinaryIdentity;

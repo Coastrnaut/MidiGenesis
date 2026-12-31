@@ -18,7 +18,7 @@
 
 **Independent test**: `backlog.mg_3034.ac01_rejected_and_stopped_listed`.
 
-- [ ] T003 [US1] Create src/orchestration/run_timeline.cpp: order the windows by (stage rank foundation 0, rhythm 1, orchestration 2 from TaskKind as the time-stop code; `index % 2`; position in the input), keep `!windowAccepted(w)`, mark rejected when `windowClass(w)` is conflict, rejected_answer, truncated, refused or loop_limit and stopped otherwise; fill counts
+- [ ] T003 [US1] Create src/orchestration/run_timeline.cpp: order the windows by `windowRunOrder` (full_song_workflow.h, the workflow's own stages and batches), keep `!windowAccepted(w)`, mark rejected when `windowClass(w)` is conflict, rejected_answer, truncated, refused or loop_limit and stopped otherwise; fill counts
 - [ ] T004 [P] [US1] Create tests/core_standalone/run_timeline_check.cpp mode `listed`: the planted 12-window run of spec US1 (parts 1, 2, 4-6 accepted; part 3 rejected_answer; parts 7-12 not_sent with a spend refusal code), built as WindowReports with their windows; the timeline holds exactly positions 3 and 7-12 with the right marks; an empty input gives an empty timeline and no cascade; print `run_timeline_check: OK listed`
 
 ## Phase 4: User Story 2 - earliest cascading failure (P1)
@@ -34,6 +34,8 @@
 - [ ] T008 Mode `planted`: an oracle `timelineHolds(timeline, windows)` recomputing from the windows; it rejects four planted timelines (entry 3 removed, entry 7 marked rejected, cascade at 3, cascade at 8) and accepts the real one; print `run_timeline_check: OK planted`
 - [ ] T009 Register in tests/workspace/CMakeLists.txt beside the full-song tests: `mg_test_program(mg_core_tests run_timeline_check core_standalone/run_timeline_check.cpp)`, link mg_core, `mg_apply_flags`, and `backlog.mg_3034.ac01_rejected_and_stopped_listed` (listed), `backlog.mg_3034.ac01_earliest_cascading_failure` (cascade), `backlog.mg_3034.ac01_planted_timeline_rejected` (planted), each with PASS_REGULAR_EXPRESSION `run_timeline_check: OK <mode>`
 - [ ] T010 Create tests/cli/compose_run_timeline.cmake (modelled on tests/cli/compose_progress.cmake, inputs -DWS= -DROOT= -DWORK=): an offline `midigenesis_ws compose --json` (all windows accepted) has no `run_timeline` key and its text output has no "timeline:" line; register it in tests/cli/CMakeLists.txt beside cli.compose_locked as `backlog.mg_3034.ac01_all_accepted_output_unchanged` with TIMEOUT 900; the existing cli.compose_* tests must still pass unchanged
+
+- [ ] T013 Mode `order` (FR-002, SC-004): a compose with one worker whose every answer is rejected; the timeline has the order in which the parts were checked; and the time-limit case of tests/cli/compose_progress.cmake lists the parts left
 
 ## Phase 6: Polish
 

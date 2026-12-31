@@ -18,6 +18,8 @@
 #include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/ai/toolloop.h"
 
+#include "midigenesis/ai/budget.h"
+
 using namespace mg;
 using namespace mg::ai;
 using namespace mg::clibridge;
@@ -284,6 +286,7 @@ private slots:
             sameLoopFields(viaApi(s, opts), out.result);
             QCOMPARE(out.result.toolCallsExecuted, budget);
             QCOMPARE(out.result.failure.code, std::string("tool.loop_limit"));
+            QVERIFY(!failedBeforeSending(out.result.failure));  // MG-3020
             QCOMPARE(out.record["stop"].asString(), std::string("limit_reached"));
             QCOMPARE(out.record["max_turns_control"].asString(), std::string("enforced_by_parent"));
             QVERIFY(out.record["calls_held"].asInt(0) > 0);  // the bad order really happened
@@ -383,6 +386,7 @@ private slots:
         const auto refused = runCliToolLoop(startRequest(), cellTools(), opts, ro, inv);
         QVERIFY(!refused.result.ok);
         QCOMPARE(refused.result.failure.code, std::string("cli.flags_missing"));
+        QVERIFY(!failedBeforeSending(refused.result.failure));  // MG-3020: the loop itself had run
         QVERIFY(refused.result.failure.message.find("--resume") != std::string::npos);
         QCOMPARE(refused.record["final_turn"].asString(), std::string("not_sent"));
         QCOMPARE(inv.invocations.size(), std::size_t{1});
@@ -402,6 +406,7 @@ private slots:
         const auto out = runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("swap.json"), inv);
         QVERIFY(!out.result.ok);
         QCOMPARE(out.result.failure.code, std::string("cli.model_swap"));
+        QVERIFY(!failedBeforeSending(out.result.failure));  // MG-3020: the program had run
     }
     // US3 scenario 3 / FR-006, SC-003: no result event = uncertain; never restarted.
     void noResultIsUncertainNoRestart() {
