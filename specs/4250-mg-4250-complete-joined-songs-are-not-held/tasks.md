@@ -164,6 +164,6 @@ Results (logs and patches are kept outside the repository, in MidiGenesis-tmp/mg
 
 ## Phase 8: Convergence
 
-- [ ] T030 Make `factory reprove` name the BAR rule version that the record holds also for a song a person accepted (read `joined.bar_rule_version`, not only the warning words) in src/orchestration/factory_reprove.cpp, with a case in tests/core_standalone/factory_reprove_check.cpp per FR-016 (partial)
+- [ ] T030 Make `factory reprove` name the BAR rule version that the record holds also for a song a person accepted (read `joined.bar_rule_version`, not only the warning words) in src/orchestration/factory_reprove.cpp, with a case in tests/core_standalone/factory_reprove_check.cpp per FR-016 (partial) (built 2026-12-31: the acceptance keeps the number, `factory record from-cell` writes it to the song's record, and reprove reads it; songs filed before are named by their warning only)
 - [ ] T031 Add a registered docs place check that docs/cli/README.md says how bars are counted and that the rule does not show that nothing is missing per FR-011 (partial)
 - [ ] T032 Add a test that a continued song judged by the bar rule leaves the request text and its sha256 unchanged and causes no new send per FR-010 (partial) (as built 2026-12-31: the request is compared with that of an arm without `allow_continuation`, so a program that tells the model of the rule is red, planted-4250-request-names-rule.patch; the file's time shows a second write also of the same bytes, planted-4250-request-written-again.patch)

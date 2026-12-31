@@ -353,8 +353,10 @@ Json withAcceptedJoin(const fs::path& dir, Json r) {
     if (!a.ok() || a.value()["schema"].asString() != kAcceptanceSchema || !r["joined"].isObject() || r["class"].asString() != "ok") return r;
     const Json& before = r;  // read only: [] on a changeable object would add the key
     const Json checks = before["joined"]["checks"];
+    const auto barRule = before["joined"]["bar_rule_version"].asInt();
     r["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", a.value()["joined_sha256"]}, {"parent_sha256", r["reply_sha256"]},
                                   {"seams", a.value()["seams"]}, {"accepted_by", a.value()["author"]}});
+    if (barRule > 0) r["joined"]["bar_rule_version"] = Json(barRule);  // MG-4250 FR-016: the version that held the song
     if (checks.isObject()) r["joined"]["checks"] = checks;  // MG-4251: the signs stay beside the person's name
     if (r["state"].asString() == "held") r["state"] = Json("replied");
     return r;

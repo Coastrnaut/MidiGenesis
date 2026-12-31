@@ -344,6 +344,7 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
         t["pieces"] = a["continuation"]["pieces"].isInt() ? a["continuation"]["pieces"] : a["turns"];
         t["num_turns"] = a["continuation"]["num_turns"];
         if (a["joined"]["accepted_by"].isString()) t["accepted_by"] = a["joined"]["accepted_by"];
+        if (const auto v = a["joined"]["bar_rule_version"].asInt(); v > 0) t["bar_rule_version"] = v;  // MG-4250 FR-016: also of a held song that a person accepted
         if (!chosen.warnings.empty()) {
             Json w = Json::array();
             for (const auto& x : chosen.warnings) w.push(x);

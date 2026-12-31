@@ -177,10 +177,13 @@ MG_TEST_MAIN_ARGS(factory_reprove_check, int argc, char** argv) {
                                    R"("joined at a line end after line 4 of joined.txt, accepted by the BAR rule, version 2, not by a person"]}}})";
         write(root / "songs" / "judged" / "record.json", header);
         write(root / "songs" / "earlier" / "record.json", R"({"purpose":"dev","from_cell":{"text":{"warnings":["joined at line 4 of joined.txt, accepted by the BAR rule, not by a person"]}}})");
-        auto judged = run(R"({"schema":"mg.factory.reprove.plan/1","items":[{"id":"j","kind":"song","dir":"songs/judged"},{"id":"e","kind":"song","dir":"songs/earlier"}]})", "outBar");
+        write(root / "songs" / "person" / "record.json", R"({"purpose":"dev","from_cell":{"text":{"bar_rule_version":2,"accepted_by":"Tester","warnings":["joined at line 4 of joined.txt, accepted by Tester"]}}})");
+        auto judged = run(R"({"schema":"mg.factory.reprove.plan/1","items":[{"id":"j","kind":"song","dir":"songs/judged"},{"id":"e","kind":"song","dir":"songs/earlier"},{"id":"p","kind":"song","dir":"songs/person"}]})", "outBar");
         check(judged.ok() && judged.value().report["results"].asArray().at(0)["bar_rule_version"].asInt() == 2 &&
                   !judged.value().report["results"].asArray().at(1).contains("bar_rule_version"),
               "a result names version 2, and a record without a number gets none");
+        check(judged.ok() && judged.value().report["results"].asArray().at(2)["bar_rule_version"].asInt() == 2,
+              "a song that the rule held and a person accepted names the version, too");
         std::ifstream kept(root / "songs" / "judged" / "record.json", std::ios::binary);
         check(std::string((std::istreambuf_iterator<char>(kept)), std::istreambuf_iterator<char>()) == header, "the song record is not rewritten");
         // The same folder again is refused; so is a folder inside a song folder.

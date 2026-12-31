@@ -433,10 +433,12 @@ Result<Plan> readPlan(const std::string& path) {
 
 void reproveProvenance(const Plan& plan, const Json& it, const fs::path& adir, const Json& fresh, const std::string& midiSha, Json& r);
 
-// MG-4250 FR-016: the version of the BAR rule in a filed song's warnings, as `factory record from-cell` wrote them ("accepted by the
-// BAR rule, version 2, not by a person"). 0: the record names none. Only read, never replaced by today's number.
+// MG-4250 FR-016: the version of the BAR rule that a filed song's record names: its own field, also for a song that the rule held and a
+// person accepted, or the older records' warning ("accepted by the BAR rule, version 2, not by a person"). 0: the record names none.
+// Only read, never replaced by today's number.
 std::int64_t barRuleVersionOf(const Json& header) {
     const std::string words = "accepted by the BAR rule, version ";
+    if (const auto version = header["from_cell"]["text"]["bar_rule_version"].asInt(); version > 0) return version;
     const Json& warnings = header["from_cell"]["text"]["warnings"];
     if (!warnings.isArray()) return 0;
     for (const auto& w : warnings.asArray()) {
