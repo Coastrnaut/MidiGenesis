@@ -31,8 +31,9 @@ struct PlayingTrack {
     int shortGates = 0;              // notes that sound for less than half their place
     int overlaps = 0;                // notes that still sound when a later one starts
     int samePitchOverlaps = 0;       // of these: the same pitch is struck again
-    // MG-3378: the time at least one note sounds by its written length, and the pedal-sustained time (the pedal_held
-    // time above), in beats and seconds, reported apart, never summed. All >= 0.
+    // MG-3378: the time at least one note sounds by its written length, and the pedal-sustained time (from the end
+    // of a note while the pedal, already down then, still holds it; a pedal that holds nothing counts 0, so it can be less
+    // than the pedal_held time above), in beats and seconds, reported apart, never summed. All >= 0.
     double noteBeats = 0, noteSeconds = 0, pedalSustainedBeats = 0, pedalSustainedSeconds = 0;
 };
 
