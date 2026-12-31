@@ -28,7 +28,7 @@ create` asks before it saves anything whether its start version holds AI notes, 
 
 **Constraints**: core stays Qt-free; no provider call in a test; sent texts and consent sentences unchanged; the refusal code stays `ws.service.ai_notes_protected`
 
-**Scale/Scope**: about 9 source files, 3 test files, 2 public pages
+**Scale/Scope**: about 13 source files, 3 test files, 2 public pages
 
 ## Constitution Check
 
@@ -50,9 +50,12 @@ After the design: no change, no violation.
 2. **Service** (`include/midigenesis/workspace/service.h`, `src/workspace/service.cpp`): the form of `commitOnNewBranch` with the person and the step's id. It refuses a person who
    is not one in an interactive program (`ws.service.not_permitted`), as `createRunBranch` does. The rule in `prepare` is MG-4447's and is not touched.
 3. **Candidate store** (`candidate_store.h/.cpp`): `CandidateStoreOptions` gets the same optional step and hands it on.
-4. **Who gives the step**: `composer_session.cpp` at both places (the session's id, `ws::Actor::user()`); `contextual_actions.cpp` for the provider and the offline route (the action's id) and
+4. **Who gives the step**: `composer_session.cpp` at both places (the ID of the session's run, `ws::Actor::user()`); `contextual_actions.cpp` for the provider and the offline route (the action's id) and
    `variant_jobs.cpp` (the job's id). Both take the person from the window's request (`ContextActionRequest`, `VariantRunOptions`), not from the task's actor, because the
    task's actor can't tell a program from a person. `context_action_dialog` and `variant_generation_panel` set it (`context_ai_actions` only opens the dialog).
+   Decision (lead, 2026-12-23): the session's step is marked with the run ID, provided one run never spans two stored sessions.
+   By reading, that holds in `composer_session.cpp`: every start takes a new run ID (`newRunId`). Only Resume keeps the ID, and it takes the stored session from the same resume record.
+   A session restored after reopening has no run and stores no candidate; approving there uses the candidates stored before. One stored session may have several runs.
 5. **Refused all the same**: `contextual_actions.cpp`: when the song refuses an answer (every code but those of the store itself: `ws.store.*`, `ws.blob.*`, `ws.id.*` and `ws.service.read_only`; one function, `isStoringTrouble`), it goes through `keepRefused` with the refusal's code and
    sentence, and the next alternative goes on. A store error stops as today. `variant_jobs.cpp` `finish`: the same refusal becomes a result row (Refused, code, words, requests and
    tokens counted) and a kept refused answer, instead of returning before the row is written.
@@ -60,7 +63,10 @@ After the design: no change, no violation.
    and before `createBranch`: the start version is the draft's head when the flow exists, else the head of `--branch`. When it holds AI notes and (a provider is given, the plan step isn't
    reached and the call goes past brief) or (generate isn't reached and the call goes to it): refuse. Reading the draft comes first, the new branch after. The plan file is written at review
    already when `--until review` is given. `studio_core.cpp`: `ws.service.ai_notes_protected` ends with exit 7 (today 3, the default of unknown codes).
-7. **Pages**: `docs/guides/ai-composer.md`, `docs/cli/README.md`; the generated command list when its text changes.
+7. **Apply MGL plan** (`src/gui/mgl_editor.cpp:586`, `src/gui/document.cpp` `commitPlan`, `src/workspace/plan_bridge.cpp` `compilePlan`): `CompileRequest::personAccepts`, set by the editor's Apply only (not by Load MGL plan, `composer_workbench.cpp:263`). It
+   becomes a field of `ChangeRequest` that `checkAiChartNotes` honours only for a person in an interactive program. The compiled song takes over the writer's name (`mgchart.writer`); the chart's text and its fingerprint aren't taken over, because the notes no longer come from it. After that
+   the rule must protect the compiled notes: today it looks for notes that name a chart line (`chart_project.cpp:275`), so in a song with a writer and no chart text all notes count.
+8. **Pages**: `docs/guides/ai-composer.md`, `docs/cli/README.md`; the generated command list when its text changes.
 
 ## Neighbours in the same files
 

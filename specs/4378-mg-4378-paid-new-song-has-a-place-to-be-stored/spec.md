@@ -47,9 +47,11 @@ Unattended run: each question was answered with the careful default (lead's stan
 - Q: Is every draft line free from the rule now? → A: No. Only the first version of a line that the studio makes for one answer of an AI step the person
   started, stored in the same step as the line. Every later change of that line by an engine, an agent or a script is refused as today.
 - Q: Do agents outside the studio (the MCP server) and commands of the command line get the exception? → A: No, they are refused as today. The studio pays
-  for none of the MCP answers, and MG-4447 gives lines made by an agent or a script no mark either. Opening it for them is a question for the lead.
+  for none of the MCP answers, and MG-4447 gives lines made by an agent or a script no mark either. Decided by the lead on 2026-12-23: they don't get it.
 - Q: What does `studio song create` do in such a song? → A: It is refused before anything is asked, booked or saved, and names the ways on. It is a command,
-  not a step in the studio, so it gets no exception.
+  not a step in the studio, so it gets no exception. Confirmed by the lead on 2026-12-23.
+- Q: Is **Apply MGL plan** in the plan editor the person's acceptance? → A: Yes, decided by the lead on 2026-12-23. The person presses Apply on a plan that they have in front of them. The new version
+  keeps the mark that the notes come from an AI. The same plan applied by a command, a script or an agent is refused as today.
 - Q: What about a plan that `song create` already bought in such a song? → A: It stays in the song, and the person can write it to a file and use it in
   another song without paying again.
 - Q: Does Approve change? → A: No. Approving is the person's acceptance that the rule asks for, and it works today.
@@ -59,6 +61,13 @@ Unattended run: each question was answered with the careful default (lead's stan
 - Q: What does `song create` do in such a song when it asks no provider and stops before generate? → A: It works as today: it is free and shows a plan.
 - Q: What happens to an alternative of Vary that was left "interrupted" by this fault before the repair? → A: It stays as it is. Continue asks the person first that
   it may have been charged, as today; nothing is asked by itself.
+
+### Session 2026-12-31 (taken over onto today's main, group U4)
+
+- Q: Answers that could not be stored are kept in the window and stored by a later try (MG-4448, newer than this spec). Whose are they? → A: The same step's: a later
+  try stores them as proposals of the person's action. When the song itself refuses one at that try, it is kept as a refused answer (FR-006) and not tried for ever. Nothing is sent again.
+- Q: A run record without a usable ID (older records)? → A: Its proposals are stored as before this change, without a step. In a song without AI notes nothing changes for it.
+- Q: `--plan-out` with `--until review` now writes a file. Which checks come before the request? → A: Those of MG-4834: the place of the file is probed before anything is stored or asked.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -139,6 +148,21 @@ version, through the MCP server, and as a command.
    is refused as today.
 4. **Given** the MCP server or a command of the command line, **When** it proposes a change over AI notes, **Then** it is refused as today, and no line is left behind.
 
+### User Story 5 - The person's own Apply counts (Priority: P2)
+
+A person changes the plan of an AI song in the plan editor and presses **Apply MGL plan**. The song takes it as one new version. It still says that an AI wrote its notes.
+
+**Why this priority**: nothing is paid or lost today, but the button of the person is refused with advice that doesn't help ("preview again, then apply").
+
+**Independent Test**: in a song that holds AI notes: a plan in the editor, Preview, Apply; read the version, its author and the mark; Undo; then the same plan by a command.
+
+**Acceptance Scenarios**:
+
+1. **Given** a song that holds AI notes, **When** the person presses Apply MGL plan, **Then** the song has one new version of the person's, and the mark that its notes come from an AI, with the writer's name, is kept.
+2. **Given** this version, **When** the person presses Undo, **Then** the AI's notes are back byte for byte.
+3. **Given** a lock on an AI note, **When** the person presses Apply, **Then** it is refused because of the lock, as in any song.
+4. **Given** the same plan, **When** a command, a script or an agent applies it, **Then** it is refused as today.
+
 ### Edge Cases
 
 - A role only adds a track and leaves the AI notes as they are: it was never refused, and nothing changes.
@@ -178,6 +202,8 @@ version, through the MCP server, and as a command.
   NOT change.
 - **FR-011**: The AI guide MUST say that AI steps work in a song that the AI made and that the AI's notes stay until Approve. The command line's page MUST say when
   song create refuses, and the ways on.
+- **FR-012**: **Apply MGL plan** by the person in the studio MUST count as the person's acceptance of the change to AI notes. The version MUST be the person's, MUST keep the mark that the notes come from an AI
+  together with the writer's name, and MUST be protected afterwards as before. A plan applied by a command, a script or an agent MUST be refused as today. Loading a plan file as the song stays as today.
 
 ### Which test shows each requirement as broken
 
@@ -194,6 +220,9 @@ Each planted fault is one change in the program that must turn exactly the named
 | FR-007 | song create: 0 requests, 0 attempts, no branch | the check comes after the plan |
 | FR-009 | `--until review --plan-out` writes the file | today's return before the file is written |
 | FR-010 | requests counted in every check above | a second request after a refusal |
+| FR-012 | Apply MGL plan by its button stores one version, and the mark with the writer's name is there | today's refusal |
+| FR-012 | after Apply an agent's change is still refused | the mark is dropped at Apply |
+| FR-012 | the same plan by a command is refused | the acceptance is taken from the kind of change and not from the person's press |
 
 ### Key Entities
 
@@ -219,6 +248,5 @@ Each planted fault is one change in the program that must turn exactly the named
   MG-4441 (closing).
 - The other writers of proposals that no AI provider reaches in the studio today (the critique loop, a part or motif from the command line, a batch of parallel roles)
   keep today's behaviour. They are listed in research.md.
-- Applying a plan by hand in the MGL editor is refused in such a song too, although the person presses Apply. Nothing is paid or lost by it, and MG-3573 names that
-  kind of change as refused; whether the person's own Apply should count is a question for the lead.
+- MG-3573 names a compiled plan as a refused change. FR-012 makes the person's own Apply an acceptance; MG-3573 gets an amendment at the build, and its spec isn't edited.
 - Tests use stand-ins; no AI provider is called.

@@ -19,7 +19,7 @@ manual or lock edit in an interactive program. An `agent_patch` is always refuse
 | task_launch.cpp:125 | no caller in the studio or the command line | as today |
 | durable_critique.cpp:602, parallel_roles.cpp:529 and :573, conflict_resolution.cpp:211, full_song_workflow.cpp:650 | no provider in the studio | as today |
 | studio_part.cpp:60, studio_motif.cpp:76, studio_auto.cpp:853 | offline commands | as today |
-| song_workspace_tools.cpp:144, authoring_tools.cpp:189, evolution and melody tools | the host's AI, not the studio's money | as today; question for the lead |
+| song_workspace_tools.cpp:144, authoring_tools.cpp:189, evolution and melody tools | the host's AI, not the studio's money | as today (lead, 2026-12-23: no exception for assistants) |
 | workbench_bridge.cpp:171 (workbench preview) | offline | as today: it says "not saved" |
 
 **Decision**: the step is an argument that only the three callers with paid answers give. **Alternatives**: free the rule for every new draft line (MG-4447 and the lead rejected it: "drafts
@@ -56,4 +56,4 @@ Yes: `acceptStoredCandidate` and `DocumentBridge::approve` commit as the person'
 
 ## R8. The MGL editor's Apply
 
-`commitPlan` (document.cpp:1050) stores `mgl_compile` by the person and is refused in such a song. The editor then says "preview again, then apply", which doesn't help. Nothing is paid. Reported to the lead.
+`commitPlan` (document.cpp:1050) stores `mgl_compile` by the person and is refused in such a song. The editor then says "preview again, then apply", which doesn't help. Nothing is paid. **Decision of the lead, 2026-12-23**: the person's Apply is an acceptance, and the song keeps the mark that its notes come from an AI.

@@ -5,6 +5,8 @@
 3. All other cases return `ws.service.ai_notes_protected` and store nothing: no line, no version.
 4. A mark by an agent, a script, a command or a file import: `ws.service.not_permitted`, nothing stored.
 
+5. **Apply MGL plan** by the person in the studio: stored as the person's version; the writer's name stays; the notes are protected as before. The same plan by a command, a script or an agent: case 3.
+
 **`studio song create`** in a song (or on a `--branch`) that holds AI notes:
 
 | Call | Outcome |

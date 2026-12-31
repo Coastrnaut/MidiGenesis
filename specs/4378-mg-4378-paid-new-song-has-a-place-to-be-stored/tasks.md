@@ -58,19 +58,27 @@
 - [ ] T016 [US3] `--plan-out` written at review when `--until review` is given, in src/cli/studio/studio_song.cpp (FR-009)
 - [ ] T017 [US3] Exit 7 for `ws.service.ai_notes_protected` in src/cli/studio/studio_core.cpp; tests that name 3 for it are corrected
 
-## Phase 7: Pages and proof
+## Phase 7: User Story 5 - The person's own Apply counts (P2)
+
+**Goal**: the button works, and the mark stays. **Independent test**: slot applyPlan of tests/gui/test_ai_answer_in_ai_song.cpp and the command's case in the core check.
+
+- [ ] T024 [US5] Tests: slot applyPlan (Preview and Apply by their buttons, one version, writer's name, Undo, a lock) in tests/gui/test_ai_answer_in_ai_song.cpp; the same plan by a command and by an agent, and an agent's change after Apply, in tests/core_standalone/mg4378_proposal_in_ai_song_check.cpp (FR-012)
+- [ ] T025 [US5] `personAccepts` in include/midigenesis/workspace/plan_bridge.h, src/workspace/plan_bridge.cpp, src/gui/document.cpp and src/gui/mgl_editor.cpp; honoured in src/workspace/chart_project.cpp for the person in an interactive program only; writer's name taken over; all notes of a song with a writer and no chart text are protected (FR-012)
+- [ ] T026 [US5] Amendment in the folder of MG-3573: the person's Apply is an acceptance (FR-012)
+
+## Phase 8: Pages and proof
 
 - [ ] T018 [P] docs/guides/ai-composer.md: AI steps in a song that the AI made (FR-011)
 - [ ] T019 [P] docs/cli/README.md: when song create refuses and the ways on; `--plan-out` at review; the generated command list when its text changed (FR-011)
 - [ ] T020 Register backlog.mg_4378.ac01 and ac03 in tests/qt/CMakeLists.txt (window) and ac02 in tests/merge_faults_r7.cmake (the rule)
 - [ ] T021 Planted faults, each seen red in exactly the check that spec.md names: the step left out for the session; the step left out for the actions; the exception for the whole line; the mark taken from the line's name; the
-  rule off for agents; the proposal stored on the main line; Vary's early return; the check of song create after the plan; the plan file only behind generate; a second request after a refusal
+  rule off for agents; the proposal stored on the main line; Vary's early return; the check of song create after the plan; the plan file only behind generate; a second request after a refusal; Apply refused as today; the mark dropped at Apply; the acceptance given to a command
 - [ ] T022 Targeted run: `^(core\.chart_project|ws\.mg4378_proposal_in_ai_song|ws\.mg4109_draft_together.*|test_ai_answer_in_ai_song|test_ai_song_flow.*|test_composer_session.*|test_context_ai_actions|test_variant_generation_panel|cli\.r6_studio_song|cli\.studio_song_launch|backlog\.mg_4378\.ac0[1-3])$`
 - [ ] T023 Converge: a table of each FR, SC and AC to file:line and check in specs/4378-mg-4378-paid-new-song-has-a-place-to-be-stored/converge.md
 
 ## Dependencies
 
-T001, T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> (T008 -> T009) and (T010 -> T011 -> T012). T013 -> T014 -> T015, T016, T017; User Story 3 needs nothing from phase 2. T018 to T020 after the code; T021, T022, T023 last.
+T001, T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> (T008 -> T009) and (T010 -> T011 -> T012). T013 -> T014 -> T015, T016, T017; User Story 3 needs nothing from phase 2. T024 -> T025 -> T026 need nothing from the other stories. T018 to T020 after the code; T021, T022, T023 last.
 
 **Parallel**: User Story 3 beside User Stories 1 and 2 (other files); T018 beside T019.
 

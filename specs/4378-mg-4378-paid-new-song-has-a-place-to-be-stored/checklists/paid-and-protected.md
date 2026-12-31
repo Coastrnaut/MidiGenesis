@@ -51,3 +51,4 @@ doesn't change them.
 
 - [ ] CHK023 Is the order after MG-4447 and MG-4443 stated, and what to do when MG-4447 changes? [Dependency, Spec §Assumptions]
 - [ ] CHK024 Are the questions that only the lead or the owner can decide named as such? [Assumption, Spec §Clarifications, §Assumptions]
+- [ ] CHK025 Is it clear which Apply counts as the person's acceptance, and what the kept mark says and protects? [Clarity, Spec §FR-012]
