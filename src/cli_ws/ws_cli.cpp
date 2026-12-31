@@ -2611,6 +2611,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         removeTree(tmp);
         return refuse(c, {"ws.cli.exists", "the target folder already exists and was not changed; pass --overwrite to replace it"});
     }
+    const platform::PersonFileWait renamesWait;  // MG-4859 FR-004
     if (fs::exists(target, ec)) {
         if (const std::string why = notAnUnchangedExport(target); !why.empty()) {  // FR-013 again, just before T is set aside
             removeTree(tmp);
