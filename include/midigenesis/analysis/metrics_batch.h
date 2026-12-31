@@ -99,12 +99,13 @@ inline constexpr const char* kMetricsBatchCoverageSchema = "mg.metrics_batch.cov
 struct CoverageLine {
     std::string metric;
     std::uint64_t eligible = 0, missing = 0, notScored = 0;
-    std::string failureCondition, topReason;  // topReason: most frequent explanation, ties by the smaller text; "" when missing is 0
+    std::string failureCondition, topReason;  // topReason: the most frequent explanation, "" when missing is 0
+    // (explanations that differ only in their numbers count as one, shown as the smallest; ties by the smaller text)
     std::uint64_t topReasonCount = 0;
 };
 std::vector<CoverageLine> metricsBatchCoverage(const std::vector<const BatchRow*>& rows);
 std::string metricsBatchCoverageText(const std::vector<CoverageLine>& lines, const std::string& scorerSha256, std::uint64_t rows,
-                                     std::string_view unit);
+                                     std::string_view unit, const std::string& table);  // the table's bytes: the header names their SHA-256
 // Refuses a report whose lines do not follow the registry order one per metric, whose counts do not add up to the row
 // count or disagree with a recount from the rows, or whose failure condition is blank or not the registry's.
 Status validateCoverage(const std::vector<CoverageLine>& lines, const std::vector<const BatchRow*>& rows);

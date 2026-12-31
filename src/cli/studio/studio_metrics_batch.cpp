@@ -119,7 +119,7 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
             for (const auto& f : files)
                 for (const auto& r : f.rows) ptrs.push_back(&r.row);
             coverageText = analysis::metricsBatchCoverageText(analysis::metricsBatchCoverage(ptrs), scorer, ptrs.size(),
-                                                              part.windowBars ? "windows" : "songs");
+                                                              part.windowBars ? "windows" : "songs", table);
         }
     } else {
         const auto rows = analysis::scoreBatch(entries.value(), leads, jobs);
@@ -134,11 +134,12 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
         if (coverage) {
             std::vector<const analysis::BatchRow*> ptrs;
             for (const auto& r : rows) ptrs.push_back(&r);
-            coverageText = analysis::metricsBatchCoverageText(analysis::metricsBatchCoverage(ptrs), scorer, ptrs.size(), "songs");
+            coverageText = analysis::metricsBatchCoverageText(analysis::metricsBatchCoverage(ptrs), scorer, ptrs.size(), "songs", table);
         }
     }
-    // MG-2998: both places are checked before either file is written, then the coverage report is written first and a new one is taken back when the table cannot be written, so a
-    // failed run leaves neither file alone. (A report replaced with --overwrite stays; the next run replaces it.)
+    // MG-2998: both places are checked before either file is written, then the coverage report is written first and a new one is taken back
+    // when the table cannot be written. So a failed run that would make two new files leaves neither. A report that replaced an older one
+    // (--overwrite) stays beside the older table; its table_sha256 then differs from that table and shows it.
     Result<Json> coverageWritten = Result<Json>(Json());
     const bool newCoverage = coverage && !inv.dryRun && !fs::exists(pathFromUtf8(p["coverage"].asString()), ec);
     if (coverage) {

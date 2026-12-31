@@ -271,6 +271,24 @@ std::string metricsBatchTable(const std::vector<BatchRow>& rows, const std::stri
 
 // ---------------------------------------------------------------- MG-2998 coverage report
 
+namespace {
+// The reason with every number (digits, with a decimal part) as '#': "0 eighth pair(s), at least 4 needed" and "3 eighth pair(s), at
+// least 4 needed" are one reason.
+std::string withoutNumbers(const std::string& reason) {
+    const auto digit = [&](std::size_t i) { return i < reason.size() && reason[i] >= '0' && reason[i] <= '9'; };
+    std::string out;
+    for (std::size_t i = 0; i < reason.size();) {
+        if (!digit(i)) {
+            out += reason[i++];
+            continue;
+        }
+        while (digit(i) || (reason[i] == '.' && digit(i + 1))) ++i;
+        out += '#';
+    }
+    return out;
+}
+}  // namespace
+
 std::vector<CoverageLine> metricsBatchCoverage(const std::vector<const BatchRow*>& rows) {
     const auto& registry = metricRegistry();
     std::vector<CoverageLine> out;
@@ -279,7 +297,11 @@ std::vector<CoverageLine> metricsBatchCoverage(const std::vector<const BatchRow*
         CoverageLine line;
         line.metric = registry[i].id;
         line.failureCondition = registry[i].unknownWhen;
-        std::map<std::string, std::uint64_t> reasons;
+        struct Reason {
+            std::string smallest;
+            std::uint64_t count = 0;
+        };
+        std::map<std::string, Reason> reasons;
         for (const BatchRow* r : rows) {
             if (!r->ok()) {
                 ++line.notScored;
@@ -287,13 +309,15 @@ std::vector<CoverageLine> metricsBatchCoverage(const std::vector<const BatchRow*
                 ++line.eligible;
             } else {
                 ++line.missing;
-                ++reasons[i < r->statuses.size() ? r->statuses[i] : std::string("not scored")];
+                const std::string text = i < r->statuses.size() ? r->statuses[i] : std::string("not scored");
+                Reason& reason = reasons[withoutNumbers(text)];
+                if (reason.count++ == 0 || text < reason.smallest) reason.smallest = text;
             }
         }
-        for (const auto& [reason, count] : reasons)  // map order: the smaller text wins a tie
-            if (count > line.topReasonCount) {
-                line.topReason = reason;
-                line.topReasonCount = count;
+        for (const auto& [form, reason] : reasons)
+            if (reason.count > line.topReasonCount || (reason.count == line.topReasonCount && reason.smallest < line.topReason)) {
+                line.topReason = reason.smallest;
+                line.topReasonCount = reason.count;
             }
         out.push_back(std::move(line));
     }
@@ -301,9 +325,9 @@ std::vector<CoverageLine> metricsBatchCoverage(const std::vector<const BatchRow*
 }
 
 std::string metricsBatchCoverageText(const std::vector<CoverageLine>& lines, const std::string& scorerSha256, std::uint64_t rows,
-                                     std::string_view unit) {
+                                     std::string_view unit, const std::string& table) {
     std::string out = std::string("# ") + kMetricsBatchCoverageSchema + "\n# scorer_sha256 " + scorerSha256 + "\n# rows " +
-                      std::to_string(rows) + " " + std::string(unit) + "\n";
+                      std::to_string(rows) + " " + std::string(unit) + "\n# table_sha256 " + sha256Hex(table) + "\n";
     out += "metric\teligible\tmissing\tnot_scored\tfailure_condition\ttop_reason\ttop_reason_count\n";
     for (const auto& l : lines)
         out += cell(l.metric) + "\t" + std::to_string(l.eligible) + "\t" + std::to_string(l.missing) + "\t" + std::to_string(l.notScored) +
