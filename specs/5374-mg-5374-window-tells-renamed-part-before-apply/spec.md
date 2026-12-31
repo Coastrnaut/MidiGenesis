@@ -9,6 +9,16 @@
 **Input**: MG-5374: the notes that an engine plays depend on the name of the part. A person who renames a part in a plan and applies the plan in the studio gets new notes for it, and nothing says so before. The command
 line warns (MG-4160, MG-5373). The MGL window and the workbench are to say it too, before the song changes, by the same rule. Taken out of MG-4160.
 
+## Clarifications
+
+### Session 2026-12-30
+
+Answered by the building agent with the default that is easiest to change back; no person was asked.
+
+- Q: The workbench loads a plan with one button and has no preview. Where does the line stand? → A: Under the plan field, as soon as the text is there. A second question before loading would make every load slower.
+- Q: Is the line shown for a plan that belongs to another song altogether? → A: Yes. The rule goes by names only, and the line is true then too: all those parts are new.
+- Q: Does the line also stay in the message after Apply? → A: No. It is about the decision before; the preview keeps it until the next preview.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The preview of the MGL window names the renamed parts (Priority: P1)
