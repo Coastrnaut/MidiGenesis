@@ -118,7 +118,9 @@ The person closes the action window or the studio while the model works. The stu
 - The offline engine: as before, without progress and question.
 - "Compose with AI" asks the same model: the action's request waits for its turn. Cancel while it waits sends nothing.
 - The answer arrives while a question is open: it is stored when the question has been answered.
-- The action window is closed a second time while the request is being stopped: no second question.
+- The action window is closed a second time while the request is being stopped: no second question. Two checks give this: the window remembers that it closes when
+  the action has ended, and a request that is being stopped no longer counts as a running paid request. The first is redundant (`closesWhenEnded_`,
+  `ContextActionDialog::reject`), so no test can catch its removal alone; a test catches the removal of the second (Close after **Cancel request**, ac15).
 - The song can't be written when an answer arrives: as MG-4400 says; nothing more is sent.
 - The person changes the notes or takes another branch meanwhile: the candidate belongs to the version of the preview, and Approvals treats it like any other
   candidate made for an older version.

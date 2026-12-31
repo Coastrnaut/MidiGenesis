@@ -112,6 +112,10 @@ int checkPlanOnNewDraft() {
     auto name = stagePlan(s, plan("Made\xE2\x80\x8Bup"));
     CHECK(!name.ok() && name.error().code == "ws.plan.name");
     CHECK(s.counts() == before);
+    // The plan the song already has: nothing changes, so it is refused and leaves no draft.
+    auto same = stagePlan(s, plan("Made up"));
+    CHECK(!same.ok() && same.error().code == "ws.bridge.noop");
+    CHECK(s.counts() == before && !s.has("staged"));
     // A plan that declares a lock: two versions, music first.
     const std::string locking = plan("Made up", "; LOCK BAR 2");
     for (const int letThrough : {0, 1, 2}) {

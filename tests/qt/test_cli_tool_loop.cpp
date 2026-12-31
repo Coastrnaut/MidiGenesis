@@ -351,6 +351,25 @@ private slots:
         QCOMPARE(out.result.toolCallsExecuted, 0);
         QVERIFY(out.record["calls_held"].asInt(0) > 0);
     }
+    // MG-4433 FR-004: a call that is still held when the run reaches its wall-clock limit never runs, and the record names the
+    // limit. The stand-in keeps back the line that shows the call for longer than the limit.
+    void heldCallNeverRunsAtTheWallClockLimit() {
+        ToolLoopOptions opts;
+        opts.maxIterations = 3;
+        CliRunnerOptions ro = runnerOptions("long.json");
+        ro.listsMaxTurns = false;
+        ro.wallClockMs = 15000;                              // time for the start under load; the call waits past the end
+        ro.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "60000";
+        RecordingInvoker inv;
+        const auto out = runCliToolLoop(startRequest(), cellTools(), opts, ro, inv);
+        QVERIFY(inv.runs[0].timedOut && !inv.runs[0].endedByCaller);
+        QVERIFY(!out.result.ok);
+        QCOMPARE(out.result.failure.code, std::string("cli.timeout"));
+        QCOMPARE(out.record["stop"].asString(), std::string("timeout"));
+        QCOMPARE(out.result.toolCallsExecuted, 0);
+        QVERIFY(out.record["calls_held"].asInt(0) > 0);  // the call was there and waited
+        QCOMPARE(inv.invocations.size(), std::size_t{1});  // nothing is started again
+    }
     // MG-4116: the final turn needs --resume. Not confirmed: refused by name, nothing more starts. Confirmed: its line carries
     // the isolation flags, and --max-turns only when that is confirmed too.
     void finalTurnNeedsAConfirmedResume() {

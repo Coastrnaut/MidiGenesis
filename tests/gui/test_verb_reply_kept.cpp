@@ -1516,6 +1516,7 @@ void TestVerbReplyKept::briefReplyIsNamed_data() {
     QTest::newRow("Claude API") << false << false;
     QTest::newRow("Claude Code") << true << false;
     QTest::newRow("Claude API, window for a new song") << false << true;
+    QTest::newRow("Claude Code, window for a new song") << true << true;
 }
 
 void TestVerbReplyKept::briefReplyIsNamed() {
@@ -1539,6 +1540,7 @@ void TestVerbReplyKept::briefReplyIsNamed() {
     else own.emplace(*s.svc);
     ProofEPanel* panel = newSong ? window->findChild<ProofEPanel*>("proofEPanel") : &*own;
     QVERIFY(panel);
+    if (claudeCode && newSong) QVERIFY(code->route->recordConsent(window->panel()->songId()).ok());  // the window has a song of its own; without this the consent question would wait
     panel->setTransport(claudeCode ? code->transport : api->transport);
     QStringList opened;
     panel->setFolderOpener([&](const QString& folder) {

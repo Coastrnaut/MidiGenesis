@@ -128,6 +128,69 @@ Other goldens re-recorded. Each one changes only through this rule; the other tr
 | same | legacy analyze --weights jazz | 0ad0c59ec3cf1be09b242f793b1cc29fe5a0e62189e88315aa7a769987df579e | dfd536d563392255cd54a052499153ff22f3cda089edcb0d797bf6be762fdea8 |
 | tests/fixtures/mg1127/defaults-identity.json (+ pins-manifest.json entry) | fullsong mock final song hash (plan_only, tool_use) | fa0fce46ebf1bfb3f6c773acf9aabb9ac2aff020ff0c6bb716d2812d4838ebac | 6334836003dd359ea6feb50da04a2557983777c794f30ed9e186944595a54e50 (request digests unchanged) |
 
+### After the gate-2 join (fef55f1646), added 2026-12-31 for T015
+
+Read from the seven commits below and their parents, not from a new run. Every earlier value stays in the repository and is still checked where the text says so.
+
+**Censuses** (d08c6b7c28). `regression.x1_census` reads tests/fixtures/x1_census/hashes_v3.tsv instead of hashes_v2.tsv: 21 of 132 rows differ, all `generate`. `regression.x8_contour_wave_census` reads
+tests/fixtures/x8_census/contour_wave_v2.tsv instead of contour_wave_v1.tsv: 6 of 9 rows differ. The earlier tables are kept.
+
+| Table | Row | Old sha256 | New sha256 |
+|---|---|---|---|
+| x1_census | B04, seed 1 | c3011cef61d15967438ba9eecd1626da3cbb97f3381d21d9d40a60f9a87fbd42 | 555df2872b869720d8452009368aecf83754d647d3aaac716ffc22458ad564d3 |
+| x1_census | B04, seed 2 | d4e0686356cea18af6ae392aef7bd4e760dcbe79864af0a95e9446e7ef3fde17 | 591d99c11aa0be7db6e84f10c8736cb23020b9e61f671a2d5a4a256d145b66b5 |
+| x1_census | B04, seed 3 | 2937521137c93dc0e80cffaed0a28cedbddb0b27b6fcff45197eefb61c07b21b | 9773d9ff423dacd7723ff8f874e515aae13a22c58deb28b21ee5a2413f4ebffb |
+| x1_census | B05, seed 1 | ca330f95a7491882e6e7524a929992ce0bd654d5a7fea4ba179eb584736fb46e | 54bcbcdbd5332b6ed25ba4f0fc4f5104f4ab041ddc36848900faea25f93b8289 |
+| x1_census | B05, seed 2 | 53784015ab8aeff9814c52343e96d1d502fc81545dba35d61094a2fe6cb49755 | b89e90d4df522469302b26823fa8ed24e3e59dd06e9082884633dc7daec01a34 |
+| x1_census | B05, seed 3 | 7c0a3261615b1ba4e153ae528dff3abc11a31a6c53fb9104fc18e994787e6d09 | eb2e61c1dc08853217a121fc7734a1466136ac14defb46ce47cd88b14f29809e |
+| x1_census | B07, seed 1 | 66cbabed8103bb42a71a1c2d635b0c28a4d805859d9503e823e2502d822229fb | 529894a4429e977b1d2c8b259387a8e2ba6c698d694dfe0b96449cc79e181948 |
+| x1_census | B07, seed 2 | 4ec671edec070830acb3627aa09fbe6c539d255b3a1d79b7c1709b8e2efee893 | aa705f11f7edf9bd249bcd44c86b18e58c7bb4035dc660a4720314d5c1ba2704 |
+| x1_census | B07, seed 3 | 9a80a661f9f2f7123f9cee902ec21996fddeb7fc2c328ce87d83e8e6eaf01317 | c09ba42b1e40e8b111efb04c592ceed700e15d430e62833db830be4c66ab1634 |
+| x1_census | B10, seed 1 | 4d698cb88be30e47c0a1723f50ff92c62adf8673e391a1b1d3fafdf663bcb5e5 | 4510fb429daed77e56d3e62281147a1bc0ab2074f1e25448393171e84b30de71 |
+| x1_census | B10, seed 2 | 2acc6c0ff06cfd8eae394d2a1e593a82da2e0de719d5cf6e0bcf03e33b35b4b1 | fb03b51f4db4a1d5aee1c2c22235e61eab2fcb2c39167799292b654b8ef0a833 |
+| x1_census | B10, seed 3 | 4b8dc204e4fe432fecd5e872130b2a34c8e65dc0681d561ce4921e085bb548da | b162583c18fbade3e4f009c48ce4375593d1e772e5aa01db460085e25a5ad7f5 |
+| x1_census | B12, seed 1 | cb907ae59a0e145904830adc74dfff9ec6e89696f5160d2de26cfe3785e31a7b | d9c6cd54724146f094bd016f50a23be0f50aafd845b5371d8d0c6c90d990744f |
+| x1_census | B12, seed 2 | 7b7ecfa25ccf775c59f337b2d7025eb765a6ce60d4d23e3c9b83b7bacddb599d | 478d99954067fc690aeec80a2a2c29d01097ae430dfb97ca870fc47b894d37f3 |
+| x1_census | B12, seed 3 | fe883c5ec959da06b13a9a86d1ddd0c1286e3d8c2ac8d988395b7b992e3c9685 | 6818ae94188f7ce50f21534add4b6af3c3ce5babeb5982e9e47b3a886cbed523 |
+| x1_census | B19, seed 1 | 22d5385924f0a27024d81e1fdc596e50e42a714508680d4f651e32465dc49b64 | e3d54486cdf4dd0b90fd4f525029723fb074806f718a190144d9b7ad0f9db584 |
+| x1_census | B19, seed 2 | 1e609746e592e1d84424b94de5cd45015340dba021f59fdbd98c94d5e0931e96 | 6f4a32a1165f6bddf781568fe42d4dbcd6adb44461fa91591d54b65535088144 |
+| x1_census | B19, seed 3 | c5c5716b744d95186dfb51bc25ad9e31850ddfec9b028ed972d0dcc38f6c893c | 0a5c3da9c69a82db1016860424a47bcb54ed329fd7b09653f253a80b4b57a771 |
+| x1_census | B24, seed 1 | ca3fbe072ee39c95e9c27d4fbfaa7d465e721ca709f6dbaf9d4b20dd5a6a343a | fb4788a24b45dcc190dabc1d466450e422273df713bc3ab510e02ad9ff9b9901 |
+| x1_census | B24, seed 2 | cccd6d785708f209159adf43af57dbd7f68931b16cbf501f4abd3fb8404bb959 | c9c3317dbfe19cdf222c99cdd1bc5377be50bf4d58a5479704f71ba17973bc1c |
+| x1_census | B24, seed 3 | 3fe32b7a514fa67e17ee04b4c6a55f9b76427661532dc956b306f1f8d556e8a8 | e9d23c534594b45761db6b29f67e91920592fecef25a87e231be54eb709a8529 |
+| x8_census | progressive_trance, seed 1 | 2c163fb67bb3c4db0d1fcd1b3879396c8ead181832faa18d80faac3036120844 | 819755fa158f61569f8dd2c921127528ccea27c54f7c372b7fbd9e8cf4695641 |
+| x8_census | progressive_trance, seed 2 | 115dd5b182c6b341089cb363ce2442b147fbb18d2b34a50f0a8a9d3fd1b6ad13 | 5ddaa9463696b3c292c825f25535f5500775c77a4f362659f626381646a19e6d |
+| x8_census | progressive_trance, seed 3 | e23dbca3191ec906049987f6fa8d7e8167fe84523763f57a84bb123114e1d485 | 9e61a2b7dd4bb070a5a35402ffb7fb2333acf66c9f92aa85f66c3604e942ec45 |
+| x8_census | ambient, seed 1 | 723403bdb477c78b16a4c852aacd7ea3a75df8394c5b68d75a85e1105d31ad50 | b072c5094a32bf1fb546db4bd8062732a6fdcdb8ece6a29edf295390d29b66ca |
+| x8_census | ambient, seed 2 | 8b9e6bd39bc1b3e14adb939be4e09b79807551119530b8e81d00df239e359140 | 9fab2ed7c3495bf2988d594769492dd8ee8ead2061026caa732365073d945503 |
+| x8_census | ambient, seed 3 | 22ca62bafba85af1ad83118441b11bbdcff4a76651cb178ca1907ea6ecece36c | b179f76c995cf7323bada43fbb50bb87ef101c3f2514992b04d6bc148497e332 |
+
+**Library pins** (26c7172e37): tests/fixtures/regression/library_v7.txt is new; library_v6.txt is unchanged and is checked by the earlier rule. Four of its values differ:
+
+| Pin | Old | New |
+|---|---|---|
+| gen.synthwave_short, midi_sha256 | c9416f7fd85e67da3fe68fe84b829a849c663b0756999498088ab6740a6bc003 | da9b3fd11774b304d4fbea8959d0695fe8153f75a16136e8bc256bf8de53a730 |
+| gen.synthwave_short, notes | 1037 | 1031 |
+| evo.evolve_small, best_score | 0.652061856 | 0.659803922 |
+| evo.evolve_small, best_midi_sha256 | b899306bf0e99157d077afa409660462ecbdab109d31278c15e3f8be6837bd2c | 1301a0e1f661162d591a29995c4b10d2be7e724e814567e314f4addf89930139 |
+
+**Song and report pins** (6bfef70223, 435f93c435, d4af551c24, 9d9f64f4f9):
+
+| Golden | Item | Old | New |
+|---|---|---|---|
+| tests/journeys/r6/goldens/cli.txt (3 lines), mcp.txt (1 line) | promote envelope and content hash | 0977027fa6bb82d25f4d0218e4116ca0b032031f426421503a2cdf79b5f9729b | bae5f3ba254091715533ec904ac3134189014321478ef42a53c2fa3c25cf83f3 |
+| same (1 line each) | promote score hash | 4c6ceea7589a453349f0d5af9322ba275463e7466bf704e67e48a2aee6e225ec | ea9b7f2d7009cdb6c8fe95b5038d03137d1c1126874f8c3b6b2ee76caa61df44 |
+| tests/core_standalone/compose_route_check.cpp (new pins, both rules) | journey song, seed 7; lead notes 948 and 942 | 58b4b84fb023b5a4a5c1d107883630efa80ff05a293913b376e16aed0e3d1ac3 | 621b47bea0c49d90181c835ab2e05764823417e3505885529076ca9ebfc32b92 |
+| tests/core_standalone/musicxml_fidelity_check.cpp | score of the generated song | 77f53ff827e417b80851bd22251466244e6631643c399a332493f6005f056bfd | 391e17fbfa31bb0bbf9dd709bf941447a8298fb9fe5830c818c0974e1794ac0c |
+| tests/core_standalone/rhythm_guide_check.cpp | techno, seed 1 | d8ddcb2d7a0325bb11e9953506fb3d8e3a62f5db2a4b4c2f9a2fb712af347f39 | f3a62a14f383ffdbb813b6d32beef0896be412531a6bb3a8ad65c9941b8fde3b |
+| same | techno, seed 7 | 105c8668d12efcb4b9b574634b75588765f13356da144724be38b67b33743878 | 1b960dd22f2c6ea52b7bf320c4146a7456d09b94e646a7555ed0f2cd8ff0e067 |
+| same | progressive_trance, seed 1 | ec6225cd8d59440a7178927db29d86609733a0c8e0c2513fa8d7904b3e8ec7ef | c4fb82931b420afed3cc0ea17f4a0af3d1c59636ddc67070639af8f1ec1e9791 |
+| same | progressive_trance, seed 7 | c50e980fb64e0d0bf5098f5d52183d063d5f64c59eebc5d0f6ca64bf7bd764f0 | 7ef1957ee7788f8f0d3f412c1ef2457a281e540b58ecb3b231a4e3add9de16ab |
+| cli.r6_studio_analyze_composite | `studio analyze --all` of techno seed 7: the earlier rule (pin `_pin_all`), the new rule (pin `_pin_all_new_rule_windows`) | ef8983b51a25ff13915bb94833c6d60a080e3b82805d3eb90a4428fdf94529e4 | 096a9c0e91b6588e191f69cfea3a47c80b093eff52737658267e0f4b9e645402 |
+
+The MusicXML and rhythm guide checks still ask for every old value by the earlier rule. The two promote hashes replace the ones in the table above: other work changed them again before the gate-2 join.
+The commit ef0995f3ac changed note counts in documents only (two examples with 6 and 12 theme notes fewer), no pin.
+
 Kept on the earlier route (`themeBelowEntryEnergy = true`) because they are frozen records of one reference song:
 tests/support/metric_reference_fixtures.h `reference_trance`, and the AutoCreator reference fixture in tests/unit/test_song.cpp
 (the same progressive_trance seed 2026 song). With the new default, that song states its theme in 2 sections, not the 3 that
@@ -136,10 +199,10 @@ those at or above the theme track's entry energy, so that three statements remai
 
 ## Metric (CHART-read) changes in pinned files
 
-- The `analyze_composite_all_report.json` metric report of techno seed 7 changes. It is pinned per runtime: Windows is
-  re-recorded here. The Linux (glibc-2.39, glibc-2.43) and macOS (libsystem_m-macos-27) runtime pin sets under
-  tests/fixtures/runtime-pins/*/goldens/tests/fixtures/r6_registry_report/ must be re-recorded on those runtimes. They
-  are open, as with that test's version 6.
+- The pinned `studio analyze --all` report is unchanged by this feature. Since 9d9f64f4f9 the test reads it from the same song made by the earlier rule, asked for by name, so
+  tests/fixtures/r6_registry_report/analyze_composite_all_report.json and the Linux and macOS runtime pin sets keep their values. The report of the new song has a pin of its own,
+  on Windows only (`_pin_all_new_rule_windows`). The rows "studio analyze --all report" above and "Windows is re-recorded here" in the table of requirements describe the state
+  before that commit.
 - The frozen metric baselines (tests/fixtures/metrics/baseline_v1.txt, baseline_v2.txt and the runtime-pins metric
   baselines) are unchanged. Their `reference_trance` fixture (tests/support/metric_reference_fixtures.h) keeps the earlier
   route (`themeBelowEntryEnergy = true`). Measured with the new route, its `longform.theme_recurrence` would go from 0.5

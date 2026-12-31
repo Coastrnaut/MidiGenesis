@@ -1,7 +1,7 @@
 // MG-3918 (part c of MG-2118, CAP-0501 AC-3 and AC-4): controller curves survive the MIDI file. Qt-free; links only mg_core.
 // Case `swell`: a song with a controller 11 swell, sustain presses (a release and a press at one tick), a pitch bend and a
 // chord at a controller's tick is written as a V3 file and read back; every control (tick, type, number, value, in stored
-// order) and every note (start, pitch, length, velocity, in stored order, unsorted) is equal. Planted fault `order-swapped`: the same read-back with the
+// order) and every note (start, pitch, length, velocity, in stored order, unsorted) is equal; a V1 and a V2 file keep them too. Planted fault `order-swapped`: the same read-back with the
 // same-tick release and press swapped must be refused.
 // Case `curve`: a MIDI file with a dense controller 1 curve (one point every 10 ticks over four bars, two at one tick) is
 // imported, exported and read back: the curve is equal. After the piano roll redraws bars 2-3, every point outside the span
@@ -24,9 +24,9 @@ using namespace mg;
 
 ControlEvent cc(Tick tick, int number, int value) { return {tick, ControlType::ControlChange, number, value}; }
 
-// Written as V3 and read back.
-Composition roundTrip(const Composition& song) {
-    const auto bytes = midi::writeSmf(midi::compositionToSmf(song, midi::SmfExportVersion::V3));
+// Written (as V3 unless another version is named) and read back.
+Composition roundTrip(const Composition& song, midi::SmfExportVersion version = midi::SmfExportVersion::V3) {
+    const auto bytes = midi::writeSmf(midi::compositionToSmf(song, version));
     const auto file = midi::readSmf(bytes);
     if (!file.ok()) return {};
     midi::ImportReport report;
@@ -66,6 +66,55 @@ std::string sameNotes(const std::vector<Note>& want, const std::vector<Note>& go
     return {};
 }
 
+// The written bytes, not what is read back: the channel events of channel 2 in file order.
+struct Written { Tick tick = 0; int kind = 0; };
+std::vector<Written> written(const std::vector<std::uint8_t>& file) {
+    std::vector<Written> events;
+    std::size_t at = 14;
+    while (at + 8 <= file.size()) {
+        const std::size_t length = (std::size_t(file[at + 4]) << 24) | (std::size_t(file[at + 5]) << 16) | (std::size_t(file[at + 6]) << 8) | file[at + 7];
+        std::size_t p = at + 8;
+        const std::size_t end = p + length;
+        const auto number = [&] {
+            std::uint32_t v = 0;
+            while (file[p] & 0x80) v = (v << 7) | (file[p++] & 0x7Fu);
+            return (v << 7) | file[p++];
+        };
+        Tick tick = 0;
+        int status = 0;
+        while (p < end) {
+            tick += number();
+            if (file[p] & 0x80) status = file[p++];
+            if (status >= 0xF0) {
+                if (status == 0xFF) ++p;
+                p += number();
+                status = 0;
+                continue;
+            }
+            const int kind = status & 0xF0;
+            ++p;
+            const int value = kind == 0xC0 || kind == 0xD0 ? 0 : file[p++];
+            if ((status & 0x0F) == 2) events.push_back({tick, kind == 0x90 && value == 0 ? 0x80 : kind});
+        }
+        at = end;
+    }
+    return events;
+}
+
+// How many controllers stand after a note-on of their own tick; -1 when no controller shares its tick with one.
+int lateControllers(const std::vector<Written>& events) {
+    int late = 0, shared = 0;
+    for (std::size_t i = 0; i < events.size(); ++i) {
+        if (events[i].kind != 0xB0) continue;
+        for (std::size_t j = 0; j < events.size(); ++j) {
+            if (events[j].kind != 0x90 || events[j].tick != events[i].tick) continue;
+            ++shared;
+            if (j < i) { ++late; break; }
+        }
+    }
+    return shared ? late : -1;
+}
+
 int fail(const std::string& what) {
     std::fprintf(stderr, "controller_roundtrip_check: %s\n", what.c_str());
     return 1;
@@ -103,6 +152,32 @@ int swell() {
     if (got->program != t.program) return fail("the track program came back as " + std::to_string(got->program));
     if (const auto d = sameControls(t.controls, got->controls); !d.empty()) return fail("swell controls: " + d);
     if (const auto d = sameNotes(t.notes, got->notes); !d.empty()) return fail("swell notes: " + d);
+
+    // The version of the file changes nothing here. Each version is judged and named for itself.
+    const auto fault = [&](midi::SmfExportVersion version) -> std::string {
+        const Composition other = roundTrip(c, version);
+        const Track* same = named(other, "Pad");
+        if (!same) return "the track did not come back";
+        if (const auto d = sameControls(t.controls, same->controls); !d.empty()) return "controls: " + d;
+        if (const auto d = sameNotes(t.notes, same->notes); !d.empty()) return "notes: " + d;
+        return {};
+    };
+    const std::string v1 = fault(midi::SmfExportVersion::V1);
+    const std::string v2 = fault(midi::SmfExportVersion::V2);
+    std::printf("V1 file: %s\nV2 file: %s\n", v1.empty() ? "equal" : v1.c_str(), v2.empty() ? "equal" : v2.c_str());
+    if (!v1.empty()) return fail("V1 file: " + v1);
+    if (!v2.empty()) return fail("V2 file: " + v2);
+
+    // In the file a controller stands before the notes of its tick, so it counts for them (the chords at 0, 1920, 3840 and 5760).
+    for (const auto version : {midi::SmfExportVersion::V1, midi::SmfExportVersion::V2, midi::SmfExportVersion::V3}) {
+        auto events = written(midi::writeSmf(midi::compositionToSmf(c, version)));
+        const std::string name = "V" + std::to_string(static_cast<int>(version)) + " bytes: ";
+        if (std::count_if(events.begin(), events.end(), [](const Written& e) { return e.kind == 0x90; }) != 12) return fail(name + "not twelve notes");
+        if (const int late = lateControllers(events); late != 0) return fail(name + std::to_string(late) + " controllers after a note of their tick (-1: none shares one)");
+        // Planted: the last chord written before its controllers.
+        std::stable_partition(events.begin(), events.end(), [](const Written& e) { return e.tick < 5760 || (e.tick == 5760 && e.kind == 0x90); });
+        if (lateControllers(events) <= 0) return fail(name + "a controller after its note is not noticed");
+    }
 
     // Planted fault order-swapped.
     std::vector<ControlEvent> swapped = got->controls;

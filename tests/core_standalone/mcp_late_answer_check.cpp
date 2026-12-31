@@ -22,6 +22,7 @@
 #include "midigenesis/orchestration/chart_patch.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/workbench_bridge.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -229,6 +230,24 @@ int merge() {
         } else {
             CHECK(honest(r, how, {"stored during this call: branch main at version " + s.version("main"), after}));
         }
+    }
+    // The same for an assistant's candidate that is promoted into the song.
+    for (Lose how : {Lose::Size, Lose::Form, Lose::Error}) {
+        Song s;
+        addLosing(s.tools, "song.promote", "test.lost_promote", how);
+        const std::string before = s.token("main");
+        const auto saved = ws::saveCandidate(*s.service, s.service->snapshot("main").value(), "assistant/c", ws::envelopeFromScore(Song::score(0, 9)).value(),
+                                             "assistant", "a higher third bar");
+        CHECK(saved.ok() && s.token("main") == before);
+        const auto args = [&](bool apply) {
+            return mgtest::args({{"candidate_revision", Json(saved->revision.str())}, {"candidate_hash", Json(saved->hash)}, {"into", Json("main")},
+                                 {"base_revision", Json(before)}, {"apply", Json(apply)}});
+        };
+        const auto preview = s.call(kPlenty, "test.lost_promote", args(false));
+        CHECK(preview.refused && startsWith(preview.text, codeOf(how)) && has(preview.text, "; nothing was stored") && s.token("main") == before);
+        const auto r = s.call(kPlenty, "test.lost_promote", args(true));
+        CHECK(s.token("main") != before);  // the candidate is in the song
+        CHECK(honest(r, how, {"stored during this call: branch main at version " + s.version("main"), s.token("main")}));
     }
     {  // Stored, but the save was reported as failed: the tool refuses with its own words.
         Song s;

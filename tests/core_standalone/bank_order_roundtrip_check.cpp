@@ -22,15 +22,15 @@ int fail(const std::string& what) {
 
 ControlEvent cc(int number, int value) { return {0, ControlType::ControlChange, number, value}; }
 
-// The channel events at tick 0 of the file track that carries `channel`, in file order, as "cc0=1", "cc32=2", "pc=49".
-std::vector<std::string> tickZero(const midi::SmfFile& f, int channel) {
+// The control and program events at `tick` of the file track that carries `channel`, in file order, as "cc0=1", "cc32=2", "pc=49".
+std::vector<std::string> eventsAt(const midi::SmfFile& f, int channel, Tick tick) {
     for (const auto& tr : f.tracks) {
         std::vector<std::string> out;
         bool onChannel = false;
         for (const auto& e : tr.events) {
             if (e.isMeta() || e.isSysEx() || e.channel() != channel) continue;
             onChannel = true;
-            if (e.tick != 0) continue;
+            if (e.tick != tick) continue;
             if (e.kind() == 0xB0) out.push_back("cc" + std::to_string(e.data[0]) + "=" + std::to_string(e.data[1]));
             if (e.kind() == 0xC0) out.push_back("pc=" + std::to_string(e.data[0]));
         }
@@ -38,6 +38,8 @@ std::vector<std::string> tickZero(const midi::SmfFile& f, int channel) {
     }
     return {};
 }
+
+std::vector<std::string> tickZero(const midi::SmfFile& f, int channel) { return eventsAt(f, channel, 0); }
 
 std::string joined(const std::vector<std::string>& v) {
     std::string s;
@@ -88,6 +90,24 @@ MG_TEST_MAIN(bank_order_roundtrip_check) {
     if (const auto m = orderMiss(strings, 1, 2, 49); !m.empty()) return fail("strings part: " + m);
     if (const auto m = orderMiss(kit, 0, 1, 25); !m.empty()) return fail("drum part: " + m);
     std::printf("strings: %s\nkit: %s\n", joined(strings).c_str(), joined(kit).c_str());
+
+    // The edge cases of the spec: one bank byte alone, two MSB values (stored order kept), a bank change after tick 0 (stays put).
+    struct Edge {
+        const char* what;
+        std::vector<ControlEvent> stored;
+        const char* atZero;
+        const char* atBar2;
+    };
+    for (const Edge& edge : {Edge{"only an MSB", {cc(0, 1)}, "cc0=1 pc=49", ""}, Edge{"only an LSB", {cc(32, 2)}, "cc32=2 pc=49", ""},
+                             Edge{"two MSB values", {cc(0, 5), cc(32, 2), cc(0, 1)}, "cc0=5 cc0=1 cc32=2 pc=49", ""},
+                             Edge{"a later bank change", {cc(32, 2), cc(0, 1), {1920, ControlType::ControlChange, 32, 7}, {1920, ControlType::ControlChange, 0, 3}},
+                                  "cc0=1 cc32=2 pc=49", "cc32=7 cc0=3"}}) {
+        Composition other = song;
+        other.tracks[0].controls = edge.stored;
+        const midi::SmfFile file = midi::compositionToSmf(other, midi::SmfExportVersion::V3);
+        const std::string zero = joined(eventsAt(file, 0, 0)), bar2 = joined(eventsAt(file, 0, 1920));
+        if (zero != edge.atZero || bar2 != edge.atBar2) return fail(std::string(edge.what) + ": tick 0 has " + zero + "; bar 2 has " + bar2);
+    }
 
     // Planted fault program-first: the order check refuses a list with the program before the bank.
     std::vector<std::string> planted = strings;
