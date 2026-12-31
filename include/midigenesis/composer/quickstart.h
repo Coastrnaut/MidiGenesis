@@ -48,6 +48,9 @@ struct QuickStartDraft {
 std::string quickStartToText(const QuickStartDraft& d);
 // Errors: composer.quickstart.json, .schema, .unknown, .field, .limit (and composer.brief.* / profile.* of the parts).
 Result<QuickStartDraft> parseQuickStart(std::string_view text);
+// MG-4932: what the wizard shows again. A title, folder or brief text over its limit is kept whole and its error (the code and
+// words of parseQuickStart) is added to `overLimit`; everything else is refused as above. The steps still refuse such a text.
+Result<QuickStartDraft> parseKeptQuickStart(std::string_view text, std::vector<Error>& overLimit);
 
 // ---------------- location ----------------
 std::string proposeFolderName(std::string_view title);

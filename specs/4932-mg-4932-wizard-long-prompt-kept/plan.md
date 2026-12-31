@@ -10,11 +10,11 @@ whole draft. The strict readers stay as they are. A draft that can't be read is 
 ## Technical Context
 
 **Language/Version**: C++20. **Primary Dependencies**: none new. **Storage**: the wizard's own setting `quickstart/draft`; its form is unchanged.
-**Testing**: `core.composer_quickstart` (Qt-free), `gui.quick_start_wizard` and `gui.recovery_messages` (offscreen, settings in a temporary file).
+**Testing**: `core.composer_quickstart` (Qt-free), `test_quick_start_wizard` and `test_recovery_messages` (offscreen, settings in a temporary file).
 **Target Platform**: Windows x64; the code has no platform branch.
 **Performance Goals**: none; a 1 MiB text is read once when the wizard opens.
 **Constraints**: `parseBrief` and `parseQuickStart` refuse the same texts with the same codes and messages as before.
-**Scale/Scope**: 3 product files and their headers, 3 test files.
+**Scale/Scope**: 4 product files and 3 headers, 3 test files.
 
 ## Constitution Check
 
@@ -35,6 +35,8 @@ whole draft. The strict readers stay as they are. A draft that can't be read is 
    calls `showRefusal` with the catalogue's text of the first one. A missing provider is added after it.
 4. `keepDraft` writes nothing while the draft could not be read and the form equals `openedText_`, the form's text at the end of
    the constructor.
+5. `src/gui/brief_panel.cpp`: a description over the limit isn't searched for tempo, metre and reading words, and gets no notes about
+   them. It has to be shortened first, and then it is read as before. Without this each key in a pasted 1 MiB text starts all readers.
 
 Product caller: `QuickStartWizard::loadKeptDraft`, from the constructor (src/shell/studio_shell.cpp opens the wizard).
 
@@ -44,6 +46,7 @@ Product caller: `QuickStartWizard::loadKeptDraft`, from the constructor (src/she
 include/midigenesis/composer/brief.h, src/composer/brief.cpp             parseKeptBrief
 include/midigenesis/composer/quickstart.h, src/composer/quickstart.cpp   parseKeptQuickStart
 src/gui/quick_start_wizard.h, .cpp                                       restore and guard
+src/gui/brief_panel.cpp                                                  no text readers over the limit
 tests/core_standalone/composer_quickstart_check.cpp                      readers, strict and kept
 tests/gui/test_quick_start_wizard.cpp                                    overLimitTextsComeBack, unreadDraftStays
 tests/gui/test_recovery_messages.cpp                                     wizardKeptDraft: restored, same words

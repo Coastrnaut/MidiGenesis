@@ -15,6 +15,7 @@ A box is ticked only from a build or test log that is named beside it. Plants ar
 **Independent test**: `overLimitTextsComeBack` in tests/gui/test_quick_start_wizard.cpp
 
 - [ ] T004 [US1] Restore in `loadKeptDraft`, src/gui/quick_start_wizard.cpp: fields filled, catalogue words, code in tooltip, description and log (FR-001, FR-002)
+- [ ] T012 [US1] No text readers and no reading notes for a description over the limit, src/gui/brief_panel.cpp (plan step 5); `test_brief_panel` stays green
 - [ ] T005 [US1] Test: 16,385 bytes and 1 MiB typed, Next refused, closed, reopened whole; Next refuses again; shortened, Next goes on (FR-003). Plant `planted-mg4932-strict-restore.patch` turns it red
 
 ## Phase 3: User Story 2 - The other texts over their limit (P2)

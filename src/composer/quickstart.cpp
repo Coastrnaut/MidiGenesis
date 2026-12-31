@@ -63,9 +63,11 @@ std::string quickStartToText(const QuickStartDraft& d) {
     return j.dump();
 }
 
-Result<QuickStartDraft> parseQuickStart(std::string_view text) {
+namespace {
+// parseQuickStart (over == nullptr) and parseKeptQuickStart (MG-4932): one list of fields for both.
+Result<QuickStartDraft> readQuickStart(std::string_view text, std::vector<Error>* over) {
     Json::Limits lim;
-    lim.maxBytes = 256u * 1024u;
+    if (!over) lim.maxBytes = 256u * 1024u;
     lim.maxDepth = 8;
     auto parsed = Json::parse(text, lim);
     if (!parsed.ok() || !parsed.value().isObject()) return err("composer.quickstart.json", "the kept new-song draft is not readable");
@@ -82,10 +84,14 @@ Result<QuickStartDraft> parseQuickStart(std::string_view text) {
     QuickStartDraft d;
     d.title = j["title"].asString();
     d.parent = j["parent"].asString();
-    if (d.title.size() > kMaxTitleBytes || d.parent.size() > kMaxParentBytes || !mgl::isValidUtf8(d.title) || !mgl::isValidUtf8(d.parent))
-        return err("composer.quickstart.limit", "the title or folder of the new-song draft is too long or not valid text");
+    const bool validText = mgl::isValidUtf8(d.title) && mgl::isValidUtf8(d.parent);
+    if (d.title.size() > kMaxTitleBytes || d.parent.size() > kMaxParentBytes || !validText) {
+        Error e = err("composer.quickstart.limit", "the title or folder of the new-song draft is too long or not valid text");
+        if (!over || !validText) return e;
+        over->push_back(std::move(e));
+    }
     d.planNow = j["plan_now"].asBool();
-    auto b = parseBrief(j["brief"].dump());
+    auto b = over ? parseKeptBrief(j["brief"].dump(), *over) : parseBrief(j["brief"].dump());
     if (!b.ok()) return b.error();
     d.brief = std::move(b).take();
     auto r = ai::referenceFromJson(j["provider"]);
@@ -93,6 +99,10 @@ Result<QuickStartDraft> parseQuickStart(std::string_view text) {
     d.provider = std::move(r).take();
     return d;
 }
+}  // namespace
+
+Result<QuickStartDraft> parseQuickStart(std::string_view text) { return readQuickStart(text, nullptr); }
+Result<QuickStartDraft> parseKeptQuickStart(std::string_view text, std::vector<Error>& overLimit) { return readQuickStart(text, &overLimit); }
 
 std::string proposeFolderName(std::string_view title) {
     std::string s;

@@ -69,6 +69,57 @@ MG_TEST_MAIN(composer_quickstart_check) {
         QuickStartDraft longTitle = sample();
         longTitle.title = std::string(kMaxTitleBytes + 1, 't');
         CHECK(parseQuickStart(quickStartToText(longTitle)).error().code == "composer.quickstart.limit");
+        // MG-4932: the wizard's own reader gives every over-long text back whole, with the strict reader's code
+        const auto keptWhole = [](const QuickStartDraft& typed, const char* code) {
+            const std::string text = quickStartToText(typed);
+            std::vector<Error> over;
+            const auto kept = parseKeptQuickStart(text, over);
+            const auto strict = parseQuickStart(text);
+            return kept.ok() && kept.value() == typed && quickStartToText(kept.value()) == text && over.size() == 1 && over[0].code == code &&
+                   !strict.ok() && strict.error().code == code && strict.error().message == over[0].message;
+        };
+        CHECK(keptWhole(longTitle, "composer.quickstart.limit"));
+        QuickStartDraft longFolder = sample(), longPrompt = sample(), longMood = sample(), longInstrument = sample(), longConstraint = sample(), manyLines = sample();
+        longFolder.parent = "C:\\" + std::string(kMaxParentBytes, 'f');
+        longPrompt.brief.prompt = std::string(kMaxPromptBytes, 'p') + "!";
+        longMood.brief.mood = std::string(kMaxMoodBytes + 1, 'm');
+        longInstrument.brief.instruments = {"Piano", std::string(kMaxInstrumentBytes + 1, 'i')};
+        longConstraint.brief.constraints = {std::string(kMaxConstraintBytes + 1, 'c'), "no drums"};
+        manyLines.brief.constraints = std::vector<std::string>(kMaxConstraints + 1, "no drums");
+        CHECK(keptWhole(longFolder, "composer.quickstart.limit"));
+        CHECK(keptWhole(longPrompt, "composer.brief.limit"));
+        CHECK(keptWhole(longMood, "composer.brief.limit"));
+        CHECK(keptWhole(longInstrument, "composer.brief.limit"));
+        CHECK(keptWhole(longConstraint, "composer.brief.limit"));
+        CHECK(keptWhole(manyLines, "composer.brief.limit"));
+        std::vector<Error> over;
+        QuickStartDraft huge = longPrompt;  // over the strict reader's 256 KiB for the whole text as well
+        huge.title = longTitle.title;
+        huge.brief.prompt = std::string(1024u * 1024u, 'p') + "!";
+        auto hugeBack = parseKeptQuickStart(quickStartToText(huge), over);
+        CHECK(hugeBack.ok() && hugeBack.value() == huge && over.size() == 2);
+        CHECK(parseQuickStart(quickStartToText(huge)).error().code == "composer.quickstart.json");
+        over.clear();
+        QuickStartDraft full = sample();  // exactly at the limits: nothing to say
+        full.title = std::string(kMaxTitleBytes, 't');
+        full.brief.prompt = std::string(kMaxPromptBytes, 'p');
+        CHECK(parseKeptQuickStart(quickStartToText(full), over).value() == full && over.empty() && parseQuickStart(quickStartToText(full)).ok());
+        // what is damaged, unknown or not text is refused by both, with the same code
+        const std::string good = quickStartToText(longPrompt);
+        const auto swapped = [&](const std::string& from, const std::string& to) {
+            std::string s = good;
+            const auto at = s.find(from);
+            return at == std::string::npos ? std::string() : s.replace(at, from.size(), to);
+        };
+        for (const std::string& bad : {std::string("nope"), withKey, good.substr(0, good.size() / 2), swapped("\"plan_now\":true", "\"plan_now\":1"),
+                                       swapped("\"tempo\":100.0", "\"tempo\":\"100\""), swapped("\"tempo\":100.0", "\"tempi\":100.0"),
+                                       swapped("\"constraints\":[]", "\"constraints\":[],\"reading\":99")}) {
+            CHECK(!bad.empty());
+            const auto kept = parseKeptQuickStart(bad, over);
+            CHECK(!kept.ok());
+            const auto strict = parseQuickStart(bad);
+            CHECK(!strict.ok() && (strict.error().code == kept.error().code || strict.error().code == "composer.brief.limit"));
+        }
         // a secret-looking field in the provider reference is refused by the profile parser
         std::string secret = quickStartToText(sample());
         const auto pos = secret.find("\"provider\":{");

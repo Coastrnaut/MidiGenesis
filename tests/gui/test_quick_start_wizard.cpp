@@ -194,6 +194,113 @@ private slots:
         }
     }
 
+    // MG-4932 AC-1: a text over its limit comes back whole, the status line asks to shorten it, and Next still refuses it.
+    void overLimitTextsComeBack() {
+        const QString words = QStringLiteral("A field is longer than its limit or is not valid text. Shorten that field and continue.");
+        const QString kana(composer::kMaxTitleBytes, QChar(0x3042));  // fits the field, three bytes each when stored
+        const auto prompt = [](QuickStartWizard& w) { return w.briefPanel()->findChild<QPlainTextEdit*>(QStringLiteral("briefPrompt")); };
+        for (const int bytes : {int(composer::kMaxPromptBytes) + 1, 1024 * 1024}) {
+            QTemporaryDir cfg, songs;
+            QSettings settings(cfg.filePath("s.ini"), QSettings::IniFormat);
+            const QString typed = QString(bytes - 4, QLatin1Char('a')) + QStringLiteral(" end");
+            {
+                StudioDocument doc;
+                QuickStartWizard w(&doc, settings, registry());
+                fill(w, songs.path());
+                QVERIFY(prompt(w));
+                prompt(w)->setPlainText(typed);
+                QVERIFY(!w.next());
+                QVERIFY(w.statusText().contains(QStringLiteral("16 KiB")));
+                w.close();
+            }
+            StudioDocument doc;
+            QuickStartWizard again(&doc, settings, registry());
+            QVERIFY(prompt(again)->toPlainText() == typed);  // QCOMPARE would print the whole text
+            QCOMPARE(QString::fromStdString(again.draft().title), QStringLiteral("Morning song"));
+            QCOMPARE(again.draft().brief.tempo.value_or(0), 100.0);
+            QCOMPARE(again.statusText(), words);
+            const auto* status = child<QLabel>(again, "quickStartStatus");
+            QVERIFY(status->toolTip().contains(QStringLiteral("composer.brief.limit")) && status->accessibleDescription().contains(QStringLiteral("composer.brief.limit")));
+            QVERIFY(!again.next());
+            QVERIFY(prompt(again)->toPlainText() == typed);
+            prompt(again)->setPlainText(typed.right(100));
+            QVERIFY2(again.next(), qPrintable(again.statusText()));
+            QVERIFY(again.draft().brief.reading == QuickStartWizard(&doc, settings, registry()).draft().brief.reading);  // kept as read
+            QVERIFY(!doc.workspaceService() && entries(songs.path()) == 0);
+        }
+        // the other texts, each alone
+        const QString line(int(composer::kMaxConstraintBytes) + 1, QLatin1Char('c'));
+        const QString folder = QDir::toNativeSeparators(QDir::tempPath()) + QDir::separator() + QString(int(composer::kMaxParentBytes), QLatin1Char('f'));
+        const QList<std::pair<QByteArray, QString>> texts{{"title", kana}, {"mood", kana}, {"folder", folder}, {"instrument", line}, {"constraint", line}};
+        for (const auto& [field, text] : texts) {
+            QTemporaryDir cfg;
+            QSettings settings(cfg.filePath("s.ini"), QSettings::IniFormat);
+            composer::QuickStartDraft typed;
+            {
+                StudioDocument doc;
+                QuickStartWizard w(&doc, settings, registry());
+                fill(w, cfg.path());
+                composer::SongBrief b = w.briefPanel()->brief();
+                if (field == "title") child<QLineEdit>(w, "quickStartTitle")->setText(text);
+                if (field == "folder") child<QLineEdit>(w, "quickStartParent")->setText(text);
+                if (field == "mood") b.mood = text.toStdString();
+                if (field == "instrument") b.instruments = {"Piano", text.toStdString()};
+                if (field == "constraint") b.constraints = {text.toStdString(), "no drums"};
+                w.briefPanel()->setBrief(b);
+                typed = w.draft();
+                w.cancelWizard();
+            }
+            QVERIFY2(!composer::parseQuickStart(composer::quickStartToText(typed)).ok(), field.constData());  // the case holds a text over its limit
+            StudioDocument doc;
+            QuickStartWizard again(&doc, settings, registry());
+            QVERIFY2(again.draft() == typed, field.constData());
+            QVERIFY2(again.statusText() == words, qPrintable(QString::fromLatin1(field) + ": " + again.statusText()));
+        }
+        // the provider of the draft is gone as well: both are said, the limit first
+        QTemporaryDir cfg;
+        QSettings settings(cfg.filePath("s.ini"), QSettings::IniFormat);
+        composer::QuickStartDraft d;
+        d.brief.prompt = std::string(composer::kMaxPromptBytes + 1, 'a');
+        d.provider = ai::referenceTo(ai::makeProviderProfile(ai::ProviderKind::LocalCompatible, "http://127.0.0.1:9999", "gone-model", {}, "Gone").value());
+        settings.setValue(QuickStartWizard::settingsKey(), QString::fromStdString(composer::quickStartToText(d)));
+        StudioDocument doc;
+        QuickStartWizard w(&doc, settings, registry());
+        QVERIFY2(w.statusText().startsWith(words) && w.statusText().contains(QStringLiteral("not configured")), qPrintable(w.statusText()));
+    }
+
+    // MG-4932 FR-004: looking at a draft that can't be read doesn't replace it; typing does.
+    void unreadDraftStays() {
+        composer::QuickStartDraft later;
+        later.title = "From a later version";
+        QString newer = QString::fromStdString(composer::quickStartToText(later));
+        newer.insert(1, QStringLiteral("\"added_later\":1,"));
+        for (const QString& kept : {QStringLiteral("{not a draft"), newer}) {
+            QTemporaryDir cfg;
+            QSettings settings(cfg.filePath("s.ini"), QSettings::IniFormat);
+            settings.setValue(QuickStartWizard::settingsKey(), kept);
+            for (const bool cancel : {true, false}) {
+                StudioDocument doc;
+                QuickStartWizard w(&doc, settings, registry());
+                w.show();
+                QVERIFY(w.statusText().contains(QStringLiteral("could not be read")));
+                QVERIFY(!w.next());  // an empty form is refused, and is no reason to replace the draft
+                if (cancel) w.cancelWizard();
+                else w.close();
+                QCOMPARE(settings.value(QuickStartWizard::settingsKey()).toString(), kept);
+            }
+            {
+                StudioDocument doc;
+                QuickStartWizard w(&doc, settings, registry());
+                child<QLineEdit>(w, "quickStartTitle")->setText(QStringLiteral("Typed now"));
+                w.cancelWizard();
+            }
+            StudioDocument doc;
+            QuickStartWizard again(&doc, settings, registry());
+            QCOMPARE(QString::fromStdString(again.draft().title), QStringLiteral("Typed now"));
+            QVERIFY(again.statusText().isEmpty());
+        }
+    }
+
     void planningSkippedKeepsSong() {
         QTemporaryDir cfg, songs;
         QSettings settings(cfg.filePath("s.ini"), QSettings::IniFormat);

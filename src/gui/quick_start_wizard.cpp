@@ -154,6 +154,7 @@ QuickStartWizard::QuickStartWizard(StudioDocument* doc, QSettings& settings, mg:
     loadKeptDraft();
     filled_ = newSongFolder(settings_).path;
     if (parent_->text().isEmpty()) parent_->setText(filled_);
+    if (keptUnread_) openedText_ = composer::quickStartToText(draft());
     showStep();
 }
 
@@ -234,12 +235,7 @@ bool QuickStartWizard::next() {
             // MG-1077: brief and title refusals read from the recovery catalogue; the typed draft stays, the field to
             // fix gets focus, and the code with the full message goes to the tooltip, description and log.
             const auto m = mg::shell::recoveryMessage(code);
-            const QString text = qs(mg::shell::recoveryText(m));
-            const QString detail = QStringLiteral("%1 (%2: %3)").arg(text, qs(code), qs(st.error().message));
-            status_->setText(text);
-            status_->setToolTip(detail);
-            status_->setAccessibleDescription(detail);
-            qInfo().noquote() << "Quick start refusal:" << detail;
+            showRefusal(qs(mg::shell::recoveryText(m)), st.error());
             QWidget* field = code == "composer.quickstart.title" || code == "composer.quickstart.limit" ? static_cast<QWidget*>(title_) : nullptr;
             if (!field && brief_) field = brief_->findChild<QPlainTextEdit*>();
             if (field && field->isVisible()) field->setFocus(Qt::OtherFocusReason);
@@ -255,6 +251,14 @@ bool QuickStartWizard::next() {
     return true;
 }
 
+void QuickStartWizard::showRefusal(const QString& text, const Error& e) {
+    const QString detail = QStringLiteral("%1 (%2: %3)").arg(text, qs(e.code), qs(e.message));
+    status_->setText(text);
+    status_->setToolTip(detail);
+    status_->setAccessibleDescription(detail);
+    qInfo().noquote() << "Quick start refusal:" << detail;
+}
+
 void QuickStartWizard::back() {
     flow_.back();
     keepDraft();
@@ -264,15 +268,20 @@ void QuickStartWizard::back() {
 
 void QuickStartWizard::keepDraft() {
     if (done_) return;
-    settings_.setValue(settingsKey(), qs(composer::quickStartToText(draft())));
+    const std::string text = composer::quickStartToText(draft());
+    if (keptUnread_ && text == openedText_) return;  // MG-4932: nothing typed, so the draft that could not be read stays
+    keptUnread_ = false;
+    settings_.setValue(settingsKey(), qs(text));
     settings_.setValue(QLatin1String(kFilledFolderKey), filled_);
     settings_.sync();
 }
 
 void QuickStartWizard::loadKeptDraft() {
     if (!settings_.contains(settingsKey())) return;
-    auto d = composer::parseQuickStart(settings_.value(settingsKey()).toString().toStdString());
+    std::vector<Error> overLimit;
+    auto d = composer::parseKeptQuickStart(settings_.value(settingsKey()).toString().toStdString(), overLimit);
     if (!d.ok()) {
+        keptUnread_ = true;
         status_->setText(tr("The kept new-song draft could not be read (%1); starting empty.").arg(qs(d.error().code)));
         return;
     }
@@ -285,8 +294,12 @@ void QuickStartWizard::loadKeptDraft() {
     planNow_->setChecked(k.planNow);
     for (int i = 0; i < providers_->count(); ++i)
         if (providers_->item(i)->data(Qt::UserRole).toString() == qs(k.provider.id)) providers_->setCurrentRow(i);
-    if (!registry_.find(k.provider.id) && k.provider.id != mg::ai::offlineProviderProfile().id)
-        status_->setText(qs(mg::ai::describeMissingProfile(k.provider)));
+    // MG-4932: a text over its limit is back whole; the catalogue's words ask to shorten it.
+    if (!overLimit.empty()) showRefusal(qs(mg::shell::recoveryText(mg::shell::recoveryMessage(overLimit.front().code))), overLimit.front());
+    if (!registry_.find(k.provider.id) && k.provider.id != mg::ai::offlineProviderProfile().id) {
+        const QString missing = qs(mg::ai::describeMissingProfile(k.provider));
+        status_->setText(status_->text().isEmpty() ? missing : status_->text() + QLatin1Char(' ') + missing);
+    }
 }
 
 bool QuickStartWizard::createSong() {
