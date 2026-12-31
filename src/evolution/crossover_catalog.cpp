@@ -32,7 +32,7 @@ struct Inserted { Note note; NoteOrigin origin; };
 
 class Builder {
 public:
-    Builder(const Composition& a, const Composition& b, CrossoverChild& out) : a_(a), b_(b), out_(out) {
+    Builder(const Composition& a, const Composition& b, CrossoverChild& out, int earlyNotes) : a_(a), b_(b), out_(out), earlyNotes_(earlyNotes) {
         out_.child = a;
         transpose_ = shortestTranspose(b.key.tonic, a.key.tonic);
         out_.transpose = transpose_;
@@ -85,13 +85,19 @@ public:
         return u;
     }
 
-    bool editableA(const Track& t, const Note& n) const { return !t.locked && !n.locked && !inLockedSection(a_, n.start); }
+    bool editableA(const Track& t, const Note& n) const { return !t.locked && !n.locked && !noteInLockedSection(a_, n, earlyNotes_); }
+    // MG-5404: which notes belong to a unit of A, or to a bar of B
+    OwnedBars owned(const Unit& u) const { return ownedBars(a_, aBarTick(u.startBar), aBarTick(u.startBar + u.bars), earlyNotes_); }
+    OwnedBars ownedB(int bar) const { return ownedBars(b_, bBarTick(bar), bBarTick(bar + 1), earlyNotes_); }
+    int barOf(const Composition& c, const Note& n) const {
+        const int bar = c.timeMap.tickToBar(n.start).bar;
+        return earlyNotes_ >= kEarlyNotesRule && bar + 1 < c.totalBars() && startsEarlyFor(n.start, n.end(), c.timeMap.barToTick(bar + 1)) ? bar + 1 : bar;
+    }
     // B notes on track tj inside the B bar aligned with A bar `bar`
     std::vector<const Note*> bNotesFor(int tj, int bar) const {
         std::vector<const Note*> v;
-        int bb = bBar(bar);
-        Tick s0 = bBarTick(bb), s1 = bBarTick(bb + 1);
-        for (const auto& n : b_.tracks[static_cast<std::size_t>(tj)].notes) if (n.start >= s0 && n.start < s1) v.push_back(&n);
+        const OwnedBars bars = ownedB(bBar(bar));
+        for (const auto& n : b_.tracks[static_cast<std::size_t>(tj)].notes) if (bars.contains(n)) v.push_back(&n);
         std::stable_sort(v.begin(), v.end(), [](const Note* x, const Note* y) { return x->start != y->start ? x->start < y->start : x->pitch < y->pitch; });
         return v;
     }
@@ -101,14 +107,14 @@ public:
     }
     bool aHasEditable(int ti, const Unit& u) const {
         const Track& t = a_.tracks[static_cast<std::size_t>(ti)];
-        Tick s0 = aBarTick(u.startBar), s1 = aBarTick(u.startBar + u.bars);
-        for (const auto& n : t.notes) if (n.start >= s0 && n.start < s1 && editableA(t, n)) return true;
+        const OwnedBars bars = owned(u);
+        for (const auto& n : t.notes) if (bars.contains(n) && editableA(t, n)) return true;
         return false;
     }
     bool aHasNotes(int ti, const Unit& u) const {
         const Track& t = a_.tracks[static_cast<std::size_t>(ti)];
-        Tick s0 = aBarTick(u.startBar), s1 = aBarTick(u.startBar + u.bars);
-        for (const auto& n : t.notes) if (n.start >= s0 && n.start < s1) return true;
+        const OwnedBars bars = owned(u);
+        for (const auto& n : t.notes) if (bars.contains(n)) return true;
         return false;
     }
     std::vector<std::size_t> bChordsFor(int bar) const {
@@ -137,10 +143,10 @@ public:
     std::vector<Note> removeEditable(int ti, const Unit& u) {
         Track& t = out_.child.tracks[static_cast<std::size_t>(ti)];
         const Track& at = a_.tracks[static_cast<std::size_t>(ti)];
-        Tick s0 = aBarTick(u.startBar), s1 = aBarTick(u.startBar + u.bars);
+        const OwnedBars bars = owned(u);
         std::vector<Note> gone, kept;
         for (const auto& n : t.notes) {
-            if (n.start >= s0 && n.start < s1 && editableA(at, n)) gone.push_back(n); else kept.push_back(n);
+            if (bars.contains(n) && editableA(at, n)) gone.push_back(n); else kept.push_back(n);
         }
         t.notes = std::move(kept);
         std::stable_sort(gone.begin(), gone.end(), [](const Note& x, const Note& y) { return x.start != y.start ? x.start < y.start : x.pitch < y.pitch; });
@@ -163,10 +169,21 @@ public:
         return changed;
     }
 
-    void insert(int ti, Note n, NoteOrigin o, Tick unitEnd) {
+    void insert(int ti, Note n, NoteOrigin o, int bar, Tick unitEnd) {
         n.locked = false;
         n.motifId.clear();
         if (repairNote(ti, n, unitEnd)) o.repaired = true;
+        const Tick line = aBarTick(bar);
+        if (n.start < line) {  // MG-5404: an early first note keeps its lead where there is room before the line
+            if (bar == 0 || inLockedSection(a_, n.start)) {
+                n.duration = n.end() - line;
+                n.start = line;
+            }
+            std::vector<Note> one{n};
+            fitBesideKept(one, out_.child.tracks[static_cast<std::size_t>(ti)].notes, OwnedBars{line, unitEnd, true, false});
+            n = one.front();
+            if (n.start == line) o.repaired = true;
+        }
         inserted_[ti].push_back({n, o});
     }
 
@@ -181,7 +198,7 @@ public:
                 Note n = *s;
                 n.start += shift;
                 n.pitch += transpose_;
-                insert(ti, n, NoteOrigin{0, 'B', s->id, 0, transpose_, shift, false}, unitEnd);
+                insert(ti, n, NoteOrigin{0, 'B', s->id, 0, transpose_, shift, false}, bar, unitEnd);
             }
         }
     }
@@ -222,15 +239,16 @@ public:
 
     // harmonic repair: unlocked notes of harmonic-role tracks in the unit move to the nearest chord tone
     void harmonicRepair(const Unit& u) {
-        Tick s0 = aBarTick(u.startBar), s1 = aBarTick(u.startBar + u.bars);
+        const OwnedBars bars = owned(u);
         for (std::size_t ti = 0; ti < out_.child.tracks.size(); ++ti) {
             Track& t = out_.child.tracks[ti];
             const Track& at = a_.tracks[ti];
             if (!harmonicRole(t.role)) continue;
             for (auto& n : t.notes) {
-                if (n.start < s0 || n.start >= s1 || !editableA(at, n)) continue;
+                if (!bars.contains(n) || !editableA(at, n)) continue;
+                const Tick at0 = std::max(n.start, aBarTick(barOf(a_, n)));  // an early first note sounds over the chord of its own bar
                 const ChordEvent* ch = nullptr;
-                for (const auto& c : chords_) if (c.first.start <= n.start && n.start < c.first.start + c.first.duration) ch = &c.first;
+                for (const auto& c : chords_) if (c.first.start <= at0 && at0 < c.first.start + c.first.duration) ch = &c.first;
                 if (!ch || ch->pitchClasses.empty()) continue;
                 auto isCt = [&](int p) { return std::find(ch->pitchClasses.begin(), ch->pitchClasses.end(), pc(p)) != ch->pitchClasses.end(); };
                 if (isCt(n.pitch)) continue;
@@ -311,6 +329,7 @@ private:
     const Composition& a_;
     const Composition& b_;
     CrossoverChild& out_;
+    int earlyNotes_ = kEarlyNotesRule;
     int transpose_ = 0, aBars_ = 1, bBars_ = 1;
     std::vector<int> partner_, secMap_;
     bool hasScale_ = false;
@@ -379,7 +398,7 @@ Result<CrossoverChild> crossoverWithProvenance(const Composition& a, const std::
     }
     CrossoverChild out;
     out.kind = kind;
-    Builder bld(a, b, out);
+    Builder bld(a, b, out, opt.earlyNotes);
     const std::string kindName = crossoverKindName(kind);
     auto span = [&](const Unit& u, int track) { out.spans.push_back({u.label, u.startBar, u.bars, 'B', idB, track, bld.bBar(u.startBar)}); };
 
@@ -437,7 +456,7 @@ Result<CrossoverChild> crossoverWithProvenance(const Composition& a, const std::
                     Tick end = ns[i].end();
                     std::size_t j = i + 1;
                     while (j < ns.size() && ns[j].start - end < beat) { end = std::max(end, ns[j].end()); ++j; }
-                    int b0 = a.timeMap.tickToBar(ns[i].start).bar, b1 = a.timeMap.tickToBar(ns[j - 1].start).bar + 1;
+                    int b0 = bld.barOf(a, ns[i]), b1 = std::max(b0, bld.barOf(a, ns[j - 1])) + 1;
                     Unit u{"phrase " + std::to_string(phrase++), b0, b1 - b0};
                     if (bld.bHasNotes(bld.partner(ti), u)) {
                         if (bld.aHasEditable(ti, u)) elig.push_back({ti, u}); else lockedOnly = true;
@@ -475,7 +494,7 @@ Result<CrossoverChild> crossoverWithProvenance(const Composition& a, const std::
                     Note n = *s;
                     n.start += shift;
                     n.pitch = src.pitch;
-                    bld.insert(ti, n, NoteOrigin{0, 'B', s->id, src.id, 0, shift, false}, unitEnd);
+                    bld.insert(ti, n, NoteOrigin{0, 'B', s->id, src.id, 0, shift, false}, bar, unitEnd);
                 }
             }
             span(u, ti);
@@ -507,9 +526,9 @@ Result<CrossoverChild> crossoverWithProvenance(const Composition& a, const std::
             for (int ti : tracks.value()) {
                 const Track& bt = b.tracks[static_cast<std::size_t>(bld.partner(ti))];
                 if (bt.notes.empty()) continue;
-                Tick first = bt.notes.front().start;
-                for (const auto& n : bt.notes) first = std::min(first, n.start);
-                motifBar[ti] = b.timeMap.tickToBar(first).bar;
+                int first = bld.barOf(b, bt.notes.front());
+                for (const auto& n : bt.notes) first = std::min(first, bld.barOf(b, n));
+                motifBar[ti] = first;
                 for (int bar = 0; bar < std::max(1, a.totalBars()); ++bar) {
                     Unit u{"bar " + std::to_string(bar), bar, 1};
                     if (!bld.aHasNotes(ti, u)) continue;
@@ -522,8 +541,9 @@ Result<CrossoverChild> crossoverWithProvenance(const Composition& a, const std::
             Unit u{"bar " + std::to_string(bar), bar, 1};
             auto removed = bld.removeEditable(ti, u);
             std::vector<const Note*> motif;
-            Tick m0 = b.timeMap.barToTick(mb), m1 = b.timeMap.barToTick(mb + 1);
-            for (const auto& n : b.tracks[static_cast<std::size_t>(tj)].notes) if (n.start >= m0 && n.start < m1) motif.push_back(&n);
+            const Tick m0 = b.timeMap.barToTick(mb);
+            const OwnedBars motifBars = bld.ownedB(mb);
+            for (const auto& n : b.tracks[static_cast<std::size_t>(tj)].notes) if (motifBars.contains(n)) motif.push_back(&n);
             std::stable_sort(motif.begin(), motif.end(), [](const Note* x, const Note* y) { return x->start != y->start ? x->start < y->start : x->pitch < y->pitch; });
             int t = removed.front().pitch - motif.front()->pitch;
             Tick shift = bld.aBarTick(bar) - m0, unitEnd = bld.aBarTick(bar + 1);
@@ -534,7 +554,7 @@ Result<CrossoverChild> crossoverWithProvenance(const Composition& a, const std::
                 int snapped = bld.snapA(n.pitch);
                 bool rep = snapped != n.pitch;
                 if (rep) { n.pitch = snapped; bld.snappedInc(); }
-                bld.insert(ti, n, NoteOrigin{0, 'B', s->id, 0, t, shift, rep}, unitEnd);
+                bld.insert(ti, n, NoteOrigin{0, 'B', s->id, 0, t, shift, rep}, bar, unitEnd);
             }
             out.spans.push_back({u.label, bar, 1, 'B', idB, ti, mb});
             break;

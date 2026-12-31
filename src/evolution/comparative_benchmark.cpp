@@ -113,7 +113,7 @@ void refine(Composition& c, std::uint64_t seed, int budget, Cell* cell) {
     const double start = fitnessOf(c);
     if (cell) { cell->fitnessStart = round6(start); cell->fitnessEnd = round6(start); cell->evaluations = 1; }
     const auto critique = evo::offlineCritique(c);
-    const auto plan = evo::critiqueToOperators(critique, c);
+    const auto plan = evo::critiqueToOperators(critique, c, 0);  // MG-5404: the frozen protocol goes by the start tick, so its cells stay as they are
     auto run = evo::critiqueGuidedSearch(c, plan, budget, seed, fit);
     if (!run) {
         if (cell) cell->note = "refinement skipped: " + run.error().code + " (" + run.error().message + ")";

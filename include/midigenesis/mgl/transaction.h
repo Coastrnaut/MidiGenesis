@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
@@ -25,7 +26,7 @@ inline constexpr int kPatchFormatVersion = 1;
 inline constexpr std::size_t kMaxTxOps = 256;
 // MG-5404: the rule by which regenerate_phrase and replace_motif choose the notes of their bars. 0 = by the start tick (every patch before MG-5404);
 // 1 = an early first note belongs to the bar after the line (core/owned_bars.h).
-inline constexpr int kEarlyNotesRule = 1;
+using mg::kEarlyNotesRule;
 
 struct Project {
     Document plan;

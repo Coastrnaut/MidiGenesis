@@ -33,6 +33,9 @@ struct CampaignConfig {
     std::string name = "campaign";
     std::vector<CampaignJob> jobs;
     EvolutionConfig evolution;      // shared by all jobs; seed is replaced by each job's evolutionSeed
+    // MG-5404: the rule for early first notes (core/owned_bars.h), "earlyNotes" of "evolution"; it replaces evolution.earlyNotes.
+    // Unset = the file names none: a new campaign then gets today's number and stores it, a stored one goes on with rule 0.
+    std::optional<int> earlyNotes = kEarlyNotesRule;
     double timeBudgetSeconds = 0;   // 0 = unlimited; checked before each job (the first job of a session always runs)
     // MG-671: campaign guard (default on; off = the unguarded arm, stored as "guard": false) and the plan's recurrence
     // ceiling ("theme": {"recurrenceCeiling": 0..1}). Both are printed only when set, so older configs keep their hash.

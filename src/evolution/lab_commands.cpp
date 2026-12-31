@@ -779,6 +779,7 @@ Result<Json> criticAblation(const Composition& song, std::uint64_t seed, int bud
     m["budget"] = budget;
     m["critique"] = "offline";
     m["catalog_version"] = evo::kMutationCatalogVersion;
+    m["early_notes"] = kEarlyNotesRule;  // MG-5404
     j["manifest"] = m;
     return j;
 }
@@ -800,7 +801,9 @@ Result<Json> critiqueLoop(const mgl::Project& project, const std::string& mode, 
         if (!run) return run.error();
         j["budget"] = budget;
         j["catalog_version"] = evo::kMutationCatalogVersion;
-        j["refinement"] = searchRunJson(run.value());
+        Json refinement = searchRunJson(run.value());
+        refinement["early_notes"] = kEarlyNotesRule;  // MG-5404: the rule of its targets
+        j["refinement"] = std::move(refinement);
         // MG-1551: how many notes the refine really changed; a zero-change refine offers to regenerate instead.
         auto diff = orch::diffNotes(c, run.value().best, "song", "refined");
         if (!diff) return diff.error();

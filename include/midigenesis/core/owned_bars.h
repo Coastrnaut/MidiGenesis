@@ -29,6 +29,12 @@ inline OwnedBars ownedBars(const Composition& song, Tick begin, Tick end) {
     return {begin, end, isLine(begin), isLine(end) && end < song.timeMap.barToTick(song.totalBars())};
 }
 
+// The number of this rule in stored work of the evolution lab. Work stored without a number goes by the start tick alone.
+inline constexpr int kEarlyNotesRule = 1;
+inline OwnedBars ownedBars(const Composition& song, Tick begin, Tick end, int rule) {
+    return rule >= kEarlyNotesRule ? ownedBars(song, begin, end) : OwnedBars{begin, end, false, false};
+}
+
 // Fits new notes beside the kept notes of the same pitch at the two lines of the range. A new note that would sound into the early
 // first note of the next bar ends where that one starts. A new early first note starts on the line when a kept note of the bar before
 // still sounds there. Kept notes are never changed; every other overlap is left to the caller.
