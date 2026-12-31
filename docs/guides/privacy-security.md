@@ -444,6 +444,8 @@ Both transcript mechanisms are **off by default**.
   every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
   history and what was spent stay; the song then no longer tells which exchange an accepted score came from. The stored answers
   of the Claude API for this song are deleted too, also those you didn't use. The answers of the AI roles stay in the song.
+  Records outside the song stay: its folder in `claude-api` (your consent and one record per request, none of the words; the cost
+  limit needs it) and its folder in `claude-cli` (Claude Code's answers as plain text; you can delete them yourself). The window names both folders.
 
 **Older per-session files** (provider studio): redacted files in your application data folder, written only when you set
 **Keep transcripts** to 1 to 365 days there, and today only by **Check status**. The studio deletes entries that are older: when
@@ -696,6 +698,8 @@ There are two transcript mechanisms. Both are **off by default**.
   every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
   history and what was spent stay; the song then no longer tells which exchange an accepted score came from. The stored answers
   of the Claude API for this song are deleted too, also those you didn't use. The answers of the AI roles stay in the song.
+  Records outside the song stay: its folder in `claude-api` (your consent and one record per request, none of the words; the cost
+  limit needs it) and its folder in `claude-cli` (Claude Code's answers as plain text; you can delete them yourself). The window names both folders.
 - The ciphertext opens only for the same Windows account, normally on the same computer; with a roaming profile it
   may open on another computer of that account.
 - Every control in the dialog can be reached by keyboard and has an accessible name.
