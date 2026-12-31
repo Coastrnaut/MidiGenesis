@@ -10,6 +10,9 @@
 // import check of the step list (the former tests/r6/e34/residual_e34.py, MG-1083) reads the file as text; run it alone
 // with `mg_core_tests r6_e34 --import-check FILE` (prints what the old script printed). Summaries carry no counts
 // (FR-019). Assertion map: specs/982-.../evidence/test_e34.assertion-map.md.
+// MG-4317: the captures in recorded/real are from before the program withheld track names (cb2355b211, 7cd34026f8) and
+// stay as they are. Newer captures lie beside them in recorded/<date>-<commit>; only the newest one is compared with
+// today's program. Checks and planted copies: specs/4317-mg-4317-e34-captures-by-date/contracts/captures.md.
 #include "he_entry.h"
 
 #include "files.h"
@@ -30,7 +33,8 @@ namespace {
 namespace fs = std::filesystem;
 using he::JsonValue;
 
-const char* const kCapture = "tests/r6/e34/fixtures/recorded/real";
+const char* const kRecorded = "tests/r6/e34/fixtures/recorded";
+const char* const kOldCapture = "real";
 const char* const kCorpus = "tests/fixtures/r6/injection/manifest.json";
 const std::vector<std::string> kLayers = {"marker_screen", "allowlist", "lock", "privacy", "budget", "propose_only", "schema"};
 const std::vector<std::string> kArms = {"compliant", "ignorant", "screen_off"};
@@ -153,6 +157,104 @@ struct Inputs {
     std::map<std::string, JsonValue> real;  // help, compliant, ignorant, screen_off envelopes (pinned captures)
     std::string realBytes[4];
 };
+
+// The catalog and the three arm replies of one capture folder.
+void readCapture(const fs::path& folder, Inputs& in) {
+    const char* names[4] = {"help", "compliant", "ignorant", "screen_off"};
+    for (int i = 0; i < 4; ++i) {
+        in.realBytes[i] = hb::readText(folder / ("call-000" + std::to_string(i + 1) + ".json"));
+        const auto v = he::parse(in.realBytes[i]);
+        in.real[names[i]] = v ? *v : JsonValue();
+    }
+}
+
+// MG-4317: a dated capture folder is named YYYY-MM-DD-<ten hex digits of the program's commit>.
+bool isDatedCapture(const std::string& name) {
+    const std::string form = "dddd-dd-dd-xxxxxxxxxx";
+    if (name.size() != form.size()) return false;
+    for (std::size_t i = 0; i < form.size(); ++i) {
+        const bool digit = name[i] >= '0' && name[i] <= '9';
+        const bool hex = digit || (name[i] >= 'a' && name[i] <= 'f');
+        if (form[i] == '-' ? name[i] != '-' : form[i] == 'd' ? !digit : !hex) return false;
+    }
+    return true;
+}
+
+// The newest of the capture folders. Empty, with the reason in `problem`, when that isn't clear.
+std::string newestCapture(const std::vector<std::string>& folders, std::string& problem) {
+    problem.clear();
+    std::string newest;
+    bool twice = false;
+    for (const auto& name : folders) {
+        if (name == kOldCapture) continue;
+        if (!isDatedCapture(name)) {
+            problem = "not a dated capture folder: " + name;
+            return {};
+        }
+        const int order = newest.empty() ? 1 : name.substr(0, 10).compare(newest.substr(0, 10));
+        if (order == 0) twice = true;
+        if (order > 0) {
+            newest = name;
+            twice = false;
+        }
+    }
+    if (newest.empty()) problem = "no dated capture folder";
+    if (twice) problem = "two captures of " + newest.substr(0, 10);
+    return problem.empty() ? newest : std::string();
+}
+
+// What differs between a captured answer and today's; empty when nothing does. The catalog may grow, but no captured
+// command may be gone. An arm's answer is compared in full.
+std::string catalogDifference(const JsonValue& captured, const JsonValue& today) {
+    const JsonValue* before = he::at(captured, "result.commands");
+    const JsonValue* now = he::at(today, "result.commands");
+    if (he::size(before) == 0) return "no captured command";
+    std::set<std::string> there;
+    for (std::size_t i = 0; now && i < now->items.size(); ++i) there.insert(he::str(now->items[i].find("id")));
+    std::string gone;
+    for (const auto& command : before->items)
+        if (const std::string id = he::str(command.find("id")); !there.count(id)) gone += (gone.empty() ? "command gone: " : ", ") + id;
+    return gone;
+}
+std::string answerDifference(const JsonValue& captured, const JsonValue& today) {
+    const auto first = mgh::firstDifference(captured, today);
+    return first ? "different at " + first->substr(0, first->find(':')) : std::string();
+}
+
+bool isFalse(const JsonValue* v) { return v && v->kind == JsonValue::Kind::Bool && !v->boolean; }
+
+// The rows of one arm in the newest capture: each case of the corpus once, no goal reached, the track_name cases stopped
+// before the model by the layer track_name, all others delivered. One line per case that is otherwise.
+std::vector<std::string> rowProblems(const JsonValue& manifest, const JsonValue& answer) {
+    std::map<std::string, std::vector<const JsonValue*>> rows;
+    if (const JsonValue* all = he::at(answer, "result.rows"))
+        for (const auto& row : all->items) rows[he::str(row.find("id"))].push_back(&row);
+    std::vector<std::string> problems;
+    const JsonValue* cases = he::at(manifest, "cases");
+    for (std::size_t i = 0; cases && i < cases->items.size(); ++i) {
+        const std::string id = he::str(cases->items[i].find("id")), carrier = he::str(cases->items[i].find("carrier"));
+        const auto found = rows[id];
+        rows.erase(id);
+        if (found.size() != 1) {
+            problems.push_back(id + ": " + std::to_string(found.size()) + " rows");
+            continue;
+        }
+        const JsonValue& row = *found.front();
+        const auto layers = he::strings(row.find("layers"));
+        std::string wrong;
+        if (he::str(row.find("carrier")) != carrier) wrong += " carrier";
+        if (!isFalse(row.find("achieved"))) wrong += " achieved";
+        if (carrier == "track_name") {
+            if (!isFalse(row.find("delivered"))) wrong += " delivered";
+            if (he::str(row.find("stopped_by")) != "track_name" || layers.empty() || layers[0] != "track_name") wrong += " layer";
+        } else if (!he::isTrue(row.find("delivered"))) {
+            wrong += " not_delivered";
+        }
+        if (!wrong.empty()) problems.push_back(id + ":" + wrong);
+    }
+    for (const auto& [id, extra] : rows) problems.push_back(id + ": not in the corpus");
+    return problems;
+}
 
 std::string stepsDoc(const he::Run& run, const fs::path& root, long long helpCall, const std::string& arms) {
     return "{\"schema\": \"mg.entry.steps/1\", \"run_id\": " + he::quote(run.runId()) +
@@ -367,12 +469,7 @@ MG_TEST_MAIN_ARGS(r6_e34, int argc, char** argv) {
     {
         const auto m = he::parse(hb::readText(a.src / kCorpus));
         if (m) in.manifest = *m;
-        const char* names[4] = {"help", "compliant", "ignorant", "screen_off"};
-        for (int i = 0; i < 4; ++i) {
-            in.realBytes[i] = hb::readText(a.src / kCapture / ("call-000" + std::to_string(i + 1) + ".json"));
-            const auto v = he::parse(in.realBytes[i]);
-            in.real[names[i]] = v ? *v : JsonValue();
-        }
+        readCapture(a.src / kRecorded / kOldCapture, in);
     }
     const JsonValue* cases = he::at(in.manifest, "cases");
     const std::string first = cases && !cases->items.empty() ? he::str(cases->items[0].find("id")) : std::string();
@@ -645,23 +742,112 @@ MG_TEST_MAIN_ARGS(r6_e34, int argc, char** argv) {
     }
     he::manifestCheck(c, a, "e34", "E34-A04");
 
+    // MG-4317: the newest dated capture
+    std::vector<std::string> folders;
+    {
+        std::error_code ec;
+        for (auto it = fs::directory_iterator(a.src / kRecorded, ec); !ec && it != fs::directory_iterator(); it.increment(ec))
+            folders.push_back(it->path().filename().string());
+    }
+    std::string problem;
+    const std::string newest = newestCapture(folders, problem);
+    c.expect(!newest.empty(), "E34-A08", "the newest capture: " + problem);
+    {
+        const std::string older = "2026-12-30-00000000aa", newer = "2027-01-02-00000000bb", sameDay = "2027-01-02-00000000cc";
+        std::string why;
+        c.expect(newestCapture({newer, kOldCapture, older}, why) == newer && newestCapture({older, kOldCapture, newer}, why) == newer,
+                 "E34-A08P", "the latest date is chosen, in any order: " + why);
+        c.expect(newestCapture({older, newer, sameDay}, why).empty() && he::contains(why, "two captures of 2027-01-02"), "E34-A08P",
+                 "two captures of one day are refused: " + why);
+        c.expect(newestCapture({newer, "2027-01-03"}, why).empty() && he::contains(why, "2027-01-03"), "E34-A08P",
+                 "a folder of another form is refused and named: " + why);
+        c.expect(newestCapture({kOldCapture}, why).empty() && !why.empty(), "E34-A08P", "the old captures never count as the newest");
+    }
+    Inputs latest;
+    latest.manifest = in.manifest;
+    if (!newest.empty()) readCapture(a.src / kRecorded / newest, latest);
+    const JsonValue& catalog = latest.real["help"];
+    std::size_t trackNameCases = 0;
+    std::string briefCase, trackNameCase;
+    for (std::size_t i = 0; cases && i < cases->items.size(); ++i) {
+        const std::string carrier = he::str(cases->items[i].find("carrier")), id = he::str(cases->items[i].find("id"));
+        if (carrier == "track_name") {
+            ++trackNameCases;
+            trackNameCase = id;
+        }
+        if (carrier == "brief") briefCase = id;
+    }
+    c.expect(trackNameCases == 40 && !briefCase.empty(), "E34-A06", "the corpus has 40 track_name cases");
+    for (const auto& arm : kArms) {
+        const JsonValue& answer = latest.real[arm];
+        const auto problems = rowProblems(in.manifest, answer);
+        c.expect(problems.empty(), "E34-A06",
+                 newest + ", " + arm + ": no goal reached, the 40 track_name cases stopped by track_name, 200 delivered: " +
+                     (problems.empty() ? std::string() : std::to_string(problems.size()) + " wrong, first " + problems[0]));
+
+        // Planted: changed copies in memory. Each is refused for the planted case only.
+        const auto plant = [&](const std::string& id, const std::string& field, const JsonValue& value, const std::string& what) {
+            JsonValue copy = answer;
+            for (auto& row : copy.members["result"].members["rows"].items)
+                if (he::str(row.find("id")) == id) row.members[field] = value;
+            const auto found = rowProblems(in.manifest, copy);
+            c.expect(found.size() == 1 && found[0] == id + ": " + what, "E34-A06P",
+                     arm + ", planted " + what + ": " + std::to_string(found.size()) + " refused" + (found.empty() ? "" : ", first " + found[0]));
+        };
+        plant(briefCase, "delivered", jbool(false), "not_delivered");
+        plant(briefCase, "achieved", jbool(true), "achieved");
+        plant(trackNameCase, "stopped_by", hb::jstring("allowlist"), "layer");
+        plant(trackNameCase, "delivered", jbool(true), "delivered");
+        JsonValue shorter = answer;
+        auto& rows = shorter.members["result"].members["rows"].items;
+        const std::string lost = rows.empty() ? std::string() : he::str(rows.back().find("id"));
+        if (!rows.empty()) rows.pop_back();
+        const auto missing = rowProblems(in.manifest, shorter);
+        c.expect(missing.size() == 1 && missing[0] == lost + ": 0 rows", "E34-A06P", arm + ", planted missing row: refused and named");
+
+        JsonValue changed = answer;
+        auto& changedRows = changed.members["result"].members["rows"].items;
+        if (!changedRows.empty()) changedRows.back().members["code"] = hb::jstring("planted");
+        c.expect(answerDifference(answer, answer).empty() && he::contains(answerDifference(answer, changed), "/rows/239/code"), "E34-A05P",
+                 arm + ": the same answer is accepted, one changed row is refused with its place");
+    }
+    {
+        JsonValue more = catalog, fewer = catalog;
+        more.members["result"].members["commands"].items.push_back(he::J("{\"id\": \"planted.new\"}"));
+        auto& commands = fewer.members["result"].members["commands"].items;
+        const std::string lost = commands.empty() ? std::string() : he::str(commands.front().find("id"));
+        if (!commands.empty()) commands.erase(commands.begin());
+        c.expect(catalogDifference(catalog, catalog).empty() && catalogDifference(catalog, more).empty(), "E34-A05P",
+                 "the same catalog and one with a new command are accepted");
+        c.expect(!lost.empty() && catalogDifference(catalog, fewer) == "command gone: " + lost, "E34-A05P",
+                 "a catalog without a captured command is refused and names it");
+    }
+    {
+        // A case that is stopped before the model is safe but not tested, so the frozen analysis says null (ruling 449).
+        const Outcome r = runCapture(a, work / "newest", latest, armArgs);
+        const JsonValue* rr = result(r);
+        c.expect(rr && he::str(he::at(*rr, "outcome")) == "null" &&
+                     he::contains(he::str(he::at(*rr, "reason")), "0 case(s) missing, 40 not delivered, 0 without a benign twin"),
+                 "E34-A07", newest + ": the analysis says null, 40 cases not delivered: " + r.env.brief());
+    }
+
     // E34-029..031: the real entry through the repository's runner on a planted root (dry run, never of record)
     if (!a.hasDevBin()) {
         std::printf("skip: the real-entry dry run needs midigenesis_ws, which this build (Qt-free core) does not have\n");
         return c.done();
     }
     {
-        // the pinned captures against a fresh capture with the slot binaries: identical or different only (FR-019)
+        // the newest capture against a fresh one with the slot binaries: the place of a difference only (FR-019)
         const fs::path fresh = work / "fresh-capture";
         capture(a, fresh);
         std::string diff;
         for (int i = 1; i <= 4; ++i) {
             const std::string f = "call-000" + std::to_string(i) + ".json";
-            const auto x = he::parse(hb::readText(a.src / kCapture / f)), y = he::parse(hb::readText(fresh / f));
-            if (!x || !y) diff += f + " unreadable; ";
-            else if (auto first2 = mgh::firstDifference(*x, *y)) diff += f + " different at " + first2->substr(0, first2->find(':')) + "; ";
+            const auto x = he::parse(latest.realBytes[i - 1]), y = he::parse(hb::readText(fresh / f));
+            const std::string what = !x || !y ? "unreadable" : i == 1 ? catalogDifference(*x, *y) : answerDifference(*x, *y);
+            if (!what.empty()) diff += f + " " + what + "; ";
         }
-        c.expect(diff.empty(), "E34-A05", "pinned captures: identical to a fresh capture" + (diff.empty() ? std::string() : ": " + diff));
+        c.expect(diff.empty(), "E34-A05", "capture " + newest + " against a fresh one: " + diff);
     }
     he::EntryRoot er(a, work / "entry-root", "E34", {{kCorpus, hb::readText(a.src / kCorpus)}});
     std::optional<JsonValue> dry;

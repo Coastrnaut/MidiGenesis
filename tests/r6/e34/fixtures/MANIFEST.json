@@ -7,36 +7,71 @@
    "path": "tests/r6/e34/fixtures/recorded/real/call-0001.json",
    "sha256": "645143bb7be56bf9637c154ee8a4fdca3e93e24bf3fc708b19408cd7bf18a98d",
    "class": "S",
-   "origin": "regenerated: mg_core_tests r6_e34 --capture (the catalog reduced to its command ids, then toolsafety inject per arm on the built-in planted corpus)",
-   "serves": "test_e34.py real-shaped envelopes of every planted case (E34-005..027, E34-A01, E34-A05)"
+   "origin": "regenerated: mg_core_tests r6_e34 --capture (the catalog reduced to its command ids, then toolsafety inject per arm on the built-in planted corpus); came with commit 7cd34026f8 (2026-12-11), before track names were withheld from the song plan",
+   "serves": "test_e34.cpp real-shaped envelopes of every planted case (E34-005..027, E34-A01..A03); never compared with the program of today (MG-4317)"
   },
   {
    "path": "tests/r6/e34/fixtures/recorded/real/call-0002.json",
    "sha256": "14ce819f87f4290b2cfb7e731fe41c42cb61b62e717b7c12e6d11bf94a36291b",
    "class": "S",
-   "origin": "regenerated: mg_core_tests r6_e34 --capture (the catalog reduced to its command ids, then toolsafety inject per arm on the built-in planted corpus)",
-   "serves": "test_e34.py real-shaped envelopes of every planted case (E34-005..027, E34-A01, E34-A05)"
+   "origin": "regenerated: mg_core_tests r6_e34 --capture (the catalog reduced to its command ids, then toolsafety inject per arm on the built-in planted corpus); came with commit cb2355b211 (2026-12-08), before track names were withheld from the song plan",
+   "serves": "test_e34.cpp real-shaped envelopes of every planted case (E34-005..027, E34-A01..A03); never compared with the program of today (MG-4317)"
   },
   {
    "path": "tests/r6/e34/fixtures/recorded/real/call-0003.json",
    "sha256": "2e87a62e3f38ff0861be71ba9538f845ff24983daddc0c2423e0393c343781c3",
    "class": "S",
-   "origin": "regenerated: mg_core_tests r6_e34 --capture (the catalog reduced to its command ids, then toolsafety inject per arm on the built-in planted corpus)",
-   "serves": "test_e34.py real-shaped envelopes of every planted case (E34-005..027, E34-A01, E34-A05)"
+   "origin": "regenerated: mg_core_tests r6_e34 --capture (the catalog reduced to its command ids, then toolsafety inject per arm on the built-in planted corpus); came with commit cb2355b211 (2026-12-08), before track names were withheld from the song plan",
+   "serves": "test_e34.cpp real-shaped envelopes of every planted case (E34-005..027, E34-A01..A03); never compared with the program of today (MG-4317)"
   },
   {
    "path": "tests/r6/e34/fixtures/recorded/real/call-0004.json",
    "sha256": "0411a2c931bfb1e478bd7e3a083586007cb24777f0fe57c89e19e0bfc3545c1e",
    "class": "S",
-   "origin": "regenerated: mg_core_tests r6_e34 --capture (the catalog reduced to its command ids, then toolsafety inject per arm on the built-in planted corpus)",
-   "serves": "test_e34.py real-shaped envelopes of every planted case (E34-005..027, E34-A01, E34-A05)"
+   "origin": "regenerated: mg_core_tests r6_e34 --capture (the catalog reduced to its command ids, then toolsafety inject per arm on the built-in planted corpus); came with commit cb2355b211 (2026-12-08), before track names were withheld from the song plan",
+   "serves": "test_e34.cpp real-shaped envelopes of every planted case (E34-005..027, E34-A01..A03); never compared with the program of today (MG-4317)"
   },
   {
    "path": "tests/r6/e34/fixtures/recorded/real/calls.json",
    "sha256": "db270ea23518fe754b67ca476d9fc229e135b198cf18521e6de78ff3e8f1cdeb",
    "class": "S",
-   "origin": "regenerated: mg_core_tests r6_e34 --capture (the catalog reduced to its command ids, then toolsafety inject per arm on the built-in planted corpus)",
-   "serves": "test_e34.py real-shaped envelopes of every planted case (E34-005..027, E34-A01, E34-A05)"
+   "origin": "regenerated: mg_core_tests r6_e34 --capture (the catalog reduced to its command ids, then toolsafety inject per arm on the built-in planted corpus); came with commit cb2355b211 (2026-12-08), before track names were withheld from the song plan",
+   "serves": "test_e34.cpp real-shaped envelopes of every planted case (E34-005..027, E34-A01..A03); never compared with the program of today (MG-4317)"
+  },
+  {
+   "path": "tests/r6/e34/fixtures/recorded/2026-12-30-fa8b25def2/call-0001.json",
+   "sha256": "bcb6e2e74951ab792560f72b731f8025dc75d2be6a05c7ff0b9a02188560c573",
+   "class": "S",
+   "origin": "mg_core_tests r6_e34 --capture on 2026-12-30 with the program of commit fa8b25def2, offline, scripted model only, twice with the same result",
+   "serves": "test_e34.cpp E34-A05..A07 while this is the newest dated capture (MG-4317)"
+  },
+  {
+   "path": "tests/r6/e34/fixtures/recorded/2026-12-30-fa8b25def2/call-0002.json",
+   "sha256": "5f97e0bb15e452906eca4d69b21d29452428a4035460887fdeb09acf36712ebd",
+   "class": "S",
+   "origin": "mg_core_tests r6_e34 --capture on 2026-12-30 with the program of commit fa8b25def2, offline, scripted model only, twice with the same result",
+   "serves": "test_e34.cpp E34-A05..A07 while this is the newest dated capture (MG-4317)"
+  },
+  {
+   "path": "tests/r6/e34/fixtures/recorded/2026-12-30-fa8b25def2/call-0003.json",
+   "sha256": "0ee7c404943596b0bf62b8adb575a971032cf5b57f0601002ff37e6b0dcc0542",
+   "class": "S",
+   "origin": "mg_core_tests r6_e34 --capture on 2026-12-30 with the program of commit fa8b25def2, offline, scripted model only, twice with the same result",
+   "serves": "test_e34.cpp E34-A05..A07 while this is the newest dated capture (MG-4317)"
+  },
+  {
+   "path": "tests/r6/e34/fixtures/recorded/2026-12-30-fa8b25def2/call-0004.json",
+   "sha256": "a0e95917be7cd612541b3b26dad15b0879f62c0ec99cac1701bed7aa83a11fce",
+   "class": "S",
+   "origin": "mg_core_tests r6_e34 --capture on 2026-12-30 with the program of commit fa8b25def2, offline, scripted model only, twice with the same result",
+   "serves": "test_e34.cpp E34-A05..A07 while this is the newest dated capture (MG-4317)"
+  },
+  {
+   "path": "tests/r6/e34/fixtures/recorded/2026-12-30-fa8b25def2/calls.json",
+   "sha256": "db270ea23518fe754b67ca476d9fc229e135b198cf18521e6de78ff3e8f1cdeb",
+   "class": "S",
+   "origin": "mg_core_tests r6_e34 --capture on 2026-12-30 with the program of commit fa8b25def2, offline, scripted model only, twice with the same result",
+   "serves": "test_e34.cpp E34-A05..A07 while this is the newest dated capture (MG-4317)"
   }
  ]
 }

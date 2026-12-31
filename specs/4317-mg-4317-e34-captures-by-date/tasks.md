@@ -11,7 +11,7 @@ independent reader's report, named beside them.
 ## Phase 2: Foundational
 
 - [ ] T002 In tests/r6/e34/fixtures/MANIFEST.json, a record for each new file, and the commit in the record of each old file (FR-001, FR-003; research R1)
-- [ ] T003 In tests/r6/e34/test_e34.cpp, find the newest dated capture by research R3 and read it into its own inputs (FR-004)
+- [ ] T003 In tests/r6/e34/test_e34.cpp, find the newest dated capture by research R3 and read it into its own inputs (FR-004): E34-A08, with the planted folder names of E34-A08P
 
 ## Phase 3: User Story 1 - The program is compared with what it does today (P1)
 

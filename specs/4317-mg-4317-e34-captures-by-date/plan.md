@@ -5,8 +5,8 @@
 ## Summary
 
 The captures of 2026-12-30 get a dated folder beside the old ones. The test `research.r6_e34` finds the newest dated folder, compares
-today's program with it (E34-A05), holds its rows to the exact expected picture (new checks E34-A06 and E34-A07), and shows on changed
-copies that the comparison and the check refuse what they should (E34-A05P, E34-A06P). Test and test data only.
+today's program with it (E34-A05), holds its rows to the exact expected picture (new checks E34-A06 to E34-A08), and shows on changed
+copies that the comparison, the check and the choice of the folder refuse what they should (E34-A05P, E34-A06P, E34-A08P). Test and test data only.
 
 ## Technical Context
 
