@@ -104,15 +104,20 @@ int swell() {
     if (const auto d = sameControls(t.controls, got->controls); !d.empty()) return fail("swell controls: " + d);
     if (const auto d = sameNotes(t.notes, got->notes); !d.empty()) return fail("swell notes: " + d);
 
-    // The version of the file changes nothing here.
-    for (const auto version : {midi::SmfExportVersion::V1, midi::SmfExportVersion::V2}) {
-        const std::string name = "V" + std::to_string(static_cast<int>(version));
+    // The version of the file changes nothing here. Each version is judged and named for itself.
+    const auto fault = [&](midi::SmfExportVersion version) -> std::string {
         const Composition other = roundTrip(c, version);
         const Track* same = named(other, "Pad");
-        if (!same) return fail(name + ": the track did not come back");
-        if (const auto d = sameControls(t.controls, same->controls); !d.empty()) return fail(name + " controls: " + d);
-        if (const auto d = sameNotes(t.notes, same->notes); !d.empty()) return fail(name + " notes: " + d);
-    }
+        if (!same) return "the track did not come back";
+        if (const auto d = sameControls(t.controls, same->controls); !d.empty()) return "controls: " + d;
+        if (const auto d = sameNotes(t.notes, same->notes); !d.empty()) return "notes: " + d;
+        return {};
+    };
+    const std::string v1 = fault(midi::SmfExportVersion::V1);
+    const std::string v2 = fault(midi::SmfExportVersion::V2);
+    std::printf("V1 file: %s\nV2 file: %s\n", v1.empty() ? "equal" : v1.c_str(), v2.empty() ? "equal" : v2.c_str());
+    if (!v1.empty()) return fail("V1 file: " + v1);
+    if (!v2.empty()) return fail("V2 file: " + v2);
 
     // Planted fault order-swapped.
     std::vector<ControlEvent> swapped = got->controls;
