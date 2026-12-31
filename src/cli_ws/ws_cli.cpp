@@ -2257,6 +2257,12 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     std::unique_ptr<platform::NamedProcessLock> exportLock;  // MG-4458: held to the end of the command
     std::vector<fs::path> leftovers;                         // MG-4458 FR-001
     std::string restored;                                    // MG-4458 FR-002
+    std::uint64_t seed = 1;  // add-track; a bad number is refused before anything is opened (MG-4870)
+    if (a.has("seed")) {
+        const auto n = wholeOption(a, "seed");
+        if (!n.ok()) return refuse(c, n.error(), kExitUsage);
+        seed = n.value();
+    }
     if (verb == "export") {  // refuse a bad target before opening anything
         if (!a.has("out")) return albumUsage(c.err);
         const fs::path target = albumTarget(a.get("out"));
@@ -2402,12 +2408,6 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     if (verb == "add-track") {
         if (auto x = needAlbum()) return *x;
         if (!a.has("mgl") || !a.has("id") || !a.has("base")) return albumUsage(c.err);
-        std::uint64_t seed = 1;
-        if (a.has("seed")) {
-            const auto n = wholeOption(a, "seed");
-            if (!n.ok()) return refuse(c, n.error(), kExitUsage);
-            seed = n.value();
-        }
         auto read = readLegacy(a.get("mgl"), LegacyFormat::Mgl, seed, gen::EngineMode::Default, gen::EngineFamily::Declared, {}, !a.has("no-guard-pad-bass"));  // MG-1544
         if (!read.ok()) return refuse(c, read.error());
         const RevisionEnvelope& env = read->envelope;

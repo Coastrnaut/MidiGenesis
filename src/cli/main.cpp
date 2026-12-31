@@ -3709,15 +3709,17 @@ int cmdPreview(const Args& a) {
 // project file itself is never overwritten). Exit 4 parse, 5 validation, 6 run/apply failure.
 int cmdPipeline(const Args& a) {
     if (a.positional.size() != 1) return usage();
+    std::optional<std::uint64_t> seed;
+    if (a.has("seed")) {  // MG-4870: a number is read whole
+        const auto n = readWhole("--seed", a.get("seed"));
+        if (!n) return fail(2, n.error().message);
+        seed = n.value();
+    }
     auto text = readText(a.positional[0], 1024 * 1024);
     if (!text) return fail(3, text.error().message);
     auto p = gen::parsePipelineText(text.value());
     if (!p) return fail(4, "[" + p.error().code + "] " + p.error().message);
-    if (a.has("seed")) {  // MG-4870: a number is read whole
-        const auto n = readWhole("--seed", a.get("seed"));
-        if (!n) return fail(2, n.error().message);
-        p.value().seed = n.value();
-    }
+    if (seed) p.value().seed = *seed;
     // MG-1544: the document's key or the switch; a new song (no --project) has the guard, a project keeps its own setting.
     bool guard = p.value().guardPadBass.value_or(!a.has("project"));
     if (auto st = readPadBassGuard(a, guard, p.value().oneNoteRiff); !st) return fail(2, "[" + st.error().code + "] " + st.error().message);

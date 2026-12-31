@@ -1523,8 +1523,12 @@ int cmdRegisters(const Args& a) {
         if (o.seeds.empty() || o.seeds.size() > mgl::kMaxRegisterSeeds) return usage("--seeds must be 1 to 3 comma-separated decimal integers");
     }
     const std::string& plan = a.positional[0];
-    if (a.has("out") && mayBeSameFile(pathFromUtf8(plan), pathFromUtf8(a.get("out")))) {  // MG-4755, MG-4870: links and network paths count too
-        std::cerr << "error registers.same_path: --out must name a new file; the planner never overwrites the plan '" << plan << "'\n";
+    if (const auto same = a.has("out") ? compareFiles(pathFromUtf8(plan), pathFromUtf8(a.get("out"))) : SameFile::No; same != SameFile::No) {
+        // MG-4755, MG-4870: links and network paths count too, and "not known" is never taken for another file
+        std::cerr << "error registers.same_path: "
+                  << (same == SameFile::Yes ? "--out must name a new file; the planner never overwrites the plan '" + plan + "'"
+                                            : "cannot tell whether --out and the plan are one file: " + a.get("out") + "; nothing was written")
+                  << "\n";
         return code(CliExit::Validation);
     }
     int ec = 0;

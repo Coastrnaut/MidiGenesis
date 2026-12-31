@@ -99,6 +99,27 @@ void namesCase(const fs::path& dir) {
     }
     expect(mg::outputClash({{"--out", both}, {"--project", both}}, {}) == "--out and --project are the same file: " + both + "; nothing was written",
            "two outputs that are one file");
+    {   // MG-4870: the system cannot say whether two existing names are one file (this check answers in its place)
+        const mg::FileIdentityQuestion noAnswer = [](const fs::path&, const fs::path&, std::error_code& failed) {
+            failed = std::make_error_code(std::errc::permission_denied);
+            return false;
+        };
+        const fs::path other = dir / "twin.mid", third = dir / "third.mid";
+        put(other, "input");  // the same size, so only the system's answer could tell them apart
+        put(third, "input");
+        const auto ask = [&](const fs::path& out) { return mg::outputClash({{"--out", text(out)}}, {{"the input file", text(in)}}, noAnswer); };
+        expect(ask(other) == "cannot tell whether --out and the input file are one file: " + text(other) + "; nothing was written", "not known, an input: " + ask(other));
+        expect(ask(in) == "--out names the input file: " + text(in) + "; nothing was written", "the same name needs no answer: " + ask(in));
+        expect(ask(dir / "new name.mid").empty(), "a file that does not exist is no other file");
+        const auto two = mg::outputClash({{"--out", text(other)}, {"--project", text(third)}}, {}, noAnswer);
+        expect(two == "cannot tell whether --project and --out are one file: " + text(third) + "; nothing was written", "not known, two outputs: " + two);
+        expect(mg::compareFiles(other, in, noAnswer) == mg::SameFile::Unknown && mg::compareFiles(other, in) == mg::SameFile::No, "the three answers");
+        expect(mg::compareFolders(dir / "x" / "y.mid", dir, noAnswer) == mg::SameFile::Unknown && mg::compareFolders(dir / "x" / "y.mid", dir) == mg::SameFile::Yes &&
+                   mg::compareFolders(dir.parent_path() / "y.mid", dir) == mg::SameFile::No, "the three answers about a folder");
+        const fs::path beside = dir / "beside";
+        fs::create_directories(beside);
+        expect(mg::insideFolder(text(in), text(beside), noAnswer) && !mg::insideFolder(text(in), text(beside)), "not known counts as inside a folder that would be removed");
+    }
     {   // MG-4755: the song inside the folder that an export would replace
         const fs::path folder = dir / "bundle";
         fs::create_directories(folder / "sub");
