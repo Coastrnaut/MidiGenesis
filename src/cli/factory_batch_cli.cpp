@@ -467,7 +467,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (auto text = platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())  // MG-5386
             if (auto planned = Json::parse(text.value()); planned.ok() && planned.value().contains("taken_from")) {
                 std::vector<int> songs;
-                for (const auto& s : planned.value()["taken_from"]["songs"].asArray()) songs.push_back(static_cast<int>(s.asInt()));
+                for (const auto& song : planned.value()["taken_from"]["songs"].asArray()) songs.push_back(static_cast<int>(song.asInt()));
                 out << planned.value()["taken_from"]["run"].asString() << " doesn't send " << (songs.size() == 1 ? "song " : "songs ") << fac::songRanges(songs) << " any more. For its other songs it needs a new approval\n";
             }
         if (const std::string dir = fac::consentConfigDir(run); !dir.empty())  // MG-3911: which login, by its path
@@ -587,9 +587,9 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (!taken.plans.empty()) {
             Json plans = Json::array();
             for (const auto& p : taken.plans) {
-                Json songs = Json::array();
-                for (const int s : p.songs) songs.push(Json(s));
-                plans.push(Json(JsonObject{{"run", Json(p.run)}, {"songs", songs}}));
+                Json numbers = Json::array();
+                for (const int n : p.songs) numbers.push(Json(n));
+                plans.push(Json(JsonObject{{"run", Json(p.run)}, {"songs", numbers}}));
             }
             status["taken_over"] = plans;
         }

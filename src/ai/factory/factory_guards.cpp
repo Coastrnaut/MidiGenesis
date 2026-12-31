@@ -319,7 +319,8 @@ SongPast songPast(const fs::path& runDir, int song) {
         if (state == "replied" || state == "held" || r["reply_sha256"].isString() || (r["cost_usd_eq"].isNumber() && r["cost_usd_eq"].asDouble() > 0) ||
             (state != "sending" && state != "uncertain" && r["bench"]["reached_model"].asBool(false))) {
             out.sent = true;
-            out.answer = pathToUtf8((fs::exists(dir / "reply.txt", ec) ? dir / "reply.txt" : dir).make_preferred());
+            fs::path answer = fs::exists(dir / "reply.txt", ec) ? dir / "reply.txt" : dir;
+            out.answer = pathToUtf8(answer.make_preferred());
         }
         if (!surelyNeverStarted(r)) out.started = true;
         for (const char* file : {"stream.jsonl", "reply.txt", "recovery.json", kReplyReceiptFile})

@@ -4,7 +4,7 @@ Red: backlog.mg_5386.new_folder, "the new folder was moved after its approval"
 
 --- a/src/ai/factory/factory_guards.cpp
 +++ b/src/ai/factory/factory_guards.cpp
-@@ -480,7 +480,7 @@
+@@ -481,7 +481,7 @@
      const auto yes = Json::parse(guard::look(approvalFile(runDir), kMaxRecordBytes).text);  // without one the run is refused for that
      const bool approved = yes.ok() && yes.value().contains("taken_from");
      const std::string place = approved ? yes.value()["taken_over"]["run"].asString() : std::string();

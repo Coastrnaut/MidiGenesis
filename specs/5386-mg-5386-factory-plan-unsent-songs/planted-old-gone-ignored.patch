@@ -4,7 +4,7 @@ Red: backlog.mg_5386.new_folder, "the old folder isn't where the approval says"
 
 --- a/src/ai/factory/factory_guards.cpp
 +++ b/src/ai/factory/factory_guards.cpp
-@@ -486,7 +486,7 @@
+@@ -487,7 +487,7 @@
      std::error_code ec;
      if (!fs::exists(old, ec)) {
          if (ec) return lost(shown + " can't be looked at (" + ec.message() + "), so it isn't known whether it sends the same songs", "");

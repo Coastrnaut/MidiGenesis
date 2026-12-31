@@ -4,7 +4,7 @@ Red: backlog.mg_5386.approval, "a name that older programs don't read"
 
 --- a/src/ai/factory/factory_guards.cpp
 +++ b/src/ai/factory/factory_guards.cpp
-@@ -410,7 +410,7 @@
+@@ -411,7 +411,7 @@
  fs::path approvalFile(const fs::path& runDir) {
      for (const char* note : {kTakenOverFile, kTakenOverCopy}) {
          std::error_code ec;

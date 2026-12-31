@@ -4,7 +4,7 @@ Red: backlog.mg_5386.plan, "a plan with mock answers"
 
 --- a/src/ai/factory/factory_guards.cpp
 +++ b/src/ai/factory/factory_guards.cpp
-@@ -522,7 +522,7 @@
+@@ -523,7 +523,7 @@
      const auto pin = pinOf(oldRun);
      if (!pin.ok() || !pin.value()["cells"].isArray()) return no(shown + " is not a factory run folder; nothing was planned");
      if (pin.value()["pool_sha256"].asString() != poolSha256) return no(shown + " was planned with another song list; give the one it was planned with");
