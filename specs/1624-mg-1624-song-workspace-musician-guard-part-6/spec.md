@@ -22,6 +22,18 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: What counts as "other versions"? → A: Every stored version except the exported one, across all branches; branches are counted apart from
   main (drafts and others), and pending proposals are those waiting for review
 
+### Session 2026-12-31
+
+- Q: May the note say that the workspace holds nothing else? → A: No. It names what was looked for and not found, and says that briefs,
+  prompts and settings are not in the file; a person may delete the folder after reading it
+- Q: Do saved song texts that are in no version count? → A: Yes, as saved drafts. A saved text that says the same as the plan of the
+  version on its branch does not count (the rule of MG-1638)
+- Q: What if something can't be read or counted? → A: The note says that there may be more than was counted and to keep the workspace; when
+  the note itself can't be made, that is said instead. The export still counts as done
+- Q: Which counts are shown? → A: In the sentence only those above zero, with singular and plural words; in the JSON all of them
+- Q: Does a studio command on a loaded file (`--input`) carry the note? → A: No; that song has no song workspace. Only with `--project`
+- Q: Who builds the studio window part? → A: This feature: the note is shown after the file was written, in the status line and as one notice
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person knows what a one-file rescue leaves behind (Priority: P1)
@@ -33,48 +45,64 @@ and that a whole-song archive keeps them.
 **Why this priority**: a person who thinks the project file is the whole song may delete the workspace and lose its history.
 
 **Independent Test**: a workspace song with several versions, one draft branch and one pending proposal is exported to a project file; the
-note names each count; a song with one version and no drafts gets a note that nothing else is left behind.
+note names each count; a song with one version and no drafts gets a note that none of these were found.
 
 **Acceptance Scenarios**:
 
 1. **Given** a song with 4 versions on main, 1 draft branch and 1 pending proposal, **When** it is exported to a project file, **Then** the
-   rescue note says 3 earlier versions, 1 draft or other branch and 1 pending proposal are not in the file, and names the archive as the way
+   rescue note says 3 other versions, 1 draft or other branch and 1 pending proposal are not in the file, and names the archive as the way
    to keep them.
 2. **Given** the same song, **When** it is exported to a MIDI file or a score text, **Then** the same note appears.
-3. **Given** a song with one version and nothing else, **When** it is exported, **Then** the note says nothing else is left behind.
+3. **Given** a song with one version and nothing else, **When** it is exported, **Then** the note says that no other versions, saved
+   song-text drafts or pending proposals were found, and that anything else there (briefs, prompts, settings) is not in the file.
 4. **Given** the same song, **When** it is exported as a whole-song archive, **Then** no such note appears.
 5. **Given** an export asked for machine-readable output, **When** it runs, **Then** the counts appear as named fields beside the text.
+6. **Given** a song with one version and a saved song text that is in no version, **When** it is exported, **Then** the note counts that
+   saved draft.
+7. **Given** a saved draft that can't be read, **When** the song is exported, **Then** the note says so and that there may be more than was
+   counted.
+8. **Given** a workspace song in the studio window, **When** the person saves a project copy or picks Export in the recovery question,
+   **Then** the file is written and the window shows the same note.
 
 ### Edge Cases
 
 - A refused export (bad path, existing file) writes nothing and shows no note.
 - Exporting an earlier version (not the head): the note counts versions after it too ("other versions").
 - A read-only workspace (open elsewhere) still exports, with the note.
+- More versions than one history page holds (1000): every stored version is counted.
+- A damaged draft under a newer, empty saved draft: still named as not readable.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: Every one-version export (project file, MIDI, score text) MUST report what stays only in the workspace: the number of other
-  versions (each stored version counted once, even when several branches share it), of drafts and other branches, and of pending proposals.
-- **FR-002**: The note MUST say that a whole-song archive keeps them.
-- **FR-003**: When nothing is left behind the note MUST say so; it is never silent.
+  versions (each stored version counted once, even when several branches share it), of drafts and other branches, of saved
+  song-text drafts, and of pending proposals.
+- **FR-002**: When any of these is counted, the note MUST say that a whole-song archive keeps it.
+- **FR-003**: When none of these are found the note MUST say that, and MUST NOT say that the workspace holds nothing else; it is never silent.
 - **FR-004**: The whole-song archive export MUST NOT carry the note.
 - **FR-005**: The exported bytes MUST be unchanged; only the report changes. Stored workspaces are untouched (the export opens read-only).
+- **FR-006**: When a count may be too low (a draft or a version that can't be read, a counting limit reached) the note MUST say that there
+  may be more than was counted and to keep the workspace.
+- **FR-007**: The studio window MUST show the same note after a project copy of a workspace song was written, from Save As and from the
+  recovery question's Export; a copy that was not written shows none, and a song without a workspace shows none.
 
 ### Key Entities
 
-- **Rescue note**: the counts of other versions, drafts and other branches, and pending proposals, plus one plain sentence.
+- **Rescue note**: the counts of other versions, drafts and other branches, saved song-text drafts, unreadable drafts and pending proposals,
+  whether the count is complete, plus one plain text.
 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: In the planted song, the note's three counts equal the song's real counts (3, 1, 1) in 3 of 3 one-version formats.
 - **SC-002**: The exported file is byte-identical to today's export of the same version.
 - **SC-003**: Planted faults (note missing; counts off by one; note on the archive) make the test fail.
+- **SC-004**: In the window, each of the two ways to write a one-version copy gives exactly one notice with the note.
 
 ## Assumptions
 
 - Song kinds: workspace songs (a classic .mgproj has no history or drafts, so it has nothing to warn about).
 - "Rescuing a project file" means exporting one version of a workspace song to a single file; the archive is the full rescue.
-- The studio's recovery dialog "Export..." and "Export song" show the same note: a src/gui change, a split for the studio window slot.
+- The studio's "Export song" (MIDI and audio of the parts for other programs) is no rescue and carries no note.
 - Offline; no provider calls or spend; no metric registry rows.

@@ -1,61 +1,47 @@
 # Tasks: MG-1624 rescuing a song into one file says what is left behind
 
-**CTest regex**: `^backlog\.cap_0225\.ac06_rescue_warns_what_is_lost$`
+**CTest regex**: `^(backlog\.cap_0225\.ac06_rescue_warns_what_is_lost|gui\.mg1624_window_note|workspace\.rescue_procedure)$`
 **Area regex**: `^(backlog\.cap_0225|workspace\.rescue_procedure|core\.workspace_|cli\.)`
 
-**Planted faults** (local, reverted before any commit; each must make the test fail):
-- `planted-no-note`: `cmdExport` skips the note -> the CLI step finds no `not_kept`.
+**Planted faults** (patches; run only with the owner's yes; each must make the named test fail):
+- `planted-no-note`: `cmdExport` skips the note -> workspace.rescue_procedure finds no `not_kept`.
 - `planted-double-count`: count history entries per branch without de-duplication -> other_versions is 5, not 3.
 - `planted-silent-empty`: empty text when all counts are 0 -> scenario 3 fails.
-- `planted-archive-note`: the archive export also carries the note -> scenario 4 fails.
+- `planted-archive-note`: the archive export also carries the note -> workspace.rescue_procedure fails.
+- `planted-sure`: a damaged draft leaves `complete` true -> scenario 7 fails.
+- `planted-window`: `saveProjectAs` drops the note -> the window test fails.
 
-## Phase 1: Setup
+## Phase 1: Tests first
 
-- [ ] T001 Merge main into the slot branch; re-run `cmake --preset windows-msvc-ninja` (new source file in the globbed src/workspace module);
-  build Release with the build token
+- [ ] T001 [US1] Create tests/core_standalone/rescue_note_check.cpp (in memory): 4 versions on main, a draft branch forked from version 2, 1
+  pending proposal -> 3, 1, 1; an own version on the draft -> 4; an earlier version exported counts the later ones; one version -> nothing
+  found; a saved song text -> 1 saved draft; an applied plan -> none; a damaged draft, also under a newer empty one -> not sure; 1006
+  versions -> 1005; a note that can't be made is said
+- [ ] T002 [US1] Register it in tests/workspace/CMakeLists.txt as `backlog.cap_0225.ac06_rescue_warns_what_is_lost`
+- [ ] T003 [US1] tests/workspace_qt/mg3070_rescue_procedure.cpp: `not_kept` in `export` (mid, mgproj, json) and in `studio snapshot
+  --project`, with the song's real counts; none in the archive export; the json export's bytes equal the stored version
+- [ ] T004 [US1] Create tests/gui/test_mg1624_window_note.cpp (offscreen, real song folder): Save As and the recovery question's Export show
+  one notice with the note; a copy that was not written and a song without a workspace show none
 
 ## Phase 2: User Story 1 - The person knows what a one-file rescue leaves behind (P1)
 
 **Independent test**: planted song with 4 versions on main, 1 draft branch and 1 pending proposal; note counts 3, 1, 1; one-version song
-says nothing else is left; archive carries no note.
+says that nothing was found; archive carries no note.
 
-- [ ] T002 [US1] Create include/midigenesis/workspace/rescue_note.h and src/workspace/rescue_note.cpp: `struct RescueNote{std::size_t
-  otherVersions, otherBranches, pendingProposals; std::string text;}`, `Result<RescueNote> rescueNote(WorkspaceService&, const RevisionId&
-  exported)` (distinct revision ids over `history(b, kRescueHistoryLimit = 100000)` of every non-archived branch, minus `exported`;
-  non-archived branches other than main; `store().read()` then `proposals(ProposalStatus::Pending, 10000)` size), `Json
-  rescueNoteJson(const RescueNote&)` -> {other_versions, other_branches, pending_proposals, text}; texts as in
-  contracts/rescue-note.md; Qt-free
-- [ ] T003 [US1] src/cli_ws/ws_cli.cpp `cmdExport` (554-620): after the successful write of a mid, mgproj or json export, call
-  `rescueNote(svc.value(), snap->revision.id)`; print `text` on `c.err`; with `--json` add `j["not_kept"]`; `exportWholeSong` unchanged; stdout
-  text line unchanged
-- [ ] T004 [US1] src/cli/studio/studio_commands.cpp `cmdSnapshot` (62-104): with `--out`, after `writeOutput` succeeds set
-  `j["output"]["not_kept"] = rescueNoteJson(...)`
-- [ ] T005 [US1] Create tests/core_standalone/rescue_note_check.cpp (header "MG-1624 backlog.cap_0225.ac06_rescue_warns_what_is_lost";
-  MemoryWorkspaceStore): song with 4 versions on main (the creating version included), a draft branch forked from version 2 with no own version, 1
-  pending proposal; for the main head: other_versions == 3 (the draft's 2 versions are shared and counted once), other_branches == 1,
-  pending_proposals == 1, text contains "only this version" and ".mgarchive"; then 1 own version on the draft: other_versions == 4; fresh song with 1 version: all 0, text says nothing else; earlier version exported:
-  other_versions counts the later ones; print `rescue_note_check: OK`
-- [ ] T006 [US1] tests/workspace/CMakeLists.txt after line 60: `mg_test_program(mg_core_tests rescue_note_check
-  core_standalone/rescue_note_check.cpp)`, `target_link_libraries(... PRIVATE mg_core)`, `mg_apply_flags(...)`, `add_test(NAME
-  backlog.cap_0225.ac06_rescue_warns_what_is_lost COMMAND mg_core_tests rescue_note_check)`, `set_tests_properties(... TIMEOUT 300
-  PASS_REGULAR_EXPRESSION "rescue_note_check: OK")`; a row in core-step-dropped-tests.tsv only if the gate core filter drops it
-- [ ] T007 [US1] tests/workspace_qt/mg3070_rescue_procedure.cpp (rescue step, 196-210): assert the `--json` export result has `not_kept` with
-  integer counts and a text; the `.mgarchive` path (if run there) has none; exported bytes still equal the stored version
+- [ ] T005 [US1] `StoreReader::checkpointDrafts()` in include/midigenesis/workspace/store.h, src/workspace/store.cpp and
+  src/workspace_qt/sqlite_store.cpp
+- [ ] T006 [US1] Create include/midigenesis/workspace/rescue_note.h and src/workspace/rescue_note.cpp (data-model.md; texts as in
+  contracts/rescue-note.md); Qt-free
+- [ ] T007 [US1] src/cli_ws/ws_cli.cpp `cmdExport`: the line on the error stream and `not_kept` in the JSON; `exportWholeSong` unchanged
+- [ ] T008 [US1] src/cli/studio/studio_commands.cpp `cmdSnapshot`: `output.not_kept` for a project, and the field in the output schema
+- [ ] T009 [US1] src/gui/document.h, src/gui/document.cpp, src/gui/mainwindow.cpp: FR-007
 
-## Phase 3: Split for the studio window slot (not built here)
+## Phase 3: Polish
 
-- [ ] T008 [US1] (split) src/gui/mainwindow.cpp:164 recovery "Export..." and the "Export song" action: show `rescueNote(...).text` in the dialog
-  before the save picker
-
-## Phase 4: Polish
-
-- [ ] T009 Run the CTest regex and the area regex through the test token; apply each planted fault, confirm failure, revert
-- [ ] T010 Report
+- [ ] T010 docs/cli/README.md: the `not_kept` line and field; the generated command catalogue, interface index and test lists renewed
+- [ ] T011 Run the CTest regex and the area regex: red on the test commit, green at the tip; planted faults only with the owner's yes
+- [ ] T012 The new texts on the list for the owner's yes
 
 ## Dependencies
 
-T001 -> T002 -> T003, T004, T005 -> T006 -> T007 -> T009 -> T010. T008 waits on T002 (studio window slot).
-
-## Strategy
-
-MVP T002-T007, about 2 h. Qt-free core; read-only; offline; no provider, spend or metric rows.
+T001-T004 -> T005 -> T006 -> T007, T008, T009 -> T010, T011. MG-1638 (draftReopenReport) comes first.

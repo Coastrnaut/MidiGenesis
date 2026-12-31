@@ -31,6 +31,13 @@
 
 - [x] CHK010 Are song kinds, the studio split, offline, no spend and no metric rows stated? [Assumption] (met: Assumptions: workspace songs, studio window split, offline, no spend, no metric rows)
 
+## Added 2026-12-31 (open for the reader)
+
+- [ ] CHK011 Are saved song texts and drafts that can't be read defined as counts, and told apart from an applied plan? [Completeness, Spec §FR-001, §FR-006, Clarifications]
+- [ ] CHK012 Is it stated what the note says when a count may be too low or the note itself can't be made? [Clarity, Spec §FR-003, §FR-006, contracts]
+- [ ] CHK013 Are both ways of the studio window to write a one-version copy named, and the cases that show no note? [Coverage, Spec §FR-007]
+- [ ] CHK014 Is "nothing found" worded consistently in the scenarios, FR-003 and the contract, without saying that nothing else is there? [Consistency, Spec §FR-003]
+
 ## Notes
 
 - `/speckit-implement` reads this state; it never changes the markers.

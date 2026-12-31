@@ -1,6 +1,20 @@
 # Contract: rescue note (MG-1624)
 
-- `midigenesis_ws export DIR --out F` (mid, mgproj, json): stderr line with the note text; `--json` result gains
-  `"not_kept": {"other_versions": a, "other_branches": b, "pending_proposals": c, "text": "..."}`. Archive: unchanged.
-- `studio snapshot --out F`: `output.not_kept` as above.
+- `midigenesis_ws export DIR --out F` (mid, mgproj, json): the line `not_kept: <text>` on the error stream; the `--json` result gains
+  `"not_kept": {"other_versions": a, "other_branches": b, "pending_proposals": c, "saved_drafts": d, "unreadable_drafts": e,
+  "complete": true, "text": "..."}`. Archive: unchanged.
+- `studio snapshot --project DIR --out F`: `output.not_kept` as above. With `--input` there is no such field.
+- When the note can't be made: `not_kept: could not be built: <message>`, and `"not_kept": {"error": code, "text": "could not be built: ..."}`.
+  The export's exit code stays 0: the file was written.
 - Exported bytes and the stdout text line are unchanged.
+
+Texts:
+
+- Something counted: "This file holds only this version's music. 3 other versions, 1 draft or other branch, 1 saved song-text draft and 1
+  pending proposal stay only in the song workspace; export a whole-song archive (.mgarchive) to keep everything." Only counts above zero are
+  named; one single thing "stays".
+- Nothing found: "This file holds this version's music. No other versions, saved song-text drafts or pending proposals were found in the song
+  workspace; anything else there (briefs, prompts, settings) is not in this file."
+- Not sure (after either of them, without the "No other versions" sentence): "1 saved draft there could not be read." when that is known, and
+  "There may be more than was counted: keep the song workspace."
+- Window: "Saved <file>. <note>" and "The song was exported. <note>".
