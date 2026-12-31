@@ -226,7 +226,7 @@ int checkMemoryStore() {
 }
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(mg5402_close_wait_core_check) {
     if (checkSharedWait() || checkUsualWaitOutside() || checkShortHold() || checkFreeBetweenWrites() || checkNothingToRecord() || checkMemoryStore()) return 1;
     std::printf("mg5402_close_wait_check: OK\n");
     return 0;
