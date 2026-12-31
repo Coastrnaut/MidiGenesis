@@ -395,14 +395,14 @@ struct Draft {
     ws::MemoryWorkspaceStore store;
     ws::WorkspaceService service = ws::WorkspaceService::create(store, "song").take();
     Json answer;
-    explicit Draft(const char* form, int rounds) {
+    explicit Draft(const char* form, int rounds, const char* preset = "baroque_fugue", int seed = 7) {
         mcp::ToolRegistry tools;
         mcp::registerSongWorkspaceTools(tools);
         mcp::ToolContext ctx;
         ctx.songWorkspace = &service;
         ctx.deadline = std::chrono::steady_clock::now() + std::chrono::minutes(10);  // a busy machine must not end the review
         const auto o = tools.call("song.compose_draft",
-                                  args({{"preset", Json("baroque_fugue")}, {"form", Json(form)}, {"seed", Json(7)}, {"critique_rounds", Json(rounds)}}), ctx);
+                                  args({{"preset", Json(preset)}, {"form", Json(form)}, {"seed", Json(seed)}, {"critique_rounds", Json(rounds)}}), ctx);
         if (o && !o->isError) answer = o->structured;
         else std::fprintf(stderr, "song.compose_draft: %s\n", o ? o->text.c_str() : "unknown tool");
     }
@@ -430,6 +430,13 @@ int composeDraft() {
         else CHECK(s["track"].asString() == "piano" && s["section"].asString() == "A");  // only what the review itself wrote
     }
     CHECK(fugue == 1);
+    // T038: a kept round that takes a swap away. The chords of section A are played by comp_block until the third round writes them again
+    // with another engine. Wrong program: one that gives the list of the made song without the rounds, or adds the rounds to it.
+    const Draft two("A:3,B:5", 2, "chorale", 3), three("A:3,B:5", 3, "chorale", 3);
+    const Json* replaced = only(two.answer);
+    CHECK(replaced && (*replaced)["track"].asString() == "chords" && (*replaced)["asked"].asString() == "vl_contrary_outer" &&
+          (*replaced)["played"].asString() == "comp_block" && (*replaced)["from_bar"].asInt() == 1 && (*replaced)["to_bar"].asInt() == 3);
+    CHECK(saysNone(three.answer) && three.answer["proposal_hash"].asString() != two.answer["proposal_hash"].asString());
     // A part that no engine wrote is not told: here the piano is asked from a provider that is not there, so it is not written.
     ws::MemoryWorkspaceStore store;
     auto service = ws::WorkspaceService::create(store, "song").take();
