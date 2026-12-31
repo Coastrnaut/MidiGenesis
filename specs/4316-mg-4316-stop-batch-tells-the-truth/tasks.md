@@ -49,8 +49,8 @@
 **Independent Test**: test_mg4280_compose_limits, test_budget.
 
 - [ ] T013 [US3] tests/gui/test_mg4280_compose_limits.cpp: `earlierUnknownPriceIsNamed`, `missingPriceIsNamed`; tests/gui/test_ai_connection_e2e.cpp: the first again on the Create page (FR-013)
-- [ ] T014 [US3] include/midigenesis/ai/budget.h, src/ai/keys/budget.cpp: `budget.cost_unknown_earlier` and `budget.cost_unknown`; the expected codes in tests/unit/test_budget.cpp and tests/r6/spend_safety/price_missing_admission_check.cpp looked at one by one (research R7)
-- [ ] T015 [US3] src/gui/mainwindow.cpp (`noteBudgetStop`), src/gui/ai_song_flow.cpp: the sentences
+- [ ] T014 [US3] (2026-12-31: main says both reasons since MG-4735, no code here; the codes below are not built) include/midigenesis/ai/budget.h, src/ai/keys/budget.cpp: `budget.cost_unknown_earlier` and `budget.cost_unknown`; the expected codes in tests/unit/test_budget.cpp and tests/r6/spend_safety/price_missing_admission_check.cpp looked at one by one (research R7)
+- [ ] T015 [US3] (2026-12-31: as T014) src/gui/mainwindow.cpp (`noteBudgetStop`), src/gui/ai_song_flow.cpp: the sentences
 
 ## Phase 6: User Story 4 - Changing a setting does not start the count again (P2)
 

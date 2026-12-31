@@ -47,6 +47,15 @@ No person was asked by this session. Each answer is the careful and reversible d
   "canceled" names no usage and no cost. That such requests are free stands in the provider's documents only, and that is not enough. So nothing changes in the booking.
 - Q: Does the program count an earlier request anew when its price becomes known later? → A: Not in this feature. It names the reason and what helps. Decided by the lead, 2026-12-23: earlier requests are never priced anew.
 
+### Session 2026-12-31 (taken over onto today's main)
+
+- Story 3 (FR-013) is on main since MG-4735: one sentence for every page names the limit, the reason (this model or an earlier request has no
+  price) and the place of the limit. This feature adds no refusal code; the two window tests say main's words. T014 and T015 need no code.
+- Story 4 (FR-014) is on main too: one count for the window since MG-4735. Here only the test on the person's way.
+- The person is asked before an open batch is asked about or stopped (main's rule). The question comes only when the account of at least one
+  open batch can be used; a "no" contacts nobody.
+- A withdrawal of the consent ends a running stop or a running question (MG-4353). A stop that had left by then is "not known".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - "Stopped" is only said when it is true (Priority: P1)
