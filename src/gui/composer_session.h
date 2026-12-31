@@ -29,6 +29,7 @@
 #include <string>
 #include <vector>
 
+#include "account_in_use.h"
 #include "ai_answer_box.h"
 #include "lock_in_the_way.h"
 #include "document.h"
@@ -82,7 +83,8 @@ public:
     // MG-4844: the AI that a session would ask now, read from the settings without asking anybody. key: "" = none can be used.
     struct NamedAi {
         QString key, who, unavailable;
-        QString text() const { return key.isEmpty() ? tr("No AI can be used (%1), so the roles run offline.").arg(unavailable) : tr("Goes to: %1.").arg(who); }
+        AccountInUse account;  // MG-5429
+        QString text() const { return key.isEmpty() ? tr("No AI can be used (%1), so the roles run offline.").arg(unavailable) : tr("Goes to: %1.").arg(who) + account.text(); }
     };
 
     struct StartParams {
@@ -92,6 +94,7 @@ public:
         int maxSteps = 16;
         int providerCalls = 4;
         bool useProvider = false;
+        AccountInUse account;  // MG-5429: the one that the person saw or agreed to; a run's record keeps its mark
         // MG-611: provider roles use their musical tools when the provider reports tool use (default on). A tool loop
         // makes up to orch::kDefaultRoleToolTurns provider calls per role, within providerCalls.
         bool useTools = true;
@@ -408,6 +411,7 @@ private:
         std::optional<Error> unreadNow() { const std::scoped_lock l(mutex); return unread; }
     };
     std::shared_ptr<NotRecorded> notRecorded_ = std::make_shared<NotRecorded>();
+    std::shared_ptr<std::atomic<bool>> otherAccount_ = std::make_shared<std::atomic<bool>>(false);  // MG-5429: this run met another account and stops
     bool mayBeItsSong() const;  // away, but nobody can tell whether it is another song
     int runSong_ = 0;       // StudioDocument::shownSong() of the run
     int runLastSong_ = 0;   // StudioDocument::lastSong() when the run started

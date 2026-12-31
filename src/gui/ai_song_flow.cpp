@@ -460,7 +460,9 @@ void AiSongFlow::sendAsync() {
     std::shared_ptr<ai::ModelProvider> p = inFlight_;
     ai::StructuredRequest req = ask_->request;
     // MG-4740: the request may wait for its turn or for a rate limit; the locks are asked again when it is about to leave.
-    req.lastCheck = [this, closing = closing_, base = *base_] {
+    // MG-5429: and the account, also when the key file's next one would take over from a refused one.
+    req.lastCheck = [this, closing = closing_, base = *base_, account = named_ ? named_->account : AccountInUse()]() -> Status {
+        if (Status st = account.still(); !st.ok()) return st;
         return inWindowThread<Status>(closing, [this, base]() -> Status {
             sendLock_ = lockInTheWayOf(base);
             if (!sendLock_.isEmpty()) return Status::fail(orch::kPlanLocked, sendLock_.why.toStdString());
@@ -875,7 +877,7 @@ constexpr int kRoleCalls = 32;  // of one generation, shared by its roles
 
 QString namedText(const AiSongFlow::NamedAi& ai) {
     return ai.key.isEmpty() ? AiSongFlow::tr("No AI can be used (%1), so the roles run offline.").arg(ai.unavailable)
-                            : AiSongFlow::tr("%1. The roles send up to %2 requests.").arg(ai.goesTo).arg(kRoleCalls);
+                            : AiSongFlow::tr("%1. The roles send up to %2 requests.").arg(ai.goesTo).arg(kRoleCalls) + ai.account.text();
 }
 }  // namespace
 
@@ -890,7 +892,7 @@ QString AiSongFlow::rolesGoTo() {
 namespace {
 QString planText(const AiSongFlow::NamedAi& ai) {
     return ai.key.isEmpty() ? AiSongFlow::tr("No AI can be used (%1).").arg(ai.unavailable)
-                            : AiSongFlow::tr("%1. One request for the plan; one repair request may follow.").arg(ai.goesTo);
+                            : AiSongFlow::tr("%1. One request for the plan; one repair request may follow.").arg(ai.goesTo) + ai.account.text();
 }
 bool beforeThePlan(composer::AiFlowStep s) { return s == composer::AiFlowStep::Brief || s == composer::AiFlowStep::Plan; }
 }  // namespace
@@ -909,7 +911,11 @@ bool AiSongFlow::anotherPlanAi(const QString& button) {
     if (!namedNow_) return false;
     const NamedAi now = namedNow_();
     const NamedAi before = std::exchange(named_, now).value_or(now);
-    if (now.key.isEmpty() || now.key == before.key) return false;  // none can be used now: the reason is told as always, and nothing is sent
+    if (now.key.isEmpty()) return false;  // none can be used now: the reason is told as always, and nothing is sent
+    if (now.key == before.key) {
+        named_ = before;
+        return accountRefused(before.account);
+    }
     setStatus(tr("Nothing was asked or sent: the AI has changed since this page named it. Before: %1 Now: %2 Press %3 again to go on with it.")
                   .arg(planText(before), planText(now), button));
     return true;
@@ -927,10 +933,21 @@ QString AiSongFlow::approvedWith() const {
     return tr(" The plan was made by %1; its approval doesn't say which AI was named then.").arg(qs(startAuthor_));
 }
 
+// After a No the page goes on naming the account from before, so the next press asks again.
+bool AiSongFlow::accountRefused(AccountInUse account, const QString& earlier) {
+    std::optional<NamedAi> shown = named_;  // the window may name it anew while the question is open
+    QString why;
+    const bool yes = account.agreed(&why, earlier);
+    if (yes && shown) shown->account = std::move(account);
+    named_ = std::move(shown);
+    if (!yes) setStatus(tr("Nothing was started or sent: %1.").arg(why));
+    return !yes;
+}
+
 bool AiSongFlow::anotherAi(const QString& button) {
     if (rolesGoTo().isEmpty()) return false;
     const NamedAi now = namedNow_();
-    if (now.key == named_->key) return false;
+    if (now.key == named_->key) return !now.key.isEmpty() && accountRefused(named_->account);
     const QString before = namedText(*named_);
     named_ = now;
     setStatus(tr("Nothing was started or sent: the AI has changed since this plan was shown. Before: %1 Now: %2 Press %3 again to go on with it.")
@@ -1016,10 +1033,11 @@ bool AiSongFlow::approvePlan() {
         !had.ok() && had.error().code != "orch.llmplan.has_run" ? connectionFor(proposal_->provenance.source) : Connection{};
     if (!proposal_ || proposal_->attempt != attempt) return false;  // the song was changed while the question stood there
     if (anotherAi(tr("Approve plan and generate"))) return false;    // MG-4844: the question took time
+    if (!proposal_ || proposal_->attempt != attempt) return false;   // MG-5429: so did the one about the account
     const bool asksModel = connection.provider != nullptr;
     // MG-3985: kept with the approval, so that Start generation uses the same roles later.
     orch::ApprovedRun run{chosenRoles(), {}, {}, {}};
-    if (named_ && !rolesGoTo().isEmpty()) run.asks = orch::ApprovedRun::NamedAi{named_->key.toStdString(), named_->who.toStdString()};  // MG-4844
+    if (named_ && !rolesGoTo().isEmpty()) run.asks = orch::ApprovedRun::NamedAi{named_->key.toStdString(), named_->who.toStdString(), named_->account.mark()};  // MG-4844
     if (leadBrief) {
         run.leadGenre = leadBrief->genre;
         run.leadSeconds = leadBrief->durationSeconds;
@@ -1104,6 +1122,7 @@ bool AiSongFlow::startRun(const orch::PlanAdoption& adopted, const Connection& c
         }
     }
     p.useProvider = roleProvider != nullptr;
+    if (roleProvider && named_) p.account = named_->account;  // MG-5429
     // MG-611: the roles use their musical tools when the connection reports tool use; each tool loop is recorded on the
     // adopted session's task of the same role. MG-607 follow-up 2026-12-02: the generation gets the session maximum of 32
     // provider calls, shared fairly between the roles that may use the provider (Coordinator::fairCallShare), so every
@@ -1250,9 +1269,15 @@ bool AiSongFlow::startGeneration() {
         setStatus(tr("Not started: %1. Nothing was sent.").arg(qs(mgl.error().message)));
         return false;
     }
+    (void)rolesGoTo();  // names the AI and its account, if the page hasn't yet
+    const std::string shownAccount = named_ ? named_->account.mark() : std::string();
     if (anotherAi(tr("Start generation"))) return false;  // MG-4844: up to 32 requests go to the AI that the page names, or none
     const Connection connection = connectionFor(v.provenance.source);
     if (anotherAi(tr("Start generation"))) return false;  // the recipient question took time
+    if (connection.provider && named_ && named_->account.mark() == shownAccount) {  // MG-5429: else this press has asked already
+        const AccountInUse approved = named_->account.agreedWith(v.approvedRun && v.approvedRun->asks ? v.approvedRun->asks->account : std::string());
+        if (!approved.same() && accountRefused(approved, tr("the account that this plan was approved with"))) return false;
+    }
     if (connection.provider) {
         adopted = planner_->resumeApproved(v.attempt, *sessions, true);
         if (!adopted.ok()) return refused();

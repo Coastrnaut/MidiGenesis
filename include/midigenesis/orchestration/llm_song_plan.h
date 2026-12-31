@@ -400,9 +400,10 @@ struct PlanRejectedTurn {
 
 // MG-3985: what the person chose for the generation when approving, so that Start generation uses it later, also after a restart.
 struct ApprovedRun {
-    // MG-4844: the AI that the page named beside the approval. An empty key: none could be used. No account and no key of one.
+    // MG-4844: the AI that the page named beside the approval. An empty key: none could be used.
     struct NamedAi {
         std::string key, name;
+        std::string account;  // MG-5429: ai::accountMark of the Claude account, neither its name nor its key; empty: not known, or none
         bool operator==(const NamedAi&) const = default;
     };
     std::vector<std::string> roles;         // the chosen roles as the page showed them (role profile ids)

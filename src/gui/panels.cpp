@@ -35,6 +35,7 @@
 #include <QListWidget>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QSlider>
 #include <QSpinBox>
@@ -1420,6 +1421,19 @@ std::function<mg::ai::PayingAccount()> ModelManager::chosenAccount(qt::Credentia
         const auto key = now == ClaudeKeyChoice::CredentialManager && credentialManager ? credentialManager() : std::nullopt;
         return key ? mg::ai::PayingAccount{stored, key->trimmed().toStdString()} : mg::ai::PayingAccount{};
     };
+}
+
+AccountInUse ModelManager::accountInUse() const {
+    return {chosenAccount(qt::makeCredentialSource(store_, {credentialTarget_, false})), [self = QPointer<const ModelManager>(this)](const QString& question) {
+                if (!self) return false;
+                if (self->accountAsk_) return self->accountAsk_(question);
+                QMessageBox box(QMessageBox::Question, tr("Another Claude account"), question, QMessageBox::Yes | QMessageBox::No, self->window());
+                box.setAccessibleName(tr("Question about the Claude account that pays"));
+                box.setTextFormat(Qt::PlainText);
+                box.setDefaultButton(QMessageBox::No);
+                box.setEscapeButton(QMessageBox::No);
+                return box.exec() == QMessageBox::Yes;
+            }};
 }
 
 bool ModelManager::reloadKeyFile() {

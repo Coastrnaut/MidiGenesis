@@ -27,6 +27,7 @@
 #include <optional>
 #include <vector>
 
+#include "account_in_use.h"
 #include "ai_answer_box.h"
 #include "lock_in_the_way.h"
 #include "midigenesis/ai/provider.h"
@@ -71,6 +72,7 @@ public:
     struct NamedAi {
         QString key, goesTo, unavailable;
         QString who;  // goesTo without "Goes to: "; kept with an approval
+        AccountInUse account;  // MG-5429
     };
     using BriefSource = std::function<composer::SongBrief()>;
     using SessionsSource = std::function<orch::SessionService*()>;
@@ -265,6 +267,7 @@ private:
     void refreshAdoptedPlan(bool showPlan);  // MG-3775
     bool anotherAi(const QString& button);   // MG-4844: the AI of now isn't the named one; says so and names it
     bool anotherPlanAi(const QString& button);  // the same for the plan request
+    bool accountRefused(AccountInUse account, const QString& earlier = {});  // MG-5429: another account of the same AI would pay, and there is no yes
     QString approvedWith() const;            // MG-4844: "" when the plan was approved with the named AI
     std::optional<orch::CompositionBrief> leadBriefFor(const std::vector<std::string>& roles) const;
     // MG-4871: the generation from an adoption, shared by the approval and by Start generation.

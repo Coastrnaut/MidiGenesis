@@ -874,7 +874,8 @@ void MainWindow::build() {
         if (!why.isEmpty() || (!claude && !local)) return ComposerSessionService::NamedAi{{}, {}, why.isEmpty() ? models_->llmGateReason() : why};
         const QString address = claude ? ps.claudeEndpoint : local->baseUrl, model = claude ? ps.claudeModel : local->model;
         return ComposerSessionService::NamedAi{QStringLiteral("%1|%2|%3").arg(int(ps.provider)).arg(address, model),
-                                               recipientWords(claude, address, model, !claude && !qt::endpointIsLoopback(address)), {}};
+                                               recipientWords(claude, address, model, !claude && !qt::endpointIsLoopback(address)), {},
+                                               claude ? models_->accountInUse() : AccountInUse()};
     });
     // MG-4105: a run going on a provider built with other network settings ends when the Models panel changes them.
     session_->setNetworkKeySource([this] { return networkSettingsKey(models_->networkSettings()); });

@@ -754,7 +754,14 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
             innerProvider_ = std::make_shared<ai::sendrights::MaterialTaggingProvider>(innerProvider_, material);
         }
     }
-    runGate_ = std::make_shared<RunProviderGate>(innerProvider_, sendGate_, [this, mark = doc_->shownMark()] { return lockBeforeSend(*mark); },  // MG-832
+    runGate_ = std::make_shared<RunProviderGate>(innerProvider_, sendGate_, 
+                                                 [this, mark = doc_->shownMark(), account = params_.account, other = otherAccount_]() -> Status {
+                                                     if (Status st = account.still(); !st.ok()) {  // MG-5429
+                                                         *other = true;
+                                                         return st;
+                                                     }
+                                                     return lockBeforeSend(*mark);
+                                                 },  // MG-832
                                                  [this, folder = doc_->workspaceFolder(), lost = notRecorded_](const std::string& role, const ai::StructuredResponse& r) {
                                                      Status kept = keepOtherModelAnswer(r, folder);
                                                      if (!kept.ok()) lost->lost({role, ai::answerForThePerson(r)});  // MG-5292
@@ -1108,6 +1115,20 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
             emit updated();
             return false;
         }
+    // MG-5429: another account than the one shown, approved or stored with the run pays only after a yes; the run compares again before
+    // each request.
+    if (params_.useProvider && !overrideProvider_)
+        if (const auto now = namedAi()) {
+            if (resuming_) params_.account = now->account.agreedWith(params_.account.mark());
+            else params_.account = shownAi_ ? shownAi_->account : now->account;
+        }
+    if (QString why; params_.useProvider && !params_.account.agreed(&why, tr("the account that this run went on with"))) {
+        nextAccess_.reset();
+        setRefusal(tr("Nothing was started or sent: %1.").arg(why));
+        emit updated();
+        return false;
+    }
+    otherAccount_ = std::make_shared<std::atomic<bool>>(false);
     setStatus(tr("Starting offline."));
     openSendGate();
     cfg.mayGoOn = [gate = sendGate_] { return gate->admit().ok(); };
@@ -1137,7 +1158,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     cfg.resumed = resuming_;
     if (resuming_ && cfg.provider)
         if (const auto records = loopRecords()) cfg.storedRequest = orch::storedRequests(*records);
-    cfg.mustStop = [again = askAgain_, what = notRecorded_] { return !again->stoppedAt.isEmpty() || what->unreadNow(); };
+    cfg.mustStop = [again = askAgain_, what = notRecorded_, other = otherAccount_] { return !again->stoppedAt.isEmpty() || what->unreadNow() || *other; };
     const bool durable = ((cfg.tools && cfg.tools->runner) || cfg.recorder) && origin_ == QStringLiteral("plan") && durableSession_;
     // MG-4103: every answer's proposals are stored before the next request is sent. MG-4749: also in a run that can be resumed.
     if (cfg.provider)
@@ -2673,6 +2694,7 @@ std::string ComposerSessionService::resumeRecordText(const ResumeRecord& record)
         }
         j["earlier_models"] = earlier;
     }
+    if (!record.params.account.mark().empty()) j["account"] = record.params.account.mark();  // MG-5429: absent in older records
     if (record.padBassGuard) j["pad_bass_guard"] = *record.padBassGuard;  // MG-1544: absent in older records
     const auto& p = record.params;
     Json pj = Json::object();
@@ -2727,6 +2749,7 @@ void ComposerSessionService::loadResumeRecord() {
     r.model = {v["model"].asString(), v["provider"].asString()};
     if (v["earlier_models"].isArray())
         for (const auto& m : v["earlier_models"].asArray()) r.earlierModels.push_back({m["model"].asString(), m["provider"].asString()});
+    r.params.account = AccountInUse::stored(v["account"].asString());
     if (v["pad_bass_guard"].isBool()) r.padBassGuard = v["pad_bass_guard"].asBool();
     const Json& p = v["params"];
     r.params.genre = q(p["genre"].asString());
@@ -2773,6 +2796,7 @@ QString ComposerSessionService::withoutAnswerText() const {
                   "and the run is kept.").arg(askAgain_->stoppedAt);
     if (!askAgain_->stoppedAt.isEmpty())
         return tr("Stopped before %1 was asked again. Nothing more was sent and the run is kept.").arg(askAgain_->stoppedAt);
+    if (*otherAccount_) return tr("Stopped: another Claude account would have paid than the one you agreed to. Nothing more was sent, and what arrived is kept.");
     const auto no = coordinator_->noAnswer();
     if (!no) return {};
     const QString at = roleTitle(coordinator_->stoppedAt());
@@ -3368,7 +3392,12 @@ bool ComposerSessionPanel::startNamed(const std::function<bool()>& start) {
     svc_->setShownAi(useProvider_->isChecked() ? named_ : std::nullopt);
     const bool started = start();
     svc_->setShownAi(std::nullopt);
+    const auto before = named_;
     nameAi(true);
+    if (!started && before && named_ && named_->key == before->key) {  // MG-5429: the next press asks about the account again
+        named_->account = before->account;
+        goesTo_->setText(named_->text());
+    }
     return started;
 }
 

@@ -168,7 +168,8 @@ public:
     // MG-594 provider route: one structured request per alternative (mg.role.result/1 schema) through route(). MG-4443: called on
     // the window's thread, where the questions are asked and the answers are stored; each request runs on a worker thread, and
     // the window goes on handling keys and clicks until it has ended.
-    Result<orch::ContextProviderReply> contextReply(const orch::ContextProviderCall& call);
+    // MG-5429: `shown` is the account that the action named; a yes to another one is kept in it. Without it, the account of this call's start.
+    Result<orch::ContextProviderReply> contextReply(const orch::ContextProviderCall& call, std::shared_ptr<AccountInUse> shown = {});
     // Keeps the contextual AI actions' seam and labels current (re-bound on every configuration change).
     void bindContextActions(ContextAiActions* actions);
     // MG-4844: the AI that the stored settings lead to now, for a window that names it before a send. Asks nobody.
@@ -227,6 +228,7 @@ private:
     std::shared_ptr<mg::ai::ClaudeModelsPort> modelsPort() const;
     QString storedNetworkKey() const;  // MG-4071: networkSettingsKey() of the settings file
     Route build(const qt::ProviderSettings& ps, qt::ProviderEntryPoint entry);
+    AccountInUse accountOf(const Route& r) const;  // MG-5429: none for an AI without a Claude account
     QString goesTo(const Route& r) const;  // MG-4844: "Goes to: Claude API, MODEL (paid)"
     QString whoGets(const Route& r) const;  // the same without "Goes to: "
     QString storedChoiceKey() const;       // MG-4844: the stored provider, model and address

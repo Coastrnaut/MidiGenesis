@@ -729,6 +729,10 @@ bool ContextActionDialog::adoptProviderNow() {
     if (!providerNow_) return false;
     ContextProviderInfo now = providerNow_();
     const bool same = static_cast<bool>(now.seam) == static_cast<bool>(provider_.seam) && now.profile == provider_.profile && now.model == provider_.model;
+    if (same && provider_.seam) {  // MG-5429: the account that this window has named stays the one compared with
+        now.seam = provider_.seam;
+        now.goesTo = provider_.goesTo;
+    }
     provider_ = std::move(now);
     route_->setItemText(route_->findData(int(ContextRoute::Provider)), providerLabel());
     emit providerShown();

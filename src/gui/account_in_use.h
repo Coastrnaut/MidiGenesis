@@ -1,0 +1,79 @@
+#pragma once
+// MG-5429: the Claude account that pays, as a page has named it. This class alone decides whether it still is the same one, asks the
+// person when it isn't, and answers the last check before a request. It holds no key. Without a reader the AI has no Claude account
+// (a model on this computer, a compatible server): nothing is compared.
+#include <QCoreApplication>
+#include <QString>
+#include <functional>
+#include <string>
+#include <utility>
+
+#include "midigenesis/ai/keyfile.h"
+
+namespace mg::gui {
+
+class AccountInUse {
+    Q_DECLARE_TR_FUNCTIONS(AccountInUse)
+public:
+    static constexpr const char* kChangedCode = "ai.account_changed";
+    using Read = std::function<mg::ai::PayingAccount()>;  // the account of now, from any thread
+    using Ask = std::function<bool(const QString& question)>;  // the window's thread; No is preset
+
+    AccountInUse() = default;
+    AccountInUse(Read read, Ask ask) : read_(std::move(read)), ask_(std::move(ask)), shown_(mg::ai::shownAccount(read_())) {}
+    // Only what a song has stored: it can't be compared until agreedWith() puts it beside the account of now.
+    static AccountInUse stored(std::string mark) {
+        AccountInUse a;
+        a.shown_.mark = std::move(mark);
+        return a;
+    }
+    // The account of now, to be compared with one that a song has stored ("" = none, which equals no account).
+    AccountInUse agreedWith(std::string mark) const {
+        AccountInUse a = *this;
+        a.shown_ = {{}, std::move(mark)};
+        return a;
+    }
+
+    const std::string& mark() const { return shown_.mark; }
+    // Beside the name of the AI; "" for an AI without a Claude account.
+    QString text() const {
+        if (!read_) return {};
+        return QLatin1Char(' ') + (shown_.mark.empty() ? tr("Account: can't be determined.") : tr("Account: %1.").arg(QString::fromStdString(shown_.name)));
+    }
+    bool same() const { return !read_ || mg::ai::sameAccount(shown_.mark, read_()); }
+    // Directly before a request, from any thread.
+    Status still() const {
+        return same() ? okStatus() : Status::fail(kChangedCode, "another Claude account would pay than the one you agreed to; nothing was sent");
+    }
+    // The window's thread. True: the account of now may pay, because it is the same one or the person chose Yes; from then on it is the one
+    // compared with. `earlier` describes an account that only its mark is known of. False: `why` ends a sentence.
+    bool agreed(QString* why, const QString& earlier = {}) {
+        if (!read_) return true;
+        const mg::ai::PayingAccount now = read_();
+        if (mg::ai::sameAccount(shown_.mark, now)) return true;
+        const mg::ai::ShownAccount next = mg::ai::shownAccount(now);
+        if (next.mark.empty()) {
+            *why = tr("the Claude account that would pay can't be determined");
+            return false;
+        }
+        const QString name = QString::fromStdString(next.name);
+        const QString before = shown_.mark.empty() ? tr("not known") : shown_.name.empty() ? earlier : QString::fromStdString(shown_.name);
+        const QString question = tr("Another Claude account would pay.\n\nBefore: %1\nNow: %2\n\nGo on with the account of now? Nothing is sent before you choose Yes.")
+                                     .arg(before, shown_.name == next.name ? tr("%1, with another key").arg(name) : name);
+        if (!ask_ || !ask_(question)) {
+            *why = tr("you didn't agree that %1 pays").arg(name);
+            return false;
+        }
+        shown_ = next;
+        if (same()) return true;
+        *why = tr("the Claude account changed again while the question was open");
+        return false;
+    }
+
+private:
+    Read read_;
+    Ask ask_;
+    mg::ai::ShownAccount shown_;
+};
+
+}  // namespace mg::gui
