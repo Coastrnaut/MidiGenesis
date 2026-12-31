@@ -430,7 +430,9 @@ private slots:
             QVERIFY(!w.document()->workspaceReadOnly());
             breakRecord(song, text, true);
             const QString broken = timeOf(song, text, true);
-            QVERIFY(!w.document()->saveDraftOn(QString::fromStdString(text.branch.str()), QStringLiteral("composer.session"), QStringLiteral("{}")).ok());
+            const Status refused = w.document()->saveDraftOn(QString::fromStdString(text.branch.str()), QStringLiteral("composer.session"), QStringLiteral("{}"));
+            QVERIFY(!refused.ok());
+            QVERIFY2(refused.error().message.rfind("the saved drafts of that branch could not be checked (", 0) == 0, refused.error().message.c_str());
             QVERIFY2(w.switchBranchInteractive("alt"), qPrintable(status(w)));
             QCOMPARE(w.document()->activeBranch(), QStringLiteral("alt"));
             QCOMPARE(notes(w), expected.notes);
@@ -469,7 +471,10 @@ private slots:
             QVERIFY(!w.document()->workspaceReadOnly());
             damage(song, bad, true);
             bytes = draftBytes(song, bad, true);
-            QVERIFY(!w.document()->saveDraftOn(QString::fromStdString(bad.branch.str()), QStringLiteral("composer.session"), QStringLiteral("{}")).ok());
+            const Status refused = w.document()->saveDraftOn(QString::fromStdString(bad.branch.str()), QStringLiteral("composer.session"), QStringLiteral("{}"));
+            QVERIFY(!refused.ok());
+            QCOMPARE(QString::fromStdString(refused.error().message),
+                     QStringLiteral("the newest saved draft of that branch could not be read, and nothing is stored over it"));
             QVERIFY2(w.switchBranchInteractive("alt"), qPrintable(status(w)));
             QCOMPARE(notes(w), expected.notes);
             QCOMPARE(w.mglEditor()->planText(), QString::fromStdString(kOld));
