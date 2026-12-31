@@ -36,7 +36,7 @@ mg_reports_test(backlog.mg_3048.ac01_lineage_in_export song_lineage_check lineag
 mg_reports_test(backlog.mg_3048.ac02_history_closed song_lineage_check history)
 mg_reports_test(backlog.mg_3048.ac02_false_lineage_refused song_lineage_check lineage_false)
 mg_reports_test(backlog.mg_3014.ac01_decision_and_change_apart proposal_change_check pairs)
-mg_reports_test(backlog.mg_3014.ac02_planted_collapse_rejected proposal_change_check planted)
+mg_reports_test(backlog.mg_3014.ac02_planted_collapse_rejected proposal_change_check apart)
 mg_reports_test(backlog.mg_3014.ac03_surfaces_agree proposal_change_check surfaces)
 mg_reports_test(backlog.mg_3050.ac01_proposal_states stale_parts_check proposals)
 mg_reports_test(backlog.mg_3050.ac02_conflicting_stale_refused stale_parts_check accept)

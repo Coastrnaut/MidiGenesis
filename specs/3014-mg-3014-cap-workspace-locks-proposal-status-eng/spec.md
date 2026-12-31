@@ -99,7 +99,7 @@ are byte-identical, and they equal the shared report computed directly from the 
 ### Measurable Outcomes
 
 - **SC-001**: In a planted song with one proposal of each decision and each change kind, 100% of the reported pairs match what was planted (test `backlog.mg_3014.ac01_decision_and_change_apart`). The planted song also holds a proposal with an unreadable candidate and one with no base version; each reads unknown with its own reason.
-- **SC-002**: A planted report that collapses the two fields, or that classes a sound-only proposal as a note change, is rejected by the oracle (test `backlog.mg_3014.ac02_planted_collapse_rejected`).
+- **SC-002**: One and the same sound change that waits, was accepted and was rejected has the same change field each time, also after a later version of main; a report that lets the decision or a later version into the change fails (test `backlog.mg_3014.ac02_planted_collapse_rejected`).
 - **SC-003**: `list`, `show` and the shared report give the same decision and change fields for every proposal of the planted song (test `backlog.mg_3014.ac03_surfaces_agree`).
 - **SC-004**: The number of versions and events of the workspace is the same before and after reading the report, and a proposal record written before the feature reads with every old field unchanged.
 

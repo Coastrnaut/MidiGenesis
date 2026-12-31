@@ -1,7 +1,7 @@
 // MG-3014 through the studio commands: every proposal shows its decision (`state`, as before) and its change kind (`change`)
 // as separate fields. pairs: planted proposals with every decision and change kind (notes, sound, both, other, nothing,
-// unknown), a generator, group, route or note number that changed is named and is no sound; planted: an oracle that rejects a report with decision and change merged into one word and one that calls a
-// program swap a notes change; surfaces: `proposals list` and `proposals show` give byte-identical decision and change
+// unknown), a generator, group, route or note number that changed is named and is no sound; apart: one program swap that waits, was accepted and was rejected has one and the same
+// change, also after a later version of main; surfaces: `proposals list` and `proposals show` give byte-identical decision and change
 // fields equal to the core report, and reading stores nothing.
 #include "mg_test_main.h"
 
@@ -128,7 +128,7 @@ const Json* find(const Json& list, const std::string& id) {
     return nullptr;
 }
 
-// The oracle: a report gives the planted decision in `state` and the planted change kind in `change.kind`, apart.
+// Empty when a report gives the planted decision in `state` and the planted change kind in `change.kind`, apart.
 std::string defect(const Json& report, const Planted& truth) {
     if (!report.isObject()) return "no report for " + truth.id;
     if (report["state"].asString() != truth.state) return "state '" + report["state"].asString() + "' is not the decision " + truth.state;
@@ -162,26 +162,28 @@ void pairs() {
     }
 }
 
-void planted() {
+// One change under each decision, and a later version of main: the change kind follows neither.
+void apart() {
     Song song(bandSong());
-    const auto truth = plant(song);
-    const Answer r = song.studio({"proposals", "list"});
-    for (const Planted& p : truth) {
-        const Json* row = find(r.result()["proposals"], p.id);
-        EXPECT(row && defect(*row, p).empty(), "the real report is accepted: " + p.id);
-    }
-    // One word for decision and change.
-    const Json* sound = find(r.result()["proposals"], truth[1].id);
-    if (!sound) return;
-    Json merged = *sound;
-    merged["state"] = "staged_sound";
-    Json noChange = Json::object();
-    for (const auto& [k, v] : merged.asObject())
-        if (k != "change") noChange[k] = v;
-    EXPECT(!defect(noChange, truth[1]).empty(), "planted: decision and change merged into one word is rejected");
-    Json asNotes = *sound;
-    asNotes["change"]["kind"] = "notes";
-    EXPECT(!defect(asNotes, truth[1]).empty(), "planted: a program swap called a notes change is rejected");
+    const auto swap = [](Composition& c) { c.tracks[0].program = 33; };
+    const std::vector<Planted> same = {{propose(song, "waits", swap), "staged", "sound"},
+                                       {propose(song, "taken", swap, st::kProposalAcceptedEvent), "accepted", "sound"},
+                                       {propose(song, "turned down", swap, st::kProposalRejectedEvent), "rejected", "sound"}};
+    const auto changes = [&] {
+        const Answer r = song.studio({"proposals", "list"});
+        std::vector<std::string> out;
+        for (const Planted& p : same) {
+            const Json* row = find(r.result()["proposals"], p.id);
+            const std::string d = row ? defect(*row, p) : "missing";
+            EXPECT(d.empty(), p.id + ": " + d);
+            out.push_back(row ? (*row)["change"].dump() : std::string());
+        }
+        return out;
+    };
+    const auto first = changes();
+    EXPECT(first[0] == first[1] && first[1] == first[2], "one change reads the same under every decision: " + first[0] + " " + first[1] + " " + first[2]);
+    song.edit("the lead is changed later", [](Composition& c) { c.tracks[1].notes[0].pitch += 1; });
+    EXPECT(changes() == first, "a later version of main changes no proposal's change");
 }
 
 void surfaces() {
@@ -214,10 +216,10 @@ MG_TEST_MAIN_ARGS(proposal_change_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     try {
         if (mode == "pairs") pairs();
-        else if (mode == "planted") planted();
+        else if (mode == "apart") apart();
         else if (mode == "surfaces") surfaces();
         else {
-            std::printf("usage: proposal_change_check pairs|planted|surfaces\n");
+            std::printf("usage: proposal_change_check pairs|apart|surfaces\n");
             return 2;
         }
     } catch (const std::exception& e) {

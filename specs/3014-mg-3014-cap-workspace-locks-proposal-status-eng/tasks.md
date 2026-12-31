@@ -23,8 +23,8 @@
 
 - [ ] T006 [US1] In src/cli/studio/studio_proposals.cpp, cmdProposalsList and cmdProposalsShow add `change` = `proposalChangeJson(proposalChange(service, record.baseRevision, record.id))` to each proposal object; every existing field, the `--state` filter (applied before computing), exit codes and error codes unchanged; `reason` present only for unknown
 - [ ] T007 [P] [US1] Create tests/cli/studio/reports/proposal_change_check.cpp mode `pairs`: an in-memory workspace with planted proposals (staged+notes, staged+sound program swap, accepted+both, rejected+nothing, staged+other chord-only, rename-only, a missing base; C2 E2 G2 C3 to C2 E2 A2 C3 under a new generator name = notes, the same notes under a new name = other written_by; group, source route, new note numbers, tempo 120 to 60, a stored detail that the comparison does not list = other, each by name; a damaged candidate and a record without any base = unknown with their own reasons); assert every (state, change.kind) pair and counts, and that the accepted proposal names its `accepted_revision` (FR-004); print `proposal_change_check: OK pairs`
-- [ ] T008 [US1] In the same program, mode `planted`: an oracle function that takes a report and the planted truth; feed it a planted report whose decision and change are merged into one word and one that classes the program swap as notes; the oracle must reject both, and accept the real report; print `proposal_change_check: OK planted`
-- [ ] T009 [US1] Register in tests/cli/studio/reports/reports.cmake: `mg_reports_program(proposal_change_check)`, `mg_reports_test(backlog.mg_3014.ac01_decision_and_change_apart proposal_change_check pairs)`, `mg_reports_test(backlog.mg_3014.ac02_planted_collapse_rejected proposal_change_check planted)`; add MG-3014 to the file's header comment
+- [ ] T008 [US1] In the same program, mode `apart`: one program swap proposed three times (staged, accepted, rejected): the `change` objects are byte-identical, and stay so after a later version of main; print `proposal_change_check: OK apart`
+- [ ] T009 [US1] Register in tests/cli/studio/reports/reports.cmake: `mg_reports_program(proposal_change_check)`, `mg_reports_test(backlog.mg_3014.ac01_decision_and_change_apart proposal_change_check pairs)`, `mg_reports_test(backlog.mg_3014.ac02_planted_collapse_rejected proposal_change_check apart)`; add MG-3014 to the file's header comment
 
 ## Phase 4: User Story 2 - same answer on every surface (P2)
 
@@ -38,7 +38,7 @@
 - [ ] T012 Add rows for the three new tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv if the gate's core filter drops them (kept sorted; `<name>\tsame test, same sources, runs in test-release\tyes`)
 - [ ] T013 Regenerate and check the interface index (tests/governance/interface_index/interface_index.cmake, MODE=write then MODE=check, "0 defects") in case the `studio proposals` output fields are indexed
 - [ ] T014 Build `mg_core_tests` through the build token and run `ctest -R "^backlog\.mg_3014\."` plus the studio CLI suite and `^governance\.(interface_index|r6_test_honesty)$`
-- [ ] T015 Planted faults, each to be seen red: `engine` counted as sound (red: pairs); source route or renumbered notes unnamed (red: pairs); a damaged candidate read as nothing (red: pairs)
+- [ ] T015 Planted faults, each to be seen red: `engine` counted as sound (red: pairs); source route or renumbered notes unnamed (red: pairs); a damaged candidate read as nothing (red: pairs); the candidate compared with today's main, or the decision merged into the change (red: apart)
 
 ## Dependencies
 
