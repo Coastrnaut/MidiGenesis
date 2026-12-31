@@ -13,6 +13,7 @@
 #include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
+#include <QDirIterator>
 #include <QDockWidget>
 #include <QFile>
 #include <QLabel>
@@ -25,6 +26,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -177,6 +179,20 @@ bool storesNoNotes(const shell::ViewSession& v) {
     return names == std::set<std::string>{"v", "workspace", "level", "zoomNum", "zoomDen", "rowHeight", "scrollX", "scrollY", "inspector", "hidden", "active"};
 }
 
+// How often the remembered notes are named in each file the studio has written (its settings, recovery, library and the song).
+// Their numbers (kFarNote on) are like nothing else in these files. MG-4127 FR-006: the history lives in memory only.
+constexpr StableId kFarNote = 987654321;
+std::map<QString, int> filesNamingNotes(const QString& folder) {
+    std::map<QString, int> out;
+    QDirIterator it(folder, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        QFile f(it.next());
+        if (!f.open(QIODevice::ReadOnly)) continue;
+        if (const int n = int(f.readAll().count("98765432")); n > 0) out[f.fileName()] = n;
+    }
+    return out;
+}
+
 void returnFromFinding(Return mode) {
     QTemporaryDir d;
     MainWindow w(studio(d));
@@ -192,6 +208,7 @@ void returnFromFinding(Return mode) {
     QVERIFY(doc->apply("Add a part", [](Composition& c) {  // the part being worked on: two notes in bar 2
         Track t;
         t.id = c.allocateId();
+        c.nextId = kFarNote;
         t.name = "Work";
         t.notes.push_back({c.allocateId(), 1920, 480, 64, 90});
         t.notes.push_back({c.allocateId(), 2400, 480, 67, 90});
@@ -200,6 +217,7 @@ void returnFromFinding(Return mode) {
     }));
     const int steps = undoSteps(*doc);
     QVERIFY(steps >= 1);
+    if (mode == Return::Keeps) QVERIFY(w.saveProjectAs(d.filePath("song.mgproj")).ok());  // a saved song has a saved view
     const StableId found = doc->comp().tracks[0].id, work = doc->comp().tracks[1].id;
     auto* roll = w.findChild<LayeredRollWidget*>();
     auto* inspector = w.findChild<ContextInspectorPanel*>(QStringLiteral("contextInspector"));
@@ -225,6 +243,8 @@ void returnFromFinding(Return mode) {
     const auto before = s->captureViewSession();
     const std::string music = toJson(doc->comp()).dump();
     const bool couldRedo = doc->canRedo();
+    if (mode == Return::Keeps) QVERIFY(s->saveViewSession());
+    const auto namedBefore = filesNamingNotes(d.path());
 
     // all three views name the same notes
     const auto agree = [&](const std::vector<StableId>& want) {
@@ -307,6 +327,9 @@ void returnFromFinding(Return mode) {
         QTest::keyClick(roll, Qt::Key_Left, Qt::AltModifier);
         QVERIFY(agree(want));
         QVERIFY2(storesNoNotes(s->captureViewSession()), "after going back the saved view names more than the view");  // FR-006
+        // FR-006: while the history holds these notes the view is saved for real, and no file of the studio names them more than before
+        QVERIFY(s->saveViewSession());
+        QVERIFY2(filesNamingNotes(d.path()) == namedBefore, "a file of the studio names the remembered notes");
         QCOMPARE(undoSteps(*doc), steps);  // FR-005, SC-004: opening the finding and going back made no undo step
     }
 }

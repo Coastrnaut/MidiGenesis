@@ -249,6 +249,13 @@ void meterTable(const Reader& read) {
         // MG-3952 T015, FR-004: the whole sentence that a person reads
         const std::string sentence = "metre " + std::string(text).substr(10) + " in the text is not used: a metre has 1 to 32 beats";
         check(std::count(c.conflicts.begin(), c.conflicts.end(), sentence) == 1, std::string("'") + text + "': the conflict reads: " + sentence);
+        // The studio (`studio song generate`) prints no conflict lines: its one note is the list of words without effect.
+        composer::SongBrief b;
+        b.prompt = text;
+        composer::markNewBrief(b);
+        const std::string fraction = std::string(text).substr(10), line = composer::unusedWordsText(composer::unusedBriefWords(b));
+        check(line == "no effect on this song: " + fraction, std::string("'") + text + "': the studio's note reads: " + line);
+        for (const auto& note : composer::requestNotes(b)) check(note.find(fraction) == std::string::npos, "the studio names " + fraction + " twice: " + note);
     }
 }
 
