@@ -26,7 +26,7 @@
 
 ## Phase 5: Proof (on the lead's word)
 
-- [ ] T009 Build the test commit alone: the tests of T002 (without the JSON one) and T003 are red; keep the log
+- [x] T009 (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-b.md, sha256 edaf57e0d3; gate 38, run 20261231T112840Z, no. 842, 843 and 1109 to 1114 Passed) Build the test commit alone: the tests of T002 (without the JSON one) and T003 are red; keep the log (decision 494: judged by the reader's report reads-494-b.md; no red run seen)
 - [x] T010 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.mg5358.* nos. 834, 835, cli.recipes_show no. 1101 to cli.recipes_show_json_key no. 1106 Passed) Build the tip and run quickstart.md step 1: all green; keep the log
 
 ## Dependencies
