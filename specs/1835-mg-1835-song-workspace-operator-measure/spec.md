@@ -121,5 +121,6 @@ confirmed save (or none) and never a new one.
 ## Assumptions
 
 - The clock is simulated in tests (no real waiting), as in the existing autosave checks.
-- Showing the time in the studio's status bar is a GUI part (split MG-1835-gui).
+- The studio window passes its clock, so the save status of an open song holds the time. Showing it to the person is a GUI
+  part (split MG-1835-gui): it needs new words and its own id.
 - "Measure" means the reported delay per save; no aggregate statistic is required.

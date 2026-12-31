@@ -271,6 +271,14 @@ mg_apply_flags(mg2447_lost_save_check)
 add_test(NAME core.mg2447_lost_save COMMAND mg_core_tests mg2447_lost_save_check)
 set_tests_properties(core.mg2447_lost_save PROPERTIES PASS_REGULAR_EXPRESSION "mg2447_lost_save_check: OK" TIMEOUT 300)
 
+# MG-1835 (CAP-0330 AC-1): each confirmed save has its time and its delay, also while a candidate is heard (Qt-free, every preset;
+# the studio's own clock: the gui test mg1835_save_time).
+mg_test_program(mg_core_tests save_confirm_time_check core_standalone/save_confirm_time_check.cpp)
+target_link_libraries(save_confirm_time_check PRIVATE mg_core)
+mg_apply_flags(save_confirm_time_check)
+add_test(NAME backlog.cap_0330.ac01_measure_confirmed_save_time_during_a COMMAND mg_core_tests save_confirm_time_check)
+set_tests_properties(backlog.cap_0330.ac01_measure_confirmed_save_time_during_a PROPERTIES PASS_REGULAR_EXPRESSION "save_confirm_time_check: OK" TIMEOUT 300)
+
 # MG-339: Qt-free durable proposal receipt check (atomic receipt, exact restore, refusals, recovery), every preset.
 mg_test_program(mg_core_tests workspace_receipt_core_check core_standalone/workspace_receipt_check.cpp)
 target_link_libraries(workspace_receipt_core_check PRIVATE mg_core)

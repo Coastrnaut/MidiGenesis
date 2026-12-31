@@ -3,11 +3,11 @@
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/save-confirm-time.md
 **Feature test regex**: `^backlog\.cap_0330\.ac01_` (ledger test `backlog.cap_0330.ac01_measure_confirmed_save_time_during_a`).
 Reruns: `^core\.workspace_autosave_standalone$|^core\.workspace_durability_standalone$|^core\.mg2447_lost_save$`.
-**Planted faults** (each must fail the test): (a) the ledger's fault: `confirmedAt` never called after a commit (the
+**Planted faults** (patches in closeout/plants-g3, not run without the owner's yes, decision 484): (a) the ledger's fault: `confirmedAt` never called after a commit (the
 measure step skipped) → no confirmed time; (b) the delay measured from the newest edit instead of the oldest → 900
 becomes 500; (c) `failed()` clears the previous confirmed time; (d) the writer-thread path (`finishAsync`) does not
 record the time; (e) the autosave calls the transport (any change to the snapshot or event list fails).
-**Split**: MG-1835-gui (show the time in the studio status bar; passes the studio's monotonic clock to `setClock`).
+**Split**: MG-1835-gui (show the time in the studio window; needs its own id and the owner's yes for its words). The studio's clock is passed here.
 **Song kinds**: workspace songs; classic `.mgproj` has no save status (not covered).
 
 ## Phase 1: Setup
@@ -53,11 +53,14 @@ record the time; (e) the autosave calls the transport (any change to the snapsho
 ## Phase 5: Polish
 
 - [ ] T007 Build `mg_core_tests`; run the feature regex, `^core\.workspace_autosave_standalone$` and the durability and
-  lost-save (MG-2447) checks; apply planted faults (a)-(e) one at a time in a scratch copy and confirm each fails.
+  lost-save (MG-2447) checks.
+
+- [ ] T008 [US1] `src/gui/document.cpp`: pass the studio's clock to the autosave at all three places where one is made (song
+  opened, new autosave options, switch of branch); `tests/gui/test_mg1835_save_time.cpp` stores an edit after each of them.
 
 ## Dependencies
 
-T001 → T002 → T003 → T004 → T005 → T006 → T007.
+T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008.
 
 ## Implementation strategy
 
