@@ -248,18 +248,18 @@ private slots:
         const QString away = y.d.filePath("downloads/a/b/c/early.mgarchive");
         QVERIFY(QFile::copy(y.archive, away));
         const QByteArray alone = restore(away, "alone");
-        QVERIFY2(!alone.startsWith("failed") && alone.contains(kOriginalNotFound) && alone.contains(kOpenCopyCommand), alone.constData());
+        QVERIFY2(!alone.startsWith("failed") && alone.contains(kOriginalNotFound) && alone.contains(kOpenCopyInWindow) && !alone.contains("--open-to-ai"), alone.constData());
         QVERIFY(closed(marksIn(y.d.filePath("alone"))));
-        {  // the command it names
+        {  // a program without a terminal can't open it, whatever it is called
             QProcess p;
-            p.start(QStringLiteral(MG_WS_EXE), QString::fromUtf8(kOpenCopyCommand).split(' ').mid(1) << y.d.filePath("alone"));
+            p.start(QStringLiteral(MG_WS_EXE), {"studio", "private", "settle", "--open-to-ai", "--project", y.d.filePath("alone")});
             QVERIFY(p.waitForFinished(120000));
-            QVERIFY2(p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0, (p.readAll() + p.readAllStandardError()).constData());
-            QVERIFY(!marksIn(y.d.filePath("alone")).any());
+            QVERIFY2(p.exitStatus() == QProcess::NormalExit && p.exitCode() == 7, (p.readAll() + p.readAllStandardError()).constData());
+            QVERIFY(closed(marksIn(y.d.filePath("alone"))) && openedByThePerson(y.d.filePath("alone")));
         }
         QVERIFY(y.damage());
         const QByteArray unread = restore(y.backup, "unread");
-        QVERIFY2(!unread.startsWith("failed") && unread.contains(kMarksNotTaken) && unread.contains(kOpenCopyCommand), unread.constData());
+        QVERIFY2(!unread.startsWith("failed") && unread.contains(kMarksNotTaken) && unread.contains(kOpenCopyInWindow), unread.constData());
         QVERIFY(closed(marksIn(y.d.filePath("unread"))));
     }
 };

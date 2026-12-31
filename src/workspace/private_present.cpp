@@ -606,8 +606,7 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
     if (caller.kind != ActorKind::User) return R::fail("private.not_a_person", "only the person sets or removes private marks");
     const bool adds = change.add.has_value();
-    if (!adds && caller.nonInteractive && caller.driver == CliDriver::AgentSession)
-        return R::fail("private.not_a_person", "an assistant's session can't remove or settle a private mark, or open a copy to AI; do it yourself");
+    if (!adds && caller.nonInteractive && caller.driver != CliDriver::Person) return R::fail("private.not_a_person", kOnlyThePerson);
     if (adds + !change.remove.empty() + change.settle + change.openCopy != 1) return R::fail("private.bad_mark", "one step sets, removes, settles or opens");
     auto evtId = ids_->next<IdKind::Event>();
     if (!evtId.ok()) return evtId.error();

@@ -1166,7 +1166,7 @@ int cmdRestore(Ctx& c, const Args& a) {
     // MG-4303 FR-012: the copy may be older than a private mark of the song it was made from.
     const auto marksTaken = takeMarksOfOriginal(dbPathOf(into), source, nullptr, sqliteStoreOpener());
     const auto closed = [&](const char* why, const std::string& code) {
-        c.err << why << code << " If an AI may see it, run: " << kOpenCopyCommand << " \"" << into << "\"\n";
+        c.err << why << code << " " << kOpenCopyInWindow << "\n";
     };
     if (!marksTaken.ok()) closed(kMarksNotTaken, " (" + marksTaken.error().code + ")");
     else if (marksTaken.value() == OriginalMarks::NotFound) closed(kOriginalNotFound, "");

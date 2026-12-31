@@ -25,12 +25,14 @@ inline constexpr const char* kPrivateMarksOpenField = "privateMarksOpen";
 inline constexpr const char* kPrivateMarksFollowedEvent = "private.marks_followed";  // subject: workspace id; payload: {"restored": [event ids]}
 
 // Owner wording (draft): a restored copy couldn't take over the marks of its song, or its song wasn't found. In both cases it stays closed;
-// the window adds kOpenCopyInWindow, the command line kOpenCopyCommand with the folder.
+// the window and the command line add kOpenCopyInWindow.
 inline constexpr const char* kMarksNotTaken = "The private marks of the original song could not be taken over, so the whole copy counts as private.";
 inline constexpr const char* kOriginalNotFound = "The song this copy was made from was not found here, so parts that you marked as private after the copy "
                                                  "was made are not known. The whole copy counts as private, and no AI gets it.";
 inline constexpr const char* kOpenCopyInWindow = "If an AI may see it, open the copy and press \"Open to AI\" in \"Private parts\".";
-inline constexpr const char* kOpenCopyCommand = "midigenesis_ws studio private settle --open-to-ai --project";
+// For every program that isn't the person: no command that it could run itself.
+inline constexpr const char* kOnlyThePerson = "only the person removes or settles a private mark, or opens a copy to AI; the person does it in the studio's window, "
+                                              "under Edit > Private parts";
 
 struct PresentPrivateMarks {
     PrivateMarks marks;                 // all branches together; what can't be read counts as Unreadable

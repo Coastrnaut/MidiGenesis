@@ -46,6 +46,8 @@ struct Run {
 struct Yard {
     std::shared_ptr<ws::MemoryWorkspaceStore> store = std::make_shared<ws::MemoryWorkspaceStore>();
     st::Host host;
+    std::optional<std::string> typed = "yes";  // what the person types; nullopt: no terminal
+    std::string asked;
     explicit Yard(const Composition& song) {
         auto made = ws::WorkspaceService::create(*store, "Yard");
         auto& svc = made.value();
@@ -53,6 +55,10 @@ struct Yard {
         auto done = svc.commit(req, ws::Actor::user());
         if (!done.ok()) std::fprintf(stderr, "commit: %s\n", done.error().message.c_str());
         host.program = "private_marks_cli_check";
+        host.askPerson = [this](const std::string& question) {
+            asked = question;
+            return typed;
+        };
         host.openProject = [s = store](const std::string&, bool, bool) -> mg::Result<st::ProjectAccess> {
             st::ProjectAccess a;
             a.store = s;
@@ -133,7 +139,20 @@ int person() {
     CHECK(y.marks().marks.size() == 4);
     r = y.run({"remove", "--mark", "pm9", "--confirm-visible-to-ai"});
     SAYS(r.code == 7 && r.error() == "private.no_mark", r);
+    // A flag alone is no person: without a terminal, or with another answer, nothing changes, and the refusal names no command.
+    y.typed = std::nullopt;
+    for (const auto& args : std::vector<std::vector<std::string>>{{"remove", "--mark", "pm1", "--confirm-visible-to-ai"}, {"settle"}, {"settle", "--open-to-ai"}}) {
+        r = y.run(args);
+        SAYS(r.code == 7 && r.error() == "private.not_a_person" && r.message().find("window") != std::string::npos, r);
+        SAYS(r.message().find("midigenesis") == std::string::npos && r.message().find("--") == std::string::npos, r);
+        CHECK(y.marks().marks.size() == 4);
+    }
+    y.typed = "y";
     r = y.run({"remove", "--mark", "pm1", "--confirm-visible-to-ai"});
+    SAYS(r.code == 7 && r.error() == "private.confirm_required" && y.marks().marks.size() == 4, r);
+    y.typed = "yes";
+    r = y.run({"remove", "--mark", "pm1", "--confirm-visible-to-ai"});
+    CHECK(y.asked.find(pc::kTrackName) != std::string::npos);
     SAYS(r.code == 0 && r.result()["marks"].size() == 3, r);
     for (const auto& m : y.marks().marks) CHECK(m.id != "pm1");
     r = y.run({"add", "--kind", "song"});  // a number is never used twice
@@ -168,7 +187,7 @@ int person() {
     SAYS(r.code == 7 && r.error() == "private.no_mark", r);
     CHECK(pc::closeAsRestoredCopy(*restored.store));
     r = restored.run({"list"});
-    SAYS(r.code == 0 && r.result()["ai"].asString().find("settle --open-to-ai") != std::string::npos, r);
+    SAYS(r.code == 0 && r.result()["ai"].asString().find("--open-to-ai") == std::string::npos, r);
     r = restored.run({"settle", "--open-to-ai"});
     SAYS(r.code == 0 && r.result()["state"].asString() == "none", r);
     CHECK(!restored.marks().any());

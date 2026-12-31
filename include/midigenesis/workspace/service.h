@@ -413,7 +413,7 @@ public:
     // MG-4338: the same answer at the time of each call, on any thread and also after this service is gone. For ai::SongContent.
     std::function<PrivateMarks()> privateMarksSource() const;
     // Sets, removes or settles marks on every branch whose newest version isn't a draft of a role or assistant, in one
-    // transaction. Person only; a session of an assistant can add but not remove or settle. Errors: private.not_a_person,
+    // transaction. Person only; a command removes, settles or opens only as CliDriver::Person (it asked at a terminal). Errors: private.not_a_person,
     // private.bad_mark, private.no_mark, private.unreadable, private.unsettled, private.draft and those of commit.
     Result<PrivateMarksChanged> changePrivateMarks(const PrivateMarksChange& change, const Actor& caller);
     // FR-012: this song was restored from a backup or an archive; it takes the marks that `original` holds now. False: `original` is

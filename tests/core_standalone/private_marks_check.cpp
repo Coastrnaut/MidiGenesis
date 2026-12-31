@@ -697,7 +697,7 @@ int copy() {
         CHECK(y.make(plain) && y.said().empty());
         CHECK(pc::closeAsRestoredCopy(y.store));
         CHECK(y.said().find(pc::kClosedCopyWords) != std::string::npos && y.said().rfind("private.unreadable", 0) == 0);
-        CHECK(y.said().find("Open to AI") != std::string::npos && y.said().find("settle --open-to-ai") != std::string::npos);
+        CHECK(y.said().find("Open to AI") != std::string::npos && y.said().find("--open-to-ai") == std::string::npos);
         CHECK(ai::privateRefusal(y.s().privateMarksSource()()).has_value());
         auto idea = plain;
         idea.tracks[1].notes[0].pitch += 1;
@@ -712,6 +712,9 @@ int copy() {
         CHECK(code(y.s().changePrivateMarks(step, Actor::agent("bassist"))) == "private.not_a_person" && !y.said().empty());
         step.settle = true;
         CHECK(code(y.s().changePrivateMarks(step, Actor::user())) == "private.bad_mark" && !y.said().empty());
+        step.settle = false;
+        for (const auto driver : {CliDriver::Script, CliDriver::AgentSession})
+            CHECK(code(y.s().changePrivateMarks(step, Actor::cli(false, driver))) == "private.not_a_person" && !y.said().empty());
         const std::string head = y.s().snapshot("main")->revision.id.str();
         CHECK(y.open() && y.said().empty() && y.s().snapshot("main")->revision.id.str() == head);
         CHECK(!y.open());  // nothing left to open
