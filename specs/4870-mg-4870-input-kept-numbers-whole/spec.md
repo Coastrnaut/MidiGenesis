@@ -29,7 +29,7 @@ and `--seed 1e3` give the song of seed 1, `--seed -1` gives the song of seed 184
 | Program | Options |
 |---|---|
 | `midigenesis_ws` | `compose --seed --tempo --rounds`, `import --seed`, `history --limit`, `--min-free-mb` (every command that takes it), `library --depth --recent`, `album add-track --seed` |
-| `midigenesis` | `listen --repeats --seed`, `judge --seed --threshold`, `lifecycle report --engineer-hours --elapsed-hours --qa-hours`, `lifecycle run --workers --budget --reserve`, `campaign --max-jobs`, `pipeline --seed`, `revisions --generation`, `factory post --parent-attempt` |
+| `midigenesis` | `listen --repeats --seed`, `judge --seed --threshold`, `lifecycle report --engineer-hours --elapsed-hours --qa-hours`, `lifecycle run --workers --budget --reserve`, `campaign --max-jobs`, `pipeline --seed`, `revisions --generation`, `factory post --parent-attempt`, `recipes compose --tempo` (took `inf`) |
 | both | `studio lock` and the other studio commands that take a list of track or note numbers |
 
 ## Clarifications

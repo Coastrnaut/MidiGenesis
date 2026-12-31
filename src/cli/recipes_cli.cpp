@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "midigenesis/core/exit_codes.h"
+#include "midigenesis/core/option_number.h"
 #include "midigenesis/core/output_files.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/fs.h"
@@ -189,13 +190,9 @@ int cmdCompose(const cli::ParsedOptions& p) {
         }
     }
     if (p.values.count("tempo")) {
-        try {
-            std::size_t used = 0;
-            o.tempo = std::stod(p.values.at("tempo"), &used);
-            if (used != p.values.at("tempo").size()) throw std::invalid_argument("tempo");
-        } catch (const std::exception&) {
-            return recipesFail(exitcode::kUsage, "--tempo needs a number (BPM)");
-        }
+        const auto tempo = readNumber("--tempo", p.values.at("tempo"));  // MG-4870
+        if (!tempo.ok()) return recipesFail(exitcode::kUsage, tempo.error().message);
+        o.tempo = tempo.value();
     }
     // MG-1544: a new song has the pad and bass guard (owner 2026-12-21).
     if (p.flags.count("guard-pad-bass") && p.flags.count("no-guard-pad-bass"))
