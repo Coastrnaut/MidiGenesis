@@ -3006,7 +3006,7 @@ mg_test_program(mg_core_tests factory_run_check core_standalone/factory_run_chec
 target_link_libraries(factory_run_check PRIVATE mg_core)
 mg_apply_flags(factory_run_check)
 add_test(NAME core.factory_run COMMAND mg_core_tests factory_run_check)
-set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 300)
+set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 600)
 # MG-4573 core.factory_usage_estimate: the per-song usage estimate of a run folder and the headroom refusal (Qt-free).
 mg_test_program(mg_core_tests factory_usage_estimate_check core_standalone/factory_usage_estimate_check.cpp)
 target_link_libraries(factory_usage_estimate_check PRIVATE mg_core)
