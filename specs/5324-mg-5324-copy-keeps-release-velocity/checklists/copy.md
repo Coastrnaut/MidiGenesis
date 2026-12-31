@@ -23,17 +23,17 @@ is done. The builder ticks nothing here.
 ## Requirement Consistency
 
 - [x] CHK008 Is the contradiction inside MG-3556 named, with the ruling that settles it and the place of the correction? [Conflict, Spec §Background, §FR-009]
-- [ ] CHK009 Do the spec, the data model and the contract agree on the allowed values and the refusal code? [Consistency, Spec §FR-006]
+- [x] CHK009 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d) Do the spec, the data model and the contract agree on the allowed values and the refusal code? [Consistency, Spec §FR-006]
 
 ## Acceptance Criteria Quality
 
 - [x] CHK010 Can each success criterion be read from a stored song or an exported file, without a judgement of sound? [Measurability, Spec §SC-001..SC-003]
-- [ ] CHK011 Is it required that the checks fail on the code before the repair, and is section duplicate rightly left out there? [Measurability, Spec §SC-004, §FR-003]
+- [x] CHK011 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d) Is it required that the checks fail on the code before the repair, and is section duplicate rightly left out there? [Measurability, Spec §SC-004, §FR-003]
 
 ## Edge Case Coverage
 
 - [x] CHK012 Are a mixed group (some notes with a value, some without) and a copy of a copy addressed? [Coverage, Spec §Edge Cases]
-- [ ] CHK013 Is a wrong value in an edit addressed? [Edge Case, Spec §Clarifications, §FR-006]
+- [x] CHK013 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d) Is a wrong value in an edit addressed? [Edge Case, Spec §Clarifications, §FR-006]
 
 ## Non-Functional Requirements
 
