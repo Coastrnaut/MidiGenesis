@@ -290,6 +290,31 @@ int run(const std::string& songPath, const fs::path& work) {
     EXPECT(pkg.ok && pkg.song.sections.size() == score->sections.size() && pkg.song.motifs == score->motifs,
            "the package's full_composition.mid brings the sections and motifs back");
 
+    // The same through the export command: a project whose song has no plan fields.
+    {
+        auto opened = ws::WorkspaceService::open(*proj.store);
+        EXPECT(opened.ok(), "the project opens");
+        if (opened.ok()) {
+            ws::WorkspaceService svc = std::move(opened).take();
+            const ws::Snapshot head = svc.snapshot("main").value();
+            auto env = ws::applyManualEdit(head.envelope, bare, "without plan fields");
+            ws::ChangeRequest change;
+            change.branch = "main";
+            change.baseToken = head.token.str();
+            if (env.ok()) change.proposed = env.value();
+            change.reason = "without plan fields";
+            EXPECT(env.ok() && svc.commit(change, ws::hostActor(ws::Host::Cli)).ok(), "the song without plan fields is stored");
+            const auto without = svc.snapshot("main");
+            EXPECT(without.ok() && without->envelope.score.sections.empty() && without->envelope.score.motifs.empty(), "the stored song has no plan fields");
+        }
+        fs::create_directories(work / "bare");
+        r = runStudio(exportCmd(proj, "mid", work / "bare", true), host);
+        EXPECT(r.code == 0, "export of a song without plan fields: " + r.out + r.err);
+        const std::string bytes = readFile(work / "bare" / "song.mid");
+        EXPECT(bytes.find("mg:role ") != std::string::npos, "the song marks are on");
+        EXPECT(bytes.find("mg:section") == std::string::npos && bytes.find("mg:motif") == std::string::npos, "studio export --song-marks writes no plan mark for a song without plan fields");
+    }
+
     std::printf("round trip: %zu sections, %zu motifs, %zu chords, %zu roles\n", score->sections.size(), score->motifs.size(), score->chords.size(), score->tracks.size());
     if (g_failures) return 1;
     std::printf("plan_marks_roundtrip_check: OK\n");
