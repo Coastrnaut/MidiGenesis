@@ -8,10 +8,14 @@
 // with their state, including "sent, outcome unknown" which is never resent without the person's acknowledgement.
 // The host's sender runs on a worker thread; the dispatch is recorded before and finished after on the UI thread
 // (store access stays on the thread that owns the song), and revisionFinished reports the outcome.
+// MG-4956: with a store opener the worker stores the outcome itself, through a connection of its own, so a paid answer is
+// in the song also when this panel, its window or the open song is gone. This panel stores only when the worker could not.
+// While an answer is awaited, no panel of this program sends the same request again.
 // MG-3945: when the request goes to another profile, model or mock flag than the one that made the candidate, the
 // "Role model change" area above the preview holds the core's MG-2515 line; a send whose line was not on screen when the
 // send was asked for is refused once (nothing saved or sent) and the line is shown.
 #include <functional>
+#include <memory>
 
 #include <QString>
 #include <QStringList>
@@ -37,8 +41,13 @@ public:
     using ConsentCheck = std::function<bool(const QString& profile, const QString& payload)>;
     using ChargeAcknowledgement = std::function<bool(const QString& question)>;
 
+    // MG-4956: opens the song's store on the calling thread. Asked for before each send, because the song may be closed
+    // when the answer arrives.
+    using StoreOpener = std::function<Result<std::unique_ptr<ws::WorkspaceStore>>()>;
+
     explicit RevisionRequestPanel(ws::WorkspaceService& song, QWidget* parent = nullptr);
     void setSender(Sender sender);  // the host's provider path; none = provider route unavailable
+    void setStoreOpener(std::function<StoreOpener()> opener);  // none = the outcome is stored by this panel only
     void setConsentCheck(ConsentCheck check);
     void setChargeAcknowledgement(ChargeAcknowledgement ack);
     bool setCandidate(const QString& recordHash);
@@ -71,6 +80,7 @@ private:
 
     ws::WorkspaceService* song_;
     Sender sender_;
+    std::function<StoreOpener()> storeOpener_;
     ConsentCheck consent_;
     ChargeAcknowledgement ack_;
     QString parent_, lastChild_;

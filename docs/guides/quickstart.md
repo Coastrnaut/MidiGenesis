@@ -201,9 +201,12 @@ $env:PATH = "$PWD\build\windows-msvc\Release;$env:PATH"    # installed copy: use
 Then type `midigenesis` followed by a command, as in the sessions below. There, `...` stands for text that differs
 between runs or machines.
 
+`--version` names the version and the commit the program was built from (`commit` and its first 10 characters,
+`with changes` when the source had uncommitted changes, or `commit unknown`).
+
 ```console mg-verify host=windows,linux,macos
 $ midigenesis --version
-midigenesis 0.1.0
+midigenesis 0.1.0 commit ...
 ```
 
 ### Generate
@@ -567,7 +570,7 @@ In the sessions below `midigenesis` is the command-line tool. In PowerShell, poi
 
 ```console mg-verify host=windows,linux,macos
 $ midigenesis --version
-midigenesis 0.1.0
+midigenesis 0.1.0 commit ...
 ```
 
 #### 1. Generate

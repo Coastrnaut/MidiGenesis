@@ -65,14 +65,16 @@ BatchRow failedRow(BatchRow row, std::string status) {
 
 }  // namespace
 
-Result<Composition> openSongForAnalysis(const std::string& path, std::ostream& notes, std::ostream* warnings) {
+Result<Composition> openSongForAnalysis(const std::string& path, std::ostream& notes, std::ostream* warnings, midi::RoleReading reading) {
     // MG-2238: a plan given as the song is refused by its content; every other input keeps its branch.
     if (const auto kind = mgl::classifyFile(path); kind == mgl::InputKind::MglText || kind == mgl::InputKind::MglJson)
         return Result<Composition>::fail(mgl::kInputMglPlanCode, mgl::kInputMglPlanMessage);
     if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
     if (songtext::isSongTextPath(path)) return songtext::loadScore(path, notes);
     if (exporter::isScorePath(path)) return exporter::loadScoreFile(path, notes);  // MG-1603
-    auto opened = midi::openSongFile(path);
+    midi::OpenOptions options;
+    options.roleReading = reading;  // MG-4724
+    auto opened = midi::openSongFile(path, options);
     if (!opened) return opened.error();
     midi::writeImportLines(opened->report, notes, warnings);  // MG-2234, MG-2742, MG-4163
     midi::OpenedSong song = std::move(opened).take();

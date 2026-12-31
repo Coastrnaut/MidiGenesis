@@ -93,6 +93,7 @@ struct EventDifference {
     struct Side {
         Tick tick = 0;
         std::string text;  // such as "note on, channel 1, pitch 60, velocity 90"
+        std::optional<int> pitch = {};  // MG-4748: of a note on or a note off
     };
     std::optional<Side> recorded, replayed;
 };
@@ -101,7 +102,8 @@ std::optional<EventDifference> firstEventDifference(const std::vector<std::uint8
 
 // "same" when compiler, /fp mode, build type and engine version of the recording equal `now`'s; "unknown" when any
 // recorded value is empty or "unknown"; "different" otherwise. MG-1518: `otherSound` (the recording was made before VOICING was heard)
-// turns "same" into "different": the version text of both builds may be equal.
+// turns "same" into "different": the version text of both builds may be equal. The source commit is compared apart from these values
+// (MG-4748, compareSourceCommit): "same" alone does not say that one build made both.
 std::string buildMatch(std::string_view compiler, std::string_view fpMode, std::string_view buildType, std::string_view engineVersion,
                        const BuildProvenance& now, bool otherSound = false);
 

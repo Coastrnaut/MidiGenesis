@@ -281,7 +281,10 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
 }
 
 VariantGenerationPanel::~VariantGenerationPanel() {
-    if (watcher_) watcher_->waitForFinished();
+    // MG-4956: the offline generator works on its own copy and costs nothing, so closing doesn't wait for it; its variant
+    // stays recorded as started and reads "interrupted". A provider's generator is waited for.
+    closing_->store(true);
+    if (waitForWork_) watcher_->waitForFinished();
 }
 
 void VariantGenerationPanel::setTask(const mg::ws::TaskId& task, const QString& label, const QStringList& tracks) {
@@ -726,7 +729,11 @@ void VariantGenerationPanel::step() {
     workStartMs_ = QDateTime::currentMSecsSinceEpoch();
     const mg::orch::VariantWork copy = *work_;
     const mg::orch::VariantGenerator gen = activeGenerator();  // MG-3852: the context options of the offline engine
-    watcher_->setFuture(QtConcurrent::run([copy, gen]() -> mg::Result<mg::orch::VariantProduct> { return gen(copy); }));
+    waitForWork_ = providerEngine();
+    watcher_->setFuture(QtConcurrent::run([copy, gen, closing = closing_]() -> mg::Result<mg::orch::VariantProduct> {
+        if (closing->load()) return mg::Error{"orch.variant.closed", "the panel was closed before this variant was started"};
+        return gen(copy);
+    }));
 }
 
 void VariantGenerationPanel::onWorkFinished() {

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <iterator>
 #include <set>
 #include <utility>
 
@@ -22,6 +23,8 @@ std::string money(double v, const std::string& currency) {
     std::snprintf(buf, sizeof(buf), "%.6f", v);
     return std::string(buf) + (currency.empty() ? "" : " " + currency);
 }
+
+constexpr const char* kUnsavedText = "the record of an earlier batch is not saved yet; nothing was sent";  // MG-4948
 
 bool validName(const std::string& n) {
     if (n.empty() || n.size() > 64) return false;
@@ -309,6 +312,26 @@ BatchState BatchSender::resume(const BatchRecord& record) {
     return uncertain.state;
 }
 
+bool BatchSender::keep(const BatchRecord& record) {
+    if (save_(record).ok()) {
+        unsaved_.erase(record.key);
+        return true;
+    }
+    unsaved_[record.key] = record;
+    return false;
+}
+
+bool BatchSender::saveAgain() {
+    for (auto it = unsaved_.begin(); it != unsaved_.end();) it = save_(it->second).ok() ? unsaved_.erase(it) : std::next(it);
+    return unsaved_.empty();
+}
+
+std::vector<std::string> BatchSender::unsavedRecords() const {
+    std::vector<std::string> out;
+    for (const auto& [key, record] : unsaved_) out.push_back(key);
+    return out;
+}
+
 void BatchSender::setRules(PriceTable prices, PrivacyPolicy policy) {
     prices_ = std::move(prices);
     policy_ = std::move(policy);
@@ -327,6 +350,11 @@ BatchOffer BatchSender::offer(const std::vector<BatchItem>& items) {
             o.message = "request " + i.name + ": " + no->message;
             return o;
         }
+    if (!saveAgain()) {  // MG-4948
+        o.code = kBatchRecordUnsavedCode;
+        o.message = kUnsavedText;
+        return o;
+    }
     o.checked = inputFor(items);
     const BatchRouteDecision d = decideBatchRoute(o.checked);
     if (!d.allowed) {
@@ -369,6 +397,7 @@ BatchSendResult BatchSender::send(int offerId, const std::vector<BatchItem>& ite
     if (offered.used) return refuse(kBatchOfferUsedCode, "this offer was already sent once; it was not sent again");
     if (items.empty() || fingerprintsOf(items) != offered.fingerprints)
         return refuse(kBatchOfferChangedCode, "the requests differ from the accepted offer; nothing was sent");
+    if (!saveAgain()) return refuse(kBatchRecordUnsavedCode, kUnsavedText);  // MG-4948
     Open open;
     if (const BatchRouteDecision d = decideBatchRoute(inputFor(items)); !d.allowed) return refuse(d.code, d.message);
     std::vector<BatchItem> filtered;
@@ -397,8 +426,9 @@ BatchSendResult BatchSender::send(int offerId, const std::vector<BatchItem>& ite
     open.record.state = reply.outcome == BatchSubmitReply::Outcome::Accepted  ? BatchState::Submitted
                         : reply.outcome == BatchSubmitReply::Outcome::Refused ? BatchState::Refused
                                                                               : BatchState::Uncertain;
-    // When this second save fails the stored record still says "saved", which a reader treats as an unknown outcome.
-    const bool updated = save_(open.record).ok();
+    // When this second save fails the stored record still says "saved", which a reader treats as an unknown outcome. MG-4948:
+    // it is tried again, because it holds the provider's name for the batch.
+    const bool updated = keep(open.record);
     out.record = open.record;
     if (open.record.state == BatchState::Refused) return refuse(kBatchRefusedCode, "the batch was refused: " + reply.message);
     if (open.record.state == BatchState::Uncertain) {
@@ -484,6 +514,7 @@ BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
         out.message = "the batch was sent to " + open.record.destination + ", but the provider address is now " + route_.destination() + "; nothing was contacted";
         return out;
     }
+    (void)saveAgain();  // MG-4948: records of other batches; it holds up nothing here
     const BatchResultsReply reply = route_.results(batchId);
     if (!cancelled && (!reply.ok || !reply.finished)) {
         out.ok = reply.ok;
@@ -545,7 +576,10 @@ BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
     }
     out.ok = matches;
     open.record.state = cancelled ? BatchState::Cancelled : BatchState::Finished;
-    if (!save_(open.record).ok()) out.message += out.message.empty() ? "the batch record could not be updated" : "; the batch record could not be updated";
+    if (!keep(open.record)) {
+        out.unsavedRecord = open.record.key;
+        out.message += out.message.empty() ? "the batch record could not be updated" : "; the batch record could not be updated";
+    }
     open_.erase(it);
     return out;
 }

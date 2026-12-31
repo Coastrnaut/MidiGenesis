@@ -102,7 +102,8 @@ Result<Json> writeFiles(Invocation& inv, const std::string& outDir, const std::s
     if (auto kept = inv.keepInputs(replaced); !kept.ok()) return Result<Json>(kept.error());
     if (!inv.params["overwrite"].asBool()) {
         for (const auto& [rel, bytes] : beside)
-            if (fs::exists(out / pathFromUtf8(rel), ec))  // MG-4755
+            // MG-4755; MG-4782: also when the system can't tell whether it is there
+            if (fs::symlink_status(out / pathFromUtf8(rel), ec).type() != fs::file_type::not_found)
                 return Result<Json>::fail("studio.output.exists", rel + " under --out already exists and was not changed; pass --overwrite");
         if (fs::is_directory(target, ec) && !fs::is_empty(target, ec))
             return Result<Json>::fail("studio.output.exists", "the " + sub + " folder under --out already holds files and was not changed; pass --overwrite");
@@ -451,7 +452,7 @@ CatalogInfo writeManifestCatalog() {
         "root": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "repository root holding the existing manifest (default: the working directory)"},
         "definitions": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required (--definitions FILE): the frozen version 1 theory definitions"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing folder; dev files under <out>/dev/, the manifest as <out>/manifest.json"},
-        "overwrite": {"type": "boolean", "description": "write into a non-empty <out>/dev/ (same-named files are replaced, others left alone)"}}})json");
+        "overwrite": {"type": "boolean", "description": "write into a non-empty <out>/dev/ (same-named files are replaced, others left alone) and replace <out>/manifest.json"}}})json");
     c.output = schemaOf(kCheckOutputSchema);
     c.outcomes = {"written"};
     c.sideEffect = "read";  // writes outside any project; the song and workspace are never changed

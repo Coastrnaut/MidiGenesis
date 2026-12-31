@@ -126,7 +126,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"restore", {{"into"}, {"json"}}},
         {"check-archive", {{}, {"json"}}},
         {"command", {{"request", "min-free-mb"}, {"json", "allow-lock-override"}}},
-        {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb"}, {"lenient", "estimate", "json", "no-guard-pad-bass"}}},
+        {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb", "role-reading"}, {"lenient", "estimate", "json", "no-guard-pad-bass"}}},
         {"reimport", {{"branch", "min-free-mb"}, {"json", "mark-private"}}},
         {"reference", {{"branch", "base", "reference", "licence", "declared-by", "url", "date", "min-free-mb"}, {"add", "json"}}},
         {"health", {{"min-free-mb"}, {"json"}}},
@@ -229,7 +229,7 @@ int usage(std::ostream& o) {
          "  midigenesis_ws check-archive FILE.mgarchive [--json]   (is it the whole song, here? restores a temporary copy)\n"
          "  midigenesis_ws command DIR --request FILE|- [--min-free-mb N] [--allow-lock-override]   (mg.workspace.command/1 request;\n"
          "                 response on stdout; a change that clears a lock is refused without --allow-lock-override)\n"
-         "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl|songtext] [--title TEXT] [--seed N] [--no-guard-pad-bass] [--min-free-mb N] [--json]\n"
+         "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl|songtext] [--title TEXT] [--seed N] [--no-guard-pad-bass] [--role-reading program_v1|program_v2] [--min-free-mb N] [--json]\n"
          "                 [--lenient]   (read a damaged MIDI file as far as possible and list what was lost)\n"
          "                 [--estimate]  (guess sections and chords of a MIDI file that has none; the chords are marked as estimated)\n"
          "  midigenesis_ws reimport DIR FILE.mid [--branch NAME|ID] [--mark-private] [--min-free-mb N] [--json]   (a MIDI file edited in a DAW, as a new\n"
@@ -650,7 +650,9 @@ int cmdValidate(Ctx& c, const Args& a) {
         chain.status = "unreadable";
         problems.push_back(audits.error().code + ": " + audits.error().message);
     } else {
-        chain = verifyAuditChain(audits.value());
+        AuditBuilds none;  // MG-4643: the build records are witnesses; none could be read
+        none.damaged = 1;
+        chain = verifyAuditChain(audits.value(), builds.ok() ? builds.value() : none);
         if (chain.status == "broken")
             problems.push_back("audit_chain_broken: provider audit row " + std::to_string(chain.brokenAt) + ": " + chain.reason);
     }
@@ -730,6 +732,10 @@ int cmdValidate(Ctx& c, const Args& a) {
             c.out << "audit chain: broken at row " << chain.brokenAt << " (" << chain.reason << ")\n";
         else if (chain.status == "intact")
             c.out << "audit chain: intact, " << chain.chained << " chained rows, " << chain.unchained << " unchained rows\n";
+        else if (chain.status == "unchecked")  // MG-4643
+            c.out << "audit chain: unchecked, " << chain.unchained << (chain.unchained == 1 ? " row" : " rows") << " from an older version\n";
+        else if (chain.status == "incomplete")
+            c.out << "audit chain: not fully checked, because the build records of AI exchanges can't all be read\n";
         else
             c.out << "audit chain: " << chain.status << "\n";
         for (const auto& [name, rows] : rowsPerBuild) c.out << "audit rows written by " << name << ": " << rows << "\n";
@@ -1488,7 +1494,12 @@ int cmdImport(Ctx& c, const Args& a) {
             return refuse(c, {"ws.import.format", "cannot tell the source format; use --format mgproj, midi, mgl or songtext (journals go to --journal)"},
                           kExitUsage);
     }
-    const midi::OpenOptions open{a.has("lenient"), a.has("estimate"), true, true, true};  // MG-3556 release velocity; MG-2742 missing EOT kept, defaults named
+    midi::OpenOptions open{a.has("lenient"), a.has("estimate"), true, true, true};  // MG-3556 release velocity; MG-2742 missing EOT kept, defaults named
+    if (a.has("role-reading")) {  // MG-4724: refused before the target is touched
+        const auto reading = midi::parseRoleReading(a.get("role-reading"));
+        if (!reading) return refuse(c, {"ws.cli.usage", "--role-reading must be program_v1 or program_v2"}, kExitUsage);
+        open.roleReading = *reading;
+    }
     if ((open.lenient || open.estimate) && format != LegacyFormat::Midi)
         return refuse(c, {"ws.import.midi_only", "--lenient and --estimate are for MIDI files"}, kExitUsage);
     std::vector<std::string> sources = a.positional;
@@ -2204,6 +2215,7 @@ void printArc(std::ostream& o, const album::ArcReport& r) {
         o << ")\n";
     }
     for (const auto& rule : r.rules) o << "  " << album::outcomeName(rule.outcome) << "  " << rule.id << ": " << rule.detail << "\n";
+    if (!r.orderNote.empty()) o << "note: " << r.orderNote << "\n";
 }
 
 // The workspace opened for one album command: read-only without the lock, or locked and health-guarded for writes.
@@ -2488,7 +2500,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         if (a.has("apply")) {
             if (!a.has("base")) return albumUsage(c.err);
             const album::Album next = album::applySequence(al, s);
-            auto r = albums.commit(next, a.get("base"), a.get("reason", "sequence by " + al.arcTemplate), person);
+            auto r = albums.commit(next, a.get("base"), a.get("reason", "sequence by " + album::orderProfileInForce(al)), person);
             if (!r.ok()) return refuse(c, r.error());
             applied = r.value();
             j["applied"] = true;
@@ -2559,7 +2571,8 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         }
         return kExitOk;
     }
-    const album::ArcReport report = album::checkArc(al, readings.value());
+    // MG-4798: the check counts the order only under a chosen profile; the export keeps its report
+    const album::ArcReport report = verb == "check" ? album::checkArcForPerson(al, readings.value()) : album::checkArc(al, readings.value());
     if (verb == "check") {
         std::optional<album::MotifRule> motifs;  // MG-2599: --motifs adds the album motif rule; without it nothing changes
         if (a.has("motifs")) {
@@ -3170,7 +3183,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
     const std::string& sub = args[0];
     if (sub == "--version") {  // MG-645: --version --json prints the shared build provenance object
         if (args.size() == 1) {
-            out << "midigenesis_ws " MIDIGENESIS_VERSION "\n";
+            out << "midigenesis_ws " MIDIGENESIS_VERSION " " << mg::thisBuild().commitText() << "\n";  // MG-4111
             return kExitOk;
         }
         if (args.size() == 2 && args[1] == "--json") {

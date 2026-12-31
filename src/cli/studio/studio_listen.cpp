@@ -752,10 +752,13 @@ CatalogInfo unblindCatalog() {
         "sheet": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the returned sheet.csv (sheet v2)"},
         "locked_sha256": {"type": "string", "minLength": 64, "maxLength": 64, "description": "the sheet sha256 research locked before unblinding"},
         "of_record": {"type": "boolean", "description": "refuse anything but an owner-run sheet"},
-        "overwrite": {"type": "boolean", "description": "replace earlier results.csv and counts.json with other content"}}})js");
+        "overwrite": {"type": "boolean", "description": "refused here (MG-5012, ruling 363): listen unblind never replaces a result; use save_as"},
+        "save_as": {"type": "string", "maxLength": 4096, "description": "MG-5012: 1 to 40 letters, digits, - or _; write results-NAME.csv and counts-NAME.json instead of results.csv and counts.json (not results or counts)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "label", "synthetic", "packet_id"], "properties": {
         "schema": {"type": "string", "enum": ["mg.listen.unblind/1"]}, "label": {"type": "string"}, "synthetic": {"type": "boolean"},
-        "packet_id": {"type": "string"}, "counts_sha256": {"type": "string"}, "results_sha256": {"type": "string"}}})js");
+        "packet_id": {"type": "string"}, "counts_sha256": {"type": "string"}, "results_sha256": {"type": "string"},
+        "written": {"type": "boolean", "description": "MG-5012: false when the key folder already held this same result"},
+        "results_file": {"type": "string"}, "counts_file": {"type": "string"}}})js");
     c.sideEffect = "write";
     c.baseRevision = "none";
     c.examples = {{{"studio", "listen", "unblind", "--packet-id", "lp1-0123456789abcdef", "--key-dir", "{outdir}/holdout/key", "--sheet",
@@ -775,7 +778,8 @@ void addListenCommands(Registry& r) {
     packet.songOptional = true;
     r.add(std::move(packet));
     CommandRow unblind{"listen unblind",
-                       "experimental research command: join a locked listening sheet with the key; counts only (no test statistic)",
+                       "experimental research command: join a locked listening sheet with the key; counts only (no test statistic); an earlier "
+                       "different result is never replaced (--overwrite is refused); --save-as NAME keeps a second result",
                        nullptr, false, {0, 1, 2, 3, 5, 7}, cmdUnblind};
     unblind.catalog = unblindCatalog();
     unblind.songOptional = true;

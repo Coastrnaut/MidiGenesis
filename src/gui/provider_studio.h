@@ -10,6 +10,7 @@
 // than the adapter minimum), then runs the shared MG-482 pipeline: validation -> audit -> privacy filter -> budget ->
 // (Claude: account failover) -> adapter. Mock mode
 // uses an in-process scripted provider and is always labelled as not a real model.
+#include <QPointer>
 #include <QDateTime>
 #include <QMap>
 #include <QString>
@@ -183,7 +184,7 @@ signals:
     void prefsChanged();  // MG-4106: after every saved change of the studio provider prefs (cap, prices, currency, ...)
 
 private:
-    ModelManager* models_;
+    QPointer<ModelManager> models_;  // empty when the window has deleted it first: the last save of a batch record comes after that
     qt::ConsentStore* consent_;
     QString settingsFile_;
     QString transcriptDir_;
@@ -309,6 +310,8 @@ private:
     QString noBatchReason() const;                        // MG-4286: which one
     void withdrawBatchOffer();
     QString batchStateText() const;
+    void saveUnsavedBatches();  // MG-4948
+    void readUnsavedBatches();
     void bookBatches();                 // after each use of the sender: adds what it booked and reads what is open
     mg::ai::BudgetTotals openBatchWorst() const;
     // MG-4965: true when the person agreed to what `question` says at the end, or when it is empty (nothing would go).

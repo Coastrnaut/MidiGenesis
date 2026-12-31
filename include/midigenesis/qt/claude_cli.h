@@ -94,6 +94,11 @@ bool cliProgramIsPlantedStandIn(const QString& program);
 // MG-3774: the live-call guard of a Claude Code program start: with MG_NO_LIVE_CALLS=1 and a program that is not a
 // planted stand-in, the refusal (provider.live_refused, one stderr line); otherwise nullopt.
 std::optional<mg::Error> cliLiveCallRefusal(const QString& program);
+// MG-5149: true when no file is at `program` (links resolved; a folder counts as present). Checked before the live-call
+// guard, so a program that is gone for a moment (an update) is reported as unreadable, never as a live-call refusal.
+bool cliProgramMissing(const QString& program);
+inline constexpr const char* kCliProgramMissingText =
+    "the Claude Code program wasn't found; it may be updating. Nothing was started. Try again in a moment, or choose the program again";
 
 inline constexpr qint64 kCliMaxOutputBytes = qint64{64} << 20;
 

@@ -544,10 +544,11 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             opts.runCallLimit = budget.runCallLimit;  // MG-4765
             opts.newCallLimit = budget.newCallLimit;
             opts.maxToolCallsPerTurn = tools->policy().callsPerTurn();  // MG-1953
-            // MG-4554: the loop knows the tokens it may still use and needs one turn allowance for a tool round; below that
-            // the request goes without tools (MG-1954). A reply without usage keeps the tools: the guard counts it whole.
+            // MG-4554: the loop knows the tokens it may still use and leaves the tools out below the minimum (MG-1954). A
+            // reply without usage counts as its whole allowance, here as in the guard. MG-4950: the minimum is two turn allowances,
+            // one for the tool round and one for the answer, so the last request that can be paid for asks for the answer.
             opts.outputBudgetTokens = tokens;
-            opts.minToolCallTokens = req.maxTokens;
+            opts.minToolCallTokens = 2LL * req.maxTokens;
             opts.withholdOnUnreportedUsage = false;
             opts.maxInputMultiple = budget.maxLoopInputMultiple;  // MG-1375
             prov.callsPerTurn = opts.maxToolCallsPerTurn;

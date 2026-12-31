@@ -13,6 +13,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -78,24 +79,28 @@ std::string auditChainHash(std::string_view previous, const ProviderAuditRecord&
 std::string auditLinkText(std::string_view chain, const ProviderAuditRecord& row);
 std::string auditLinkHash(std::string_view chain, const ProviderAuditRecord& row);
 
-struct AuditChainReport {
-    std::string status = "empty";  // empty | intact | broken
-    std::size_t chained = 0, unchained = 0;
-    std::int64_t brokenAt = 0;  // seq of the first broken row (broken only)
-    std::string reason;         // chain_mismatch | chain_missing | chain_malformed | link_mismatch | link_missing | link_unexpected
-};
-// Rows in seq order. Rows before the first chained row are unchained (not a problem); from the first chained row on
-// every row must carry a well-formed chain value equal to the recomputed one and a matching link value when linked.
-AuditChainReport verifyAuditChain(const std::vector<ProviderAuditRecord>& rows);
-
 // ---- MG-2609 the build that wrote a row ----
 // Kept in an event of this kind, written in the row's own transaction. The hash chain covers a fixed set of fields and not this.
 inline constexpr std::string_view kAuditBuildEvent = "provider.audit.build";
 struct AuditBuilds {
     std::map<std::int64_t, Toolchain> byRow;  // rows without an entry were written before MG-2609
+    std::set<std::int64_t> repeated;          // MG-4643: rows that a second record names as well
     std::size_t damaged = 0;                  // build events that cannot be read
 };
 Result<AuditBuilds> auditBuilds(StoreReader& reader);
+
+struct AuditChainReport {
+    std::string status = "empty";  // empty | intact | unchecked (rows, but none with a chain value) | incomplete (build records can't be read) | broken
+    std::size_t chained = 0, unchained = 0;
+    std::int64_t brokenAt = 0;  // seq of the first broken row (broken only)
+    std::string reason;         // chain_mismatch | chain_missing | chain_malformed | link_mismatch | link_missing | link_unexpected | row_missing
+};
+// Rows in seq order. Rows before the first chained row are unchained (not a problem); from the first chained row on
+// every row must carry a well-formed chain value equal to the recomputed one and a matching link value when linked.
+// MG-4643: a build record is the witness of its row: the row must be there, be named once and carry a chain value.
+// Build records that cannot be read (damaged > 0) leave the check incomplete: never intact, unchecked or empty. The chain
+// has no secret key: it shows careless edits, not a forger who recomputes it (contracts/audit-chain-witness.md of MG-4643).
+AuditChainReport verifyAuditChain(const std::vector<ProviderAuditRecord>& rows, const AuditBuilds& builds = {});
 
 // MG-4207: after the records were deleted, the last number that was given (a view preference of the song).
 inline constexpr const char* kExchangeRecordsScope = "provider.audit";

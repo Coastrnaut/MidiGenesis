@@ -633,6 +633,16 @@ int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::pat
     return e == ERROR_NOT_SUPPORTED || e == ERROR_INVALID_FUNCTION ? 2 : 3;
 }
 
+std::shared_ptr<void> holdWithoutWriters(const std::filesystem::path& path, std::string& sys) {
+    // MG-4880: read access, read sharing only: no program can open it for writing (or remove it) while this lives
+    HANDLE h = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) {
+        sys = std::system_category().message(static_cast<int>(GetLastError()));
+        return nullptr;
+    }
+    return std::shared_ptr<void>(h, [](void* x) { CloseHandle(static_cast<HANDLE>(x)); });
+}
+
 }  // namespace detail
 
 std::filesystem::path heldFile(const std::filesystem::path& fileOrFolder) {

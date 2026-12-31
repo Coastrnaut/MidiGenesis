@@ -131,9 +131,10 @@ Result<std::string> erasePrompt(ws::WorkspaceService& service, std::int64_t seq,
     if (auto st = tx.value()->erasePrompt(seq, ws::utcNow()); !st.ok()) return st.error();
     if (auto c = tx.value()->commit(); !c.ok()) return c.error();
     return std::string(
-        "The prompt text was deleted from this song's history. The song itself, its versions and its other records are "
-        "unchanged. Earlier copies may still exist in saved checkpoint drafts, backups and exported archives made before "
-        "the deletion.");
+        "The words of this entry were deleted from the song's history. They can still stand in other entries of the list, in the "
+        "brief, in saved song plans, in composer sessions, and in a title or folder name made from them. MidiGenesis can't erase "
+        "them there: plans and sessions are records that are only added to. Saved drafts and backups can hold them too, and so can "
+        "archives, also those you make later.");
 }
 
 Result<BriefTicket> saveForDispatchAndRecord(ws::WorkspaceService& service, std::string_view branch, const SongBrief& b,

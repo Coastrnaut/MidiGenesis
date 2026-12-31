@@ -9,7 +9,8 @@
 //   every route refuses with regen.context_section (outside the list, overlap) and regen.context_required (no context
 //   arm), and generator.apply refuses a locked track with regen.locked and stores nothing. Without the new options each
 //   route gives what it gave before (the default request equals an explicit "off" request; generator.apply keeps its
-//   transaction path). Planted fault: a request that drops the section is told apart from one that keeps it.
+//   transaction path). Planted fault: a request that drops the section is told apart from one that keeps it. MG-4918 (1b):
+//   part alternatives with motif and register equals the library, a dropped option is told apart, the codes are kept.
 #include "mg_test_main.h"
 #include <cstdio>
 #include <string>
@@ -154,6 +155,83 @@ MG_TEST_MAIN(context_section_routes_check) {
         CHECK(arrange::composeAlternatives(base, alternatives(lead, true, 9)).error().code == "regen.context_section");
         CHECK(arrange::composeAlternatives(base, alternatives(lead, true, 3)).error().code == "regen.context_section");  // overlaps bars 9-11
         CHECK(arrange::composeAlternatives(base, alternatives(lead, false, 1)).error().code == "regen.context_required");
+    }
+
+    // 1b. MG-4918: part alternatives passes motif continuity and a hard register (MG-1062) to the library unchanged.
+    {
+        struct Ask { bool motif; std::optional<int> low, high; };
+        const auto request = [&](const Ask& k, bool arm, int startBar, int endBar) {
+            arrange::AlternativesRequest q = alternatives(lead, arm, std::nullopt);
+            q.startBar = startBar;
+            q.endBar = endBar;
+            q.motif = k.motif;
+            q.registerLow = k.low;
+            q.registerHigh = k.high;
+            return q;
+        };
+        const auto spec = [&](const Ask& k, std::uint64_t seed, int startBar, int endBar) {
+            edit::RegenSpec s = librarySpec(lead, seed, true, std::nullopt);
+            s.startBar = startBar;
+            s.endBar = endBar;
+            s.motif = k.motif;
+            s.registerLow = k.low;
+            s.registerHigh = k.high;
+            return s;
+        };
+        const Ask motifOnly{true, std::nullopt, std::nullopt}, rangeOnly{false, 72, 79}, both{true, 72, 79};
+        for (const Ask& k : {motifOnly, rangeOnly, both}) {  // AS1, AS2: each version equals the library (equal event hash)
+            auto made = arrange::composeAlternatives(base, request(k, true, 8, 11));
+            CHECK(made.ok() && made.value().versions.size() == 1);
+            const auto& v = made.value().versions.front();
+            const Run lib = library(base, spec(k, v.seed, 8, 11));
+            CHECK(lib.code.empty() && v.report.eventHash == lib.hash);
+            if (k.low) {  // no new lead note of the region outside the register
+                const auto& lt = v.song.tracks.front();
+                for (const auto& n : lt.notes)
+                    if (n.start >= 8 * kBar && n.start < 11 * kBar) CHECK(n.pitch >= 72 && n.pitch <= 79);
+            }
+        }
+        // A dropped register is told apart: register 72..79 lies above the region's old notes (60-67), and the hashes differ.
+        const Run libRange = library(base, spec(rangeOnly, 7, 8, 11)), libArmOnly = library(base, librarySpec(lead, 7, true, std::nullopt));
+        CHECK(libRange.code.empty() && libRange.hash != libArmOnly.hash);
+        auto rangeMade = arrange::composeAlternatives(base, request(rangeOnly, true, 8, 11));
+        CHECK(rangeMade.ok() && rangeMade.value().versions.front().report.eventHash != libArmOnly.hash);
+        // A dropped motif is told apart where the bar before holds the hook (bar 0): bars 1-3.
+        auto motifMade = arrange::composeAlternatives(base, request(motifOnly, true, 1, 3));
+        CHECK(motifMade.ok());
+        const Run libMotif = library(base, spec(motifOnly, motifMade.value().versions.front().seed, 1, 3));
+        const Run libNoMotif = library(base, spec({false, std::nullopt, std::nullopt}, motifMade.value().versions.front().seed, 1, 3));
+        CHECK(libMotif.code.empty() && motifMade.value().versions.front().report.eventHash == libMotif.hash);
+        CHECK(libMotif.hash != libNoMotif.hash);
+        // AC-1 of the ledger: the comparison window's "joins bars, motif" side (nativeVariantGenerator) gives the same notes.
+        {
+            orch::VariantWork w;
+            w.seed = motifMade.value().versions.front().seed;
+            w.base.envelope.score = base;
+            w.scope = orch::IngestScope::bars("melody_specialist", 2, 3, {"Lead"});  // 1-based, both included: bars 1 to 3 above
+            w.tracks = {"Lead"};
+            orch::NativeVariantOptions o;
+            o.contextAware = true;
+            o.motif = true;
+            const auto window = orch::nativeVariantGenerator(o)(w);
+            CHECK(window.ok());
+            const auto command = orch::notePatchToJson(orch::patchBetween(base, motifMade.value().versions.front().song));
+            CHECK(window.value().roleResult["patch"].dump() == command.dump());
+            const auto dropped = orch::nativeVariantGenerator(orch::NativeVariantOptions{})(w);  // planted: the options left out
+            CHECK(dropped.ok() && dropped.value().roleResult["patch"].dump() != command.dump());
+        }
+        // AS3: without the context arm; AS4: not a range; AS5: the hook (60-72) fits register 60..65 in no octave.
+        CHECK(arrange::composeAlternatives(base, request(motifOnly, false, 8, 11)).error().code == "regen.context_required");
+        CHECK(arrange::composeAlternatives(base, request(rangeOnly, false, 8, 11)).error().code == "regen.context_required");
+        CHECK(arrange::composeAlternatives(base, request({false, 70, 60}, true, 8, 11)).error().code == "regen.bad_register");
+        CHECK(arrange::composeAlternatives(base, request({false, 60, std::nullopt}, true, 8, 11)).error().code == "regen.bad_register");
+        CHECK(arrange::composeAlternatives(base, request({false, 60, 128}, true, 8, 11)).error().code == "regen.bad_register");
+        CHECK(arrange::composeAlternatives(base, request({true, 60, 65}, true, 1, 3)).error().code == "regen.context_conflict");
+        CHECK(library(base, spec({true, 60, 65}, 7, 1, 3)).code == "regen.context_conflict");
+        // FR-005: a default request equals explicit off values.
+        auto plain = arrange::composeAlternatives(base, alternatives(lead, true, std::nullopt));
+        auto off = arrange::composeAlternatives(base, request({false, std::nullopt, std::nullopt}, true, 8, 11));
+        CHECK(plain.ok() && off.ok() && plain.value().versions.front().report.eventHash == off.value().versions.front().report.eventHash);
     }
 
     // 2. The variant panel's offline engine (studio route).

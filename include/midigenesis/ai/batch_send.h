@@ -36,6 +36,7 @@ inline constexpr const char* kBatchRetentionMissingCode = "batch.retention_missi
 inline constexpr const char* kBatchOtherDestinationCode = "batch.other_destination";  // MG-3801
 inline constexpr const char* kBatchRecordSchema = "mg.ai.batch/2";
 inline constexpr const char* kBatchRecordInvalidCode = "batch.record_invalid";  // MG-3802
+inline constexpr const char* kBatchRecordUnsavedCode = "batch.record_unsaved";  // MG-4948
 
 struct BatchItem {
     std::string name;  // 1 to 64 letters, digits, '-', '_'; unique in the batch
@@ -136,6 +137,7 @@ struct BatchCollected {
     std::string code, message;
     std::string model;                    // the model the batch asked for ("" when no open batch has the name)
     std::vector<BatchItemOutcome> items;  // in the order of the batch; empty unless ok and not pending
+    std::string unsavedRecord;            // MG-4948: the record's key when this closed batch could not be recorded, else empty
 };
 
 // The complete content of a request, as a SHA-256 (the audit fingerprint leaves out tool calls and results).
@@ -158,6 +160,11 @@ public:
     // that are already known: nothing. Contacts nothing and never sends.
     BatchState resume(const BatchRecord& record);
     std::string recordKey(const std::string& batchId) const;  // of an open batch; "" when unknown
+    // MG-4948: the records whose newest state could not be written. saveAgain() writes each once and returns whether none is
+    // left; it contacts and books nothing. offer(), send(), collect() and cancel() call it first; offer() and send() refuse
+    // while one is left.
+    bool saveAgain();
+    std::vector<std::string> unsavedRecords() const;
     // MG-3801: later offers, checks and bookings use these. What an open batch counts was fixed when it was sent.
     void setRules(PriceTable prices, PrivacyPolicy policy);
 
@@ -174,6 +181,7 @@ private:
     BatchCollected close(const std::string& batchId, bool cancelled);
     std::vector<BatchRequestRecord> requestsFor(const std::vector<BatchItem>& items) const;
     void book(const std::string& model, const BatchRequestRecord& request, const StructuredResponse* response);
+    bool keep(const BatchRecord& record);  // MG-4948: saves it, or keeps it for saveAgain()
 
     BatchRoute& route_;
     BatchConditionSource conditions_;
@@ -183,6 +191,7 @@ private:
     BudgetLedger& ledger_;
     std::map<int, Offered> offers_;
     std::map<std::string, Open> open_;
+    std::map<std::string, BatchRecord> unsaved_;  // MG-4948: by key
     std::set<std::string> keys_;  // every record of this session and every one taken back
     int lastOffer_ = 0;
 };

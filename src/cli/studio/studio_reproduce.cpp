@@ -9,6 +9,9 @@
 // reproducibility), the differences of the build, the transform trace, the seed scope, the model request and the plan as
 // two records, two labelled comparisons, the distribution over seeds and the lineage. Contract:
 // specs/3832-mg-3832-reproduce-identities-and-trace/contracts/reproduce-report.md.
+// MG-4748: "this build wrote the record" also needs an equal source commit, and the first difference names its bar and note.
+// Contract: specs/4748-mg-4748-replay-compares-source-commit/contracts/replay-report.md.
+#include <algorithm>
 #include <cstdint>
 #include <filesystem>
 #include <optional>
@@ -26,6 +29,7 @@
 #include "midigenesis/mgl/replay.h"
 #include "midigenesis/mgl/replay_report.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/pianoroll/gesture.h"
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/lineage_check.h"
 #include "midigenesis/workspace/plan_bridge.h"
@@ -183,22 +187,76 @@ public:
         j["state"] = state;
         j["reason"] = reason;
         list_.push(j);
-        failed_ = failed_ || std::string(state) == "failed";
+        failed_ += std::string(state) == "failed" ? 1 : 0;
         unknown_ = unknown_ || std::string(state) == "unknown";
     }
     Json json() const {
         Json j = Json::object();
-        j["state"] = failed_ ? "invalid" : unknown_ ? "limited" : "valid";
+        j["state"] = failed_ > 0 ? "invalid" : unknown_ ? "limited" : "valid";
         j["checks"] = list_;
         return j;
     }
 
+    int failures() const { return failed_; }
+
 private:
     Json list_ = Json::array();
-    bool failed_ = false, unknown_ = false;
+    int failed_ = 0;
+    bool unknown_ = false;
 };
 
-Json buildDifferences(const ws::RevisionProvenance& recorded, const BuildProvenance& now, bool otherSound) {
+// ---- MG-4748 ----
+std::optional<TimeMap> timeMapOf(const std::vector<std::uint8_t>& smf) {
+    const auto file = midi::readSmf(smf);
+    if (!file.ok()) return std::nullopt;
+    midi::ImportReport report;
+    auto song = midi::smfToComposition(file.value(), report);
+    if (!song.ok()) return std::nullopt;
+    return song->timeMap;
+}
+
+// Where the replay first parts from the recording: part, bar, beat and the event on each side. Empty when no event differs.
+std::optional<Json> firstDifferenceJson(const std::vector<std::uint8_t>& recorded, const std::vector<std::uint8_t>& replayed) {
+    const auto found = mgl::firstEventDifference(recorded, replayed);
+    if (!found) return std::nullopt;
+    Json j = Json::object();
+    std::string place = "the files count time in different units";
+    if (found->track >= 0) {
+        j["track"] = Json(static_cast<std::int64_t>(found->track));
+        j["track_name"] = found->trackName;
+        place = found->trackName.empty() ? "part " + std::to_string(found->track) : found->trackName;
+        const Tick at = found->recorded && found->replayed ? std::min(found->recorded->tick, found->replayed->tick)
+                                                           : (found->recorded ? found->recorded : found->replayed)->tick;
+        auto times = timeMapOf(recorded);
+        if (!times) times = timeMapOf(replayed);
+        if (times) {
+            const MusicalPosition position = times->positionAt(at);
+            j["bar"] = Json(static_cast<std::int64_t>(position.bar + 1));
+            j["beat"] = Json(static_cast<std::int64_t>(position.beat + 1));
+            place += ", bar " + std::to_string(position.bar + 1) + ", beat " + std::to_string(position.beat + 1);
+        }
+    }
+    const auto side = [&](const char* key, const std::optional<mgl::EventDifference::Side>& event) -> std::string {
+        if (!event) return " has no more events";
+        Json s = Json::object();
+        s["tick"] = Json(static_cast<std::int64_t>(event->tick));
+        s["event"] = event->text;
+        std::string text = " has " + event->text;
+        if (event->pitch) {
+            const std::string note = roll::pitchName(*event->pitch);
+            s["note"] = note;
+            text += " (" + note + ")";
+        }
+        j[key] = s;
+        return text;
+    };
+    const std::string was = side("recorded", found->recorded), is = side("replayed", found->replayed);
+    j["text"] = place + ": the recording" + was + ", the replay" + is;
+    return j;
+}
+
+Json buildDifferences(const ws::RevisionProvenance& recorded, const BuildProvenance& now, bool otherSound,
+                      const std::string& otherCommit) {  // MG-4748: empty unless the version names another source commit
     Json a = Json::array();
     const auto differ = [&](const char* value, const std::string& was, const std::string& is) {
         if (was == is) return;
@@ -212,6 +270,7 @@ Json buildDifferences(const ws::RevisionProvenance& recorded, const BuildProvena
     differ("fpMode", recorded.fpMode, now.fpMode);
     differ("buildType", recorded.buildType, now.buildType);
     differ("engineVersion", recorded.engineVersion, now.engineVersion);
+    if (!otherCommit.empty()) differ("sourceCommit", otherCommit, now.sourceCommit);
     if (otherSound) differ("voicing", "not heard", "heard");
     return a;
 }
@@ -271,6 +330,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
     std::optional<ws::RevisionProvenance> recordedWith;  // of a stored song
     bool marked = true;                                  // MG-1518: the stored song says that its chords follow VOICING
     Json recordedBuild;
+    std::string recordedCommit;                          // MG-4748: of a stored song; "unknown" when its version names none
 
     if (params["mgl"].isString()) {
         const std::string path = params["mgl"].asString();
@@ -327,6 +387,8 @@ Result<Json> cmdReproduce(Invocation& inv) {
         const ws::RevisionProvenance p = ws::revisionProvenance(snap->revision);
         recordedBuild = buildJson(p.compiler, p.fpMode, p.buildType, p.engineVersion);
         recordedWith = p;
+        const auto saved = inv.service.revisionMetadata(snap->revision.id.str());  // damaged build data names no commit
+        recordedCommit = saved.ok() ? saved->build.sourceCommit : std::string(ws::kUnknownProvenance);
         marked = snap->envelope.score.metadata.count(mgl::kVoicingMetadataKey) > 0;
         out["source"] = std::string("workspace");
         out["revision"] = snap->revision.id.str();
@@ -444,8 +506,23 @@ Result<Json> cmdReproduce(Invocation& inv) {
     out["build"] = buildJson(now.compiler, now.fpMode, now.buildType, now.engineVersion);
     if (!recordedBuild.isNull()) out["recorded_build"] = recordedBuild;
     const bool otherSound = recordedWith && r.voicingHeard && !marked;  // MG-1518
-    out["build_match"] = recordedWith ? mgl::buildMatch(recordedWith->compiler, recordedWith->fpMode, recordedWith->buildType, recordedWith->engineVersion, now, otherSound)
-                                      : std::string("unknown");
+    // MG-4748: equal compiler, settings and version number do not make it the same program; the source commit decides.
+    std::string match = "unknown";
+    SourceCommitMatch sourceMatch;
+    bool commitDecides = false;
+    if (recordedWith) {
+        match = mgl::buildMatch(recordedWith->compiler, recordedWith->fpMode, recordedWith->buildType, recordedWith->engineVersion, now, otherSound);
+        sourceMatch = compareSourceCommit(recordedCommit, now.sourceCommit);
+        commitDecides = match == "same";
+        if (commitDecides) match = sourceMatch.state;
+        Json commit = Json::object();
+        commit["state"] = sourceMatch.state;
+        commit["recorded"] = recordedCommit;
+        commit["this_build"] = now.sourceCommit;
+        commit["reason"] = sourceMatch.reason;
+        out["source_commit"] = commit;
+    }
+    out["build_match"] = match;
     if (otherSound) inv.warnings.push_back(std::string(mgl::kVoicingHeardText) + ". This song was made before it.");
     else if (r.voicingHeard && !recordedWith) inv.warnings.push_back(mgl::kVoicingHeardText);
 
@@ -468,6 +545,8 @@ Result<Json> cmdReproduce(Invocation& inv) {
     out["expected"] = expected;
     out["outcome"] = std::string(!compared ? "not_compared" : reproduced ? "reproduced" : "not_reproduced");
     out["mismatches"] = mismatchesJson(mismatches);
+    if (rec.smf && *rec.smf != r.smf)  // MG-4748
+        if (auto first = firstDifferenceJson(*rec.smf, r.smf)) out["first_difference"] = *first;
 
     // MG-3832: the three answers. Each is read from its own evidence.
     const std::string outputState = !compared ? "not_compared" : reproduced ? "identical" : "different";
@@ -478,8 +557,8 @@ Result<Json> cmdReproduce(Invocation& inv) {
     output["replayed_sha256"] = r.smfSha256;
 
     const std::string noSong = "a plan file has no song that records it";
-    const std::string match = out["build_match"].asString();
-    const Json differences = match == "different" ? buildDifferences(*recordedWith, now, otherSound) : Json::array();
+    const bool otherCommit = match == "different" && sourceMatch.state == "different";
+    const Json differences = match == "different" ? buildDifferences(*recordedWith, now, otherSound, otherCommit ? recordedCommit : std::string()) : Json::array();
     ValidityChecks checks;
     if (recordedWith) checks.add("plan", "met", "the plan is the one stored with the song's version");
     else checks.add("plan", "unknown", noSong);
@@ -490,14 +569,18 @@ Result<Json> cmdReproduce(Invocation& inv) {
     else if (replacedSetting.empty()) checks.add("settings", "met", "the stored settings are used");
     else checks.add("settings", "failed", "the stored " + replacedSetting + " was replaced");
     if (match == "same") checks.add("build", "met", "this build wrote the record");
-    else if (match == "unknown") checks.add("build", "unknown", recordedWith ? "the version does not name its build" : noSong);
+    else if (match == "unknown") checks.add("build", "unknown", commitDecides ? sourceMatch.reason : recordedWith ? "the version does not name its build" : noSong);
     else {
         std::string names;
         for (const auto& d : differences.asArray()) names += (names.empty() ? "" : ", ") + d["value"].asString();
-        checks.add("build", "failed", "build mismatch: " + names);
+        checks.add("build", "failed", "build mismatch: " + names + (otherCommit ? " (" + sourceMatch.reason + ")" : ""));
     }
     if (!lineage) checks.add("lineage", "unknown", noSong);
     else checks.add("lineage", lineage->state == ws::LineageState::Verified ? "met" : "failed", ws::lineageReason(*lineage));
+
+    // MG-4748: "invalid" alone reads like other music. Warnings are printed before the report, this one first of all.
+    if (match == "different" && outputState == "identical" && checks.failures() == 1)
+        inv.warnings.insert(inv.warnings.begin(), "The notes are the same; the song was saved by another build");
 
     const mgl::Replay again = mgl::replayPlan(source, settings);
     Json invocation = Json::object();
@@ -563,7 +646,9 @@ void addReproduceCommand(Registry& r) {
         "mismatches": {"type": "array", "items": {"type": "object", "required": ["index", "name", "recorded", "replayed", "kind"],
         "properties": {"index": {"type": "integer"}, "name": {"type": "string"}, "recorded": {"type": "string"}, "replayed": {"type": "string"},
         "kind": {"type": "string", "enum": ["differs", "missing", "extra"]}}}},
-        )js" + std::string(R"js("identities": {"type": "object", "description": "MG-3832: three separate answers", "required": ["output", "replay", "invocation"], "properties": {
+        )js" + std::string(R"js("source_commit": {"type": "object", "description": "MG-4748 (workspace source): the source commit of the build that saved the version beside this program's; build_match is same only when both are known, equal and without changes", "required": ["state", "recorded", "this_build", "reason"], "properties": {"state": {"type": "string", "enum": ["same", "different", "unknown"]}, "recorded": {"type": "string"}, "this_build": {"type": "string"}, "reason": {"type": "string"}}},
+        "first_difference": {"type": "object", "description": "MG-4748: where the replay first parts from the recorded music (the first event of the first part that differs); absent when every event is equal or no music was given", "required": ["text"], "properties": {"track": {"type": "integer"}, "track_name": {"type": "string"}, "bar": {"type": "integer", "minimum": 1}, "beat": {"type": "integer", "minimum": 1}, "recorded": {"type": "object", "required": ["tick", "event"], "properties": {"tick": {"type": "integer"}, "event": {"type": "string"}, "note": {"type": "string"}}}, "replayed": {"type": "object", "required": ["tick", "event"], "properties": {"tick": {"type": "integer"}, "event": {"type": "string"}, "note": {"type": "string"}}}, "text": {"type": "string"}}},
+        )js") + std::string(R"js("identities": {"type": "object", "description": "MG-3832: three separate answers", "required": ["output", "replay", "invocation"], "properties": {
             "output": {"type": "object", "required": ["state", "replayed_sha256"], "properties": {"state": {"type": "string", "enum": ["identical", "different", "not_compared"]}, "recorded_sha256": {"type": "string"}, "replayed_sha256": {"type": "string"}}},
             "replay": {"type": "object", "required": ["state", "checks"], "properties": {"state": {"type": "string", "enum": ["valid", "limited", "invalid"]}, "checks": {"type": "array", "items": {"type": "object", "required": ["check", "state", "reason"], "properties": {"check": {"type": "string", "enum": ["plan", "seed", "settings", "build", "lineage"]}, "state": {"type": "string", "enum": ["met", "failed", "unknown"]}, "reason": {"type": "string"}}}}}},
             "invocation": {"type": "object", "required": ["state", "runs", "sha256", "note"], "properties": {"state": {"type": "string", "enum": ["repeated", "not_repeated"]}, "runs": {"type": "integer"}, "sha256": {"type": "array", "items": {"type": "string"}}, "note": {"type": "string"}}}}},

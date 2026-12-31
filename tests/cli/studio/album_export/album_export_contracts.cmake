@@ -8,6 +8,8 @@ cmake_minimum_required(VERSION 3.25)
 #  - AC-4: `studio album check` key_flow equals the sum of relative-major circle-of-fifths distances computed here from
 #    the songs' KEY lines: 4 for main-01, main-02, main-05 (C major, D major, A minor) and 2 for main-02, main-01,
 #    main-05; positions 1..3, energies 0..1, the same energy per song in both orders; planted: key_flow + 1 rejected;
+#  - MG-4798: `studio album check` of an album with no chosen order shows its order rules not_counted, 0 violations;
+#    the album export bundle names no not_counted;
 #  - AC-5: `midigenesis_ws info` (whole output) and the album token are unchanged after every studio export format
 #    and the album export; planted: a changed token is rejected.
 # Inputs: -DWS= -DFIXTURES= (tests/fixtures) -DROOT= (source root) -DWORK=
@@ -231,6 +233,34 @@ foreach(_case "first|main-01,main-02,main-05|4" "second|main-02,main-01,main-05|
     message(STATUS "AC-4 ${_name}: key_flow ${_kf} (hand rule ${_flow})")
 endforeach()
 
+# ---- MG-4798: nobody chose an order for these albums: `album check` shows the order rules and doesn't count them ----
+run(_oc4798 _rc studio album check --project "${WORK}/album-first" --json)
+string(JSON _viol ERROR_VARIABLE _e GET "${_oc4798}" result order violations)
+string(JSON _nr ERROR_VARIABLE _e LENGTH "${_oc4798}" result order rules)
+set(_nc 0)
+set(_bad "")
+if(_nr GREATER 0)
+    math(EXPR _last "${_nr} - 1")
+    foreach(_i RANGE ${_last})
+        string(JSON _dep GET "${_oc4798}" result order rules ${_i} order_dependent)
+        string(JSON _out GET "${_oc4798}" result order rules ${_i} outcome)
+        string(JSON _rid GET "${_oc4798}" result order rules ${_i} id)
+        if(_dep AND _out STREQUAL "not_counted")
+            math(EXPR _nc "${_nc} + 1")
+        elseif(_dep AND NOT _out STREQUAL "not_applicable")
+            string(APPEND _bad " ${_rid}=${_out}")
+        endif()
+    endforeach()
+endif()
+if(NOT _rc EQUAL 0 OR NOT _viol EQUAL 0 OR _nc LESS 1 OR NOT _bad STREQUAL "")
+    fail("MG-4798: album check without a chosen order: exit ${_rc}, violations '${_viol}', ${_nc} not_counted, counted:${_bad}")
+endif()
+run(_wst _rc album check "${WORK}/album-first")
+string(FIND "${_wst}" "not_counted  opener_strongest" _hit)
+if(NOT _rc EQUAL 0 OR _hit EQUAL -1)
+    fail("MG-4798: midigenesis_ws album check: exit ${_rc}, no 'not_counted  opener_strongest' line: ${_wst}")
+endif()
+
 # ---- AC-5 (read-only exports) and AC-3 (audio confinement) on the first album project ----
 set(_p "${WORK}/album-first")
 macro(state out)
@@ -290,6 +320,19 @@ state(_after)
 state_diff("${_before}" "${_after}" _d)
 if(_d)
     fail("album export: ${_d}")
+endif()
+# MG-4798: the bundle keeps its order report
+file(GLOB_RECURSE _bundle "${_aout}/*")
+set(_nc_files "")
+foreach(_f ${_bundle})
+    file(READ "${_f}" _fb)
+    string(FIND "${_fb}" "not_counted" _hit)
+    if(NOT _hit EQUAL -1)
+        list(APPEND _nc_files "${_f}")
+    endif()
+endforeach()
+if(NOT _bundle OR _nc_files)
+    fail("MG-4798: the album export bundle (${_bundle}) names not_counted: ${_nc_files}")
 endif()
 string(REGEX REPLACE "\\|[^|]*$" "|planted-token" _planted "${_after}")
 state_diff("${_before}" "${_planted}" _d)

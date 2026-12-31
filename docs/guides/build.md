@@ -97,7 +97,7 @@ install, so a new module always gets a license review:
 ```powershell host=windows
 cmake --build --preset windows-msvc-release
 cmake --install build/windows-msvc --config Release --prefix C:\MidiGenesis   # use an absolute path
-C:\MidiGenesis\bin\midigenesis.exe --version                                  # midigenesis 0.1.0
+C:\MidiGenesis\bin\midigenesis.exe --version                                  # midigenesis 0.1.0 commit ...
 ```
 
 Layout: `bin\` (executables, DLLs, `qt.conf`, `extensions\sample_extension\`), `plugins\` (Qt plugins),
@@ -355,7 +355,7 @@ new module always gets a license review:
 ```powershell host=windows
 cmake --build --preset windows-msvc-release
 cmake --install build/windows-msvc --config Release --prefix C:\MidiGenesis   # use an absolute path
-C:\MidiGenesis\bin\midigenesis.exe --version                                  # midigenesis 0.1.0
+C:\MidiGenesis\bin\midigenesis.exe --version                                  # midigenesis 0.1.0 commit ...
 ```
 
 Layout: `bin\` (executables, DLLs, `qt.conf`, `extensions\sample_extension\`), `plugins\` (Qt

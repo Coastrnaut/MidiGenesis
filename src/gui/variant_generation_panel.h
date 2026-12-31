@@ -19,7 +19,9 @@
 // makes one variant per press.
 #include <QWidget>
 #include <QFutureWatcher>
+#include <atomic>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -126,6 +128,8 @@ private:
     QString providerStop_;  // why the running job is being stopped (provider state or provider error)
     bool busy_ = false;
     bool cancelRequested_ = false;
+    bool waitForWork_ = false;  // MG-4956: the variant being made is a provider's
+    std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);
     std::vector<mg::orch::VariantJobView> views_;
     std::optional<mg::ws::EventId> running_;
     std::optional<mg::orch::VariantWork> work_;

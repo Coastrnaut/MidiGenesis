@@ -24,9 +24,11 @@ public:
 
     // add: a new file (ws.batch.exists when the key is taken). update: replaces the file of the same key
     // (ws.batch.missing when there is none). Both: ws.batch.read_only, ws.batch.invalid, io.*. A crash leaves the old or
-    // the new record.
+    // the new record. MG-4948: update leaves a closed record (finished, cancelled, refused) as it is when the new state is
+    // an open one, and gives ok: another window closed the batch in the meantime.
     Status add(const mg::ai::BatchRecord& record) const;
     Status update(const mg::ai::BatchRecord& record) const;
+    bool songFolderThere() const;  // MG-4948: the song's folder exists; the folder of the records may not
 
     struct Loaded {
         std::vector<mg::ai::BatchRecord> records;  // by time, then key

@@ -91,6 +91,9 @@ A record of each batch is kept in the folder "batches" of the open song: names, 
 address and its name for the batch, never text or keys. Archives and backup copies do not hold it. When you open the song
 again, an open batch still counts against your limits and you can get its results; nothing is contacted until you ask. A
 batch whose answer never came is shown as uncertain and is not sent again.
+If the record of a batch can't be written, the window names its file and tries it again at the next save. No new batch is
+sent before. If MidiGenesis closes first, the batch is shown at the next start as it was last saved; it is not sent again.
+When the song's folder is gone for good, close MidiGenesis and start it again.
 
 ## What is sent and what is not
 
@@ -231,7 +234,9 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
 
 - **Your briefs.** When you ask for a song plan from the brief, or use the quick start, the words of the brief are kept in
   the song's prompt history. The **History** tab of the Composer lists them. **Delete words** erases the text of one
-  entry; the song does not change.
+  entry; the song does not change. The same words can still stand in other entries of the list, in the brief, in saved song
+  plans, in composer sessions, and in a title or folder name made from them. MidiGenesis can't erase them there: plans and
+  sessions are records that are only added to. Archives you make later contain them too.
 - **Refused and unfinished plans.** When the AI's answer to a plan request can't be used, because it was refused, cut
   off or holds no plan, its text is kept in the song so that you can read and repair it with **Show refused plan**. At
   most the first 64 KiB are kept. An answer that a safety check refused, or a server's reply that can't be read, isn't
@@ -249,6 +254,10 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
   in the song; see the next section.
 - **The Claude API in the tab AI verbs.** Every answer is kept as a file in your application data folder; see
   [the tab AI verbs with the Claude API](#the-tab-ai-verbs-with-the-claude-api).
+- **Claude in Generate > Compose.** Every answer is kept as a file in your application data folder. **Generate > Kept AI plans...**
+  shows and deletes these files.
+- **What an AI wrote into the song.** The chart, the song plans that were saved, and the findings and summaries of the composer roles
+  are kept in the song.
 
 
 ### Claude Code (subscription)

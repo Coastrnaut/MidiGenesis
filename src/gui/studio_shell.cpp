@@ -1754,6 +1754,9 @@ void StudioShell::consolidateDocks() {
         cmp->servicesProvider()->setSaveTrackerSource(  // MG-4707 FR-003 (converge T018)
             [this]() -> const ws::SaveTracker* { return w_->document() ? w_->document()->saveTracker() : nullptr; });
         compare_ = cmp;
+        cmp->setWorkerStore([this]() -> CompareDock::WorkerStore {  // MG-4956
+            return w_->document() ? w_->document()->workerStoreFactory() : StudioDocument::WorkerStoreFactory{};
+        });
         if (findingAb_) {  // MG-3794
             cmp->abController()->setBeforeLoad([other = QPointer<AbAuditionController>(findingAb_)] { if (other && other->loaded()) other->cancel(); });
             findingAb_->setBeforeLoad([other = QPointer<AbAuditionController>(cmp->abController())] { if (other && other->loaded()) other->cancel(); });

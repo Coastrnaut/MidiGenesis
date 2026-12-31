@@ -4,11 +4,12 @@
 // (plan approved, no task moved, partition), identical policy stores nothing, a change applies to future tasks only
 // (a task running at the change keeps the guided rule and is held for review; a task started after it is staged on the
 // draft; a kept task started again uses the new policy), and applying a policy sends nothing, moves no task and writes
-// no song version. Scripted fixtures only.
+// no song version. MG-4854: mode, milestones and policy are one commit; a failure leaves all three as they were. Scripted fixtures only.
 #include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
+#include "midigenesis/orchestration/approval_inbox.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/run_policy.h"
 #include "midigenesis/orchestration/session_gate.h"
@@ -251,7 +252,53 @@ std::string rollback() {
     int modeEvents = 0;
     for (const auto& e : w.store.read().take()->eventsFor(w.sid.str()).value())
         if (e.kind == "session.mode") ++modeEvents;
-    RP_CHECK(modeEvents == 2);  // guided -> collaborative, then restored
+    RP_CHECK(modeEvents == 0);  // MG-4854: the mode was never changed
+    return {};
+}
+
+// MG-4854
+std::string allOrNothing() {
+    auto planWaits = [](World& w) {
+        auto inbox = buildApprovalInbox(*w.song, *w.sessions);
+        if (!inbox.ok()) return false;
+        for (const auto& i : inbox.value().items)
+            if (i.kind == InboxItemKind::Plan && i.session == w.sid) return true;
+        return false;
+    };
+    RunPolicy collab;
+    collab.mode = SessionMode::Collaborative;
+    collab.milestones = stageMilestones(mgtest::modePlan());
+    RunPolicy autonomous;
+    autonomous.mode = SessionMode::Autonomous;
+    autonomous.limits = AutonomyLimits{12, 3600, 0};
+    for (const bool withMilestones : {true, false})
+        for (int letThrough = 0; letThrough < 3; ++letThrough) {  // in the past: the mode, the milestones, the policy
+            World w("draft-1");
+            RP_CHECK(w.error.empty());
+            if (withMilestones) RP_CHECK(w.approvePlan().ok());
+            RP_CHECK(planWaits(w) == !withMilestones);
+            const RunPolicy& p = withMilestones ? collab : autonomous;
+            const auto events = w.eventCount();
+            const auto commits = w.store.publishedCommitsForTest();
+            w.store.failCommitAfterForTest(letThrough);
+            auto r = w.policy->apply(w.sid, p, TaskActor::user());
+            w.store.failCommitAfterForTest(-1);
+            const auto mode = w.sessions->load(w.sid).value().record.mode;
+            if (letThrough == 0) {
+                RP_CHECK(!r.ok() && r.error().code == "ws.store.io");
+                RP_CHECK(mode == SessionMode::Guided && w.policy->history(w.sid).value().empty() && w.eventCount() == events);
+                RP_CHECK(planWaits(w) == !withMilestones);
+                RP_CHECK(w.policy->apply(w.sid, p, TaskActor::user()).ok());  // the failure has passed
+            } else {
+                RP_CHECK(r.ok() && r->changed && mode == p.mode && w.policy->history(w.sid).value().size() == 1);
+                RP_CHECK(w.store.publishedCommitsForTest() == commits + 1);
+            }
+        }
+    // The store reports a failure, but the change is stored: it counts as done.
+    World w("draft-1");
+    w.store.reportNextCommitFailedForTest();
+    auto r = w.policy->apply(w.sid, autonomous, TaskActor::user());
+    RP_CHECK(r.ok() && r->version.version == 1 && w.sessions->load(w.sid).value().record.mode == SessionMode::Autonomous);
     return {};
 }
 
@@ -266,7 +313,8 @@ MG_TEST_MAIN(run_policy_check) {
         {"permission statements and stage milestones", statements},
         {"apply rules", applyRules},
         {"future tasks only", futureOnly},
-        {"milestone refusal restores the mode", rollback},
+        {"milestone refusal keeps the mode", rollback},
+        {"all or nothing", allOrNothing},
     };
     for (const auto& c : cases) {
         std::string err;

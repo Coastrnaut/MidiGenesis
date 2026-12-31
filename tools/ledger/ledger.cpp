@@ -142,9 +142,31 @@ static std::string ledgerKey(const fs::path& p) {
     return pathToUtf8(a.empty() ? p : a);
 }
 
+// MG-4880: the old ledger a save set aside (`<ledger>.<pid>-<n>.old`, see writeLedgerFile), if one lies beside it.
+std::optional<fs::path> setAsideLedger(const fs::path& ledger) {
+    std::error_code ec;
+    const std::string stem = pathToUtf8(ledger.filename()) + ".";
+    for (fs::directory_iterator it(fs::absolute(ledger, ec).parent_path(), ec), end; !ec && it != end; it.increment(ec)) {
+        const std::string n = pathToUtf8(it->path().filename());
+        if (n.size() > stem.size() + 4 && n.rfind(stem, 0) == 0 && n.compare(n.size() - 4, 4, ".old") == 0) return it->path();
+    }
+    return std::nullopt;
+}
+
 LoadedLedger loadLedger(const fs::path& p) {
     auto bytes = readFileBytes(p);
-    if (!bytes) throw PythonError("FileNotFoundError: " + pathToUtf8(p));
+    // MG-4880: a save in progress leaves the name empty for a moment: read again for about two seconds. A ledger that is
+    // still missing beside a set-aside one is a stopped save, never an empty or new ledger.
+    for (int tries = 0; !bytes && tries < 40 && setAsideLedger(p); ++tries) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        bytes = readFileBytes(p);
+    }
+    if (!bytes) {
+        if (const auto old = setAsideLedger(p))
+            throw PythonError("a save was stopped; the ledger is kept as " + pathToUtf8(*old) + "; to put it back, rename that file to " +
+                              pathToUtf8(p) + " (no other run may be saving); nothing read");
+        throw PythonError("FileNotFoundError: " + pathToUtf8(p));
+    }
     loadedLedgerHashes()[ledgerKey(p)] = sha256Hex(*bytes);
     if (!decodeUtf8Strict(*bytes)) throw PythonError("UnicodeDecodeError: ledger is not UTF-8");
     LoadedLedger out;
@@ -199,17 +221,20 @@ bool isSha256Hex(const std::string& s) {
 // SHA-256 named in MG_LEDGER_EXPECT_SHA256 (the hash a worktree planned an allocation or record from), or the bytes
 // this process loaded. MG_LEDGER_TEST_RACE_FROM (tests only, testSwitch) copies a file over the ledger first, standing in
 // for another writer that does not take the lock: before the first check, or, with MG_LEDGER_TEST_FAULT=late-race,
-// before the last one. Nothing is written on a refusal.
+// before the last one; with MG_LEDGER_TEST_FAULT=after-check-race (MG-4880), right after the last check, in saveLedger.
+// Nothing is written on a refusal.
 void plantRace(const fs::path& ledger, bool last) {
     const std::string race = testSwitch("MG_LEDGER_TEST_RACE_FROM", ledger);
-    if (!race.empty() && (testSwitch("MG_LEDGER_TEST_FAULT", ledger) == "late-race") == last) {
+    const std::string fault = testSwitch("MG_LEDGER_TEST_FAULT", ledger);
+    if (!race.empty() && fault != "after-check-race" && (fault == "late-race") == last) {
         auto b = readFileBytes(pathFromUtf8(race));
         if (!b || !writeFileBytes(ledger, *b)) throw PythonError("OSError: MG_LEDGER_TEST_RACE_FROM copy failed");
     }
 }
 
-void refuseStale(const fs::path& ledger) {
-    const auto onDisk = readIfPresent(ledger);
+// `file`: the file to hash (MG-4880: the set-aside old ledger; empty = no ledger was there); `ledger`: its name.
+void refuseStale(const fs::path& file, const fs::path& ledger) {
+    const auto onDisk = file.empty() ? std::nullopt : readIfPresent(file);
     const std::string found = onDisk ? sha256Hex(*onDisk) : std::string("absent");
     if (const char* want = std::getenv("MG_LEDGER_EXPECT_SHA256"); want && *want) {
         const std::string w = lowerAscii(want);
@@ -221,19 +246,32 @@ void refuseStale(const fs::path& ledger) {
         throw PythonError("stale ledger: expected " + it->second + ", found " + found + "; reload and retry");
 }
 
+// MG-4880: a set-aside old ledger left by a stopped save (`<ledger>.<pid>-<n>.old`) is never repaired silently.
+void refuseLeftover(const fs::path& ledger) {
+    if (const auto old = setAsideLedger(ledger))
+        throw PythonError("a stopped save left the old ledger as " + pathToUtf8(*old) +
+                          "; compare it with the ledger, keep the right one under the ledger's name and remove the other; nothing written");
+}
+
 }  // namespace
 
 void saveLedger(const fs::path& ledger, Value& doc, bool crlf, const std::string& now) {
     holdLedgerLock(ledger);
+    refuseLeftover(ledger);
     plantRace(ledger, false);
-    refuseStale(ledger);
+    refuseStale(ledger, ledger);
     doc.set("updated_utc", Value::str(now));
     const std::string bytes = serializeLedger(doc, crlf);
     plantRace(ledger, true);
-    writeFileAtomic(ledger, bytes, [&ledger] {
-        refuseStale(ledger);
-        if (testSwitch("MG_LEDGER_TEST_FAULT", ledger) == "ledger-save")
-            throw PythonError("OSError: cannot write " + pathToUtf8(ledger) + ": planted failure");
+    writeLedgerFile(ledger, bytes, [&ledger](const fs::path& current) {
+        refuseStale(current, ledger);
+        const std::string fault = testSwitch("MG_LEDGER_TEST_FAULT", ledger);
+        if (fault == "ledger-save") throw PythonError("OSError: cannot write " + pathToUtf8(ledger) + ": planted failure");
+        if (fault == "stop-after-set-aside") std::_Exit(3);  // tests only: the save dies between its two steps
+        if (fault == "after-check-race") {  // tests only: another writer puts its ledger in place right after the check
+            const auto b = readFileBytes(pathFromUtf8(testSwitch("MG_LEDGER_TEST_RACE_FROM", ledger)));
+            if (!b || !writeFileBytes(ledger, *b)) throw PythonError("OSError: MG_LEDGER_TEST_RACE_FROM copy failed");
+        }
     });
     loadedLedgerHashes()[ledgerKey(ledger)] = sha256Hex(bytes);
 }
@@ -295,6 +333,41 @@ void writeFileAtomic(const fs::path& p, std::string_view bytes, const std::funct
         if (s.error().code == "io.folder_flush") {  // replaced: the new file is in place, only its durability is not sure
             std::fprintf(stderr, "mg_ledger: %s: %s\n", pathToUtf8(p).c_str(), s.error().message.c_str());
             return;
+        }
+        if (s.error().code != "io.rename" || tries == 40) {
+            fs::remove(tmp, ec);
+            throw PythonError("OSError: cannot replace " + pathToUtf8(p) + ": " + s.error().message);
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+}
+
+void writeLedgerFile(const fs::path& p, std::string_view bytes, const std::function<void(const fs::path&)>& check) {
+    static unsigned counter = 0;
+    fs::path tmp = p;
+    tmp += "." + std::to_string(mg::platform::currentProcessId()) + "-" + std::to_string(++counter) + ".tmp";
+    std::error_code ec;
+    if (!writeFileBytes(tmp, bytes)) {
+        fs::remove(tmp, ec);
+        throw PythonError("OSError: cannot write " + pathToUtf8(tmp));
+    }
+    for (int tries = 0;; ++tries) {
+        const mg::Status s = [&] {
+            try {
+                return mg::platform::checkedPlace(tmp, p, check);
+            } catch (...) {
+                fs::remove(tmp, ec);
+                throw;
+            }
+        }();
+        if (s.ok()) return;
+        if (s.error().code == "io.folder_flush") {  // in place, only its durability is not sure
+            std::fprintf(stderr, "mg_ledger: %s: %s\n", pathToUtf8(p).c_str(), s.error().message.c_str());
+            return;
+        }
+        if (s.error().code == "io.changed") {
+            fs::remove(tmp, ec);
+            throw PythonError("stale ledger: the ledger changed during the save; " + s.error().message + "; reload and retry");
         }
         if (s.error().code != "io.rename" || tries == 40) {
             fs::remove(tmp, ec);

@@ -596,9 +596,18 @@ struct ProviderStudio::Batch {
     std::uint64_t sendingWith = 0;         // MG-1302 amendment 001: number of the session-only key of the batch that leaves now; 0: another key
     std::map<std::string, std::uint64_t> sessionKeys;  // record -> that number, in this window only
     QStringList damaged;                   // files of the open song
+    QStringList unsaved;                   // MG-4948: files that could not be written, of any song of this session
 };
 
-ProviderStudio::~ProviderStudio() = default;
+ProviderStudio::~ProviderStudio() {
+    if (batch_ && !batch_->busy) (void)batch_->sender.saveAgain();  // MG-4948: the last try
+}
+
+// MG-4948 (specs/4948-mg-4948-batch-record-not-saved/contracts/unsaved-record.md).
+static QString unsavedRecordText(const std::string& key) {
+    return ProviderStudio::tr("Its record could not be saved: batches/%1.json in the song's folder. MidiGenesis tries again at the next save and sends no new batch before.")
+        .arg(QString::fromStdString(key));
+}
 
 ProviderStudio::Batch& ProviderStudio::batch() {
     if (!batch_)
@@ -644,6 +653,8 @@ QString ProviderStudio::batchStateText() const {
         });
         if (unclear > 0)
             said << tr("Uncertain: it is not known whether the provider took %1 batch(es) of this song. They are not sent again.").arg(unclear);
+        if (!batch_->unsaved.isEmpty())  // MG-4948
+            said << tr("These batch records are not saved yet: %1. MidiGenesis tries again at the next save and sends no new batch before.").arg(batch_->unsaved.join(", "));
         if (!batch_->damaged.isEmpty())
             said << tr("These batch records in the song's folder \"batches\" cannot be read: %1. No batch is offered while they are there.").arg(batch_->damaged.join(", "));
     }
@@ -664,9 +675,9 @@ bool ProviderStudio::canKeepBatch() const { return batchSave_ || (batch_ && batc
 Status ProviderStudio::keepBatch(const mg::ai::BatchRecord& record) {
     // MG-1302 amendment 001: noted before the batch leaves, and forgotten when it is closed or was not sent.
     using State = mg::ai::BatchState;
-    const qt::SessionOnlyKey* session = models_->sessionKey();
+    const qt::SessionOnlyKey* session = models_ ? models_->sessionKey() : nullptr;  // none at the last try while the window closes (MG-4948)
     const QString key = QString::fromStdString(record.key);
-    const bool noted = record.state == State::Saved && batch_->sendingWith != 0;
+    const bool noted = session && record.state == State::Saved && batch_->sendingWith != 0;
     if (noted) {
         if (const auto n = session->noteBatch(key, true); !n.ok()) return Status::fail(n.error().code, n.error().message);
         batch_->sessionKeys[record.key] = batch_->sendingWith;
@@ -718,7 +729,12 @@ std::vector<std::string> ProviderStudio::batchesForThisKey(QStringList& said, st
 
 Status ProviderStudio::keepBatchRecord(const mg::ai::BatchRecord& record) {
     if (batchSave_) return batchSave_(record);
-    if (const auto at = batch_->places.find(record.key); at != batch_->places.end()) return at->second->update(record);
+    if (const auto at = batch_->places.find(record.key); at != batch_->places.end()) {
+        const Status kept = at->second->update(record);
+        // MG-4948: the file was deleted, the song is there: the record of a paid batch is written as a new file.
+        if (!kept.ok() && kept.error().code == "ws.batch.missing" && at->second->songFolderThere()) return at->second->add(record);
+        return kept;
+    }
     if (!batch_->song) return Status::fail("batch.no_place", "no place to keep the batch record");
     const Status kept = batch_->song->add(record);
     if (kept.ok()) batch_->places[record.key] = batch_->song;
@@ -729,6 +745,7 @@ void ProviderStudio::setSongFolder(const QString& folder, bool readOnly) {
     songFolder_ = folder;
     songReadOnly_ = readOnly;
     readSongBatches();
+    saveUnsavedBatches();
 }
 
 void ProviderStudio::readSongBatches() {
@@ -755,6 +772,20 @@ void ProviderStudio::readSongBatches() {
     refresh();
 }
 
+// MG-4948: runs at every change of the open song. Writes only while a record is unsaved.
+void ProviderStudio::saveUnsavedBatches() {
+    if (!batch_ || batch_->busy || batch_->unsaved.isEmpty()) return;
+    (void)batch_->sender.saveAgain();
+    const QStringList before = batch_->unsaved;
+    readUnsavedBatches();
+    if (batch_->unsaved != before) refresh();
+}
+
+void ProviderStudio::readUnsavedBatches() {
+    batch_->unsaved.clear();
+    for (const std::string& key : batch_->sender.unsavedRecords()) batch_->unsaved << QStringLiteral("batches/%1.json").arg(QString::fromStdString(key));
+}
+
 void ProviderStudio::withdrawBatchOffer() {
     if (batch_) batch_->offerId = 0;
     batchSend_->setEnabled(false);
@@ -774,6 +805,7 @@ void ProviderStudio::bookBatches() {
     batch_->open = batch_->sender.openBatches();
     batch_->openWorst = batch_->sender.openWorst();
     countOf(mg::ai::ProviderKind::Claude)->setBatches(batchUsed_, batch_->openWorst);  // MG-4735
+    readUnsavedBatches();
 }
 
 QString ProviderStudio::offerBatch() {
@@ -796,6 +828,7 @@ QString ProviderStudio::offerBatch() {
     b.items = {item};
     b.destination = b.route.destination();
     const mg::ai::BatchOffer o = b.sender.offer(b.items);
+    readUnsavedBatches();
     b.offerId = o.id;
     b.offered = {};
     b.offered.requestsSent = o.checked.requests;
@@ -864,6 +897,7 @@ QStringList finishedBatchText(const QString& name, const mg::ai::BatchCollected&
         else said << ProviderStudio::tr("Batch %1 is finished. Claude answered \"%2\".").arg(name, QString::fromStdString(i.response.text).left(40));
         if (i.servedModel) said << QString::fromStdString(mg::ai::otherModelText(*i.servedModel, c.model));  // MG-1329
     }
+    if (!c.unsavedRecord.empty()) said << unsavedRecordText(c.unsavedRecord);  // MG-4948
     return said;
 }
 }  // namespace
@@ -965,6 +999,7 @@ QString ProviderStudio::stopBatches() {
         said << expired;
         for (const auto& i : c.items)
             if (i.servedModel) said << QString::fromStdString(i.name) + QStringLiteral(": ") + QString::fromStdString(mg::ai::otherModelText(*i.servedModel, c.model));  // MG-1329
+        if (!c.unsavedRecord.empty()) said << unsavedRecordText(c.unsavedRecord);
     }
     b.busy = false;
     bookBatches();

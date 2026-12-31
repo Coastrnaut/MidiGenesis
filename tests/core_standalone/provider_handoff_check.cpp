@@ -4,12 +4,14 @@
 // (built from the workspace, not from a conversation), requires consent for a provider target and checks the session
 // budget (no budget, exhausted request limit, unknown costs named); applying is person-only, rechecks consent and
 // budget at that moment, reassigns only switchable tasks through MG-494 (done tasks never move, so they are never sent
-// again), and sends nothing (request journal unchanged; no provider exists in this test).
+// again), and sends nothing (request journal unchanged; no provider exists in this test). MG-4854: a handoff is one commit; a store that
+// fails on the way leaves every task and the approvals as they were, and a commit that was stored although it reported a failure counts.
 #include "mg_test_main.h"
 #include <cstdio>
 #include <string>
 
 #include "midigenesis/orchestration/provider_handoff.h"
+#include "midigenesis/orchestration/resume_routing.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/role_context.h"
 #include "midigenesis/orchestration/session_gate.h"
@@ -214,6 +216,77 @@ std::string costLimitAndReadOnly() {
     return {};
 }
 
+// How many of the three bass tasks are with `profile`.
+int bassTasksAt(World& w, std::string_view profile) {
+    int n = 0;
+    for (const char* key : {"bass@s01", "bass@s02", "bass@s03"})
+        if (w.task(key)->assignment.providerProfile == profile) ++n;
+    return n;
+}
+
+// MG-4854
+std::string allOrNothing() {
+    for (int letThrough = 0; letThrough < 4; ++letThrough) {  // the commit after so many fails: one per task and one for the approval in the past
+        World w;
+        PH_CHECK(w.error.empty());
+        ProviderBudgetLedger ledger(w.store, w.ids);
+        BudgetLimitValues limits;
+        limits.maxRequests = 5;
+        PH_CHECK(ledger.openSession("song-1", limits).ok());
+        const HandoffScope scope{w.sid, roleOfBass(w), {}};
+        const auto census = requestCensus(w.store).value();
+        const auto commits = w.store.publishedCommitsForTest();
+        w.store.failCommitAfterForTest(letThrough);
+        auto done = applyHandoff(*w.song, *w.sessions, scope, kClaude, "song-1", true, TaskActor::user(), w.ids);
+        w.store.failCommitAfterForTest(-1);
+        const auto approvals = handoffApprovals(w.store, w.sid);
+        PH_CHECK(approvals.ok());
+        if (letThrough == 0) {
+            PH_CHECK(!done.ok() && done.error().code == "ws.store.io");
+            PH_CHECK(bassTasksAt(w, kOfflineProfile) == 3 && approvals->empty());
+            // The failure has passed: the same handoff is stored whole.
+            auto again = applyHandoff(*w.song, *w.sessions, scope, kClaude, "song-1", true, TaskActor::user(), w.ids);
+            PH_CHECK(again.ok() && bassTasksAt(w, kClaude.profile) == 3);
+        } else {
+            PH_CHECK(done.ok() && done->switched.size() == 3);
+            PH_CHECK(w.store.publishedCommitsForTest() == commits + 1);
+            PH_CHECK(bassTasksAt(w, kClaude.profile) == 3 && approvals->size() == 1 && approvals->front().moved.size() == 3);
+            PH_CHECK(done->approval && *done->approval == approvals->front());
+        }
+        PH_CHECK(requestCensus(w.store).value() == census);  // nothing sent
+    }
+    // The store reports a failure, but the handoff is stored: it counts as done.
+    World v;
+    BudgetLimitValues five;
+    five.maxRequests = 5;
+    PH_CHECK(ProviderBudgetLedger(v.store, v.ids).openSession("song-1", five).ok());
+    v.store.reportNextCommitFailedForTest();
+    auto kept = applyHandoff(*v.song, *v.sessions, HandoffScope{v.sid, roleOfBass(v), {}}, kClaude, "song-1", true, TaskActor::user(), v.ids);
+    PH_CHECK(kept.ok() && kept->switched.size() == 3 && bassTasksAt(v, kClaude.profile) == 3);
+    PH_CHECK(handoffApprovals(v.store, v.sid).value().size() == 1);
+    return {};
+}
+
+// MG-4854: a task that changed after the check is refused inside the transaction, and what the transaction already holds is dropped.
+std::string changedInBetween() {
+    World w;
+    PH_CHECK(w.error.empty());
+    ResumeRouter router(w.store, w.ids);
+    auto first = router.prepareSwitch(w.task("bass@s01")->record.id, kClaude.profile, true, ws::Actor::user());
+    auto second = router.prepareSwitch(w.task("bass@s02")->record.id, kClaude.profile, true, ws::Actor::user());
+    PH_CHECK(first.ok() && second.ok() && bassTasksAt(w, kOfflineProfile) == 3);  // nothing written
+    PH_CHECK(router.switchProvider(second->task, kQwen.profile, true, ws::Actor::user()).ok());
+    {
+        auto tx = w.store.write().take();
+        AssignmentService assignments(w.store, w.ids);
+        PH_CHECK(assignments.reassignIn(*tx, first->task, first->expectedVersion, first->next, TaskActor::user(), first->reason).ok());
+        auto stale = assignments.reassignIn(*tx, second->task, second->expectedVersion, second->next, TaskActor::user(), second->reason);
+        PH_CHECK(!stale.ok() && stale.error().code == "orch.assign.stale");
+    }
+    PH_CHECK(bassTasksAt(w, kOfflineProfile) == 2 && bassTasksAt(w, kQwen.profile) == 1);
+    return {};
+}
+
 }  // namespace
 
 MG_TEST_MAIN(provider_handoff_check) {
@@ -225,6 +298,8 @@ MG_TEST_MAIN(provider_handoff_check) {
         {"preview and apply", previewAndApply},
         {"budget, unknown requests and offline roles", budgetAndUnresolved},
         {"cost limit and read-only project", costLimitAndReadOnly},
+        {"all or nothing", allOrNothing},
+        {"a task changed in between", changedInBetween},
     };
     for (const auto& c : cases) {
         std::string err;

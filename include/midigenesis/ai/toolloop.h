@@ -101,8 +101,9 @@ struct ToolLoopOptions {
     long long outputBudgetTokens = 0;
     long long minToolCallTokens = 0;
     // MG-4554: when false, a reply that did not report usage no longer withholds the tools by itself; only a budget left
-    // below minToolCallTokens does (the role path, whose own guard counts such a reply as its whole allowance). Default
-    // true: MG-1954 as built for every other caller.
+    // below minToolCallTokens does (the role path, whose own guard counts such a reply as its whole allowance; MG-4950: so does
+    // the budget here). Default true: MG-1954 as built for every other caller. A saved reply that holds tool calls is always
+    // used, whatever the budget says now.
     bool withholdOnUnreportedUsage = true;
     // MG-1953: when set, called after each executed call of a turn; true ends the loop after that turn's results,
     // ok and stoppedByTool, without another provider request (text stays empty; the caller owns the answer).

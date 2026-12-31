@@ -115,8 +115,13 @@ private slots:
         QCOMPARE(spin->maximum(), 365);
         // The explanation names every limit.
         const QString info = dlg.findChild<QLabel*>(QStringLiteral("transcriptInfoLabel"))->text();
-        for (const char* needle : {"off unless", "encrypted for your Windows account", "nothing is ever saved unencrypted",
+        for (const char* needle : {"off unless", "encrypted for your Windows account",
                                    "do not move", "exports never include transcripts", "made earlier can remain", "never changes the music"})
+            QVERIFY2(info.contains(QString::fromLatin1(needle)), needle);
+        // MG-4522: some AI text is kept as plain text in other places, and deleting transcripts doesn't reach it.
+        QVERIFY(!info.contains(QStringLiteral("nothing is ever saved unencrypted")));
+        for (const char* needle : {"Claude Code", "AI verbs", "Generate > Compose", "application data folder", "as readable text", "chart", "song plans", "refused",
+                                   "findings", "summaries", "Your own briefs", "do not reach"})
             QVERIFY2(info.contains(QString::fromLatin1(needle)), needle);
         // Accessibility: every interactive control has an object name, accessible name and keyboard focus.
         for (const char* objectName : {"transcriptKeepCheck", "transcriptRetentionSpin", "transcriptApplyButton", "transcriptTable",

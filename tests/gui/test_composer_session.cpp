@@ -301,6 +301,7 @@ private slots:
     void approveStopsWhenAnEditIsRefused_data();
     void approveStopsWhenAnEditIsRefused();
     void roleWithLittleBudgetAnswersWithoutTools();  // MG-4554
+    void roleWithOneTurnLeftAnswersWithoutTools();   // MG-4950
     void modelChangeShownBeforeSend();               // MG-4558
     void otherModelAnswerListed();                   // MG-4969
     void otherModelAnswerOnlyInItsSong();            // MG-4969
@@ -309,6 +310,9 @@ private slots:
     void goingOnAfterThePlanWaitsWhileSavingFails(); // MG-4707 FR-002 (research SWEEP-E3)
     void cancelWhileTheRunWaitsForASave();  // MG-4707 FR-007
     void unwritableFolderEndsTheRun();               // MG-4707 FR-007/FR-009 (research second read)
+
+private:
+    void littleBudget(std::int64_t firstRoundTokens, int leastLimit, int mostLimit);
 };
 
 // MG-4822: while a request of the session is held back, the status says for how long and that it has not been sent; when it leaves, the
@@ -1552,12 +1556,19 @@ void TestComposerSession::dockInStudio() {
 // MG-4554 (backlog.mg_4554.ac01): the first tool round of a role reports 7900 of the session's 8192 output tokens, so 292 are
 // left, less than one turn (1024): the role's next request goes without tools and with the 292 as its limit, the role's answer
 // comes from it, nothing is cut off, and the session's role record and log say tools were withheld. Nothing is resent.
-void TestComposerSession::roleWithLittleBudgetAnswersWithoutTools() {
+void TestComposerSession::roleWithLittleBudgetAnswersWithoutTools() { littleBudget(7900, 1, 292); }
+
+// MG-4950 (backlog.mg_4950.ac01): the first tool round reports 6500 of the 8192 tokens, so more than one turn (1024) and less
+// than two are left: the next request asks for the answer, without tools and with a whole turn as its limit.
+void TestComposerSession::roleWithOneTurnLeftAnswersWithoutTools() { littleBudget(6500, 1024, 1024); }
+
+void TestComposerSession::littleBudget(std::int64_t firstRoundTokens, int leastLimit, int mostLimit) {
     QTemporaryDir dir;
     qt::ConsentStore store(dir.filePath("consent.ini"));
     StudioDocument doc;
     ComposerSessionPanel p(&doc);
     auto mock = std::make_shared<ToolRoundRemote>();
+    mock->firstRoundTokens = firstRoundTokens;
     p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
     p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
     p.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
@@ -1576,7 +1587,7 @@ void TestComposerSession::roleWithLittleBudgetAnswersWithoutTools() {
     QVERIFY2(round + 1 < seen.size(), "a tool round and a request after it were sent");
     const auto& next = seen[round + 1];
     QVERIFY2(next.tools.empty(), "the request after the round goes without tools");
-    QVERIFY2(next.maxTokens > 0 && next.maxTokens <= 8192 - mock->firstRoundTokens, qPrintable(QString::number(next.maxTokens)));
+    QVERIFY2(next.maxTokens >= leastLimit && next.maxTokens <= mostLimit, qPrintable(QString::number(next.maxTokens)));
     QCOMPARE(next.role, seen[round].role);  // the same role, not a resend by another one
     bool withheld = false, cut = false;
     for (const auto& o : p.coordinator()->roleOutcomes()) {

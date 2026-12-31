@@ -11,7 +11,7 @@ namespace mg::orch {
 namespace {
 constexpr std::size_t kOverviewLimit = 10000;
 
-Result<AssignmentRecord> refuse(const char* code, std::string message) { return Result<AssignmentRecord>::fail(code, std::move(message)); }
+Error refuse(const char* code, std::string message) { return Error{code, std::move(message)}; }
 }  // namespace
 
 std::string_view resumeItemKindName(ResumeItemKind k) {
@@ -79,6 +79,14 @@ ResumeRouter::ResumeRouter(ws::WorkspaceStore& store, ws::IdGenerator& ids, Cloc
 
 Result<AssignmentRecord> ResumeRouter::switchProvider(const ws::TaskId& task, std::string targetProfile, bool consentConfirmed,
                                                       const ws::Actor& actor) {
+    auto p = prepareSwitch(task, std::move(targetProfile), consentConfirmed, actor);
+    if (!p.ok()) return p.error();
+    auto& s = p.value();
+    return AssignmentService(*store_, *ids_, clock_).reassign(task, s.expectedVersion, std::move(s.next), TaskActor::user(), std::move(s.reason));
+}
+
+Result<PreparedSwitch> ResumeRouter::prepareSwitch(const ws::TaskId& task, std::string targetProfile, bool consentConfirmed,
+                                                   const ws::Actor& actor) {
     if (actor.kind != ws::ActorKind::User)
         return refuse("orch.resume.not_permitted", "only the person switches the provider of unfinished work; nothing was changed");
     AssignmentService assignments(*store_, *ids_, clock_);
@@ -105,7 +113,7 @@ Result<AssignmentRecord> ResumeRouter::switchProvider(const ws::TaskId& task, st
     TaskAssignment next = current.value().assignment;
     next.providerProfile = targetProfile;
     const std::string reason = targetProfile == kOfflineProfile ? "resume: continue offline" : "resume: provider switch; consent confirmed";
-    return assignments.reassign(task, current.value().version, std::move(next), TaskActor::user(), reason);
+    return PreparedSwitch{task, current.value().version, std::move(next), reason};
 }
 
 }  // namespace mg::orch

@@ -172,6 +172,55 @@ private slots:
         QVERIFY(!plantedStarted(tmp));
     }
 
+    // MG-5149: a program that is gone (an update may be replacing it) gets its own reason, never the live-call refusal, in the
+    // send and in the studio's check of the program; nothing is recorded for the path. A present file without the marker and a
+    // folder are refused by the guard as before, and the stand-in put back at the missing path is accepted.
+    void missingProgramIsNotALiveCallRefusal() {
+        for (const bool on : {true, false}) {
+            Switch s(on);
+            QTemporaryDir tmp;
+            ClaudeCliConfig c = fakeConfig(tmp.filePath("rec.json"));
+            c.program = tmp.filePath("never-there.exe");
+            const CliRunResult r = runClaudeCli(c, invocation(), "a prompt that must never be sent");
+            QCOMPARE(QString::fromStdString(r.failure.code), QString("cli.binary_unreadable"));
+            QVERIFY(!r.started && r.binarySha256.empty());
+            const QString said = QString::fromStdString(r.failure.message);
+            QVERIFY2(said.contains("wasn't found") && said.contains("may be updating") && !said.contains(tmp.path()), r.failure.message.c_str());
+
+            CliProgram p;
+            p.program = c.program;
+            p.cliVersion = "9.9.9";
+            p.environmentSource = cleanEnvironment;
+            auto refusal = CliStudioRoute::confirmProgram(p, false);
+            QVERIFY(refusal);
+            QCOMPARE(QString::fromStdString(refusal->code), QString("cli.binary_unreadable"));
+            QCOMPARE(QString::fromStdString(refusal->message), said);
+            QVERIFY(!p.helpProbed && p.support.programSha256.empty() && p.cliVersion == "9.9.9");
+        }
+        Switch on(true);
+        QTemporaryDir tmp;
+        CliProgram p;
+        p.cliVersion = "9.9.9";
+        p.environmentSource = cleanEnvironment;
+        const QString folder = tmp.filePath("program-folder.exe");
+        QVERIFY(QDir().mkpath(folder));
+        for (const QString& present : {folder, plantedProgram(tmp)}) {
+            p.program = present;
+            const auto refusal = CliStudioRoute::confirmProgram(p, false);
+            QVERIFY(refusal);
+            QCOMPARE(QString::fromStdString(refusal->code), QString("provider.live_refused"));
+        }
+        QVERIFY(!plantedStarted(tmp));
+        p.program = tmp.filePath("back.exe");
+        auto gone = CliStudioRoute::confirmProgram(p, false);
+        QVERIFY(gone && gone->code == "cli.binary_unreadable");
+        QVERIFY(QFile::copy(fakeProgram(), p.program));
+        p.prefixArgs = {fakeName()};
+        p.fake = true;  // no stored help
+        const auto back = CliStudioRoute::confirmProgram(p, false);
+        QVERIFY(!back || (back->code != "cli.binary_unreadable" && back->code != "provider.live_refused"));
+    }
+
     // AC-1 / AC-4: the fake (a planted stand-in) runs the same with the switch on and off.
     void fakeSendUnchangedInBothSettings() {
         std::string outOn, outOff;

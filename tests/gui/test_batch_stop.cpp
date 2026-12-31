@@ -3,6 +3,7 @@
 //   stopCancelsQueued: one cancel, no submission after Stop, record cancelled with outcome cancelled; then nothing sends;
 //   stopKeepsAnswered: an answer that arrived before the cancel is kept and marked answered; a finished batch has no mark;
 //   plantedResendIsCaught: the resend check reports one extra submission after the Stop, and 0 for the real traffic;
+//   unsavedRecordIsNamedAndSavedLater: MG-4948, a record that can't be written is named and written at the next change;
 //   keyboardAndName: Alt+W stops the batch, does nothing with no batch, the name is unique and W is no menu access key; no other control in the studio uses Alt+W.
 #include "mg_test_main.h"
 #include <QCheckBox>
@@ -59,6 +60,7 @@ struct Bench {
     ProviderStudio* studio = nullptr;
     std::vector<ai::BatchRecord> saved;
     bool attached = false;
+    bool saveWorks = true;  // MG-4948
 
     Bench() {
         MainWindow::Options o;
@@ -74,6 +76,7 @@ struct Bench {
         studio = window->providerStudio();
         studio->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
         studio->setBatchSave([this](const ai::BatchRecord& r) {
+            if (!saveWorks) return Status::fail("io.write", "disk full");
             saved.push_back(r);
             return okStatus();
         });
@@ -205,6 +208,39 @@ private slots:
         QList<QByteArray> planted = b.server.requests;
         planted << b.server.requests.first();  // the batch submitted once more after the Stop
         QCOMPARE(resends(planted, before), 1);
+    }
+
+    // MG-4948 (planted: a failing record write): the text says that the batch was stopped and that its record is missing;
+    // no new batch is offered; the next change of the song writes the record. The same after reading the results.
+    void unsavedRecordIsNamedAndSavedLater() {
+        for (const bool stop : {true, false}) {
+            Bench b;
+            QVERIFY(b.openBatch());
+            const QString file = QString("batches/%1.json").arg(QString::fromStdString(b.last().key));
+            const qsizetype before = b.server.requests.size();
+            if (stop) b.scriptStop(kCanceledLine);
+            else b.server.script = {{200, "OK", b.ended(), {}}, {200, "OK", answeredLine() + "\n", {}}};
+            b.saveWorks = false;
+            const QString said = b.press(stop ? "studioBatchStop" : "studioBatchCollect");
+            QVERIFY2(said.contains(stop ? "was stopped" : "is finished") && said.contains("could not be saved: " + file), qPrintable(said));
+            QCOMPARE(resends(b.server.requests, before), 0);
+            QVERIFY(b.last().state == ai::BatchState::Submitted);
+
+            const qsizetype after = b.server.requests.size();
+            const QString refused = b.press("studioBatchOffer");
+            QVERIFY2(refused.contains("not saved yet") && refused.contains("nothing was sent"), qPrintable(refused));
+            QVERIFY(!b.button("studioBatchSend")->isEnabled());
+            b.studio->refresh();
+            QVERIFY2(b.note().contains("not saved yet: " + file), qPrintable(b.note()));
+
+            b.saveWorks = true;
+            emit b.window->document()->changed();  // the song changed or was saved
+            QVERIFY(b.last().state == (stop ? ai::BatchState::Cancelled : ai::BatchState::Finished));
+            QVERIFY2(!b.note().contains("not saved yet"), qPrintable(b.note()));
+            QCOMPARE(b.server.requests.size(), after);  // writing it contacted nobody
+            b.press("studioBatchOffer");
+            QVERIFY2(b.button("studioBatchSend")->isEnabled(), qPrintable(b.note()));
+        }
     }
 
     void keyboardAndName() {

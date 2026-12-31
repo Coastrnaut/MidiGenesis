@@ -17,7 +17,7 @@ struct BuildProvenance {
     std::string fpMode;         // precise | fast | strict | unknown (the mode mg_core was compiled with)
     std::string buildType;      // Debug | Release | RelWithDebInfo | MinSizeRel | unknown
     std::string engineVersion;  // "midigenesis <version>" (the workspace's kEngineVersion)
-    std::string sourceCommit;   // 40 hex characters, optional "-dirty", or "unknown" (captured at configure time)
+    std::string sourceCommit;   // 40 hex characters, optional "-dirty", or "unknown" (taken at every build, MG-4111)
     bool qt = false;            // the tree was configured with MIDIGENESIS_BUILD_QT
     bool operator==(const BuildProvenance&) const = default;
 
@@ -25,6 +25,9 @@ struct BuildProvenance {
     Json toJson() const;
     // Canonical one-line JSON object printed by `--version --json` (sorted keys, no whitespace).
     std::string versionJsonLine() const;
+    // MG-4111: the commit for the text form of --version: "commit <first 10 characters>", followed by " with changes"
+    // for a "-dirty" commit, or "commit unknown" (anything that is not 40 hex characters with an optional "-dirty").
+    std::string commitText() const;
 };
 
 // The provenance of the running build (computed once).
@@ -50,5 +53,13 @@ const Toolchain& thisToolchain();
 Json toolchainReport(const Toolchain& t);
 // Reads exactly the nine keys; false (and `out` unchanged) for another key, a missing one or a value out of bounds.
 bool toolchainFromJson(const Json& j, Toolchain& out);
+
+// MG-4748: whether a recorded version and the running program come from the same source. `state`: "same" (equal and clean),
+// "different" (two other commits, dirty or not) or "unknown" (a side names none, or the commit is equal and a build had changes
+// that the commit does not hold). `reason`: one sentence for a report.
+struct SourceCommitMatch {
+    std::string state, reason;
+};
+SourceCommitMatch compareSourceCommit(std::string_view recorded, std::string_view running);
 
 }  // namespace mg

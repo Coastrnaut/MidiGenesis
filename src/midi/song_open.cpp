@@ -138,7 +138,7 @@ std::string titleFromFile(const SmfFile& file, const std::string& path) {
     return title.empty() ? Composition().title : title;
 }
 
-bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& report) {
+bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& report, RoleReading reading) {
     if (marksRoles(file)) return false;
     Track* lowest = nullptr;
     int lowestPitch = kBassBelowPitch;
@@ -158,8 +158,12 @@ bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& 
     if (!lowest) return false;
     if (lowest->name == roleName(lowest->role) && !fileNamesTrack(file, lowest->name)) lowest->name = roleName(TrackRole::Bass);
     lowest->role = TrackRole::Bass;
-    report.warnings.push_back({kBassFromRegister, "track '" + lowest->name + "' plays one low note at a time, and no track has a bass program; it is imported as the bass",
-                               static_cast<int>(lowest - song.tracks.data()), 0, {}});
+    if (reading == RoleReading::ProgramV2)  // MG-4724: the rule is named (contract text; owner wording)
+        report.warnings.push_back({kBassFromRegister, "track '" + lowest->name + "' plays one low note at a time, and no track is a bass by its program under program_v2 (the program in force at each part's first note); it is imported as the bass by register",
+                                   static_cast<int>(lowest - song.tracks.data()), 0, {}});
+    else
+        report.warnings.push_back({kBassFromRegister, "track '" + lowest->name + "' plays one low note at a time, and no track has a bass program; it is imported as the bass",
+                                   static_cast<int>(lowest - song.tracks.data()), 0, {}});
     return true;
 }
 
@@ -225,7 +229,7 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::s
             note(kDefaultsAssumed, "the file sets no " + join(false) + " at tick 0; the import assumed " + join(true));
         }
     }
-    assignBassByRegister(opened.song, file.value(), opened.report);
+    assignBassByRegister(opened.song, file.value(), opened.report, options.roleReading);
     if (options.estimate) {
         const analysis::ImportEstimate made = analysis::estimateImportedForm(opened.song);
         if (made.sections > 0) note(kSectionsEstimated, "sections estimated from the notes: " + std::to_string(made.sections));

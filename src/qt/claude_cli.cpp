@@ -115,6 +115,8 @@ bool cliProgramIsPlantedStandIn(const QString& program) {
     return found;
 }
 
+bool cliProgramMissing(const QString& program) { return !QFileInfo::exists(program); }
+
 std::optional<mg::Error> cliLiveCallRefusal(const QString& program) {
     if (!mg::ai::noLiveCalls()) return std::nullopt;  // off: the file is not even read
     return mg::ai::liveCallRefusal(mg::ai::LiveRoute::ClaudeCli, QFileInfo(program).fileName().toStdString(),
@@ -166,6 +168,9 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
 
     // MG-1209: auth preflight after the argument checks, before the cell folder and the start (contracts/preflight.md).
     const EnvMap parent = cfg.environmentSource ? cfg.environmentSource() : processEnvironmentMap();
+    // MG-5149: no file at the path is reported before any other program check (same reason as an unreadable file).
+    if (cliProgramMissing(cfg.program))
+        return refused(std::move(r), FailureKind::Unsupported, "cli.binary_unreadable", kCliProgramMissingText);
     r.binarySha256 = cliBinarySha256(cfg.program);
     if (r.binarySha256.empty())
         return refused(std::move(r), FailureKind::Unsupported, "cli.binary_unreadable",

@@ -2616,6 +2616,25 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     set_tests_properties(backlog.r8_362.ac06 PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-4748: the report compares the source commit, names the place of the first difference and says how to upgrade a copy of an
+# older song.
+mg_test_program(mg_core_tests replay_source_commit_check core_standalone/replay_source_commit_check.cpp)
+target_link_libraries(replay_source_commit_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(replay_source_commit_check)
+foreach(_mg_case IN ITEMS ac01_commit_rules ac01_report ac02_first_difference)
+    add_test(NAME backlog.mg_4748.${_mg_case} COMMAND mg_core_tests replay_source_commit_check ${_mg_case})
+    set_tests_properties(backlog.mg_4748.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "replay_source_commit_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg4748_older_song cli/studio/reproduce/test_mg4748_older_song.cpp)
+    target_link_libraries(mg4748_older_song PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core Qt6::Sql)
+    target_compile_definitions(mg4748_older_song PRIVATE MG_R6_SONGS_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+    set_target_properties(mg4748_older_song PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg4748_older_song)
+    add_test(NAME backlog.mg_4748.older_song COMMAND mg_qt_tests mg4748_older_song)
+    set_tests_properties(backlog.mg_4748.older_song PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-2279: the motif answer report and `studio edit apply` name transposed notes that leave the key.
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     mg_test_program(mg_qt_tests mg2279_left_key cli/studio/edit/test_mg2279_left_key.cpp)
@@ -3594,6 +3613,13 @@ if(TARGET midigenesis_studio_core)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
 endif()
+# MG-4918: `studio part alternatives --context` with --motif and --register-low/--register-high (MG-1062's options; the codes kept).
+if(TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
+    add_test(NAME cli.studio_part_motif_register
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_part_motif_register" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/part/motif_register_cli.cmake")
+    set_tests_properties(cli.studio_part_motif_register PROPERTIES TIMEOUT 900)  # judged by its exit code (FATAL_ERROR on any failure)
+endif()
 # MG-2373 (extends MG-209, AC-1) backlog.r8_100.ac01_cli: analyze --drums adds drumReview; the plain output is unchanged.
 add_test(NAME backlog.r8_100.ac01_cli
     COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DWORK=${CMAKE_CURRENT_BINARY_DIR}/analyze_drums
@@ -3659,3 +3685,10 @@ set_tests_properties(cli.mg4907_replies PROPERTIES TIMEOUT 120)
 add_test(NAME cli.adherence.theme_return COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/adherence_theme_return" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/adherence_theme_return.cmake")
 set_tests_properties(cli.adherence.theme_return PROPERTIES TIMEOUT 120)
+# MG-4111: the commit a build names stays out of what it makes (only the export manifest's build object carries it);
+# planted faults: the commit appended to a copy of the exported MIDI file, of the MGL text and of the song file.
+add_test(NAME cli.commit_free_exports
+    COMMAND ${CMAKE_COMMAND} -DCLI=$<TARGET_FILE:midigenesis> "-DSOURCE=${PROJECT_SOURCE_DIR}"
+            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/commit_free_exports"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/commit_free_exports.cmake")
+set_tests_properties(cli.commit_free_exports PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "commit free exports: OK")
