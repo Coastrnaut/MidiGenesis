@@ -52,7 +52,13 @@ struct CostEstimate {
     std::string currency;
     std::string reason;  // why unknown, or how the estimate was made
 };
+// The cost of one request (never of a total). MG-4842: above kHaikuPromptLimit prompt tokens, cached input included, Claude Haiku 5.5 has a
+// second, higher price that one price row can't hold; the cost is then unknown with kLongPromptReason.
+// https://platform.claude.com/docs/en/about-claude/pricing, read 2026-12-25 (USD per million tokens in, 5-minute cache write, cache read, out):
+// 0.10, 0.125, 0.01, 0.50 up to the limit; 0.50, 0.625, 0.05, 2.50 for the whole request above it.
 CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const std::string& model);
+inline constexpr std::int64_t kHaikuPromptLimit = 100000;
+inline constexpr const char* kLongPromptReason = "Claude Haiku 5.5 costs more above 100,000 prompt tokens, and only one price is stored";
 // MG-4969: the model whose price an answer costs: the one that answered. `asked` when the answer names no model, or names the asked
 // one with its date behind it (claude-x-20261201) and that dated name has no price of its own.
 std::string billedModel(const PriceTable& prices, const std::string& asked, const std::string& served);

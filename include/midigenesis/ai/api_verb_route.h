@@ -117,6 +117,7 @@ struct Preview {
     std::int64_t worstMicros = 0;
     std::int64_t capMicros = 0;
     std::string accountName;  // MG-4337: for the question only, never stored; empty: keyLabel stands in its place
+    std::string currency = "USD";  // MG-4842: of the price that was entered for the model
 };
 
 // The question that asks for the consent of one song. The studio shows exactly this text, and a yes counts only for it (MG-4437).

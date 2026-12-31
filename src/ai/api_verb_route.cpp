@@ -380,15 +380,20 @@ StructuredRequest requestFor(const Options& o, const std::string& text, const So
     return req;
 }
 
-std::string usd(std::int64_t micros) {
+std::string usd(std::int64_t micros, const std::string& currency = "USD") {
     std::ostringstream s;
     s.imbue(std::locale::classic());
-    s << std::fixed << std::setprecision(4) << static_cast<double>(micros) / 1e6 << " USD";
+    s << std::fixed << std::setprecision(4) << static_cast<double>(micros) / 1e6 << " " << currency;
     return s.str();
 }
 
+std::string currencyOf(const Options& o) {  // MG-4842
+    const auto p = o.prices.find(o.model);
+    return p && !p->currency.empty() ? p->currency : std::string("USD");
+}
+
 // MG-4437: the fingerprint of the question for this model, key and cost limit.
-std::string wordingOf(const Options& o) { return sha256Hex(consentText(Preview{o.model, o.keyLabel, {}, 0, o.capMicros, {}}, {})); }
+std::string wordingOf(const Options& o) { return sha256Hex(consentText(Preview{o.model, o.keyLabel, {}, 0, o.capMicros, {}, currencyOf(o)}, {})); }
 
 fs::path consentPlaceOf(const fs::path& folder, const fs::path& given) { return given.empty() ? folder.parent_path() / "consent-store.json" : given; }
 
@@ -487,8 +492,8 @@ Status checkArmsNotPooled(const std::vector<Json>& records) {
 }
 
 std::string consentText(const Preview& p, const std::string& song) {
-    return "Allow the Claude API for the song \"" + song + "\"?\n\nModel: " + p.model + "\nKey: " + (p.accountName.empty() ? p.keyLabel : p.accountName) + "\nCost limit: " + usd(p.capMicros) +
-           "\nWorst case of this request: " + usd(p.worstMicros) +
+    return "Allow the Claude API for the song \"" + song + "\"?\n\nModel: " + p.model + "\nKey: " + (p.accountName.empty() ? p.keyLabel : p.accountName) + "\nCost limit: " + usd(p.capMicros, p.currency) +
+           "\nWorst case of this request: " + usd(p.worstMicros, p.currency) +
            "\n\nEach request is shown before it is sent. Nothing is sent again by itself. A song with a part marked private is never sent.";
 }
 
@@ -1206,7 +1211,7 @@ Result<Preview> ApiVerbRoute::preview(const std::string& text) const {
     const CostEstimate c = estimateCost(worst, o_.prices, o_.model);
     const std::int64_t micros = c.known ? ceilMicros(c.amount) : -1;
     if (micros < 0) return bad("route.api.unpriced", "the model " + o_.model + " has no complete price, so the worst case cannot be reserved; nothing was sent");
-    return Preview{o_.model, o_.keyLabel, armLabel(), micros, o_.capMicros, {}};
+    return Preview{o_.model, o_.keyLabel, armLabel(), micros, o_.capMicros, {}, currencyOf(o_)};
 }
 
 namespace {
@@ -2775,8 +2780,9 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         const bool spendRefused = r.failure.kind == FailureKind::SpendLimit;  // MG-5240: stops the verbs, also when its cost stays held
         // MG-4131: a reply the chain refused after it arrived (response.*, provider.malformed) was paid for: booked as
         // charged when its cost is known, not as uncertain.
-        // MG-4969: and so was the answer of another model.
-        if ((out.failureCode.rfind("response.", 0) == 0 || out.failureCode == "provider.malformed" || answeredByOtherModel(r)) && booked) {
+        // MG-4969: and so was the answer of another model. MG-4842: and one that the AI declined, with its use.
+        const bool declined = r.failure.kind == FailureKind::Refusal && r.usage.reported;
+        if ((out.failureCode.rfind("response.", 0) == 0 || out.failureCode == "provider.malformed" || answeredByOtherModel(r) || declined) && booked) {
             settle = SettleOutcome::Charged;
             charge = *booked;
         }
