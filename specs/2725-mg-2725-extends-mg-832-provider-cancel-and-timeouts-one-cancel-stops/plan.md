@@ -142,5 +142,4 @@ fill the counts here, then converge again.
 
 ## Results
 
-T016: backlog.r8_452.ac01 to ac03 (nos. 6221 to 6223) and cli.r8_452_budget_verify (4489) passed in gate 32 (cd0451833d).
-"Pending run" in the table above means these runs.
+Results: backlog.r8_452.ac01 to ac03 (nos. 6221 to 6223) and cli.r8_452_budget_verify (4489) passed in gate 32 (cd0451833d). (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log; boxes left open for a re-read)

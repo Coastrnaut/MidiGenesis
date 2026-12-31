@@ -110,5 +110,4 @@ None.
 
 ## Results
 
-T022: backlog.r8_357.ac01 (no. 6150), backlog.r8_357.ac02 (6151) and the two CLI tests cli.r8_357_analyze_seeds_compare (4145) and
-cli.r8_357_analyze_leaps (4146) passed in gate 32 (cd0451833d).
+Results: backlog.r8_357.ac01 (no. 6150), ac02 (6151) and the two CLI tests (4145, 4146) passed in gate 32 (cd0451833d). (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log; boxes left open for a re-read)

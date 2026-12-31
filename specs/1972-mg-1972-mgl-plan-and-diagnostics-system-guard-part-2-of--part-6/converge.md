@@ -24,7 +24,7 @@ preview" caller was found; `mgl inspect` uses `previewCompile`, which by design 
 | FR-008 | `ProbeCache` keyed (engine, role, low, high), lint.cpp:693-698; one cache per checkRegisterFit (arrangement.cpp:358) | mgl.register_warning case timing Passed (:168-171: 8 narrow tracks, 8 warnings, adds under 1 s) | n/a | None |
 | SC-001 | as FR-001/FR-002 on tests/fixtures/mgl/mg1972/narrow_lead.mgl | mgl.register_warning Passed; :64, :69-75 | n/a | None |
 | SC-002 | as FR-004 | core.r6_mgl_version_corpus Passed; MGL fixture suites (core.mgl_lint, cli.mgl_lint_*) Passed | n/a | None |
-| SC-003 | compile_honest case fails when notes are clamped without a message (:138-143); planted fault F3 recorded in research.md (T013) | mgl.register_warning Passed | n/a | None |
+| SC-003 | compile_honest case fails when notes are clamped without a message (:138-143); planted fault F3 not recorded: research.md has no record of F1-F3 and T013 is open (corrected 2026-12-30 from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d) | mgl.register_warning Passed | n/a | None |
 
 ## Gaps
 - FR-003: no test that the named engine is the first fitting one in fallback-chain then catalogue order, or that the choice repeats run to run.

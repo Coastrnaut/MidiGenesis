@@ -18,7 +18,7 @@
 - [x] (g34d) No [NEEDS CLARIFICATION] markers remain
 - [x] (g34d) Requirements are testable and unambiguous
 - [x] (g34d) Success criteria are measurable
-- [ ] Success criteria are technology-agnostic (no implementation details)
+- [x] Success criteria are technology-agnostic (no implementation details) (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, last section, sha256 6197395896, read at 2a09e6ba67: no plants and no test names in SC-004)
 - [x] (g34d) All acceptance scenarios are defined
 - [x] (g34d) Edge cases are identified
 - [x] (g34d) Scope is clearly bounded
@@ -28,8 +28,8 @@
 
 - [x] (g34d) All functional requirements have clear acceptance criteria
 - [x] (g34d) User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
-- [ ] No implementation details leak into specification
+- [x] Feature meets measurable outcomes defined in Success Criteria (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, last section, sha256 6197395896, read at 2a09e6ba67; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: backlog.mg_4922.big_song no. 424, core.project_limits no. 31, core.project_large_import no. 5982 Passed; T017's plants stay open)
+- [x] No implementation details leak into specification (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, last section, sha256 6197395896, read at 2a09e6ba67: no plants and no test names in SC-004)
 
 ## Notes
 

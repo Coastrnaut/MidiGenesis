@@ -1,0 +1,305 @@
+{
+ "accept": {
+  "state": "not_applicable"
+ },
+ "attempt": 1,
+ "built": true,
+ "built_with_errors": 0,
+ "check": {
+  "accepted": true,
+  "errors": 0,
+  "first_error": "",
+  "rules": "mgchart-check/16",
+  "warnings": 0
+ },
+ "coverage": {
+  "state": "not_applicable"
+ },
+ "credit": "none",
+ "dialect": "funk",
+ "extras": {
+  "answers": {
+   "code": "factory.answers",
+   "rows": []
+  },
+  "bend_reset": {
+   "bends": 18,
+   "code": "factory.bend_reset",
+   "examples": [],
+   "late_reset": 0,
+   "left_bent": 0,
+   "notes": 87,
+   "on_purpose": 0,
+   "verdict": "pass"
+  },
+  "midi_sha256": "6c2a4814e75ba91f899bafb42885a36d938302ae0cda62f8b52600a4be88ce7c",
+  "unisons": {
+   "code": "factory.unisons",
+   "expected": 2,
+   "matched": 2,
+   "paired_by_nearest": false,
+   "rows": [
+    {
+     "at": "1:1",
+     "lane": "BASS",
+     "matched": true,
+     "offset_ms": 6.3,
+     "section": "Verse"
+    },
+    {
+     "at": "1:9",
+     "lane": "BASS",
+     "matched": true,
+     "offset_ms": 6.3,
+     "section": "Verse"
+    }
+   ],
+   "summary": "matched 2 of 2 expected"
+  }
+ },
+ "files": {
+  "chart.mgchart": "8db41b8d8d37f88bd3b670ec4ba37842c037268a144d85aa40519ab876c874fd",
+  "fingerprint.json": "ab930bb870f16fc3672a470e798dff247010cb69fabf0203183ed6038a390f44",
+  "reply.txt": "8db41b8d8d37f88bd3b670ec4ba37842c037268a144d85aa40519ab876c874fd",
+  "song.mid": "6c2a4814e75ba91f899bafb42885a36d938302ae0cda62f8b52600a4be88ce7c"
+ },
+ "first_pass": true,
+ "inputs": {
+  "chart": "8db41b8d8d37f88bd3b670ec4ba37842c037268a144d85aa40519ab876c874fd",
+  "reply": "8db41b8d8d37f88bd3b670ec4ba37842c037268a144d85aa40519ab876c874fd"
+ },
+ "judge": {
+  "constants_sha256": "2db1536ef60a443859bd914614cda2c57b3d623765cdd26b99a4a4535e170f3c",
+  "facts": {
+   "bars": 8,
+   "doubles": 0,
+   "lanes": 4,
+   "own": 2,
+   "roles": {
+    "BASS": "own part",
+    "BONE": "empty",
+    "CLAV": "empty",
+    "CONGA": "empty",
+    "CYM": "empty",
+    "EP": "empty",
+    "FX": "empty",
+    "GTL": "empty",
+    "GTR": "empty",
+    "GTS": "empty",
+    "HATS": "empty",
+    "KICK": "split of the drum kit",
+    "LEAD": "own part",
+    "ORGAN": "empty",
+    "PERC": "split of the drum kit",
+    "PIANO": "empty",
+    "SAX": "empty",
+    "SNARE": "empty",
+    "SOLO": "empty",
+    "STRINGS": "empty",
+    "SYNB": "empty",
+    "SYNPAD": "empty",
+    "TALK": "empty",
+    "TOMS": "empty",
+    "TPT": "empty",
+    "VIBES": "empty",
+    "VOX": "empty"
+   },
+   "seconds": 32.0
+  },
+  "guards": [
+   {
+    "code": "factory.judge.unreadable",
+    "message": "0 unreadable or uneven lines",
+    "rule": "judge-400/factory.judge.unreadable",
+    "value": 0.0,
+    "verdict": "pass"
+   },
+   {
+    "code": "factory.judge.warnings",
+    "message": "0 checker warnings (fed back to the writer)",
+    "rule": "judge-400/factory.judge.warnings",
+    "value": 0.0,
+    "verdict": "pass"
+   },
+   {
+    "code": "factory.judge.no_end",
+    "message": "END OF SONG written",
+    "rule": "judge-400/factory.judge.no_end",
+    "value": 1.0,
+    "verdict": "pass"
+   },
+   {
+    "code": "factory.judge.track_layout",
+    "message": "27 named tracks in order",
+    "rule": "judge-400/factory.judge.track_layout",
+    "value": 1.0,
+    "verdict": "pass"
+   },
+   {
+    "code": "factory.judge.few_lanes",
+    "message": "4 of 27 tracks used (want at least 3)",
+    "rule": "judge-400/factory.judge.few_lanes",
+    "value": 4.0,
+    "verdict": "pass"
+   },
+   {
+    "code": "factory.judge.length",
+    "message": "length 0:32 (want 90-300 seconds)",
+    "rule": "judge-400/factory.judge.length",
+    "value": 32.004,
+    "verdict": "hold"
+   },
+   {
+    "code": "factory.judge.silence",
+    "message": "silence of 4 seconds at 0:12 not written as a stop",
+    "rule": "judge-400/factory.judge.silence",
+    "value": 3.994,
+    "verdict": "hold"
+   },
+   {
+    "code": "factory.judge.copied_bars",
+    "message": "50% copied bars (hold over 60%, remark over 35%)",
+    "rule": "judge-400/factory.judge.copied_bars",
+    "value": 0.5,
+    "verdict": "remark"
+   },
+   {
+    "code": "factory.judge.equal_chorus",
+    "message": "0 equal chorus bars in a row (hold over 16, remark over 8)",
+    "rule": "judge-400/factory.judge.equal_chorus",
+    "value": 0.0,
+    "verdict": "pass"
+   },
+   {
+    "code": "factory.judge.clashes",
+    "message": "0 held half-step clashes",
+    "rule": "judge-400/factory.judge.clashes",
+    "value": 0.0,
+    "verdict": "pass"
+   },
+   {
+    "code": "factory.judge.machine_off",
+    "message": "not a rule of this profile",
+    "rule": "judge-400/factory.judge.machine_off",
+    "value": 0.0,
+    "verdict": "not_applicable"
+   },
+   {
+    "code": "factory.judge.own_parts",
+    "message": "2 own parts, 0 doubles (reported only)",
+    "rule": "judge-400/factory.judge.own_parts",
+    "value": 2.0,
+    "verdict": "not_applicable"
+   },
+   {
+    "code": "factory.judge.flat_loudness",
+    "message": "flat loudness on KICK (P90-P10 = 6)",
+    "rule": "judge-400/factory.judge.flat_loudness",
+    "value": 6.0,
+    "verdict": "remark"
+   },
+   {
+    "code": "factory.judge.range",
+    "message": "every note in its lane's playable range",
+    "rule": "judge-400/factory.judge.range",
+    "value": 0.0,
+    "verdict": "pass"
+   },
+   {
+    "code": "factory.judge.stuck_note",
+    "message": "no non-pad note over 8 bars",
+    "rule": "judge-400/factory.judge.stuck_note",
+    "value": 1.0,
+    "verdict": "pass"
+   },
+   {
+    "code": "factory.judge.three_hands",
+    "message": "0 drum moments need three hands",
+    "rule": "judge-400/factory.judge.three_hands",
+    "value": 0.0,
+    "verdict": "pass"
+   }
+  ],
+  "midi_sha256": "6c2a4814e75ba91f899bafb42885a36d938302ae0cda62f8b52600a4be88ce7c",
+  "profile": "funk",
+  "readback": [
+   {
+    "code": "readback.ghost_gap",
+    "message": "too few to measure: 0 snare ghosts (<= 55), 0 firm backbeats on beats 2 and 4",
+    "verdict": "not_measured"
+   },
+   {
+    "code": "readback.hat_spread",
+    "message": "0 hat hits, too few",
+    "verdict": "not_measured"
+   },
+   {
+    "code": "readback.chop_lengths",
+    "message": "0 short scratch/chop/clav notes, too few",
+    "verdict": "not_measured"
+   },
+   {
+    "code": "readback.horn_stabs",
+    "message": "0 short horn notes, too few",
+    "verdict": "not_measured"
+   },
+   {
+    "code": "readback.swing",
+    "message": "target 50; 0 offbeat sixteenths, too few (or a compound metre)",
+    "verdict": "not_measured"
+   },
+   {
+    "code": "readback.kick_bass_lock",
+    "message": "100% of 12 written unisons within 15 ms (want >= 90%)",
+    "verdict": "pass"
+   },
+   {
+    "code": "readback.stuck_notes",
+    "message": "none",
+    "verdict": "pass"
+   },
+   {
+    "code": "readback.keyswitches",
+    "message": "none written (the format has none); 0 notes an octave or more under a lane's range",
+    "verdict": "pass"
+   }
+  ],
+  "rule_set": "judge-400",
+  "rules": "mg.factory.judge/1"
+ },
+ "judge_constants_sha256": "2db1536ef60a443859bd914614cda2c57b3d623765cdd26b99a4a4535e170f3c",
+ "kind": "first",
+ "likeness": {
+  "compared": 0,
+  "matches": [],
+  "midi_sha256": "6c2a4814e75ba91f899bafb42885a36d938302ae0cda62f8b52600a4be88ce7c",
+  "verdict": "pass"
+ },
+ "number": "s1",
+ "outputs": {
+  "fingerprint": "ab930bb870f16fc3672a470e798dff247010cb69fabf0203183ed6038a390f44",
+  "midi": "6c2a4814e75ba91f899bafb42885a36d938302ae0cda62f8b52600a4be88ce7c"
+ },
+ "parent": null,
+ "reasons": [
+  {
+   "code": "factory.judge.length",
+   "message": "length 0:32 (want 90-300 seconds)"
+  },
+  {
+   "code": "factory.judge.silence",
+   "message": "silence of 4 seconds at 0:12 not written as a stop"
+  }
+ ],
+ "rule_set": "judge-400",
+ "schema": "mg.factory.post/1",
+ "sound": {
+  "keymap_sha256": null,
+  "reason": "no keymap",
+  "status": "pending"
+ },
+ "state": "held",
+ "tempo": 60.0,
+ "timing_rules": "mgchart-timing/1",
+ "title": "Three Warnings"
+}

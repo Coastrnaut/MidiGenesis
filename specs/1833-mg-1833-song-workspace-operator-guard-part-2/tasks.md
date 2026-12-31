@@ -65,3 +65,7 @@ US1 first (pass path and read-only proof), then all drift kinds.
 ## Gate 4c review (2026-12-25)
 
 - T009 open: evidence.provenance_check is not in gate 4c test-product.log (still outside the gate tier).
+
+As built (2026-12-31, branch fix/night-small-1), for the reader of T009: evidence.provenance_check is on the list
+MG_GATE_JOINED_TESTS of tests/gate_scope.cmake, so the gate runs it. Not run there yet. The ledger holds the record for another
+reason (research, 2026-12-25): one failed call hides the whole report. This change does not touch that.

@@ -49,7 +49,7 @@ it wires any window path the walk finds missing. Not planned here.
 
 ## Phase 6: Convergence
 
-- [ ] T013 Add an offscreen window test that walks the 8 offlineJourney() steps in a real MainWindow by their keyboard paths (start screen Alt+O, Ctrl+K Provider studio Enter, ... Export MIDI), asserts each step's spoken name and announcement on the live widgets, and asserts 0 outbound connections and 0 consent prompts, per FR-003, FR-006, FR-007 (partial)
+- [x] T013 (gate 32, run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4: test_offline_journey_window no. 2010 Passed; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, block 3, kept as reads-nightB3-fixed-1230.md, sha256 fd8a6bc80f. The test allows exactly one look at 127.0.0.1:1234, as FR-007 now says; the "0 outbound connections" of this line is the older text) Add an offscreen window test that walks the 8 offlineJourney() steps in a real MainWindow by their keyboard paths (start screen Alt+O, Ctrl+K Provider studio Enter, ... Export MIDI), asserts each step's spoken name and announcement on the live widgets, and asserts 0 outbound connections and 0 consent prompts, per FR-003, FR-006, FR-007 (partial)
 
 ## Gate 4c review (2026-12-25)
 

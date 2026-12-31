@@ -17,6 +17,7 @@ By hand: `studio album create --file tests/fixtures/album_stage/planted/album.js
 `studio album add-track --mgl tests/fixtures/album_stage/planted/two-4-bpm-fast.mgl --id two --json` shows
 `plan.differs = ["tempo"]`, planned 110, song 114.
 
-Result, gate 32 at cd0451833d (run 20261230T231236Z): every test matching album or catalog Passed, among them
-cli.studio.album_planned_cases, _old_album, _help and _together (817 to 820) and governance.r6_studio_catalog_docs (4473),
-so the catalog pages are current.
+Result, gate 32 at cd0451833d (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB4.md, sha256 96d7854de8, MG-4154 T015;
+log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log): every test matching album or catalog Passed, among them
+cli.studio.album_planned_cases, _old_album, _help and _together (817 to 820) and governance.r6_studio_catalog_docs (4473), so
+the catalog pages are current.

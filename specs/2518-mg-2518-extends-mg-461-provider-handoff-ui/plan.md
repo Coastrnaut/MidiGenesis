@@ -158,5 +158,4 @@ fill the counts here, then converge again.
 
 ## Results
 
-T015: the named tests passed in gate 32 (cd0451833d): backlog.r8_245.ac01 (no. 6219), backlog.r8_245.ac02 (6220) and
-cli.r8_245_handoff_show (4490). "Pending run" in the table above means these runs.
+Results: the named tests passed in gate 32 (cd0451833d), backlog.r8_245.ac01 no. 6219, ac02 no. 6220, cli.r8_245_handoff_show no. 4490. (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log; boxes left open for a re-read)

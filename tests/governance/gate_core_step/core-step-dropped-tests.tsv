@@ -609,6 +609,7 @@ backlog.mg_2609.ac06_changed_file_refused	same test, same sources, runs in test-
 backlog.mg_2609.ac07_two_builds	same test, same sources, runs in test-release	yes
 backlog.mg_2609.ac09_audit_build	same test, same sources, runs in test-release	yes
 backlog.mg_2738.ac01_negative_needs_a_reason	same test, same sources, runs in test-release	yes
+backlog.mg_2738.sc001_real_records_covered	same test, same sources, runs in test-release	yes
 backlog.mg_2802.ac01_note_origin	same test, same sources, runs in test-release	yes
 backlog.mg_2802.ac02_held_note_at_the_edge	same test, same sources, runs in test-release	yes
 backlog.mg_2882.ac01_planted	same test, same sources, runs in test-release	yes
@@ -623,6 +624,7 @@ backlog.mg_2975.ac03_limits_and_stop	same test, same sources, runs in test-relea
 backlog.mg_2992.ac01_false_report_refused	same test, same sources, runs in test-release	yes
 backlog.mg_2992.ac01_label_and_boundary	same test, same sources, runs in test-release	yes
 backlog.mg_2996.ac01_planted	same test, same sources, runs in test-release	yes
+backlog.mg_2996.sc005_trace_time	same test, same sources, runs in test-release	yes
 backlog.mg_2998.ac01_eligible_missing_condition	same test, same sources, runs in test-release	yes
 backlog.mg_2998.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.mg_3022.ac01_intended_and_actual	same test, same sources, runs in test-release	yes
@@ -1114,6 +1116,7 @@ backlog.r8_523.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_526.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_526.ac02	same test, same sources, runs in test-release	yes
 backlog.r_idea_23204.ac01	same test, same sources, runs in test-release	yes
+backlog.rr16_0007.ac01_notes100k_p95_required	same test, same sources, runs in test-release	yes
 backlog.rr19_0014.ac01	same test, same sources, runs in test-release	yes
 backlog.rr19_0014.ac01_host	same test, same sources, runs in test-release	yes
 benchmark.comparative_reduced	same test, same sources, runs in test-release	yes
@@ -2126,6 +2129,7 @@ mgl.mg4837_true_guides.texts	same test, same sources, runs in test-release	yes
 mgl.mg4839_marks.note	same test, same sources, runs in test-release	yes
 mgl.mg4839_marks.sound	same test, same sources, runs in test-release	yes
 mgl.mg4839_marks.texts	same test, same sources, runs in test-release	yes
+mgl.model_reference_statements	same test, same sources, runs in test-release	yes
 mgl.motif.diatonic_transpose	same test, same sources, runs in test-release	yes
 mgl.motif.out_of_key_named	same test, same sources, runs in test-release	yes
 mgl.name_validation	same test, same sources, runs in test-release	yes

@@ -28,7 +28,7 @@
 ## Phase 4: Closing
 
 - [X] T011 Run these tests and the edit, export, chart and plan tests; name the logs here (reader tick00, 2026-12-24: .autonomy/evidence/MG-1807/20261224T082002Z/test-product.log, 100% passed)
-- [ ] T012 Apply each PF, run, name log and line here
+- [x] T012 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: C:/GIT/MidiGenesis-tmp/spec-handover/MG-4340-plants-run-2026-12-24, six of seven red in results.tsv; export-cli red in planted-4303-export-cli-gapfix.log, test private.export.cli; code of 12-24) Apply each PF, run, name log and line here
 - [X] T013 Converge: FR and SC with file and line or test (reader tick00, 2026-12-24: specs/4340-mg-4340-private-edits/converge.md)
 
 **Dependencies**: MG-4303 first; T002 before T003 to T006.

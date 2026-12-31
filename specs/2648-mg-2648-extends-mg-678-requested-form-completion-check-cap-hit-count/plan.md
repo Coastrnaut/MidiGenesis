@@ -81,4 +81,4 @@ None.
 
 ## Results
 
-T014: backlog.r8_375.ac01 to ac04 passed in gate 32 (cd0451833d), nos. 6254 to 6257.
+Results: backlog.r8_375.ac01 to ac04 passed in gate 32 (cd0451833d), nos. 6254 to 6257. (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log; boxes left open for a re-read)

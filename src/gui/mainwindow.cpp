@@ -39,6 +39,7 @@
 #include "context_ai_actions.h"
 #include "ai_activity_view.h"
 #include "notification_area.h"  // MG-1696
+#include "opening_progress.h"
 #include "ai_connection.h"       // MG-4105: networkSettingsKey
 #include "ai_connection_wiring.h"  // MG-5228
 #include "ai_song_flow.h"        // MG-5292: a plan that the song could not store is asked about before the studio closes
@@ -84,7 +85,6 @@
 #include <QMenuBar>
 #include <QAbstractButton>
 #include <QMessageBox>
-#include <QProgressDialog>
 #include <QElapsedTimer>
 #include <QPushButton>
 #include <QSettings>
@@ -2322,13 +2322,13 @@ QString MainWindow::announcePlanFallback(const Composition& song) {
 // MG-4049 (FR-007, SC-003): one wait step of the open's integrity check. After 500 ms the open's progress dialog shows
 // "Checking the song file" with Cancel (none for the check after an upgrade); the person's input is handled in it while
 // it is shown (it is modal to the whole program). Returns true when Cancel was pressed.
-bool MainWindow::songCheckWait(std::unique_ptr<QProgressDialog>& progress, const QElapsedTimer& clock,
+bool MainWindow::songCheckWait(std::unique_ptr<OpeningProgress>& progress, const QElapsedTimer& clock,
                                const std::function<void()>& show, bool cancellable) {
     if (!progress && clock.elapsed() >= 500) show();
     if (!progress) return false;
     progress->setLabelText(tr("Checking the song file..."));
     progress->setValue(int(ws::openPhaseFraction(ws::OpenPhase::Database) * 100.0));
-    progress->setCancelButtonText(cancellable ? tr("Cancel") : QString());
+    progress->offerCancel(cancellable ? tr("Cancel") : QString());
     // Reader K: the person's input is handled only while the dialog is shown (it is modal to the whole program); once it
     // is hidden (Escape with no Cancel button) only paint events run, so no other window takes input meanwhile.
     QCoreApplication::processEvents(progress->isVisible() ? QEventLoop::AllEvents : QEventLoop::ExcludeUserInputEvents);
@@ -2395,9 +2395,9 @@ Status MainWindow::openSongFolder(const QString& dir, const QString& title, bool
     // nothing has been written yet).
     QElapsedTimer openClock;
     openClock.start();
-    std::unique_ptr<QProgressDialog> progress;
+    std::unique_ptr<OpeningProgress> progress;
     auto showProgress = [&] {
-        progress = std::make_unique<QProgressDialog>(this);
+        progress = std::make_unique<OpeningProgress>(this);
         progress->setWindowTitle(tr("Opening song workspace"));
         progress->setAccessibleName(tr("Opening song workspace"));
         progress->setRange(0, 100);
@@ -2418,7 +2418,7 @@ Status MainWindow::openSongFolder(const QString& dir, const QString& title, bool
             progress->setValue(int(ws::openPhaseFraction(phase) * 100.0));
             // MG-4049 (reader K): no Cancel once this open has upgraded the song file (the file was written)
             const bool canCancel = ws::openPhaseCancellable(phase) && doc_->openCancelAllowed();
-            progress->setCancelButtonText(canCancel ? tr("Cancel") : QString());  // no Cancel once writing began
+            progress->offerCancel(canCancel ? tr("Cancel") : QString());  // no Cancel once writing began
             QCoreApplication::processEvents(progress->isVisible() ? QEventLoop::AllEvents : QEventLoop::ExcludeUserInputEvents);
             return !(canCancel && progress->wasCanceled());
         }

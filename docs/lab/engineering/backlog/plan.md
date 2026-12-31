@@ -16919,3 +16919,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5369 — A self-check with other programs keeps a registered run's self-check record
 
 **Dependency:** MG-5368. **Spec slug:** mg-5369-dev-selfcheck-keeps-record. **Scope:** mg_evidence selfcheck DIR with --dev-bin or without programs no longer writes over the self-check record of a registered run, or over one whose kind can't be told; repairs MG-790 and MG-908. **Acceptance:** AC-1: in such a folder every file has the same bytes after the check and none is added; AC-2: in every other folder the record equals the printed result; AC-3: the existing tests of the self-check and of the runs pass unchanged.
+
+#### MG-5370 — Accept the candidate and Accept part say when the branch changed
+
+**Dependency:** MG-5350. **Spec slug:** mg-5370-accepts-say-branch-changed. **Scope:** The A/B page's Accept the candidate and the decisions window's Accept part name what another writer changed in the active branch since the studio last showed it, and ask before storing, as MG-5350 does. **Acceptance:** AC-1: with a branch changed by another writer no version is stored before a yes to a question that names the change; AC-2: after a no no branch has a new version, but for the person's own edit stored at the press; AC-3: after a yes both changes are in the branch, in exactly one new version; AC-4: with an unchanged branch the number of questions is as before.

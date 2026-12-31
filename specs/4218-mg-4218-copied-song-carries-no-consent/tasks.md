@@ -45,7 +45,7 @@ T001 → T002 → T003 → T004 → T005/T006 → T007..T009; T010 any time.
 
 ## Phase 7: Convergence
 
-- [ ] T019 Call `ConsentStore::songGrant(song, scope, songFolder)` (src/qt/consent.cpp:160) from the studio window wherever it checks a song consent, or record that the window checks no song consent and the facade is for tests and later callers only, per FR-008 (partial)
+- [x] T019 (independent reader: yes, the record is in src/qt/consent.cpp:305-307, and songGrant has no caller in src/; C:/GIT/MidiGenesis-tmp/closeout/reads-nightB4.md, block 4, kept as reads-nightB4-fixed-1230b.md, sha256 b6de9111fb, read at cd0451833d) Call `ConsentStore::songGrant(song, scope, songFolder)` (src/qt/consent.cpp:160) from the studio window wherever it checks a song consent, or record that the window checks no song consent and the facade is for tests and later callers only, per FR-008 (partial)
 
 ## Gate 4c review (2026-12-25)
 

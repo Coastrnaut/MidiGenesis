@@ -17,7 +17,7 @@
 
 - [ ] T005 Build mg_evidence, mg_core_tests, midigenesis and midigenesis_studio_core through the build token (-j 5) in build/windows-msvc-ninja/Release
 - [ ] T006 Run the targeted tests `^evidence\.(run_all_|r7_reproduce)` through the test token; all pass, RSK-046/047 (one entry reproduced) included
-- [ ] T007 Run /speckit-converge against spec.md and record the result in this file
+- [x] T007 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB4.md, sha256 96d7854de8, read at cd0451833d: converge.md of 2026-12-24 is there) Run /speckit-converge against spec.md and record the result in this file
 
 ## Dependencies
 

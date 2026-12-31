@@ -17,6 +17,7 @@
 #include <QListWidget>
 #include <QMainWindow>
 #include <QMap>
+#include <QMenuBar>
 #include <QNetworkAccessManager>
 #include <QPlainTextEdit>
 #include <QRegularExpression>
@@ -105,6 +106,17 @@ void press(const QString& part) {
         QTest::keyClicks(to, part == QLatin1String("description") ? QStringLiteral("calm piano in c, about one minute") : part);
     }
     QTest::qWait(30);
+    // Alt and the letter of a menu: the menu must be open before the next letter is sent. On Linux offscreen the menu can open later, or only
+    // its title is chosen; there Down opens it, as on a desktop menu bar (the rule of test_keyboard_action_map).
+    if (auto* bar = qobject_cast<QMenuBar*>(focus()); bar && part.startsWith(QLatin1String("Alt+"))) {
+        const auto menuOpen = [] { return QApplication::activePopupWidget() != nullptr; };
+        if (!QTest::qWaitFor(menuOpen, 2000)) {
+            const QString title = bar->activeAction() ? bar->activeAction()->text() : QString();
+            QVERIFY2(title.contains(QString(QLatin1Char('&')) + part.back(), Qt::CaseInsensitive), qPrintable(part + ": no menu opened; the title chosen is '" + title + "'"));
+            QTest::keyClick(bar, Qt::Key_Down);
+            QVERIFY2(QTest::qWaitFor(menuOpen, 2000), qPrintable(part + ": the menu '" + title + "' doesn't open"));
+        }
+    }
     if (part == QLatin1String("Ctrl+K"))  // the next words go to the palette's field, as a person sees it
         QVERIFY2(QTest::qWaitFor([] { return focus() && focus()->objectName() == QLatin1String("commandPaletteQuery"); }, 5000), qPrintable(where()));
 }
@@ -216,7 +228,7 @@ void TestOfflineJourneyWindow::walk() {
         }
         const QString expected = q(step.announcement);
         const bool said = QTest::qWaitFor([&] { return says[id]().startsWith(expected); }, step.id == "generate_offline" ? 120000 : 5000);
-        QVERIFY2(said, qPrintable(id + ": expected '" + expected + "', the studio says '" + says[id]() + "'; focus " + where()));
+        QVERIFY2(said, qPrintable(id + ": expected '" + expected + "', the studio says '" + says[id]() + "'; focus " + where() + (QApplication::activePopupWidget() ? "; a menu is open" : "")));
         if (step.id == "open_provider_studio") {
             studioOpened = true;
             QTRY_COMPARE_WITH_TIMEOUT(looksNow(), oneLook, 10000);

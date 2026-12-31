@@ -2,15 +2,19 @@
 // porting batch (tests/repo_check/parity/*.json) agree with the registrations written at configure time
 // (<build>/repo_check/registrations.txt, one `<ctest name>\t<subcommand>` line per mg_add_repo_check call).
 //   mg_repo_check batch-parity --registrations FILE [--parity-dir DIR]
+//   mg_repo_check batch-parity --negatives [--parity-dir DIR]
 // Defects (one `DEFECT <file>:<line> <text>` line each, exit 1): a registered test without a record or recorded under
 // another subcommand; a recorded test that is not registered (a lost test name); a test in two records; a case whose
 // old and new verdicts differ; a record that replaces files without a current-tree case; a replaced file that still
 // exists. MG-2738 (extends MG-866; R8-465 AC-3): in the records of the features listed in negativeCoverage(), a check
 // that replaces a harness must record at least one negative case (old exit not 0), and every negative case must
 // record its failure reason (exit 2, or at least one defect line with a non-empty digest); a check whose retired
-// harness had no planted case is named in noNegativeHarness() with the evidence. Exit 2 when the registrations or a
+// harness had no planted case is named in noNegativeHarness() with the evidence. --negatives applies only this rule, to the
+// committed records (the comparison with the registrations is retired), and says how many checks each way covers; a listed
+// feature without any such check is a defect. Exit 2 when the registrations or a
 // record cannot be read.
 #include <algorithm>
+#include <array>
 #include <iostream>
 #include <map>
 #include <set>
@@ -59,13 +63,19 @@ const std::map<std::string, std::string>& noNegativeHarness() {
     return m;
 }
 
+// MG-2738: how the checks that replace a harness are covered.
+struct Coverage {
+    int checks = 0, byNegatives = 0, byException = 0;
+};
+
 // MG-2738: one recorded check (of `checks` or `selftest_only`) of a listed feature must show its retired negatives.
 void checkNegatives(const mg::Json& doc, const mg::Json& entry, const std::string& text, const std::string& label,
-                    Reporter& rep) {
+                    Reporter& rep, Coverage* coverage = nullptr) {
     if (!negativeCoverage().count(doc["mg"].asString())) return;
     if (!entry["replaces"].isArray() || entry["replaces"].size() == 0) return;
     const std::string check = entry["check"].asString();
     int negatives = 0;
+    bool reasons = true;
     if (entry["cases"].isArray()) {
         for (const auto& cs : entry["cases"].asArray()) {
             const auto& o = cs["old"];
@@ -75,6 +85,7 @@ void checkNegatives(const mg::Json& doc, const mg::Json& entry, const std::strin
                                 (o["defects"].isInt() && o["defects"].asInt() >= 1 && o["defects_digest"].isString() &&
                                  o["defects_digest"].asString() != kEmptyDigest);
             const std::string name = cs["case"].asString();
+            reasons = reasons && reason;
             if (!reason)
                 rep.defect(label, lineOf(text, "\"" + name + "\""),
                            "check " + check + " case " + name + ": negative case records no failure reason (no defect line)");
@@ -83,6 +94,49 @@ void checkNegatives(const mg::Json& doc, const mg::Json& entry, const std::strin
     if (negatives == 0 && !noNegativeHarness().count(check))
         rep.defect(label, lineOf(text, "\"" + check + "\""),
                    "check " + check + " replaces a harness but records no negative case");
+    if (!coverage) return;
+    ++coverage->checks;
+    if (negatives > 0 && reasons) ++coverage->byNegatives;
+    if (negatives == 0 && noNegativeHarness().count(check)) ++coverage->byException;
+}
+
+// MG-2738 --negatives: the rule on the records of the listed features alone.
+int runNegatives(const Context& ctx, const fs::path& parityDir) {
+    std::vector<fs::path> records;
+    std::error_code ec;
+    for (fs::directory_iterator it(parityDir, ec), end; !ec && it != end; it.increment(ec))
+        if (it->is_regular_file() && pySuffix(utf8(it->path())) == ".json") records.push_back(it->path());
+    if (ec) {
+        std::cout << "batch-parity: cannot list " << utf8(parityDir) << "\n";
+        return kExitError;
+    }
+    std::sort(records.begin(), records.end());
+    Reporter rep;
+    std::map<std::string, Coverage> byFeature;
+    for (const auto& feature : negativeCoverage()) byFeature[feature];
+    for (const auto& p : records) {
+        std::string err;
+        const auto doc = readJson(p, &err);
+        if (!doc) {
+            std::cout << "batch-parity: " << err << "\n";
+            return kExitError;
+        }
+        const auto it = byFeature.find((*doc)["mg"].asString());
+        if (it == byFeature.end()) continue;
+        const std::string text = readText(p).value_or(std::string());
+        for (const char* list : {"checks", "selftest_only"})
+            if ((*doc)[list].isArray())
+                for (const auto& entry : (*doc)[list].asArray())
+                    checkNegatives(*doc, entry, text, relPosix(ctx.root, p), rep, &it->second);
+    }
+    for (const auto& [feature, c] : byFeature)
+        if (c.checks == 0) rep.defect(relPosix(ctx.root, parityDir), 1, "no record of " + feature + " has a check that replaces a harness");
+    const int exit = rep.finish();
+    if (exit != kExitOk) return exit;
+    for (const auto& [feature, c] : byFeature)
+        std::cout << "batch-parity negatives: OK " << feature << " " << c.byNegatives + c.byException << " of " << c.checks << " checks ("
+                  << c.byNegatives << " by recorded negatives, " << c.byException << " by named exception)\n";
+    return exit;
 }
 
 int run(const Context& ctx) {
@@ -91,6 +145,7 @@ int run(const Context& ctx) {
         if (ctx.args[i] == "--registrations") regFile = pathFromUtf8(ctx.args[++i]);
         else if (ctx.args[i] == "--parity-dir") parityDir = pathFromUtf8(ctx.args[++i]);
     }
+    if (std::find(ctx.args.begin(), ctx.args.end(), "--negatives") != ctx.args.end()) return runNegatives(ctx, parityDir);
     if (regFile.empty()) {
         std::cout << "batch-parity: --registrations FILE is required\n";
         return kExitError;
@@ -266,6 +321,27 @@ void selfTest(Cases& c, const Context&) {
         const auto o = runOn(t);
         const bool wantOk = p.needle.rfind("batch parity: OK", 0) == 0;
         c.expect(p.name, (wantOk ? o.exit == 0 : o.exit == 1) && o.contains(p.needle), "expected: " + p.needle);
+    }
+    // MG-2738 --negatives: the same rule without the registrations.
+    const auto negativesOf = [](const std::vector<std::string>& texts) {
+        TempTree t("parity_negatives");
+        t.write("tests/repo_check/parity/other.json", kRecord);
+        for (std::size_t i = 0; i < texts.size(); ++i) t.write("tests/repo_check/parity/r0-00" + std::to_string(i) + ".json", texts[i]);
+        Context planted;
+        planted.root = t.root();
+        planted.args = {"--negatives"};
+        return runCaptured(&run, planted);
+    };
+    const std::string noCase = R"({"mg": "MG-866", "checks": [{"check": "studio-cli", "replaces": ["scripts/s.py"], "cases": []}]})";
+    c.expect("negatives-counted", negativesOf({record("MG-866", withReason, ""), noCase}).contains(
+                                      "batch-parity negatives: OK MG-866 2 of 2 checks (1 by recorded negatives, 1 by named exception)"));
+    for (const auto& [name, text, needle] : std::vector<std::array<std::string, 3>>{
+             {"negatives-missing", record("MG-866", "", ""), "check demo replaces a harness but records no negative case"},
+             {"negatives-selftest-only", record("MG-866", withReason, selftestOnly), "check helper replaces a harness but records no negative case"},
+             {"negatives-no-reason", record("MG-866", noReason, ""), "check demo case planted: negative case records no failure reason"},
+             {"negatives-no-record", record("MG-000", withReason, ""), "no record of MG-866 has a check that replaces a harness"}}) {
+        const auto o = negativesOf({text});
+        c.expect(name, o.exit == kExitDefects && o.contains(needle), "expected: " + needle);
     }
     {
         TempTree t("parity_noreg");

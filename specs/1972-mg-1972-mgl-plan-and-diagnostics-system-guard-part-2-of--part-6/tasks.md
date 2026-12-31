@@ -17,6 +17,7 @@ because tests/ and CMake change.
 
 - [ ] T001 [P] Create fixtures tests/fixtures/mgl/mg1972/narrow_lead.mgl (a lead track whose engine's measured minimum span is above its REGISTER span; engine chosen from tests/resources/generated/reference/catalog/engine-limits.md), none_fits.mgl (a 1-semitone REGISTER that every lead engine refuses) and fits.mgl (wide REGISTER)
 - [ ] T002 Create tests/mgl/register_warning_check.cpp with cases warn, none_fits, clean, lint_agrees, compile_honest, timing (prints "register_warning_check <case>: OK"); register `mgl.register_warning` running all cases in tests/mgl/CMakeLists.txt with TIMEOUT 300; add the honesty entry in tests/r6/end_user_paths/honesty-reasons.json and, if the core filter drops it, a row in tests/governance/gate_core_step/core-step-dropped-tests.tsv
+  Note in place of "add the honesty entry ..." (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; box left open for a re-read): No honesty entry is needed: governance.r6_test_honesty passes without one.
 
 ## Phase 2: Foundational
 

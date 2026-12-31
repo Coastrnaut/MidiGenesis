@@ -47,6 +47,7 @@
 
 - [X] T011 (feature tests passed, g7-final-2.log; core.workspace_checkpoint_standalone, core.workspace_recovery_standalone, core.pause_resume, test_pause_resume and test_pause_resume_sqlite passed, g7-regress.log; governance.interface_index passed after ee97214ea1, g7-gov.log; the three plants turned their tests red, g7-plants.tsv) Run the feature and regression regexes through the test token (quickstart.md); run `^governance\.(interface_index|r6_test_honesty)$`; confirm existing MG-343, MG-346 and MG-370 checks pass unchanged
 - [ ] T012 [P] Record the studio display split (two times, age sentence, per-item times in src/gui) in the hand-back for the studio window slot
+  Note (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; box left open for a re-read): The studio display (two times, age sentence, per-item times) is T013 of this feature.
 
 ## Dependencies
 

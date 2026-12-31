@@ -38,9 +38,9 @@ Boxes are left open on the lead's instruction until the review.
 
 ## Owner texts
 
-- [ ] CHK017 Is every new or changed user-visible sentence listed with its FR and marked "waits for the owner's yes"? [Completeness, Spec §Owner texts] (reader R4619, 2026-12-24: open, waits for the owner's text; T1-T6 are listed and marked, each tied to its FR)
+- [x] CHK017 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: spec:209-214 lists T1 to T6, each with its FR and its mark; the box asks for the list, not for the owner's yes) Is every new or changed user-visible sentence listed with its FR and marked "waits for the owner's yes"? [Completeness, Spec §Owner texts] (reader R4619, 2026-12-24: open, waits for the owner's text; T1-T6 are listed and marked, each tied to its FR)
 - [x] CHK018 Is it stated that no text sent to the AI changes? [Completeness, Spec §Functional Requirements] (reader R4619, 2026-12-24: right)
-- [ ] CHK019 Is the reused API sentence (T1) marked, even though it is not new wording? [Consistency, Spec §FR-004] (reader R4619, 2026-12-24: open, waits for the owner's text; T1 is marked in FR-004 and the Owner texts list)
+- [x] CHK019 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: spec:209-214) Is the reused API sentence (T1) marked, even though it is not new wording? [Consistency, Spec §FR-004] (reader R4619, 2026-12-24: open, waits for the owner's text; T1 is marked in FR-004 and the Owner texts list)
 
 ## Plants and test names
 

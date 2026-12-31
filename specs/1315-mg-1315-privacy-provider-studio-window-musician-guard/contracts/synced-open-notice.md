@@ -30,6 +30,5 @@ public:
 
 - open A, open A, open B (both at risk) → 2 posts, each notice `count == 1`;
 - local folder or classic `.mgproj` → 0 posts;
-- the notice text contains the File menu labels "Export Portable Archive" and "Import Portable Archive as New
-  Workspace" without the mnemonic `&`;
+- the notice text contains the File menu label "Export Portable Archive" without the mnemonic `&`;
 - `checkLocation` warnings are byte-identical to before.
