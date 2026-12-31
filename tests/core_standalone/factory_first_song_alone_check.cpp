@@ -449,9 +449,16 @@ void failedSongBesidePlannedUse(const fs::path& root) {
 
 // Edge case: the login seems to have no five-hour figure, two songs go side by side, and then the figure appears. No further song starts until
 // both have ended, and then one goes alone.
-void figureComesLater(const fs::path& root) {
-    Rig r(root, "figure-comes-later", 5);
+// `slow`: a slow machine, planted: the runner's lock is too old when song 3 looks for the last time, so its usage is read once more.
+void figureComesLater(const fs::path& root, bool slow) {
+    Rig r(root, slow ? "figure-comes-later-slow" : "figure-comes-later", 5);
     r.approve();
+    std::atomic<bool> delayed{false};
+    if (slow)
+        r.o.clock = [&] {
+            if (!delayed && fs::exists(r.attempt(3)) && !delayed.exchange(true)) r.t += 95;  // more than a lock may be old at a start
+            return ++r.t;
+        };
     const auto comes = [&] { return fs::exists(r.attempt(3)); };  // songs 2 and 3 are booked
     r.o.usageFull = [&](std::int64_t) { return std::optional<UsageReading>(comes() ? r.now() : r.weeklyOnly(false)); };
     r.figures = [&](int) { return comes() ? r.now() : r.weeklyOnly(true); };
@@ -469,8 +476,8 @@ void figureComesLater(const fs::path& root) {
         return good();
     };
     const auto res = r.start();
-    check(!r.late && res.ok() && r.sends == 5 && r.peak == 2, "figure-comes-later: two songs side by side, then one at a time" + r.got(res));
-    check(r.times(several(4, 2)) == 1 && r.times("Cell 4 waits") == 1 && r.times(only(5)) == 1, "figure-comes-later: the reason, once for each waiting song" + r.got(res));
+    check(!r.late && res.ok() && r.sends == 5 && r.peak == 2, r.name + ": two songs side by side, then one at a time" + r.got(res));
+    check(r.times(several(4, 2)) == 1 && r.times("Cell 4 waits") == 1 && r.times(only(5)) == 1, r.name + ": the reason, once for each waiting song" + r.got(res));
 }
 
 // US3 scenario 4: a stop during the wait: no second song starts, and the first one is stored.
@@ -567,7 +574,8 @@ MG_TEST_MAIN(factory_first_song_alone_check) {
     knownUseWithoutAFigure(root);
     sideBySide(root);
     failedSongBesidePlannedUse(root);
-    figureComesLater(root);
+    figureComesLater(root, false);
+    figureComesLater(root, true);
     stopWhileWaiting(root);
     noFullReading(root);
     oldSharedFigureAfterARestart(root);
