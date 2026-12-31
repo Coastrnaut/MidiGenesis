@@ -32,6 +32,7 @@ Tests come first. The boxes stay open until a reader or a test log answers for t
 - [ ] T008 [P] Describe the limit and the column in docs/guides/ai-composer.md
 - [ ] T009 Build, run the tests of quickstart.md and renew the generated lists (tests/qt/CMakeLists.txt names the test)
 - [ ] T010 Run the two planted faults of spec.md SC-003 on a build of their own, after the owner's approval, and take them out again
+- [ ] T011 New shown words to the list for the owner and their yes (closeout/night-new-texts.md, outside the repository): the field "Input limit" with its note and spoken name, the column "Used more than estimated" with its words, the sentences under the calls, and the two entries in docs/guides/ai-composer.md
 
 ## Dependencies
 
