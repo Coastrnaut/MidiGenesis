@@ -18,6 +18,23 @@ The words tick, humanizing and early first note are explained in the spec of MG-
   picked take, a pasted clip, a model's answer, an evolution step.
 - **Stored change**: a change that the program has written down so that it can be made again, for example a review round.
 
+## Clarifications
+
+### Session 2026-12-31
+
+Nobody could be asked. Each answer is the recommended one, chosen by the author; the lead can change it before the join.
+
+- Q: Which rule does a new patch file or AI tool call use when it names none? → A: The new one. Only stored changes without a name use the
+  old rule. A person who wants the old result of an old patch file writes the old rule into it.
+- Q: What happens to a new note that meets a kept early first note of the same pitch? → A: It ends where that note starts. Leaving it out
+  would lose a note, and changing the kept note would touch the bar next door.
+- Q: What does a new early first note do when the bar before is locked or a kept note sounds up to the line? → A: It starts on the line,
+  at most 20 ticks later than planned.
+- Q: How does the program tell that an early first note stayed because of a lock? → A: In the list of kept crossing notes that a region
+  edit already has. A new sentence for plan patches waits for the owner's yes and is not part of this feature.
+- Q: Does the rule also cover the copying of a section inside the making of a new song (shared sections)? → A: No. That is composing, not
+  writing a bar again, and it would change songs that `generate` makes. It is reported to the lead as a finding.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The bar next door keeps its first note (Priority: P1)
@@ -163,4 +180,5 @@ A song made by the earlier program opens with the same bytes, and its review rou
   bytes of every song.
 - New results of edits sound different at bar lines, so the owner is asked before the join. It joins together with MG-5403.
 - Reading a range without writing (metrics, reports, displays) stays as it is: no note is lost there.
+- Copying a section while a new song is made (shared sections) stays as it is.
 - MG-5403 comes first; it brings the shared rule and the number 20.
