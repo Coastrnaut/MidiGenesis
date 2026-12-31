@@ -1,6 +1,6 @@
 // MG-5404: bars that are written again keep the early first note of the next bar, and take their own early first note with them, by
 // every way in. Stored patches keep the rule they were made with. Offline, no Qt, nothing sent (the model is a scripted answer).
-// Cases: rule, fit, patch, region, check, selection, ways, locks, stored, verb, evolve, campaign (first argument); the second one is the
+// Cases: rule, fit, patch, region, check, selection, ways, locks, stored, verb, evolve, proposal, candidate, campaign, campaign_new (first argument); the second one is the
 // fixture folder, the third one a folder of its own for the campaign.
 #include "mg_test_main.h"
 
@@ -26,6 +26,7 @@
 #include "midigenesis/evolution/local_refinement.h"
 #include "midigenesis/evolution/mutation_catalog.h"
 #include "midigenesis/evolution/staged_campaign.h"
+#include "midigenesis/generators/candidate_record.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/generators/motif_develop.h"
 #include "midigenesis/generators/pipeline.h"
@@ -33,7 +34,10 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/pianoroll/clipboard.h"
+#include "midigenesis/workspace/scoped_accept.h"
+#include "midigenesis/workspace/stale_edit.h"
 #include "midigenesis/workspace/stale_proposal.h"
 #include "midigenesis/workspace/take_comp.h"
 
@@ -506,6 +510,115 @@ int evolve() {
     return 0;
 }
 
+// ---------------- proposals and candidates that wait ----------------
+// Bar 1 written again by the start tick, as before MG-5404: the early first note of bar 2 went with it. The proposal names no rule.
+edit::ScopedProposal byStartTick(const Composition& base, const std::string& token) {
+    edit::ScopedProposal p;
+    p.baseToken = token;
+    p.base = base;
+    p.result = base;
+    p.scope = edit::RegenScope{{kLead}, 0, kBar};
+    std::erase_if(p.result.tracks[0].notes, [](const Note& n) { return n.start < kBar; });
+    Note fresh = note(480, 480, 72);
+    fresh.id = p.result.allocateId();
+    p.result.tracks[0].notes.push_back(fresh);
+    p.result.tracks[0].sortEvents();
+    return p;
+}
+
+int proposal() {
+    // Bar 2 written again takes its early first note, which starts before the scope. The song accepts that.
+    {
+        ws::MemoryWorkspaceStore store;
+        auto service = ws::WorkspaceService::create(store, "song").take();
+        auto bridge = ws::DocumentBridge::attach(service).take();
+        CHECK(bridge.edit(song(), "start").ok());
+        const auto start = service.snapshot("main").value();
+        const auto two = edit::proposeRegeneration(start.envelope.score, start.token.str(), barSpec(2));
+        CHECK(two.ok() && !holds(two.value().result, early(start.envelope.score)));
+        const auto stored = ws::acceptScopedProposal(service, two.value(), "main", ws::Actor::user());
+        if (!stored.ok()) std::fprintf(stderr, "accept: %s\n", stored.error().message.c_str());
+        CHECK(stored.ok() && !holds(service.snapshot("main").value().envelope.score, early(start.envelope.score)));
+    }
+    // A proposal without a rule goes by the start tick to the end: on a newer version it replaces what it replaced on its own.
+    ws::MemoryWorkspaceStore store;
+    auto service = ws::WorkspaceService::create(store, "song").take();
+    auto bridge = ws::DocumentBridge::attach(service).take();
+    CHECK(bridge.edit(song(), "start").ok());
+    const auto start = service.snapshot("main").value();
+    const Composition was = start.envelope.score;
+    const auto old = byStartTick(was, start.token.str());
+    const auto now = gen::motif::placeDevelopment(was, start.token.str(), kLead, {note(480, 480, 72)}, old.scope);
+    CHECK(now.ok());
+    Composition louder = was;
+    louder.tracks[0].notes[5].velocity = 111;  // bar 4
+    const auto placedOld = ws::placeOnHead(louder, old), placedNow = ws::placeOnHead(louder, now.value());
+    CHECK(placedOld.ok() && !holds(placedOld.value(), early(was)) && holds(placedOld.value(), louder.tracks[0].notes[5]));
+    CHECK(placedNow.ok() && holds(placedNow.value(), early(was)));
+    // What it would replace is also what it was made around: a change of that note makes the old proposal stale, not the new one.
+    Composition changed = was;
+    changed.tracks[0].notes[2].velocity = 99;
+    CHECK(!ws::contextFindings(was, changed, ws::contextOf(start, old)).empty());
+    CHECK(ws::contextFindings(was, changed, ws::contextOf(start, now.value())).empty());
+    // The two ways to take it over: prepared again on the current song, and accepted when nothing it read changed.
+    const auto again = ws::prepareReapplication(old, {}, {}, louder, "now");
+    if (!again.ok()) std::fprintf(stderr, "prepared again: %s\n", again.error().message.c_str());
+    CHECK(again.ok() && again.value().notesRemoved == 3 && !holds(again.value().proposal.result, early(was)));
+    const auto two = edit::proposeRegeneration(was, start.token.str(), barSpec(2));
+    CHECK(two.ok());
+    const auto twoAgain = ws::prepareReapplication(two.value(), {}, {}, louder, "now");
+    CHECK(twoAgain.ok() && twoAgain.value().notesRemoved == 2 && !holds(twoAgain.value().proposal.result, early(was)));
+    CHECK(bridge.edit(louder, "louder").ok());
+    const auto done = ws::acceptIfDisjoint(service, old, ws::contextOf(start, old), "main", ws::Actor::user());
+    if (!done.ok()) std::fprintf(stderr, "accepted: %s\n", done.error().message.c_str());
+    CHECK(done.ok() && done.value().placed);
+    const Composition head = service.snapshot("main").value().envelope.score;
+    CHECK(!holds(head, early(was)) && holds(head, louder.tracks[0].notes[5]));
+    return 0;
+}
+
+// A kept candidate and its edited versions are checked by the rule of the proposal it came from, also after it was stored.
+int candidate() {
+    const Composition was = song();
+    const auto old = byStartTick(was, "t");
+    const auto now = gen::motif::placeDevelopment(was, "t", kLead, {note(480, 480, 72)}, old.scope);
+    CHECK(now.ok());
+    edit::CandidateDetails how;
+    how.tool = "generator.apply";
+    const auto raised = [](Composition c, bool dropEarly) {
+        for (Note& n : c.tracks[0].notes)
+            if (n.pitch == 72) n.pitch = 74;
+        if (dropEarly) std::erase_if(c.tracks[0].notes, [](const Note& n) { return n.start == kBar - 2; });
+        return c;
+    };
+    const auto afterStoring = [&](const edit::ScopedProposal& p, edit::CandidateStore& back, Json& bytes) {
+        edit::CandidateStore first;
+        const auto id = first.keep(p, how);
+        if (!id.ok()) return std::string();
+        orch::FlowCandidate c;
+        c.record = *first.find(id.value());
+        bytes = orch::flowCandidateToJson(c, p.base, p.result);
+        const auto read = orch::flowCandidateFromJson(Json::parse(bytes.dump()).value());
+        if (!read.ok() || !back.restore(read.value().candidate.record, read.value().base, read.value().result).ok()) return std::string();
+        return id.value();
+    };
+    edit::CandidateStore oldStore, nowStore;
+    Json oldBytes, nowBytes;
+    const std::string oldId = afterStoring(old, oldStore, oldBytes), nowId = afterStoring(now.value(), nowStore, nowBytes);
+    CHECK(!oldId.empty() && !nowId.empty());
+    const auto oldChild = oldStore.edit(oldId, raised(old.result, false), how);
+    if (!oldChild.ok()) std::fprintf(stderr, "edited: %s\n", oldChild.error().message.c_str());
+    CHECK(oldChild.ok());
+    CHECK(nowStore.edit(nowId, raised(now.value().result, false), how).ok());
+    const auto outside = nowStore.edit(nowId, raised(now.value().result, true), how);
+    CHECK(!outside.ok() && outside.error().code == "regen.outside_scope");
+    CHECK(!oldBytes.contains("earlyNotes") && nowBytes["earlyNotes"].asInt(-1) == 1);
+    nowBytes["earlyNotes"] = 2;
+    const auto unknown = orch::flowCandidateFromJson(nowBytes);
+    CHECK(!unknown.ok() && unknown.error().code == "candidate.record");
+    return 0;
+}
+
 // A new campaign stores rule 1. One stored without a number goes on without it, with the old rule and the same files.
 int campaign() {
     namespace fs = std::filesystem;
@@ -562,6 +675,24 @@ int campaign() {
     bad["evolution"]["earlyNotes"] = 2;
     const auto unknown = evo::campaignFromJson(bad);
     CHECK(!unknown.ok() && unknown.error().code == "campaign.bad_evolution");
+    // A stored campaign that can't be read names no rule: nothing runs and nothing is written over it.
+    const auto refusesUnread = [&](const Status& r, const fs::path& at, const std::string& was) {
+        const bool named = !r.ok() && r.error().code == "campaign.config_invalid" && r.error().message.find("campaign.json") != std::string::npos;
+        if (!named) std::fprintf(stderr, "unread campaign.json: %s\n", r.ok() ? "it ran" : (r.error().code + ": " + r.error().message).c_str());
+        const auto now = text(at);
+        return named && now.ok() && now.value() == was;
+    };
+    const auto statusOf = [](const auto& r) { return r.ok() ? okStatus() : Status(r.error()); };
+    for (const std::string damaged : {"{\"schema\":", "{\"schema\":\"something else\"}"})
+        for (const char* dir : {"broken", "started"}) {
+            fs::create_directories(root / dir, ec);
+            if (std::string(dir) == "started") {  // it already has a checkpoint of the old rule
+                fs::remove_all(root / dir, ec);
+                CHECK(store(dir) && evo::runCampaign(file.value(), pathToUtf8(root / dir), one).ok());
+            }
+            CHECK(writeTextAtomic(pathToUtf8(root / dir / "campaign.json"), damaged, false).ok());
+            CHECK(refusesUnread(statusOf(evo::runCampaign(file.value(), pathToUtf8(root / dir))), root / dir / "campaign.json", damaged));
+        }
     // The staged campaign stores and reads the number in the same way.
     evo::StagedCampaignConfig staged;
     staged.jobs.resize(1);
@@ -572,8 +703,59 @@ int campaign() {
     s["evolution"].mutObject().erase("earlyNotes");
     const auto unnamed = evo::stagedCampaignFromJson(s);
     CHECK(unnamed.ok() && !unnamed.value().earlyNotes && evo::stagedCampaignToJson(unnamed.value()).dump() == s.dump());
+    // Its folder names the rule too. A configuration built in the program names its own rule, 1; a folder of the old rule refuses it.
+    const fs::path at = root / "staged";
+    fs::create_directories(at, ec);
+    CHECK(writeTextAtomic(pathToUtf8(at / "campaign.json"), "{", false).ok());
+    evo::StagedOptions firstStage;
+    firstStage.maxStages = 1;
+    CHECK(refusesUnread(statusOf(evo::runStagedCampaign(unnamed.value(), pathToUtf8(at), firstStage)), at / "campaign.json", "{"));
+    const std::string unnumbered = evo::stagedCampaignToJson(unnamed.value()).dump(1);
+    CHECK(writeTextAtomic(pathToUtf8(at / "campaign.json"), unnumbered, false).ok());
+    const auto other = evo::runStagedCampaign(staged, pathToUtf8(at), firstStage);
+    CHECK(!other.ok() && other.error().code == "campaign.config_mismatch" && text(at / "campaign.json").value() == unnumbered);
+    CHECK(evo::runStagedCampaign(unnamed.value(), pathToUtf8(at), firstStage).ok() && text(at / "campaign.json").value() == unnumbered);
     s["evolution"]["earlyNotes"] = 2;
     CHECK(!evo::stagedCampaignFromJson(s).ok());
+    fs::remove_all(root, ec);
+    return 0;
+}
+
+// A new campaign that names no rule makes the songs of rule 1, job by job, and at least one of them differs from the song of the
+// old rule. So the number that it stores is also the rule that it uses.
+int campaignNew() {
+    namespace fs = std::filesystem;
+    CHECK(!work.empty());
+    const fs::path root = pathFromUtf8(work + "_new");
+    std::error_code ec;
+    fs::remove_all(root, ec);
+    std::string jobs;
+    for (int seed = 1; seed <= 8; ++seed)
+        for (const char* preset : {"synthwave", "jazz"})
+            jobs += std::string(jobs.empty() ? "" : ",") + R"({"id":")" + preset + std::to_string(seed) + R"(","preset":")" + preset +
+                    R"(","form":"a1:4,b:4,a2:4","evolutionSeed":)" + std::to_string(seed) + "}";
+    const auto parsed = Json::parse(R"({"schema":"midigenesis.campaign","version":1,"name":"new","timeBudgetSeconds":0,"guard":false,
+        "evolution":{"population":6,"generations":4,"survivors":3,"elites":1,"diversityWeight":0.3,"mutationRate":1.0,"crossoverRate":0.8,"stagnationLimit":4},
+        "jobs":[)" + jobs + "]}");
+    CHECK(parsed.ok());
+    const auto file = evo::campaignFromJson(parsed.value());
+    CHECK(file.ok() && !file.value().earlyNotes);
+    const auto songs = [&](std::optional<int> byRule, const char* dir) {
+        evo::CampaignConfig cfg = file.value();
+        cfg.earlyNotes = byRule;
+        std::vector<std::string> out;
+        const auto r = evo::runCampaign(cfg, pathToUtf8(root / dir));
+        if (r.ok())
+            for (const auto& job : r.value().jobs) out.push_back(job.bestMidiSha256);
+        return out;
+    };
+    const auto unnamed = songs(std::nullopt, "unnamed"), one = songs(1, "one"), zero = songs(0, "zero");
+    CHECK(unnamed.size() == 16 && one.size() == 16 && zero.size() == 16);
+    CHECK(unnamed == one);
+    int differ = 0;
+    for (std::size_t i = 0; i < one.size(); ++i) differ += one[i] != zero[i] ? 1 : 0;
+    std::printf("campaign_new: %d of 16 songs differ between the two rules\n", differ);
+    CHECK(differ > 0);
     fs::remove_all(root, ec);
     return 0;
 }
@@ -586,7 +768,8 @@ MG_TEST_MAIN_ARGS(owned_bars_check, int argc, char** argv) {
     work = argc > 3 ? argv[3] : "";
     const std::vector<std::pair<std::string, int (*)()>> cases{{"rule", rule},           {"fit", fit},   {"patch", patch}, {"region", region}, {"check", check},
                                                                {"selection", selection}, {"ways", ways}, {"locks", locks}, {"stored", stored},
-                                                               {"verb", verb},           {"evolve", evolve}, {"campaign", campaign}};
+                                                               {"verb", verb},           {"evolve", evolve}, {"proposal", proposal}, {"candidate", candidate},
+                                                               {"campaign", campaign}, {"campaign_new", campaignNew}};
     for (const auto& [id, run] : cases) {
         if (id != name) continue;
         if (run()) return 1;
