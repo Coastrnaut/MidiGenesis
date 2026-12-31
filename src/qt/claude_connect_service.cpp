@@ -144,7 +144,7 @@ Status StudioConnectCommitPort::beginAttempt() {
     snapshotTaken_ = true;
     keyStoreRefused_ = keyWritten_ = keyTaken_ = false;
     keyMark_.clear();
-    settingsWritten_ = false;
+    settingsWritten_ = sessionNoted_ = false;
     grantedConsent_.reset();
     previousSettings_.clear();
     previousKey_.reset();
@@ -162,8 +162,11 @@ void StudioConnectCommitPort::keepSettings() {
 
 Status StudioConnectCommitPort::beginSessionOnly() {
     if (auto s = beginAttempt(); !s.ok()) return s;
+    if (!store_->sessionKey()) return ClaudeConnectCommitPort::beginSessionOnly();
     keepSettings();
-    return okStatus();
+    sessionNoted_ = !previousRecord_.contains(QLatin1String(kStoredSessionKey));
+    const auto r = store_->sessionKey()->setRecord(true);
+    return r.ok() ? okStatus() : Status::fail(r.error().code, r.error().message);
 }
 
 Status StudioConnectCommitPort::keepForSession(const std::string& key) {
@@ -287,7 +290,7 @@ Status StudioConnectCommitPort::rollback() {
         for (const auto& k : s->allKeys())
             if (isConnectSettingsKey(k) && !previousSettings_.count(k)) s->remove(k);
         for (const auto& [k, v] : previousSettings_) s->setValue(k, v);
-        setStoredRecord(*s, previousRecord_);  // MG-4379: a mode the connection had set first is "never chosen" again
+        setStoredRecord(*s, previousRecord_ + (sessionNoted_ ? QStringList{QLatin1String(kStoredSessionKey)} : QStringList()));  // MG-4379: a mode the connection had set first is "never chosen" again
         s->sync();
         if (s->status() != QSettings::NoError) say("the earlier AI settings could not be written back; check the provider, the model and the network mode");
     }
@@ -322,6 +325,9 @@ Status StudioConnectCommitPort::rollback() {
                 say("the key you just entered could not be deleted and may still be stored; remove the stored key in the AI settings");
         }
     }
+    // MG-1302: last, and only when the rest is as it was. A record that stays costs one question before a stored key is used.
+    if (sessionNoted_ && left.empty() && store_ && store_->sessionKey()) (void)store_->sessionKey()->setRecord(false);
+    sessionNoted_ = false;
     keyWritten_ = keyTaken_ = false;
     keyMark_.clear();
     previousKey_.reset();

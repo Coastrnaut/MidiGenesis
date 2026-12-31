@@ -264,6 +264,7 @@ private slots:
     void claudeFailureFallsBackOffline();
     void keyWithoutModelsKeepsTheWindow();  // MG-1303 AC-1
     void sessionOnlyKeyUntilTheWindowCloses();  // MG-1302
+    void withdrawnClaudeForgetsTheSessionKey();
     void localJourney();
     void freeTextLocalFirst();  // MG-1359
     void anotherRecipientIsShownFirst();
@@ -831,7 +832,7 @@ void TestAiConnectionE2e::freeTextLocalFirst() {
     QTRY_VERIFY_WITH_TIMEOUT(!flow->isBusy(), 20000);
     settle();
     QVERIFY2(flow->fallbackAnnounced(), qPrintable(flow->statusText()));
-    QVERIFY2(!flow->proposal() || flow->proposal()->attempt == firstPlan, "a plan was made from another source");  // the first one is no longer offered
+    QVERIFY2(!flow->proposal() || flow->proposal()->attempt == firstPlan, "a plan was made from another source");  // none, or still the first one
     QVERIFY(flow->step() != composer::AiFlowStep::Review && flow->step() != composer::AiFlowStep::Generate);
     QCOMPARE(plans(), 2);
     QVERIFY(lm.requests.last().contains("two pianos"));
@@ -942,6 +943,25 @@ struct TwoRecipients {
     std::shared_ptr<ai::ModelProvider> last;
 };
 }  // namespace
+
+// MG-1302: taking back the permission for Claude forgets the session's key, also while the local model is the chosen one. Taking back
+// another permission doesn't.
+void TestAiConnectionE2e::withdrawnClaudeForgetsTheSessionKey() {
+    for (const auto chosen : {qt::ProviderChoice::Claude, qt::ProviderChoice::LocalCompatible}) {
+        TwoRecipients t;
+        t.open(chosen);
+        QVERIFY(t.conn);
+        qt::ConsentStore& consent = t.w->consentStore();
+        const auto claude = qt::consentRequestFor(t.settings(qt::ProviderChoice::Claude)), local = qt::consentRequestFor(t.settings(qt::ProviderChoice::LocalCompatible));
+        consent.grant(claude, qt::ConsentScope::Session);
+        consent.grant(local, qt::ConsentScope::Session);
+        QVERIFY(t.store->sessionKey() && t.store->sessionKey()->keep(kFakeKey).ok());
+        (void)consent.revoke(local);
+        QVERIFY(t.store->sessionKey()->held());
+        (void)consent.revoke(claude);
+        QVERIFY2(!t.store->sessionKey()->held(), chosen == qt::ProviderChoice::Claude ? "Claude chosen" : "local model chosen");
+    }
+}
 
 void TestAiConnectionE2e::anotherRecipientIsShownFirst() {
     TwoRecipients t;

@@ -273,7 +273,8 @@ private slots:
     void modelWithoutANameIsAsked();
     void modelChangedWhileAsked();
     void toolsSwitchedOffAsks();
-    void savedInputLimitHoldsAfterResume();  // MG-1375
+    void savedInputLimitHoldsAfterResume();
+    void unreadableRoleSettingsAreSaid();  // MG-1375
     void lostRequestAsksToo();
     void unusableAnswerAsks();
     void goingBackToTheSettingsAsks();
@@ -697,6 +698,34 @@ void TestMg4765ResumeModel::savedInputLimitHoldsAfterResume() {
     int named = 0;
     for (const auto& o : service(s)->coordinator()->roleOutcomes()) named += o.limitText.find("it could go past the input limit of ") != std::string::npos;
     QVERIFY2(named >= 2, song.told());
+    // The window says it: these roles went on offline, and which limit it was.
+    const QString said = service(s)->statusText();
+    QVERIFY2(said.contains("2 role(s) were done offline (") && said.contains("because a request was not sent: ") && said.contains("input limit of ") &&
+                 said.contains("It is not asked again."), song.told());
+    for (const auto& role : Song::twoRoles()) QVERIFY2(said.contains(QString::fromStdString(role)), song.told());
+}
+
+// MG-1375: saved role settings that can't be read. A limit in them can't be kept, so no role gets a tool loop, and the window says so.
+void TestMg4765ResumeModel::unreadableRoleSettingsAreSaid() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    ws::WorkspaceService* svc = s.w->document()->workspaceService();
+    {  // a record of the kind that keeps the role settings, with something else in it
+        ws::IdGenerator ids;
+        auto tx = std::move(svc->store().write()).take();
+        const auto about = tx->workspace();
+        QVERIFY(about.ok() && about.value().has_value());
+        QVERIFY(tx->appendEvent({ids.next<ws::IdKind::Event>().value(), orch::kRoleConfigEvent, about.value()->id.str(), "{}", ws::utcNow()}).ok());
+        QVERIFY(tx->commit().ok());
+    }
+    QVERIFY(!orch::RoleConfigService(svc->store()).all().ok());
+    song.run(1, 32, Song::twoRoles());
+    if (QTest::currentTestFailed()) return;
+    for (const auto& l : ws::recordedLoops(svc->store(), {}).value()) QVERIFY2(!l.withTools, song.told());
+    QVERIFY2(service(s)->statusText().contains("The saved settings of the roles could not be read: ") &&
+                 service(s)->statusText().contains("So no role used musical tools in this run."), song.told());
 }
 
 // A request of the first part got no answer and may have been charged. With the same settings too, the person decides about it before the

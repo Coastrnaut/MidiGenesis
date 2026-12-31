@@ -194,7 +194,8 @@ public:
     virtual Status yesStands(const ListedClaudeModel& model) { return (void)model, okStatus(); }
     // MG-1302. Whether the last storeKey failed because the key store did not take the key (no other reason counts).
     virtual bool keyStoreRefused() const { return false; }
-    // In place of storeKey when the person keeps the key for this session only: the state for rollback(), nothing is written.
+    // In place of storeKey when the person keeps the key for this session only: the state for rollback(), and the note
+    // that the last key was for one session only.
     virtual Status beginSessionOnly() { return Status::fail("connect.session_unsupported", "a key can't be kept for one session here"); }
     // The last step then: the key goes into the memory of the running studio.
     virtual Status keepForSession(const std::string& key) { return (void)key, Status::fail("connect.session_unsupported", "a key can't be kept for one session here"); }

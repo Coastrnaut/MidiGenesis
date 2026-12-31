@@ -33,7 +33,8 @@ text is short; this spec takes the smallest testable reading and says so.
   refusal); they are counted where they fall and also listed apart. None of the three is ever dropped.
 - Q: What does an attempt cost when its cost is not known? → A: The run's spend rule: reported cost with a settled
   receipt, else the run plan's cell worst case, else "unknown"; unknown never counts as zero and marks every total it
-  enters "at least".
+  enters "at least". The worst case is the figure that the person set for one song of this run (`--cell-worst-usd-eq`). Nothing limits
+  what one attempt really costs to it, so "at most" is only as good as that figure.
 - Q: Should the run's discards be shared out over the accepted songs one by one? → A: No; each accepted song shows its
   own cost (all its attempts), and the run shows total / accepted count, so no allocation rule is needed.
 - Q: How is a mock run shown? → A: Every cost 0 and the report says mock; a run folder mixing mock and real attempts is

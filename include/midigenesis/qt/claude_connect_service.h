@@ -79,7 +79,9 @@ public:
     void keepModelList(const std::vector<mg::ai::ListedClaudeModel>& models) override;
     void noteYes() override;                                              // MG-5303
     Status yesStands(const mg::ai::ListedClaudeModel& model) override;
-    // MG-1302: keepForSession puts the key into the store's SessionOnlyKey; without one (command line) it refuses.
+    // MG-1302: beginSessionOnly writes the record "for this session only" before the permission and the settings, so that a stop in
+    // between never lets a stored key be used without a yes. keepForSession puts the key into the store's SessionOnlyKey. Without one
+    // (command line) both refuse.
     bool keyStoreRefused() const override { return keyStoreRefused_ && store_ && store_->sessionKey(); }
     Status beginSessionOnly() override;
     Status keepForSession(const std::string& key) override;
@@ -110,6 +112,7 @@ private:
     QStringList previousRecord_;                     // MG-4379: usersettings.h, storedRecord
     std::map<QString, QVariant> previousSettings_;   // providers/, network/, providerProfiles/ keys
     bool settingsWritten_ = false;
+    bool sessionNoted_ = false;  // MG-1302: this attempt wrote the record "for this session only"
     QStringList lastNotices_;
     std::optional<std::vector<mg::ai::ListedClaudeModel>> keptModels_;  // MG-2576: the list of this connect
 };

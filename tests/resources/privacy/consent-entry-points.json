@@ -381,7 +381,7 @@
         "src/ai/provider/claude_connect.cpp"
       ],
       "keyboard_flow": [
-        "Tab moves from the key field to Keep it for this session only, Work offline, Use a local model, Connect, Cancel, Open AI settings, Compose offline, Use <model> and Advanced parameters, skipping those that are not shown",
+        "Tab moves from the key field to Connect, Keep it for this session only, Work offline, Use a local model, Cancel, Open AI settings, Compose offline, Use <model> and Advanced parameters, skipping those that are not shown",
         "Enter presses no button (no default button)",
         "Escape cancels without consent"
       ],

@@ -1008,10 +1008,11 @@ void StudioAiConnection::verbApiLimitsChanged() {
 }
 
 void StudioAiConnection::consentWithdrawn() {
-    // MG-1302: Claude without the permission to contact it is disconnected; a key of this session is forgotten then.
-    if (const auto ps = providerSettings(); window_ && ps.provider == qt::ProviderChoice::Claude && store_->sessionKey() &&
-                                            window_->consentStore().grantFor(qt::consentRequestFor(ps)) == qt::ConsentScope::None)
-        (void)store_->sessionKey()->forget();
+    // MG-1302: without the permission to contact Claude the key of this session is forgotten, also while a local model is the chosen one.
+    if (auto claude = providerSettings(); window_ && store_->sessionKey()) {
+        claude.provider = qt::ProviderChoice::Claude;
+        if (window_->consentStore().grantFor(qt::consentRequestFor(claude)) == qt::ConsentScope::None) (void)store_->sessionKey()->forget();
+    }
     chain_.reset();
     chainKey_.clear();
     chainRoute_ = {};

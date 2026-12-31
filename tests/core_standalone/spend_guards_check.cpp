@@ -2,9 +2,11 @@
 //   growth   (AC-1) the tool loop's input-growth multiple stops a loop before the send that would pass N x the first
 //            turn's input (reported input plus cache tokens, or the request's estimate when not reported), before the
 //            journal or the provider, with tool.input_growth_exceeded; off by default; the MG-1101 final turn and replayed
-//            turns are counted too; a role configuration carries it (0 or 1..64). A planted per-turn guard misses the growth.
+//            turns are counted too; a role configuration carries it (0 or 1..64). No single turn passes the limit here, so a
+//            guard that looks at each turn alone sends all eight and fails "three sends".
 //   overruns (AC-3) the estimate overrun report equals hand values for input and output apart; empty gives frequency
-//            none; reading the ledger writes nothing; a planted mean-only report fails the comparison.
+//            none; reading the ledger writes nothing. The mean of the input sizes (416) is not their median (200), so a report
+//            that gives the mean fails.
 // Usage: spend_guards_check growth|overruns. Prints "spend_guards_check: OK".
 #include "mg_test_main.h"
 #include <cstdio>
@@ -80,16 +82,6 @@ ai::StructuredRequest base() {
     return r;
 }
 
-// The planted guard: each turn's input alone against the multiple x the first (what the spec rules out).
-int plantedPerTurnSends(const std::vector<long long>& inputs, int multiple, int maxIterations) {
-    int sends = 0;
-    for (int i = 0; i < maxIterations && i < static_cast<int>(inputs.size()); ++i) {
-        if (i > 0 && inputs[static_cast<std::size_t>(i)] > multiple * inputs[0]) break;
-        ++sends;
-    }
-    return sends;
-}
-
 void growth() {
     const std::vector<long long> grow = {1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700};
     {  // multiple 4 (limit 4000): 1000 + 1100 + 1200 are sent; the fourth would add at least 1200 + 20 to 3300.
@@ -106,7 +98,6 @@ void growth() {
         EXPECT(r.failure.message.find("input limit of 4000 tokens, 4 times the first request (used 3300, the next request about 12") != std::string::npos &&
                    r.failure.message.find("nothing more was sent") != std::string::npos,
                "the message names the limit: " + r.failure.message);
-        EXPECT(plantedPerTurnSends(grow, 4, 8) == 8, "the planted per-turn guard lets all eight through (it misses the growth)");
     }
     {  // off: byte-identical, the iteration limit ends it
         Asking p(grow);
@@ -243,10 +234,6 @@ void overruns() {
     auto kept = row(S::Completed, true, true, 1000, 500, 1250, 1);
     kept.retainedContextTokens = 200;
     EXPECT(ws::estimateOverruns({kept}).input.sizes == std::vector<std::int64_t>{50}, "retained context belongs to what was reserved");
-    // Planted: a mean-only report (the mean stands for the median) fails the hand comparison.
-    ws::OverrunReport planted = r;
-    planted.input.median = static_cast<std::int64_t>(planted.input.meanSize);
-    EXPECT(planted.input.median != 200, "the planted mean-only report fails the comparison");
     // Empty: frequency none.
     const Json e = ws::overrunReportJson(ws::estimateOverruns(std::vector<ws::ProviderAttemptRecord>{}));
     EXPECT(e["input"]["frequency"]["percent"].isNull() && e["input"]["median"].isNull() && e["output"]["comparable"].asInt() == 0, "empty: none");

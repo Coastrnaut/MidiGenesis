@@ -10,10 +10,10 @@
 - PF-2 the 16-note reference run is not flagged: in `reference_guard_check ac01` (MG-2153).
 - PF-3 `structured.truncated` or `tool.truncated` skipped: ac03 sees a cut-off reply accepted.
 
-- [ ] T001 [US1] The rule in `normalizeResponse`; the adapters say whether tools were offered (FR-001, FR-003)
-- [ ] T002 [US1] Cost without a usage in src/ai/keys/key_ring.cpp; the words in `adviseFailure` and `messageWithRemedy` (FR-001, FR-007)
-- [ ] T003 [US1] The editors keep `ctx.empty_reply` in src/orchestration/contextual_actions.cpp (FR-007)
-- [ ] T004 [US1] tests/ai/empty_reply_check.cpp ac01
-- [ ] T005 [US2] tests/ai/empty_reply_check.cpp ac03 (FR-002, FR-005)
-- [ ] T006 [US3] The AC-2 name for `reference_guard_check ac01` (FR-004)
+- [x] T001 (outside reader, closeout/reads-night-2.md section 26) [US1] The rule in `normalizeResponse`; the adapters say whether tools were offered (FR-001, FR-003)
+- [x] T002 (outside reader, closeout/reads-night-2.md section 26) [US1] Cost without a usage in src/ai/keys/key_ring.cpp; the words in `adviseFailure` and `messageWithRemedy` (FR-001, FR-007)
+- [x] T003 (outside reader, closeout/reads-night-2.md section 26) [US1] The editors keep `ctx.empty_reply` in src/orchestration/contextual_actions.cpp (FR-007)
+- [x] T004 (outside reader, closeout/reads-night-2.md section 26) [US1] tests/ai/empty_reply_check.cpp ac01
+- [x] T005 (outside reader, closeout/reads-night-2.md section 26) [US2] tests/ai/empty_reply_check.cpp ac03 (FR-002, FR-005)
+- [x] T006 (outside reader, closeout/reads-night-2.md section 26) [US3] The AC-2 name for `reference_guard_check ac01` (FR-004)
 - [ ] T007 Build and run the regex; the owner's yes to the new words; generated lists in the last commit

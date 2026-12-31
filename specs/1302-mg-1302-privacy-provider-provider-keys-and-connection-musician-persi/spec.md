@@ -65,6 +65,13 @@ said differently.
   "Use the stored key" in the AI settings, which is shown only then.
 - Q: What does "Remove key" do while a session-only key is in use? → A: It forgets that key and leaves a stored one as it is;
   the line above then says whether one is stored.
+- Q: When is the record written, and what if the program ends half-way? → A: Before the permission and the settings are saved. A
+  program that ends after any step can only leave a stored key waiting for the person's yes, never in use without one. An attempt
+  that fails and is put back also puts the record back as it was. (Outside read of 2026-12-31.)
+- Q: Whose permission counts for "revokes the permission to contact Claude"? → A: Claude's, whichever provider is chosen at that
+  moment. Taking back the permission for a local model keeps the key.
+- Q: Do the command line and the MCP server obey the record? → A: Not in this feature. They read a stored key as before; SC-004
+  speaks of the studio window. A new id for them is proposed to the lead (they read the record too and refuse, naming how to give the yes).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -127,7 +134,8 @@ pick session-only; the route reads the key from memory; after the studio objects
 - **FR-007**: A connect with a working keyring MUST behave exactly as before (old route).
 - **FR-008**: Provider settings and the connect consent MUST be saved for a session-only connection as for a stored key,
   without key text; after a restart the studio reports that no Claude key is stored. The studio MUST record that the last
-  key was kept for one session, without any part of the key; without that record the key is not kept. When the secure store
+  key was kept for one session, without any part of the key, before it saves the permission and the settings; without that record the
+  key is not kept. When the secure store
   gives a key later, the studio MUST send nothing with it until the person has confirmed it. A record that can't be read
   counts as not confirmed.
 - **FR-009**: The connect window MUST show the three choices. Enter and Esc choose none of them; Esc and Cancel keep nothing.
@@ -145,7 +153,8 @@ pick session-only; the route reads the key from memory; after the studio objects
 - **SC-001**: With an unavailable keyring, 100% of connects offer exactly the three choices in the stated order.
 - **SC-002**: After a session-only connect and a restart, 0 keys are known and 0 files contain the pasted key.
 - **SC-003**: With a working keyring, the stored-key connect is unchanged in 100% of runs.
-- **SC-004**: 0 requests use a stored key between a session-only connection and the person's confirmation.
+- **SC-004**: 0 requests of the studio window use a stored key between a session-only connection and the person's confirmation, also
+  when the program ended half-way through that connection.
 
 ## Traceability
 
@@ -155,5 +164,8 @@ pick session-only; the route reads the key from memory; after the studio objects
 ## Assumptions
 
 - The command line keeps no key for a session: it has no window whose closing would end it.
+- Until the proposed id is built, the command line and the MCP server use a stored key without asking about the record.
+- That nobody knows the key after a restart rests on the search of every file and on the empty key store. No test looks into the
+  memory of an ended program.
 - "On disk" includes every file the studio writes in its settings and consent folders during the test; memory paging by
   the operating system is outside the studio's control and out of scope.
