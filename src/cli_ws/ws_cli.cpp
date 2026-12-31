@@ -123,7 +123,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"restore", {{"into"}, {"json"}}},
         {"check-archive", {{}, {"json"}}},
         {"command", {{"request", "min-free-mb"}, {"json", "allow-lock-override"}}},
-        {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb"}, {"lenient", "estimate", "json", "no-guard-pad-bass"}}},
+        {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb", "role-reading"}, {"lenient", "estimate", "json", "no-guard-pad-bass"}}},
         {"reimport", {{"branch", "min-free-mb"}, {"json", "mark-private"}}},
         {"reference", {{"branch", "base", "reference", "licence", "declared-by", "url", "date", "min-free-mb"}, {"add", "json"}}},
         {"health", {{"min-free-mb"}, {"json"}}},
@@ -226,7 +226,7 @@ int usage(std::ostream& o) {
          "  midigenesis_ws check-archive FILE.mgarchive [--json]   (is it the whole song, here? restores a temporary copy)\n"
          "  midigenesis_ws command DIR --request FILE|- [--min-free-mb N] [--allow-lock-override]   (mg.workspace.command/1 request;\n"
          "                 response on stdout; a change that clears a lock is refused without --allow-lock-override)\n"
-         "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl|songtext] [--title TEXT] [--seed N] [--no-guard-pad-bass] [--min-free-mb N] [--json]\n"
+         "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl|songtext] [--title TEXT] [--seed N] [--no-guard-pad-bass] [--role-reading program_v1|program_v2] [--min-free-mb N] [--json]\n"
          "                 [--lenient]   (read a damaged MIDI file as far as possible and list what was lost)\n"
          "                 [--estimate]  (guess sections and chords of a MIDI file that has none; the chords are marked as estimated)\n"
          "  midigenesis_ws reimport DIR FILE.mid [--branch NAME|ID] [--mark-private] [--min-free-mb N] [--json]   (a MIDI file edited in a DAW, as a new\n"
@@ -1473,7 +1473,12 @@ int cmdImport(Ctx& c, const Args& a) {
             return refuse(c, {"ws.import.format", "cannot tell the source format; use --format mgproj, midi, mgl or songtext (journals go to --journal)"},
                           kExitUsage);
     }
-    const midi::OpenOptions open{a.has("lenient"), a.has("estimate"), true, true, true};  // MG-3556 release velocity; MG-2742 missing EOT kept, defaults named
+    midi::OpenOptions open{a.has("lenient"), a.has("estimate"), true, true, true};  // MG-3556 release velocity; MG-2742 missing EOT kept, defaults named
+    if (a.has("role-reading")) {  // MG-4724: refused before the target is touched
+        const auto reading = midi::parseRoleReading(a.get("role-reading"));
+        if (!reading) return refuse(c, {"ws.cli.usage", "--role-reading must be program_v1 or program_v2"}, kExitUsage);
+        open.roleReading = *reading;
+    }
     if ((open.lenient || open.estimate) && format != LegacyFormat::Midi)
         return refuse(c, {"ws.import.midi_only", "--lenient and --estimate are for MIDI files"}, kExitUsage);
     std::vector<std::string> sources = a.positional;

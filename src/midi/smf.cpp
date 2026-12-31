@@ -17,6 +17,7 @@
 #include <deque>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <optional>
 #include <set>
@@ -815,9 +816,60 @@ TrackRole inferRole(int channel, int program) {
     if (program < 96) return TrackRole::Pad;
     return TrackRole::Other;
 }
+
+// MG-4724 (program_v2 only): every program change of the file per (port, channel byte), channel 10 left out, in merged
+// order (tick, then file track, then event). The port of a file track is its first port meta event with one data byte,
+// else 0 (MG-3591); a set-up track without one sets nothing for tracks on port 1.
+struct SharedProgram {
+    Tick tick;
+    std::size_t track;
+    std::size_t event;
+    int program;
+};
+using SharedPrograms = std::map<std::pair<int, int>, std::vector<SharedProgram>>;
+int filePort(const RawTrack& t) {
+    for (const auto& e : t.events)
+        if (e.isMeta() && e.metaType == 0x21 && e.data.size() == 1) return e.data[0];
+    return 0;
+}
+SharedPrograms sharedPrograms(const SmfFile& smf) {
+    SharedPrograms out;
+    for (std::size_t ti = 0; ti < smf.tracks.size(); ++ti) {
+        const int port = filePort(smf.tracks[ti]);
+        const auto& events = smf.tracks[ti].events;
+        for (std::size_t ei = 0; ei < events.size(); ++ei) {
+            const auto& e = events[ei];
+            if (e.isMeta() || e.isSysEx() || e.kind() != 0xC0 || e.data.empty() || e.channel() == kPercussionChannel) continue;
+            out[{port, e.channel()}].push_back({e.tick, ti, ei, e.data[0]});
+        }
+    }
+    for (auto& [key, list] : out)
+        std::sort(list.begin(), list.end(), [](const SharedProgram& a, const SharedProgram& b) {
+            return std::tie(a.tick, a.track, a.event) < std::tie(b.tick, b.track, b.event);
+        });
+    return out;
+}
+// The last program change on (port, channel) at or before `tick` in merged order, so the later one wins at equal ticks.
+std::optional<int> sharedProgramAt(const SharedPrograms& all, int port, int channel, Tick tick) {
+    const auto it = all.find({port, channel});
+    if (it == all.end()) return std::nullopt;
+    const auto& list = it->second;
+    const auto after = std::upper_bound(list.begin(), list.end(), tick, [](Tick t, const SharedProgram& p) { return t < p.tick; });
+    if (after == list.begin()) return std::nullopt;
+    return std::prev(after)->program;
+}
 }  // namespace
 
-std::string roleReadingName(RoleReading r) { return r == RoleReading::NamesV2 ? "names_v2" : "program_v1"; }
+std::string roleReadingName(RoleReading r) {
+    if (r == RoleReading::ProgramV2) return "program_v2";
+    return r == RoleReading::NamesV2 ? "names_v2" : "program_v1";
+}
+
+std::optional<RoleReading> parseRoleReading(const std::string& name) {
+    if (name == "program_v1") return RoleReading::ProgramV1;
+    if (name == "program_v2") return RoleReading::ProgramV2;
+    return std::nullopt;
+}
 
 std::optional<TrackRole> roleNamedByTrackName(const std::string& name) {
     std::size_t b = 0, e = name.size();
@@ -1042,8 +1094,13 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             c.sections.push_back(std::move(s));
         }
     }
+    // MG-4724: the whole file's program changes, gathered only under program_v2 (names_v2 keeps its program_v1 fallback and
+    // reads no programs from other tracks; spec Clarifications).
+    const bool programV2 = options.roleReading == RoleReading::ProgramV2;
+    const SharedPrograms shared = programV2 ? sharedPrograms(smf) : SharedPrograms{};
     // Pass 2: channel events per (source track, channel) -> canonical tracks.
     for (std::size_t ti = 0; ti < smf.tracks.size(); ++ti) {
+        std::map<int, std::vector<std::pair<Tick, int>>> ownPrograms;  // MG-4724 (program_v2): channel -> (tick, program) in event order
         const std::size_t tracksBefore = c.tracks.size();  // MG-3581: whether this file track gave a score track
         std::string name;
         std::map<int, Track> byChannel;
@@ -1108,6 +1165,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             } else if (kind == 0xC0) {
                 // F3-05: the first tick-0 program is the track program even after tick-0 controls (bank select).
                 const bool firstProgram = hasProgram.insert(ch).second;
+                if (programV2) ownPrograms[ch].emplace_back(e.tick, e.data[0]);
                 if (e.tick == 0 && firstProgram) tr.program = e.data[0];
                 else tr.controls.push_back({e.tick, ControlType::ProgramChange, e.data[0], 0});
             } else if (kind == 0xB0) {
@@ -1139,7 +1197,23 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             tr.id = c.allocateId();
             for (auto& n : tr.notes) n.id = c.allocateId();
             const bool changesProgram = std::any_of(tr.controls.begin(), tr.controls.end(), [](const ControlEvent& ce) { return ce.type == ControlType::ProgramChange; });
-            if (!changesProgram && hasProgram.count(ch) == 0) rep.tracksWithoutProgram.push_back(tr.id);
+            // MG-4724 (program_v2): a part with notes, not on channel 10, takes the program in force at its first note: the
+            // last change on its channel in its own file track at or before that tick, else the last one on its (port,
+            // channel) in any file track in merged order. The change events stay controls at their ticks.
+            bool tookProgram = false;
+            if (programV2 && !tr.notes.empty() && ch != kPercussionChannel) {
+                Tick firstNote = tr.notes.front().start;
+                for (const Note& n : tr.notes) firstNote = std::min(firstNote, n.start);
+                std::optional<int> took;
+                for (const auto& [tick, program] : ownPrograms[ch])
+                    if (tick <= firstNote) took = program;
+                if (!took) took = sharedProgramAt(shared, filePort(smf.tracks[ti]), ch, firstNote);
+                if (took) {
+                    tr.program = *took;
+                    tookProgram = true;
+                }
+            }
+            if (!tookProgram && !changesProgram && hasProgram.count(ch) == 0) rep.tracksWithoutProgram.push_back(tr.id);
             if (const auto marked = markedRole(smf.tracks[ti], ch)) {
                 tr.role = *marked;  // MG-4177: a mark wins over the name, without a remark
             } else {
@@ -1153,6 +1227,8 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
                     rep.namedRoles.push_back(tr.id);
                 } else {
                     tr.role = inferRole(ch, tr.program);
+                    // MG-4724 (program_v2): a part without notes (a set-up part) is no bass by its program; a mark still wins
+                    if (programV2 && tr.notes.empty() && tr.role == TrackRole::Bass) tr.role = TrackRole::Other;
                     if (saysDrums) rep.drumNamesOffChannel10.push_back(tr.id);
                 }
             }

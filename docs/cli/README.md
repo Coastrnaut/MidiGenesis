@@ -3543,6 +3543,15 @@ import):
 - **Bass** (MG-2234): when no track with notes has a bass program, the lowest track that plays one note at a time, with its middle pitch
   below C3 (MIDI note 48), is imported as the bass. Only its role changes. `midigenesis validate` and `midigenesis_ws import` report it as
   `import.bass_from_register`; the other commands print it as a `note:` in the error output.
+- **Program reading** (MG-4724): `midigenesis analyze --role-reading program_v1|program_v2` and `midigenesis_ws import FILE --into DIR
+  --role-reading program_v1|program_v2` choose how a part's program is read; `program_v1` is the default and reads as before. Under
+  `program_v2` each part with notes, not on channel 10, takes the program in force at its own first note: the last program change on its
+  channel in its own track at or before that note, else the last one on its port and channel in any track at or before it. So a bass set
+  up on another track, or set a little before its first note, is read as the bass. A part without notes whose program says bass is
+  `other`. Under `program_v2` the register note reads `track '<t>' plays one low note at a time, and no track is a bass by its program
+  under program_v2 (the program in force at each part's first note); it is imported as the bass by register`. Any other value is refused
+  with exit code 2 and `--role-reading must be program_v1 or program_v2`; `midigenesis_ws import` then writes nothing. Nothing about the
+  reading is stored in the song or the workspace.
 - **Limits** (MG-1601): 64 MiB, 256 tracks, 4,000,000 events, 1 MiB for one text or system message, time up to 2^40 ticks. A file over a
   limit is refused; the message has the actual value and the limit.
 - **Damaged files** (MG-1604): refused, unless you ask for what can be read. With `--lenient`, `midigenesis validate` and `midigenesis_ws

@@ -257,8 +257,14 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& report);
 // ("names_v2", only the person's own import in the studio window): the role its file track name says, else as ProgramV1;
 // on channel 10 only a name that says drums or percussion counts, and such a name counts only there. The contract lists
 // every reader and its reading.
-enum class RoleReading { ProgramV1, NamesV2 };
+// MG-4724 (specs/4724-mg-4724-program-roles-v2/contracts/role-reading-v2.md): ProgramV2 ("program_v2", only where a caller
+// names it): each part with notes, not on channel 10, takes the program in force at its own first note (the last program
+// change on its channel in its own file track at or before that tick, else the last one on its port and channel in any
+// file track in merged order); a part without notes whose program reads as bass is other. ProgramV1 is unchanged.
+enum class RoleReading { ProgramV1, NamesV2, ProgramV2 };
 std::string roleReadingName(RoleReading r);
+// MG-4724: "program_v1" or "program_v2" (the readings a command line may name); any other text gives none.
+std::optional<RoleReading> parseRoleReading(const std::string& name);
 // MG-4177: the role a file track name says: after trimming spaces and tabs at both ends and lower-casing the letters A to Z,
 // a role name (roleName), alone or followed by exactly one ' ', '_' or '-' and 1 to 3 digits. Anything else says nothing.
 std::optional<TrackRole> roleNamedByTrackName(const std::string& name);

@@ -66,7 +66,9 @@ struct OpenOptions {
     bool acceptMissingEot = false;  // MG-2742: ReadLimits::acceptMissingEot (the person's own imports only): import.missing_eot
     bool noteDefaults = false;      // MG-2742: add kDefaultsAssumed when tempo, meter or key are not set at tick 0
     // MG-4177: ImportOptions::roleReading. NamesV2 only for the studio window's own import; the bass by register then
-    // leaves the parts whose role came from their name, and those named for drums off channel 10, alone.
+    // leaves the parts whose role came from their name, and those named for drums off channel 10, alone. MG-4724: ProgramV2
+    // only where a caller names it (`midigenesis analyze` and `midigenesis_ws import` with --role-reading program_v2); the
+    // bass-by-register line then names the rule (specs/4724-mg-4724-program-roles-v2/contracts/role-reading-v2.md).
     RoleReading roleReading = RoleReading::ProgramV1;
 };
 
@@ -84,7 +86,8 @@ inline constexpr std::size_t kMaxTitleBytes = 200;
 std::string titleFromFile(const SmfFile& file, const std::string& path);
 
 // MG-2234: when no track with notes is a bass, the lowest low track that plays one note at a time becomes it. Only the role
-// changes, and the name when `file` names no track so. Returns whether a track was changed, and reports it.
-bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& report);
+// changes, and the name when `file` names no track so. Returns whether a track was changed, and reports it. MG-4724: the
+// report line names the rule under program_v2 (contracts/role-reading-v2.md); under program_v1 and names_v2 it is as before.
+bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& report, RoleReading reading = RoleReading::ProgramV1);
 
 }  // namespace mg::midi
