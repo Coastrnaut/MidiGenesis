@@ -984,6 +984,13 @@ PJ syntheticCapture(const fs::path& raw) {
     capture.set("style", PJ::string("windows11"));
     capture.set("system_color_scheme", PJ::string("light"));
     capture.set("remote_session", PJ::boolean(true));
+    capture.set("studio_themes", PJ::strList({"dark", "high-contrast", "light"}));
+    PJ contrast = PJ::obj();
+    contrast.set("observed", PJ::boolean(true));
+    contrast.set("on", PJ::boolean(true));
+    contrast.set("scheme", PJ::string("High Contrast Black"));
+    contrast.set("source", PJ::string("SPI_GETHIGHCONTRAST"));
+    capture.set("os_contrast", contrast);
     PJ screen = PJ::obj();
     screen.set("logical_dpi", PJ::integer(96));
     screen.set("device_pixel_ratio", PJ::integer(1));
@@ -1021,7 +1028,27 @@ struct Variant {
     std::string name;
     std::function<void(PJ&, const fs::path&)> mutate;
     std::int64_t budget = kBudget;
+    std::string expect = {};  // MG-3443: text that one of the defect lines must have ("" = any defect)
 };
+
+PJ without(const PJ& o, const std::string& key) {
+    PJ out = PJ::obj();
+    for (const auto& [k, v] : o.o)
+        if (k != key) out.set(k, v);
+    return out;
+}
+void setContrast(PJ& m, const char* key, PJ value) {
+    if (PJ* c = m.get("os_contrast")) c->set(key, std::move(value));
+}
+// MG-3443: what is wrong with the contrast fields of a manifest built from `capture` ("" = nothing).
+std::string contrastCarried(const PJ& capture, const PJ& manifest) {
+    if (!manifest.has("studio_themes") || !manifest.has("os_contrast")) return "the manifest has not both fields";
+    if (dumps(val(manifest, "studio_themes"), -1) != dumps(PJ::strList({"dark", "high-contrast", "light"}), -1)) return "wrong studio_themes";
+    const PJ got = val(manifest, "os_contrast");
+    if (capture.has("os_contrast")) return dumps(got, -1) == dumps(val(capture, "os_contrast"), -1) ? "" : "os_contrast is not the captured one";
+    const PJ observed = val(got, "observed");
+    return observed.isBool() && !truthy(got, "observed") && eqStr(got, "reason", "not recorded by this capture") ? "" : "an old capture must say that it did not record the state";
+}
 
 std::vector<Variant> variants() {
     return {
@@ -1064,6 +1091,20 @@ std::vector<Variant> variants() {
         {"uncommitted PNG present", [](PJ&, const fs::path& d) { writeLf(d / "stray.png", shot::tinyPng(999)); }},
         {"budget exceeded", [](PJ&, const fs::path&) {}, 10},
         {"dry-run entry in a manifest", [](PJ& m, const fs::path&) { m.get("shots")->a[0].set("planned", PJ::boolean(true)); }},
+        // MG-3443: the studio's own themes and the contrast theme of Windows are two things.
+        {"os contrast in the studio theme list",
+         [](PJ& m, const fs::path&) { m.set("studio_themes", PJ::strList({"dark", "high-contrast", "light", "os-high-contrast"})); }, kBudget, "studio_themes must be exactly"},
+        {"os contrast malformed", [](PJ& m, const fs::path&) { setContrast(m, "on", PJ::string("yes")); }, kBudget, "os_contrast is malformed"},
+        {"os contrast without studio themes", [](PJ& m, const fs::path&) { m = without(m, "studio_themes"); }, kBudget, "without the other"},
+        {"studio themes without os contrast", [](PJ& m, const fs::path&) { m = without(m, "os_contrast"); }, kBudget, "without the other"},
+        {"os contrast from an unknown source", [](PJ& m, const fs::path&) { setContrast(m, "source", PJ::string("guess")); }, kBudget, "os_contrast is malformed"},
+        {"os contrast not observed without a reason",
+         [](PJ& m, const fs::path&) {
+             setContrast(m, "observed", PJ::boolean(false));
+             setContrast(m, "on", PJ());
+             setContrast(m, "scheme", PJ());
+         },
+         kBudget, "os_contrast is malformed"},
     };
 }
 
@@ -1130,8 +1171,35 @@ int selfTestIn(const fs::path& root, const fs::path& tmp, Cases* cases, bool kee
         v.mutate(m, d);
         writeLf(d / "manifest.json", dumps(m, 2));
         const auto [errs, s] = checkManifest(root, d / "manifest.json", "MG-609", v.budget);
-        defects.push_back({v.name, !errs.empty(), firstRepr(errs)});
+        const bool named = std::any_of(errs.begin(), errs.end(), [&](const std::string& e) { return e.find(v.expect) != std::string::npos; });
+        defects.push_back({v.name, named, firstRepr(errs)});
         budgets += "defect-" + std::to_string(defects.size() - 1) + "\t" + v.name + "\t" + std::to_string(v.budget) + "\n";
+    }
+    {  // MG-3443: the built manifest holds what the capture saw; a capture without the field says so
+        const PJ old = without(without(capture, "studio_themes"), "os_contrast");
+        const fs::path rawOld = tmp / "raw-old", evOld = tmp / "old-20261202T000000Z";
+        copyTree(raw, rawOld);
+        writeLf(rawOld / "capture.json", dumps(old, 2));
+        cmdBuild(root, rawOld, evOld, "MG-609", kBudget);
+        const PJ builtOld = loadJson(evOld / "manifest.json").value_or(PJ::obj());
+        const std::string a = contrastCarried(capture, base), b = contrastCarried(old, builtOld);
+        const auto [oldErrs, oldSummary] = checkManifest(root, evOld / "manifest.json", "MG-609", kBudget);
+        const PJ before = without(without(base, "studio_themes"), "os_contrast");  // a manifest recorded before MG-3443
+        const fs::path evBefore = tmp / "before-20261202T000000Z";
+        copyTree(ev, evBefore);
+        writeLf(evBefore / "manifest.json", dumps(before, 2));
+        const auto [beforeErrs, beforeSummary] = checkManifest(root, evBefore / "manifest.json", "MG-609", kBudget);
+        const bool good = a.empty() && b.empty() && oldErrs.empty() && beforeErrs.empty();
+        std::cout << "contrast fields built: " << (good ? "OK" : "FAIL " + a + "; " + b + "; " + firstRepr(oldErrs) + firstRepr(beforeErrs)) << "\n";
+        if (cases) cases->expect("contrast fields built", good, a + b);
+        if (!good) {
+            std::cout << "screenshot_inventory selftest: FAIL\n";
+            return kExitDefects;
+        }
+        PJ dropped = base;  // planted builders
+        dropped.set("os_contrast", val(builtOld, "os_contrast"));
+        defects.push_back({"builder drops the captured contrast", !contrastCarried(capture, dropped).empty(), contrastCarried(capture, dropped)});
+        defects.push_back({"builder writes neither contrast field", !contrastCarried(capture, before).empty(), contrastCarried(capture, before)});
     }
     const PJ plan = planFrom(capture);
     const fs::path pdir = tmp / "plan";
