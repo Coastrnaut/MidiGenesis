@@ -144,9 +144,9 @@ struct Case {
         return ok;
     }
     fs::path attempt(int row, int n) const { return w.run / "cells" / ("00" + std::to_string(row)) / ("attempt-" + std::to_string(n)); }
-    std::string field(int row, const char* name) const {
+    std::string field(int row, const char* key) const {
         const auto j = Json::parse(readFile(attempt(row, 1) / "record.json"));
-        return j.ok() ? j.value()[name].asString() : std::string();
+        return j.ok() ? j.value()[key].asString() : std::string();
     }
     std::string stateOf(int row) const { return field(row, "state"); }
     std::string classOf(int row) const { return field(row, "class"); }

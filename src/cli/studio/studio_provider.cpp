@@ -458,6 +458,28 @@ std::string cutReplyNote(const Json& received) {
            "the song; to keep it, save this output to a file of your choice";
 }
 
+std::optional<LaunchRefusal> launchRefusal(Invocation& inv, ResolvedProvider& p, const ai::StructuredRequest& req, const std::string& session) {
+    if (!p.provider) return std::nullopt;
+    auto refused = [](const char* outcome, const std::string& code, const std::string& message) {
+        return std::optional<LaunchRefusal>(LaunchRefusal{outcome, Error{code, message}});
+    };
+    // 1. consent for the class scope
+    std::string note;  // MG-4218
+    auto consent = consentRecord(inv, p.providerClass, &note);
+    if (!consent.ok()) return refused("consent_required", consent.error().code, consent.error().message);
+    if (!consent.value())
+        return refused("consent_required", "studio.consent.required",
+                       "no consent is recorded for scope '" + p.providerClass + "'" + (note.empty() ? "" : " (" + ws::consentNoteSentence(note) + ")") +
+                           "; record it with: studio consent record --scope " + p.providerClass + " --i-agree. Nothing was sent or reserved");
+    // 2. budget admission (read-only: the ledger's own rule)
+    auto ledger = ledgerFor(inv);
+    auto adm = admission(ledger, reservationFor(req, session, p.providerClass));
+    if (!adm.ok()) return refused("budget_refused", adm.error().code, adm.error().message);
+    if (adm->outcome == "no_session") return refused("budget_refused", "studio.budget.no_session", adm->message + ". Nothing was sent");
+    if (adm->outcome == "refused") return refused("budget_refused", "studio.budget.exhausted", adm->message + "; nothing was sent");
+    return std::nullopt;
+}
+
 Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, const ai::StructuredRequest& req, const std::string& session,
                                         Json* manifestOnError, const std::vector<std::string>& declaredCategories, std::string* receivedOnError) {
     using RD = Result<DispatchResult>;
@@ -485,21 +507,10 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     }
     if (auto no = refusedAsPrivate(inv, req.turns.empty() ? std::string_view() : std::string_view(req.turns.front().text)))
         return fail("private", no->code, no->message);  // MG-4338
-    // 1. consent for the class scope
-    std::string note;  // MG-4218
-    auto consent = consentRecord(inv, p.providerClass, &note);
-    if (!consent.ok()) return fail("consent_required", consent.error().code, consent.error().message);
-    if (!consent.value())
-        return fail("consent_required", "studio.consent.required",
-                    "no consent is recorded for scope '" + p.providerClass + "'" + (note.empty() ? "" : " (" + ws::consentNoteSentence(note) + ")") +
-                        "; record it with: studio consent record --scope " + p.providerClass + " --i-agree. Nothing was sent or reserved");
-    // 2. budget admission
+    // 1. consent for the class scope, 2. budget admission (MG-1379: one read-only check, shared with studio song create)
+    if (auto no = launchRefusal(inv, p, req, session)) return fail(no->outcome.c_str(), no->error.code, no->error.message);
     auto ledger = ledgerFor(inv);
     const auto reservation = reservationFor(req, session, p.providerClass);
-    auto adm = admission(ledger, reservation);
-    if (!adm.ok()) return fail("budget_refused", adm.error().code, adm.error().message);
-    if (adm->outcome == "no_session") return fail("budget_refused", "studio.budget.no_session", adm->message + ". Nothing was sent");
-    if (adm->outcome == "refused") return fail("budget_refused", "studio.budget.exhausted", adm->message + "; nothing was sent");
     if (inv.dryRun) {
         m["outcome"] = "would_send";
         return out;

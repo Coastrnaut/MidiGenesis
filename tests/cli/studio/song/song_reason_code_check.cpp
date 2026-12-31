@@ -2,7 +2,7 @@
 // mg::wscli::run) with mock scripts only. A consent or budget refusal of the song flow's launch names its reason in a form a
 // program can read: the refused prerequisite carries `reason_code` equal to the envelope's error.code, the error result's
 // fallback block carries the same code beside its prose reason, ok and not_checked items carry none, and the prose stays
-// the MG-2870 text. The same codes come with and without --dry-run; nothing is sent, reserved or stored. A planted error
+// the MG-2870 text, except the brief item of a launch refused before a draft exists (nothing was saved). The same codes come with and without --dry-run; nothing is sent, reserved or stored. A planted error
 // result whose refused item has prose only is rejected by the same check.
 // Usage: studio_song_reason_code <repo root> <work dir>. Prints "studio_song_reason_code: OK".
 #include "mg_test_main.h"
@@ -11,11 +11,13 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <sstream>
 #include <string>
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/legacy_import.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
@@ -156,7 +158,7 @@ std::string reasonDefect(const Json& result, const std::string& errorCode) {
     return "";
 }
 
-// The MG-2870 prose of each item (FR-004: kept as it is).
+// The prose of each item (FR-004).
 std::string details(const Json& list) {
     std::string s;
     for (const auto& p : list.asArray())
@@ -195,6 +197,7 @@ std::string runCase(const Case& c, bool dryRun) {
     EXPECT(defect.empty(), tag + ": " + defect);
     EXPECT(details(r.result()["prerequisites"]) == c.detailText, tag + " prose kept: " + details(r.result()["prerequisites"]));
     EXPECT(r.result()["calls"].asInt() == 0, tag + ": 0 calls");
+    // Acceptance 7: no song branch, with and without --dry-run (MG-1379: the launch is checked before the draft is made).
     EXPECT(!hasSongBranch(dir), tag + ": no song branch");
     EXPECT(requestsOf(dir) == before, tag + ": no reservation or request was booked");
     std::printf("%s: %s %s\n", tag.c_str(), r.errCode().c_str(), r.result()["prerequisites"].dump().c_str());
@@ -202,7 +205,7 @@ std::string runCase(const Case& c, bool dryRun) {
 }
 
 void run() {
-    const std::string head = "brief:the brief was read and saved before any request;";
+    const std::string head = "brief:the brief was read; nothing was saved;";
     const std::string consentRefused = head + "consent:no consent is recorded for this provider class;budget:checked only after consent;";
     const std::string budgetRefused = head + "consent:consent is recorded for this provider class;budget:the budget session does not admit the request;";
     const std::vector<Case> cases = {
@@ -215,6 +218,41 @@ void run() {
         const std::string dry = runCase(c, true);
         runCase(c, false);
         if (c.name == "nosession") plantedSource = dry;
+    }
+    // MG-1379: after a refused launch the person records consent and a budget, and the same command starts the flow; a
+    // draft left by the refusal would stop it with studio.song.exists.
+    {
+        const std::string dir = (g_work / "noconsent-real").string();
+        EXPECT(ws({"consent", "record", "--project", dir, "--scope", "mock", "--i-agree"}).code == 0, "consent after the refusal");
+        EXPECT(ws({"budget", "set", "--project", dir, "--session", "studio", "--max-requests", "5"}).code == 0, "budget after the refusal");
+        auto again = create(dir, true);
+        EXPECT(again.code == 0 && again.result()["outcome"].asString() == "would_send", "the flow starts after the refusal: " + describe(again));
+    }
+    // Edge case: a consent record that can't be read. The refused item has the store's own code and doesn't say that no consent
+    // is recorded. The store of the test run is planted, never the person's.
+    EXPECT(consentPlaceIsGiven(), "the test run has its own consent store");
+    if (consentPlaceIsGiven()) {
+        const fs::path store = resolveConsentStorePath();
+        std::string kept;
+        {
+            std::ifstream in(store, std::ios::binary);
+            kept.assign(std::istreambuf_iterator<char>(in), {});
+        }
+        const auto put = [&store](const std::string& text) { std::ofstream(store, std::ios::binary) << text; };
+        EXPECT(!kept.empty(), "the consent store has the answers of the cases above");
+        const std::string dir = project("unreadable");
+        for (const bool dryRun : {true, false}) {
+            put("{not json");
+            auto r = create(dir, dryRun);
+            put(kept);
+            const std::string tag = std::string("unreadable") + (dryRun ? " (dry run)" : " (no dry run)");
+            EXPECT(r.code != 0 && r.errCode() == "studio.consent.store_damaged", tag + ": " + describe(r));
+            const std::string defect = reasonDefect(r.result(), r.errCode());
+            EXPECT(defect.empty(), tag + ": " + defect);
+            EXPECT(details(r.result()["prerequisites"]) == head + "consent:the consent record cannot be read;budget:checked only after consent;",
+                   tag + ": " + details(r.result()["prerequisites"]));
+            EXPECT(!hasSongBranch(dir), tag + ": no song branch");
+        }
     }
     // The admitting case: would_send, every item ok, no item carries a code.
     const std::string dir = project("admits");

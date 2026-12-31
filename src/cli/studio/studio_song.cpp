@@ -471,6 +471,32 @@ R cmdSongCreate(Invocation& inv) {
         if (auto place = placesOk(); !place.ok()) return R(place.error());
     } else {
         if (auto place = placesOk(); !place.ok()) return R(place.error());
+        // MG-1379: a new flow that will ask a provider for its plan checks consent and budget first (read-only, the same
+        // check and error as the send), so a refused launch leaves no draft branch, flow record or saved brief.
+        if (prov.provider && untilIdx >= 1) {
+            orch::PlanPromptOptions firstAsk = promptOptions;
+            firstAsk.markDefaults = true;  // MG-1965: a new flow's record is "marked" (set below)
+            const std::string model = prm["model"].isString() ? prm["model"].asString() : std::string(kDefaultRequestModel);
+            const std::string session = prm["session"].isString() ? prm["session"].asString() : std::string(kDefaultBudgetSession);
+            const orch::PlanDraft first = baseDraft(in);
+            const ai::StructuredRequest probe = orch::llmPlanRequest(first, model, orch::planTokensForLayers(first.brief.layers), {}, firstAsk);
+            // A brief that is marked private keeps its own refusal at the send (MG-4338), whatever consent says.
+            const bool toldPrivate = refusedAsPrivate(inv, probe.turns.empty() ? std::string_view() : std::string_view(probe.turns.front().text)).has_value();
+            if (auto no = toldPrivate ? std::nullopt : launchRefusal(inv, prov, probe, session)) {
+                Json er = Json::object();
+                er["draft"] = draft;
+                er["step"] = "brief";
+                er["calls"] = 0;
+                er["replies"] = Json::array();
+                er["fallback"] = Json::object();
+                er["fallback"]["used"] = false;
+                er["fallback"]["reason"] = no->error.message;
+                er["prerequisites"] = launchPrerequisites(prov.name, no->outcome == "consent_required" ? "consent" : "budget", no->error.code, false);
+                er["fallback"]["reason_code"] = no->error.code;
+                inv.errorResult = er;
+                return R(no->error);
+            }
+        }
         auto created = svc.createBranch(draft, ws::BranchKind::Draft, target, ws::Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()));
         if (!created.ok()) return R(created.error());
     }

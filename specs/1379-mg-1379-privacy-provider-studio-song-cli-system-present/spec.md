@@ -48,6 +48,15 @@ approvals.
   `reason_code` equal to `error.code`) is run once on a planted error result with prose only and must reject it, then on
   every real result and must accept it.
 
+### Session 2026-12-30
+
+The sentences of research's outside read of 2026-12-25 (ledger notes, group XX).
+
+- Q: Does every prose field stay as it is? → A: "The prose `detail` and `fallback.reason` stay as they are, except the brief item of a launch refused before a draft exists. It reads: the brief was read; nothing was saved." (FR-004)
+- Q: What does the consent item say when the consent record can't be read? → A: "Its detail reads: the consent record cannot be read. The test plants an unreadable store." (Edge Cases)
+- Q: When is a launch refused before a draft exists? → A: When a new flow asks a provider for its plan: consent and budget are looked at first, with the send's own check, so a refusal leaves no song branch (scenario 7). A resumed flow has its draft
+  already and keeps the old sentence. A brief that is marked private keeps its own refusal at the send (MG-4338).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A refused launch says which refusal it was in a form a program can read (Priority: P1)
@@ -86,7 +95,7 @@ on planted projects and reads the error results.
 ### Edge Cases
 
 - A consent store that cannot be read: the consent item is `refused` with the store's own code (the code the
-  command's error already carries), never a made-up one.
+  command's error already carries), never a made-up one. Its detail reads: the consent record cannot be read. The test plants an unreadable store.
 - A budget refusal raised while reserving (after admission) or while marking the request dispatched (only without
   `--dry-run`): the budget item carries that error's code (the same as the command's error); it takes the same single
   path as the planted refusals and is not planted separately.
@@ -104,7 +113,7 @@ on planted projects and reads the error results.
 - **FR-002**: Prerequisites with status `ok` or `not_checked` MUST NOT carry a `reason_code`.
 - **FR-003**: The error result of a consent or budget refusal MUST carry `fallback.reason_code` equal to the same code,
   beside the existing prose `fallback.reason`. Successful results and provider-failure results keep their present shape.
-- **FR-004**: The prose `detail` and `fallback.reason` MUST stay as they are; the code is added, never replaces them.
+- **FR-004**: The prose `detail` and `fallback.reason` MUST stay as they are, except the brief item of a launch refused before a draft exists. It reads: the brief was read; nothing was saved. The code is added, never replaces the prose.
 - **FR-005**: The same codes MUST appear with and without `--dry-run`.
 - **FR-006**: The change MUST NOT alter when a request is refused, sent, reserved, retried or switched: a refusal still
   sends nothing and reserves nothing, there is no automatic resend and no switch to another provider, another key or offline.
