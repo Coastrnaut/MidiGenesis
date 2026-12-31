@@ -24,7 +24,8 @@ struct DraftReopenReport {
     std::string firstError;           // Broken only: its message, terminal-safe
     RevisionId acceptedRevision;      // the accepted version: the song that is heard
     std::uint64_t acceptedSequence = 0;
-    std::string sentence;  // plain sentences for the studio, no file paths; empty for None
+    std::string sentence;   // plain sentences for the studio, no file paths; empty for None
+    std::string songHeard;  // the end of `sentence` that names the accepted version: " The song you hear is version #3."
 };
 
 // Reads the latest checkpoint of `branch` and checks its song-text draft (parse, then compile) without writing anything.
