@@ -112,7 +112,7 @@ QAction* ContextAiActions::toolbarAction(ContextActionKind kind) const {
 }
 
 void ContextAiActions::setProviderSeam(ContextProviderSeam seam, QString profile, QString model, bool mock, QString unavailable) {
-    provider_ = ContextProviderInfo{std::move(seam), std::move(profile), std::move(model), mock, std::move(unavailable), {}, {}};
+    provider_ = ContextProviderInfo{std::move(seam), std::move(profile), std::move(model), mock, std::move(unavailable), {}, {}, {}};
     bindAgain_ = {};
 }
 

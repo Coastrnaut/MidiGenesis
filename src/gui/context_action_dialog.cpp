@@ -680,6 +680,7 @@ bool ContextActionDialog::createCandidates() {
         };
         return provider_.seam(shown);
     });
+    showProviderName();
     (void)sayResult(stored);
     emit requestEnded(answersKept_);
     if (closesWhenEnded_ && answersKept_) QDialog::reject();
@@ -731,12 +732,16 @@ bool ContextActionDialog::adoptProviderNow() {
     const bool same = static_cast<bool>(now.seam) == static_cast<bool>(provider_.seam) && now.profile == provider_.profile && now.model == provider_.model;
     if (same && provider_.seam) {  // MG-5429: the account that this window has named stays the one compared with
         now.seam = provider_.seam;
-        now.goesTo = provider_.goesTo;
+        now.account = provider_.account;
     }
     provider_ = std::move(now);
+    showProviderName();
+    return !same;
+}
+
+void ContextActionDialog::showProviderName() {
     route_->setItemText(route_->findData(int(ContextRoute::Provider)), providerLabel());
     emit providerShown();
-    return !same;
 }
 
 bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
@@ -790,7 +795,8 @@ QString ContextActionDialog::statusText() const { return status_->text(); }
 
 QString ContextActionDialog::providerLabel() const {
     if (!provider_.seam) return noProviderLabel();
-    if (!provider_.goesTo.isEmpty()) return provider_.goesTo + (provider_.mock ? tr(" (mock)") : QString());
+    const QString account = provider_.account ? provider_.account->text() : QString();  // read anew: it follows a Yes to another account
+    if (!provider_.goesTo.isEmpty()) return provider_.goesTo + (account.isEmpty() ? account : QLatin1Char('.') + account) + (provider_.mock ? tr(" (mock)") : QString());
     return tr("Connected model: %1%2").arg(provider_.model.isEmpty() ? provider_.profile : provider_.model, provider_.mock ? tr(" (mock)") : QString());
 }
 

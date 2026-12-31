@@ -1,14 +1,19 @@
 // MG-5429: another account or key of the same AI is named and asks before it pays: the plan request, Start generation, the Session tab and
 // the region actions. Invented keys, a credential store in memory and a MOCK adapter behind the window's real chain; nothing reaches a provider.
+#include <QComboBox>
 #include <QLabel>
 #include <QtTest>
 
+#include "../core_standalone/session_mode_fixture.h"
 #include "ai_connection.h"
 #include "ai_song_flow.h"
+#include "context_action_dialog.h"
+#include "context_ai_actions.h"
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "mg_test_main.h"
 #include "studio_accounts.h"
+#include "pianoroll_raster.h"  // LayeredRollWidget
 #include "studio_shell.h"
 
 using namespace mg;
@@ -60,6 +65,30 @@ struct Studio : mgtest::StudioWindow {
         QTRY_VERIFY_WITH_TIMEOUT(!w->composerSession()->service()->isRunning(), 60000);
         for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
     }
+    // The window of Vary for marked bass notes, with the connected model chosen.
+    ContextActionDialog* vary() {
+        w->document()->setComposition(mgtest::modeSong(), QStringLiteral("seed"));
+        QString why;
+        if (!w->document()->flushAutosave(&why)) return nullptr;
+        std::vector<StableId> bass;
+        const auto snap = song().snapshot("main");
+        if (!snap.ok()) return nullptr;
+        for (const auto& t : snap.value().envelope.score.tracks)
+            if (t.name == "Bass")
+                for (const auto& n : t.notes)
+                    if (n.start >= 4 * mgtest::kModeBar && n.start < 6 * mgtest::kModeBar) bass.push_back(n.id);
+        if (bass.empty() || !w->studioShell()->selection().setNotes(bass)) return nullptr;
+        auto* dlg = w->findChild<ContextAiActions*>("contextAiActions")
+                        ->openAction(w->studioShell()->layeredRoll(), orch::ContextActionKind::Vary, orch::ContextTargetKind::Selection);
+        if (dlg) dlg->routeBox()->setCurrentIndex(1);  // Connected model
+        return dlg;
+    }
+    ws::WorkspaceService& song() const { return *w->document()->workspaceService(); }
+    std::vector<orch::ContextActionView> actions() const {
+        orch::SessionService sessions(song().store());
+        const auto all = orch::ContextActionService(song(), sessions).list();
+        return all.ok() ? all.value() : std::vector<orch::ContextActionView>(99);
+    }
     // While the first request is on its way the person chooses another account.
     void switchDuringTheFirstRequest(const QString& to) {
         requests.onSend = [this, to, done = std::make_shared<std::atomic<bool>>(false)] {
@@ -84,6 +113,7 @@ private slots:
     void sessionAsksForAnotherAccount();
     void runStopsAtAnotherAccount();
     void regionActionAsksForAnotherAccount();
+    void regionWindowNamesTheAccountThatPays();
 };
 
 void TestMg5429OtherAccount::planAsksForAnotherAccount() {
@@ -245,6 +275,40 @@ void TestMg5429OtherAccount::regionActionAsksForAnotherAccount() {
     (void)s.connection()->contextReply(call, shown);
     QCOMPARE(s.requests.list(), QStringList{kBob});
     QCOMPARE(s.questions.size(), 2);
+}
+
+// The window itself: it keeps the account that it named until a Yes, and names the new one after it.
+void TestMg5429OtherAccount::regionWindowNamesTheAccountThatPays() {
+    Studio s;
+    s.start(kAna);
+    if (QTest::currentTestFailed()) return;
+    s.requests.answer = "{}";  // no usable answer, so the window can ask again
+    ContextActionDialog* dlg = s.vary();
+    QVERIFY(dlg);
+    const auto names = [dlg](const QString& who) { return dlg->routeBox()->itemText(1).contains("Account: " + who + "."); };
+    QVERIFY2(names(kAna), qPrintable(dlg->routeBox()->itemText(1)));
+    QVERIFY2(dlg->refreshPreview(), qPrintable(dlg->statusText()));
+
+    QVERIFY(s.w->models()->switchAccount(kBob));
+    (void)dlg->createCandidates();  // No
+    s.asked(1, kAna, kBob);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.count(), 0);
+    QVERIFY2(names(kAna), qPrintable(dlg->routeBox()->itemText(1)));
+
+    s.answer = [] { return true; };
+    QVERIFY2(dlg->refreshPreview(), qPrintable(dlg->statusText()));
+    (void)dlg->createCandidates();
+    s.asked(2, kAna, kBob);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.list(), QStringList{kBob});
+    QVERIFY2(names(kBob), qPrintable(dlg->routeBox()->itemText(1)));
+
+    QVERIFY2(dlg->refreshPreview(), qPrintable(dlg->statusText()));
+    (void)dlg->createCandidates();  // Bob was agreed to
+    QCOMPARE(s.questions.size(), 2);
+    QCOMPARE(s.requests.list(), (QStringList{kBob, kBob}));
+    QVERIFY(names(kBob));
 }
 
 MG_QTEST_MAIN(test_mg5429_other_account, TestMg5429OtherAccount)

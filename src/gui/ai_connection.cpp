@@ -914,7 +914,7 @@ void StudioAiConnection::bindContextActions(ContextAiActions* actions) {
         },
         r.profileId, r.model, r.mock);  // MG-4048: the profile id the request validation accepts (was the consent name)
     // Ruling 317: these actions use the stored connection also when Claude Code is chosen for the AI verbs (MG-4926).
-    actions_->setRouteWords(goesTo(r) + (shown->text().isEmpty() ? QString() : QLatin1Char('.') + shown->text()), chosenVerbRoute() == "cli" ? tr("Claude Code isn't used for this action.") : QString(), bindAgain);
+    actions_->setRouteWords(goesTo(r), chosenVerbRoute() == "cli" ? tr("Claude Code isn't used for this action.") : QString(), bindAgain, shown);
 }
 
 QString recipientWords(bool claude, const QString& address, const QString& model, bool mayCharge) {

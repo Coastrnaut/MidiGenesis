@@ -54,7 +54,8 @@ public:
     void setProviderSeam(orch::ContextProviderSeam seam, QString profile, QString model, bool mock, QString unavailable = {});
     // MG-4844: what the window says about the route, and how to bind to the settings as they are stored now. The next setProviderSeam
     // drops both.
-    void setRouteWords(QString goesTo, QString note, std::function<void()> bindAgain) {
+    void setRouteWords(QString goesTo, QString note, std::function<void()> bindAgain, std::shared_ptr<AccountInUse> account = {}) {
+        provider_.account = std::move(account);
         provider_.goesTo = std::move(goesTo);
         provider_.note = std::move(note);
         bindAgain_ = std::move(bindAgain);

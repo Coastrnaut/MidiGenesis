@@ -12,9 +12,11 @@
 #include <QString>
 
 #include <functional>
+#include <memory>
 #include <optional>
 #include <vector>
 
+#include "account_in_use.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "wait_notice.h"
 
@@ -34,6 +36,8 @@ struct ContextProviderInfo {
     bool mock = false;
     QString unavailable;  // MG-4165: why no model can be used (empty when there is a seam, or when not known)
     QString goesTo;       // MG-4844: the route in words, "Goes to: Claude API, MODEL (paid)"; empty = "Connected model: ..."
+    // MG-5429: the account that the window has named, or the one that got a Yes since; shared with the seam. Empty: not known here.
+    std::shared_ptr<AccountInUse> account;
     QString note;         // MG-4844: shown under the route: a chosen Claude Code isn't used for this action
 };
 
@@ -113,6 +117,7 @@ private:
     QPushButton* cancel_ = nullptr;
     QString storedStatusText(const orch::ContextActionView& view) const;  // MG-4048
     QString providerLabel() const;
+    void showProviderName();
     bool adoptProviderNow();  // MG-4844: names the model that is connected now; true: it is another one
     bool takeOverNewModel();  // MG-4844: true when another model is connected now; the window then shows it and says so
     QString noProviderLabel() const;   // MG-4165: the route item without a model, with the reason when known
