@@ -4,7 +4,7 @@
 
 **Tests**: required (SC-001..SC-003). Feature test regex: `^backlog\.mg_3025\.` (also rerun `^backlog\.r8_208\.`, the existing preview test, unchanged)
 
-**Splits**: none. T012 (window) is outside this group's files.
+**Splits**: the Promote window (FR-005) is MG-5379. No task here touches src/gui.
 
 ## Phase 1: Setup
 
@@ -38,11 +38,10 @@
 
 - [ ] T010 Add core-step-dropped rows if the core filter drops the tests; run the interface-index check (MODE=check, "0 defects")
 - [ ] T011 Build `mg_core_tests` through the build token; run `ctest -R "^backlog\.mg_3025\.|^backlog\.r8_208\."`
-- [ ] T012 [US2] The Promote candidate window shows `detailText()` before the person chooses; Enter and Esc promote nothing; offscreen user-path test (red when the text is left out)
 
 ## Dependencies
 
-T001 -> T004, T007 (tests first) -> T002 -> T003 -> T005 -> T006 -> T008 -> T009 -> T010 -> T011; T012 after T006.
+T001 -> T004, T007 (tests first) -> T002 -> T003 -> T005 -> T006 -> T008 -> T009 -> T010 -> T011.
 
 ## Parallel opportunities
 

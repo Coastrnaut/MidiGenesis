@@ -10,7 +10,7 @@ Additive fields on the MG-2481 `PromotionPreview` (include/midigenesis/workspace
 candidate envelopes and, when a target is given, the target head; it additionally computes, per note change, the position of
 `before` with `base.score.timeMap.positionAt(start)` and of `after` with `candidate.score.timeMap.positionAt(start)`, and, with
 a target, calls `stagePromotion` (candidate_promotion.h) and lists its conflicts; the fields of a note come from `changedNoteFields`, the
-comparison of version_diff.cpp made public. The Promote window showing them (FR-005) is not in this group's files and still to be built.
+comparison of version_diff.cpp made public. The Promote window showing them (FR-005) is MG-5379.
 
 ## Technical Context
 
@@ -51,7 +51,7 @@ tests/candidate_decisions.cmake                  # backlog.mg_3025.* registratio
 
 ## Splits
 
-- None: FR-005 makes the window part of this feature. mainwindow.cpp, promoteCandidate: `detailText()` before "How to promote" (without a target) and in the question before accepting, and in place of the bare number of conflicts.
+- MG-5379: the window part of FR-005. mainwindow.cpp, promoteCandidate: `detailText()` before "How to promote" (without a target) and in the question before accepting, and in place of the bare number of conflicts.
 
 ## Complexity Tracking
 

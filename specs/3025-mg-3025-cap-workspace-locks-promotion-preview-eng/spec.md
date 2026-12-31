@@ -76,7 +76,7 @@ or lists note 9 is rejected.
 - **FR-002** (AC-1): Each listed note MUST carry its timing before and after: bar and beat (1-based) and the ticks within the beat, from that version's own meter (the base for before, the candidate for after), and its length in ticks; the side where the note is absent has no timing. When the start is not among the changed fields, the line says "same place; the bar count changed" if the two positions differ.
 - **FR-003** (AC-1): When a target branch is given, the conflicts MUST be those that staging this candidate into that target reports (the same function, not a second rule): the same items with the same reasons (both_changed, delete_modify, add_add, locked, plan_not_merged, missing_track). For a note, the kind and changed fields of each side are added. Conflicts that are not notes are listed by kind and identity.
 - **FR-004**: The existing preview fields, its states, its errors and its text MUST stay exactly as they are; the new lists and their text are additive.
-- **FR-005**: The preview MUST stay read-only: it never promotes, never merges and stores nothing. The studio's Promote candidate window MUST show this text before the person chooses; Enter and Esc promote nothing. This is part of this feature.
+- **FR-005**: The preview MUST stay read-only: it never promotes, never merges and stores nothing. The studio's Promote candidate window MUST show this text before the person chooses; Enter and Esc promote nothing. That window is MG-5379.
 - **FR-006**: If staging says there is nothing to take, the list is empty and the target counts as compared. If staging fails for another reason (no common version, content not what was chosen), the preview says that conflicts could not be checked and names the code; it never says "no conflicting edits".
 
 ### Key Entities
@@ -96,4 +96,4 @@ or lists note 9 is rejected.
 
 - Bars and beats follow each version's meter events; a beat is the meter's denominator note; tempo does not enter timing.
 - Changed notes are counted from the candidate's base (its first parent), as the preview already does; staging uses the common version of the two branches.
-- State on 2026-12-30: this branch builds the library part. The window part of FR-005 (src/gui) is outside the group's files; MG-3025 can't be recorded before it is built, here or under an MG id of its own.
+- This feature is the library part: nothing shows the preview yet. The window part of FR-005 is MG-5379.
