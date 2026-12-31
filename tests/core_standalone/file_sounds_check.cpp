@@ -119,6 +119,23 @@ midi::SmfFile bandFile(bool sounds) {
     f.tracks.push_back(track("Kick", 0, {}, 10));
     return f;
 }
+// Eight bars of three parts with roles over one chord, as song-from-source needs them; the instruments stand in the set-up track.
+midi::SmfFile sourceFile() {
+    const auto text = [](const std::string& s) { return event(0, 0xFF, std::vector<std::uint8_t>(s.begin(), s.end()), 0x01); };
+    std::vector<midi::RawTrack> tracks{setupFile().tracks[0]};
+    tracks[0].events.push_back(text(R"(mg:chord {"symbol":"C","roman":"I","root":0,"bass":-1,"length":15360,"notes":[0,4,7]})"));
+    const char* const names[] = {"Alpha", "Beta", "Gamma"};
+    const char* const roles[] = {"bass", "pad", "lead"};
+    for (int k = 0; k < 3; ++k) {
+        std::vector<midi::RawEvent> events{text("mg:role " + std::to_string(k + 1) + " " + roles[k])};
+        for (int i = 0; i < 32; ++i) {
+            events.push_back(event(i * 480, 0x90 + k, {byte(60 + i % 4), 90}));
+            events.push_back(event(i * 480 + 400, 0x80 + k, {byte(60 + i % 4), 0}));
+        }
+        tracks.push_back(track(names[k], 0, std::move(events)));
+    }
+    return fileOf(std::move(tracks));
+}
 midi::SmfFile namedFile() { return fileOf({track("Song", 0, {}), track("Bass", 0, {}, 1), track("Choir", 0, {}, 2)}); }
 
 bool sameRoles(const Composition& a, const Composition& b) {
@@ -288,7 +305,8 @@ int tracked(const std::vector<std::string>& folders) {
 int write(const std::string& folder) {
     const std::map<std::string, midi::SmfFile> made = {{"setup", setupFile()}, {"shared", sharedFile()}, {"lone", loneFile()},
                                                        {"bank", bankFile()},   {"ports", portsFile()},   {"named", namedFile()},
-                                                       {"second", secondPortFile()}, {"band", bandFile(true)}, {"plain", bandFile(false)}};
+                                                       {"second", secondPortFile()}, {"band", bandFile(true)}, {"plain", bandFile(false)},
+                                                       {"source", sourceFile()}};
     for (const auto& [name, file] : made) FS_CHECK(midi::writeFileAtomic(folder + "/" + name + ".mid", midi::writeSmf(file)).ok());
     return 0;
 }

@@ -87,6 +87,9 @@ keeps(restyled.mid "${_setup}" restyle band.mid --track Gamma --bars 1-1 --out r
 keeps(felt.mid "${_setup}" beat-feel band.mid --track Gamma --out felt.mid)
 keeps(shaped.mid "${_setup}" shape band.mid --track Gamma --strategy ex_accent_shaping --out shaped.mid)
 keeps(locked.mid "${_setup}" kick-lock band.mid --bass Alpha --drums Kick --kick-pitches 60,61,62,63 --out locked.mid)
+file(WRITE "${WORK}/plan.json" [=[{"preset": "pop", "seed": 3, "sections": [
+  {"label": "verse", "type": "verse", "bars": 8, "energy": 0.6, "roles": ["bass", "pad", "lead"], "carries_source": true}]}]=])
+keeps(built.mid "${_setup}" song-from-source source.mid --plan plan.json --out built.mid)
 # A rendered sound differs from the one of the same music without instruments.
 foreach(_song band plain)
     ok("${EXE}" render ${_song}.mid --out ${_song}.wav)
@@ -152,6 +155,15 @@ if(NOT _count EQUAL 2)
     fail("--json does not list the two files: ${out}")
 endif()
 
+# One of the two files comes back: a version with its parts only, the others are named, the version before it stays.
+ok("${WS}" reimport ports two-port1.mid)
+if(NOT "${out}" MATCHES "not in the file: Part 13 \\(version #[0-9]+ keeps it\\)" OR "${out}" MATCHES "not in the file: Part 1 " OR
+   NOT "${out}" MATCHES "\\(version #[0-9]+ [^ ]+ is kept\\)")
+    fail("reimport of one port's file: ${out}")
+endif()
+ok("${WS}" export ports --out half.mid)
+sounds(half.mid "${_want1}")
+
 # A song without a second port: one file with the same bytes, with and without --ports.
 ok("${WS}" export setup --out setup-two.mid --ports 2)
 execute_process(COMMAND ${CMAKE_COMMAND} -E compare_files "${WORK}/setup-ws.mid" "${WORK}/setup-two.mid" RESULT_VARIABLE rc)
@@ -164,8 +176,9 @@ ok("${WS}" import second.mid --into second)
 ok("${WS}" export second --out second-ws.mid)
 sounds(second-ws.mid "0:c1:P7;0:c2:P8")
 
+ok("${WS}" import ports.mid --into again)
 foreach(_n 0 33 2,5 x)
-    run("${WS}" export ports --out bad.mid --ports ${_n})
+    run("${WS}" export again --out bad.mid --ports ${_n})
     if(NOT rc EQUAL 2 OR NOT "${out}${err}" MATCHES "--ports" OR EXISTS "${WORK}/bad.mid" OR EXISTS "${WORK}/bad-port1.mid")
         fail("--ports ${_n}: ${rc} ${out}${err}")
     endif()

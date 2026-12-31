@@ -50,7 +50,7 @@ description: "Task list for MG-4868: MIDI import and export keep instruments and
 ## Phase 7: Polish
 
 - [ ] T014 [P] Say the rules, `--ports` and the need for a new import in `docs/cli/README.md` (FR-012)
-- [ ] T016 [US1] Read the song with the keeping reader in every command of `src/cli/main.cpp` that writes or plays it (`loadToWrite`), and test each in `tests/cli/midi_instruments_kept.cmake` (FR-014); `song-from-source` needs a file with chords and is checked by reading only
+- [ ] T016 [US1] Read the song with the keeping reader in every command of `src/cli/main.cpp` that writes or plays it (`loadToWrite`), and test each in `tests/cli/midi_instruments_kept.cmake` (FR-014), `song-from-source` with an invented file of eight bars and one chord
 - [ ] T017 [US2] Count no part as "without a sound" when a set-up track names its instrument later (`src/midi/smf.cpp`), tested in case `late` of `tests/core_standalone/file_sounds_check.cpp` (FR-004)
 - [ ] T015 Run the plants in `C:/GIT/MidiGenesis-tmp/w-4868/plants/`, each turns its test red, then the existing tests of import, export, re-import, sorting and the protected hashes (SC-002, SC-003): P4868-1-setup-lost → `core.file_sounds_setup`; P4868-6-writers-read-as-analysis → `cli.midi_instruments_kept`; P4868-7-later-program-uncounted → `core.file_sounds_late`; P4868-2-piano-invented → `core.file_sounds_late`; P4868-3-program-first → `core.file_sounds_order`; P4868-4-ports-dropped → `cli.midi_instruments_kept`; P4868-5-analysis-reads-it → `core.file_sounds_off`
 
@@ -65,3 +65,7 @@ T011 (`src/core/score.cpp`) and T013 (`src/cli_ws/ws_cli.cpp`) can be written be
 ## Implementation strategy
 
 US1 is the MVP; US2 needs its report. US3 and US4 stand alone.
+
+## Phase 8: Convergence
+
+- [ ] T018 Re-import one of the two port files in `tests/cli/midi_instruments_kept.cmake`: the version has the parts of that file, the message names the missing parts, the version before it stays per US4/AC4 (partial)

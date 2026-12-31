@@ -39,12 +39,6 @@ Answered by the lead or, where marked, by the author with a documented default; 
   the import of the studio window, and every command of `midigenesis` that writes or plays the song it reads: `export`, `midi-export` (without `--dialect`), `export-guided`,
   `av`, `part-clip`, `render` (also `--ab` and `--loop-bars`), `harmonize`, `restyle`, `shape`, `beat-feel`, `kick-lock` and `song-from-source` (lead, 2026-12-26). `studio` commands
   that read a MIDI file (`--input`, `--song`) keep today's reading, since recorded experiments use them. `analyze`, `score-check`, `bass-lag` and `validate` only look at the song.
-- Q: Which commands that write a file from a MIDI file are left out? (author) → A: `lanes export` and `lanes album`, which write sounds only with `--keep-sounds`; `seam-preview`;
-  `mgl decompile` and `chart-import`, which write a text; the export tools for assistants. They have readers of their own and lose the instruments of a set-up track as today.
-  The guide names them, and the lead decides on an id.
-- Q: What is a part "without a sound"? (author) → A: A part with notes for whose channel and port no track of the file has any program change, early or late.
-- Q: What comes back when one of the two files of a song from two ports is re-imported? (author) → A: A version with the parts of that file only. The parts that are missing are
-  named as left out, and the version before it stays. FR-013 is about a song that one file holds.
 - Q: Does the role of a part change when its sound comes from another track? (author) → A: No. Roles are the subject of MG-4724; a part keeps
   the role it gets today, by its name or its own program.
 - Q: What wins when a part and a set-up track both name a sound at tick 0? (author) → A: The part's own.
@@ -52,6 +46,19 @@ Answered by the lead or, where marked, by the author with a documented default; 
   A: Parts that all come from one port share no channel with another port, so one file is enough (lead's ruling; `midigenesis export`
   keeps asking for `--ports 2` there). In the second case neither file is replaced.
 - Q: What happens to a program for a channel on which nothing plays? (author) → A: It is not kept, and one line names the channels.
+
+### Session 2026-12-26
+
+After the judge's reading; answered by the lead or, where marked, by the author with a documented default.
+
+- Q: Which commands of `midigenesis` write or play the song and so keep the instruments? (lead) → A: `midi-export`, `export-guided`, `render`, `harmonize`, `restyle` and
+  `song-from-source`; by the same rule also `av`, `part-clip`, `shape`, `beat-feel` and `kick-lock` (author).
+- Q: Which commands that write a file from a MIDI file are left out? (author) → A: `lanes export` and `lanes album`, which write sounds only with `--keep-sounds`; `seam-preview`;
+  `mgl decompile` and `chart-import`, which write a text; the export tools for assistants. They have readers of their own and lose the instruments of a set-up track as today.
+  The guide names them. MG-5105 gives them one shared reader (lead).
+- Q: What is a part "without a sound"? (author) → A: A part with notes for whose channel and port no track of the file has any program change, early or late.
+- Q: What comes back when one of the two files of a song from two ports is re-imported? (author) → A: A version with the parts of that file only. The parts that are missing are
+  named as left out, and the version before it stays. FR-013 is about a song that one file holds.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -76,7 +83,9 @@ the song and in every export, and the import does not say that the file names no
    part and doesn't say that the file names no sounds.
 5. **Given** a set-up track with programs for channels 1 to 8 and parts on channels 1 to 3, **When** it is imported, **Then** one line names
    channels 4 to 8.
-6. **Given** any of these files, **When** `midigenesis analyze` or the chart import reads it, **Then** its output is today's, byte for byte.
+6. **Given** the file of scenario 1, **When** a command of FR-014 writes a MIDI file from it, **Then** that file sets 33, 48 and 81 on the three parts at tick 0 (a part
+   clip: the program of its part), and no line says that the file names no sounds. A command that renders gives another sound than for the same music without programs.
+7. **Given** any of these files, **When** `midigenesis analyze` or the chart import reads it, **Then** its output is today's, byte for byte.
 
 ---
 
@@ -95,7 +104,9 @@ instrument.
    imported and exported, **Then** no program 0 is in the written file, the last program at tick 0 on channel 1 is 40, and 50 stands at tick 960.
 2. **Given** one part that names its first program at tick 960 and no other program on its channel, **When** the file is imported and
    exported, **Then** the written file has no program before tick 960.
-3. **Given** the song of scenario 2, **When** the person sets an instrument for the part, **Then** the written file has that program at tick 0.
+3. **Given** a set-up track that names a part's first program shortly after tick 0, **When** the file is imported, **Then** no line counts that part as one without a sound,
+   and no program is written before that tick.
+4. **Given** the song of scenario 2, **When** the person sets an instrument for the part, **Then** the written file has that program at tick 0.
 
 ---
 
@@ -134,7 +145,9 @@ writes them.
    `-port2.mid`, both are named in the output and in `--json`, and each part has its channel and program from the source file.
 3. **Given** one of the two files exists, **When** the command runs without `--overwrite`, **Then** it refuses and writes neither. When one of
    them cannot be written, neither is replaced.
-4. **Given** a song whose parts all come from one port, the first or the second, **When** it is exported with or without `--ports 2`, **Then** one file with today's
+4. **Given** the two files of scenario 2, **When** one of them is re-imported, **Then** the new version holds the parts of that file, the message names the others as left out,
+   and the version before it stays.
+5. **Given** a song whose parts all come from one port, the first or the second, **When** it is exported with or without `--ports 2`, **Then** one file with today's
    bytes is written under the given name.
 
 ### Edge Cases
@@ -173,9 +186,9 @@ writes them.
 - **FR-011**: Existing files MUST be replaced only with `--overwrite`; this holds for each of the files. No file may lie in the song's folder.
 - **FR-012**: The guide MUST say these rules, and that a song that was imported before this change needs a new import to have its instruments
   and the order of bank and program.
-- **FR-014**: Every command of `midigenesis` that writes or plays the song it reads (listed in the clarifications) MUST read it as FR-001 to FR-005 say.
 - **FR-013**: A re-import MUST read the returned file and the song's own export in the same way, so that an unchanged song is still refused as
   "the same music". A song from several ports comes back in several files; one of them alone gives a version with its own parts only, and the guide MUST say so.
+- **FR-014**: Every command of `midigenesis` that writes or plays the song it reads (listed in the clarifications) MUST read it as FR-001 to FR-005 say.
 
 ## Success Criteria *(mandatory)*
 
@@ -193,7 +206,7 @@ writes them.
 - The instrument that a player uses for a channel without a program is its own matter; the program writes none and invents none.
 - `midigenesis_ws export` keeps its exit codes: a refused export of this kind ends as other export failures do.
 - The export tool for assistants (`exportSong` over MCP) returns one MIDI file and has no place for a second one. It is not part of this
-  feature and is reported to the lead.
+  feature: MG-4959 (the second port) and MG-5105 (the instruments of a set-up track).
 - The studio window's own export already uses the channel plan (MG-3591).
 - Program changes after tick 0 but before the first note of a part are kept at their tick, as today. Which of them says the role is MG-4724.
 
