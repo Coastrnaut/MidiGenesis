@@ -162,6 +162,9 @@ QString difference(const Reopened& a, const Reopened& b) {
     return {};
 }
 
+// The role and scope of the task that the child runs, the first of the program's own plan, written down here.
+const std::string kFormTask = R"(form_specialist {"key":"form@song","kind":"form","queue":0,"region":{"song":true},"schema":"mg.task.plan/1"})";
+
 // The child's song at `stage`, written down here: (start, duration, pitch, velocity), one track.
 std::vector<std::array<qint64, 4>> expectedNotes(const QString& stage) {
     const qint64 shift = stage == QStringLiteral("edited") ? 2 : 0;
@@ -201,9 +204,9 @@ private slots:
                 std::vector<std::string> requests;
                 for (const auto& line : r->queues)
                     if (line.rfind("request ", 0) == 0) requests.push_back(line);
-                QCOMPARE(requests, std::vector<std::string>{"request melody bars 1-4 unknown: retry abandon"});
+                QCOMPARE(requests, std::vector<std::string>{"request " + kFormTask + " unknown: retry abandon"});
             }
-        if (stage == QStringLiteral("receipt")) QCOMPARE(b->queues.front(), std::string("proposal melody bars 1-4 pending"));
+        if (stage == QStringLiteral("receipt")) QCOMPARE(b->queues.front(), "proposal " + kFormTask + " pending");
     }
 
     void comparisonNoticesDifferences() {
