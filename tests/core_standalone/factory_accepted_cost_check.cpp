@@ -86,12 +86,32 @@ std::string codeOf(const fs::path& run, bool usePicks = false) {
     return r.ok() ? "" : r.error().code;
 }
 
+// What is wrong in a report of storyRun, against the figures added up by hand; empty when all are right.
+std::string wrongInStory(const AcceptedCostReport& r) {
+    if (r.songs.size() != 2) return "not two songs";
+    if (!sameAmount(r.songs[0].song.usdEq, 0.60)) return "song 1 is " + std::to_string(r.songs[0].song.usdEq) + ", not 0.60";
+    if (r.songs[0].song.attempts != 3) return "song 1 is not three attempts";
+    if (!sameAmount(r.songs[1].song.usdEq, 0.25)) return "song 3 is not 0.25";
+    if (!sameAmount(r.total.usdEq, 1.40)) return "the total is " + std::to_string(r.total.usdEq) + ", not 1.40";
+    return r.total.attempts == 6 ? "" : "the total is not six attempts";
+}
+
 void songsAndRun(const fs::path& root) {
     const fs::path run = root / "story";
     storyRun(run);
     auto r = read(run);
     check(r.songs.size() == 2 && r.cells == 3, "songs 1 and 3 are accepted");
     if (r.songs.size() != 2) return;
+    check(wrongInStory(r).empty(), "the report is right: " + wrongInStory(r));
+    // US1 scenario 3, SC-002: reports made up here that count only the accepted attempts, per song and in the total. Neither passes.
+    AcceptedCostReport onlyAccepted = r;
+    for (auto& s : onlyAccepted.songs) s.song = s.acceptedAttempt;
+    check(wrongInStory(onlyAccepted) == "song 1 is 0.300000, not 0.60", "only the accepted attempt of a song: " + wrongInStory(onlyAccepted));
+    AcceptedCostReport onlyAcceptedTotal = r;
+    onlyAcceptedTotal.total = r.songs[0].acceptedAttempt;
+    onlyAcceptedTotal.total.usdEq += r.songs[1].acceptedAttempt.usdEq;
+    onlyAcceptedTotal.total.attempts += r.songs[1].acceptedAttempt.attempts;
+    check(wrongInStory(onlyAcceptedTotal) == "the total is 0.550000, not 1.40", "only the accepted attempts in the total: " + wrongInStory(onlyAcceptedTotal));
     check(sameAmount(r.songs[0].song.usdEq, 0.60) && r.songs[0].song.attempts == 3 && sameAmount(r.songs[0].acceptedAttempt.usdEq, 0.30), "song 1: 0.60 with its two retries, 0.30 alone");
     check(r.songs[1].cell == 3 && sameAmount(r.songs[1].song.usdEq, 0.25) && sameAmount(r.songs[1].acceptedAttempt.usdEq, 0.25), "song 3: 0.25 and 0.25");
     check(sameAmount(r.total.usdEq, 1.40) && r.total.attempts == 6 && sameAmount(r.discards.usdEq, 0.55) && r.discards.attempts == 2 && r.discardedCells == 1, "total 1.40, thrown away 0.55");
