@@ -36,6 +36,19 @@ Result<QString> validateApiKey(const QString& raw) {
     return key;
 }
 
+Result<QString> validateCompatibleToken(const QString& raw) {
+    const QString token = raw.trimmed();
+    bool allowed = !token.isEmpty() && token.size() <= kMaxCompatibleTokenLength;
+    for (const QChar c : token) allowed = allowed && c.unicode() >= 0x21 && c.unicode() <= 0x7e;
+    if (!allowed)
+        return Result<QString>::fail("cred.token_invalid", "a server token has 1 to 512 characters from ! to ~, without spaces");
+    return token;
+}
+
+Result<QString> validateStoredSecret(const QString& target, const QString& secret) {
+    return target.startsWith(QLatin1String(kCompatibleTokenPrefix)) ? validateCompatibleToken(secret) : validateApiKey(secret);
+}
+
 Result<QString> validateClaudeApiKey(const QString& raw) {
     std::string utf8 = raw.trimmed().toStdString();
     auto v = mg::ai::validateClaudeKey(utf8);
@@ -147,7 +160,7 @@ Result<bool> WindowsCredentialStore::holds(const QString& target) const {
 
 Result<bool> WindowsCredentialStore::write(const QString& target, const QString& secret) {
     if (!api_) return Result<bool>::fail("cred.unsupported", "secure credential storage is only available on Windows");
-    auto v = validateApiKey(secret);
+    auto v = validateStoredSecret(target, secret);
     if (!v) return Result<bool>::fail(v.error().code, v.error().message);
     if (const auto refused = mg::ai::credentialRefusal(target.toStdString())) return *refused;
     if (const unsigned long err = api_->write(target, v.value()))

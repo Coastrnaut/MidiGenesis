@@ -65,7 +65,7 @@ Result<bool> KeychainCredentialStore::holds(const QString& target) const {
 }
 
 Result<bool> KeychainCredentialStore::write(const QString& target, const QString& secret) {
-    auto v = validateApiKey(secret);
+    auto v = validateStoredSecret(target, secret);
     if (!v) return Result<bool>::fail(v.error().code, v.error().message);
     if (const auto refused = mg::ai::credentialRefusal(target.toStdString())) return *refused;
     if (!backend_) return Result<bool>::fail("cred.keychain_unavailable", unavailableMessage());
