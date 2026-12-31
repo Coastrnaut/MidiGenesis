@@ -174,7 +174,7 @@ int stagedWithReason(const ComposerSessionService& svc) {
 }
 
 void waitIdle(ComposerSessionService& svc) {
-    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
     QCoreApplication::processEvents();
 }
 

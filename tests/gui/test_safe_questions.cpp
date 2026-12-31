@@ -772,7 +772,7 @@ void TestSafeQuestions::importedSongInTheComposerSession() {
         p.providerCalls = 8;
         Person person(a, QStringLiteral("MIDI file"));
         QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), p, paid), qPrintable(svc.statusText()));
-        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
         ONE_QUESTION(person, a);
         QVERIFY2((paid->calls > 0) == (a == Answer::Yes), nameOf(a));
         QCOMPARE(QFile::exists(d.filePath(QStringLiteral("send-rights.jsonl"))), a == Answer::Yes);
@@ -1108,7 +1108,7 @@ void TestSafeQuestions::consentDialogOfTheComposerSession() {
         panel->durationBox()->setValue(30);
         Person person(a, QStringLiteral("consent dialog"));
         const bool started = panel->startFromBrief();
-        QTRY_VERIFY_WITH_TIMEOUT(!panel->isRunning(), 120000);
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->isRunning() && !panel->service()->endNotToldYet(), 120000);
         QVERIFY2(started && person.asked == 1, qPrintable(QLatin1String(nameOf(a)) + QStringLiteral(": ") + panel->statusText()));
         ONE_QUESTION(person, a);
         QVERIFY2((t.claude->calls > 0) == (a == Answer::Yes), nameOf(a));
@@ -1211,7 +1211,7 @@ void TestSafeQuestions::answerLost() {
     QTRY_VERIFY_WITH_TIMEOUT(first->waiting.load(), 120000);
     svc.cancel();
     first->release = true;
-    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
     QCoreApplication::processEvents();
     // The power fails here: the turn is recorded as sent, and no answer follows.
     const auto open = orch::openRunLoops(store, svc.runId().toStdString());
@@ -1232,7 +1232,7 @@ void TestSafeQuestions::answerLost() {
     for (const Answer a : kAnswers) {
         Person person(a, QStringLiteral("its answer was not saved"));
         const bool resumed = svc.resumeRun(paid);
-        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
         ONE_QUESTION(person, a);
         QCOMPARE(resumed, a == Answer::Yes);
         QVERIFY2((paid->calls > 0) == (a == Answer::Yes), nameOf(a));

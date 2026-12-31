@@ -1820,7 +1820,7 @@ void TestAiSongFlow::runThatCouldNotBeNotedIsTold() {
         NoApprovals full(p.dir.filePath("locks.mgworkspace"), orch::kLlmPlanRunEvent);
         QVERIFY(full.ok);
         QVERIFY2(p.flow->approvePlan(), qPrintable(p.flow->statusText()));
-        QTRY_VERIFY_WITH_TIMEOUT(!p.w->composerSession()->service()->isRunning(), 60000);
+        QTRY_VERIFY_WITH_TIMEOUT(!p.w->composerSession()->service()->isRunning() && !p.w->composerSession()->service()->endNotToldYet(), 60000);
         settle();
         QVERIFY2(p.flow->statusText().contains("could not note that this plan's generation has run"), qPrintable(p.flow->statusText()));
         QVERIFY(!p.flow->canStartGeneration());

@@ -54,7 +54,7 @@ private:
 };
 
 void waitIdle(ComposerSessionService& s) {
-    QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning(), 120000);
+    QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning() && !s.endNotToldYet(), 120000);
     QCoreApplication::processEvents();
 }
 bool logHas(const orch::Coordinator* c, const std::string& text) {

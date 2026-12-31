@@ -43,7 +43,7 @@ bool namesBass(const QString& text, const QString& section) {
            text.indexOf(QStringLiteral("so tresillo_bass played"), at) > at;
 }
 void waitIdle(ComposerSessionService& s) {
-    QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning(), 60000);
+    QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning() && !s.endNotToldYet(), 60000);
     QCoreApplication::processEvents();
 }
 QString shownStatus(const ComposerSessionPanel& panel) {

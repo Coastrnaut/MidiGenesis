@@ -201,8 +201,9 @@ ComposerSessionService::StartParams withModel(bool tools) {
 }
 ComposerSessionService::StartParams toolsOff() { return withModel(false); }
 
+// Until the window has the result too: isRunning() turns false on the run's thread, before the end is told here and the text is set.
 void waitIdle(ComposerSessionService& s) {
-    QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning(), 120000);
+    QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning() && !s.endNotToldYet(), 120000);
     QCoreApplication::processEvents();
 }
 
