@@ -2406,6 +2406,17 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_5309.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4878: requests to a model on this computer from a song without a song folder (tests/gui/test_mg4878_local_requests.cpp).
+    foreach(_slot "endedWithAnUndecidedAnswer" "endedDuringTheRequest" "decidedAnswersAreNotNamed" "noNoticeAfterANormalEnd" "claudeHasItsOwnNotice"
+                "oneRowPerRequest" "goesOnWithoutARecord" "aFolderKeepsItsOwnRecord" "privatePartsNameTheLastOne" "closingAsks")
+        string(TOLOWER ${_slot} _name)
+        add_test(NAME backlog.mg_4878.${_name} COMMAND mg_studio_tests test_mg4878_local_requests ${_slot})
+        set_tests_properties(backlog.mg_4878.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4878_local_requests)
+        set_tests_properties(test_mg4878_local_requests PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
     if(TEST test_mg5309_compose_record)
         set_tests_properties(test_mg5309_compose_record PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 1800)
     endif()
