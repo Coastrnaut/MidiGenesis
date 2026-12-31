@@ -2108,6 +2108,17 @@ target_link_libraries(validity_budget_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(validity_budget_check)
 add_test(NAME backlog.mg3066.ac01_max_seconds_incomplete COMMAND mg_core_tests validity_budget_check)
 set_tests_properties(backlog.mg3066.ac01_max_seconds_incomplete PROPERTIES PASS_REGULAR_EXPRESSION "validity_budget_check: OK" TIMEOUT 600)
+# MG-2998 backlog.mg_2998.fr004_take_back: `studio metrics batch --coverage` when a save fails after both places were found free: a new
+# report is taken back with the table, and an older pair is told apart. Qt-free, in process.
+mg_test_program(mg_core_tests coverage_take_back_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/metrics_batch/coverage_take_back_check.cpp)
+target_link_libraries(coverage_take_back_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(coverage_take_back_check)
+add_test(NAME backlog.mg_2998.fr004_take_back COMMAND mg_core_tests coverage_take_back_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/reference.mid"
+    "${CMAKE_CURRENT_BINARY_DIR}/mg2998_take_back")
+set_tests_properties(backlog.mg_2998.fr004_take_back PROPERTIES PASS_REGULAR_EXPRESSION "coverage_take_back_check: OK" TIMEOUT 300)
+add_test(NAME backlog.mg_2998.fr004_one_file COMMAND mg_core_tests coverage_take_back_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/reference.mid"
+    "${CMAKE_CURRENT_BINARY_DIR}/mg2998_one_file" one_file)
+set_tests_properties(backlog.mg_2998.fr004_one_file PROPERTIES PASS_REGULAR_EXPRESSION "coverage_take_back_check: OK one_file" TIMEOUT 300)
 # MG-3572 FR-012, MG-3574 FR-010 cli.studio_chart_paths: the sealed-folder refusals (exit 7, before any file is read) and the kept
 # --out file of studio chart parity, manifest and corpus. Qt-free, in process; made-up files in a work folder of its own.
 mg_test_program(mg_core_tests chart_paths_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/chart/chart_paths_check.cpp)

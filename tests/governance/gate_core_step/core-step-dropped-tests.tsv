@@ -566,6 +566,7 @@ backlog.mg3335.note_length_velocity	same test, same sources, runs in test-releas
 backlog.mg3335.note_off_order	same test, same sources, runs in test-release	yes
 backlog.mg3335.order_in_tick	same test, same sources, runs in test-release	yes
 backlog.mg3335.order_no_conflict	same test, same sources, runs in test-release	yes
+backlog.mg3335.order_rules	same test, same sources, runs in test-release	yes
 backlog.mg3335.order_unknown	same test, same sources, runs in test-release	yes
 backlog.mg3335.sysex_order	same test, same sources, runs in test-release	yes
 backlog.mg3350.ac01_pitch_request_met	same test, same sources, runs in test-release	yes
@@ -635,6 +636,8 @@ backlog.mg_2992.ac01_label_and_boundary	same test, same sources, runs in test-re
 backlog.mg_2996.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.mg_2998.ac01_eligible_missing_condition	same test, same sources, runs in test-release	yes
 backlog.mg_2998.ac01_planted	same test, same sources, runs in test-release	yes
+backlog.mg_2998.fr004_one_file	same test, same sources, runs in test-release	yes
+backlog.mg_2998.fr004_take_back	same test, same sources, runs in test-release	yes
 backlog.mg_2998.sc03_time	same test, same sources, runs in test-release	yes
 backlog.mg_3022.ac01_intended_and_actual	same test, same sources, runs in test-release	yes
 backlog.mg_3022.ac01_planted_report_rejected	same test, same sources, runs in test-release	yes

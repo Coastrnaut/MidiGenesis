@@ -127,6 +127,7 @@ Tests first; each planted pair fails on the code before.
 - [ ] T015 Run the feature regex and `cli.r7_smf` in a build; record only after both are green in a gate.
   Generated list to renew: tests/resources/generated/reference/cli/command-catalog.md
   (the description of `layers` in `smf diff` names the outcome `order_unknown`).
+  The hand edit of that line is taken back; cmake/regen_generated.cmake writes it from the build, in the last commit of the branch.
 
 ### Ruling 453 (built 2026-12-31): the conflict test instead of the orders of the tracks
 
@@ -135,4 +136,15 @@ Tests first; each planted pair fails on the code before.
   `sysex_order` (SysEx in one track and a program in another) in tests/core_standalone/smf_layers_check.cpp. Wrong programs they catch: the
   permutations of the tracks (the bank example `identical`, six tracks `order_unknown`); every shared tick unknown (split drums).
 - [ ] T017 The conflict test in src/midi/smf_layers.cpp. Plant, as a patch outside the repository
-  (C:/GIT/MidiGenesis-tmp/spec-handover/planted-3335-permutations.patch): the permutations of 662145894b; T016 must be red with it.
+  (C:/GIT/MidiGenesis-tmp/spec-handover/planted-3335-permutations.patch): the permutations of 662145894b; T016 must be red with it. The
+  red run uses the approved patch planted-group4-part1-old-code.patch instead, which holds the same older smf_layers.cpp (662145894b).
+
+- [ ] T018 The six points that the outside read of 2026-12-31 found without a test, in case `order_rules` of
+  tests/core_standalone/smf_layers_check.cpp (one printed line per rule), and one `order_unknown` answer through the program (cli.r7_smf
+  L3). Wrong programs they catch: a program change that doesn't read bank 0 or 32; a note-off that doesn't read controller 66;
+  equal note-ons, or note-offs only, taken for a conflict; any of controllers 96, 97 and 120 to 127 left out of point d (the partner is
+  a volume, because against a note-on point b finds them too); two SysEx in two tracks passed over; a SysEx and its events in one track
+  called `order_unknown` between format 0 and 1. Written, not built.
+
+First run 2026-12-31 (logs C:/GIT/MidiGenesis-tmp/group-logs/g4p1/): test-1.log, all 22 `backlog.mg3335.*` cases and `cli.r7_smf` green, the ruling 453 cases with them. The planted old code (T017)
+is still to run.

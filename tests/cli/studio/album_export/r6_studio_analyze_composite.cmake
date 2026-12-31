@@ -109,8 +109,13 @@ set(_pin_legacy_v5 "acc882c3f75473b6429683fc84bd8fbc1f0510e04658aea7ae22ae1d564f
 set(_pin_legacy_jazz_v5 "8120b8d672866365d8c8f1db896bd911bcf8f24b52118d202d21797b00978714")
 # Version 6: the context report of MG-3000 rounds its shares to four decimals; everything else is unchanged (checked: without
 # the "context" key both programs give the same text, with and without --weights jazz).
-set(_pin_legacy "63468d6dcd15161d7b945c06094b1f57f017a22fd47d2e0cc8985d87f00f7c70")
-set(_pin_legacy_jazz "865ec9eb0ce5a5587c394c93bca1bc7d3c6122bfd78d349f7d9083b5c6b9bacf")
+set(_pin_legacy_v6 "63468d6dcd15161d7b945c06094b1f57f017a22fd47d2e0cc8985d87f00f7c70")
+set(_pin_legacy_jazz_v6 "865ec9eb0ce5a5587c394c93bca1bc7d3c6122bfd78d349f7d9083b5c6b9bacf")
+# Version 7: MG-3378 counts a pedal beat only while the pedal still holds the last note, and says so in the "about" text of the playing
+# report. Fixture a has no pedal, so its pedal values stay 0 and that text is the only difference (checked: putting the version 6 text
+# back gives version 6 exactly, with and without --weights jazz).
+set(_pin_legacy "aebcf255c07ecd09405cc0881bfd5e11ed54a341800d177611e14d0ce6be10c3")
+set(_pin_legacy_jazz "b788e1ece82aa87408ee23f93c3569abf4268d127355fb9276bd80e69f3bc7f2")
 
 # ---- fixtures ----
 run("${LEGACY}" o rc generate --preset techno --seed 7 --project "${WORK}/a.mgproj" --out "${WORK}/a.mid")

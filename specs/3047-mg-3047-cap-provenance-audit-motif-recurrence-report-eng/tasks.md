@@ -56,3 +56,5 @@ on a later place are on main (c7291e2340, the same change as 27cb22459d) and are
 - [ ] T012 [US1] Quarter and four times speed in `recallChanges` (src/analysis/hook_recurrence.cpp).
 - [ ] T013 Run the feature and regression regexes in a build. Wrong programs that T011 catches: three speeds kept; the two new words
   exchanged. Generated lists to renew: none (the catalogue names `changes` without its words).
+
+First run 2026-12-31 (logs C:/GIT/MidiGenesis-tmp/group-logs/g4p1/): test-1.log green.

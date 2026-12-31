@@ -75,6 +75,8 @@ unknown) and the most frequent reason seen with its count.
 - **FR-003**: Counts MUST be derived from the same rows as the table, so they agree with the table's status columns. For every metric, eligible + missing + not scored MUST equal the table's row count.
 - **FR-004**: The report carries the table's scorer digest, the row count, the unit and `# table_sha256 <hex>`, the SHA-256 of the exact table
   bytes of the same run. A report whose table_sha256 differs from the table beside it belongs to another run.
+  `--coverage` and `--out` that are one file, also by another letter case where the disk ignores it, by "./" or by a link, are refused
+  before anything is written; so is a report over the list or over a song that the command reads.
 - **FR-005**: Without the request, every output stays byte-identical; no metric value, registry row, CHART input or stored song changes; offline.
 
 ### Key Entities

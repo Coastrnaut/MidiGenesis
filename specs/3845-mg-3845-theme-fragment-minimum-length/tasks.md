@@ -45,3 +45,5 @@ MVP: T002, T003, T004. Then the v1 proof, the naming and the planted runs.
   program it catches: a fixed "version 1: 2".
 - [ ] T011 `themeFragmentMinimumV2`, `ThemeSearchReport::callerMinFragmentNotes` and the change text in src/analysis/theme_search.cpp.
 - [ ] T012 Run the feature regex in a build. Generated lists to renew: none (no schema name, command or tool changes). Way in: MG-3970.
+
+First run 2026-12-31 (logs C:/GIT/MidiGenesis-tmp/group-logs/g4p1/): test-1.log green.
