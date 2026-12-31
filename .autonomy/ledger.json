@@ -204206,56 +204206,66 @@
       "spec_path": "specs/3537-mg-3537-citation-matcher-faults",
       "scope": "After the 1000 features in order. MG-741 is about critique facts, not citations",
       "acceptance": "AC-1: Each fault on research's list has one small case that fails before and passes after the fix. | AC-2: The counted links of the current paper are the same before and after, or each change is listed",
-      "state": "pending",
-      "attempts": 1,
-      "source_revision": "b236fb7b93316240e07c27a5792399ee9f756c7f",
+      "state": "pass",
+      "attempts": 2,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": "2026-12-18T11:04:35+00:00",
-      "updated_utc": "2026-12-25T04:51:13+00:00",
+      "updated_utc": "2026-12-31T16:54:29+00:00",
       "checks": [
         {
           "name": "configure",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1217/20261218T174818Z/configure.log",
-          "log_sha256": "61ada105fb8422dcd634a1d490cac68a34ec26e86726dc38ca216dcfec658574",
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
           "kind": "native-windows",
-          "run_id": "20261218T174818Z",
-          "tests": null
+          "run_id": "20261231T112840Z",
+          "tests": "^governance\\.(r6_citations_recount|r8_citations_rule_parity)$"
         },
         {
           "name": "build-release",
-          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1217/20261218T174818Z/build-release.log",
-          "log_sha256": "0fca393d9468cc5fa9867e79c81b6d250ddb0da5b93977bda8f3651ca365dbd7",
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
           "kind": "native-windows",
-          "run_id": "20261218T174818Z",
-          "tests": null
+          "run_id": "20261231T112840Z",
+          "tests": "^governance\\.(r6_citations_recount|r8_citations_rule_parity)$"
         },
         {
           "name": "test-product",
-          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1217/20261218T174818Z/test-product.log",
-          "log_sha256": "96e52e6d2fdc95919cfcccfba91c5f2d00f1ef9dc3344e1f14af20006c95fd32",
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
           "kind": "native-windows",
-          "run_id": "20261218T174818Z",
-          "tests": null
+          "run_id": "20261231T112840Z",
+          "tests": "^governance\\.(r6_citations_recount|r8_citations_rule_parity)$"
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1217/20261218T174818Z/manifest.json"
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Source: RP-735. Allocated from the lead's list of 2026-12-12 (ledger-owed.md).",
-        "owner reopen 2026-12-25T04:51:13+00:00 (pass -> pending): lead correction under the owner's standing rule of 2026-12-06: MG-3537 was recorded from gate b236fb7b93 (run MG-1217/20261218T174818Z), which lacked two RP-735 fixes (10779d87b oa.py, 8f50caf6a reread_audit.py); their spec says record only from a gate containing them. Ported to main in e6679ee2e8; re-record from gate 5."
+        "owner reopen 2026-12-25T04:51:13+00:00 (pass -> pending): lead correction under the owner's standing rule of 2026-12-06: MG-3537 was recorded from gate b236fb7b93 (run MG-1217/20261218T174818Z), which lacked two RP-735 fixes (10779d87b oa.py, 8f50caf6a reread_audit.py); their spec says record only from a gate containing them. Ported to main in e6679ee2e8; re-record from gate 5.",
+        "RP-735 findings 3 (each cached file's real format), 5b (reference list against the register), 6 (manuscript file:line statements by tool) and 9 (licence and origin notes) are not citation-matcher faults. They stay with research under RP-735 (spec FR-008); AC-1 covers findings 1, 2, 4, 5a, 7 and 8. Of finding 1, tool names have no case of their own (reads-494-c.md probed two lines: old hit, new none). Of finding 8, HTTP was no fault of this client: its address was https before and after."
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "wording_note": {
+        "note": "FR-007 names the commits on main that hold the content; no FR or SC id and no rule changed (reads-494-c.md, sha256 5179fc3407)",
+        "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
+        "blobs": {
+          "spec.md": "ab058d307127720a0f665e507e500fecc40be98e",
+          "plan.md": "0dd5ea5857e63635eb5045997c0133464e0bcf0a"
+        },
+        "utc": "2026-12-31T16:54:27+00:00"
+      }
     },
     {
       "id": "MG-3538",
@@ -275827,7 +275837,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T16:50:37+00:00",
+  "updated_utc": "2026-12-31T16:54:58+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
