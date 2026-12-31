@@ -4262,11 +4262,13 @@ bool MainWindow::switchBranchInteractive(const QString& chosen) {
         statusBar()->showMessage(tr("Branch not switched (%1): %2").arg(QString::fromStdString(kept.error().code), QString::fromStdString(kept.error().message)));
         return false;
     }
+    if (shell_) (void)shell_->saveViewSession();  // each branch has its own stored view
     QString why;
     if (!doc_->switchBranch(target, nullptr, &why)) {
         statusBar()->showMessage(tr("Branch not switched (%1): %2").arg(doc_->lastErrorCode(), why));
         return false;
     }
+    if (shell_) (void)shell_->restoreViewSession(true);
     if (mgl_ && !(notStored && doc_->workspaceReadOnly()) && mgl_->planText() != stored()) mgl_->setPlanText(stored());
     statusBar()->showMessage(tr("Active branch: %1. Work prepared for other branches stays with them.").arg(doc_->activeBranch()));
     updateSaveBadge();

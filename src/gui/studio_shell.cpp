@@ -2766,7 +2766,7 @@ void StudioShell::showPlace(int track, Tick tick, int pitch) {
     w_->statusBar()->showMessage(tr("Finding at bar %1.").arg(bar + 1));
 }
 
-bool StudioShell::restoreViewSession() {
+bool StudioShell::restoreViewSession(bool keepPage) {
     viewReady_ = false;
     viewMessage_.clear();
     refusedView_.reset();  // MG-1620: a newly opened song shows its own refusal
@@ -2787,6 +2787,12 @@ bool StudioShell::restoreViewSession() {
     if (text) {
         auto view = shell::decodeViewSession(*text);
         if (view.ok()) {
+            if (keepPage) {
+                const shell::ViewSession now = captureViewSession();
+                view->workspace = now.workspace;
+                view->level = now.level;
+                view->inspectorVisible = now.inspectorVisible;
+            }
             applyViewSession(view.value());
             applied = true;
             viewMessage_ = tr("The view of this song was restored.");
