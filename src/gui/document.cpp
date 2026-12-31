@@ -80,6 +80,10 @@ std::uint64_t versionKey(const Composition& c) {
 
 // Owned in destruction-safe order: the bridge refers to the service, the service to the store; the lock outlives both.
 struct StudioDocument::WorkspaceLink {
+    const std::uint64_t number = [] {  // see openedSongNumber
+        static std::atomic<std::uint64_t> last{0};
+        return ++last;
+    }();
     // MG-547: the workspace writer thread with its own connection; stores completed edits off the UI thread (debounce
     // > 0). Null for a read-only or non-durable workspace or when it could not start (then stores stay synchronous).
     std::unique_ptr<ws::WriterQueue> writer;
@@ -577,6 +581,8 @@ PrivateMarks StudioDocument::presentPrivateMarks() const {
     const PrivateMarks own = privateMarksOf(comp());
     return ws_ ? joinPrivateMarks(own, ws_->service->presentPrivateMarks().marks) : own;
 }
+
+std::uint64_t StudioDocument::openedSongNumber() const { return ws_ ? ws_->number : 0; }
 
 std::function<PrivateMarks()> StudioDocument::privateMarksSource() const {
     if (ws_) {

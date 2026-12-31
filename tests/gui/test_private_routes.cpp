@@ -715,13 +715,28 @@ void TestPrivateRoutes::closed_copy_window() {
     auto* roll = s.w->findChild<LayeredRollWidget*>();
     QVERIFY(roll);
     roll->adoptSelection({doc->comp().tracks[0].notes[0].id});
-    QVERIFY(roll->copySelection() && !roll->clipboard().isPrivate);
+    QVERIFY(roll->copySelection() && !roll->clipboard().isPrivate && !roll->clipboard().fromClosedSong);
     QVERIFY(pc::closeAsRestoredCopy(doc->workspaceService()->store()));
     QVERIFY(doc->presentPrivateMarks().uncheckedCopy && !hasPrivateMarks(doc->comp()));
     QCOMPARE(recovered("closed").state, PrivateState::Unreadable);
-    QVERIFY(roll->copySelection() && roll->clipboard().isPrivate);
+    QVERIFY(roll->copySelection() && !roll->clipboard().isPrivate && roll->clipboard().fromClosedSong);
+    const auto notes = [&] {
+        std::size_t n = 0;
+        for (const auto& t : doc->comp().tracks) n += t.notes.size();
+        return n;
+    };
+    const auto before = notes();
+    QVERIFY2(roll->pasteAtBar(roll->nextPasteBar()), qPrintable(roll->statusText()));
+    QVERIFY(notes() > before && !hasPrivateMarks(doc->comp()));  // within the closed song itself: no new mark
     const auto plan = doc->planStatus().planText;
     QVERIFY(plan.isEmpty() || isPrivateText(plan.toStdString()));
+    // Another song: the same notes are marked where they are pasted.
+    QVERIFY(doc->attachWorkspace(d.filePath("another.mgworkspace")).ok());
+    QVERIFY(s.set(chartSong()) && !doc->presentPrivateMarks().any());
+    const auto there = notes();
+    QVERIFY2(roll->pasteAtBar(4), qPrintable(roll->statusText()));
+    QVERIFY(notes() > there);
+    QCOMPARE(int(privateMarksOf(doc->comp()).state), int(PrivateState::Some));
 }
 
 // A song with a damaged history record: named, its files are closed too, "Settle" doesn't say that it is settled, and one press opens it.

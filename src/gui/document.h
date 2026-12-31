@@ -268,6 +268,8 @@ public:
     // MG-4303: the private marks that hold for this song now, on every branch of its folder. Never fails: what can't be read is
     // private.
     PrivateMarks presentPrivateMarks() const;
+    // Another number for every song folder that is opened, also when the same one is opened again; 0 without a folder.
+    std::uint64_t openedSongNumber() const;
     // The same question for later and for any thread, about the song that is shown now, also after another one is opened.
     std::function<PrivateMarks()> privateMarksSource() const;
     // MG-4341, MG-5354: the recorded sends of this song from every place (ws::earlierSends). A song without a folder has no record.

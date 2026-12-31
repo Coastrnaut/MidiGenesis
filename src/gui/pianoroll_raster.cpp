@@ -1345,6 +1345,7 @@ bool LayeredRollWidget::copySelection() {
         return false;
     }
     clipboard_ = std::move(clip).take();
+    clipboardSong_ = songNumber_ ? songNumber_() : 0;
     nextPasteBar_ = clipboard_.lastBar + 1;
     statusText_ = tr("Copied %1.").arg(QString::fromStdString(clipboard_.describe()));
     updateAccessibleText();
@@ -1389,7 +1390,9 @@ bool LayeredRollWidget::pasteAtBar(int bar, const TrackMapping& mapping) {
         showRefusal({"pianoroll.no_song", "No song is connected."});
         return false;
     }
-    auto edit = pasteEdit(*song_, clipboard_, bar, mapping, gesture_.scope(), pasteMode_);  // MG-3777: in the current mode
+    NoteClipboard clip = clipboard_;
+    if (clipboardSong_ != 0 && songNumber_ && songNumber_() == clipboardSong_) clip.fromClosedSong = false;  // MG-4303: its own song needs no new mark
+    auto edit = pasteEdit(*song_, clip, bar, mapping, gesture_.scope(), pasteMode_);  // MG-3777: in the current mode
     if (!edit.ok()) {
         showRefusal(edit.error());
         return false;

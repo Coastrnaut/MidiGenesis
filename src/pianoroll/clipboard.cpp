@@ -50,9 +50,13 @@ Result<NoteClipboard> copyNotes(const Composition& song, const std::vector<NoteT
     const Tick earliest = src.front().note->start;
     Tick latestEnd = 0;
     std::set<StableId> tracks;
-    const PrivateMarks marks = joinPrivateMarks(privateMarksOf(song), present);
+    const PrivateMarks own = privateMarksOf(song);
+    for (const auto* marks : {&own, &present})
+        c.fromClosedSong = c.fromClosedSong || marks->state == PrivateState::Unreadable || marks->state == PrivateState::Unsettled;
+    const PrivateMarks ownPlaces{PrivateState::Some, own.marks}, presentPlaces{PrivateState::Some, present.marks};  // the marked places only, also of a closed song
     for (const auto& s : src) {
-        c.isPrivate = c.isPrivate || isPrivatePlace(marks, s.track, s.note->start, s.note->end());
+        c.isPrivate = c.isPrivate || isPrivatePlace(ownPlaces, s.track, s.note->start, s.note->end()) ||
+                      isPrivatePlace(presentPlaces, s.track, s.note->start, s.note->end());
         c.notes.push_back({s.track, s.note->start - earliest, s.note->duration, s.note->pitch, s.note->velocity, s.note->articulation,
                            s.note->releaseVelocity});
         latestEnd = std::max(latestEnd, s.note->end());
@@ -109,7 +113,7 @@ Result<NoteEdit> pasteEdit(const Composition& song, const NoteClipboard& clip, i
     NoteEdit e;
     e.kind = EditKind::Create;
     e.scopeToken = scope.token();
-    e.isPrivate = clip.isPrivate;
+    e.isPrivate = clip.isPrivate || clip.fromClosedSong;
     e.source = clip.source;
     for (const ClipNote& n : clip.notes) {
         const std::optional<StableId> t = mapping.target(n.sourceTrack);

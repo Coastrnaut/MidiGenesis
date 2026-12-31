@@ -203,6 +203,34 @@ int other(const std::string& folder) {
     CHECK(!isPrivatePlace(privateMarksOf(hiddenThere), hiddenThere.tracks[0].id, 0, pc::bar(hiddenThere, 2)));
     CHECK(!hasPrivateMarks(pasted(2)));  // music that isn't private brings no mark
 
+    // MG-4303: "this place has its own mark" and "the song is closed" are two things. A closed song without marks marks what is pasted elsewhere;
+    // within the song itself the caller takes the second one back, and only a marked place brings a mark.
+    const auto lead = [&](const Composition& c, int firstBar) {
+        std::vector<roll::NoteTarget> chosen;
+        for (const auto& n : c.tracks[0].notes)
+            if (n.start >= pc::bar(c, firstBar) && n.start < pc::bar(c, firstBar + 1)) chosen.push_back({n.id, c.tracks[0].id});
+        return chosen;
+    };
+    PrivateMarks closed{PrivateState::Unreadable, {}}, closedWithOwn{PrivateState::Unreadable, privateMarksOf(from).marks};
+    closed.uncheckedCopy = closedWithOwn.uncheckedCopy = true;
+    const Composition plain = fresh();
+    const auto marksAfter = [&](roll::NoteClipboard clip, bool sameSong) {
+        if (sameSong) clip.fromClosedSong = false;
+        Composition c = fresh();
+        const auto scope = allTracks(c);
+        if (auto edit = roll::pasteEdit(c, clip, 4, {}, scope); edit.ok()) (void)roll::applyEdit(c, edit.value(), scope);
+        return privateMarksOf(c).marks.size();
+    };
+    auto clip = roll::copyNotes(plain, lead(plain, 2), closed);
+    CHECK(clip.ok() && !clip->isPrivate && clip->fromClosedSong);
+    CHECK(marksAfter(clip.value(), true) == 0 && marksAfter(clip.value(), false) == 1);
+    clip = roll::copyNotes(from, lead(from, 10), closedWithOwn);
+    CHECK(clip.ok() && clip->isPrivate && clip->fromClosedSong && marksAfter(clip.value(), true) == 1);
+    clip = roll::copyNotes(from, lead(from, 2), closedWithOwn);
+    CHECK(clip.ok() && !clip->isPrivate && marksAfter(clip.value(), true) == 0 && marksAfter(clip.value(), false) == 1);
+    clip = roll::copyNotes(plain, lead(plain, 2));
+    CHECK(clip.ok() && !clip->isPrivate && !clip->fromClosedSong && marksAfter(clip.value(), false) == 0);
+
     // A new song file made from the marked one is private as a whole.
     const auto templates = gen::arrangementTemplates();
     CHECK(!templates.empty());
