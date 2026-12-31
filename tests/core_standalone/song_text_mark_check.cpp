@@ -107,7 +107,7 @@ struct Server {
         sessions = mcp::WorkspaceSessions::create(cfg).take();
         mcp::ServerOptions o;
         o.workspace = sessions.get();
-        if (!o.permissions.grantFromLaunch("candidate.write").ok()) std::abort();
+        if (!o.permissions.grantFromLaunch("candidate.write").ok() || !o.permissions.grantFromLaunch("export.render").ok()) std::abort();
         server.emplace(mcp::builtinRegistry(), std::move(o));
     }
     ~Server() {
@@ -280,9 +280,9 @@ MG_TEST_MAIN_ARGS(song_text_mark_check, int argc, char** argv) {
         {"arrangement.density", true, true, {}},
         {"evaluate.metrics", true, false, {}},
         {"score.harmony", true, false, {}},
-        {"score.screen", true, false, {{"references", Json(JsonArray{Json(JsonObject{{"label", Json("reference 1")}, {"provenance", Json("original")},
+        {"score.screen", true, true, {{"references", Json(JsonArray{Json(JsonObject{{"label", Json("reference 1")}, {"provenance", Json("original")},
             {"notes", Json(JsonArray{Json(JsonObject{{"pitch", Json(60)}, {"start", Json(0)}, {"duration", Json(480)}})})}})})}}},
-        {"evaluate.adherence", true, false, {{"mgl", plan}}},
+        {"evaluate.adherence", true, true, {{"mgl", plan}}},
         {"evaluate.uncertainty", true, false, {{"perturbation", Json("transpose")}}},
         {"evolve.rank", true, false, {{"objectives", Json(JsonArray{Json(JsonObject{{"metric", Json("pitch.range_semitones")}, {"sense", Json("more")}})})}}},
         {"export.audio_preview", true, false, {{"seconds", Json(1)}}},
@@ -311,6 +311,7 @@ MG_TEST_MAIN_ARGS(song_text_mark_check, int argc, char** argv) {
         mcp::ToolContext ctx;
         ctx.deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
         ctx.workspace = s.sessions.get();
+        ctx.exportAllowed = true;
         const auto own = all.call(tool, args, ctx);
         if (!own || own->isError) {
             check(false, tool + " fails without the server");
@@ -321,7 +322,7 @@ MG_TEST_MAIN_ARGS(song_text_mark_check, int argc, char** argv) {
         if (yes) with[kField] = Json(true);
         check(with == data, tool + ": the server changes more than the field");
     }
-    check(marked == 12, "marked answers: " + std::to_string(marked) + ", expected 12");
+    check(marked == 14, "marked answers: " + std::to_string(marked) + ", expected 14");
 
     // The yes rows without a place: the free-text list has no field of theirs, so a real answer with a planted name proves each.
     const auto real = [&](Server& on, const std::string& tool, const Json& args) {

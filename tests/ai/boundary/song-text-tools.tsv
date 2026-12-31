@@ -26,7 +26,7 @@ edit.compare	yes	summary/tracks_changed/*	section and track names
 edit.preview	yes	summary/tracks_changed/*	section and track names
 edit.undo	no	-	ids
 engines.search	no	-	the program's own engines
-evaluate.adherence	no	-	numbers and fixed sentences
+evaluate.adherence	yes	-	section and track names of the compared items
 evaluate.compare	no	-	metric names and numbers
 evaluate.critique_support	yes	marked	the critique and facts about parts of the song
 evaluate.diagnose	yes	flagged/*/track_name	section and track names
@@ -90,7 +90,7 @@ score.form	yes	review/sections/*/label	section names
 score.harmony	no	-	chord symbols
 score.motifs	yes	themes/*/name	theme names
 score.notes	yes	track	track names
-score.screen	no	-	numbers and fixed sentences
+score.screen	yes	-	track names of the compared lines
 score.sections	yes	items/*/label	section and track names
 score.summary	yes	title	title, section and track names
 song.compose_draft	yes	-	the title
