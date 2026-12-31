@@ -433,6 +433,27 @@ int checkWords() {
         if (buildPair(p, k.mine, k.theirs, locks ? ChangeKind::LockChange : ChangeKind::ManualEdit) != 0) return 1;
         CHECK(is(p, k.what, chosen(p), std::string("main"), changes + k.end));
     }
+    // A draft of two versions: a promotion takes both, so both are listed, not only the last one.
+    Pair two;
+    if (buildPair(two, nullptr, pitch(5, 1)) != 0) return 1;
+    const auto first = two.svc->snapshot(two.cand.branch);
+    CHECK(first.ok());
+    mg::Composition more = first->envelope.score;
+    more.tracks[0].notes[6].pitch += 1;
+    ChangeRequest next;
+    next.branch = two.cand.branch;
+    next.baseToken = first->token.str();
+    next.proposed = envelopeFromScore(more, first->envelope.constraints).value();
+    next.kind = ChangeKind::AgentPatch;
+    next.reason = "one more note";
+    CHECK(two.svc->commit(next, Actor::agent("bass")).ok());
+    const auto last = two.svc->snapshot(two.cand.branch);
+    CHECK(last.ok());
+    const auto both2 = previewWholeDraft(*two.svc, {last->revision.id.str(), last->revision.envelopeHash, "", "", "", std::nullopt}, "main");
+    CHECK(both2.ok());
+    const auto listed = promotionWords(*two.svc, both2.value(), "main");
+    CHECK(listed.ok() && listed.value() == changes + "2\nBass: bar 2, beat 2" + half + " -> bar 2, beat 2" + half + " (changed: pitch)\nBass: bar 2, beat 3" + half +
+                                               " -> bar 2, beat 3" + half + " (changed: pitch)\n\nNo conflicts with branch main.");
     Pair p;
     if (buildPair(p, pitch(5, 2), pitch(5, 4)) != 0) return 1;
     PromotionRequest wrong = chosen(p);

@@ -155,6 +155,31 @@ private slots:
         QCOMPARE(s.stored(2), 50);
     }
 
+    // AC-1: a draft of two versions. The promotion takes both, so the list names both.
+    void wholeDraftIsListed() {
+        Studio s;
+        QVERIFY(s.start());
+        QVERIFY(s.save(pitch(2, 50)));
+        const auto draft = s.song->snapshot(s.candidate.branch);
+        QVERIFY(draft.ok());
+        Composition c = draft->envelope.score;
+        c.tracks[0].notes[4].pitch = 51;
+        ws::ChangeRequest r;
+        r.branch = s.candidate.branch;
+        r.baseToken = draft->token.str();
+        r.proposed = ws::envelopeFromScore(c).value();
+        r.kind = ws::ChangeKind::AgentPatch;
+        r.reason = "one more note";
+        QVERIFY(s.song->commit(r, ws::Actor::agent("bass")).ok());
+        s.onList = [](QDialog& dialog) { press(dialog, "promoteIntoBranch"); };
+        QVERIFY2(s.promote(), qPrintable(s.w->statusBar()->currentMessage()));
+        QCOMPARE(s.lists.size(), 1);
+        QCOMPARE(s.lists[0], "Notes that the candidate changes: 2\n" + kChange +
+                                 "\nBass: bar 5, beat 1, length 2 quarter notes -> bar 5, beat 1, length 2 quarter notes (changed: pitch)" + kNone);
+        QCOMPARE(s.stored(2), 50);
+        QCOMPARE(s.stored(4), 51);
+    }
+
     // AC-2: what the window lists is what staging stops at. A rule "both sides changed the note" would miss the first and invent the second.
     void conflictsAreThoseOfStaging() {
         struct Case {

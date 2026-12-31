@@ -2849,7 +2849,7 @@ if(MIDIGENESIS_BUILD_QT)
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-5379: Promote candidate shows the changed notes and the conflicts before the choice (offscreen; no model).
-    foreach(_pw "list_before_the_choice;listBeforeTheChoice" "conflicts_are_those_of_staging;conflictsAreThoseOfStaging"
+    foreach(_pw "list_before_the_choice;listBeforeTheChoice" "whole_draft_is_listed;wholeDraftIsListed" "conflicts_are_those_of_staging;conflictsAreThoseOfStaging"
                 "unchecked_conflicts_are_said;uncheckedConflictsAreSaid" "enter_and_esc_choose_nothing;enterAndEscChooseNothing"
                 "branch_moves_on;branchMovesOn" "long_list_by_keyboard;longListByKeyboard")
         list(GET _pw 0 _pw_name)
