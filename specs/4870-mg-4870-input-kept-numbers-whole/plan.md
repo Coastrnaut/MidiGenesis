@@ -55,7 +55,7 @@ Checked again after the design: no change.
    Two new names: `compareFiles` compares the names below the nearest existing folders and asks whether those folders are one.
 4. `include/midigenesis/core/option_number.h`, `src/core/option_number.cpp`: `readNumber(option, text)` and
    `readWhole(option, text, lowest, highest)`. `parseNumber` moves there; `param_parse` keeps its name for its callers.
-5. Every option of the spec's table calls one of the two (blanks around, a plus sign and, for a number with decimals, `0x78` are read as before) and refuses with its command's own usage code. In `compose`, the numbers are read
+5. Every option of the spec's table calls one of the two (blanks and line ends around, `2.0` for a whole number, a plus sign and, for a number with decimals, `0x78` are read as before) and refuses with its command's own usage code. In `compose`, the numbers are read
    before the brief, the song or any file is opened. `--min-free-mb` is read once, before a command is started, so no command opens the song
    for writing first.
 6. `studio lock`: `idList` answers with a refusal for a bad item.

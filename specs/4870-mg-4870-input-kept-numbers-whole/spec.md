@@ -45,10 +45,10 @@ Answered by the author with documented defaults (autonomous run); each answer ca
   the shared reader of `midigenesis` already allows.
 - Q: Does `backup --into` a folder inside the song's folder change? → A: No. The song's own backups lie there, and a backup never replaces a
   file.
-- Q: Which texts stay accepted? → A: Everything that was read before with a clear meaning (ruling 316, reversible): blanks around a number,
-  a plus sign, `0x78` and `9e1` where a number with decimals is read, blanks and a comma at the end in a list of ids, and `-1` for
+- Q: Which texts stay accepted? → A: Everything that was read before with a clear meaning (ruling 316, reversible): blanks and line ends around a number,
+  a plus sign, a whole number written `2.0` (ruling 335), `0x78` and `9e1` where a number with decimals is read, blanks and a comma at the end in a list of ids, and `-1` for
   `campaign --max-jobs` (all jobs that remain). Refused is a text of which a part is left over, and a sign that gave another number
-  (`--seed -1`).
+  (`--seed -1`). `lifecycle run --budget -1` is refused on purpose: it ran without a budget, which `0` says.
 - Q: Which studio commands are covered? → A: Every one that writes through the shared studio writer, for the files that an option, a word or
   the request names, and for the songs of a `metrics batch` list. Files named inside other lists are MG-4917.
 - Q: What is compared for a folder or file that does not exist yet? → A: The nearest folder that exists and the names below it. A folder that
@@ -123,7 +123,7 @@ A person types a tempo with a decimal comma or a seed with a thousands sign. The
 - An output or input that cannot be examined at all (no permission): refused as "cannot tell".
 - A number with a point for an option that takes whole numbers (`--rounds 1.5`): refused.
 - A number too large for its option: refused, with the range in the message.
-- Leading zeros (`007`) are read as 7. A leading plus sign and blanks around a number are fine; a blank inside a number is refused.
+- Leading zeros (`007`) are read as 7. A leading plus sign, blanks and line ends around a number are fine; a blank inside a number is refused.
 - `campaign --max-jobs -1` runs all jobs that remain, as before; another negative number is refused.
 - An option given without a value, where the command reads it as "true": refused as not a number.
 - A list of track numbers with one bad item: the whole command is refused, not only that item.
@@ -133,7 +133,7 @@ A person types a tempo with a decimal comma or a seed with a thousands sign. The
 ### Functional Requirements
 
 - **FR-001**: A command that is about to write a file MUST compare the files themselves, not the spelling, with every file that its options and words name. This holds for `midigenesis`, for `lanes copy`, and for every studio command that writes through the
-  shared studio writer, with `--overwrite` or `--replace` too; `studio metrics batch` also compares the songs of its list. Two outputs of one
+  shared studio writer, with `--overwrite` or `--replace` too; `studio metrics batch` also compares the songs of its list. The file in `--provider replay:FILE` or `mock:FILE` is such a file. Two outputs of one
   command MUST be compared with each other, also when both are new.
 - **FR-002**: When both names exist and the system cannot say whether they are one file, the command MUST refuse, say that it cannot tell, name
   a way out (another name or place), and write nothing. It MUST NOT claim that the output is the input. The same holds for a place of which
@@ -146,7 +146,7 @@ A person types a tempo with a decimal comma or a seed with a thousands sign. The
 - **FR-006**: The refusal MUST name the option and the text, and say what is allowed, also when the number is outside the range. The exit code is the usage code of that command;
   a studio list of ids keeps `studio.validation.lock` (5). Nothing is written, and a song folder is not opened for writing before all options
   are read.
-- **FR-007**: Whole-number options MUST accept decimal digits, with blanks around them and a plus sign before them, and nothing else (`-1` for
+- **FR-007**: Whole-number options MUST accept decimal digits, with blanks and line ends around them, a plus sign before them and a point with only zeros after them, and nothing else (`-1` for
   `--max-jobs` excepted). Hours, seconds, tempo and threshold MUST NOT be below 0.
 - **FR-008**: All these options MUST be read by one shared reader, so that a comma or an exponent is judged alike everywhere.
 - **FR-009**: Texts that were read before with a clear meaning MUST give the same result, bytes included: see the clarification on ruling 316.

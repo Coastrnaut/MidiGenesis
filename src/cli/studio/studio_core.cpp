@@ -404,7 +404,9 @@ Status Invocation::keepInputs(const std::vector<std::string>& outputs) const {
     for (const auto& output : outputs) {
         if (output.empty() || !fs::exists(pathFromUtf8(output), ec)) continue;  // a new file replaces nothing
         std::vector<NamedFile> inputs;
-        const auto add = [&](const std::string& what, const std::string& text) {
+        const auto add = [&](const std::string& what, std::string text) {
+            for (const std::string kind : {"mock:", "replay:"})  // MG-4870: --provider replay:FILE reads FILE
+                if (startsWith(text, kind)) text.erase(0, kind.size());
             if (!text.empty() && text.size() <= 4096 && text.find('\n') == std::string::npos && fs::is_regular_file(pathFromUtf8(text), ec))
                 inputs.push_back({what, text});
         };

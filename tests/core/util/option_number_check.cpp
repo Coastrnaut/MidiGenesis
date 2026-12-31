@@ -24,12 +24,12 @@ int main() {
         expect(!mg::readNumber("--tempo", text).ok(), std::string("a number read from '") + text + "'");
         expect(!mg::readWhole("--seed", text).ok(), std::string("a whole number read from '") + text + "'");
     }
-    for (const char* text : {"-1", "+-1", "1.0", "1e3", "0x10", "18446744073709551616"})
+    for (const char* text : {"-1", "+-1", "1.5", ".0", "1.0x", "1.0.0", "-1.0", "1e3", "0x10", "18446744073709551616"})
         expect(!mg::readWhole("--seed", text).ok(), std::string("a whole number read from '") + text + "'");
 
     const auto tempo = mg::readNumber("--tempo", "120.5"), low = mg::readNumber("--x", "-2.5"), power = mg::readNumber("--x", "1e3");
     // what was read before with a clear meaning stays: blanks around, a plus sign, and 0x78 where an exponent is fine too
-    for (const char* text : {" 7", "7 ", "+7", " +7 "})
+    for (const char* text : {" 7", "7 ", "+7", " +7 ", "7\r", "7\r\n", "7.0", "7.000", "+7.0 "})
         expect(mg::readNumber("--x", text).ok() && mg::readNumber("--x", text).value() == 7 && mg::readWhole("--x", text).ok() && mg::readWhole("--x", text).value() == 7,
                std::string("7 read from '") + text + "'");
     expect(mg::readNumber("--x", "0x78").ok() && mg::readNumber("--x", "0x78").value() == 120, "0x78 as a number");

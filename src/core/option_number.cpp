@@ -21,9 +21,9 @@ std::optional<double> parseNumber(const std::string& text) {
 
 namespace {
 
-// The text without blanks around it.
+// The text without blanks and line ends around it: "$(cat seed.txt)" of a Windows text file ends in a carriage return.
 std::string bare(const std::string& text) {
-    const auto from = text.find_first_not_of(" \t"), to = text.find_last_not_of(" \t");
+    const auto from = text.find_first_not_of(" \t\r\n"), to = text.find_last_not_of(" \t\r\n");
     return from == std::string::npos ? std::string() : text.substr(from, to - from + 1);
 }
 
@@ -54,6 +54,9 @@ Result<std::uint64_t> readWhole(const std::string& option, const std::string& te
     std::uint64_t v = 0;
     std::string digits = bare(text);
     if (!digits.empty() && digits.front() == '+') digits.erase(0, 1);
+    // Ruling 335: "2.0" is the whole number 2; "2.5" keeps its part after the point and is refused.
+    if (const auto point = digits.find('.'); point != std::string::npos && point > 0 && digits.find_first_not_of('0', point + 1) == std::string::npos)
+        digits.erase(point);
     // from_chars takes no sign for an unsigned number, and reports one that is too large.
     const auto [end, ec] = std::from_chars(digits.data(), digits.data() + digits.size(), v);
     if (ec == std::errc() && end == digits.data() + digits.size() && v >= lowest && v <= highest) return v;

@@ -1645,7 +1645,8 @@ int cmdCampaign(const Args& a) {
     evo::CampaignOptions opt;
     if (a.has("max-jobs")) {  // MG-4870: a number is read whole
         const auto n = readWhole("--max-jobs", a.get("max-jobs"), 0, static_cast<std::uint64_t>(std::numeric_limits<int>::max()));
-        const bool all = a.get("max-jobs") == "-1";  // every job that remains (campaign.h)
+        const auto any = readNumber("--max-jobs", a.get("max-jobs"));
+        const bool all = any.ok() && any.value() == -1;  // every job that remains (campaign.h)
         if (!n && !all) return fail(2, n.error().message + "; -1 runs all that remain");
         opt.maxJobs = all ? -1 : static_cast<int>(n.value());
     }

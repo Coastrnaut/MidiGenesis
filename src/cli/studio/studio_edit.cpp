@@ -389,7 +389,7 @@ Result<std::vector<StableId>> idList(const char* option, const std::string& text
     std::string cur;
     for (char ch : text + ",") {
         if (ch == ',') {
-            while (!cur.empty() && cur.back() == ' ') cur.pop_back();
+            while (!cur.empty() && (cur.back() == ' ' || cur.back() == '\r' || cur.back() == '\n')) cur.pop_back();
             if (!cur.empty()) {
                 const auto id = readWhole(option, cur, 0, static_cast<std::uint64_t>(std::numeric_limits<StableId>::max()));
                 if (!id.ok()) return lockError(std::string(option) + " must be ids: ID,ID,... (got '" + cur + "')");
