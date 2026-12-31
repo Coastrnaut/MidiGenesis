@@ -104,6 +104,8 @@ class TestMg5385SalvageWindow : public QObject {
     std::function<void(QDialog&)> onReport_;
     bool answering_ = false;
     QTimer boxes_;
+    const QString storedAgain_ = "The saved versions are stored again as yours, with the time of the salvage. When they were made, and which of them "
+                                 "an AI wrote, stays only in the damaged song.";
 
     MainWindow::Options options(const QString& song) {
         MainWindow::Options o;
@@ -117,8 +119,9 @@ class TestMg5385SalvageWindow : public QObject {
         return o;
     }
     QString expectedReport() const {
-        return QStringLiteral("Versions of the damaged song: 7\nSaved in the new song: 5\nThe same as the version before, so not saved again: 0\nLost: 2\n\n"
-                              "The song file is not the one that the backup recorded.\n\nLost versions:\n") +
+        return QStringLiteral("Versions of the damaged song: 7\nSaved in the new song: 5\nThe same as the version before, so not saved again: 0\nLost: 2\n\n") +
+               storedAgain_ +
+               QStringLiteral("\n\nThe song file is not the one that the backup recorded.\n\nLost versions:\n") +
                QStringLiteral("Version 3 of main, saved %1: it can't be read (%2)\nVersion 7 of draft, saved %3: it can't be read (%4)\n\n").arg(when3_, code3_, when7_, code7_) +
                QStringLiteral("Branches that start elsewhere, because the version they started from is lost:\ndraft starts from an earlier version\n\n"
                               "Not carried over: sessions, proposals, named versions, checkpoints");
@@ -277,15 +280,44 @@ private slots:
         r.lost = 4;
         const std::string gone = ws::kMissingVersionCode;
         r.lostVersions = {{"a", 3, "main", when, gone}, {"b", 4, "", {}, gone}, {"c", 0, "main", {}, gone}, {"", 0, "", {}, gone}};
-        const QString head = "Versions of the damaged song: 6\nSaved in the new song: 2\nThe same as the version before, so not saved again: 0\nLost: 4\n\nLost versions:\n";
+        const QString head = "Versions of the damaged song: 6\nSaved in the new song: 2\nThe same as the version before, so not saved again: 0\nLost: 4\n\n" + storedAgain_ + "\n\nLost versions:\n";
         const QString first = QStringLiteral("Version 3 of main, saved %1: it is missing from the damaged song").arg(QLocale().toString(at, QLocale::ShortFormat));
         QCOMPARE(salvageReportText(r), head + first + "\nVersion 4: it is missing from the damaged song\nA version of main: it is missing from the damaged song\n"
                                        "A version: it is missing from the damaged song\n"
-                                       "The damaged song no longer tells more about the missing versions.");
+                                       "The damaged song no longer tells more about these versions.");
         r.total = 3;
         r.lost = 1;
         r.lostVersions.resize(1);  // everything is known: nothing more to say
         QVERIFY(salvageReportText(r).endsWith("\n" + first));
+        // A row that is there but can't be read: no version 0, no branch without a name, no date of 1970.
+        r.lostVersions = {{"d", 0, "", {}, "ws.store.corrupt"}, {"e", 5, "main", when, "ws.blob.hash"}, {"f", 6, "main", when, "ws.service.branch"}};
+        const QString saved = QLocale().toString(at, QLocale::ShortFormat);
+        QVERIFY2(salvageReportText(r).endsWith("\nA version: it can't be read (ws.store.corrupt)\nVersion 5 of main, saved " + saved +
+                                               ": it can't be read (ws.blob.hash)\nVersion 6 of main, saved " + saved +
+                                               ": the new song did not take it (ws.service.branch)\nThe damaged song no longer tells more about these versions."),
+                 qPrintable(salvageReportText(r)));
+    }
+
+    // Every other line of the report: what may be missing from the list, equal versions, branches that start elsewhere, merges.
+    void everyLineOfTheReport() {
+        ws::SalvageReport r;
+        r.total = 3;
+        r.saved = 2;
+        r.sameAsBefore = {{"b", 3, "main", "a"}};
+        r.reforks = {{"idea", "x", ""}, {"solo", "y", "a"}};
+        r.droppedMergeParents = {"m"};
+        r.notCarried = {"sessions", "proposals"};
+        r.partlyRead = r.moreMayBeMissing = true;
+        const QString head = "Versions of the damaged song: 3\nSaved in the new song: 2\nThe same as the version before, so not saved again: 1\nLost: 0\n\n" + storedAgain_;
+        const QString partly = "\nSome of the damaged song's records can't be read, so this list may be incomplete.", more = "\nMore versions may be missing than are listed here.";
+        const QString rest = "\n\nThe same as the version before:\nVersion 3 of main\n\nBranches that start elsewhere, because the version they started from is lost:\n"
+                             "idea starts from an empty first version\nsolo starts from an earlier version\n\n"
+                             "Merges that no longer name the branch they took from: 1\n\nNot carried over: sessions, proposals";
+        QCOMPARE(salvageReportText(r), head + "\n" + partly + more + rest);
+        r.partlyRead = false;
+        QCOMPARE(salvageReportText(r), head + "\n" + more + rest);
+        r.moreMayBeMissing = false;
+        QCOMPARE(salvageReportText(r), head + rest);
     }
 
     // AC-4: a refused salvage says why and leaves nothing; a folder without a song file asks nothing.

@@ -376,6 +376,27 @@ struct SnapshotInventory {
 
 inline constexpr const char* kPartReadCode = "ws.store.part_read";  // MG-5313: see StoreReader::whole
 
+// MG-1641: what a damaged song still tells about its versions, for the salvage only. A field that can't be read stays empty; it takes
+// nothing else out of the list.
+struct ReadableHistory {
+    struct VersionRow {
+        std::string id;
+        std::uint64_t sequence = 0;
+        std::string branch;
+        UtcTime createdAt;
+    };
+    struct Record {  // an event
+        std::string kind, subject, payload;
+        UtcTime createdAt;
+    };
+    std::vector<VersionRow> versions;
+    std::vector<BranchRecord> branches;  // as StoreReader::branches; one without a readable id is left out
+    std::vector<Record> records;         // oldest first
+    std::vector<RevisionId> mentions;    // versions that tasks, candidates, decisions and checkpoints name
+    bool whole = true;                   // no: something could not be read
+    bool recordsToEnd = true;            // no: the list of records broke off, so more kinds of them may be missing
+};
+
 class StoreReader {
 public:
     virtual ~StoreReader() = default;
@@ -457,6 +478,15 @@ public:
     // Stores without an inventory report ws.store.not_supported.
     virtual Result<SnapshotInventory> inventory() {
         return Result<SnapshotInventory>::fail("ws.store.not_supported", "this store cannot list its contents");
+    }
+
+    // MG-1641: for the salvage only (see ReadableHistory). Errors: only when the branches or the versions can't be listed at all.
+    // The defaults read as every other caller does and leave out a list that fails.
+    virtual Result<ReadableHistory> readableHistory();
+    // As revision(id); a parent, a time or a plan state that can't be read is left out, and `whole` is then set to false.
+    virtual Result<std::optional<RevisionRecord>> readableRevision(const RevisionId& id, bool& whole) {
+        (void)whole;
+        return revision(id);
     }
 
     // MG-450 prompt history (seq order). Stores without it report ws.store.not_supported.

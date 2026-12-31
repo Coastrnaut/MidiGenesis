@@ -9,7 +9,8 @@
 // merge keeps its first parent only. A version that equals the kept version before it gets no second copy and is listed.
 // The source's versions are every stored one, also one that no branch leads to any more because a version between them is gone,
 // and every one without a row that something still shows: its commit record, a later version, a branch, or a free number
-// that no recorded cleanup explains. When the song only shows that a version is missing, it is counted without a name.
+// that no recorded cleanup explains. When the song only shows that a version is missing, it is counted without a name. A damaged row or
+// record costs only what it alone would tell (partlyRead); versions that can't be counted with certainty aren't (moreMayBeMissing).
 // saved + sameAsBefore + lost == total always; saved counts only what is in the new song. On any error nothing is left at the target. No report field holds a path. Qt-free.
 #include <cstdint>
 #include <optional>
@@ -57,6 +58,8 @@ struct SalvageReport {
     std::vector<std::string> droppedMergeParents;  // source merge version ids whose other parents were dropped
     std::vector<std::string> notCarried;           // sessions, proposals, named versions, checkpoints
     bool fingerprintMismatch = false;              // the folder's backup manifest names another file hash
+    bool partlyRead = false;                       // a row or record about the versions can't be read, so the list may lack what it told
+    bool moreMayBeMissing = false;                 // the song shows that versions may be gone, but not which or how many
     bool operator==(const SalvageReport&) const = default;
 };
 

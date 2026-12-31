@@ -17,8 +17,8 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/restore.h"
-#include "midigenesis/workspace/revision_graph.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/storage_budget.h"
 
 namespace mg::ws {
 
@@ -38,7 +38,7 @@ bool manifestNamesOtherFile(const fs::path& db) {
     return h.ok() && h->first != m->fileSha256;
 }
 
-constexpr std::size_t kMaxFreeNumbers = 100000;  // a damaged number can be anything
+constexpr std::size_t kLikelyGap = 16;  // so many numbers in a row can be free in a song of any size
 constexpr std::size_t kItemsBytes = 12000;  // of one event; the store takes 16 KiB for the whole payload
 
 Json item(const char* kind) {
@@ -111,6 +111,8 @@ Status storeReport(WorkspaceStore& store, const SalvageReport& r, UtcTime at) {
         p["saved"] = Json(static_cast<std::uint64_t>(r.saved));
         p["lost"] = Json(static_cast<std::uint64_t>(r.lost));
         p["fingerprint_mismatch"] = Json(r.fingerprintMismatch);
+        p["partly_read"] = Json(r.partlyRead);
+        p["more_may_be_missing"] = Json(r.moreMayBeMissing);
         p["items"] = std::move(parts[i]);
         auto id = processIdGenerator().next<IdKind::Event>();
         if (!id.ok()) return id.error();
@@ -122,86 +124,194 @@ Status storeReport(WorkspaceStore& store, const SalvageReport& r, UtcTime at) {
 struct SourceVersions {
     std::vector<RevisionRecord> records;        // the stored ones, ascending sequence
     std::vector<LostVersion> gone;              // without a row or with one that can't be read; `branch` holds the branch id
-    std::map<std::string, std::string> before;  // a gone version -> the version before it, where its commit record says so
+    std::map<std::string, std::string> before;  // a version -> the version before it, where its commit record says so
+    std::vector<BranchRecord> branches;
+    bool partlyRead = false, moreMayBeMissing = false;  // as in SalvageReport
 };
 
-// Every version the song holds or shows to have held. `graph` has what the branches lead to and the numbers of a recorded cleanup.
-Result<SourceVersions> sourceVersions(StoreReader& rd, const RevisionGraph& graph) {
-    SourceVersions out;
-    std::map<std::string, RevisionRecord> rows;
-    std::map<std::string, LostVersion> gone;
-    std::set<std::string> removed;
-    for (const auto& r : graph.records()) rows.emplace(r.id.str(), r);
-    auto inventory = rd.inventory();
-    if (!inventory.ok()) return inventory.error();
-    for (const auto& id : inventory->revisions) {
-        if (rows.count(id.str())) continue;
-        auto r = rd.revision(id);
-        if (r.ok() && r.value()) rows.emplace(id.str(), *r.value());
-        else gone.emplace(id.str(), LostVersion{id.str(), 0, {}, {}, r.ok() ? kMissingVersionCode : r.error().code});
-    }
-    auto events = rd.events(std::max<std::size_t>(inventory->events, 1));
-    if (!events.ok()) return events.error();
-    for (const auto& e : events.value()) {
-        const bool commit = e.kind == "revision.committed", created = e.kind == "workspace.created", cleanup = e.kind == "history.cleanup";
-        if (!commit && !created && !cleanup) continue;
+// What the history says about the versions, from the records that can be read.
+struct VersionRecords {
+    std::map<std::string, LostVersion> commits;                       // number, branch and time, as far as the record tells
+    std::map<std::string, std::vector<std::string>> madeFrom;         // a commit's versions before it, the one it was made on first
+    std::set<std::string> named;                                      // by a name, a checkpoint, a new branch or a promotion
+    std::set<std::string> removed;                                    // by a recorded cleanup
+    std::set<std::uint64_t> removedNumbers;
+    bool damaged = false;          // a record can't be read
+    bool cleanupUnknown = false;   // one of a cleanup is among them, or may be
+};
+
+VersionRecords versionRecords(const ReadableHistory& history) {
+    VersionRecords out;
+    out.cleanupUnknown = !history.recordsToEnd;
+    for (const auto& e : history.records) {
+        const bool commit = e.kind == "revision.committed", created = e.kind == "workspace.created", cleanup = e.kind == kHistoryCleanupEvent;
+        const char* field = e.kind == "branch.created" ? "from" : e.kind == "checkpoint.created" || e.kind == "version.named" ? "revision" : nullptr;
+        if (e.kind == kCandidatePromotedEvent) out.named.insert(e.subject);
+        if (!commit && !created && !cleanup && !field) continue;
         const auto p = Json::parse(e.payload);
-        if (!p.ok() || !p->isObject()) {  // the record is damaged, but it still belongs to a version
-            if (commit && e.subject && !rows.count(*e.subject)) gone.emplace(*e.subject, LostVersion{*e.subject, 0, {}, e.createdAt, kMissingVersionCode});
+        if (!p.ok() || !p->isObject() || (cleanup && !p.value()["revisions"].isArray())) {
+            out.damaged = true;
+            out.cleanupUnknown = out.cleanupUnknown || cleanup;
+            if (commit && !e.subject.empty()) out.commits.emplace(e.subject, LostVersion{e.subject, 0, {}, e.createdAt, kMissingVersionCode});
             continue;
         }
         const Json& j = p.value();
-        if (cleanup) {
-            if (j["revisions"].isArray())
-                for (const Json& r : j["revisions"].asArray())
-                    if (r["id"].isString()) removed.insert(r["id"].asString());
+        if (field) {
+            if (j[field].isString()) out.named.insert(j[field].asString());
             continue;
         }
-        const std::string id = j["revision"].isString() ? j["revision"].asString() : e.subject.value_or("");
-        if (id.empty() || rows.count(id)) continue;
-        LostVersion& v = gone.try_emplace(id, LostVersion{id, 0, {}, {}, kMissingVersionCode}).first->second;
+        if (cleanup) {
+            for (const Json& r : j["revisions"].asArray()) {
+                if (!r["id"].isString() || !r["sequence"].isInt()) out.damaged = out.cleanupUnknown = true;
+                if (r["id"].isString()) out.removed.insert(r["id"].asString());
+                if (r["sequence"].isInt() && r["sequence"].asInt() > 0) out.removedNumbers.insert(static_cast<std::uint64_t>(r["sequence"].asInt()));
+            }
+            continue;
+        }
+        const std::string id = j["revision"].isString() ? j["revision"].asString() : e.subject;
+        if (id.empty()) continue;
+        LostVersion v{id, 0, {}, e.createdAt, kMissingVersionCode};
         v.sequence = created ? 1 : j["sequence"].isInt() && j["sequence"].asInt() > 0 ? static_cast<std::uint64_t>(j["sequence"].asInt()) : 0;
-        v.branch = j["branch"].isString() ? j["branch"].asString() : std::string();
-        v.createdAt = e.createdAt;
-        if (j["base_revision"].isString()) out.before[id] = j["base_revision"].asString();
+        if (j["branch"].isString()) v.branch = j["branch"].asString();
+        out.commits.insert_or_assign(id, std::move(v));
+        auto& from = out.madeFrom[id];
+        if (j["base_revision"].isString()) from.push_back(j["base_revision"].asString());
+        if (j["merge_parents"].isArray())
+            for (const Json& m : j["merge_parents"].asArray())
+                if (m.isString()) from.push_back(m.asString());
     }
-    // Named by a later version or by a branch only. A version's number is below that of each version made from it.
-    std::map<std::string, std::uint64_t> below;
-    const auto named = [&](const std::string& id, std::uint64_t by, const std::string& branch) {
-        if (rows.count(id)) return;
-        LostVersion& v = gone.try_emplace(id, LostVersion{id, 0, {}, {}, kMissingVersionCode}).first->second;
+    return out;
+}
+
+// Every version the song holds or shows to have held. One damaged row or record costs only what it alone would tell.
+Result<SourceVersions> sourceVersions(StoreReader& rd) {
+    auto history = rd.readableHistory();
+    if (!history.ok()) return history.error();
+    SourceVersions out;
+    out.branches = std::move(history->branches);
+    const VersionRecords told = versionRecords(history.value());
+    bool whole = history->whole && !told.damaged;
+    std::map<std::string, ReadableHistory::VersionRow> stored;
+    std::uint64_t highest = 0;
+    for (auto& r : history->versions) {
+        if (RevisionId::parse(r.id).ok()) {
+            stored.emplace(r.id, r);
+        } else {  // whatever else names the version doesn't find this row any more; its number still counts
+            whole = false;
+            highest = std::max(highest, r.sequence);
+        }
+    }
+    // Read each version that anything names, as the list of rows may have broken off.
+    std::map<std::string, RevisionRecord> rows;
+    std::map<std::string, std::string> unread;  // id -> code
+    std::set<std::string> asked;
+    std::vector<std::string> ask;
+    const auto also = [&](const std::string& id) {
+        if (asked.insert(id).second) ask.push_back(id);
+    };
+    for (const auto& [id, r] : stored) also(id);
+    for (const auto& [id, c] : told.commits) also(id);
+    for (const auto& [id, from] : told.madeFrom)
+        for (const auto& f : from) also(f);
+    for (const auto& id : told.named) also(id);
+    for (const auto& id : history->mentions) also(id.str());
+    for (const auto& b : out.branches) {
+        if (b.head) also(b.head->str());
+        if (b.forkedFrom) also(b.forkedFrom->str());
+    }
+    while (!ask.empty()) {
+        const auto id = RevisionId::parse(ask.back());
+        ask.pop_back();
+        if (!id.ok()) continue;
+        auto r = rd.readableRevision(id.value(), whole);
+        if (!r.ok()) {
+            unread.emplace(id->str(), r.error().code);
+        } else if (r.value()) {
+            for (const auto& p : r.value()->parents) also(p.str());
+            rows.emplace(id->str(), std::move(*r.value()));
+        }
+    }
+    // A number that the row and the record tell differently is damaged in one of them. The smaller one above the version it was made
+    // from is taken, so that no number claims versions that never were.
+    std::set<std::uint64_t> used = told.removedNumbers;
+    std::map<std::string, std::uint64_t> numbers;
+    for (const auto& [id, r] : rows) {
+        std::uint64_t n = r.sequence, over = 0;
+        used.insert(n);
+        if (const auto p = r.parents.empty() ? rows.end() : rows.find(r.parents.front().str()); p != rows.end()) over = p->second.sequence;
+        if (const auto c = told.commits.find(id); c != told.commits.end() && c->second.sequence != 0 && c->second.sequence != n) {
+            whole = false;
+            used.insert(c->second.sequence);
+            if (c->second.sequence > over && (n <= over || c->second.sequence < n)) n = c->second.sequence;
+        }
+        numbers[id] = n;
+        highest = std::max(highest, n);
+    }
+    for (auto& [id, n] : numbers) rows.at(id).sequence = n;
+
+    std::map<std::string, LostVersion> gone;
+    std::map<std::string, std::uint64_t> below;  // a version's number is below that of each version made from it
+    const auto lost = [&](const std::string& id, std::uint64_t by = 0, const std::string& branch = {}) {
+        if (rows.count(id) || told.removed.count(id) || !RevisionId::parse(id).ok()) return;
+        const auto [at, isNew] = gone.try_emplace(id, LostVersion{id, 0, {}, {}, kMissingVersionCode});
+        LostVersion& v = at->second;
+        if (isNew) {
+            if (const auto c = told.commits.find(id); c != told.commits.end()) v = c->second;
+            if (const auto r = stored.find(id); r != stored.end()) {
+                if (r->second.sequence != 0 && (v.sequence == 0 || r->second.sequence < v.sequence)) v.sequence = r->second.sequence;
+                if (v.branch.empty()) v.branch = r->second.branch;
+                if (v.createdAt.ms == 0) v.createdAt = r->second.createdAt;
+            }
+            if (const auto u = unread.find(id); u != unread.end()) v.code = u->second;
+        }
         if (v.branch.empty()) v.branch = branch;
         if (by == 0) return;
         const auto b = below.try_emplace(id, by).first;
         b->second = std::min(b->second, by);
     };
+    for (const auto& [id, code] : unread) lost(id);
     for (const auto& [id, r] : rows)
-        for (const auto& p : r.parents) named(p.str(), r.sequence, {});
-    for (const auto& b : graph.branches()) {
-        if (b.head) named(b.head->str(), 0, b.id.str());
-        if (b.forkedFrom) named(b.forkedFrom->str(), 0, {});
+        for (const auto& p : r.parents) lost(p.str(), r.sequence);
+    for (const auto& b : out.branches) {
+        if (b.head) lost(b.head->str(), 0, b.id.str());
+        if (b.forkedFrom) lost(b.forkedFrom->str());
     }
-    for (const auto& id : removed) gone.erase(id);
-    // Free numbers: each belonged to a version, unless a recorded cleanup removed it.
-    std::set<std::uint64_t> used = graph.removedSequences();
-    std::uint64_t highest = graph.maxSequence();
-    for (const auto& [id, r] : rows) {
-        used.insert(r.sequence);
-        highest = std::max(highest, r.sequence);
+    for (const auto& id : history->mentions) lost(id.str());
+    if (!told.cleanupUnknown) {  // else a version that only the history names may be one that the person removed
+        for (const auto& [id, c] : told.commits) lost(id);
+        for (const auto& [id, from] : told.madeFrom) {
+            const auto c = told.commits.find(id);
+            const auto r = rows.find(id);
+            for (const auto& f : from) lost(f, r != rows.end() ? r->second.sequence : c != told.commits.end() ? c->second.sequence : 0);
+        }
+        for (const auto& id : told.named) lost(id);
     }
+    for (const auto& [id, from] : told.madeFrom)
+        if (!from.empty()) out.before[id] = from.front();
+    // Free numbers: each belonged to a version, unless a cleanup removed it. A gap far larger than the song is a damaged number.
     std::size_t unnumbered = 0;
     for (const auto& [id, v] : gone) {
         if (v.sequence == 0) ++unnumbered;
+        if (v.sequence == 0 && !below.count(id)) out.moreMayBeMissing = true;  // how many versions came after the known ones?
         used.insert(v.sequence);
         highest = std::max(highest, v.sequence);
     }
+    used.insert(highest + 1);
     std::set<std::uint64_t> free;
     std::uint64_t next = 1;
     for (const std::uint64_t s : used) {
-        for (; next < s && free.size() < kMaxFreeNumbers; ++next) free.insert(next);
+        if (s > highest + 1) break;
+        if (s > next && s - next > rows.size() + gone.size() + kLikelyGap) {
+            out.moreMayBeMissing = true;
+            break;
+        }
+        for (; next < s; ++next) free.insert(next);
         next = std::max(next, s + 1);
     }
-    for (; next <= highest && free.size() < kMaxFreeNumbers; ++next) free.insert(next);
+    if (told.cleanupUnknown && !free.empty()) {
+        out.moreMayBeMissing = true;
+        free.clear();
+    }
     // A gone version has a free number when only one can be its own.
     for (bool found = true; found;) {
         found = false;
@@ -223,6 +333,7 @@ Result<SourceVersions> sourceVersions(StoreReader& rd, const RevisionGraph& grap
         out.gone.push_back({{}, unnumbered == 0 ? s : 0, {}, {}, kMissingVersionCode});
         --extra;
     }
+    out.partlyRead = !whole;
     for (auto& [id, r] : rows) out.records.push_back(std::move(r));
     std::sort(out.records.begin(), out.records.end(), [](const RevisionRecord& a, const RevisionRecord& b) {
         return a.sequence != b.sequence ? a.sequence < b.sequence : a.id < b.id;
@@ -238,6 +349,7 @@ struct SalvageStep {
     static Result<CommitResult> store(WorkspaceService& song, const ChangeRequest& version, const Actor& person) {
         return song.commitStoredCopy(version, person);
     }
+    static Result<RevisionEnvelope> content(StoreReader& reader, const RevisionRecord& version) { return WorkspaceService::envelopeAt(reader, version); }
 };
 
 Result<std::optional<SalvageReport>> storedSalvageReport(StoreReader& reader) {
@@ -262,6 +374,8 @@ Result<std::optional<SalvageReport>> storedSalvageReport(StoreReader& reader) {
         r.saved = static_cast<std::size_t>(number(j["saved"]));
         r.lost = static_cast<std::size_t>(number(j["lost"]));
         r.fingerprintMismatch = j["fingerprint_mismatch"].asBool();
+        r.partlyRead = j["partly_read"].asBool();
+        r.moreMayBeMissing = j["more_may_be_missing"].asBool();
         for (const Json& e : j["items"].asArray()) {
             const std::string kind = e["kind"].asString();
             if (kind == "lost")
@@ -308,20 +422,15 @@ Result<SalvageReport> salvageAsNewWorkspace(const std::string& sourceDatabase, c
             title = w.value()->title;
         }
     }
-    auto graph = src->graph();
-    if (!graph.ok()) return R::fail("ws.salvage.open", "the versions of the damaged song cannot be read (" + graph.error().code + ")");
-    auto branches = src->branches();
-    if (!branches.ok()) return branches.error();
+    auto damaged = source.value()->read();
+    if (!damaged.ok()) return damaged.error();
+    auto found = sourceVersions(*damaged.value());
+    if (!found.ok()) return R::fail("ws.salvage.open", "the versions of the damaged song cannot be listed (" + found.error().code + ")");
+    const SourceVersions versions = std::move(found).take();
+    report.partlyRead = versions.partlyRead;
+    report.moreMayBeMissing = versions.moreMayBeMissing;
     std::map<std::string, std::string> branchName;  // branch id -> name
-    for (const auto& b : branches.value()) branchName[b.id.str()] = b.name;
-    SourceVersions versions;
-    {
-        auto rd = source.value()->read();
-        if (!rd.ok()) return rd.error();
-        auto all = sourceVersions(*rd.value(), graph.value());
-        if (!all.ok()) return R::fail("ws.salvage.open", "the versions of the damaged song cannot be listed (" + all.error().code + ")");
-        versions = std::move(all).take();
-    }
+    for (const auto& b : versions.branches) branchName[b.id.str()] = b.name;
     const std::vector<RevisionRecord>& records = versions.records;  // ascending sequence
     std::map<std::string, const RevisionRecord*> byId;
     std::map<std::string, RevisionEnvelope> intact;
@@ -331,12 +440,9 @@ Result<SalvageReport> salvageAsNewWorkspace(const std::string& sourceDatabase, c
     };
     for (const auto& r : records) {
         byId[r.id.str()] = &r;
-        auto snap = src->snapshotAt(r.id.str());
-        if (snap.ok()) {
-            intact.emplace(r.id.str(), snap->envelope);
-        } else {
-            lose(r, snap.error().code);
-        }
+        auto content = SalvageStep::content(*damaged.value(), r);
+        if (content.ok()) intact.emplace(r.id.str(), std::move(content).take());
+        else lose(r, content.error().code);
     }
     for (LostVersion v : versions.gone) {
         const auto b = branchName.find(v.branch);
@@ -400,7 +506,7 @@ Result<SalvageReport> salvageAsNewWorkspace(const std::string& sourceDatabase, c
         // main first, then the other branches by the sequence of their fork point.
         std::vector<const BranchRecord*> order;
         const BranchRecord* mainBranch = nullptr;
-        for (const auto& b : branches.value()) {
+        for (const auto& b : versions.branches) {
             if (b.kind == BranchKind::Main) mainBranch = &b;
             else order.push_back(&b);
         }

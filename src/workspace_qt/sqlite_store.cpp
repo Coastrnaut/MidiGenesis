@@ -322,7 +322,8 @@ Result<std::vector<BranchRecord>> readBranches(const Impl& impl) {
     return out;
 }
 
-Result<std::optional<RevisionRecord>> readRevision(const Impl& impl, const RevisionId& rid) {
+// With `partial` (MG-1641, the salvage) a parent, time or plan state that can't be read is left out and noted there.
+Result<std::optional<RevisionRecord>> readRevision(const Impl& impl, const RevisionId& rid, bool* partial = nullptr) {
     auto q = runSql(impl,
                     "SELECT id, sequence, branch_id, envelope_hash, score_hash, plan_state, plan_hash, constraint_hash, lock_hash, "
                     "author, reason, scope, created_at, engine_version, build_compiler, build_fp_mode, build_type FROM revisions WHERE id = ?",
@@ -342,6 +343,7 @@ Result<std::optional<RevisionRecord>> readRevision(const Impl& impl, const Revis
     if (ps == "none") rec.planState = PlanState::None;
     else if (ps == "attached") rec.planState = PlanState::Attached;
     else if (ps == "detached") rec.planState = PlanState::Detached;
+    else if (partial) *partial = true;
     else return corrupt("plan_state");
     if (!r.value(6).isNull()) rec.planHash = str(r.value(6));
     rec.constraintHash = str(r.value(7));
@@ -349,9 +351,9 @@ Result<std::optional<RevisionRecord>> readRevision(const Impl& impl, const Revis
     rec.author = str(r.value(9));
     rec.reason = str(r.value(10));
     rec.scope = str(r.value(11));
-    auto t = timeOf(r.value(12));
-    if (!t.ok()) return t.error();
-    rec.createdAt = t.value();
+    if (auto t = timeOf(r.value(12)); t.ok()) rec.createdAt = t.value();
+    else if (partial) *partial = true;
+    else return t.error();
     if (!r.value(13).isNull()) rec.engineVersion = str(r.value(13));  // NULL = unknown (written before schema 9)
     rec.buildCompiler = str(r.value(14));  // MG-645: 'unknown' (the column default) when written before schema 10
     rec.buildFpMode = str(r.value(15));
@@ -360,9 +362,11 @@ Result<std::optional<RevisionRecord>> readRevision(const Impl& impl, const Revis
     if (!p.ok()) return p.error();
     while (p.value().next()) {
         auto pid = idOf<IdKind::Revision>(p.value().value(0));
-        if (!pid.ok()) return pid.error();
-        rec.parents.push_back(pid.value());
+        if (pid.ok()) rec.parents.push_back(pid.value());
+        else if (partial) *partial = true;
+        else return pid.error();
     }
+    if (partial && stoppedEarly(p.value())) *partial = true;
     return std::optional<RevisionRecord>(std::move(rec));
 }
 
@@ -1224,10 +1228,74 @@ Result<SnapshotInventory> readInventory(const Impl& impl) {
     return inv;
 }
 
+// MG-1641: the same lists as above, but one row that can't be read costs only what is wrong with it.
+Result<ReadableHistory> readReadableHistory(const Impl& impl) {
+    ReadableHistory out;
+    const auto textOr = [&](const Result<UtcTime>& t) {
+        if (!t.ok()) out.whole = false;
+        return t.ok() ? t.value() : UtcTime{};
+    };
+    {
+        auto q = runSql(impl, "SELECT id, name, kind, head_revision, forked_from, archived, created_at FROM branches ORDER BY created_at, rowid");
+        if (!q.ok()) return q.error();
+        while (q.value().next()) {
+            const QSqlQuery& r = q.value();
+            auto id = idOf<IdKind::Branch>(r.value(0));
+            auto head = optIdOf<IdKind::Revision>(r.value(3)), fork = optIdOf<IdKind::Revision>(r.value(4));
+            const std::string name = str(r.value(1));
+            const auto kind = branchKindFromName(str(r.value(2)));
+            if (!id.ok() || !head.ok() || !fork.ok() || !kind) out.whole = false;
+            const UtcTime at = textOr(timeOf(r.value(6)));
+            if (!id.ok()) continue;
+            out.branches.push_back({id.value(), name, kind.value_or(name == "main" ? BranchKind::Main : BranchKind::Alternative),
+                                    head.ok() ? head.value() : std::nullopt, fork.ok() ? fork.value() : std::nullopt, r.value(5).toLongLong() != 0, at});
+        }
+        if (stoppedEarly(q.value())) out.whole = false;
+    }
+    {
+        auto q = runSql(impl, "SELECT id, sequence, branch_id, created_at FROM revisions ORDER BY sequence");
+        if (!q.ok()) return q.error();
+        while (q.value().next()) {
+            const QSqlQuery& r = q.value();
+            const long long sequence = r.value(1).toLongLong();
+            out.versions.push_back({str(r.value(0)), sequence > 0 ? static_cast<std::uint64_t>(sequence) : 0, str(r.value(2)), textOr(timeOf(r.value(3)))});
+        }
+        if (stoppedEarly(q.value())) out.whole = false;
+    }
+    if (auto q = runSql(impl, "SELECT kind, subject, payload, created_at FROM events ORDER BY seq"); q.ok()) {
+        while (q.value().next()) {
+            const QSqlQuery& r = q.value();
+            out.records.push_back({str(r.value(0)), str(r.value(1)), str(r.value(2)), textOr(timeOf(r.value(3)))});
+        }
+        if (stoppedEarly(q.value())) out.recordsToEnd = false;
+    } else {
+        out.recordsToEnd = false;
+    }
+    for (const char* sql : {"SELECT DISTINCT base_revision FROM tasks", "SELECT DISTINCT base_revision FROM candidates",
+                            "SELECT base_revision FROM decisions UNION SELECT result_revision FROM decisions WHERE result_revision IS NOT NULL",
+                            "SELECT DISTINCT revision_id FROM checkpoints"}) {
+        auto q = runSql(impl, sql);
+        while (q.ok() && q.value().next()) {
+            if (auto id = idOf<IdKind::Revision>(q.value().value(0)); id.ok()) out.mentions.push_back(id.value());
+            else out.whole = false;
+        }
+        if (!q.ok() || stoppedEarly(q.value())) out.whole = false;
+    }
+    out.whole = out.whole && out.recordsToEnd;
+    return out;
+}
+
 class SqlReader final : public StoreReader {
 public:
     explicit SqlReader(Impl& impl) : impl_(impl), blobs_(impl, false) {}
     Result<SnapshotInventory> inventory() override { return readInventory(impl_); }
+    Result<ReadableHistory> readableHistory() override { return readReadableHistory(impl_); }  // MG-1641
+    Result<std::optional<RevisionRecord>> readableRevision(const RevisionId& id, bool& whole) override {
+        bool partial = false;
+        auto r = readRevision(impl_, id, &partial);
+        whole = whole && !partial;
+        return r;
+    }
     // MG-338
     Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return readCandidate(impl_, id); }
     Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return readProposal(impl_, id); }

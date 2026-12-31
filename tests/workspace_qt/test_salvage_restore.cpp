@@ -500,6 +500,128 @@ private slots:
         QVERIFY(adds(r.value()) && r->total == 3 && r->saved == 3 && r->lost == 0);
     }
 
+    // One damaged row, record or list costs only what it alone would tell: every version that can be read is saved, and the report says so.
+    void damagedRecordsCostOnlyThemselves() {
+        const QString off = QStringLiteral("PRAGMA foreign_keys=OFF"), any = QStringLiteral("PRAGMA ignore_check_constraints=ON");
+        enum Which { EventTime, EventId, EventText, CountedTable, ParentId, SequenceDiffers };
+        for (const Which which : {EventTime, EventId, EventText, CountedTable, ParentId, SequenceDiffers}) {
+            Song s(song(("one-damage-" + std::to_string(which)).c_str()));
+            const std::string two = s.add(scoreWith(61)), three = s.add(scoreWith(62));
+            QVERIFY(s.svc->createBranch("idea", BranchKind::Alternative, two, Actor::user()).ok());
+            const std::string idea = s.add(scoreWith(70), ChangeKind::ManualEdit, "idea");
+            const std::vector<std::string> wantMain{s.hash(two), s.hash(three)}, wantIdea{s.hash(idea)};
+            const QString v = QString::fromStdString(three), record = QStringLiteral("kind = 'revision.committed' AND subject = '%1'").arg(v);
+            const QStringList how = which == EventTime      ? QStringList{QStringLiteral("UPDATE events SET created_at = 'not a time of day at' WHERE ") + record}
+                                    : which == EventId      ? QStringList{QStringLiteral("UPDATE events SET id = 'evt_damaged' WHERE kind = 'branch.created'")}
+                                    : which == EventText    ? QStringList{QStringLiteral("UPDATE events SET payload = '{\"revision\":' WHERE ") + record}
+                                    : which == CountedTable ? QStringList{QStringLiteral("DROP TABLE decisions")}
+                                    : which == ParentId     ? QStringList{QStringLiteral("UPDATE revision_parents SET parent_id = 'rev_damaged' WHERE revision_id = '%1'").arg(v)}
+                                                            : QStringList{QStringLiteral("UPDATE revisions SET sequence = 900000 WHERE id = '%1'").arg(v)};
+            const auto r = s.salvage({}, QStringList{off, any} + how);
+            SALVAGED(r);
+            QVERIFY2(adds(r.value()) && r->total == 4 && r->saved == 4 && r->lost == 0 && !r->moreMayBeMissing, qPrintable(how.last()));
+            QCOMPARE(r->partlyRead, which != EventId);  // the id of a record tells nothing about the versions
+            Salvaged made(s);
+            QCOMPARE(made.hashes("main"), wantMain);  // the order is kept, also where one of two numbers is damaged
+            QCOMPARE(made.hashes("idea"), wantIdea);
+            auto rd = made.store->read();
+            const auto stored = storedSalvageReport(*rd.value());
+            SALVAGED(stored);
+            QVERIFY(stored->has_value() && *stored.value() == r.value());
+        }
+    }
+
+    // A version whose own row can't be read is lost, with what the row and its record still tell; the others are saved.
+    void unreadableRowIsNamed() {
+        for (const bool idDamaged : {false, true})
+            for (const bool recordGone : {false, true}) {
+                Song s(song(("bad-row-" + std::to_string(idDamaged) + std::to_string(recordGone)).c_str()));
+                const std::string two = s.add(scoreWith(61)), three = s.add(scoreWith(62)), four = s.add(scoreWith(63));
+                const std::vector<std::string> want{s.hash(two), s.hash(four)};
+                const auto when = s.svc->snapshotAt(three)->revision.createdAt;
+                const QString v = QString::fromStdString(three);
+                QStringList how{QStringLiteral("PRAGMA foreign_keys=OFF"), QStringLiteral("PRAGMA ignore_check_constraints=ON"),
+                                (idDamaged ? QStringLiteral("UPDATE revisions SET id = 'rev_damaged' WHERE id = '%1'")
+                                           : QStringLiteral("UPDATE revisions SET branch_id = 'brn_damaged' WHERE id = '%1'")).arg(v)};
+                if (recordGone) how << QStringLiteral("DELETE FROM events WHERE kind = 'revision.committed' AND subject = '%1'").arg(v);
+                const auto r = s.salvage({}, how);
+                SALVAGED(r);
+                QVERIFY(adds(r.value()) && r->total == 4 && r->saved == 3 && r->lost == 1 && !r->moreMayBeMissing);
+                QCOMPARE(r->lostVersions[0].sourceId, three);
+                QCOMPARE(r->lostVersions[0].sequence, std::uint64_t(3));
+                QCOMPARE(r->lostVersions[0].branch, std::string(recordGone ? "" : "main"));
+                QCOMPARE(r->lostVersions[0].createdAt.ms, idDamaged && recordGone ? 0 : when.ms);
+                QCOMPARE(r->lostVersions[0].code == kMissingVersionCode, idDamaged);
+                QCOMPARE(r->partlyRead, idDamaged);
+                QCOMPARE(Salvaged(s).hashes("main"), want);
+            }
+    }
+
+    // The newest versions are gone with their records: every place that still names one is used, and the report says that more may be missing.
+    void everyMentionCounts() {
+        Song s(song("gone-newest"));
+        const std::string two = s.add(scoreWith(61)), named = s.add(scoreWith(62));
+        const auto name = s.svc->nameVersion(named, "the good one", Actor::user());
+        SALVAGED(name);
+        const std::string kept = s.add(scoreWith(63));
+        const auto point = s.svc->checkpoint("main", CheckpointReason::Manual, std::nullopt, Actor::user());
+        SALVAGED(point);
+        const std::string silent = s.add(scoreWith(64)), head = s.add(scoreWith(65));
+        const std::vector<std::string> want{s.hash(two)};
+        const auto r = s.salvage({}, goneRow(named, true) + goneRow(kept, true) + goneRow(silent, true) + goneRow(head, true));
+        SALVAGED(r);
+        std::vector<std::string> got, expected{named, kept, head};  // nothing names the version between them
+        for (const auto& l : r->lostVersions) {
+            got.push_back(l.sourceId);
+            QCOMPARE(l.sequence, std::uint64_t(0));
+            QCOMPARE(l.code, std::string(kMissingVersionCode));
+        }
+        std::sort(got.begin(), got.end());
+        std::sort(expected.begin(), expected.end());
+        QCOMPARE(got, expected);
+        QVERIFY(adds(r.value()) && r->total == 5 && r->saved == 2 && r->moreMayBeMissing);
+        Salvaged made(s);
+        QCOMPARE(made.hashes("main"), want);
+        auto rd = made.store->read();
+        const auto stored = storedSalvageReport(*rd.value());
+        SALVAGED(stored);
+        QVERIFY(stored->has_value() && *stored.value() == r.value());
+    }
+
+    // A damaged number and a damaged record of a cleanup name no version that never was lost.
+    void nothingIsClaimedThatIsNotKnown() {
+        {
+            Song s(song("big-number"));  // the row's number is damaged and no record tells the true one
+            const std::string two = s.add(scoreWith(61)), three = s.add(scoreWith(62));
+            const std::vector<std::string> want{s.hash(two), s.hash(three)};
+            const QString v = QString::fromStdString(three);
+            const auto r = s.salvage({}, {QStringLiteral("UPDATE revisions SET sequence = 900000 WHERE id = '%1'").arg(v),
+                                          QStringLiteral("DELETE FROM events WHERE kind = 'revision.committed' AND subject = '%1'").arg(v)});
+            SALVAGED(r);
+            QVERIFY(adds(r.value()) && r->total == 3 && r->saved == 3 && r->lost == 0 && r->moreMayBeMissing);
+            QCOMPARE(Salvaged(s).hashes("main"), want);
+        }
+        for (const char* damagedPayload : {"{\"revisions\":", "{\"revisions\":[{\"id\":7}]}"}) {
+            Song s(song(damagedPayload[13] == '[' ? "cleaned-item" : "cleaned-text"));  // the person removed version 3, and that record is damaged
+            const std::string two = s.add(scoreWith(61)), three = s.add(scoreWith(62));
+            QVERIFY(!s.add(scoreWith(63)).empty());
+            {
+                auto rd = s.store->read();
+                const std::string id = rd.value()->workspace().value()->id.str();
+                rd.value().reset();
+                auto tx = s.store->write();
+                QVERIFY(tx.ok());
+                QVERIFY(tx.value()->appendEvent({processIdGenerator().next<IdKind::Event>().value(), "history.cleanup", id, damagedPayload, utcNow()}).ok());
+                QVERIFY(tx.value()->commit().ok());
+            }
+            // Version 4 is made from version 2 here, as the versions of a cleanup are ones that nothing was made from.
+            const auto r = s.salvage({}, goneRow(three, false) + QStringList{QStringLiteral("UPDATE revision_parents SET parent_id = '%1' WHERE parent_id = '%2'")
+                                                                                 .arg(QString::fromStdString(two), QString::fromStdString(three))});
+            SALVAGED(r);
+            QVERIFY2(adds(r.value()) && r->total == 3 && r->saved == 3 && r->lost == 0 && r->partlyRead && r->moreMayBeMissing, damagedPayload);
+        }
+    }
+
     // The list is there after a restart, also when it does not fit in one event.
     void reportIsReadBack() {
         Song s(song("many"));

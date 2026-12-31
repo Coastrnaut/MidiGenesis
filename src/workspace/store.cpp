@@ -506,6 +506,35 @@ Result<std::vector<EventRecord>> subjectEvents(const State& s, std::string_view 
         return std::optional<PromptRecord>{};                                                                          \
     }
 
+}  // namespace
+
+Result<ReadableHistory> StoreReader::readableHistory() {
+    ReadableHistory out;
+    auto all = branches();
+    if (!all.ok()) return all.error();
+    out.branches = std::move(all).take();
+    auto stock = inventory();
+    if (!stock.ok()) return stock.error();
+    for (const auto& id : stock->revisions) {
+        auto r = revision(id);
+        ReadableHistory::VersionRow row;
+        row.id = id.str();
+        if (r.ok() && r.value()) {
+            row.sequence = r.value()->sequence;
+            row.branch = r.value()->branch.str();
+            row.createdAt = r.value()->createdAt;
+        }
+        out.versions.push_back(std::move(row));
+    }
+    auto events = this->events(std::max<std::size_t>(stock->events, 1));
+    if (events.ok())
+        for (auto e = events->rbegin(); e != events->rend(); ++e) out.records.push_back({e->kind, e->subject.value_or(""), e->payload, e->createdAt});
+    out.recordsToEnd = out.whole = events.ok() && whole().ok();
+    return out;
+}
+
+namespace {
+
 class MemoryReader final : public StoreReader {
 public:
     MG_MEMORY_READ_METHODS
