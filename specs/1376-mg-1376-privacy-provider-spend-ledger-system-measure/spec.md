@@ -40,6 +40,20 @@ text is short; this spec takes the smallest testable reading and says so.
   already refused by the runner (factory.mixed), and the report reads such a folder as an error
   (`factory.accepted_cost_mixed`), never as a real figure.
 
+### Session 2026-12-31 (research's sentences from the ledger note)
+
+- Q: How does a total show that an attempt counts at the worst case? → A: "At most", in the song line, the discards, the
+  fallbacks and the run line, with the number of such attempts (JSON `at_most`, `attempts_at_worst`). A run has one worst
+  case or none, so "at most" and "at least" never stand together.
+- Q: Does a reply that was kept from disk after a stop count as delivered? → A: Yes, when its receipt matches, at the worst
+  case. Any other interrupted send is uncertain and not accepted.
+- Q: What unit do the amounts have? → A: "USD-eq (API price estimate, not a bill)".
+- Q: What are the accepted songs called? → A: "delivered songs" without picks, "picked songs" with `--picks`. Joined replies
+  that no person accepted are counted and named. A song picked twice counts once.
+- Q: What does the report say while a runner is alive? → A: "run still going, figures so far".
+- Q (agent's default, reversible): Is an attempt counted whose folder is gone? → A: Yes, at the worst case, as the run's own spend
+  counts it (MG-4833), so that the total of this report and the cap's figure are the same.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cost of each accepted song includes its retries (Priority: P1)
@@ -84,7 +98,8 @@ The operator also needs the run's cost per accepted song, counting the money spe
 **Acceptance Scenarios**:
 
 1. **Given** an unsettled attempt and a cell worst case of 1.00 in the run plan, **Then** that attempt counts 1.00 and
-   its song line says "at worst case".
+   its song line and every total
+   it enters say "at most" and how many attempts count so.
 2. **Given** an unsettled attempt and no cell worst case, **Then** its cost is "unknown", and its song total and the run
    totals are marked "at least".
 3. **Given** a mock run, **Then** every cost is 0, and the report says mock and never reads as a real cost.
@@ -95,8 +110,12 @@ The operator also needs the run's cost per accepted song, counting the money spe
 - Song kinds: covers songs made by the factory runner (run folders with `cells/NNN/attempt-K`). Not covered: role songs
   in the studio or workspace (its budget ledger has no song key), hand-made factory song records (`mg.factory.song/1`,
   `/2`, which hold no cost) and the full-song paid-run driver's request rows; those keep their present reports.
-- An attempt still sending (no end) counts at the worst case like the run's spend, or unknown without one.
-- An attempt record that cannot be read counts at the worst case (or unknown) and is listed as unreadable.
+- An attempt still sending (no end) counts at the worst case like the run's spend, or unknown without one. While a runner is
+  alive, the report says "run still going, figures so far".
+- A stored reply that a later start kept (matching receipt) counts as delivered at the worst case; any other interrupted send is
+  uncertain and its song is not accepted.
+- An attempt that the run's log names and whose folder is gone counts at the worst case (or unknown).
+- An attempt record that cannot be read counts at the worst case (or unknown), and its song is not accepted.
 - A pick whose cell has no delivered attempt: one error line (`factory.accepted_cost_pick_undelivered`), the cell is
   not accepted. A missing or unreadable `picks.json` with `--picks` is refused (`factory.picks_missing`,
   `factory.picks_schema`).
@@ -110,27 +129,29 @@ The operator also needs the run's cost per accepted song, counting the money spe
 - **FR-001**: The report MUST read every attempt record of every planned cell of a run folder and never write, send,
   resend or contact a provider.
 - **FR-002**: Each attempt's cost MUST follow the run's spend rule: reported cost with a settled receipt, else the cell
-  worst case from the run plan, else unknown; unknown MUST never count as zero and MUST mark each total it enters as a
-  lower bound.
+  worst case from the run plan, else unknown; unknown MUST never count as zero and MUST mark each total it enters "at
+  least"; a worst case MUST mark each total it enters "at most", with the number of such attempts.
 - **FR-003**: Accepted songs MUST be the cells whose latest attempt replied, or with the picks option the delivered cells
   named in `picks.json`.
 - **FR-004**: For each accepted song the report MUST give the number of attempts, the retries, the song cost (sum of all
   its attempts) and the accepted attempt's cost alone.
 - **FR-005**: For the run the report MUST give accepted count, attempt count, total cost, discards' cost (all attempts of
-  cells not accepted), fallback attempts (actual route different from assigned) with their cost, and run cost per
+  cells not accepted), fallback attempts (actual route different from assigned; mock attempts never count) with their cost, and run cost per
   accepted song = total / accepted, or "none" when none is accepted.
 - **FR-006**: The figures MUST be exact sums of the recorded values (no rounding before the last step; printed to 6
-  decimals).
+  decimals). Every report MUST name the unit "USD-eq (API price estimate, not a bill)".
 - **FR-007**: A mock run MUST report 0 for every cost and say mock; a mock figure MUST never be presented as real; a
   folder mixing mock and real attempts MUST be refused with `factory.accepted_cost_mixed`.
 - **FR-008**: The report MUST be offered as `factory accepted-cost --run DIR [--picks] [--json]`, the JSON form
-  `mg.factory.accepted_cost/1`; usage errors exit with the factory usage code.
+  `mg.factory.accepted_cost/1`; usage errors exit with the factory usage code. The
+  text says "delivered songs", or "picked songs" with the picks option, and names the joined songs that no person accepted.
 - **FR-009**: Every check MUST run on planted run folders only, with zero outbound connections and no credential reads.
 
 ### Key Entities
 
 - **Attempt cost**: cell, attempt, state, route match, mock, cost and its basis (reported, worst case, unknown).
-- **Accepted song row**: cell, title, attempts, retries, song cost, accepted attempt cost, basis, lower-bound mark.
+- **Accepted song row**: cell, title, attempts, retries, song cost, accepted attempt cost, the attempts at the worst case and of unknown cost,
+  joined and not accepted.
 - **Run summary**: accepted, attempts, total, discards, fallbacks, cost per accepted song, lower-bound mark, mock flag.
 
 ## Success Criteria *(mandatory)*

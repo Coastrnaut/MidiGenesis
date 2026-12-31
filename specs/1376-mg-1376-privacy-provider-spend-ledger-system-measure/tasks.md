@@ -19,7 +19,7 @@
 **Independent test**: `backlog.cap_0090.ac01_measure_retrie_accepted_song_cost` (case `songs`)
 
 - [ ] T003 [US1] In src/orchestration/factory_accepted_cost.cpp read run.json `cells` (factory.run when missing), every `cells/NNN/attempt-K/record.json` in order (use `mg::ai::factory::attemptFolder`), price each attempt "reported cost_usd_eq only with budget.settled == true, else caps.cell_worst_usd_eq, else unknown" (the spendSoFar rule, src/ai/factory/factory_run.cpp:308-329); unreadable record → worst case or unknown, state "unreadable"; no end → state "sending"
-- [ ] T004 [US1] In the same file build one `AcceptedSongRow` per cell whose latest state from `mg::ai::factory::cellStates(runDir)` is "replied" (the rule `completion` uses, src/ai/factory/factory_watch.cpp:242, so a recovered send reads as uncertain, never as accepted): attempts, retries = attempts - 1, song_cost = sum of all attempts, accepted_attempt_cost = the latest attempt, basis and at_least ("true when any attempt is unknown")
+- [ ] T004 [US1] In the same file build one `AcceptedSongRow` per cell whose latest state from `mg::ai::factory::cellStates(runDir)` is "replied" (the rule `completion` uses, src/ai/factory/factory_watch.cpp:242, research 2026-12-31: a kept reply with a matching receipt counts as delivered at the worst case, any other interrupted send is uncertain and never accepted): attempts, retries = attempts - 1, song_cost = sum of all attempts, accepted_attempt_cost = the latest attempt, basis and at_least ("true when any attempt is unknown")
 - [ ] T005 [US1] Case `songs` in tests/core_standalone/factory_accepted_cost_check.cpp: planted run folder in a temp dir (cell 1: refused 0.10, failed 0.20, replied 0.30, all settled; cell with one reply 0.25) gives 0.600000 / 0.300000 / 2 retries and 0.250000 / 0.250000; planted report counting only the accepted attempt must differ (0.30 against 0.60) and be caught
 
 ## Phase 4: User Story 2 - run cost per accepted song includes discards and fallbacks (P1)
@@ -44,6 +44,10 @@
 - [ ] T013 Register program `factory_accepted_cost_check` and test `backlog.cap_0090.ac01_measure_retrie_accepted_song_cost` (PASS_REGULAR_EXPRESSION "factory_accepted_cost_check: OK", TIMEOUT 300) in tests/privacy_provider.cmake; register `cli.cap_0090_factory_accepted_cost` in tests/cli/CMakeLists.txt beside `cli.factory_post`
 - [ ] T014 Regenerate tests/resources/generated/reference/interfaces/interface-index.json for `factory accepted-cost` and `mg.factory.accepted_cost/1` (tests/governance/interface_index/interface_index.cmake MODE=write, then MODE=check "0 defects"); add a reviewed honesty entry for `factory_accepted_cost_check` in tests/r6/end_user_paths/honesty-reasons.json if the honesty check asks for one
 - [ ] T015 Build `mg_core_tests` and `midigenesis` through the build token and run the targeted regex; record results in specs/1376-mg-1376-privacy-provider-spend-ledger-system-measure/RESUME.md
+
+## Phase 7: Research's sentences (2026-12-31)
+
+- [ ] T016 "at most" with the number of attempts, the unit, "delivered"/"picked" songs, joined songs named, "run still going, figures so far", attempts whose folder is gone; cases `unknownAndMock` and `recoveredJoinedLive`
 
 ## Dependencies
 

@@ -404,6 +404,15 @@ add_test(NAME backlog.cap_0092.ac01_per_song_reported_tokens_tagged COMMAND mg_c
 set_tests_properties(backlog.cap_0092.ac01_per_song_reported_tokens_tagged PROPERTIES
                      PASS_REGULAR_EXPRESSION "factory_song_usage_check: OK" TIMEOUT 300)
 
+# MG-1376 (CAP-0090 AC-1): the cost per accepted song of a factory run, with retries, discards and fallbacks; planted run
+# folders with hand-computed figures, read only, nothing is sent (specs/1376-mg-1376-privacy-provider-spend-ledger-system-measure).
+mg_test_program(mg_core_tests factory_accepted_cost_check core_standalone/factory_accepted_cost_check.cpp)
+target_link_libraries(factory_accepted_cost_check PRIVATE mg_core)
+mg_apply_flags(factory_accepted_cost_check)
+add_test(NAME backlog.cap_0090.ac01_measure_retrie_accepted_song_cost COMMAND mg_core_tests factory_accepted_cost_check)
+set_tests_properties(backlog.cap_0090.ac01_measure_retrie_accepted_song_cost PROPERTIES
+                     PASS_REGULAR_EXPRESSION "factory_accepted_cost_check: OK" TIMEOUT 300)
+
 # MG-1333 (CAP-0047 AC-1): `factory endcheck`, the end check of a finished block: options, attempts, model pin and artifact
 # hashes, each from the files; planted faults each caught by their own check; hash-only, writes nothing
 # (specs/1333-mg-1333-privacy-provider-song-workspace-operator-create). Mock blocks only; nothing is sent.

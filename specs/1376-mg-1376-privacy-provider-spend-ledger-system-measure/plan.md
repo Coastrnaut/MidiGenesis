@@ -13,6 +13,12 @@ named by `readPicks` (include/midigenesis/orchestration/factory_songs.h:36). The
 (src/cli/factory_batch_cli.cpp, beside `cells` and `status`) gains `factory accepted-cost --run DIR [--picks] [--json]`.
 Nothing is sent, written or retried.
 
+## Built 2026-12-31 on top of main
+
+- main had no such report: `factory song-usage` (MG-1378) gives tokens only. The report uses today's readers and adds none:
+  `cellStates` (it knows kept replies, joins and live runners), `startedWithoutFolder` (MG-4833) and `readPicks`.
+- The total equals `spendSoFar` for the same folder; the test compares the two.
+
 ## Technical Context
 
 **Language/Version**: C++20 (MSVC primary, GCC/Clang)
