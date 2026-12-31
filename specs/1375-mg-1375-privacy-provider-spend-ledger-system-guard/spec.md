@@ -149,6 +149,8 @@ frequencies and size statistics match values computed by hand.
 
 ### Edge Cases
 
+- The program ends while a run goes on: the record is saved when an answer brought a change, so the roles that went offline after the last
+  stored change aren't named after the restart. Only their mention is lost, no music and no paid answer; Resume works them out again.
 - First turn with unreported usage: the multiple is measured against the first turn's preflight estimate.
 - Multiple set to 1: only the first turn may be sent.
 - A replayed turn from a durable loop (MG-494) counts at its recorded input, as it was paid when first sent.
@@ -215,7 +217,7 @@ frequencies and size statistics match values computed by hand.
   product (plants-night.md) and were not run yet: a copy of a wrong guard inside the test proves nothing about the product.
 - **SC-005**: The checks contact no provider and spend 0 USD.
 - **SC-006**: In the window's run and after its resume, 0 requests leave for a role once its limit is reached, and 100 % of the roles done
-  offline are named with their reviews, before and after a restart (FR-010).
+  offline are named with their reviews when the run ends; after a restart in the middle of a run, those until the last stored change (FR-010).
 - **SC-007**: With role settings that can't be read, 0 tool loops start and the reason is said in the outcome (FR-011).
 
 ## Dependencies
