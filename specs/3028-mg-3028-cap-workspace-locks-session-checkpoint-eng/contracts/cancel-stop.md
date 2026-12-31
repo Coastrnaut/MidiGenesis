@@ -16,6 +16,7 @@ Reports without a cancel and time-stop reports keep their bytes. Main is never c
 ## The way in (FR-006, FR-007)
 
 - `midigenesis_ws compose`, one Ctrl+C: exit 5. Text: `cancelled: MESSAGE`, `complete sections: ...`, the missing parts, the draft.
+  When only the review was cancelled, the first line is `cancelled: the review stage did not run: the compose was cancelled`; no part is listed.
   A second Ctrl+C ends the program at once with exit 5 and without that list.
 - `song.compose_draft`, `notifications/cancelled` with the running request's id: the usual answer with `cancelled: true`, `complete: false` when a
   part is missing, and a `note` that names the missing parts. Another id changes nothing.

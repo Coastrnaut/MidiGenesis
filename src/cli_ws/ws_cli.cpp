@@ -2912,6 +2912,7 @@ int cmdCompose(Ctx& c, const Args& a) {
             for (const auto& part : ts.remaining)
                 c.out << "  section " << (part.section + 1) << ", " << part.track << ", bars " << part.fromBar << "-" << part.toBar << " (" << part.stage << ")\n";
         }
+        if (cancelled && !rep.cancelStop) c.out << "cancelled: " << rep.critiqueDetail << "\n";  // every part is written, only the review was cancelled
         if (rep.stageFailure) c.out << rep.stageFailure->text() << "\n";  // MG-1457
         else if (!complete && listed.empty()) c.out << orch::songOutcomeSentence(rep) << "\n";
         for (const auto& line : orch::composeDetailLines(rep, listed))  // MG-3020
