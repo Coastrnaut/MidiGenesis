@@ -335,6 +335,54 @@ void approvalRefused(const fs::path& root) {
     }
 }
 
+// `factory plan --cap-usd-eq` on the new folder changes its plan, so it needs another approval; the songs stay its own.
+void newCap(const fs::path& root) {
+    const auto cap = [](const Place& p, const char* usd) {
+        RunOptions o;
+        o.dryRun = o.replanCaps = true;
+        o.caps = usdCaps(usd, "7").value();
+        const std::string before = planSha256(readJson(p.fresh() / "run.json"));
+        const auto r = p.go(p.fresh(), o);
+        check(r.ok() && planSha256(readJson(p.fresh() / "run.json")) != before, std::string("the plan gets the cap ") + usd + ": " + textOf(r));
+        const std::size_t starts = p.starts().size();
+        const auto early = p.go(p.fresh());
+        check(!early.ok() && p.starts().size() == starts, "nothing is sent before the plan with the new cap is approved: " + codeOf(early) + " " + textOf(early));
+    };
+    const auto approved = [](const Place& p, const std::string& what) {
+        const Status s = p.approve(p.fresh());
+        check(s.ok(), what + (s.ok() ? std::string() : ": " + s.error().message));
+        const Json note = readJson(p.old() / kTakenOverFile);
+        check(note["plans"].size() == 1 && note["plans"].asArray()[0]["plan_sha256"].asString() == planSha256(readJson(p.fresh() / "run.json")) &&
+                  readFile(p.old() / kTakenOverCopy) == readFile(p.old() / kTakenOverFile),
+              what + ": the note has one entry, for the plan that was approved last: " + note.dump());
+    };
+    RunOptions one;
+    one.capCells = 1;
+    const Place p = place(root / "cap");
+    check(p.plan(p.fresh()), "the plan");
+    approved(p, "the first approval");
+    cap(p, "50");
+    approved(p, "the approval with a cap");
+    check(!p.go(p.old()).ok() && p.starts().size() == 2, "the old folder still sends nothing");
+    (void)p.go(p.fresh(), one);
+    check(p.startsIn("new") == 1, "the new folder sends the first song");
+    cap(p, "60");
+    approved(p, "another cap between two songs");
+    (void)p.go(p.fresh());
+    check(p.startsIn("new") == 2 && p.startsOf(3) == 1 && p.startsOf(4) == 1, "each song is started once in all");
+
+    // NOT: another folder that lies in the new folder's place, with a plan for the same songs.
+    const Place q = place(root / "place");
+    check(q.plan(q.fresh()) && q.plan(q.fresh("second")) && q.approve(q.fresh()).ok(), "two plans, one approved");
+    std::error_code ec;
+    fs::rename(q.fresh(), q.root / "away", ec);
+    if (!ec) fs::rename(q.fresh("second"), q.fresh(), ec);
+    const auto untouched = snapshot(q.old());
+    const Status s = q.approve(q.fresh());
+    check(!ec && !s.ok() && s.error().code == "factory.unsent_from" && has(s.error().message, "are in the plan ") && snapshot(q.old()) == untouched && !q.go(q.fresh()).ok() && q.starts().size() == 2,
+          "another folder in the same place is refused: " + (s.ok() ? std::string("approved") : s.error().message));
+}
+
 // The old folder after the approval. Each of the three looks (before the run, before a song is booked, right before its start) has a case of
 // its own that the other two don't catch.
 void oldFolderIsClosed(const fs::path& root) {
@@ -660,7 +708,7 @@ MG_TEST_MAIN_ARGS(factory_take_over_check, int argc, char** argv) {
     std::error_code ec;
     fs::remove_all(root, ec);
     if (mode == "plan") planTakesThem(root), planRefused(root / "refused"), places(root / "places");
-    else if (mode == "approval") approvalRefused(root);
+    else if (mode == "approval") approvalRefused(root), newCap(root);
     else if (mode == "old_folder") oldFolderIsClosed(root), interleaved(root / "interleave");
     else if (mode == "new_folder") newFolderAsks(root), interleavedNew(root / "interleave");
     else if (mode == "stops") stops(root), neverApproved(root / "never");
