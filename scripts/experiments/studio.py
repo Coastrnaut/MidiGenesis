@@ -1312,6 +1312,11 @@ class api:
         return client.call("lab seam-table", *words, **given(locals()))
 
     @staticmethod
+    def lab_sweep(client, *words, control: str = None, out: str = None, presets: str = None, seeds: int = None,
+                  settings: int = None, **host) -> Result:
+        return client.call("lab sweep", *words, **given(locals()))
+
+    @staticmethod
     def listen_packet(client, *words, bin_manifest: str = None, branch: str = None, build_branch: str = None,
                       build_commit: str = None, config: str = None, key_dir: str = None, packet: str = None,
                       renderer: str = None, **host) -> Result:
@@ -1435,6 +1440,11 @@ class api:
         return client.call("plan lint", *words, **given(locals()))
 
     @staticmethod
+    def plan_response(client, *words, branch: str = None, from_: str = None, mgl: str = None, param: str = None,
+                      probe: bool = None, section: str = None, to: str = None, **host) -> Result:
+        return client.call("plan response", *words, **given(locals()))
+
+    @staticmethod
     def plan_set(client, *words, branch: str = None, energy: str = None, input: str = None, out: str = None,
                  overwrite: bool = None, param: str = None, probe: bool = None, section: str = None, value: str = None,
                  **host) -> Result:
@@ -1443,6 +1453,10 @@ class api:
     @staticmethod
     def plan_show(client, *words, branch: str = None, revision: str = None, **host) -> Result:
         return client.call("plan show", *words, **given(locals()))
+
+    @staticmethod
+    def preview_outcomes(client, *words, input: list = None, **host) -> Result:
+        return client.call("preview outcomes", *words, **given(locals()))
 
     @staticmethod
     def private_add(client, *words, branch: str = None, end_bar: str = None, kind: str = None, section: str = None,
@@ -1703,8 +1717,10 @@ class api:
         return client.call("storage cleanup", *words, **given(locals()))
 
     @staticmethod
-    def theory_check(client, *words, branch: str = None, details: bool = None, humanize: str = None, notes: str = None,
-                     report: bool = None, rules: str = None, style: str = None, **host) -> Result:
+    def theory_check(client, *words, audition: bool = None, branch: str = None, cadence_definitions: str = None,
+                     details: bool = None, humanize: str = None, notes: str = None, preprocessing: str = None,
+                     report: bool = None, rules: str = None, style: str = None, voice_separation: str = None,
+                     **host) -> Result:
         return client.call("theory check", *words, **given(locals()))
 
     @staticmethod
