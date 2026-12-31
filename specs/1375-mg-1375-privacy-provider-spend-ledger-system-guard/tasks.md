@@ -50,6 +50,7 @@
 - [ ] T019 [US1] Tests from the saved configuration: `role_tool_use_check`, `savedInputLimit` in tests/cli/studio/roles/roles_check.cpp, `savedInputLimitHoldsAfterResume` in tests/gui/test_mg4765_resume_model.cpp (planted, as a patch: `roleProviderBudget` without a caller)
 - [x] T020 (outside reader, closeout/reads-night-2.md section 26) [US1] The role panel keeps a saved multiple when another setting is saved (src/gui/role_config_panel.cpp)
 - [ ] T021 [US1] Mends of the outside read (2026-12-31): unreadable role settings are said (src/gui/composer_session.cpp, FR-011; `unreadableRoleSettingsAreSaid`); the sentence about the roles done offline is read in `savedInputLimitHoldsAfterResume`; the copies of wrong guards are out of spend_guards_check.cpp; written while builds were paused, not run yet
+- [ ] T022 [US1] A failure of only one of the two reads of the role settings is said too. The run's record keeps it (`tools_off_why`), so a resumed run, also after a restart, stays without tools and says it again (src/gui/composer_session.cpp, FR-011; `oneFailedReadIsSaid`)
 
 ## Dependencies
 
