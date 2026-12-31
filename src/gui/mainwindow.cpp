@@ -340,12 +340,17 @@ void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::strin
     const auto open = doc_->workerStoreFactory();
     // MG-5309: Compose with Claude for a song without a song folder. An open song folder without a store never falls back to this record.
     const bool composeWithoutFolder = !open && !doc_->attached() && o.claude && role == kComposeRole;
-    if (open || composeWithoutFolder) {
+    // MG-4878: so do the requests of the composer session to a model on this computer (one that may cost isn't asked, MG-4749), but they never wait for it.
+    const bool localWithoutFolder = !open && !doc_->attached() && !o.claude && o.local && role == ComposeRecord::kLocalRole;
+    if (open || composeWithoutFolder || localWithoutFolder) {
         std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
         ws::BudgetLimitValues recordOnly;  // the person's limits are enforced by the chain's budget layer
         recordOnly.currency = qt::loadStudioProviderPrefs(*s).currency.toStdString();
         qt::ProviderChainOptions::PersistentBudget pb;
         if (composeWithoutFolder) pb.port = composeRecord_->port(recordOnly);
+        else if (localWithoutFolder) pb.port = composeRecord_->localPort(recordOnly, [guard = QPointer<const MainWindow>(this)](const QString& path) {
+            QMetaObject::invokeMethod(qApp, [guard, path] { if (guard) guard->statusBar()->showMessage(composewords::localNotNoted(path)); }, Qt::QueuedConnection);
+        });
         else pb.port = std::make_shared<ws::OpenOnUseBudgetPort>(
             [open]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
                 auto st = open();  // the calling (worker) thread's own connection
@@ -361,8 +366,10 @@ void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::strin
         const ai::BudgetLimits limits = o.budget ? *o.budget
                                                  : qt::studioChainLimits(prefs, qt::parameterLimits(settingsPath(), o.claude ? ai::ProviderKind::Claude
                                                                                                                             : ai::ProviderKind::LocalCompatible));
-        pb.span = songSpanFor(o, limits, prefs.currency.toStdString());
-        pb.span->songsWithoutFolder = composeWithoutFolder;
+        if (!localWithoutFolder) {
+            pb.span = songSpanFor(o, limits, prefs.currency.toStdString());
+            pb.span->songsWithoutFolder = composeWithoutFolder;
+        }
         // FR-014 (ruling 480): the start of the song's count, read again before every reservation.
         pb.countFrom = [file = settingsPath(), kind = o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible] {
             return qt::songCountFrom(file, kind);  // ruling 481: no limit moves it
@@ -440,9 +447,14 @@ void MainWindow::showComposeRecordAtStart() {
         case ComposeRecord::State::Unavailable: return addToStatus(composewords::startNotNow(record->file()));
         default: break;  // Busy: another studio is using it; the next start names what there is
     }
-    if (found.all.empty()) return;
-    QMessageBox::warning(this, tr("Compose with Claude"), composewords::interrupted(askedOf(found.all)));
-    (void)record->told(found.all);  // after the box is closed; when this fails, the next start names them again
+    const QPointer<MainWindow> self(this);
+    if (!found.all.empty()) {
+        QMessageBox::warning(this, tr("Compose with Claude"), composewords::interrupted(askedOf(found.all)));
+        (void)record->told(found.all);  // after the box is closed; when this fails, the next start names them again
+    }
+    if (!self || found.local.empty()) return;  // MG-4878
+    QMessageBox::warning(this, tr("Model on this computer"), composewords::localMayBeLost(askedOf(found.local)));
+    (void)record->told(found.local);
 }
 
 namespace {
@@ -685,6 +697,11 @@ MidiDevicesDialog* MainWindow::midiDevicesDialog() {  // MG-521
 void MainWindow::build() {
     doc_ = new StudioDocument(this);
     doc_->setStudioDataFolder(QFileInfo(verbCliFolder(opt_.settingsFile)).absolutePath());  // MG-5354
+    doc_->setLastLocalSend([record = composeRecord_]() -> std::optional<ws::EarlierSend> {  // MG-4878
+        const auto last = record->lastLocal();
+        if (!last) return std::nullopt;
+        return ws::EarlierSend{ws::formatUtc(last->asked).substr(0, 19) + "Z", last->model};
+    });
     // MG-4707: every paid door asks the open song whether paid work may start (FR-002, FR-004, FR-008), from any thread.
     qt::setPaidWorkCheck([note = doc_->saveNote()]() -> std::optional<std::string> {
         if (const auto why = StudioDocument::paidWorkPauseText(note->now())) return why->toStdString();
@@ -791,6 +808,9 @@ void MainWindow::build() {
     // MG-330: the window owns the composer session service; the panel is a view that may be closed and recreated.
     session_ = new ComposerSessionPanel(new ComposerSessionService(doc_, this), this);
     session_->setPlanSupplier([this] { return mgl_->planText(); });
+    connect(session_->service(), &ComposerSessionService::updated, this, [this, svc = session_->service()] {  // MG-4878
+        if (!svc->isRunning() && svc->unsavedAnswers() == 0) composeRecord_->noteAnswersDecided();
+    });
     session_->setConsent(consent_.get(), [this](const qt::ConsentRequest& r) {
         if (consentPrompter_) return consentPrompter_(r);
         ConsentDialog dlg(r, this);
@@ -4396,6 +4416,7 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
     // MG-5350: another writer's changes since the person saw the branch are named in the question. A yes counts for the version that
     // it was asked about only: when a newer one is there at the store, nothing is stored and the newer change is asked.
     SeenVersion seen = shownVersion(*doc_->bridge());
+    QString changed;  // MG-1240, MG-4737: what changed in the song since the draft, for the question and the answer
     for (bool ask = mode.isEmpty();;) {
         auto staged = doc_->stagePromotion(chosen.revision, chosen.hash, &why);
         if (!staged) {
@@ -4418,14 +4439,13 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
             return false;
         }
         const QStringList places = doc_->workspaceService()->readOnly() ? QStringList() : changedSince(seen, staged->merge);
+        changed = changedSinceDraftText(staged->changed);
         if (ask || !places.isEmpty()) {
             QString text;
             if (!places.isEmpty())  // owner wording, draft
                 text = changedBranchText(doc_->activeBranch(), places) + "\n\n" + tr("Your yes is for this version of the branch only.") + "\n\n";
             text += tr("Changes taken from the candidate: %1.").arg(staged->merge.applied.size());
-            if (!staged->interference.empty())  // MG-1240
-                text += "\n" + tr("The song's chords have changed since this draft was written; its notes may not fit in: %1.")
-                                   .arg(interferencePlacesText(staged->interference));
+            if (!changed.isEmpty()) text += "\n" + changed;
             text += "\n\n" + tr("Accept them into branch %1?").arg(doc_->activeBranch());
             if (QMessageBox::question(this, tr("Promote candidate"), text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {  // MG-4864
                 if (places.isEmpty()) return false;
@@ -4442,6 +4462,7 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
     }
     QString done = tr("Candidate accepted as a new version; the candidate itself is kept unchanged.");
     if (const QString note = doc_->lastPromotionNote(); !note.isEmpty()) done += " " + note;  // MG-4112 (reader K)
+    if (!changed.isEmpty()) done += " " + changed.replace('\n', ' ');
     statusBar()->showMessage(done);
     return true;
 }

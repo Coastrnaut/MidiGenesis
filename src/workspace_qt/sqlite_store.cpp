@@ -2703,8 +2703,8 @@ static Status addCheckLines(const Impl& impl, const char* pragma, const std::str
 }
 
 // Adds what the record checks find. `existingOnly` (MG-4909, a file of an older format): a check whose column the file
-// does not have yet is left out.
-static Status addRecordProblems(const Impl& impl, std::vector<std::string>& out, bool existingOnly) {
+// does not have yet is left out. `namesDamage`: damage that stops a check is a finding of its own, not an error (MG-5015).
+static Status addRecordProblems(const Impl& impl, std::vector<std::string>& out, bool existingOnly, bool namesDamage) {
     for (const auto& c : kRecordChecks) {
         if (existingOnly) {
             const std::string what = c.what;  // "table.column"
@@ -2722,7 +2722,7 @@ static Status addRecordProblems(const Impl& impl, std::vector<std::string>& out,
             // A record check that cannot read a damaged file is itself a corruption finding; keep what was already
             // found instead of reporting the integrity as unknown. Other errors (I/O, busy) stay errors. In an older
             // file the column was there a moment ago, so a statement that fails on it means damage too (MG-4909).
-            if (q.error().code == "ws.store.corrupt" || !out.empty() || (existingOnly && stoppedByDamage(q.error()))) {
+            if (q.error().code == "ws.store.corrupt" || !out.empty() || (namesDamage && stoppedByDamage(q.error()))) {
                 out.push_back(std::string("record_check: could not read ") + c.what + " (" + q.error().code + ")");
                 continue;
             }
@@ -2749,7 +2749,17 @@ Result<std::vector<std::string>> SqliteWorkspaceStore::integrityProblems() {
                       str(fk.value().value(2)));
     SqlBlobStore blobs(*impl_, false);
     for (const auto& p : blobs.verifyAll()) out.push_back(p.code + " " + p.hash);
-    if (auto s = addRecordProblems(*impl_, out, false); !s.ok()) return s.error();
+    if (auto s = addRecordProblems(*impl_, out, false, false); !s.ok()) return s.error();
+    return out;
+}
+
+Result<std::vector<std::string>> SqliteWorkspaceStore::songProblems() {
+    auto out = fileProblems();
+    if (!out.ok()) return out;
+    // fileProblems() leaves the objects out when their table is not complete; in this program's format that is damage.
+    auto cols = pragmaInt(*impl_, "SELECT count(*) FROM pragma_table_info('blobs') WHERE name IN ('hash', 'kind', 'data')");
+    if (cols.ok() && cols.value() != 3) out->push_back("the stored objects could not be read (ws.store.corrupt)");
+    if (auto s = addRecordProblems(*impl_, out.value(), false, true); !s.ok()) return s.error();
     return out;
 }
 
@@ -2815,7 +2825,7 @@ Result<SqliteWorkspaceStore::OlderFormat> SqliteWorkspaceStore::olderFormatInTra
     // A file that another program holds, or that cannot be read, is not a damaged one: such a fault ends the check. Damage
     // that was found before the fault is still named.
     const auto unreadable = [&out](const Error& e) { return out.problems.empty() && !stoppedByDamage(e); };
-    if (auto s = addRecordProblems(*impl_, out.problems, true); !s.ok()) return s.error();
+    if (auto s = addRecordProblems(*impl_, out.problems, true, true); !s.ok()) return s.error();
     auto song = pragmaInt(*impl_, "SELECT count(*) FROM workspace");
     if (!song.ok() && unreadable(song.error())) return song.error();
     if (!song.ok()) out.problems.push_back("song record: " + song.error().code + ": " + song.error().message);

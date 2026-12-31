@@ -22,6 +22,7 @@
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/changed_since_draft.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
 
@@ -105,7 +106,18 @@ struct PromotionSummary {
     // MG-4704 FR-011: refused with ws.merge.semantic: every musical finding that holds the promotion, and the same in words.
     AcceptedFindings held;
     std::vector<std::string> findingTexts;
+    ws::ChangedSinceDraft changed;  // MG-4737: what the person should know; advice only
 };
+// MG-4737: the draft and the song a person was asked about.
+struct PromotionShown {
+    ws::RevisionId draft, main;
+};
+struct DraftChanges {
+    PromotionShown shown;
+    ws::ChangedSinceDraft changed;  // the finding of PromotionSummary, before the person decides; empty when no merge is possible
+};
+// Reads only. Errors: ws.service.*, ws.store.*.
+Result<DraftChanges> draftChanges(ws::WorkspaceService& song, const SessionView& view);
 // The person's merge of the session's draft head into main: one merge version (first parent = the main version the
 // bridge holds, second parent = draft head) with an MG-338 promote decision in the same transaction, then a
 // mode.decision event of subject promotion. MG-834: the content is the MG-384 three-way merge of the draft head into
@@ -117,11 +129,13 @@ struct PromotionSummary {
 // ws.store.*.
 // MG-4704 FR-011: musical findings refuse with ws.merge.semantic unless `accepted` names exactly these findings and
 // exactly this draft version (PromotionSummary::held of the refusal that the person was shown).
+// MG-4737: with `shown`, a draft or a main that is no longer the one shown refuses with ws.service.stale and writes nothing.
 // Research sweep AC-1: the merge into main is stored, but the session's record of it could not be written.
 inline constexpr const char* kPromotedUnrecordedCode = "orch.collab.promoted_unrecorded";
 Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& ids, ws::UtcTime at, const SessionView& view,
                                   ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale, std::string_view area,
-                                  PromotionSummary* summary = nullptr, const AcceptedFindings& accepted = {});
+                                  PromotionSummary* summary = nullptr, const AcceptedFindings& accepted = {},
+                                  const PromotionShown* shown = nullptr);
 
 class CollaborativeMode {
 public:
@@ -151,7 +165,7 @@ public:
                                          std::string rationale);
     // Errors: orch.collab.not_ready (a milestone not approved), promoteDraft errors.
     Result<ModeDecision> promote(const ws::SessionId& session, ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale,
-                                 PromotionSummary* summary = nullptr, const AcceptedFindings& accepted = {});
+                                 PromotionSummary* summary = nullptr, const AcceptedFindings& accepted = {}, const PromotionShown* shown = nullptr);
 
 private:
     ws::UtcTime now() const;

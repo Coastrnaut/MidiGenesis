@@ -2261,6 +2261,16 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_workspace_qt AND TARGET midigenesis_ws)
     set_tests_properties(cli.mg1618_reimport_rest_only_part PROPERTIES PASS_REGULAR_EXPRESSION "reimport_score_check: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-4737: `midigenesis_ws promote` names what changed in the song since the draft (in process, folders in a temporary directory).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests test_mg4737_ws_promote workspace_qt/test_mg4737_ws_promote.cpp)
+    target_link_libraries(test_mg4737_ws_promote PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    set_target_properties(test_mg4737_ws_promote PROPERTIES AUTOMOC ON)
+    mg_apply_flags(test_mg4737_ws_promote)
+    add_test(NAME cli.mg4737.ws_promote COMMAND mg_qt_tests test_mg4737_ws_promote)
+    set_tests_properties(cli.mg4737.ws_promote PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-690 (R6-068) cli.r6_studio_branch: `midigenesis_ws studio branch|revision|history` on real workspace directories
 # against `midigenesis_ws merge|promote` and the studio path on byte-identical copies, plus the real executable
 # for the stale-base exit code; writes the evidence transcript r6_studio_branch_transcript.txt (Qt builds only).
@@ -2528,6 +2538,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
                 "ac09_records_are_checked;recordsAreChecked" "mg_4911.ac01_upgrade_is_named;upgradeIsNamed"
                 "mg_4947.ac01_altered_steps_change_nothing;alteredStepsChangeNothing"
                 "mg_4946.ac01_library_finds_older_song;libraryFindsOlderSong"
+                "mg_5015.ac01_damage_that_stops_a_check;damageThatStopsACheck"
                 "mg_4961.ac01_damaged_not_upgraded;damagedIsNotUpgraded" "mg_4961.ac02_export_copy_removed;exportCopyIsRemoved"
                 "mg_4961.ac03_journal_stays;damagedKeepsJournal" "mg_4947.ac03_journal_stays;alteredKeepsJournal"
                 "mg_4961.ac04_export_around_damage;exportReadsAroundDamage" "mg_4961.ac05_rollback_journal_healed;leftRollbackJournalIsHealed"
@@ -2539,6 +2550,21 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
         endif()
         add_test(NAME backlog.${_of_name} COMMAND mg_qt_tests mg4909_older_format ${_of_slot})
         set_tests_properties(backlog.${_of_name} PROPERTIES TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
+# MG-4859: a song file or an export folder that another program holds (in process through mg_ws_cli).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg4859_held_song cli/ws_provider/test_mg4859_held_song.cpp)
+    target_link_libraries(mg4859_held_song PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    set_target_properties(mg4859_held_song PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg4859_held_song)
+    foreach(_hs "ac01_commands_wait;heldForAMoment" "ac02_held_is_not_damaged;heldForLonger" "ac03_held_against_writing;heldAgainstWriting"
+                "ac04_only_online;onlyOnline" "ac05_album_export_waits;albumExportWaits")
+        list(GET _hs 0 _hs_name)
+        list(GET _hs 1 _hs_slot)
+        add_test(NAME backlog.mg_4859.${_hs_name} COMMAND mg_qt_tests mg4859_held_song ${_hs_slot})
+        set_tests_properties(backlog.mg_4859.${_hs_name} PROPERTIES TIMEOUT 300
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()

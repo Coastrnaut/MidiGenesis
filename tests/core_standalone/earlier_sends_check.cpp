@@ -366,6 +366,9 @@ int words() {
     none.noFolder = true;
     text = privateMarkNotice(none);
     SAYS(text.ends_with("This song has no song folder, so sends of it aren't recorded under its name.") && !has(text, kNone), text);
+    none.lastLocal = {"2026-12-31T10:00:00Z", "a-model"};  // MG-4878
+    text = privateMarkNotice(none);
+    SAYS(text.ends_with(" Requests to a model on this computer are recorded for all such songs together; the last one: 2026-12-31T10:00:00Z to a-model."), text);
     EarlierSends command;  // `studio private add` doesn't know a studio that was started with --profile
     command.otherStudios = true;
     const std::string gap = "The records of a studio that was started with --profile aren't read here, so sends may be missing here.";

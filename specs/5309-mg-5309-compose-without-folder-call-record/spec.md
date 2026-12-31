@@ -39,6 +39,15 @@ This feature gives those requests the same kind of record, in one place outside 
 - Q: What if the record is damaged or gone although it was there? → A (agreed 2026-12-28): nothing is sent, the person is told, and there is a way
   on, as with the shared cost record of the AI verbs (FR-009, FR-010).
 
+### Session 2026-12-31 (ruling 596 of the lead, built with MG-4878)
+
+- Q: Do free requests stand in this record? → A: those of the assistant and the roles to a model on this computer, yes: time, model, kind and end, no text. Ruling 515 stays for Compose with a
+  local model (FR-014). They never count toward a cost, a limit or the number of paid requests, and never change the state of a paid one.
+- Q: Are they "earlier entries" (FR-009, FR-018)? → A: no. The sign of earlier entries is written only for requests that may cost, before the first of them is entered; if it can't be, that request
+  isn't sent. So a record that held only free requests and was deleted is a first time, and one that held a paid request is missing, as before.
+- Q: What if paid requests stand in the record and the sign is gone? → A: the studio sees them, writes the sign again at the next start or entry, and never takes that record for a first time.
+- Q: And a damaged record? → A: refused as before, also without the sign.
+
 ### Session 2026-12-28 (clarify)
 
 Answered with the recommended default (lead rule: reversible choices are not asked).

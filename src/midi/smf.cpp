@@ -1388,7 +1388,8 @@ Status writeFileAtomic(const std::string& path, const std::vector<std::uint8_t>&
     if (code == "io.open") return Status::fail("io.open", "cannot write temporary file for '" + path + "'");
     if (code == "io.write") return Status::fail("io.write", "write failed for '" + path + "'");
     if (code == "io.folder_flush") return st;  // MG-1282: the new file is in place, so this is no failed replace
-    return Status::fail("io.rename", "atomic rename failed for '" + path + "'");
+    const bool held = st.error().message.ends_with(platform::kHeldText);  // MG-4859
+    return Status::fail("io.rename", "atomic rename failed for '" + path + "'" + (held ? ": " + std::string(platform::kHeldText) : std::string()));
 }
 
 }  // namespace mg::midi

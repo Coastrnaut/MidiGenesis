@@ -12,6 +12,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/record_append.h"
 #include "midigenesis/midi/smf.h"
 
 namespace fs = std::filesystem;
@@ -498,7 +499,14 @@ Status cancelRun(const fs::path& workspace) {
 Result<PointerState> FolderMonitorSource::rollback(const std::string& title, std::int64_t expectedGeneration) {
     using R = Result<PointerState>;
     if (!validTitle(title)) return R::fail("monitor.rollback.title", "a title is 1-64 letters, digits, '-' or '_'");
-    if (storePointer(root_, title)) return storeRollback(title, expectedGeneration);
+    // MG-4916: two windows take turns from the first look at the selection to its change, so only one of them goes back. The lease
+    // of a revision store doesn't do that: every window takes it under the same name.
+    platform::NamedProcessLock turn(recordLockName(root_ / "pointers" / (title + ".json")));
+    const auto until = std::chrono::steady_clock::now() + kWindowRecordWait;  // ruling 368: for the turn and the journal together
+    if (!waitForLock(turn, kWindowRecordWait))
+        return R::fail("monitor.rollback.busy", turn.createFailed() ? "the selection could not be locked on this computer; nothing changed"
+                                                                    : "another program is using this selection; nothing changed, so try again");
+    if (storePointer(root_, title)) return storeRollback(title, expectedGeneration, until);
     auto current = loadPointer(root_, title);
     if (!current) return R::fail("monitor.rollback.no_pointer", "this title has no private selection pointer");
     if (current->generation != expectedGeneration)
@@ -515,11 +523,11 @@ Result<PointerState> FolderMonitorSource::rollback(const std::string& title, std
     next.generation = current->generation + 1;
     // Journal the prior and proposed pointer first, then swap the pointer file atomically, then read it back.
     const fs::path journal = root_ / "pointers" / (title + ".journal");
-    {
-        std::ofstream j(journal, std::ios::binary | std::ios::app);
-        j << Json(JsonObject{{"op", "rollback"}, {"prior", pointerJson(*current)}, {"proposed", pointerJson(next)}}).dump() << "\n";
-        if (!j) return R::fail("monitor.rollback.journal", "the pointer journal could not be written; nothing changed");
-    }
+    const std::string entry = Json(JsonObject{{"op", "rollback"}, {"prior", pointerJson(*current)}, {"proposed", pointerJson(next)}}).dump();
+    RecordAppendOptions wait;
+    wait.lockWait = std::max(std::chrono::milliseconds(0), std::chrono::duration_cast<std::chrono::milliseconds>(until - std::chrono::steady_clock::now()));
+    if (!appendRecordLine(journal, entry, wait).ok())
+        return R::fail("monitor.rollback.journal", "the pointer journal could not be written; nothing changed");
     if (auto st = writeJsonAtomic(root_ / "pointers" / (title + ".json"), pointerJson(next)); !st) return st.error();
     auto back = loadPointer(root_, title);
     if (!back || back->revision != next.revision || back->generation != next.generation)
@@ -529,10 +537,14 @@ Result<PointerState> FolderMonitorSource::rollback(const std::string& title, std
 
 // MG-3635 amendment 001 (T018): the rollback through the MG-3632 revision store. The panel takes the title lease as
 // `studio-monitor`, the store checks the generation, journals and swaps its pointer, and the lease is released again.
-Result<PointerState> FolderMonitorSource::storeRollback(const std::string& title, std::int64_t expectedGeneration) {
+Result<PointerState> FolderMonitorSource::storeRollback(const std::string& title, std::int64_t expectedGeneration,
+                                                        std::chrono::steady_clock::time_point until) {
     using R = Result<PointerState>;
     static const char* kHolder = "studio-monitor";
-    rev::RevisionStore store(root_);
+    rev::StoreOptions options;
+    options.journalUntil = until;
+    options.crashAt = storeBoundary_;
+    rev::RevisionStore store(root_, options);
     auto cur = store.pointer(title);
     if (!cur.ok() || !cur.value()) return R::fail("monitor.rollback.no_pointer", "this title has no readable store pointer");
     if (cur.value()->generation != expectedGeneration)
@@ -551,10 +563,18 @@ Result<PointerState> FolderMonitorSource::storeRollback(const std::string& title
                                  : c == "revision.missing" || c == "revision.evidence_changed" || c == "revision.digest" ? "monitor.rollback.unverified"
                                  : c == "revision.lease"                                   ? "monitor.rollback.lease"
                                                                                            : "monitor.rollback.store";
-        return R::fail(code, done.error().message + " (" + c + "); nothing changed");
+        // MG-4916: "nothing changed" only when the selection on disk is still the one that the person saw.
+        const auto now = store.pointer(title);
+        const std::string end = !now.ok() || !now.value() ? "; the selection can't be read now, so look at it before you try again"
+                                : now.value()->generation == expectedGeneration && now.value()->revision == cur.value()->revision
+                                    ? "; nothing changed"
+                                    : "; the selection is now " + now.value()->revision + ", so don't go back again for this step";
+        return R::fail(code, done.error().message + " (" + c + ")" + end);
     }
     auto back = loadPointer(root_, title);
     if (!back) return R::fail("monitor.rollback.readback", "the store pointer could not be read back");
+    if (done.value()["journal_incomplete"].asBool(false))
+        back->note = "The selection went back to " + back->revision + ", but its journal could not be completed. Don't go back again for this step.";
     return *back;
 }
 

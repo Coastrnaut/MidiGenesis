@@ -43,11 +43,11 @@ struct World4704 {
         return b->edit(c, "edit " + branch).ok();
     }
     Result<ModeDecision> promote(const std::string& rationale, PromotionSummary* summary, std::optional<ws::BranchId> branch = std::nullopt,
-                                 const AcceptedFindings& accepted = {}) {
+                                 const AcceptedFindings& accepted = {}, const PromotionShown* shown = nullptr) {
         auto view = sessions.load(sid).take();
         if (branch) view.record.branch = *branch;
         auto mainPerson = ws::DocumentBridge::attach(song).take();
-        return promoteDraft(song, ids, ws::UtcTime{1700000500000}, view, mainPerson, TaskActor::user(), rationale, "collab", summary, accepted);
+        return promoteDraft(song, ids, ws::UtcTime{1700000500000}, view, mainPerson, TaskActor::user(), rationale, "collab", summary, accepted, shown);
     }
     std::size_t versions() { return song.history("main", 1000).take().size(); }
     std::optional<ws::DecisionRecord> decisionOf(const ws::RevisionId& rev) {
@@ -256,6 +256,31 @@ int checkPartialRejected() {
     CHECK(w.promote("take it", &sum, branch).ok() && sum.partial);
     return 0;
 }
+
+// MG-4737 FR-010: only the versions that a question was about are promoted; the refusal names the one that moved and writes nothing.
+int checkShownVersions() {
+    World4704 w;
+    const auto head = [&](const char* branch) { return w.song.snapshot(branch).take().revision.id; };
+    CHECK(w.edit("draft-1", [](Composition& c) { c.tracks[0].notes[5].pitch = 52; }));
+    const auto about = draftChanges(w.song, w.sessions.load(w.sid).take());
+    CHECK(about.ok() && about->shown.draft == head("draft-1") && about->shown.main == head("main"));
+    CHECK(w.edit("draft-1", [](Composition& c) { c.tracks[0].notes[6].velocity = 41; }));
+    const auto before = head("main");
+    auto r = w.promote("yes", nullptr, std::nullopt, {}, &about->shown);
+    CHECK(!r.ok() && r.error().code == "ws.service.stale" && r.error().message.rfind("the draft has changed", 0) == 0);
+    CHECK(head("main") == before);
+    auto now = about->shown;
+    now.draft = head("draft-1");
+    CHECK(w.edit("main", [](Composition& c) { c.tracks[0].notes[0].velocity = 42; }));
+    const auto moved = head("main");
+    r = w.promote("yes", nullptr, std::nullopt, {}, &now);
+    CHECK(!r.ok() && r.error().code == "ws.service.stale" && r.error().message.rfind("the song has changed", 0) == 0);
+    CHECK(head("main") == moved);
+    now.main = moved;
+    PromotionSummary sum;
+    CHECK(w.promote("yes", &sum, std::nullopt, {}, &now).ok() && sum.changed.empty());
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN(collaborative_mode_check) {
@@ -314,7 +339,7 @@ MG_TEST_MAIN(collaborative_mode_check) {
     CHECK(merged.ok());
     CHECK(song.history("main", 10).take()[1].token.str() == mainToken);
     CHECK(song.snapshot("main").take().revision.envelopeHash == song.snapshot("draft-1").take().revision.envelopeHash);
-    if (checkPartialPromotion() || checkSameAsMergeFromBranch() || checkFastForwardPromotion() || checkSemanticHolds() || checkPartialRejected() || checkPromotionRecordedWithTheVersion()) return 1;
+    if (checkPartialPromotion() || checkSameAsMergeFromBranch() || checkFastForwardPromotion() || checkSemanticHolds() || checkPartialRejected() || checkPromotionRecordedWithTheVersion() || checkShownVersions()) return 1;
     std::printf("collaborative_mode_check: OK\n");
     return 0;
 }

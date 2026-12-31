@@ -97,6 +97,12 @@ Status requireSong(const std::string& dir);
 // requireSong, then openWorkspaceDirectory: for every caller that must not make a song.
 Result<OpenedWorkspace> openExistingWorkspaceDirectory(const std::string& dir, const std::string& appVersion);
 
+// MG-4859: opens the song file and tries again while another program holds it (platform::PersonFileWait: 5 s, on the window's thread 1 s).
+// Held for longer: ws.open.held. A file of a synchronised folder that can't be fetched now: ws.open.online_only, at once. Neither says
+// anything about damage, and nothing was changed. Every other error is the store's own.
+Result<std::unique_ptr<SqliteWorkspaceStore>> openSongFile(const std::string& dbPath, const SqliteOptions& options);
+bool songFileNotReadable(const std::string& code);  // one of these two codes
+
 // New Song and imports only (every other caller uses openExistingWorkspaceDirectory).
 // Acquires the project lock and opens <dir>/workspace.sqlite writable (created when new), or, when another session
 // holds the lock, opens it read-only and returns the holder diagnosis. Errors: ws.lock.*, store errors.

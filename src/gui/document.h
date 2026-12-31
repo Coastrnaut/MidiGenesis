@@ -281,6 +281,7 @@ public:
     ws::EarlierSends earlierSends() const;
     // MG-5354: the folder that holds claude-cli and claude-api, set by the window; empty: not known.
     void setStudioDataFolder(const QString& folder) { studioDataFolder_ = folder; }
+    void setLastLocalSend(std::function<std::optional<ws::EarlierSend>()> source) { lastLocalSend_ = std::move(source); }  // MG-4878
     QString studioDataFolder() const { return studioDataFolder_; }
     // The person sets one mark, removes marks, or settles marks that can't be read or lost their place. `present`: the marks
     // that hold afterwards. Pending edits are stored first. Errors: those of WorkspaceService::changePrivateMarks.
@@ -627,6 +628,7 @@ signals:
 private:
     Composition songForCopy(const Composition& song) const;  // MG-4340: for a file outside the song folder, with the present private marks
     QString studioDataFolder_;
+    std::function<std::optional<ws::EarlierSend>()> lastLocalSend_;
     LockWarningConfirm lockWarningConfirm_;  // MG-2213
     OtherSongQuestion otherSongQuestion_;    // MG-4349
     std::optional<bool> padBassGuard_;  // MG-1544

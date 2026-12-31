@@ -266,9 +266,10 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> openReadOnly(const std::string& di
     SqliteOptions o;
     o.readOnly = true;
     if (readOnlyOpenHookForTest()) readOnlyOpenHookForTest()(o);
-    auto s = SqliteWorkspaceStore::open(dbPathOf(dir), o);
+    auto s = openSongFile(dbPathOf(dir), o);
     if (!s.ok()) {
         Error e = s.error();
+        if (songFileNotReadable(e.code)) return e;  // MG-4859: it says already that nothing was changed
         e.message += " (opened read-only without the project lock; nothing was changed)";
         return e;
     }
@@ -591,12 +592,23 @@ int cmdTakeHistory(Ctx& c, const Args& a) {
 // ---------------- validate ----------------
 int cmdValidate(Ctx& c, const Args& a) {
     if (a.positional.size() != 1) return usage(c.err);
-    const SongForCheck song = openForCheck(a.positional[0]);
+    SongForCheck song = openForCheck(a.positional[0]);
+    std::vector<std::string> problems;
+    if (song.store) {
+        auto found = song.store->songProblems();  // MG-5015: every damage named, also when it stops a check
+        if (found.ok()) {
+            problems = std::move(found).take();
+        } else {  // not readable now, which says nothing about damage
+            song.error = found.error();
+            song.store.reset();
+        }
+    }
     const auto& store = song.store;
     if (!store) {
         // A missing directory or database is an I/O error; an existing database the engine cannot open is damaged.
         const std::string& code = song.error.code;
         if (!song.older && (code == "ws.cli.not_found" || code == "ws.cli.not_workspace" || code == "ws.schema.newer")) return refuse(c, song.error);
+        if (songFileNotReadable(code)) return refuse(c, song.error);  // MG-4859: the song was not looked at
         const bool unchecked = !song.older && songCouldNotBeRead(code);
         // MG-4909: an older format is not damage; what is damaged in such a file is named.
         const auto& older = song.older;
@@ -632,10 +644,6 @@ int cmdValidate(Ctx& c, const Args& a) {
         if (found.empty()) return kExitOk;  // 0: nothing is wrong and nothing needs doing; --json says olderFormat
         return kExitValidation;
     }
-    std::vector<std::string> problems;
-    auto integrity = store->integrityProblems();
-    if (!integrity.ok()) problems.push_back(integrity.error().code + ": " + integrity.error().message);
-    else problems = integrity.value();
     // MG-1718: the provider audit hash chain (read-only; never repaired here).
     AuditChainReport chain;
     Result<AuditBuilds> builds = AuditBuilds{};
@@ -1378,13 +1386,14 @@ int cmdHealth(Ctx& c, const Args& a) {
         const std::string& code = song.error.code;
         // A newer format is refused as validate refuses it.
         if (code == "ws.cli.not_found" || code == "ws.cli.not_workspace" || code == "ws.schema.newer") return refuse(c, song.error);
+        if (songFileNotReadable(code)) return refuse(c, song.error);  // MG-4859
         // The file exists but cannot be opened: damaged, unless it only could not be read now.
         facts.integrity = songCouldNotBeRead(code) ? IntegrityState::Unknown : IntegrityState::Problems;
         facts.problems.push_back(code + ": " + song.error.message);
     }
     std::optional<WorkspaceService> svc;
     if (store) {
-        auto p = store->integrityProblems();
+        auto p = store->songProblems();  // MG-5015
         if (!p.ok()) {
             facts.integrity = IntegrityState::Unknown;
             facts.problems.push_back(p.error().code + ": " + p.error().message);
@@ -2636,6 +2645,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         removeTree(tmp);
         return refuse(c, {"ws.cli.exists", "the target folder already exists and was not changed; pass --overwrite to replace it"});
     }
+    const platform::PersonFileWait renamesWait;  // MG-4859 FR-004
     if (fs::exists(target, ec)) {
         if (const std::string why = notAnUnchangedExport(target); !why.empty()) {  // FR-013 again, just before T is set aside
             removeTree(tmp);
@@ -2655,19 +2665,15 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
             return refuse(c, {"ws.cli.exists", "the target is a link; an export never replaces a link or the folder it points to, so choose a "
                                                "real folder or a new name. Nothing was changed"});
         }
-        fs::rename(target, old, ec);
-        if (ec) {
+        if (const auto moved = platform::renameFolder(target, old); !moved.ok()) {
             removeTree(tmp);
-            return refuse(c, {"ws.cli.io", "cannot replace the existing folder: " + ec.message() + "; nothing was changed"}, kExitIo);
+            return refuse(c, {"ws.cli.io", "cannot replace the existing folder: " + moved.error().message + "; nothing was changed"}, kExitIo);
         }
     }
     if (!old.empty()) testPause("MG_TEST_ALBUM_EXPORT_MOVE_GATE");  // MG-4458 FR-005: between the two moves
-    fs::rename(tmp, target, ec);
-    if (ec) {
+    if (!platform::renameFolder(tmp, target).ok()) {
         if (!old.empty()) {
-            std::error_code back;
-            fs::rename(old, target, back);
-            if (back)  // owner wording (MG-4721): nothing is removed, both folders are named
+            if (!platform::renameFolder(old, target).ok())  // owner wording (MG-4721): nothing is removed, both folders are named
                 return refuse(c, {"ws.cli.io", "cannot move the export into place, and the old folder could not be put back: it is now '" +
                                                    pathToUtf8(old) + "' and the new album is in '" + pathToUtf8(tmp) + "'; nothing was deleted"},
                               kExitIo);
@@ -2980,6 +2986,11 @@ int cmdCompose(Ctx& c, const Args& a) {
 // the person reviewed (--base), so the service's single compare-and-commit refuses a moved target (ws.service.stale) and
 // locked material (ws.service.locked). Conflicts (locked material and plan changes included) are reported and refused.
 // Contract: specs/654-mg-654-cli-and-mcp-promote-and-merge/contracts/cli-promote-merge.md.
+// MG-4737: what a person should know about the song since the draft; nothing when the report has none.
+void printChangedSinceDraft(std::ostream& o, const Json& r) {
+    if (r.contains("changed_since_draft")) o << r["changed_since_draft"].asString() << "\n";
+}
+
 // Plain-text form of the shared action's report (merge_action.h).
 void printStaged(std::ostream& o, const Json& r) {
     const Json& t = r["target"];
@@ -2992,6 +3003,7 @@ void printStaged(std::ostream& o, const Json& r) {
         o << "  left out " << l["part"].asString() << ": " << l["reason"].asString() << "\n";
     for (const auto& x : r["answered"].asArray())  // MG-3564
         o << "  answered " << x.asString() << "\n";
+    printChangedSinceDraft(o, r);
 }
 
 bool isRevisionToken(const std::string& t) { return RevisionToken::parse(t).ok(); }
@@ -3095,6 +3107,7 @@ int cmdMergeOrPromote(Ctx& c, const Args& a, bool promote) {
     else
         c.out << (promote ? "promoted candidate " : "merged ") << (promote ? report["candidate"]["revision"].asString() : a.get("from")) << " into "
               << into << " as version #" << act.committed->sequence << " " << act.committed->revision.str() << "\n";
+    if (!c.json) printChangedSinceDraft(c.out, report);
     return kExitOk;
 }
 

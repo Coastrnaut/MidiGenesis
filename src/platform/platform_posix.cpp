@@ -55,6 +55,9 @@ Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::p
     return replaceFile(tmp, target);
 }
 
+namespace detail {
+FileState fileStateNow(const std::filesystem::path&, bool) { return FileState::Unknown; }  // MG-4859
+}  // namespace detail
 std::filesystem::path heldFile(const std::filesystem::path&) { return {}; }  // an open file stops nothing here (MG-5245)
 
 // A rename replaces read-only and open files here; only a folder stays in the way.

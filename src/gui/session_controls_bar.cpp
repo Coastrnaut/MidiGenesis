@@ -319,9 +319,14 @@ bool SessionControlsBar::promote() {
         setStatus(tr("Not promoted: no session chosen."));
         return false;
     }
+    const mg::Result<QString> notes = promotionNotes_ ? promotionNotes_(*session_) : mg::Result<QString>(QString());
+    if (!notes.ok()) {
+        setStatus(tr("Not promoted: %1. Main is unchanged.").arg(QString::fromStdString(notes.error().message)));
+        return false;
+    }
     const bool yes = !promoteConfirm_ || promoteConfirm_(tr("Promote the session's draft into main? The draft's changes are merged into main; edits made on "
                                              "main since the draft started are kept, and conflicting changes stop the promotion. "
-                                             "The draft and its history are kept."));
+                                             "The draft and its history are kept.") + notes.value());
     if (!yes) {
         setStatus(tr("Not promoted; main is unchanged."));
         return false;
@@ -329,13 +334,16 @@ bool SessionControlsBar::promote() {
     auto r = promoter_(*session_);
     if (!r.ok()) {
         refresh();
+        const QString why = QString::fromStdString(r.error().message);
         // Research sweep AC-1 (owner wording, draft): "unchanged" only when nothing was committed.
         if (r.error().code == mg::orch::kPromotedUnrecordedCode)
-            setStatus(tr("Promoted, but not recorded: %1.").arg(QString::fromStdString(r.error().message)));
+            setStatus(tr("Promoted, but not recorded: %1.").arg(why));
         else if (r.error().code == kMainChanged)  // "Main is unchanged" would contradict the question
-            setStatus(tr("Not promoted: %1").arg(QString::fromStdString(r.error().message)));
+            setStatus(tr("Not promoted: %1").arg(why));
+        else if (r.error().code == "ws.service.stale")  // MG-4737: main itself may have changed, so nothing is said about it
+            setStatus(tr("Not promoted: %1.").arg(why));
         else
-            setStatus(tr("Not promoted: %1. Main is unchanged.").arg(QString::fromStdString(r.error().message)));
+            setStatus(tr("Not promoted: %1. Main is unchanged.").arg(why));
         return false;
     }
     refresh();

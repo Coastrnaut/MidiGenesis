@@ -55,6 +55,10 @@ public:
     // it isn't stored yet, or nothing. It is added to the message of the action and never stops the action.
     using TypedTextKeeper = std::function<QString()>;
     void setTypedTextKeeper(TypedTextKeeper k) { keepTyped_ = std::move(k); }
+    // MG-4737: called before the question. The text is what the person should know, added to the question (empty: nothing to say). An
+    // error is shown and nothing is asked. The host promotes exactly the versions that this text was made for, or refuses.
+    using PromotionNotes = std::function<mg::Result<QString>(const mg::ws::SessionId& session)>;
+    void setPromotionNotes(PromotionNotes n) { promotionNotes_ = std::move(n); }
     // MG-3940: with an items source, Resume first shows the resume choice (one thumbnail per resumable task, sized for
     // the available screen, a legend of the marks drawn). The screen source and the chooser are test seams (defaults:
     // the screen the bar is on, read once when the choice opens; exec() == Accepted).
@@ -115,6 +119,7 @@ private:
     QString shownRun_, stoppedRun_, storeNote_;
     Confirmer confirm_;
     Promoter promoter_;
+    PromotionNotes promotionNotes_;
     Confirmer promoteConfirm_;
     TypedTextKeeper keepTyped_;    // MG-4387
     ResumeItemsSource items_;      // MG-3940
