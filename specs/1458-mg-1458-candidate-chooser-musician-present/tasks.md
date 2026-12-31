@@ -26,10 +26,12 @@ description: "Task list for MG-1458 Name what bound two near-identical variants 
 
 **Goal**: near-identical pairs carry their binding constraints. **Independent test**: the test above.
 
-- [ ] T004 [US1] In src/orchestration/variants/variant_binding.cpp implement the near-identical share (stable id first, then pitch/start/duration; notes of the scope tracks starting in the scope bars; share <= kNearShare or both empty)
+- [ ] T004 [US1] In src/orchestration/variants/variant_binding.cpp implement the near-identical share (same track, pitch, start and duration, never by id; a changed note counts once; notes of the scope tracks starting in the scope bars; share <= kNearShare or both empty)
 - [ ] T005 [US1] Implement lock (Note::locked, Track::locked, `regionLocksOf`/`regionLockCovers` notes kind, `lockedSectionRegions`; share >= kLockShare), plan field (TrackStmt/SectionOverride `theme`, `anchors`, `variation == 0` overlapping the scope) and range (`ConstraintKind::Range` value `<Track> <low>-<high>`, or plan `registerLow`/`registerHigh`; span <= kNarrowSpan; unreadable values ignored); order lock, plan field, range
 - [ ] T006 [US1] Add `VariantJobService::binding(const ws::EventId& job)` in include/midigenesis/orchestration/variant_jobs.h and src/orchestration/variants/variant_jobs.cpp: `load(job)`, stored rows' `loadCandidate`, the base envelope (score, plan, constraints) read from the stored candidates' `record.baseRevision` (pairs whose bases differ are skipped with a note, never compared) and the scope from the job spec's `tracks` and the task region bars; call `variantBinding`; store nothing
 - [ ] T007 [US1] Driver: the 14-case table (4 lock, 3 range, 3 plan field, 2 unconstrained near-identical, 2 clearly different), each from one small offline song with planted variant copies; assert >= 9 of 10 name the planted kind first, unconstrained give the information text with empty `bound`, different pairs give no entry; one case through `VariantJobService::binding` on a real job of the native engine (`nativeVariantGenerator`) to cover the stored path; F1-F3
+
+- [ ] T010 [US1] Driver `edgeCheck` (SC-004): other ids, one and two of three tracks held, a second section of the same name, a track name with a space, a share below 1%; a plan field or range counts only when it holds half of the scope's notes
 
 ## Phase 4: Polish
 
