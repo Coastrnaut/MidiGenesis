@@ -183,8 +183,11 @@ A song made by the earlier program opens with the same bytes, and its review rou
   An unknown rule MUST be refused.
 - **FR-014**: A campaign whose stored settings are there but can't be read MUST be refused before anything is run or written. When the
   file with the settings is gone and the checkpoint is there, the same campaign MUST go on by the rule it was started with, as before.
-- **FR-015**: Every check that asks whether a repair or a task changed something outside its bars MUST go by FR-001 at both edges: an early
-  first note of the first bar may go or come, and a change of the early first note of the bar after them MUST be refused. This holds for the
+- **FR-015**: Every check that asks whether a repair or a task changed something outside its bars MUST go by FR-001 at the first edge: an
+  early first note of the first bar may go or come, and a change of any other note of the bar before MUST be refused, also a change of its
+  articulation, motif or release velocity alone. At the last edge a change of the pitch, start, length or velocity of the early first note of
+  the bar after them MUST be refused. The checks of a task's bars are stricter there than FR-001: they refuse a new, changed or removed note
+  that sounds beyond the last bar, as before this feature. This holds for the
   program's own repairs (revision, transition, form, the autonomous loop, the repair arms, the count of side damage, exception bars), for the
   notes by which the bass, counterpoint, percussion and orchestration specialists judge a new line, and for the bars of a role's task, of a
   contextual action, of a person's instruction, of a revision request, of a role schedule and of a replacement in the inbox.
@@ -248,5 +251,17 @@ A song made by the earlier program opens with the same bytes, and its review rou
 - The rhythm specialist ranks its lines by the distance to the present one, counted by the start tick. The early first note of the next section is
   counted in both, so the distance can shift a little. Only a line
   just at the limit of "too close to the present one" can come out differently.
-- Reports of what a specialist found (fills, pickups, similar sections, onsets) read by the start tick. Nothing is refused or removed there.
+- Two tasks of one round can still overlap without a word in one rare case: one removes the early first note and adds another, the other adds
+  a note of its own in the same ticks, with another pitch or another start. They share no note, and each counts its note in another bar. A
+  known limit; the same pitch at the same start is refused (`ingest.duplicate_note`). When two tasks do collide on an early first note, the
+  message names the bar it starts in, one bar before the bar it opens.
+- A task may still change the articulation, motif or release velocity of the early first note of the bar after its last bar: that note starts
+  in its last bar, and only these three are outside what a patch carries. So it was before this feature. A known limit.
+- Two kinds of stored work are looked at by this rule when they go on; nothing stored is rewritten. A candidate that waits in the inbox is
+  checked again when a person asks to see it on a newer version, and can be offered there although it was refused before; the person still
+  decides. A critique loop that was stopped before the change and is resumed makes its kept rounds again exactly as recorded and
+  unchecked, and judges only its new rounds, and the bars marked as an exception in them, by this rule. Such a loop holds rounds of both rules
+  and does not say so. A known limit: its record has no rule number.
+- Reports of what a specialist found (fills, pickups, similar sections, onsets, the orchestrator's
+  review of a whole song) read by the start tick. Nothing is refused or removed there.
 - MG-5403 comes first; it brings the shared rule and the number 20.
