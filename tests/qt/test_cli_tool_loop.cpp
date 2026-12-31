@@ -527,6 +527,7 @@ private slots:
         QCOMPARE(r["lines"].asArray().size(), std::size_t{2});
         QCOMPARE(r["lines"].asArray()[0]["error"].asString(), std::string("unknown"));
         QVERIFY(r["lines"].asArray()[0]["status"].isNull());
+        QCOMPARE(r["lines"].asArray()[1]["error"].asString(), std::string("rate_limit"));
         QCOMPARE(r["lines"].asArray()[1]["status"].asInt(), std::int64_t{429});
         QCOMPARE(r["limit_requested"].asInt(-1), std::int64_t{0});
         RecordingInvoker inv2;

@@ -644,6 +644,29 @@ private slots:
         QVERIFY2(refused.response.failure.message.find("in its Claude Code data folder") != std::string::npos, refused.response.failure.message.c_str());
         QCOMPARE(w.route->programStarts(), 0);  // the guard before the start never ran: nothing started or counted
     }
+    // MG-4369 SC-001: the studio's call record, as the song's folder holds it, names both of Claude Code's own repeats with their
+    // errors and statuses; a stream without one gives 0 and no line.
+    void recordNamesClaudeCodesOwnRepeats() {
+        for (const bool repeated : {true, false}) {
+            Rig r;
+            r.open(true, repeated ? "api_retry_two.jsonl" : "success.jsonl");
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            const auto out = r.route->send(r.prepare(), r.reading());
+            QVERIFY2(out.started && out.response.ok, out.response.failure.code.c_str());
+            QCOMPARE(r.route->programStarts(), 1);
+            const auto stored = Json::parse(readAll(CliStudioRoute::providerFolder(r.project()) + "/calls.jsonl").trimmed().toStdString());
+            QVERIFY(stored.ok());
+            const Json& repeats = stored.value()["repeats"];
+            QCOMPARE(repeats["count"].asInt(-1), std::int64_t(repeated ? 2 : 0));
+            QCOMPARE(repeats["lines"].size(), std::size_t(repeated ? 2 : 0));
+            if (!repeated) continue;
+            const auto& lines = repeats["lines"].asArray();
+            QCOMPARE(QString::fromStdString(lines[0]["error"].asString()), QString("unknown"));
+            QVERIFY(lines[0].contains("status") && lines[0]["status"].isNull());
+            QCOMPARE(QString::fromStdString(lines[1]["error"].asString()), QString("rate_limit"));
+            QCOMPARE(lines[1]["status"].asInt(), std::int64_t(429));
+        }
+    }
     // MG-4619 FR-006, FR-013: the call record says how the reply ended (the raw stop reason, or "" and inferred when Claude Code
     // reported none) and a reply cut at the limit is recorded as cut off; the record holds no reply text. Planted faults P6, P13.
     void recordSaysHowTheReplyEnded() {
