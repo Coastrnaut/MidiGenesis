@@ -50,6 +50,6 @@ red runs follow when a build is possible.
 
 ## Phase 6: Convergence
 
-- [ ] T015 Check `reply_diagnosis` in the result files of `fullsong`, `bench` and `resume` in the stand-in tests that already run these commands per FR-005 (partial)
+- [ ] T015 Check `reply_diagnosis` in the result files of `fullsong` and `bench` in the stand-in tests that already run these commands; `resume` takes no stand-in, so read its code per FR-005 (partial)
 - [ ] T016 Cases in `tests/core_standalone/reply_records_check.cpp`: one request answered twice in a resumed run, and a whole answer that the run's result refused per US3/AC2 (partial)
 - [ ] T017 Cases in `tests/core_standalone/reply_records_check.cpp`: a log without a reply, a role name with control characters and too many letters, the stop names of local servers per Edge Cases (partial)

@@ -182,6 +182,34 @@ void old(const fs::path& root) {
     check(has(text, "the record does not say how much came; it was cut off at the output limit") && has(text, "1 line of the log could not be read"), text);
 }
 
+// A resumed run that asked again, an answer that the run's result refused, local servers' stop names, a strange role name, an empty log.
+void special(const fs::path& root) {
+    Json first = answerLine("s1", "critic", "end_turn"), again = answerLine("s2", "critic", "end_turn");
+    first["request_key"] = again["request_key"] = std::string("same request");
+    addReplyFacts(first, "words", nullptr, true, 0);
+    addReplyFacts(again, "words", nullptr, true, 0);
+    Json local = answerLine("s3", "bass\n" + std::string(300, 'x'), "length");
+    addReplyFacts(local, kThreeNotes, nullptr, true, 0);
+    const fs::path dir = root / "special";
+    write(dir / "wire.jsonl", first.dump() + "\n" + again.dump() + "\n" + local.dump() + "\n");
+    write(dir / "result.json", R"({"plan":{"real_path":"ok"},"generation":{"role_outcomes":[{"role":"critic","fallback_reason_code":"invalid_answer"}]}})");
+    const auto run = readRunReplies(dir);
+    if (!run.ok()) return check(false, "the third folder opens: " + run.error().message);
+    const Json j = repliesJson({run.value()});
+    check(j["requests"].asInt() == 2 && j["replies"].asArray().size() == 3, "the same request asked twice is one request and two replies: " + j.dump());
+    expect(j, "s1", "delivered", "none", Json("unknown"));
+    expect(j, "s2", "delivered", "invalid_music", Json("unknown"));  // the last whole answer of the role that fell back
+    expect(j, "s3", "delivered_partial", "output_limit", Json(3));
+    const std::string role = byId(j, "s3")["role"].asString();
+    check(role.size() <= 64 && role.find('\n') == std::string::npos, "a role name is short and plain: " + role);
+    const std::string text = repliesText({run.value()});
+    check(has(text, "special critic: the whole answer came, but the program could not use it"), text);
+
+    write(root / "empty" / "wire.jsonl", "");
+    const auto none = readRunReplies(root / "empty");
+    check(none.ok() && has(repliesText({none.value()}), "These records hold no reply.\n"), "a log without a reply says so");
+}
+
 void factory(const fs::path& root) {
     const fs::path dir = root / "batch";
     write(dir / "run.json", R"({"schema":"mg.factory.run/1","cells":[{"number":1,"title":"One"},{"number":2,"title":"Two"},{"number":3,"title":"Three"}]})");
@@ -210,6 +238,7 @@ MG_TEST_MAIN(reply_records_check) {
     }
     research(tmp.path());
     old(tmp.path());
+    special(tmp.path());
     factory(tmp.path());
     fs::create_directories(tmp.path() / "plain");
     const auto plain = readRunReplies(tmp.path() / "plain");

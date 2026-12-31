@@ -145,5 +145,7 @@ line of that answer and in the result file; the result file equals what the comm
 
 - MG-2871's rules stay as they are; this feature only gives them facts and shows the result.
 - The real validation tool isn't run by hand for this feature; its part is checked by the automated tests against stand-ins only.
+- `resume` can't be run with a stand-in (it refuses `--mock`), so its result file is checked by reading the code only; the other three
+  commands are compared with the command's own reading in the tests.
 - The new words of the command wait for the owner's yes (closeout/night-new-texts.md).
 - A chart that was cut off isn't searched for notes here: its count is "unknown", and the text stays in the run folder for the person to read.
