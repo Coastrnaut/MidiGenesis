@@ -112,10 +112,12 @@ public:
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         for (int i = 0; i < 6000 && heldMs > 0 && !cancelled_; ++i) QThread::msleep(10);
         if (cancelled_) return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled", "cancelled; nothing was sent"));
+        ++leftWait;  // the test waits for this before it holds the next request back, so this request doesn't see that hold
         for (int i = 0; i < 6000 && holdAnswer && !cancelled_; ++i) QThread::msleep(10);
         return MockRemote::send(req);
     }
     std::atomic<bool> holdAnswer{false};
+    std::atomic<int> leftWait{0};  // requests that have passed the hold
 
 private:
     std::atomic<bool> cancelled_{false};
@@ -335,6 +337,9 @@ void TestComposerSession::pauseAfterRateLimitShown() {
     mock->heldMs = 0;  // it leaves
     QTRY_VERIFY2_WITH_TIMEOUT(p.statusText().startsWith("Running ("), qPrintable(p.statusText()), 20000);
     QVERIFY(p.isRunning());
+    // The window shows "Running" as soon as the hold reads 0; the request's own thread may look at it later (on macOS its 10 ms
+    // sleeps run long), so the next hold is set only once this request has passed it.
+    QTRY_COMPARE_WITH_TIMEOUT(mock->leftWait.load(), 1, 20000);
     mock->heldMs = 5000;  // the next request is held back
     mock->holdAnswer = false;
     QTRY_VERIFY2_WITH_TIMEOUT(waits(5), qPrintable(p.statusText()), 20000);

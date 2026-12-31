@@ -7,6 +7,7 @@
 #include <QComboBox>
 #include <QInputDialog>
 #include <QMessageBox>
+#include <QPointer>
 #include <QPushButton>
 #include <QStatusBar>
 #include <QTableWidget>
@@ -53,6 +54,7 @@ struct Studio {
     bool noIsDefault = true;                       // in every one of them
     std::function<bool(const QString&)> yes = [](const QString&) { return true; };  // false: Escape
     QTimer boxes;
+    QPointer<QMessageBox> pressed;  // the box that was sent Escape; answered once only
 
     bool start(int storeAfterMs = 0) {
         MainWindow::Options o;
@@ -83,12 +85,13 @@ struct Studio {
                 return;
             }
             auto* box = qobject_cast<QMessageBox*>(front);
-            if (!box) return;
+            if (!box || box == pressed) return;  // Escape once: on macOS QMessageBox answers it with animateClick, which a second press restarts
             asked << box->text();
             noIsDefault = noIsDefault && box->defaultButton() == box->button(QMessageBox::No);
             if (yes(box->text())) {
                 box->button(QMessageBox::Yes)->click();
             } else {
+                pressed = box;
                 QTest::keyClick(box, Qt::Key_Escape);
             }
         });

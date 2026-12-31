@@ -10,6 +10,7 @@
 #include <QComboBox>
 #include <QDirIterator>
 #include <QFile>
+#include <QFileInfo>
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -725,7 +726,14 @@ void TestPrivateRoutes::files_window() {
     QVERIFY(s.set(pc::song()));
     const auto open = exports(QStringLiteral("open"));
     QCOMPARE(open.size(), 4);
-    for (const auto& line : open) QVERIFY2(!line.contains("private"), qPrintable(line));
+    // The test folder's own path is left out: on macOS it is /private/var/folders/..., which says nothing about the song's marks.
+    const auto withoutFolder = [&](QString line) {
+        const QString canonical = QFileInfo(s.d.path()).canonicalFilePath();
+        for (const QString& folder : {canonical, QDir::toNativeSeparators(canonical), s.d.path(), QDir::toNativeSeparators(s.d.path())})
+            if (!folder.isEmpty()) line.replace(folder, QStringLiteral("<folder>"));
+        return line;
+    };
+    for (const auto& line : open) QVERIFY2(!withoutFolder(line).contains("private"), qPrintable(line));
     const std::string early = s.song().snapshot("main")->revision.id.str();
     QVERIFY(s.set(pc::withParts()));
     // The recovery copy of a branch from before the marks has them too.
