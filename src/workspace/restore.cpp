@@ -221,7 +221,8 @@ Result<RestoreReport> createRestoredWorkspace(const std::string& sourceDirectory
             if (!w.ok()) return w.error();
             auto ws = w.value()->workspace();
             if (!ws.ok()) return ws.error();
-            const std::string subject = ws.value() ? ws.value()->id.str() : std::string();
+            if (!ws.value()) return Error{"ws.backup.integrity", "the restored workspace failed its integrity check"};  // MG-4303: the closing is found by its identity
+            const std::string subject = ws.value()->id.str();
             w.value().reset();
             auto evtId = processIdGenerator().next<IdKind::Event>();
             if (!evtId.ok()) return evtId.error();
@@ -234,7 +235,7 @@ Result<RestoreReport> createRestoredWorkspace(const std::string& sourceDirectory
             {
                 auto tx = store.value()->write();
                 if (!tx.ok()) return tx.error();
-                EventRecord ev{evtId.value(), kWorkspaceRestoredEvent, subject.empty() ? std::optional<std::string>() : subject, payload.dump(),
+                EventRecord ev{evtId.value(), kWorkspaceRestoredEvent, subject, payload.dump(),
                                now.value_or(utcNow())};
                 if (auto s = tx.value()->appendEvent(ev); !s.ok()) return s.error();
                 // The person opened the song this copy was made from although a history record is damaged; the copy is asked about anew.

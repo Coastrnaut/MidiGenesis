@@ -988,6 +988,15 @@ void TestPrivateRoutes::rescued_window() {
     QVERIFY(second.ok());
     QCOMPARE(QString::fromStdString(second->title), QStringLiteral("Moved"));
     QCOMPARE(privateMarksOf(second.value()).marks.size(), std::size_t(3));
+    // Marks on another branch that can't be read: the file of the shown version is closed too, not written as if nothing were private.
+    QVERIFY(doc.switchBranch(QStringLiteral("Marked")));
+    doc.setComposition(pc::unreadable(), "damaged marks");
+    QVERIFY(doc.switchBranch(QStringLiteral("main")));
+    QVERIFY(!hasPrivateMarks(doc.comp()) && doc.presentPrivateMarks().state == PrivateState::Unreadable);
+    QVERIFY(doc.saveRecoveryCopy(d.filePath("rescue"), &copy).ok());
+    const auto third = loadProject(copy.toStdString());
+    QVERIFY(third.ok());
+    QCOMPARE(int(privateMarksOf(third.value()).state), int(PrivateState::Unreadable));
     QVERIFY(doc.shutdown().ok());
 }
 
