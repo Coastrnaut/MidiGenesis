@@ -879,6 +879,7 @@ std::shared_ptr<const orch::RoleToolPolicy> ComposerSessionService::buildToolPol
     auto resolve = mcp::registryToolResolver(*registry);
     policy->registryTool = [registry, resolve](const orch::RoleToolEntry& e) { return resolve(e); };
     if (toolsDisabled_) policy->disabledRoles = toolsDisabled_();
+    if (inputMultiples_) policy->inputMultiples = inputMultiples_();
     policy->runner = recordingRunner();  // start() gives the same one to the requests without tools, so attempts are counted once
     if (policy->runner)
         policy->loopLabel = "durably on the AI song session's task of the role, run " + runId_ +

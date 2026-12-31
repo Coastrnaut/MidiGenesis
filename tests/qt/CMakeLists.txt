@@ -2927,7 +2927,7 @@ if(MIDIGENESIS_BUILD_QT)
                 "lost_request_asks_too;lostRequestAsksToo" "unusable_answer_asks;unusableAnswerAsks"
                 "decisions_stored_together;decisionsStoredTogether"
                 "no_calls_left_is_not_resumed;noCallsLeftIsNotResumed"
-                "tools_switched_off_asks;toolsSwitchedOffAsks" "other_abilities_ask;otherAbilitiesAsk"
+                "tools_switched_off_asks;toolsSwitchedOffAsks" "saved_input_limit_holds_after_resume;savedInputLimitHoldsAfterResume" "other_abilities_ask;otherAbilitiesAsk"
                 "tools_off_keeps_answers_and_plan;toolsOffKeepsAnswersAndPlan" "model_gone_keeps_the_run;modelGoneKeepsTheRun"
                 "decision_stored_after_consent;decisionStoredAfterConsent" "no_price_is_not_resumed;noPriceIsNotResumed"
                 "limit_keeps_the_run;limitKeepsTheRun" "going_back_to_the_settings_asks;goingBackToTheSettingsAsks"

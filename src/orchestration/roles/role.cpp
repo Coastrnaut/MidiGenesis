@@ -62,7 +62,7 @@ std::string failureCode(const ai::ProviderFailure& f, ai::StopReason stop) {
     if (stop == ai::StopReason::ContextWindowExceeded || f.code == "context.exhausted") return kFallbackContextExhausted;
     if (stop == ai::StopReason::Refusal) return kFallbackRefusal;
     if (f.kind == ai::FailureKind::Cancelled) return kFallbackCancelled;
-    if (f.code.rfind("budget.", 0) == 0 && f.code != ai::kRateLimitWaitCode) return kFallbackBudget;
+    if ((f.code.rfind("budget.", 0) == 0 && f.code != ai::kRateLimitWaitCode) || f.code == ai::kInputGrowthCode) return kFallbackBudget;
     if (f.code == "response.malformed_json") return kFallbackInvalidAnswer;  // the check of the reply found it before the role did
     return kFallbackProviderFailure;
 }
@@ -173,7 +173,8 @@ private:
 // MG-4379, MG-4735: a limit that stopped the request is named in the run log with its value and place, not only by its code.
 // MG-4650 (finding 8): the run log is kept with the song, so the count file's path (with the person's user name) is left out.
 std::string limitText(const ai::ProviderFailure& f) {
-    return f.kind == ai::FailureKind::LimitExceeded && (f.code.rfind("budget.", 0) == 0 || f.code == "consent.max_requests") && ai::failedBeforeSending(f)
+    return f.kind == ai::FailureKind::LimitExceeded && (f.code.rfind("budget.", 0) == 0 || f.code == "consent.max_requests" || f.code == ai::kInputGrowthCode) &&
+                   ai::failedBeforeSending(f)
                ? ai::withoutCountFilePath(f.message)
                : std::string();
 }
@@ -546,8 +547,13 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             opts.outputBudgetTokens = tokens;
             opts.minToolCallTokens = req.maxTokens;
             opts.withholdOnUnreportedUsage = false;
+            opts.maxInputMultiple = budget.maxLoopInputMultiple;  // MG-1375
             prov.callsPerTurn = opts.maxToolCallsPerTurn;
-            const ai::ToolLoopResult r = tools->run(guard, req, offered, opts);
+            ai::ToolLoopResult r = tools->run(guard, req, offered, opts);
+            if (r.failure.code == ai::kInputGrowthCode) {  // MG-1375: the person's limit, with its role and place
+                const auto* who = findRoleProfile(tools->role());
+                r.failure.message = "role " + (who ? who->title : tools->role()) + ": " + r.failure.message + ". The limit is saved with the role in this song";
+            }
             prov.lastAnswer = r.lastAnswer;
             // MG-611 follow-up: turns replayed from a durable loop's records were sent (and paid) by an earlier run of
             // this session; they count against the session's call and token budgets exactly as when they were sent.

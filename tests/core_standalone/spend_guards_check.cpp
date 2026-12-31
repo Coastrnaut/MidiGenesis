@@ -1,8 +1,8 @@
 // MG-1375 (CAP-0089) spend guards, Qt-free, scripted mock providers and planted ledgers only: no network, no spend.
 //   growth   (AC-1) the tool loop's input-growth multiple stops a loop before the send that would pass N x the first
 //            turn's input (reported input plus cache tokens, or the request's estimate when not reported), before the
-//            journal or the provider, with tool.input_growth_exceeded; off by default; the MG-1101 final turn is checked
-//            too; a role configuration carries it (0 or 1..64). A planted per-turn guard is shown to miss the growth.
+//            journal or the provider, with tool.input_growth_exceeded; off by default; the MG-1101 final turn and replayed
+//            turns are counted too; a role configuration carries it (0 or 1..64). A planted per-turn guard misses the growth.
 //   overruns (AC-3) the estimate overrun report equals hand values for input and output apart; empty gives frequency
 //            none; reading the ledger writes nothing; a planted mean-only report fails the comparison.
 // Usage: spend_guards_check growth|overruns. Prints "spend_guards_check: OK".
@@ -91,23 +91,22 @@ int plantedPerTurnSends(const std::vector<long long>& inputs, int multiple, int 
 }
 
 void growth() {
-    const std::vector<long long> grow = {1000, 1000, 1100, 1200, 1300, 1400, 1500, 1600};
-    {  // multiple 3 (limit 3000): 1000 + 1000 + 1100 are sent; before the fourth 3100 plus its estimate passes 3000.
+    const std::vector<long long> grow = {1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700};
+    {  // multiple 4 (limit 4000): 1000 + 1100 + 1200 are sent; the fourth would add at least 1200 + 20 to 3300.
         Asking p(grow);
         ai::ToolLoopOptions o;
         o.maxIterations = 8;
-        o.maxInputMultiple = 3;
+        o.maxInputMultiple = 4;
         const auto r = ai::runToolLoop(p, base(), tools(), o);
-        const long long nextEstimate = ai::estimateInputTokensUpperBound(p.requests.size() >= 2 ? p.requests.back() : base());
-        std::printf("growth x3: %d sends, sent %lld, failure %s: %s\n", r.providerCalls, r.inputSentTokens, r.failure.code.c_str(), r.failure.message.c_str());
+        std::printf("growth x4: %d sends, sent %lld, failure %s: %s\n", r.providerCalls, static_cast<long long>(r.inputSentTokens), r.failure.code.c_str(), r.failure.message.c_str());
         EXPECT(!r.ok && r.failure.code == ai::kInputGrowthCode && r.failure.kind == ai::FailureKind::LimitExceeded && !r.failure.retryable,
                "stopped with the growth code: " + r.failure.code);
-        EXPECT(r.providerCalls == 3 && p.requests.size() == 3, "three sends then the stop (1000 + 1000 + 1100 = 3100 > 3000 before the fourth)");
-        EXPECT(r.inputSentTokens == 3100, "the counted input is reported input");
-        EXPECT(r.failure.message.find("3 x 1000 = 3000") != std::string::npos && r.failure.message.find("nothing more is sent") != std::string::npos,
+        EXPECT(r.providerCalls == 3 && p.requests.size() == 3, "three sends, then the stop");
+        EXPECT(r.inputSentTokens == 3300, "the counted input is reported input");
+        EXPECT(r.failure.message.find("input limit of 4000 tokens, 4 times the first request (used 3300, the next request about 12") != std::string::npos &&
+                   r.failure.message.find("nothing more was sent") != std::string::npos,
                "the message names the limit: " + r.failure.message);
-        EXPECT(nextEstimate > 0, "the next request has an estimate");
-        EXPECT(plantedPerTurnSends(grow, 3, 8) == 8, "the planted per-turn guard lets all eight through (it misses the growth)");
+        EXPECT(plantedPerTurnSends(grow, 4, 8) == 8, "the planted per-turn guard lets all eight through (it misses the growth)");
     }
     {  // off: byte-identical, the iteration limit ends it
         Asking p(grow);
@@ -115,6 +114,44 @@ void growth() {
         o.maxIterations = 8;
         const auto r = ai::runToolLoop(p, base(), tools(), o);
         EXPECT(r.failure.code == "tool.loop_limit" && r.providerCalls == 8 && r.inputSentTokens == 0, "off: the old route: " + r.failure.code);
+    }
+    {  // the next input is the last turn's report plus what was added, not the high estimate of a long request (about 20,000 here)
+        Asking p({8000, 8100, 8200, 8300});
+        auto long_ = base();
+        long_.system = std::string(40000, 'x');
+        ai::ToolLoopOptions o;
+        o.maxInputMultiple = 3;
+        const auto r = ai::runToolLoop(p, long_, tools(), o);
+        EXPECT(r.providerCalls == 2 && r.failure.code == ai::kInputGrowthCode, "two sends within 24000: " + std::to_string(r.providerCalls));
+    }
+    {  // a turn replayed from a record counts as when it was sent, and is never refused
+        struct Replay : ai::ToolLoopJournal {
+            std::optional<ai::StructuredResponse> savedResponse(int iteration) override {
+                if (iteration > 2) return std::nullopt;
+                ai::StructuredResponse r;
+                r.ok = true;
+                r.toolCalls = {{"saved_" + std::to_string(iteration), "get_key", parse("{}")}};
+                r.stopReason = ai::StopReason::ToolUse;
+                r.stopReasonRaw = "tool_use";
+                r.usage.inputTokens = 1000;
+                r.usage.outputTokens = 20;
+                r.usage.reported = true;
+                return r;
+            }
+            std::optional<ai::ProviderFailure> beforeSend(int, const ai::StructuredRequest&) override { ++booked; return std::nullopt; }
+            std::optional<ai::ProviderFailure> afterResponse(int, const ai::StructuredResponse&) override { return std::nullopt; }
+            std::optional<ai::ToolOutcome> savedToolResult(int, const ai::ToolCall&) override { return std::nullopt; }
+            std::optional<ai::ProviderFailure> beforeTool(int, const ai::ToolCall&) override { return std::nullopt; }
+            std::optional<ai::ProviderFailure> afterTool(int, const ai::ToolCall&, const ai::ToolOutcome&) override { return std::nullopt; }
+            int booked = 0;
+        } journal;
+        Asking p(grow);
+        ai::ToolLoopOptions o;
+        o.maxInputMultiple = 2;
+        o.journal = &journal;
+        const auto r = ai::runToolLoop(p, base(), tools(), o);
+        EXPECT(r.replayedTurns == 2 && r.providerCalls == 0 && journal.booked == 0 && r.failure.code == ai::kInputGrowthCode,
+               "the resumed loop goes on counting and books nothing");
     }
     {  // multiple 1: one request only
         Asking p(grow);
@@ -139,7 +176,7 @@ void growth() {
         ai::ToolLoopOptions o;
         o.maxIterations = 2;
         o.finalTurnWithoutTools = true;
-        o.maxInputMultiple = 2;
+        o.maxInputMultiple = 3;
         const auto r = ai::runToolLoop(p, base(), tools(), o);
         EXPECT(r.providerCalls == 2 && r.finalTurn == ai::FinalTurn::Refused && r.finalTurnReason == ai::kInputGrowthCode,
                "the final turn is refused before the send: " + r.finalTurnReason);
@@ -154,13 +191,15 @@ void growth() {
         const ai::ProviderProfileRegistry registry;
         const auto pv = orch::previewRoleConfiguration(c, std::nullopt, registry, ai::ConsentPolicy{});
         bool refused = false;
-        for (const auto& pr : pv.problems) refused = refused || pr.message.find("input-growth multiple") != std::string::npos;
+        for (const auto& pr : pv.problems) refused = refused || pr.message.find("input limit of the role's tool loop") != std::string::npos;
         EXPECT(refused, "65 is refused: " + pv.text());
         c.budget.maxLoopInputMultiple = 4;
         const std::string withKey = orch::roleConfigurationToJson(c).dump();
         auto back4 = orch::roleConfigurationFromJson(parse(withKey));
         EXPECT(back4.ok() && back4->budget.maxLoopInputMultiple == 4 && orch::roleProviderBudget(back4.value()).maxLoopInputMultiple == 4,
                "the multiple is read back and carried to the provider budget");
+        c.budget.maxLoopInputMultiple = 65;
+        EXPECT(!orch::roleConfigurationFromJson(orch::roleConfigurationToJson(c)).ok(), "a stored value out of range is not read as a limit");
     }
 }
 
@@ -199,6 +238,11 @@ void overruns() {
            "output sizes 5, 30: median 5, p95 30");
     const Json j = ws::overrunReportJson(r);
     EXPECT(j["schema"].asString() == "mg.budget.overruns/1" && j["input"]["frequency"]["percent"].asDouble() == 30.0, "JSON frequency 30%: " + j.dump());
+    EXPECT(ws::estimateOverruns({row(S::Completed, true, true, 1000, 500, 1050, 1), row(S::Completed, true, true, 1000, 500, 1200, 1)}).input.median == 50,
+           "with two sizes the median is the lower one");
+    auto kept = row(S::Completed, true, true, 1000, 500, 1250, 1);
+    kept.retainedContextTokens = 200;
+    EXPECT(ws::estimateOverruns({kept}).input.sizes == std::vector<std::int64_t>{50}, "retained context belongs to what was reserved");
     // Planted: a mean-only report (the mean stands for the median) fails the hand comparison.
     ws::OverrunReport planted = r;
     planted.input.median = static_cast<std::int64_t>(planted.input.meanSize);

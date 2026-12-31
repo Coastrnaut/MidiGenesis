@@ -26,6 +26,8 @@
 #include "midigenesis/core/score.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/orchestration/role.h"
+#include "midigenesis/orchestration/role_configuration.h"
+#include "midigenesis/orchestration/task_lifecycle.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/service.h"
@@ -272,6 +274,33 @@ void unfinishedWorkAfterRefusal(const fs::path& dir) {
         const auto draft = svc.snapshot(r.result()["candidate_branch"].asString());
         EXPECT(draft.ok() && draft.value().envelope.score.tracks[0].notes[2].pitch == 43, name + ": its draft branch holds the changed note");
     }
+}
+
+// MG-1375: the input limit saved for the role holds in `role run` too: one request, and the reason names the role.
+void savedInputLimit(const fs::path& dir) {
+    Song song;
+    mg::ai::ProfileCapabilities caps;
+    caps.toolUse = true;
+    mg::ai::ProviderProfileRegistry reg;
+    const auto local = mg::ai::makeProviderProfile(mg::ai::ProviderKind::LocalCompatible, "http://127.0.0.1:1234", "test-model", caps, "Local").value();
+    EXPECT(reg.add(local).ok(), "a profile");
+    auto c = mg::orch::defaultRoleConfiguration("bass_specialist");
+    c.providerProfile = local.id;
+    c.model = local.model;
+    c.budget.maxRequests = 4;
+    c.budget.maxLoopInputMultiple = 1;
+    const auto saved = mg::orch::RoleConfigService(*song.store).save(c, 0, mg::orch::TaskActor::user(), true, reg, mg::ai::ConsentPolicy{});
+    EXPECT(saved.ok(), "the role is saved");
+    const auto before = song.head();
+    mg::Composition changed = before.envelope.score;
+    changed.tracks[0].notes[2].pitch += 1;
+    const auto script = mockScript(dir / "input_limit.mock.json", {toolReply({proposeCall("call_1", before.token.str(), changed)}), endReply("done")});
+    const RunOut r = runStudio({"studio", "role", "run", "bass_specialist", "--task", "raise the third note", "--provider", "mock:" + script.generic_string(),
+                                "--project", "p"},
+                               song.host);
+    EXPECT(r.code == 7 && r.result()["failure"].asString() == "tool.input_growth_exceeded" && r.result()["provider_calls"].asInt() == 1, describe(r));
+    EXPECT(r.env["error"]["message"].asString().find("times the first request") != std::string::npos, "the limit is named " + describe(r));
+    EXPECT(r.result()["proposals"].size() == 1, "the paid work is kept " + describe(r));
 }
 
 // ---------------- mode dry_run_price (MG-1319) ----------------
@@ -782,6 +811,7 @@ int modeRoleRun(const fs::path& dir) {
                   song.host);
     EXPECT(r.code == 2, "an unknown content scope exits 2 " + describe(r));
     unfinishedWorkAfterRefusal(dir);
+    savedInputLimit(dir);
     if (g_failures) return 1;
     std::printf("r6_studio_roles_check: OK role_run\n");
     return 0;

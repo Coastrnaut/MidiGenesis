@@ -49,6 +49,23 @@ approvals.
 - Q: Does AC-2 change product code? → A: No; it is a test under the ledger's name on the existing MG-655 rule plus a
   planted count-only comparison. A change without a declared scope keeps today's behaviour.
 
+### Session 2026-12-31 (research's sentences of 2026-12-25, and what main has today)
+
+- Q: Where does the saved multiple reach? → A: The multiple saved for a role reaches every tool loop of that role in a real
+  session: the studio (`studio role run`), the composer (the window's run) and a resumed loop. The test starts at the saved role
+  configuration, not at the loop's options. [planted: `roleProviderBudget` has no caller]
+- Q: What input is expected of the next request? → A: The input the previous turn reported, plus its output, plus the high
+  estimate of what was added since; when the previous turn reported nothing, the high estimate of the whole request.
+- Q: How is the stop told? → A: The role's record names this as the person's limit (fallback code budget), with role, sum and
+  limit, and it is announced as MG-4735 says. Answers already paid for stay in the record.
+- Q: What does "reserved input" mean? → A: Reserved tokens plus retained context, here and in the ledger's overrun mark; old
+  rows are not rewritten and the report is computed anew from them. (The ledger's mark needs a new id; it is unchanged here.)
+- Q: Which is the median of two sizes? → A: The lower one.
+- Q: What if the saved role settings can't be read? → A: A limit that can't be read can't be kept: in the window no role gets a
+  tool loop, each asks once; `studio role run` stops before it sends. (Decision of the engineering agent, reversible.)
+- Q: What does a resume do at the limit? → A: The role's stored answers are used and counted, nothing more is sent for it, and the
+  role is finished by the offline engine with the reason; the run goes on. A higher multiple saved before the resume counts.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A tool loop stops before its added-up input passes a set multiple (Priority: P1)
@@ -67,7 +84,7 @@ the added-up input passes the multiple; the loop stops at the right turn with no
 **Acceptance Scenarios**:
 
 1. **Given** a multiple of 4 and a first turn of 1,000 input tokens, **When** turns of 1,000, 1,100 and 1,200 have been
-   sent (total 3,300) and the next would add an estimated 1,300 (total 4,600 above the limit 4 x 1,000 = 4,000),
+   sent (total 3,300) and the next would add about 1,200 more (total above the limit 4 x 1,000 = 4,000),
    **Then** the loop stops before sending it with `tool.input_growth_exceeded`, the provider saw exactly 3 requests,
    and the message names the total so far, the next estimate and the limit.
 2. **Given** no multiple set, **When** the same loop runs, **Then** it behaves exactly as today (old route).
@@ -143,14 +160,18 @@ frequencies and size statistics match values computed by hand.
 
 - **FR-001**: A tool loop MUST accept an optional input-growth multiple (off by default: byte-identical behaviour).
 - **FR-002**: With a multiple set, before each send the loop MUST add the input already sent (reported input plus cache
-  creation and cache read tokens, or the turn's preflight estimate when not reported) to the next request's preflight
-  estimate and compare the total with the multiple times the first turn's input (the first request sent or replayed by this
+  creation and cache read tokens, or the turn's preflight estimate when not reported) to the next request's expected input
+  (what the previous turn reported as input and output plus the high estimate of what was added since, or the high estimate of
+  the whole request when it reported nothing) and compare the total with the multiple times the first turn's input (the first request sent or replayed by this
   loop, reported input plus cache tokens, or its preflight estimate when not reported).
 - **FR-003**: When the total would pass the limit the loop MUST stop before the journal or the provider with
   `tool.input_growth_exceeded` (limit exceeded, not retryable), naming the total so far, the next estimate and the limit;
   nothing is sent, retried or switched to another provider or key.
 - **FR-004**: Role tasks MUST be able to carry the multiple from the role's task budget (a person-set whole number
-  1..64; absent or 0 = off, old route); other values are refused when the configuration is saved.
+  1..64; absent or 0 = off, old route); other values are refused when the configuration is saved. The saved multiple MUST reach
+  every tool loop of the role: `studio role run`, the window's run and its resume. Saving another setting of the role keeps it.
+- **FR-010**: When the limit stops a role in a run, its record MUST carry the fallback code `budget` and name role, sum and limit,
+  and the window MUST announce the offline part with that reason (MG-4735). Paid answers MUST stay in the record.
 - **FR-005**: The AC-2 guarantee MUST be checked under the ledger's test name on the existing declared-scope rule, with a
   planted count-only comparison proven to miss a content change.
 - **FR-006**: The overrun report MUST give, for input and output tokens separately: comparable attempts, overrun count,
@@ -159,7 +180,7 @@ frequencies and size statistics match values computed by hand.
 - **FR-007**: The report MUST be read-only and contact no provider.
 - **FR-008**: The report MUST be readable outside the studio window through the read-only studio command
   `budget overruns` (JSON `mg.budget.overruns/1`). Comparable attempts are those sent with usage reported; overrun
-  size is reported minus reserved tokens.
+  size is reported minus reserved tokens; for input the retained context belongs to what was reserved.
 - **FR-009**: Every check uses mock or replay providers and planted ledgers only: zero outbound connections, no
   credentials read or logged, mocks never counted as real models.
 

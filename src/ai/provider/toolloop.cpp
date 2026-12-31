@@ -7,6 +7,7 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/response_isolation.h"
 #include "midigenesis/ai/structured.h"
 
@@ -96,6 +97,34 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
     // sending and the answer before any tool runs. Refused = the journal stopped it before the send (out.failure set);
     // Failed = the answer could not be recorded (out.failure set).
     enum class Call { Done, Refused, Failed };
+    // MG-1375: the input-growth limit (off when maxInputMultiple is 0).
+    std::optional<std::int64_t> firstInput, lastTotal;  // lastTotal: input and output of the last turn, when it reported them
+    std::size_t lastTurns = 0;                          // the turns of the last request
+    auto countInput = [&](const StructuredRequest& request, const StructuredResponse& r) {
+        if (opts.maxInputMultiple <= 0) return;
+        const auto& u = r.usage;
+        const std::int64_t n = u.reported ? u.inputTokens + u.cacheCreationInputTokens + u.cacheReadInputTokens : estimateInputTokensUpperBound(request);
+        if (!firstInput) firstInput = n;
+        out.inputSentTokens += n;
+        lastTotal = u.reported ? std::optional<std::int64_t>(n + u.outputTokens) : std::nullopt;
+        lastTurns = request.turns.size();
+    };
+    auto growthRefusal = [&](const StructuredRequest& request) -> std::optional<ProviderFailure> {
+        if (opts.maxInputMultiple <= 0 || !firstInput) return std::nullopt;
+        std::int64_t next = estimateInputTokensUpperBound(request);
+        if (lastTotal) {
+            StructuredRequest added;  // the assistant's turns are the output that was reported
+            for (std::size_t i = lastTurns; i < request.turns.size(); ++i)
+                if (request.turns[i].role != "assistant") added.turns.push_back(request.turns[i]);
+            next = *lastTotal + (added.turns.empty() ? 0 : estimateInputTokensUpperBound(added));
+        }
+        const std::int64_t limit = *firstInput * opts.maxInputMultiple;
+        if (out.inputSentTokens + next <= limit) return std::nullopt;
+        return makeFailure(FailureKind::LimitExceeded, kInputGrowthCode,
+                           "it could go past the input limit of " + std::to_string(limit) + " tokens, " + std::to_string(opts.maxInputMultiple) +
+                               " times the first request (used " + std::to_string(out.inputSentTokens) + ", the next request about " + std::to_string(next) +
+                               "); nothing more was sent");
+    };
     auto oneCall = [&](int iteration, const StructuredRequest& request, StructuredResponse& r) {
         std::optional<StructuredResponse> saved = opts.journal ? opts.journal->savedResponse(iteration) : std::nullopt;
         if (saved) {
@@ -103,12 +132,17 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
             out.lastAnswer = unusedAnswerOf(r);
             out.lastAnswer.held = r.ok;
             ++out.replayedTurns;
+            countInput(request, r);
             out.answeredBy = r.answeredBy;
             if (opts.onAnswer) opts.onAnswer(r.answeredBy);
             return Call::Done;
         }
         if (opts.mayTakeTurn && !opts.mayTakeTurn()) {  // MG-4749
             out.failure = makeFailure(FailureKind::Cancelled, "budget.cancelled", "the run was stopped before this turn; nothing was sent");
+            return Call::Refused;
+        }
+        if (auto f = growthRefusal(request)) {  // MG-1375
+            out.failure = *f;
             return Call::Refused;
         }
         if (opts.journal) {
@@ -120,6 +154,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         r = provider.send(request);
         out.lastAnswer = unusedAnswerOf(r);
         ++out.providerCalls;
+        countInput(request, r);
         out.answeredBy.reset();
         if (opts.onAnswer) opts.onAnswer(std::nullopt);
         if (opts.journal) {

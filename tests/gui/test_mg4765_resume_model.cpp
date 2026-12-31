@@ -18,6 +18,7 @@
 #include "brief_panel.h"
 #include "document.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
+#include "midigenesis/orchestration/role_configuration.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace/service.h"
@@ -272,6 +273,7 @@ private slots:
     void modelWithoutANameIsAsked();
     void modelChangedWhileAsked();
     void toolsSwitchedOffAsks();
+    void savedInputLimitHoldsAfterResume();  // MG-1375
     void lostRequestAsksToo();
     void unusableAnswerAsks();
     void goingBackToTheSettingsAsks();
@@ -652,6 +654,49 @@ void TestMg4765ResumeModel::toolsSwitchedOffAsks() {
     QCOMPARE(answer.asked.size(), 1);  // not a second time while the run goes on
     const auto now = song.loops();
     QVERIFY2(now.size() == loops.size() + 1, song.told());  // MG-4749: a request without tools has a record of its own name
+}
+
+// MG-1375: the input limit saved for a role in this song holds in the window's run and after a resume: the paid turn counts, no
+// role sends a second one, and the reason is shown with the role's offline part.
+void TestMg4765ResumeModel::savedInputLimitHoldsAfterResume() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    ai::ProfileCapabilities caps;
+    caps.toolUse = caps.remote = true;
+    ai::ProviderProfileRegistry reg;
+    const auto claude = ai::makeProviderProfile(ai::ProviderKind::Claude, "https://api.anthropic.com", "claude-test-model", caps, "Claude test profile").take();
+    QVERIFY(reg.add(claude).ok());
+    orch::RoleConfigService saved(s.w->document()->workspaceService()->store());
+    for (const auto& role : Song::twoRoles()) {
+        auto c = orch::defaultRoleConfiguration(role);
+        c.providerProfile = claude.id;
+        c.model = claude.model;
+        c.budget.maxRequests = 4;
+        c.budget.maxLoopInputMultiple = 1;
+        c.settings.toolsEnabled = true;
+        const auto kept = saved.save(c, 0, orch::TaskActor::user(), true, reg, ai::ConsentPolicy{});
+        QVERIFY2(kept.ok(), kept.ok() ? "" : kept.error().message.c_str());
+    }
+    song.run(1, 32, Song::twoRoles());
+    if (QTest::currentTestFailed()) return;
+    Presser answer(QStringLiteral("Cancel"));
+    pressResume(s);
+    QTRY_VERIFY_WITH_TIMEOUT(!service(s)->isRunning(), 60000);
+    settle();
+    QVERIFY2(answer.asked.isEmpty(), qPrintable(answer.asked.join('\n')));
+    const auto loops = ws::recordedLoops(s.w->document()->workspaceService()->store(), {});
+    QVERIFY(loops.ok());
+    int sent = 0;
+    for (const auto& l : loops.value()) {
+        QVERIFY2(l.countedSends <= 1, song.told());
+        sent += l.countedSends;
+    }
+    QCOMPARE(sent, s.requests.count());
+    int named = 0;
+    for (const auto& o : service(s)->coordinator()->roleOutcomes()) named += o.limitText.find("it could go past the input limit of ") != std::string::npos;
+    QVERIFY2(named >= 2, song.told());
 }
 
 // A request of the first part got no answer and may have been charged. With the same settings too, the person decides about it before the

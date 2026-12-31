@@ -20,11 +20,13 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/role.h"
+#include "midigenesis/orchestration/role_configuration.h"
 #include "midigenesis/orchestration/role_tool_session.h"
 #include "midigenesis/orchestration/role_tools.h"
 #include "midigenesis/orchestration/song_tools.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
+#include "midigenesis/workspace/service.h"
 
 using namespace mg;
 using namespace mg::orch;
@@ -556,6 +558,42 @@ MG_TEST_MAIN_ARGS(role_tool_use_check, int argc, char** argv) {
         auto off2 = std::make_shared<RoleToolPolicy>(*policy);
         off2->disabledRoles = {"music_theorist"};
         check(!off2->allows("music_theorist") && off2->allows("harmony_specialist") && !policy->allows("reviewer"), "per-role switch");
+    }
+
+    {  // MG-1375: the input limit saved for a role reaches its loop in a run: one request, then the role is made offline with the reason
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        check(ws::WorkspaceService::create(store, "input limit", ids).ok(), "MG-1375: a song");
+        ai::ProfileCapabilities caps;
+        caps.toolUse = true;
+        ai::ProviderProfileRegistry reg;
+        const auto local = ai::makeProviderProfile(ai::ProviderKind::LocalCompatible, "http://127.0.0.1:1234", "test-model", caps, "Local").value();
+        check(reg.add(local).ok(), "MG-1375: a profile");
+        RoleConfiguration c = defaultRoleConfiguration("music_theorist");
+        c.providerProfile = local.id;
+        c.model = local.model;
+        c.budget.maxRequests = 4;
+        c.budget.maxLoopInputMultiple = 1;
+        RoleConfigService saved(store, ids);
+        check(saved.save(c, 0, TaskActor::user(), true, reg, ai::ConsentPolicy{}).ok(), "MG-1375: the role is saved");
+        auto limited = std::make_shared<RoleToolPolicy>(*policy);
+        limited->inputMultiples = roleInputMultiples(saved.all().value());
+        for (const bool on : {true, false}) {
+            auto st = CompositionState::create(project());
+            ai::ScriptedModelProvider provider("qwen-mock", ai::localCompatibleCapabilities(false),
+                                               {toolUse({{"c1", "song_summary", parse("{}")}}), endTurn("{}"), endTurn("{}")});
+            SessionConfig cfg;
+            cfg.roles = {"music_theorist"};
+            cfg.provider = &provider;
+            cfg.tools = on ? limited : policy;
+            Coordinator coord(*st.state, cfg);
+            coord.run();
+            bool named = false;
+            for (const auto& o : coord.roleOutcomes())
+                named = named || (o.role == "music_theorist" && o.limitText.find("role Music theorist: it could go past the input limit of 10 tokens, 1 times") == 0);
+            check(named == on, on ? "MG-1375: the role names its limit" : "MG-1375: without the saved limit nothing is named");
+            check(on ? provider.calls() == 1 : provider.calls() >= 2, "MG-1375: the saved limit decides how often is sent");
+        }
     }
 
     // ---- MG-607 follow-up: the session's provider calls are shared fairly, so the first roles cannot spend them all ----

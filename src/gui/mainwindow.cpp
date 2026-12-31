@@ -797,8 +797,16 @@ void MainWindow::build() {
             if (all.ok())
                 for (const auto& c : all.value())
                     if (c.config.providerProfile != "offline" && !c.config.settings.toolsEnabled) off.insert(c.config.role);
+            // MG-1375: a saved limit that can't be read can't be kept, so no role gets a tool loop.
+            if (!all.ok())
+                for (const auto& r : orch::builtinRoleProfiles()) off.insert(r.id);
         }
         return off;
+    });
+    session_->service()->setRoleInputMultiples([this]() {  // MG-1375
+        ws::WorkspaceService* svc = doc_->workspaceService();
+        const auto all = svc ? orch::RoleConfigService(svc->store()).all() : mg::Result<std::vector<orch::StoredRoleConfiguration>>(std::vector<orch::StoredRoleConfiguration>{});
+        return all.ok() ? orch::roleInputMultiples(all.value()) : std::map<std::string, int>{};
     });
     // MG-482: the session's provider (also used by the orchestration coordinator) comes from the shared factory. The
     // chain carries a consent gate on this (GUI) thread's store; the panel still asks for consent before it starts.

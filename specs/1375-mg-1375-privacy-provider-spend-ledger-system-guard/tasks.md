@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1375-mg-1375-privacy-provider-spend-ledger-system-guard/RESUME.md
+- [ ] T001 No RESUME.md: the commits and this list hold the state
 
 ## Phase 2: Foundational
 
@@ -43,7 +43,12 @@
 
 - [ ] T013 Register program `spend_guards_check` and rows `backlog.cap_0089.ac01_cap_cumulative_input_growth_tool_loo` (`spend_guards_check growth`), `backlog.cap_0089.ac02_check_material_outside_request_prese` (`r6_declared_scope_check planted-count`), `backlog.cap_0089.ac03_check_preflight_token_estimate_again` (`spend_guards_check overruns`) in tests/privacy_provider.cmake (TIMEOUT 300); register `cli.cap_0089_budget_overruns` in tests/cli/CMakeLists.txt; add dropped-test rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops them
 - [ ] T014 Regenerate tests/resources/generated/reference/interfaces/interface-index.json for `budget overruns` and `mg.budget.overruns/1` (MODE=write, then MODE=check "0 defects"); add a reviewed honesty entry for `spend_guards_check` in tests/r6/end_user_paths/honesty-reasons.json
-- [ ] T015 Build `mg_core_tests` and `midigenesis` through the build token and run the targeted regex; record results in specs/1375-mg-1375-privacy-provider-spend-ledger-system-guard/RESUME.md
+- [ ] T015 Build `mg_core_tests` and `midigenesis` through the build token and run the targeted regex; name the log here
+- [ ] T016 [US1] The saved multiple reaches the window's run and its resume: `roleInputMultiples`, `RoleToolPolicy::inputMultiples`, `setRoleInputMultiples` (src/gui/composer_session.*, src/gui/mainwindow.cpp), `attachTools` in src/orchestration/coordinator.cpp (FR-004)
+- [ ] T017 [US1] `studio role run` reads the saved multiple (src/mcp/studio/studio_roles.cpp) (FR-004)
+- [ ] T018 [US1] Fallback code, role, sum and limit in src/orchestration/roles/role.cpp (FR-010)
+- [ ] T019 [US1] Tests from the saved configuration: `role_tool_use_check`, `savedInputLimit` in tests/cli/studio/roles/roles_check.cpp, `savedInputLimitHoldsAfterResume` in tests/gui/test_mg4765_resume_model.cpp (planted, as a patch: `roleProviderBudget` without a caller)
+- [ ] T020 [US1] The role panel keeps a saved multiple when another setting is saved (src/gui/role_config_panel.cpp)
 
 ## Dependencies
 
