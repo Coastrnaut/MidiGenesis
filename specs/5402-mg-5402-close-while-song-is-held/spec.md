@@ -107,3 +107,13 @@ While a question of the close is open, automatic saves try only briefly, so the 
 - Out of scope: opening a held song (MG-4859), the consent store (MG-5285), a notice while the window waits.
 
 ## Clarifications
+
+### Session 2026-12-31
+
+Decided without a question (reversible defaults; the lead's five points of 2026-12-31 are the basis):
+
+- Q: May a write be left out once the song has answered "busy"? → A: No. It is tried once without waiting (FR-002).
+- Q: Does the waiting time go on after a question? → A: No. It starts fresh with every question and every Retry save (FR-004).
+- Q: What happens to an answer that arrives while a question is open? → A: It keeps the full 5 s, as today; losing a paid answer is worse than a question that stands still once (FR-006).
+- Q: Does the time of a save that was already on its way count? → A: Yes, as far as the close waited for it (FR-001).
+- Q: Is a session without anything to record still written, so that its write can fail? → A: No. It is only read (FR-007).
