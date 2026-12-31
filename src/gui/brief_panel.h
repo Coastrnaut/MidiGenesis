@@ -30,6 +30,8 @@ public:
     void setBrief(const composer::SongBrief& b);  // fills the controls and marks the draft dirty
     // Reloads the controls from the document's current draft (after attaching or switching branch).
     void reload();
+    // Before a switch of branch: a typed brief that is not in the draft of the branch shown goes there. A read-only song keeps nothing.
+    Status storeTyped();
     void setLayers(int layers);  // MG-3538: 0 = not chosen
     // Plan song: returns true when a ticket was emitted.
     bool planSong();
@@ -45,6 +47,9 @@ signals:
 
 private:
     void edited();
+    void followDraft();
+    void noteStored();
+    void show(const composer::SongBrief& b);
     void updateIssues();
 
     StudioDocument* doc_;
@@ -69,6 +74,10 @@ private:
     std::string loadedPrompt_;
     std::optional<int> loadedReading_;
     int issueCount_ = 0;
+    // What the tab shows belongs to one branch of one song folder; `seen_` is the draft stored there when it was last looked at.
+    QString folder_, branch_;
+    std::optional<QString> seen_;
+    bool unstored_ = false;  // typed, and in no draft
 };
 
 }  // namespace mg::gui

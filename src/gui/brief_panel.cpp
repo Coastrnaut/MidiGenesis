@@ -159,6 +159,8 @@ BriefPanel::BriefPanel(StudioDocument* doc, QWidget* parent) : QWidget(parent), 
     connect(instruments_, &QPlainTextEdit::textChanged, this, &BriefPanel::edited);
     connect(constraints_, &QPlainTextEdit::textChanged, this, &BriefPanel::edited);
     connect(plan_, &QPushButton::clicked, this, [this] { planSong(); });
+    if (doc_)
+        for (auto signal : {&StudioDocument::changed, &StudioDocument::saveStateChanged}) connect(doc_, signal, this, &BriefPanel::followDraft);
     reload();
 }
 
@@ -183,6 +185,11 @@ composer::SongBrief BriefPanel::brief() const {
 }
 
 void BriefPanel::setBrief(const composer::SongBrief& b) {
+    show(b);
+    edited();
+}
+
+void BriefPanel::show(const composer::SongBrief& b) {
     loading_ = true;
     prompt_->setPlainText(qs(b.prompt));
     loadedPrompt_ = prompt_->toPlainText().toStdString();  // as read back from the widget (Qt normalises line ends)
@@ -203,7 +210,6 @@ void BriefPanel::setBrief(const composer::SongBrief& b) {
     instruments_->setPlainText(joined(b.instruments));
     constraints_->setPlainText(joined(b.constraints));
     loading_ = false;
-    edited();
 }
 
 void BriefPanel::setLayers(int layers) { layers_->setValue(layers); }
@@ -214,31 +220,62 @@ void BriefPanel::reload() {
         updateIssues();
         return;
     }
-    const auto text = doc_->draft(QString::fromLatin1(composer::kBriefDraftKey));
-    if (!text) {
+    noteStored();
+    if (!seen_) {
         updateIssues();
         return;
     }
-    auto b = composer::parseBrief(text->toStdString());
+    unstored_ = false;
+    auto b = composer::parseBrief(seen_->toStdString());
     if (!b.ok()) {
         status_->setText(tr("The stored brief could not be read (%1); it was left unchanged.").arg(qs(b.error().code)));
         return;
     }
-    loading_ = true;
-    setBrief(b.value());  // edited() below is suppressed by loading_ only for the controls' own signals
-    loading_ = false;
+    show(b.value());  // showing a brief stores nothing
     updateIssues();
+}
+
+void BriefPanel::noteStored() {
+    folder_ = doc_->workspaceFolder();
+    branch_ = doc_->activeBranchId();
+    seen_ = doc_->draft(QString::fromLatin1(composer::kBriefDraftKey));
+}
+
+// The tab shows the brief of the branch and song that the window shows, so that a change here never goes over another brief.
+void BriefPanel::followDraft() {
+    if (loading_ || !doc_->workspaceService()) return;
+    const bool sameSong = folder_ == doc_->workspaceFolder();
+    const bool otherBranch = sameSong && branch_ != doc_->activeBranchId();
+    const auto stored = doc_->draft(QString::fromLatin1(composer::kBriefDraftKey));
+    if (sameSong && !otherBranch && stored == seen_) return;
+    if (otherBranch && unstored_) return noteStored();  // typed in a read-only song: kept only here
+    if (otherBranch || stored) show(composer::SongBrief{});  // no brief of the other branch stays behind an unreadable one
+    reload();
+}
+
+Status BriefPanel::storeTyped() {
+    if (!unstored_ || !doc_ || !doc_->workspaceService() || doc_->workspaceReadOnly()) return okStatus();
+    auto st = doc_->setDraftDirty(QString::fromLatin1(composer::kBriefDraftKey), qs(composer::canonicalBriefText(brief())));
+    unstored_ = !st.ok();
+    noteStored();
+    return st;
 }
 
 void BriefPanel::edited() {
     if (loading_) return;
     updateIssues();
+    unstored_ = true;
     if (!doc_ || !doc_->workspaceService()) return;
     // Typing only marks the draft dirty: the periodic checkpoint keeps it. Nothing is sent or started here.
     const QString text = qs(composer::canonicalBriefText(brief()));
-    if (doc_->draft(QString::fromLatin1(composer::kBriefDraftKey)) == text) return;
-    if (auto st = doc_->setDraftDirty(QString::fromLatin1(composer::kBriefDraftKey), text); !st.ok())
+    if (doc_->draft(QString::fromLatin1(composer::kBriefDraftKey)) == text) {
+        unstored_ = false;
+    } else if (auto st = doc_->setDraftDirty(QString::fromLatin1(composer::kBriefDraftKey), text); !st.ok()) {
         status_->setText(tr("The brief cannot be kept: %1").arg(qs(st.error().message)));
+    } else {
+        unstored_ = doc_->workspaceReadOnly();
+    }
+    noteStored();
 }
 
 void BriefPanel::updateIssues() {
