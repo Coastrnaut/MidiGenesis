@@ -153,6 +153,11 @@ Status runPlain(const Impl& impl, const QString& sql) {
     if (auto f = hookAfter(impl, sql.toStdString())) return *f;
     return okStatus();
 }
+// MG-5402: how long a statement waits for the lock. SQLite takes no bound value in a PRAGMA; `ms` is a number, so no text gets into the SQL.
+Status setLockWait(const Impl& impl, int ms) {
+    const QString sql = QStringLiteral("PRAGMA busy_timeout=%1").arg(ms);
+    return runPlain(impl, sql);
+}
 
 // MG-5309: a step that fails after the first rows ends the loop of a read as the last row does. For budgets and requests its error is the
 // answer, never fewer rows: a count that misses some would make room under the person's limits. Events don't end with it: a song opens with
@@ -2378,9 +2383,9 @@ Result<std::unique_ptr<StoreTransaction>> SqliteWorkspaceStore::write() {
     // MG-5402: only the wait for the lock is shared. Everything after it has the usual time again, so no commit is hurried.
     const Status begun = withWriteWait(writeWait_, impl_->busyTimeoutMs, [&](int ms) {
         const bool less = ms != impl_->busyTimeoutMs;
-        if (less) (void)runPlain(*impl_, QStringLiteral("PRAGMA busy_timeout=%1").arg(ms));
+        if (less) (void)setLockWait(*impl_, ms);
         Status s = runPlain(*impl_, QStringLiteral("BEGIN IMMEDIATE"));
-        if (less) (void)runPlain(*impl_, QStringLiteral("PRAGMA busy_timeout=%1").arg(impl_->busyTimeoutMs));
+        if (less) (void)setLockWait(*impl_, impl_->busyTimeoutMs);
         if (impl_->watchWrites) impl_->watchWrites(ms, s.ok());
         return s;
     });

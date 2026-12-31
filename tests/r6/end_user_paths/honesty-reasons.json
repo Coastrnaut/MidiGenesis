@@ -1908,6 +1908,28 @@
         "mg4856_opening_is_safe.cmake"
       ],
       "reason": "MG-4856. A program that isn't refused, a folder that changed, or a finished song that doesn't open ends the script with message(FATAL_ERROR) at that check (non-zero exit); the OK line is the last line of the script."
+    },
+    {
+      "id": "early-first-note",
+      "programs": [
+        "compose_early_first_note.cmake",
+        "patch_keeps_next_bar.cmake"
+      ],
+      "reason": "MG-5403, MG-5404. A program that fails, or a first note that is gone, cut or in the wrong place, ends the script with message(FATAL_ERROR) at that check (non-zero exit); the OK line is the last line of the script."
+    },
+    {
+      "id": "rename-warning-mg5373",
+      "programs": [
+        "mg5373_rename_warning.cmake"
+      ],
+      "reason": "MG-5373. A wrong exit code, or a warning that is missing, too much or without a name, ends the script with message(FATAL_ERROR) at that check (non-zero exit); the OK line is the last line of the script."
+    },
+    {
+      "id": "studio-harmony-report",
+      "programs": [
+        "studio_harmony_report.cmake"
+      ],
+      "reason": "MG-2303. Each wrong value of the report and a changed song file is printed and counted, and one or more of them ends the script with message(FATAL_ERROR) and the number (non-zero exit) before the OK line, which is the last line of the script."
     }
   ]
 }
