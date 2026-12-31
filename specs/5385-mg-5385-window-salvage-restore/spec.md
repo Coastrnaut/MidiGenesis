@@ -74,7 +74,7 @@ After the salvage the window lists each lost version, and the person can read th
 - **FR-001**: A restore refused because of damage MUST offer salvage restore beside the refusal. The strict restore MUST stay the first way (AC-1).
 - **FR-002**: Salvage MUST start only by a click or Space on its button; Enter and Esc MUST change nothing (AC-1).
 - **FR-003**: Before it, the window MUST say that a new song is made from the versions that can be read and that the damaged song isn't changed.
-- **FR-004**: After it, the window MUST show the counts, every lost version with number, branch, time and reason, the branches that start elsewhere and what isn't carried (AC-2).
+- **FR-004**: After it, the window MUST show the counts, every lost version with number, branch, time and reason, the branches that start elsewhere and what isn't carried (AC-2). A version that is missing altogether MUST be listed with what the damaged song still tells about it; when that isn't everything, the window MUST say so and MUST show no number, branch or time in its place.
 - **FR-005**: The same report MUST be available from the new song at any later time (AC-3).
 - **FR-006**: The damaged file MUST stay as it was; a refused salvage MUST give its reason and leave no folder (AC-4).
 - **FR-007**: The texts MUST be readable by keyboard and assistive technology and MUST hold no path (AC-5).
