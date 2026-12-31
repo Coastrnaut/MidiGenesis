@@ -115,6 +115,9 @@ add_test(NAME backlog.mg_3025.ac01_changed_notes_with_timing COMMAND mg_core_tes
 set_tests_properties(backlog.mg_3025.ac01_changed_notes_with_timing PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "promotion_view_check: OK timing")
 add_test(NAME backlog.mg_3025.ac01_conflicting_edits COMMAND mg_core_tests promotion_view_check conflicts)
 set_tests_properties(backlog.mg_3025.ac01_conflicting_edits PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "promotion_view_check: OK conflicts")
+# MG-5379: the same in the words that the studio's Promote candidate shows (specs/5379-mg-5379-promote-window-shows-changes-and-conflicts).
+add_test(NAME backlog.mg_5379.words COMMAND mg_core_tests promotion_view_check words)
+set_tests_properties(backlog.mg_5379.words PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "promotion_view_check: OK words")
 
 # MG-2011 (CAP-0436 AC-1): a rejected candidate cannot be promoted - staging and accepting (whole or limited, staged before
 # the rejection) refused with ws.promote.rejected and nothing stored; keep-as-alternative unchanged (MG-509); reinstated

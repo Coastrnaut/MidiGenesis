@@ -14,6 +14,9 @@
 //              candidate that starts 3/4 in bar 5 and changes only the pitch of the note at tick 9600: 6.1.0, then 6.2.0.
 //   conflicts  six pairs of a target edit and a candidate edit with the conflicts written down by hand, which are also those of
 //              staging; no target, nothing to take, and a wrong content hash (not checked, never "no conflicts").
+// MG-5379 (specs/5379-mg-5379-promote-window-shows-changes-and-conflicts):
+//   words      the same in a person's words, each text written down by hand: removed, longer, other pitch, moved and new notes, a note that
+//              goes to another part, a beat in 6/8; four conflicts, none, and conflicts that could not be checked.
 #include "mg_test_main.h"
 #include <cstdio>
 #include <exception>
@@ -24,6 +27,7 @@
 
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/promotion_view.h"
+#include "midigenesis/workspace/promotion_words.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -356,6 +360,88 @@ int checkConflicts() {
     CHECK(!has(unknown.value().detailText(), "no conflicting edits") && unknown.value().timing.size() == 1);
     return 0;
 }
+
+int checkWords() {
+    const auto is = [](Pair& p, const char* what, const PromotionRequest& request, const std::optional<std::string>& target, const std::string& want) {
+        const std::size_t before = events(p.store);
+        const auto preview = previewPromotion(*p.svc, request, target);
+        const auto text = preview.ok() ? promotionWords(*p.svc, preview.value(), "main") : mg::Result<std::string>(preview.error());
+        const bool same = text.ok() && text.value() == want && events(p.store) == before;
+        if (!same) std::fprintf(stderr, "%s: expected\n%s\nbut got\n%s\n", what, want.c_str(), text.ok() ? text.value().c_str() : text.error().code.c_str());
+        return same;
+    };
+    const auto chosen = [](const Pair& p) { return PromotionRequest{p.cand.revision.str(), p.cand.hash, "", "", "", std::nullopt}; };
+    const std::string half = ", length 0.5 quarter notes", changes = "Notes that the candidate changes: ";
+    Pair notes;
+    if (buildPair(notes, nullptr, [](mg::Composition& c) {
+            auto& n = c.tracks[0].notes;
+            n[4].start += 960;
+            n[2].duration = 480;
+            n[5].pitch += 1;
+            addNote(c, 3960, 52);
+            c.tracks[0].notes.erase(c.tracks[0].notes.begin());
+        }) != 0) return 1;
+    CHECK(is(notes, "changed notes", chosen(notes), std::nullopt,
+             changes + "5\nBass: removed note, bar 1, beat 1" + half + "\nBass: bar 1, beat 3" + half +
+                 " -> bar 1, beat 3, length 1 quarter note (changed: duration)\nBass: bar 2, beat 2" + half + " -> bar 2, beat 2" + half +
+                 " (changed: pitch)\nBass: bar 2, beat 1" + half + " -> bar 2, beat 3" + half + " (changed: start)\nBass: new note, bar 3, beat 1.25" + half));
+    Pair metre;
+    if (buildPair(metre, nullptr, [](mg::Composition& c) {
+            c.timeMap.setMeter(2, 6, 8);  // bar 3: tick 3840, a beat of 240 ticks
+            addNote(c, 4200, 52);
+        }) != 0) return 1;
+    CHECK(is(metre, "6/8", chosen(metre), std::nullopt,
+             changes + "1\nBass: new note, bar 3, beat 2.5" + half + "\nOther changes (chords, sections, parts, locks or settings): 1"));
+    Pair part;
+    if (buildPair(part, nullptr, [](mg::Composition& c) {
+            mg::Track keys;
+            keys.id = c.allocateId();
+            keys.name = "Keys";
+            keys.notes.push_back(c.tracks[0].notes[1]);
+            c.tracks[0].notes.erase(c.tracks[0].notes.begin() + 1);
+            c.tracks.push_back(keys);
+        }) != 0) return 1;
+    CHECK(is(part, "another part", chosen(part), std::nullopt,
+             changes + "1\nBass to Keys: bar 1, beat 2" + half + " -> bar 1, beat 2" + half +
+                 " (changed: track)\nOther changes (chords, sections, parts, locks or settings): 1"));
+
+    struct Case {
+        const char* what;
+        Edit mine, theirs;
+        std::string end;  // after the changed notes
+    };
+    const auto pitch = [](std::size_t i, int by) { return Edit([=](mg::Composition& c) { c.tracks[0].notes[i].pitch += by; }); };
+    const auto chord = [](const char* symbol) { return Edit([=](mg::Composition& c) { c.chords[0].symbol = symbol; }); };
+    const std::string one = "\n\nConflicts with branch main: 1\n", both = ": Changed differently on both branches since they split.";
+    const Case cases[] = {
+        {"the same change on both sides", pitch(5, 2), pitch(5, 2),
+         "1\nBass: bar 2, beat 2" + half + " -> bar 2, beat 2" + half + " (changed: pitch)\n\nNo conflicts with branch main."},
+        {"a lock on the target only", [](mg::Composition& c) { c.tracks[0].notes[6].locked = true; }, pitch(6, 1),
+         "1\nBass: bar 2, beat 3" + half + " -> bar 2, beat 3" + half + " (changed: pitch)" + one +
+             "Note in Bass, bar 2, beat 3: Locked on the target branch; unlock it there first to take the incoming change."},
+        {"removed on the target", [](mg::Composition& c) { c.tracks[0].notes.erase(c.tracks[0].notes.begin() + 7); }, pitch(7, 3),
+         "1\nBass: bar 2, beat 4" + half + " -> bar 2, beat 4" + half + " (changed: pitch)" + one +
+             "Note in Bass, bar 2, beat 4: Removed on one branch and changed on the other."},
+        {"a chord changed on both sides", chord("F"), chord("Dm"),
+         "0\nOther changes (chords, sections, parts, locks or settings): 1" + one + "Chord at bar 2, beat 1" + both},
+        {"a note changed on both sides", pitch(3, 5), pitch(3, -5),
+         "1\nBass: bar 1, beat 4" + half + " -> bar 1, beat 4" + half + " (changed: pitch)" + one + "Note in Bass, bar 1, beat 4" + both},
+    };
+    for (const Case& k : cases) {
+        Pair p;
+        const bool locks = std::string(k.what) == "a lock on the target only";
+        if (buildPair(p, k.mine, k.theirs, locks ? ChangeKind::LockChange : ChangeKind::ManualEdit) != 0) return 1;
+        CHECK(is(p, k.what, chosen(p), std::string("main"), changes + k.end));
+    }
+    Pair p;
+    if (buildPair(p, pitch(5, 2), pitch(5, 4)) != 0) return 1;
+    PromotionRequest wrong = chosen(p);
+    wrong.candidateHash = std::string(64, 'a');
+    CHECK(is(p, "not checked", wrong, std::string("main"),
+             changes + "1\nBass: bar 2, beat 2" + half + " -> bar 2, beat 2" + half +
+                 " (changed: pitch)\n\nThe conflicts with branch main could not be checked (ws.promote.hash)."));
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(promotion_view_check, int argc, char** argv) {
@@ -371,8 +457,8 @@ MG_TEST_MAIN_ARGS(promotion_view_check, int argc, char** argv) {
             std::printf("promotion_view_check: OK lineage (8 notes credited, 1 removed, later edit named)\n");
             return 0;
         }
-        if (mode == "timing" || mode == "conflicts") {
-            if ((mode == "timing" ? checkTiming() : checkConflicts()) != 0) return 1;
+        if (mode == "timing" || mode == "conflicts" || mode == "words") {
+            if ((mode == "timing" ? checkTiming() : mode == "words" ? checkWords() : checkConflicts()) != 0) return 1;
             std::printf("promotion_view_check: OK %s\n", mode.c_str());
             return 0;
         }

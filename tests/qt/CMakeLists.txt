@@ -2838,6 +2838,16 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_5350.${_cb_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-5379: Promote candidate shows the changed notes and the conflicts before the choice (offscreen; no model).
+    foreach(_pw "list_before_the_choice;listBeforeTheChoice" "conflicts_are_those_of_staging;conflictsAreThoseOfStaging"
+                "unchecked_conflicts_are_said;uncheckedConflictsAreSaid" "enter_and_esc_choose_nothing;enterAndEscChooseNothing"
+                "branch_moves_on;branchMovesOn" "long_list_by_keyboard;longListByKeyboard")
+        list(GET _pw 0 _pw_name)
+        list(GET _pw 1 _pw_slot)
+        add_test(NAME backlog.mg_5379.${_pw_name} COMMAND mg_studio_tests test_mg5379_promote_window ${_pw_slot})
+        set_tests_properties(backlog.mg_5379.${_pw_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-5370: Accept the candidate (A/B page) and Accept part (candidate decisions) do the same (offscreen; no model).
     foreach(_ca "accept_names_the_change;acceptNamesTheChange" "accept_no_keeps_the_branch;acceptNoKeepsTheBranch" "accept_asks_again;acceptAsksAgain"
                 "accept_asks_nothing_more;acceptAsksNothingMore" "part_names_the_change;partNamesTheChange" "part_no_keeps_the_branch;partNoKeepsTheBranch"
