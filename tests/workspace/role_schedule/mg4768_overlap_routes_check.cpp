@@ -183,7 +183,14 @@ int ringing() {
     if (!r.ok()) std::fprintf(stderr, "%s: %s\n", r.error().code.c_str(), r.error().message.c_str());
     CHECK(r.ok());
     CHECK(meeting > 0);  // else the song shows nothing
-    for (const auto& stage : r->stages) CHECK(stage.jobs == stage.merged);
+    // A window in which no note starts writes nothing (its job ends as an analysis); every other window is in the song.
+    for (const auto& stage : r->stages) {
+        if (stage.jobs != stage.merged + stage.analysis)
+            std::fprintf(stderr, "%s: %zu jobs, %zu merged, %zu without a note, %zu conflicts, %zu quarantined, %zu failed\n", stage.name.c_str(), static_cast<std::size_t>(stage.jobs),
+                         static_cast<std::size_t>(stage.merged), static_cast<std::size_t>(stage.analysis), static_cast<std::size_t>(stage.conflicts),
+                         static_cast<std::size_t>(stage.quarantined), static_cast<std::size_t>(stage.failed));
+        CHECK(stage.jobs == stage.merged + stage.analysis);
+    }
     std::printf("ringing notes: %d meeting pairs, every window merged\n", meeting);
     return 0;
 }
