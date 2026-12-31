@@ -44,7 +44,7 @@ After the design: no change, no violation.
 - `include/midigenesis/core/key_text.h` (MG-4498) also gets `jsonTextWithoutKeys`, moved from src/composer/quickstart.cpp: drafts of the brief and of a run are JSON texts, in which an escape can stand before the key.
 - `ws::draftHoldsNoKey(key, text)` in src/workspace/plan_bridge.cpp refuses `mgl.source`, `composer.brief` and `composer.resume` with `ws.draft.key_text`. `CheckpointScheduler::setDraft` asks it, and so do both doors of the window behind
   it, `StudioDocument::setDraftDirty` and `StudioDocument::saveDraft`; `ws::saveDraft` asks it for every other writer (FR-001).
-- `ws::readDrafts` cleans the three texts of the stored bundle and sets `keysRemoved`; `CheckpointScheduler::create` then starts with something to store, unless the song is read-only (FR-007). Every reader that shows or uses a draft goes through `readDrafts`.
+- `ws::latestDrafts` cleans the three texts of the stored bundle and sets `keysRemoved`; `CheckpointScheduler::create` then starts with something to store, unless the song is read-only (FR-007). Every reader that shows or uses a draft goes through `latestDrafts`.
 - `WorkspaceService::checkpoint` is the one place that stores a checkpoint. It stores `checkpointDraftWithoutKeys` of what it gets, so `PauseControl::resume` and `SessionControls::saveAndClose`, which carry on the stored bytes, need no check
   of their own. The command `checkpoint.create` asks first and refuses (FR-009).
 - `findKey` reads over invisible characters and reads no run of characters twice. `planTextHoldsKey` and `planTextWithoutKeys` read a plan text as it stands and with its escapes; every check of a plan text uses them.
@@ -77,10 +77,12 @@ src/gui/mgl_editor.h, src/gui/mgl_editor.cpp, src/gui/mainwindow.cpp, src/gui/co
 tests/core_standalone/: workspace_checkpoint_check.cpp, workspace_plan_bridge_check.cpp, plan_editing_check.cpp, refused_plan_check.cpp, mcp_authoring_check.cpp,
   workspace_service_check.cpp, workspace_legacy_import_check.cpp, checkpoint_residual_check.cpp, session_controls_check.cpp, composer_quickstart_check.cpp
 tests/cli/studio/album_planned/album_planned_check.cpp, tests/support/raw_checkpoint.h (an old checkpoint for tests)
-tests/gui/: test_mg4942_brief_follows_branch.cpp, test_mg4767_edit_here.cpp, test_composer_resume_run.cpp
+tests/gui/: test_mg5023_key_in_plan_text.cpp, test_composer_resume_run.cpp
 ```
 
 **Structure Decision**: existing files, and one test helper.
+
+**On main (2026-12-31)**: taken over by hand, because the old branch rests on MG-4742/4743, MG-4767 and MG-4942. `latestDrafts` does the cleaning itself and names a removed key by its optional last argument; *Edit here* is not on main.
 
 ## Sentences
 
