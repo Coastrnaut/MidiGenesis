@@ -89,7 +89,7 @@ foreach(_exe "${WS}" "${CORE}")
     get(_code previews 5 refusal code)
     get(_plan previews 6 refusal code)
     get(_notes previews 6 notes)
-    if(NOT _meta STREQUAL "ON" OR NOT _in STREQUAL "tempo" OR NOT _code MATCHES "^(smf|io)\\." OR NOT _plan STREQUAL "ws.plan.invalid"
+    if(NOT _meta STREQUAL "ON" OR NOT _in STREQUAL "tempo" OR NOT _code STREQUAL "midi.truncated" OR NOT _plan STREQUAL "ws.plan.invalid"
        OR _notes MATCHES "^[0-9]")
         fail("${_host} reasons: metadata_differs ${_meta}, slower changed in ${_in}, broken ${_code}, refused ${_plan} with notes '${_notes}'")
     endif()

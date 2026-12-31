@@ -247,7 +247,6 @@ src/midi/loopback_check.cpp	1	values	whole numbers	std::sort(delays.begin(), del
 src/midi/smf_doc.cpp	1	values	compares every member of the event	std::sort(ev.begin(), ev.end(), [](const Ev& x, const Ev& y) { return std::tie(x.tick, x.order, x.data) < std::tie(y.tick, y.order, y.data); });
 src/midi/smf_doc.cpp	1	values	compares every member of the note	std::sort(out.begin(), out.end());
 src/midi/tuning_table.cpp	1	values	whole numbers	std::sort(channels.begin(), channels.end());
-src/orchestration/preview_outcomes.cpp	1	values	whole tuples of channel, start, length, pitch and velocity	std::sort(h.notes.begin(), h.notes.end());
 src/theory/checkers_harmony.cpp	1	values	names or ids (text)	std::sort(flags.begin(), flags.end());
 src/theory/checkers_harmony.cpp	1	values	pairs compared by both members	std::sort(iv.begin(), iv.end());
 src/theory/checkers_harmony.cpp	1	values	pairs compared by both members	std::sort(l.tied.begin(), l.tied.end());

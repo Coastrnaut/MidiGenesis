@@ -122,10 +122,10 @@ void addPreviewOutcomesCommand(Registry& r) {
     CatalogInfo& c = row.catalog;
     c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "required": ["input"], "properties": {
         "input": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 4096}, "description": "a preview, 2 to 32 times: a plan (.mgl, .json), made with --seed (default 1), or a MIDI file (.mid, .midi)"}}})json");
-    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "seed", "reference", "previews", "summary", "text"], "properties": {
+    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "seed", "previews", "summary", "text"],
+        "description": "also reference, always present: number of the preview the others are compared with, counted from 1, or null when none has notes", "properties": {
         "schema": {"type": "string", "enum": ["mg.preview.outcomes/1"]},
         "seed": {"type": "integer"},
-        "reference": {"description": "number of the preview the others are compared with, counted from 1; null when none has notes"},
         "previews": {"type": "array", "items": {"type": "object", "description": "name, kind (plan, midi), label (reference, identical, changed, silent, unavailable), notes (heard notes), group (number of its distinct output), changed_in (notes, tempo, programs, controllers), metadata_differs, refusal (code, message) and engines (track, declared, swaps with the bars another engine played or that are silent)"}},
         "summary": {"type": "object", "description": "previews per label, distinct_outputs, and insufficient: fewer than two previews are neither unavailable nor silent"},
         "text": {"type": "string", "description": "one line per preview"}}})json");
