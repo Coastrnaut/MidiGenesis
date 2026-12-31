@@ -1,9 +1,12 @@
 // MG-1624 backlog.cap_0225.ac06_rescue_warns_what_is_lost, Qt-free: the note of a one-version export counts what stays only
 // in the workspace: other versions (each once), drafts or other branches, saved song texts that are in no version, pending
 // proposals; it names the whole-song archive. The person may delete the folder after reading it: with nothing found it says
-// what was looked for, and with a damaged draft it says that there may be more. Read-only.
+// what was looked for, and with a damaged draft it says that there may be more. The empty version every song starts with is
+// no reason for a warning by itself. With a change that no version holds in the file, every stored version is another one.
+// Read-only.
 #include "mg_test_main.h"
 #include <cstdio>
+#include <optional>
 #include <string>
 
 #include "midigenesis/workspace/document_bridge.h"
@@ -23,7 +26,7 @@ const char* kPlan = "MGL 1\nCOMPOSITION \"Idea\"\nKEY C_MAJOR\nTEMPO 120\nSECTIO
 const std::string kOnly = "This file holds only this version's music. ";
 const std::string kArchive = " only in the song workspace; export a whole-song archive (.mgarchive) to keep everything.";
 const std::string kUnsure = " There may be more than was counted: keep the song workspace.";
-const std::string kNothing = "This file holds this version's music. No other versions, saved song-text drafts or pending proposals were found in "
+const std::string kNothing = "This file holds this version's music. No other versions with music, saved song-text drafts or pending proposals were found in "
                              "the song workspace; anything else there (briefs, prompts, settings) is not in this file.";
 
 Composition song(int pitch) {
@@ -96,7 +99,30 @@ int appliedPlan() {
     CHECK(compilePlan(bridge, request).ok());
     auto n = rescueNote(svc, bridge.head().revision.id);
     CHECK(n.ok() && n->savedDrafts == 0 && n->otherVersions == 1);
-    CHECK(n->text == kOnly + "1 other version stays" + kArchive);
+    CHECK(n->text == kNothing);
+    return 0;
+}
+
+// The empty version every song starts with holds nothing to lose: alone it is no warning, and beside something else that is
+// counted it is not named. The number of stored versions stays what it is.
+int emptyFirstVersion() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "First").take();
+    CHECK(rescueNote(svc, std::nullopt)->text == kNothing);  // the first change is not stored: only the empty version is there
+    auto bridge = DocumentBridge::attach(svc).take();
+    CHECK(bridge.edit(song(60), "first").ok());
+    const RevisionId first = bridge.head().revision.id;
+    auto n = rescueNote(svc, first);
+    CHECK(n.ok() && n->otherVersions == 1 && n->complete && n->text == kNothing);
+    CHECK(saveDraft(svc, "main", kSongTextDraftKey, kPlan).ok());
+    CHECK(rescueNote(svc, first)->text == kOnly + "1 saved song-text draft stays" + kArchive);
+    CHECK(saveDraft(svc, "main", kSongTextDraftKey, "\n").ok());
+    // The file holds a change that could not be stored: the last stored version stays only in the song.
+    auto unsaved = rescueNote(svc, std::nullopt);
+    CHECK(unsaved.ok() && unsaved->otherVersions == 2 && unsaved->text == kOnly + "2 other versions stay" + kArchive);
+    // Emptied later: the version with music is another one now, and so is an empty version that is not the first.
+    CHECK(bridge.edit(Composition{}, "emptied").ok());
+    CHECK(rescueNote(svc, bridge.head().revision.id)->text == kOnly + "2 other versions stay" + kArchive);
     return 0;
 }
 
@@ -132,6 +158,7 @@ int plantedSong() {
     const Json j = rescueNoteJson(n.value());
     CHECK(j["other_versions"].asInt() == 3 && j["other_branches"].asInt() == 1 && j["pending_proposals"].asInt() == 1);
     CHECK(j["saved_drafts"].asInt() == 0 && j["unreadable_drafts"].asInt() == 0 && j["complete"].asBool() && j["text"].asString() == n->text);
+    CHECK(rescueNote(svc, std::nullopt)->otherVersions == 4);  // a file with a change that no version holds
     // An earlier version exported: the later ones count too.
     CHECK(rescueNote(svc, RevisionId::parse(second).value())->otherVersions == 3);
     // An own version on the draft, and a saved song text there: both count, although the export is from main.
@@ -155,7 +182,7 @@ int plantedSong() {
 }  // namespace
 
 MG_TEST_MAIN(rescue_note_check) {
-    if (onlyVersion() || appliedPlan() || longSong() || plantedSong()) return 1;
+    if (onlyVersion() || appliedPlan() || emptyFirstVersion() || longSong() || plantedSong()) return 1;
     std::printf("rescue_note_check: OK\n");
     return 0;
 }

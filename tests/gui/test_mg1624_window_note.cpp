@@ -1,15 +1,21 @@
 // MG-1624 (CAP-0225 AC-6) in the studio window (offscreen, real song folders in a temporary folder): a project copy of one
-// version, by Save As, by Export in the recovery question and by Edit > Save Recovery Copy, is followed by one notice that says what stays only in the song
-// folder. A copy that was not written, and a song without a song folder, get none. No model, no network, no provider.
+// version, by Export in the recovery question and by Edit > Save Recovery Copy, is followed by one notice that says what stays
+// only in the song folder; so does the window's own saveProjectAs(), which no command reaches for such a song. A recovery copy
+// with a change that could not be stored counts the last stored version too. A copy that was not written, and a song without a
+// song folder, get none. No model, no network, no provider.
 #include "mg_test_main.h"
+#include <QAction>
 #include <QDir>
 #include <QFileInfo>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QtTest>
 
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/shell/notifications.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
@@ -68,6 +74,14 @@ int notices(MainWindow& w, const char* text) {
 }
 const char* kNote = "This file holds only this version's music. 2 other versions stay only in the song workspace;";
 const char* kAnyNote = "in the song workspace;";
+const char* kNothingLost = "This file holds this version's music. No other versions with music, ";
+
+// Edit > Save Recovery Copy as the person chooses it, with this folder as the answer. The files in the folder afterwards.
+QStringList saveRecoveryCopy(MainWindow& w, const QString& folder) {
+    w.setRecoveryFolderChooser([folder] { return folder; });
+    if (auto* action = w.findChild<QAction*>(QStringLiteral("actionSaveRecoveryCopy")); action && action->isEnabled()) action->trigger();
+    return folder.isEmpty() ? QStringList() : QDir(folder).entryList(QDir::Files);
+}
 }  // namespace
 
 class TestMg1624WindowNote : public QObject {
@@ -100,17 +114,59 @@ private slots:
         MainWindow w(options(d, song));
         w.show();
         QVERIFY(w.document()->attached());
-        w.setRecoveryFolderChooser([] { return QString(); });  // the folder question is cancelled
-        QVERIFY(!w.saveRecoveryCopyInteractive());
+        (void)saveRecoveryCopy(w, QString());  // the folder question is cancelled
         QCOMPARE(notices(w, kAnyNote), 0);
-        w.setRecoveryFolderChooser([&] { return folder; });
-        QString file;
-        QVERIFY(w.saveRecoveryCopyInteractive(&file));
+        const QStringList files = saveRecoveryCopy(w, folder);
+        QCOMPARE(files.size(), 1);
         const QString said = w.statusBar()->currentMessage();
-        QVERIFY2(said.startsWith(QStringLiteral("Recovery copy written: %1. ").arg(QFileInfo(file).fileName())) && said.contains(QLatin1String(kNote)),
-                 qPrintable(said));
+        QVERIFY2(said.startsWith(QStringLiteral("Recovery copy written: %1. ").arg(files[0])) && said.contains(QLatin1String(kNote)), qPrintable(said));
         QCOMPARE(notices(w, kNote), 1);
-        QVERIFY(QFileInfo::exists(file));
+    }
+
+    // Another program holds the song file, so the change can't be stored. The copy holds it; the last stored version doesn't, and
+    // it is counted beside the other two.
+    void copyOfAnUnstoredChangeCountsTheStoredVersion() {
+        QTemporaryDir tmp;
+        const QDir d(tmp.path());
+        const QString song = d.filePath("song.mgworkspace"), folder = d.filePath("recovery");
+        QVERIFY(d.mkpath(folder));
+        makeSong(song);
+        {
+            MainWindow w(options(d, song));
+            w.show();
+            QVERIFY(w.document()->attached());
+            QSqlDatabase other = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg1624_lock"));
+            other.setDatabaseName(QDir(song).filePath(QString::fromLatin1(ws::kDatabaseFileName)));
+            QVERIFY(other.open());
+            QSqlQuery q(other);
+            QVERIFY(q.exec(QStringLiteral("BEGIN IMMEDIATE")));
+            (void)w.document()->setComposition(music(70), QStringLiteral("not stored"));
+            (void)w.document()->flushAutosave();
+            QVERIFY(w.document()->hasPendingEdits() && w.document()->saveFault());
+            const QStringList files = saveRecoveryCopy(w, folder);
+            QCOMPARE(files.size(), 1);
+            auto copy = loadProject(QDir(folder).filePath(files[0]).toStdString());
+            QVERIFY(copy.ok() && copy->tracks.size() == 1 && copy->tracks[0].notes.size() == 4 && copy->tracks[0].notes[0].pitch == 70);
+            QCOMPARE(notices(w, "This file holds only this version's music. 3 other versions stay only in the song workspace;"), 1);
+            QVERIFY(q.exec(QStringLiteral("ROLLBACK")));
+            other.close();
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("mg1624_lock"));
+    }
+
+    // Every song starts with an empty version: after the first change nothing is lost, and nothing sounds as if it were.
+    void firstChangeIsNoWarning() {
+        QTemporaryDir tmp;
+        const QDir d(tmp.path());
+        const QString folder = d.filePath("recovery");
+        QVERIFY(d.mkpath(folder));
+        MainWindow w(options(d, d.filePath("song.mgworkspace")));
+        w.show();
+        QVERIFY(w.document()->attached());
+        QVERIFY(w.document()->setComposition(music(60), QStringLiteral("first")) && w.document()->flushAutosave());
+        QCOMPARE(saveRecoveryCopy(w, folder).size(), 1);
+        QCOMPARE(notices(w, kNothingLost), 1);
+        QCOMPARE(notices(w, "other version stays"), 0);
     }
 
     void songWithoutAFolderSaysNothing() {
