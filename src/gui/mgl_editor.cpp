@@ -10,6 +10,7 @@
 #include <QListWidget>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QScopedValueRollback>
 #include <QSpinBox>
 #include <QSplitter>
 #include <QStringListModel>
@@ -273,13 +274,23 @@ void MglEditorPanel::refreshPlanState() {
 }
 
 void MglEditorPanel::offerDraft() {
-    if (!doc_->attached() || doc_->workspaceReadOnly()) return;
+    if (!doc_->attached() || doc_->workspaceReadOnly()) {
+        unstored_ = !showing_;
+        return;
+    }
     const auto taken = doc_->setDraftDirty(QStringLiteral("mgl.source"), planText());
+    unstored_ = !taken.ok();
     QString refusal = taken.ok() ? QString() : QString::fromStdString(taken.error().message);
     if (refusal.endsWith(QLatin1Char('.'))) refusal.chop(1);  // the sentence around it has its own
     if (refusal == refusal_) return;
     refusal_ = refusal;  // said at once, and as long as it is true
     refreshPlanState();
+}
+
+std::optional<QString> MglEditorPanel::textOnlyHere() const {
+    const QString text = planText();
+    if (!unstored_ || text.trimmed().isEmpty() || text.trimmed() == doc_->planStatus().planText.trimmed()) return std::nullopt;
+    return text;
 }
 
 bool MglEditorPanel::saveDraft() {
@@ -289,10 +300,14 @@ bool MglEditorPanel::saveDraft() {
         return false;
     }
     setStatus(tr("Draft saved in the song workspace (not compiled; the accepted plan is unchanged)."));
+    unstored_ = false;
     return true;
 }
 
-void MglEditorPanel::setPlanText(const QString& text) { text_->setPlainText(text); }
+void MglEditorPanel::setPlanText(const QString& text) {
+    const QScopedValueRollback showing(showing_, true);
+    text_->setPlainText(text);
+}
 void MglEditorPanel::forgetTextUndo() { text_->document()->clearUndoRedoStacks(); }
 QString MglEditorPanel::planText() const { return text_->toPlainText(); }
 void MglEditorPanel::setSeed(int seed) { seed_->setValue(seed); }

@@ -82,6 +82,8 @@ public:
     QPushButton* previewFixButton() const { return previewFixBtn_; }
     // Hands the text to the song as its draft for the next checkpoint; what the song refuses is said beside the plan state.
     void offerDraft();
+    // MG-4942, MG-5019: the text that somebody typed and that neither a song nor the piece has; none when it is empty or stored.
+    std::optional<QString> textOnlyHere() const;
     // MG-328: saves the editor text as the workspace draft "mgl.source" (never the accepted plan); refused without a
     // workspace. planStateText() describes the accepted/detached plan and whether the editor text is an uncompiled draft.
     bool saveDraft();
@@ -110,6 +112,8 @@ private:
     QPlainTextEdit* preview_;
     QPushButton *checkBtn_, *formatBtn_, *previewBtn_, *applyBtn_, *completeBtn_, *saveDraftBtn_, *fixBtn_, *previewFixBtn_;
     QLabel* planState_;           // MG-328
+    bool unstored_ = false;       // MG-4942: typed, and in no draft
+    bool showing_ = false;        // setPlanText puts in a text of the program
     QString refusal_;             // MG-5023: why the song did not take the text as a draft; empty: it did
     QString previewToken_;        // MG-328: document revision token at the last preview
     QSpinBox* seed_;

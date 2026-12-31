@@ -1255,6 +1255,8 @@ void StudioShell::consolidateDocks() {
         if (w_->composerSession())
             connect(w_->composerSession()->answerBox(), &AiAnswerBox::aboutToAsk, this, [this] { showComposerTab("session"); });
         auto* brief = new BriefPanel(w_->document(), composer);
+        brief->setUnreadableKeeper([this](const QString& text) { return w_->keepUnreadableBrief(text); });  // MG-4942
+        connect(brief, &BriefPanel::typedGaveWay, w_, [this](const QString& text) { w_->textGaveWay(QString::fromLatin1(composer::kBriefDraftKey), text); });
         addTab(brief, "brief", tr("Brief"));
         addTab(new TemplatePanel(brief, composer), "templates", tr("Templates"));
         addTab(new PromptHistoryPanel(w_->document(), brief, composer), "history", tr("History"));

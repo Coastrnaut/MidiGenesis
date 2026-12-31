@@ -7,6 +7,9 @@
 // handle lives here. Shown in the composer tabs (Brief) and in the quick-start wizard.
 #include <QString>
 #include <QWidget>
+#include <functional>
+#include <optional>
+#include <set>
 
 #include "document.h"
 #include "midigenesis/composer/brief.h"
@@ -32,6 +35,10 @@ public:
     void reload();
     // Before a switch of branch: a typed brief that is not in the draft of the branch shown goes there. A read-only song keeps nothing.
     Status storeTyped();
+    // MG-4942: the brief that somebody typed or chose and that no song has, or none when it is empty or stored.
+    std::optional<QString> textOnlyHere() const;
+    // MG-4942: called with an unreadable stored brief before a typed one takes its place. It keeps the text and says where; empty: not kept.
+    void setUnreadableKeeper(std::function<QString(const QString& text)> keep) { keepUnreadable_ = std::move(keep); }
     void setLayers(int layers);  // MG-3538: 0 = not chosen
     // Plan song: returns true when a ticket was emitted.
     bool planSong();
@@ -45,9 +52,12 @@ public:
 signals:
     void planRequested(const mg::composer::BriefTicket& ticket);
     void briefEdited();  // MG-4498: a field changed, by typing or setBrief
+    void typedGaveWay(const QString& text);  // MG-4942: typed before the song was open; the song shows its own instead
 
 private:
     void edited();
+    void fieldChanged(const QWidget* field);
+    bool unreadableKept();  // false: an unreadable stored brief is still in the way
     void followDraft();
     void noteStored();
     void showBrief(const composer::SongBrief& b);
@@ -70,15 +80,21 @@ private:
     QLabel* status_ = nullptr;
     bool loading_ = false;
     bool busy_ = false;
-    // MG-3948: the text as the widget showed it after setBrief, and the brief's reading mark then. An unchanged text keeps
-    // the mark; a new or changed text is marked new (composer::markNewBrief).
+    // MG-3948: the text as the widget showed it after setBrief. An unchanged text keeps the brief's reading mark; a new or
+    // changed text is marked new (composer::markNewBrief).
     std::string loadedPrompt_;
-    std::optional<int> loadedReading_;
+    // MG-4942: the brief as loaded, and the fields changed since. A field shows some values rounded or not at all (a tempo with
+    // two decimals, lyrics), so an unchanged field gives back what was loaded.
+    composer::SongBrief loaded_;
+    std::set<const QWidget*> changed_;
     int issueCount_ = 0;
     // What the tab shows belongs to one branch of one song folder; `seen_` is the draft stored there when it was last looked at.
     QString folder_, branch_;
     std::optional<QString> seen_;
     bool unstored_ = false;  // typed, and in no draft
+    bool typedBefore_ = false;  // MG-4942: typed before the song was open, and not taken by the song yet
+    bool refused_ = false;      // MG-4942: the song did not take the last edit
+    std::function<QString(const QString&)> keepUnreadable_;
 };
 
 }  // namespace mg::gui
