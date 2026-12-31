@@ -20,6 +20,15 @@ Autonomous run (spec-ahead, owner decisions 311 and 323): documented reversible 
 - Q: Is there a cap on listed themes? → A: No cap on entries; each text field is clipped to the diagnose tool's existing clip length, and the lineage text is shown as stored, clipped the same way.
 - Q: What is the planted fault? → A: The check program swaps in an MG-440-only listing (entries only for themes with occurrences, no skip reasons, no derived flag); case ac01 must then fail.
 
+### Session 2026-12-31 (before the build)
+
+- Q: Two stored themes with one id: which one do the notes belong to? → A: To the first, as in the MG-440 lane. The later one is skipped with
+  a reason of its own, "an earlier theme has this id"; "no tagged notes" would be wrong, because notes with this id exist.
+- Q: MG-440's relations include a fragment (the first notes of a theme). Is a short theme then derived from nearly every theme before it? →
+  A: Any single note, and most pairs of notes, are such a fragment by chance. A shorter theme is called derived only when it has at least
+  three notes; a theme as long as its source needs two.
+- Q: Which scale size when the key's scale isn't known? → A: Seven steps; it only decides how a transposition is counted within the octave.
+
 ## User Scenarios & Testing *(mandatory)*
 
 MG-440 lists the stored motifs of a song and where they occur. When a song states themes and derives others from
@@ -51,7 +60,9 @@ song order with those statuses.
 
 - A theme that matches two earlier themes: the first earlier theme in song order is named as its source and the other is listed under "also matches".
 - A theme whose definition equals an earlier one exactly (relation "original"): derived with relation "original", so duplicates are visible.
-- Two stored definitions with the same id: both are listed in song order; the later one is reported as derived from the earlier one when its definition matches.
+- Two stored definitions with the same id: both are listed in song order; the later one is skipped with "an earlier theme has this id", and is
+  reported as derived from the earlier one when its definition matches.
+- A theme of one note, or a shorter theme of two notes: never called derived.
 - Very long motif lists: all themes are listed (no cap), each line bounded in length as other diagnose fields are.
 
 ## Requirements *(mandatory)*
@@ -59,8 +70,8 @@ song order with those statuses.
 ### Functional Requirements
 
 - **FR-001**: The motif check MUST list every stored motif in song order and then every referenced but unstored id in sorted order, each exactly once.
-- **FR-002**: Each entry MUST carry status "checked" (occurrence count, known-relation count, unknown counts by reason) or "skipped" with one reason: "no tagged notes" or "motif not stored".
-- **FR-003**: Each entry MUST say whether the theme is derived, meaning its stored definition is an exact supported transformation (the MG-440 relations) of an earlier stored theme, and for a derived theme name that source theme and the relation in words.
+- **FR-002**: Each entry MUST carry status "checked" (occurrence count, known-relation count, unknown counts by reason) or "skipped" with one reason: "no tagged notes", "motif not stored" or "an earlier theme has this id".
+- **FR-003**: Each entry MUST say whether the theme is derived, meaning its stored definition is an exact supported transformation (the MG-440 relations) of an earlier stored theme (as a fragment from three notes on), and for a derived theme name that source theme and the relation in words.
 - **FR-004**: The motif check appears in the diagnose output only when requested; without the request the output and its schema are unchanged.
 - **FR-005**: The check is read-only: the song, its stored motifs, MG-440 lane text and every metric value and stored score are unchanged; no metric registry row is added; the CHART is not read or changed.
 - **FR-006**: Stored songs replay unchanged: derivation is computed from stored definitions only, nothing new is stored, and a song saved before this feature gives the same check as one saved after.
