@@ -1210,6 +1210,14 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.group2_song_folder_e2e PROPERTIES PASS_REGULAR_EXPRESSION "group2_song_folder_e2e: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+# MG-5403: compose and export through midigenesis_ws; the first chord of section B keeps its length.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.compose_early_first_note
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/compose_early_first_note"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/compose_early_first_note.cmake")
+    set_tests_properties(cli.compose_early_first_note PROPERTIES PASS_REGULAR_EXPRESSION "compose_early_first_note: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
 # Group 16 part A (MIDI import: MG-1606, MG-4264): the import of made-up MIDI files through midigenesis_ws, the visible
 # warnings, and a compose of the imported song killed and the song checked after the restart.
 if(TARGET midigenesis_ws)  # mg_core_tests is made later in tests/CMakeLists.txt; its file is read at generate time
