@@ -561,6 +561,61 @@ private slots:
         QCOMPARE(never->calls(), 0);
     }
 
+    // An answer that came in this session and was laid aside before anybody saw it has an unused file as well. It waits in the tab, so
+    // it isn't offered a second time as an earlier answer once the stored one was applied.
+    void anAnswerLaidAsideIsNotOfferedTwice_data() {
+        QTest::addColumn<bool>("newSong");
+        QTest::newRow("a question") << false;
+        QTest::newRow("a new song") << true;
+    }
+    void anAnswerLaidAsideIsNotOfferedTwice() {
+        QFETCH(bool, newSong);
+        Studio s;
+        QVERIFY(s.open(true));
+        const QString folder = s.d.filePath("stand-in-answers");
+        const std::string ofIdea = halfTimeReply(s.svc(), "idea");
+        const std::string ofMain = newSong ? fixture("replies/create_valid.txt") : std::string("It has 5 sections.");
+        QVERIFY(answerLeftBehind(s.svc(), folder, "idea"));
+        QVERIFY(s.reopen());
+        QVERIFY(s.doc().switchBranch("main"));
+        auto* panel = s.tab<AiVerbPanel>("ai_verbs");
+        QVERIFY(panel);
+        const auto* waits = panel->findChild<QLabel*>("aiVerbWaiting");
+        QVERIFY(waits);
+        auto ai = paid({ofMain});
+        panel->setTransport(apiTransport(ai, folder));
+        QCOMPARE(panel->answerBox()->bytes(), ofIdea);
+        panel->setVerb(newSong ? v::Verb::Create : v::Verb::Ask);
+        panel->setSentence(newSong ? "an industrial metal song at 140 BPM with a half-time bridge" : "how many sections has the song");
+        ai->held = true;
+        QVERIFY2(panel->prepare() && panel->confirmSend(), qPrintable(panel->statusText()));
+        QTRY_COMPARE_WITH_TIMEOUT(ai->arrived.load(), 1, 10000);
+        QVERIFY(s.doc().switchBranch("idea"));
+        ai->held = false;
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
+        QCOMPARE(panel->answerBox()->bytes(), ofIdea);
+        const std::string main = head(s.svc(), "main");
+        QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
+
+        QVERIFY2(!panel->answerBox()->hasAnswer(), qPrintable(panel->statusText()));  // no copy of the answer for main
+        QVERIFY2(panel->statusText().startsWith("Applied as version "), qPrintable(panel->statusText()));
+        QVERIFY2(!panel->statusText().contains("earlier answer") && !panel->statusText().contains("(main)"), qPrintable(panel->statusText()));
+        QVERIFY2(!waits->isHidden() && waits->text().contains("main"), qPrintable(waits->text()));
+
+        QVERIFY(s.doc().switchBranch("main"));
+        QCOMPARE(panel->answerBox()->bytes(), ofMain);
+        QCOMPARE(panel->preview()->applyEnabled(), newSong);
+        QVERIFY(waits->isHidden());
+        if (newSong) {
+            QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
+            QVERIFY(head(s.svc(), "main") != main);
+            QVERIFY(!panel->answerBox()->hasAnswer());
+        }
+        QVERIFY(s.doc().switchBranch("idea"));
+        QVERIFY(waits->isHidden());
+        QCOMPARE(ai->calls(), 1);
+    }
+
     void thePlanEditorStartsOnTheBranchInFront() {
         Studio s;
         QVERIFY(s.open(false));
