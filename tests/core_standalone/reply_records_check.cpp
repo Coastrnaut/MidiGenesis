@@ -1,0 +1,220 @@
+// MG-4907 AC-1 (backlog.mg4907.ac01): MG-2871's diagnosis on the records of planted run folders. A research run (wire.jsonl, result.json)
+// and a song factory run (run.json with its attempts), a log from before this feature, and the planted fault: a reply cut off at the
+// output limit reported as delivered. The folders are written here by hand; nothing is sent and no text is a model's.
+#include "mg_temp_dir.h"
+#include "mg_test_main.h"
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <iterator>
+#include <map>
+#include <string>
+
+#include "midigenesis/core/fs.h"
+#include "midigenesis/orchestration/reply_records.h"
+
+namespace {
+namespace fs = std::filesystem;
+using namespace mg;
+using namespace mg::orch;
+
+int failures = 0;
+void check(bool ok, const std::string& what) {
+    if (ok) return;
+    std::printf("FAIL %s\n", what.c_str());
+    ++failures;
+}
+
+void write(const fs::path& p, const std::string& text) {
+    fs::create_directories(p.parent_path());
+    std::ofstream(p, std::ios::binary) << text;
+}
+
+std::map<std::string, std::string> filesOf(const fs::path& dir) {
+    std::map<std::string, std::string> out;
+    for (const auto& e : fs::recursive_directory_iterator(dir)) {
+        if (!e.is_regular_file()) continue;
+        std::ifstream f(e.path(), std::ios::binary);
+        out[pathToUtf8(e.path())] = std::string(std::istreambuf_iterator<char>(f), {});
+    }
+    return out;
+}
+
+Json answerLine(const std::string& id, const std::string& role, const std::string& stop, std::int64_t output = 900, std::int64_t reasoning = 100) {
+    Json l = Json::object();
+    l["event"] = "result";
+    l["id"] = id;
+    l["role"] = role;
+    l["ok"] = true;
+    l["stop_reason"] = stop;
+    l["usage_reported"] = true;
+    l["output_tokens"] = output;
+    l["reasoning_tokens"] = reasoning;
+    l["tool_calls"] = 0;
+    return l;
+}
+Json failedLine(const std::string& id, const std::string& role, const std::string& code, const std::string& kind, int http, bool beforeSending = false) {
+    Json l = answerLine(id, role, "", 0, 0);
+    l["ok"] = false;
+    l["usage_reported"] = false;
+    l["failure_code"] = code;
+    l["failure_kind"] = kind;
+    l["http_status"] = http;
+    l["failed_before_sending"] = beforeSending;
+    return l;
+}
+std::string dispatch(const std::string& id) { return R"({"event":"dispatch","id":")" + id + "\"}\n"; }
+
+const Json& byId(const Json& report, const std::string& id) {
+    static const Json none;
+    for (const auto& r : report["replies"].asArray())
+        if (r["id"].asString() == id) return r;
+    return none;
+}
+void expect(const Json& report, const std::string& id, const std::string& status, const std::string& cause, const Json& notes) {
+    const Json& r = byId(report, id);
+    check(r["status"].asString() == status && r["cause"].asString() == cause && r["recovered_notes"].dump() == notes.dump(),
+          id + ": expected " + status + "/" + cause + "/" + notes.dump() + ", got " + r.dump());
+}
+bool has(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
+
+const char* kThreeNotes =
+    R"({"notes":[{"pitch":60,"start":0,"duration":480},{"pitch":62,"start":480,"duration":480},{"pitch":64,"start":960,"duration":480},{"pitch":65,"sta)";
+
+std::string researchLog() {
+    std::string log;
+    const auto add = [&](const Json& l) { log += dispatch(l["id"].asString()) + l.dump() + "\n"; };
+    Json whole = answerLine("r1", "melody_specialist", "end_turn");
+    addReplyFacts(whole, std::string(kThreeNotes) + R"(rt":1440,"duration":480}]})", nullptr, true, 0);
+    add(whole);
+    Json part = answerLine("r2", "bass_specialist", "max_tokens");
+    addReplyFacts(part, kThreeNotes, nullptr, true, 0);
+    add(part);
+    Json reasoning = answerLine("r3", "harmony_specialist", "max_tokens", 4096, 4000);
+    addReplyFacts(reasoning, "", nullptr, true, 0);
+    add(reasoning);
+    Json refusal = answerLine("r4", "drums_specialist", "refusal");
+    addReplyFacts(refusal, "", nullptr, true, 0);
+    add(refusal);
+    Json error = failedLine("r5", "arranger", "http.500", "server", 500);
+    addReplyFacts(error, "", nullptr, false, 0);
+    add(error);
+    Json window = answerLine("r6", "critic", "model_context_window_exceeded");
+    addReplyFacts(window, "some words", nullptr, true, 0);
+    add(window);
+    Json unsent = failedLine("r7", "critic", "budget.cap", "limit_exceeded", 0, true);
+    const std::string before = unsent.dump();
+    addReplyFacts(unsent, "", nullptr, false, 0);
+    check(unsent.dump() == before, "a request that never left gets no diagnosis");
+    add(unsent);
+    return log + dispatch("r8");  // its end is not known
+}
+
+void research(const fs::path& root) {
+    const fs::path dir = root / "research";
+    write(dir / "wire.jsonl", researchLog());
+    write(dir / "result.json", R"({"mock":true,"plan":{"real_path":"ok"},"generation":{"role_outcomes":[]}})");
+    const auto files = filesOf(dir);
+    const auto run = readRunReplies(dir);
+    if (!run.ok()) return check(false, "the research folder opens: " + run.error().message);
+    const Json j = repliesJson({run.value()});
+    expect(j, "r1", "delivered", "none", Json(4));
+    expect(j, "r2", "delivered_partial", "output_limit", Json(3));
+    expect(j, "r3", "no_answer", "reasoning_exhausted", Json(0));
+    expect(j, "r4", "no_answer", "refusal", Json(0));
+    expect(j, "r5", "no_answer", "provider_error", Json(0));
+    check(byId(j, "r6")["cause"].asString() == "context_exhausted" && byId(j, "r6")["status"].asString() == "delivered_partial", "a full context window");
+    check(byId(j, "r2")["recoverable_notes"].asString() == "yes", "the three notes can be recovered");
+    const Json& t = j["totals"];
+    check(t["delivered"].asInt() == 1 && t["delivered_partial"].asInt() == 2 && t["no_answer"].asInt() == 3 && t["unknown"].asInt() == 0, "counts: " + t.dump());
+    check(j["requests"].asInt() == 6 && j["never_sent"].asInt() == 1 && j["without_known_end"].asInt() == 1, "requests: " + j.dump());
+    const std::string text = repliesText({run.value()});
+    check(has(text, "research is a mock run: no model answered.\n"), "a mock run says so first");
+    check(has(text, "research bass_specialist: only part of the answer came; it was cut off at the output limit; 3 notes can be recovered; 900 output tokens"), text);
+    check(has(text, "Replies: 6; 1 whole, 2 in part, 3 without an answer, 0 without a candidate, 0 not known\n"), text);
+    check(!has(j.dump() + text, "some words") && !has(j.dump(), "pitch"), "no word of an answer is shown");
+    check(filesOf(dir) == files, "reading changes no file");
+
+    // the same reply twice in the log counts once; a plan that could not be used
+    write(root / "twice" / "wire.jsonl", researchLog() + researchLog());
+    write(root / "twice" / "result.json", R"({"plan":{"real_path":"failed"}})");
+    const auto twice = readRunReplies(root / "twice");
+    check(twice.ok() && twice->rows.size() == 6, "a repeated line counts once");
+    if (twice.ok()) {
+        const Json both = repliesJson({run.value(), twice.value()});
+        check(both["totals"]["no_candidate"].asInt() == 1 && both["totals"]["delivered"].asInt() == 1, "a run without a usable plan: " + both["totals"].dump());
+        check(both["replies"].asArray().size() == 12 && both["requests"].asInt() == 12, "two folders");
+    }
+
+    // The planted fault: the cut-off reply reported as delivered. The same expectation as above has to refuse it.
+    const auto holds = [](const std::function<Json(const Json&)>& diagnose) {
+        Json l = answerLine("x", "bass_specialist", "max_tokens");
+        addReplyFacts(l, kThreeNotes, nullptr, true, 0);
+        return diagnose(l)["status"].asString() == "delivered_partial";
+    };
+    check(holds([](const Json& l) { return diagnoseLine(l); }), "a cut-off reply is delivered in part");
+    const bool caught = !holds([](const Json& l) {
+        Json hidden = l;
+        hidden["stop_reason"] = "end_turn";
+        return diagnoseLine(hidden);
+    });
+    std::printf("planted fault (cut off reported as delivered): %s\n", caught ? "caught" : "MISSED");
+    check(caught, "the planted fault is caught");
+}
+
+// Logs from before this feature: what they don't say stays unknown.
+void old(const fs::path& root) {
+    const fs::path dir = root / "old";
+    Json noUse = answerLine("o3", "critic", "end_turn");
+    noUse["usage_reported"] = false;
+    write(dir / "wire.jsonl", answerLine("o1", "bass_specialist", "max_tokens").dump() + "\n" + answerLine("o2", "drums_specialist", "refusal").dump() + "\n" +
+                                  noUse.dump() + "\n" + failedLine("o4", "critic", "http.529", "overloaded", 529).dump() + "\n" + R"({"event":"result","id":"o5","ro)");
+    const auto run = readRunReplies(dir);  // no result.json
+    if (!run.ok()) return check(false, "an old folder opens: " + run.error().message);
+    const Json j = repliesJson({run.value()});
+    expect(j, "o1", "unknown", "output_limit", Json("unknown"));
+    expect(j, "o2", "no_answer", "refusal", Json(0));
+    expect(j, "o4", "no_answer", "provider_error", Json(0));
+    check(byId(j, "o3")["status"].asString() == "unknown" && byId(j, "o3")["output_tokens"].asString() == "not reported", "no length and no tokens: " + byId(j, "o3").dump());
+    check(j["unreadable_lines"].asInt() == 1 && j["totals"]["unknown"].asInt() == 2 && j["totals"]["delivered"].asInt() == 0, "old counts: " + j["totals"].dump());
+    const std::string text = repliesText({run.value()});
+    check(has(text, "the record does not say how much came; it was cut off at the output limit") && has(text, "1 line of the log could not be read"), text);
+}
+
+void factory(const fs::path& root) {
+    const fs::path dir = root / "batch";
+    write(dir / "run.json", R"({"schema":"mg.factory.run/1","cells":[{"number":1,"title":"One"},{"number":2,"title":"Two"},{"number":3,"title":"Three"}]})");
+    write(dir / "cells" / "001" / "attempt-1" / "record.json",
+          R"({"state":"replied","class":"ok","stop_reason":"end_turn","reply_sha256":"00","usage":{"reported":true,"output_tokens":700,"reasoning_tokens":50}})");
+    write(dir / "cells" / "002" / "attempt-1" / "record.json",
+          R"({"state":"failed","class":"truncated","stop_reason":"max_tokens","reply_sha256":"00","usage":{"reported":true,"output_tokens":9000}})");
+    const auto run = readRunReplies(dir);
+    if (!run.ok()) return check(false, "the factory folder opens: " + run.error().message);
+    const Json j = repliesJson({run.value()});
+    expect(j, "song 1 attempt 1", "delivered", "none", Json("unknown"));
+    expect(j, "song 2 attempt 1", "delivered_partial", "output_limit", Json("unknown"));
+    check(byId(j, "song 2 attempt 1")["reasoning_tokens"].asString() == "not reported", "reasoning that was not reported is no 0");
+    check(j["totals"]["not_sent"].asInt() == 1 && j["totals"]["no_candidate"].asInt() == 0, "the third song was not sent: " + j["totals"].dump());
+    const std::string text = repliesText({run.value()});
+    check(has(text, "batch song 2 \"Two\": only part of the answer came") && has(text, "Not sent yet: 1 song\n"), text);
+}
+
+}  // namespace
+
+MG_TEST_MAIN(reply_records_check) {
+    const mgtest::ScopedTempDir tmp("mg_reply_records_");
+    if (!tmp.ok()) {
+        std::printf("FAIL no temporary folder\n");
+        return 1;
+    }
+    research(tmp.path());
+    old(tmp.path());
+    factory(tmp.path());
+    fs::create_directories(tmp.path() / "plain");
+    const auto plain = readRunReplies(tmp.path() / "plain");
+    check(!plain.ok() && plain.error().code == "replies.folder", "a plain folder is refused");
+    if (failures) return 1;
+    std::printf("reply_records_check: OK\n");
+    return 0;
+}

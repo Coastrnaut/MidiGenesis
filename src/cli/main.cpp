@@ -137,6 +137,7 @@ int runListenCommand(int argc, char** argv);  // src/cli/listen_cli.cpp (MG-632)
 int runTargetCommand(int argc, char** argv);  // src/cli/target_cli.cpp (MG-3715)
 Json reviewReader(const chart::ChartDocument& doc);
 int runAdherenceCommand(int argc, char** argv);  // src/cli/adherence_cli.cpp (research mismatch item 11a)
+int runRepliesCommand(int argc, char** argv);  // src/cli/replies_cli.cpp (MG-4907)
 int runTensionRankCommand(int argc, char** argv);  // src/cli/tension_rank_cli.cpp (MG-1439)
 int runSeamPreviewCommand(int argc, char** argv);  // src/cli/seam_preview_cli.cpp (MG-3021)
 int runVersionCommand(int argc, char** argv);  // src/cli/version_cli.cpp (MG-645: --version [--json])
@@ -389,6 +390,7 @@ const char* usageText() {
                  "  midigenesis restyle FILE.mgproj|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis song-from-source SOURCE.mgproj|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] [--no-guard-pad-bass | --one-note-riff ROLE,ROLE] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)   (brief adherence JSON)\n"
+                 "  midigenesis replies RUN_DIR [RUN_DIR ...] [--json]   (MG-4907: what each stored reply of a run delivered, whether it was cut off and why; reads only)\n"
                  "  midigenesis tension-rank --curve V1,V2,... FILE.mid|FILE.mgproj [FILE...]   (rank candidates toward a drawn tension curve, JSON)\n"
                  "  midigenesis seam-preview --seam N [--bars B] --out DIR FILE.mid|FILE.mgproj   (untouched, tension, texture and combined takes of one seam)\n";
 }
@@ -3960,6 +3962,13 @@ int runMain(int argc, char** argv) {
             return runSeamPreviewCommand(argc, argv);
         } catch (const std::exception& e) {
             return fail(2, std::string("invalid argument: ") + e.what());
+        }
+    }
+    if (cmd == "replies") {
+        try {
+            return runRepliesCommand(argc, argv);
+        } catch (const std::exception& e) {
+            return fail(3, std::string("the run folder can't be read: ") + e.what());
         }
     }
     if (cmd == "tension-rank") {

@@ -6,7 +6,7 @@
 
 ## Phase 1: Shared unit
 
-- [ ] T001 `include/midigenesis/orchestration/reply_records.h`: `addReplyFacts`, `diagnoseLine`, `repliesOfLog`, `readRunReplies`, `runRepliesJson`, `runRepliesText` (FR-001 to FR-004)
+- [ ] T001 `include/midigenesis/orchestration/reply_records.h`: `addReplyFacts`, `diagnoseLine`, `repliesOfLog`, `readRunReplies`, `repliesJson`, `repliesText` (FR-001 to FR-004)
 - [ ] T002 `src/orchestration/reply_records.cpp`: facts of an answer; "`notes_parsed` (int, absent = the form has no note entries)"; "`status`, `recoverable_notes` and `recovered_notes` may be `unknown`"; stop reasons of local servers; HTTP status rule (plan, Design 1 and 2)
 
 ## Phase 2: User Story 1 - See what each reply of a run delivered (P1)
