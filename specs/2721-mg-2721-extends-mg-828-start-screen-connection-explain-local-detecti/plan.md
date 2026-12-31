@@ -20,7 +20,7 @@ with a scripted slow provider (tests/r6/provider_cancel/cancel_is_per_request_ch
 records (tests/r6/spend_safety/role_request_journalled_check.cpp, workspace/provider_budget.h, workspace/service.h);
 `promoteDraft` three-way merge (include/midigenesis/orchestration/collaborative_mode.h:96-105) and approval provenance
 (tests/r6/drafts_provenance/approval_provenance_check.cpp). **Testing**: CTest, `mg_core_tests`.
-**Constraints**: mocks only, zero outbound connections, 0 USD; fixtures copied, never modified.
+**Constraints**: scripted providers only, so no outbound connection and 0 USD (by construction, not watched); fixtures copied, never modified.
 **Scale/Scope**: 7 steps, 7 plants.
 
 ## Finding: the not-detected sentence is Qt

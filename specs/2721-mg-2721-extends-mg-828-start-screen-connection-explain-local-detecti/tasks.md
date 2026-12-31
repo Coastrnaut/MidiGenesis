@@ -62,4 +62,13 @@ Nothing is ticked: the check passes `cl /Zs` only. What differs from the texts a
 - T012: no row in core-step-dropped-tests.tsv, because the Qt-free build doesn't register these tests (no `midigenesis_ws`).
 - "0 outbound connections" is by construction: the check makes scripted providers only. It doesn't watch the network.
 
+- After the independent read (reads-night-2.md, section 32): a request counts as recorded before it goes out only when the song holds
+  exactly one row that is new since the request before, marked as going out; the locked Piano is compared by value and by the bytes
+  of its JSON; the spec says that "no connection" is by construction.
+- Linking, by reading: every class used lies in src/ai, src/orchestration, src/workspace, src/mgl, src/midi or src/core, which
+  `mg_core` holds as a whole (src/CMakeLists.txt), or in a header of the tests.
+
 - [ ] T013 Build and run `^backlog\.r8_448\.ac01(_plants)?$` and the predecessors' tests; both have to be green before T001-T012 are read.
+- [ ] T014 After the owner's yes: the two red runs on the product (ruling 585). planted-2721-p1.patch: `withdraw` answers ok and restores
+  nothing (MG-828 taken back) → the step offer fails. planted-2721-p3.patch: a locked track is looked up by name (MG-829 taken back)
+  → the step locks fails.

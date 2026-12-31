@@ -58,8 +58,9 @@ reverting any one predecessor's behaviour (planted) makes the journey fail at th
    mode and choice unchanged (the not-detected sentence is checked by the studio-window split).
 2. **Given** each later step, **When** it runs, **Then** its result equals the passed predecessor's acceptance result
    (named per step in the plan).
-3. **Given** the journey ends, **When** outbound connections are counted, **Then** there are zero, and zero provider
-   spend.
+3. **Given** the journey, **When** a step sends a request, **Then** a scripted provider answers it, so nothing goes out and
+   nothing is spent. That holds because the check makes no other provider. The network isn't watched, neither for the check
+   nor for the three programs it starts (`midigenesis`, `midigenesis_ws`, `midigenesis_ws_mcp`).
 
 ### Edge Cases
 
@@ -78,9 +79,11 @@ reverting any one predecessor's behaviour (planted) makes the journey fail at th
   records (MG-833); draft promotion keeping a main edit and offline-engine approval provenance (MG-834).
 - **FR-002**: Each step MUST assert the same observable result its predecessor's acceptance names, and MUST print the
   step name on failure.
-- **FR-003**: The locked track MUST be byte-identical at the end of the journey; the unlocked same-name track MUST have
+- **FR-003**: At the end of the journey the locked track MUST be equal in every value to the one after the step locks, and
+  its text in the song's JSON MUST have the same bytes; the unlocked same-name track MUST have
   accepted the edit.
-- **FR-004**: The journey MUST use mock or scripted providers only, make zero outbound connections and spend nothing;
+- **FR-004**: The journey MUST use scripted providers only, so that it makes no outbound connection and spends nothing (by construction;
+  the network isn't watched);
   mocks MUST NOT count as real models.
 - **FR-005**: The acceptance test `backlog.r8_448.ac01` MUST fail when MG-828's behaviour is reverted (planted: a
   cancel of the connect flow that changes the offer mode), and also when any one of MG-829..834's step
@@ -100,7 +103,8 @@ reverting any one predecessor's behaviour (planted) makes the journey fail at th
 
 - **SC-001**: The journey covers 7 of 7 named fixes (MG-828..834) in one run.
 - **SC-002**: Each of 7 planted reversions fails the journey at its own step.
-- **SC-003**: 0 outbound connections and 0 USD in every run.
+- **SC-003**: Every provider of every run is scripted; that is why nothing goes out and 0 USD is spent. No connection is counted:
+  the network isn't watched, neither are the three programs the check starts.
 
 ## Assumptions
 

@@ -116,17 +116,23 @@ public:
     void resetCancel() override {}
 };
 
-// Counts what reaches a scripted provider, and whether the song already held a dispatched record of it at that moment.
+// Counts what reaches a scripted provider, and whether the song held a new record of this very request at that moment: exactly one
+// row that wasn't there at an earlier request, and it is marked as going out. An older row doesn't count.
 class CountingProvider : public r6test::ForwardingDecorator {
 public:
-    CountingProvider(ai::ModelProvider& inner, ws::WorkspaceStore& store, std::string label)
-        : ForwardingDecorator(inner), store_(store), label_(std::move(label)) {}
+    CountingProvider(ai::ModelProvider& inner, ws::WorkspaceStore& store, std::string label, std::set<std::string>& seen)
+        : ForwardingDecorator(inner), store_(store), label_(std::move(label)), seen_(seen) {}
     ai::StructuredResponse send(const ai::StructuredRequest& r) override {
         ++sends;
         const auto rows = ws::ProviderBudgetLedger(store_).attempts(label_);
-        if (rows.ok() && std::any_of(rows.value().begin(), rows.value().end(),
-                                     [](const ws::ProviderAttemptRecord& a) { return a.state == ws::AttemptState::Dispatched; }))
-            ++recordedBefore;
+        int added = 0, goingOut = 0;
+        if (rows.ok())
+            for (const auto& a : rows.value())
+                if (seen_.insert(a.id.str()).second) {
+                    ++added;
+                    goingOut += a.state == ws::AttemptState::Dispatched;
+                }
+        if (added == 1 && goingOut == 1) ++recordedBefore;
         return ForwardingDecorator::send(r);
     }
     int sends = 0, recordedBefore = 0;
@@ -134,6 +140,7 @@ public:
 private:
     ws::WorkspaceStore& store_;
     std::string label_;
+    std::set<std::string>& seen_;  // the rows of every earlier request of the journey
 };
 
 using Finding = std::tuple<std::string, std::string, std::int64_t>;  // code, severity, line
@@ -235,6 +242,7 @@ private:
         const auto stored = song_->snapshot("main");
         if (!stored.ok()) return "main can't be read";
         lockedPiano_ = stored.value().envelope.score.tracks[1];
+        lockedPianoText_ = savedTrack(stored.value().envelope.score, 1);
         if (!lockedPiano_->locked || lockedPiano_->id != second) return "the lock isn't on the second Piano";
         return {};
     }
@@ -293,7 +301,7 @@ private:
     std::string cancel() {
         r6test::SlowScriptedProvider slow(30000);
         StickyCancel sticky(slow);
-        CountingProvider counted(planted("P5") ? static_cast<ai::ModelProvider&>(sticky) : slow, *store_, kSession);
+        CountingProvider counted(planted("P5") ? static_cast<ai::ModelProvider&>(sticky) : slow, *store_, kSession, seenRows_);
         ws::OpenOnUseBudgetPort port(opener(), kSession);
         ws::PersistentBudgetProvider recorded(counted, port, {kSession, "critic", "mock", "slow-model"}, prices());
         ai::BudgetedProvider provider(recorded, {}, prices());
@@ -324,7 +332,7 @@ private:
     // MG-833: the first request of a role is recorded before it goes out; the second one doesn't fit the session's limit and stays here.
     std::string spend() {
         ai::ScriptedModelProvider mock("scripted", r6test::slowCaps(), {answer(R"({"commentary":"One."})"), answer(R"({"commentary":"Two."})")});
-        CountingProvider counted(mock, *store_, kLimited);
+        CountingProvider counted(mock, *store_, kLimited, seenRows_);
         ws::BudgetLimitValues limit;
         if (!planted("P6")) limit.maxCostMicros = kLimitMicros;
         ws::OpenOnUseBudgetPort port(opener(), kLimited, limit);
@@ -401,6 +409,8 @@ private:
         // The whole session: the locked part is as it was, and the song holds a record of every request that was sent, made before it.
         stored = song_->snapshot("main");
         if (!stored.ok() || !(stored.value().envelope.score.tracks[1] == *lockedPiano_)) return "the locked second Piano changed";
+        if (lockedPianoText_.empty() || savedTrack(stored.value().envelope.score, 1) != lockedPianoText_)
+            return "the locked second Piano is saved with other bytes";
         std::size_t rows = 0;
         for (const char* label : {kSession, kLimited}) {
             const auto r = ws::ProviderBudgetLedger(*store_).attempts(label);
@@ -433,7 +443,7 @@ private:
             "scripted", r6test::slowCaps(),
             {answer(R"({"form":[{"type":"intro","weight":1},{"type":"verse","weight":2},{"type":"chorus","weight":2},{"type":"outro","weight":1}],)"
                     R"("energy_shape":"arch","narrative":["Opens quietly.","States the idea.","Lifts the hook.","Settles."]})")});
-        CountingProvider counted(mock, *store_, kSession);
+        CountingProvider counted(mock, *store_, kSession, seenRows_);
         ws::OpenOnUseBudgetPort port(opener(), kSession);
         ws::PersistentBudgetProvider recorded(counted, port, {kSession, "composer_session", "mock", kModel}, prices());
         orch::SessionConfig cfg;
@@ -469,6 +479,8 @@ private:
     ws::OpenOnUseBudgetPort::StoreOpener opener() const {
         return [store = store_]() -> Result<std::shared_ptr<ws::WorkspaceStore>> { return std::shared_ptr<ws::WorkspaceStore>(store); };
     }
+    // The track as the song file holds it.
+    static std::string savedTrack(const Composition& c, std::size_t track) { return toJson(c)["tracks"].asArray().at(track).dump(); }
     static Result<ws::CommitResult> setVelocity(ws::DocumentBridge& bridge, std::size_t track, std::size_t note, int velocity) {
         Composition c = bridge.score();
         c.tracks[track].notes[note].velocity = velocity;
@@ -482,6 +494,8 @@ private:
     std::optional<ws::WorkspaceService> song_;
     std::optional<ws::DocumentBridge> main_;
     std::optional<Track> lockedPiano_;  // as stored at the end of the step locks
+    std::string lockedPianoText_;       // the same, as the song file holds it
+    std::set<std::string> seenRows_;    // the request records seen at a send so far
     int sends_ = 0, recordedBefore_ = 0;
 };
 }  // namespace
