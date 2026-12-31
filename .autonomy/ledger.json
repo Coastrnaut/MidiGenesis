@@ -106005,7 +106005,7 @@
       "attempts": 6,
       "source_revision": "3175dfeb6602aa15a2ce042f56e658159ab64aaa",
       "started_utc": null,
-      "updated_utc": "2026-12-21T02:52:23+00:00",
+      "updated_utc": "2026-12-31T13:19:20+00:00",
       "checks": [
         {
           "name": "configure",
@@ -106043,7 +106043,9 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "Note 2026-12-31: MG-5229 changes the real dry run (without --mock yes) of a run with --share: it opens no live record and takes no lock. FR-005 and US2 scenario 4: its verdict compares the run's worst case alone with the credit gate (800 USD) and the share's cap, no longer with what is already spent or reserved. The plan says that this was not read. Practice dry runs still compare with the amounts in their own ledger, and every real run still checks spent plus reserved before each request. No evidence of MG-1127 changes; its spec folder stays as it is."
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -230903,7 +230905,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-31T13:19:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -230918,7 +230920,8 @@
         "Research 2026-12-25 (outside read, group E, READY AFTER THESE SENTENCES): AC-3: 'Requests, input, output, total tokens and cost each have a case with room for exactly N (sent) and N-1 (nothing sent). Duration: refused only when the time limit has already passed. An unknown price with a cost limit set refuses. 0 means no limit; a limit that can't be read refuses with its own text. One attempt that crosses two limits, first approved and second refused, sends nothing and counts one approved and one refused.'",
         "Research 2026-12-25 (outside read, group E, READY AFTER THESE SENTENCES): 'The check doesn't reserve. The check before every send stays. If a later answer is refused by a limit, the answers already paid for stay in Approvals (MG-4048) and nothing is sent again. Kill, restart, Enter and Esc: the check writes nothing and sends nothing; the refusal has no send-anyway button.'",
         "Research 2026-12-25 (outside read, group H, READY AFTER THESE SENTENCES): AC-2: \"A role tool loop is checked against what is left of the whole limit for its smallest useful size (2 requests); its largest size only shortens it, never refuses it. An action the person starts (Vary, a song in several passes) is checked whole, with one sharer.\"",
-        "Research 2026-12-25 (outside read, group H, READY AFTER THESE SENTENCES): AC-4: \"The check reads the one count per window of MG-4735 directly before the first request. Every later request is checked again. If another program used the rest meanwhile, the action stops, keeps what came, says how many were sent and asks nothing again. A time limit already over refuses the plan.\" Order: MG-4735, then MG-4068."
+        "Research 2026-12-25 (outside read, group H, READY AFTER THESE SENTENCES): AC-4: \"The check reads the one count per window of MG-4735 directly before the first request. Every later request is checked again. If another program used the rest meanwhile, the action stops, keeps what came, says how many were sent and asks nothing again. A time limit already over refuses the plan.\" Order: MG-4735, then MG-4068.",
+        "Note 2026-12-31 (builder of feat/night-group-1, read in the code of feat/mg-4907-diagnosis at 34e3e0c883, not run): every request is checked alone right before it is sent (src/ai/keys/budget.cpp:1162, the check at 762-835); nothing checks the whole action first. Two ways of the window can therefore stop at a limit after answers were paid for. (1) Vary with AI with several alternatives: the loop at src/gui/ai_connection.cpp:786 sends them one after the other (line 815), and a refusal by a limit ends it (line 823); the answers before it are paid for and kept (MG-4048). (2) The roles of an AI session: src/orchestration/coordinator.cpp:510 and :569 share out only the number of calls and output tokens of the run itself; the person's own limits (requests, tokens, cost, time) are met only at each send, so a later role can be refused after earlier ones were paid for. BudgetedProvider::precheckPlan (src/ai/keys/budget.cpp:676 and 681) has no caller. Compose with Claude is one request and at most one repair (src/gui/ai_song_flow.cpp:551) and is not one of the two."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268442,18 +268445,52 @@
       "spec_path": "specs/5229-mg-5229-dry-run-takes-no-lock",
       "scope": "AC-4 of MG-4666 (MG-1078): the dry run of real_validation takes the run lock and reads the budget profile and the key ring ledger, so it can hold a live lane's lock",
       "acceptance": "AC-1: a dry run beside a live lane takes no lock and reads no key ring or budget ledger; AC-2: it still prints its plan; AC-3: a planted fault that takes the lock turns the test red",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-28T06:55:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T13:18:21+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^backlog\\.mg_5229\\.(dryRunTakesNoLock|dryRunOpensNoLiveRecord|dryRunSaysWhatItDidNotRead|dryRunRefusesASongCapAboveTheShare|dryRunLeavesTheRecordOfARunAlone|practiceDryRunAddsNothingToAResult)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^backlog\\.mg_5229\\.(dryRunTakesNoLock|dryRunOpensNoLiveRecord|dryRunSaysWhatItDidNotRead|dryRunRefusesASongCapAboveTheShare|dryRunLeavesTheRecordOfARunAlone|practiceDryRunAddsNothingToAResult)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^backlog\\.mg_5229\\.(dryRunTakesNoLock|dryRunOpensNoLiveRecord|dryRunSaysWhatItDidNotRead|dryRunRefusesASongCapAboveTheShare|dryRunLeavesTheRecordOfARunAlone|practiceDryRunAddsNothingToAResult)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45; after MG-4538",
-        "Ruling 478 (lead, 2026-12-28): takes over from MG-4666, word for word: \"AC-4: a dry run never takes a live lane's lock\". Research 2026-12-25 on MG-4666: \"real_validation <command> --dry-run yes takes neither the run lock nor the spend lock and reads no key.\""
+        "Ruling 478 (lead, 2026-12-28): takes over from MG-4666, word for word: \"AC-4: a dry run never takes a live lane's lock\". Research 2026-12-25 on MG-4666: \"real_validation <command> --dry-run yes takes neither the run lock nor the spend lock and reads no key.\"",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading (closeout/reads-low-9-fixed.md, 4f17cb94c5). AC-1: dryRunTakesNoLock and dryRunOpensNoLiveRecord. AC-2: dryRunSaysWhatItDidNotRead. AC-3: the planted lock turned the test red and it was green again afterwards (closeout/plant-MG-5229-T009-P1.log at 4815c366b6, approved by the owner on 2026-12-30); the tested files are the same in the gated commit."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268854,14 +268891,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-28T23:49:28+00:00",
+      "updated_utc": "2026-12-31T13:19:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "from the outside reading of the cost places (O1, b, O6, O7); before the real_validation ban is ever lifted; reserved 2026-12-27",
-        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A19-A29 (with MG-5268). Not recorded passed because of the answer alone."
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A19-A29 (with MG-5268). Not recorded passed because of the answer alone.",
+        "Note 2026-12-31: MG-5229 narrows FR-028: a real dry run (without --mock yes) no longer looks at the spend files of other shares, so it no longer says that a real run would be refused because one of them is damaged or can't be read. It says instead that what is already spent was not read and that a real run checks it. A practice dry run still says it. A paid run still ends with exit 3 before it reads a key. FR-028's sentence about the dry run is to read \"a practice dry run says that a real run would be refused\"."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -273770,13 +273808,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-31T09:29:34+00:00",
+      "updated_utc": "2026-12-31T13:19:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "drafted 2026-12-31 by the lead. Changes the bytes of reports: a new version of the report's schema if research asks for it",
+        "Correction 2026-12-31 (builder of feat/chart4, read in the code): only two reports are wrong, the identity report (chart_identity.cpp:681) and check-corpus (studio_chart.cpp:634). checkJson already names mgchart-timing/2 for a CHART 3 chart, because a later line replaces the first value; AC-1 concerns the two others.",
         "Correction 2026-12-31 (builder of feat/chart4, read in the code): only two reports are wrong, the identity report (chart_identity.cpp:681) and check-corpus (studio_chart.cpp:634). checkJson already names mgchart-timing/2 for a CHART 3 chart, because a later line replaces the first value; AC-1 concerns the two others."
       ],
       "real_validation": {
@@ -273954,7 +273993,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T13:07:07+00:00",
+  "updated_utc": "2026-12-31T13:19:31+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
