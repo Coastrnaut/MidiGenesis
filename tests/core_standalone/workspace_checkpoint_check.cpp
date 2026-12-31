@@ -14,6 +14,7 @@
 
 #include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
+#include "raw_checkpoint.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -199,6 +200,52 @@ int checkReservedAndEventDriven() {
     return 0;
 }
 
+// MG-5023: the plan text, the song brief and the plan of an interrupted run never keep an access key. All keys are made up.
+int checkKeysStayOut() {
+    const std::string key = "sk-ant-fake0123456789";
+    const std::string texts[] = {"mgl.source", "composer.brief", "composer.resume"};
+    Fixture f;
+    CHECK(f.init());
+    auto s = CheckpointScheduler::create(*f.svc, "main", &f.tracker, {}, 0);
+    for (const std::string& name : texts) {
+        CHECK(s->setDraft(name, "before").ok() && s->saveNow(0).ok());
+        const auto refused = s->setDraft(name, "a slow song" + key);  // directly behind a word
+        CHECK(!refused.ok() && refused.error().code == "ws.draft.key_text" && refused.error().message.find(key) == std::string::npos);
+        CHECK(!s->view().dirty && s->draft(name) == std::string("before"));
+        CHECK(!saveDraft(*f.svc, "main", name, key).ok() && f.storedDraft(name) == std::string("before"));
+        CHECK(s->setDraft(name, "a ballad for SK-Bratislava").ok());
+    }
+    CHECK(!s->setDraft("composer.brief", "{\"prompt\":\"one\\nsk-0123456789abcdef\"}").ok());  // an escape stands before it
+    CHECK(!s->setDraft("mgl.source", "COMPOSITION \"one\\nsk-0123456789abcdef\"").ok());
+    CHECK(s->setDraft("session.view", key).ok());  // not a text of the person: no rule here
+
+    // What an earlier version stored: only the key goes, at the next checkpoint, also when another draft is what changed.
+    Fixture g;
+    CHECK(g.init());
+    DraftBundle old;
+    CHECK(old.set("mgl.source", "MGL 1\n# use " + key + " later\nCOMPOSITION \"Kept\"\n").ok());
+    CHECK(old.set("composer.brief", "{\"prompt\":\"slow\\n" + key + "\",\"mood\":\"calm\"}").ok());
+    CHECK(old.set("session.view", "left as it is").ok());
+    CHECK(mgtest::storeRawDraft(*g.svc, "main", old.dump()).ok());
+    CHECK(g.svc->latestCheckpoint("main").value()->draft->find(key) != std::string::npos);  // control: it is there
+    auto t = CheckpointScheduler::create(*g.svc, "main", &g.tracker, {}, 0);
+    CHECK(t.ok() && t->view().dirty);
+    CHECK(t->draft("mgl.source") == std::string("MGL 1\n# use [secret] later\nCOMPOSITION \"Kept\"\n"));
+    CHECK(t->draft("composer.brief") == std::string("{\"prompt\":\"slow\\n[secret]\",\"mood\":\"calm\"}"));
+    CHECK(t->tick(10000).value());
+    const std::string stored = *g.svc->latestCheckpoint("main").value()->draft;
+    CHECK(stored.find("sk-ant") == std::string::npos && stored.find("COMPOSITION") != std::string::npos && stored.find("calm") != std::string::npos &&
+          stored.find("left as it is") != std::string::npos);
+    CHECK(!CheckpointScheduler::create(*g.svc, "main", &g.tracker, {}, 0)->view().dirty);  // once is enough
+
+    // Whoever writes a checkpoint: a key goes, every other byte stays, also in a text that isn't a bundle.
+    CHECK(g.svc->checkpoint("main", CheckpointReason::Manual, old.dump(), Actor::user()).ok());
+    CHECK(*g.svc->latestCheckpoint("main").value()->draft == stored);
+    CHECK(g.svc->checkpoint("main", CheckpointReason::Manual, "typed " + key + " text", Actor::user()).ok());
+    CHECK(*g.svc->latestCheckpoint("main").value()->draft == "typed [secret] text");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(workspace_checkpoint_core_check) {
@@ -207,6 +254,7 @@ MG_TEST_MAIN(workspace_checkpoint_core_check) {
     if (checkStageCloseManual()) return 1;
     if (checkFailuresAndReadOnly()) return 1;
     if (checkReservedAndEventDriven()) return 1;
+    if (checkKeysStayOut()) return 1;
     std::puts("workspace_checkpoint_check: OK");
     return 0;
 }

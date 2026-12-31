@@ -246,6 +246,19 @@ MG_TEST_MAIN(composer_quickstart_check) {
                                   "tasksk-0123456789abcdef", "sk-", "sk-ant-", ""})
             CHECK(!looksLikeKey(words) && mg::withoutKeys(words) == words);
         CHECK(mg::withoutKeys("a slow songsk-ant-fake0123456789, warm\nsk-0123456789abcdef end") == "a slow song[secret], warm\n[secret] end");
+        // An invisible character inside a key doesn't hide it; one beside it stays. Long made-up runs are read once.
+        for (const char* mark : {"\xC2\xAD", "\xE2\x80\x8B", "\xE2\x80\x8C", "\xE2\x80\x8D", "\xE2\x81\xA0", "\xEF\xBB\xBF"}) {
+            const std::string m = mark;
+            CHECK(mg::withoutKeys("a sk-ant-api03" + m + "-fake0123456789" + m + " b") == "a [secret]" + m + " b");
+            CHECK(mg::withoutKeys("a s" + m + "k-01234567" + m + m + "89abcdef b") == "a [secret] b");
+            CHECK(!looksLikeKey("sk-ant-1234567" + m) && !looksLikeKey("a slow" + m + " song"));
+        }
+        std::string run;
+        for (int i = 0; i < 300000; ++i) run += "sk-";
+        CHECK(!looksLikeKey(run));
+        CHECK(!looksLikeKey("sk-ant-fake\n0123456789"));  // known limit: a line break ends a key
+        CHECK(mg::planTextWithoutKeys("\"one\\nsk-0123456789abcdef\"") == "\"one\\n[secret]\"" && mg::planTextHoldsKey("\\sk-0123456789abcdef"));
+        CHECK(!mg::planTextHoldsKey("MGL 1\nCOMPOSITION \"SK-Bratislava\\n\""));
         QuickStartDraft all = d;
         all.title = "Kept sk-ant-fake0123456789";
         all.parent = "/songs/sk-ant-fake0123456789";

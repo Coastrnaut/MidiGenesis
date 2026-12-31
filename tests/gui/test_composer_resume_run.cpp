@@ -235,6 +235,10 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
         p.useTools = true;
         p.providerCalls = 32;
         p.roles = orch::aiSongSessionRoles();  // MG-614: the AI song flow's roles, kept in the resume record
+        // MG-5023: a plan with a (made-up) access key starts nothing, because the run's record would keep it.
+        QVERIFY(!svc.startFromPlanText(plan + QStringLiteral("\n# sk-ant-fake0123456789\n"), p, first));
+        QVERIFY2(svc.statusText().contains(QStringLiteral("access key")) && !svc.statusText().contains(QStringLiteral("sk-ant")), qPrintable(svc.statusText()));
+        QVERIFY(first->calls() == 0 && !doc.draft(QStringLiteral("composer.resume")));
         QVERIFY2(svc.startFromPlanText(plan, p, first), qPrintable(svc.statusText()));
         run = svc.runId();
         QVERIFY(orch::validRoleLoopRunId(run.toStdString()));
