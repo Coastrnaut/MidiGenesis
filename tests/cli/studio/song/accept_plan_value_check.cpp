@@ -109,8 +109,8 @@ RunOut run(std::vector<std::string> args) {
     return r;
 }
 
-std::string planText(const std::string& bpm, const std::string& meter) {
-    return "MGL 1\nCOMPOSITION \"Conflict study\"\nKEY A_MINOR\nTEMPO " + bpm + "\nMETER " + meter +
+std::string planText(const std::string& bpm, const std::string& meter, const std::string& key = "A_MINOR") {
+    return "MGL 1\nCOMPOSITION \"Conflict study\"\nKEY " + key + "\nTEMPO " + bpm + "\nMETER " + meter +
            "\nSECTION A 8 BARS { TYPE VERSE; ENERGY 0.4 }\nSECTION B 8 BARS { TYPE CHORUS; ENERGY 0.7 }\nHARMONY main { Am | F | C | G }\n"
            "TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER A1..A2 }\nTRACK KEYS { ENGINE comp_block; ROLE PIANO }\n";
 }
@@ -133,16 +133,16 @@ std::string mockScript(const std::string& name, const std::string& mgl) {
     return writeFile(name + ".mock.json", d.dump());
 }
 
-std::string briefFile() {
+std::string briefFile(const std::string& key = "A minor") {
     Json b = Json::object();
     b["schema"] = "mg.composer.brief/1";
-    b["prompt"] = "A calm piece for piano and bass in A minor.";
+    b["prompt"] = "A calm piece for piano and bass in " + key + ".";
     b["tempo"] = 84;
     Json m = Json::object();
     m["numerator"] = 4;
     m["denominator"] = 4;
     b["meter"] = m;
-    return writeFile("brief-84-44.json", b.dump());
+    return writeFile(key == "A minor" ? "brief-84-44.json" : "brief-other-key.json", b.dump());
 }
 
 void project(const std::string& name) {
@@ -241,6 +241,27 @@ MG_TEST_MAIN_ARGS(studio_song_accept_plan_value_check, int argc, char** argv) {
                (decided(b.result()["plan"]["decisions"]) ==
                 std::map<std::string, std::string>{{"tempo", "plan_accepted/accept_plan_value"}, {"meter", "plan_accepted/accept_plan_value"}}),
            "both flags: " + b.describe());
+
+    // MG-1966 US3/AC1: a brief in D minor and a plan in C major. The song itself is in D minor, and in C major only when the
+    // person takes the plan's key. The key is read from the stored song, not from the plan text.
+    const std::string cMajor = mockScript("plan-c-major", planText("84", "4/4", "C_MAJOR"));
+    for (const bool take : {false, true}) {
+        const std::string name = take ? "key-taken" : "key-kept";
+        project(name);
+        std::vector<std::string> args = {"song", "create", "--project", name, "--brief", briefFile("D minor"), "--provider", "mock:" + cMajor, "--until", "generate",
+                                         "--seed", "20261212", "--clock", "2026-12-12T00:00:00Z"};
+        if (take) args.insert(args.end(), {"--accept-plan-value", "key"});
+        const auto r = run(args);
+        EXPECT(r.code == 0, name + ": " + r.describe());
+        EXPECT(decided(r.result()["plan"]["decisions"])["key"] == (take ? "plan_accepted/accept_plan_value" : "brief_kept/default"),
+               name + ": " + r.result()["plan"]["decisions"].dump());
+        auto svc = WorkspaceService::open(*g_stores[name]);
+        auto head = svc.ok() ? svc->snapshot(r.result()["draft"].asString()) : mg::Result<mg::ws::Snapshot>(mg::Error{"test", "not opened"});
+        EXPECT(head.ok(), name + ": the song is stored");
+        if (!head.ok()) continue;
+        const auto& key = head->envelope.score.key;
+        EXPECT(key.tonic == (take ? 0 : 2) && key.scale == (take ? "major" : "minor"), name + ": the song's key is " + std::to_string(key.tonic) + " " + key.scale);
+    }
 
     // US1-4: a field without a conflict changes nothing and warns.
     project("agree");
