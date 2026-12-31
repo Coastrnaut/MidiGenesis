@@ -278,7 +278,8 @@ void caseBrief() {
     ai.lanes.front().role = "bass, Tavita";
     const auto ar = pd::reviewBrief(ai);
     EXPECT(ar.findings.size() == 1 && ar.findings.front().words == "Tavi" && ar.findings.front().field == "intent");
-    EXPECT(pd::checkSend(ar, {pd::scan(ai.sentence).sentenceSha256}).error().code == pd::kUnreviewedCode);
+    const auto sentenceKeep = pd::checkSend(ar, {pd::scan(ai.sentence).sentenceSha256});
+    EXPECT(!sentenceKeep.ok() && sentenceKeep.error().code == pd::kUnreviewedCode);
     EXPECT(pd::checkSend(ar, {ar.sentenceSha256}).ok());
     EXPECT(pd::sanitise(ai.sentence, ar) == ai.sentence);  // a finding of another text has no place in the sentence
     const br::Brief ac = pd::cleanBrief(ai);
