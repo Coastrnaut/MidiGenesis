@@ -64,9 +64,9 @@
 
 ## Phase 9: Golden values and end
 
-- [ ] T023 First run: compare each changed value with research.md R6; anything else is a fault. New values in `tests/core_standalone/engine_that_played_check.cpp`, with the reason
+- [ ] T023 First run: compare each changed value with research.md R6; anything else is a fault (FR-012, SC-005). New values in `tests/core_standalone/engine_that_played_check.cpp`, with the reason
 - [ ] T024 Read the diff: no request text, no tool description and no reader of songs changed (FR-009, FR-010); the prompt and tool hash tests stay green
-- [ ] T025 Targeted tests: quickstart.md, the region, motif, take, clipboard, verb, critique and patch tests, the CLI, MCP and studio suites (FR-012)
+- [ ] T025 Targeted tests: quickstart.md, the region, motif, take, clipboard, verb, critique and patch tests, the CLI, MCP and studio suites
 - [ ] T026 The owner's yes to the changed results and to running the planted faults; join together with MG-5403
 
 ## Dependencies
