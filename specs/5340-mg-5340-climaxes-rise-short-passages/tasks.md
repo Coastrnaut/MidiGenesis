@@ -21,7 +21,7 @@ description: "Task list for MG-5340: the description says at which lengths a cli
 ## Phase 2: Polish
 
 - [x] T004 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: strategies.md:542, fingerprint unchanged; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: test_catalog no. 1295 Passed) Renew the generated `tests/resources/generated/reference/catalog/strategies.md`: only the line with this description may change. The lead does this after the build
-- [ ] T005 Build and run the tests of quickstart.md: red on the test commit, green at the tip (SC-002). Whoever builds the branch does this
+- [x] T005 (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-b.md, sha256 edaf57e0d3; gate 38, run 20261231T112840Z, no. 1411 and 1303 Passed) Build and run the tests of quickstart.md: red on the test commit, green at the tip (SC-002). Whoever builds the branch does this (decision 494: judged by the reader's report reads-494-b.md; no red run seen)
 
 ## Dependencies
 
