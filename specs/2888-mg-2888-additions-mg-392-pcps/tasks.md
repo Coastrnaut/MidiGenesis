@@ -23,20 +23,20 @@
 
 ## Phase 4: User Story 2 - The whole range stays chosen when I chose it (P1)
 
-**Goal**: a chosen range selects and stays. **Independent test**: `wholeRangeStaysChosen`, `choosingTheRangeAgain`
+**Goal**: a chosen range selects and stays. **Independent test**: `wholeRangeStaysChosen`, `choosingTheRangeAgain`, `aSectionTwice`, `theRangeGoes`, `theWindowShowsTheRange`
 
-- [ ] T005 [US2] Test the whole range, the same range again and a smaller one in tests/gui/test_mg2888_range_keeps_selection.cpp (FR-002, FR-003, FR-004, FR-007, SC-002)
-- [ ] T006 [US2] Choose in src/gui/timeline_view.cpp, src/gui/task_event_strip.cpp and src/gui/studio_shell.cpp; publish the notes in src/gui/pianoroll_edit.cpp (FR-002, FR-003, FR-007)
+- [ ] T005 [US2] Test the whole range, the same range again, a smaller one, a section over two tracks, a removed range, and inspector and AI actions in the real window in tests/gui/test_mg2888_range_keeps_selection.cpp (FR-002, FR-003, FR-004, FR-007, SC-002)
+- [ ] T006 [US2] Choose in src/gui/timeline_view.cpp, src/gui/task_event_strip.cpp and src/gui/studio_shell.cpp; empty the shared notes in src/timeline/selection.cpp (FR-002, FR-003, FR-007)
 
 ## Phase 5: User Story 3 - Another branch (P2)
 
-**Goal**: the chosen note stays. **Independent test**: `anotherVersionKeepsTheNote`
+**Goal**: the chosen note stays. **Independent test**: `anotherBranchKeepsTheNote`
 
 - [ ] T007 [US3] Renew in src/timeline/selection_carry.cpp and test it in tests/gui/test_mg2888_range_keeps_selection.cpp (FR-005)
 
 ## Phase 6: Polish
 
-- [ ] T008 Run the tests with the planted fault (a patch outside the repository) and without it (SC-004)
+- [ ] T008 Run the tests with each planted fault (three patches outside the repository) and without it (SC-004)
 - [ ] T009 Run the neighbouring suites: roll, timeline, branch switch, shared version, tabs (FR-006)
 - [ ] T010 Renew the generated lists in a separate last commit
 
