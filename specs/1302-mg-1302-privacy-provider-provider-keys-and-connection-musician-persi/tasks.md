@@ -6,8 +6,8 @@ commit helper without a caller) is replaced; see research R5.
 - [ ] T001 Research's sentences in spec.md; the checklists judged again by a reader
 - [ ] T002 [US1] Custody and `offersSession` in the connector; commit steps in src/qt/claude_connect_service.cpp; messages name the file (FR-001, FR-002, FR-003)
 - [ ] T003 [US1] `SessionOnlyKey`, the record and `readClaudeKey` in src/qt/credentials.cpp (FR-004, FR-008)
-- [ ] T004 [US1] The three choices in src/gui/connect_claude_dialog.cpp (FR-009); one store object for the window in src/gui/mainwindow.cpp
-- [ ] T005 [US1] The state and "Use the stored key" in the AI settings, the state in the Models panel (FR-005, FR-008)
+- [x] T004 (outside reader, closeout/reads-night-2.md section 26) [US1] The three choices in src/gui/connect_claude_dialog.cpp (FR-009); one store object for the window in src/gui/mainwindow.cpp
+- [x] T005 (outside reader, closeout/reads-night-2.md section 26) [US1] The state and "Use the stored key" in the AI settings, the state in the Models panel (FR-005, FR-008)
 - [ ] T006 [US1] Forgetting on close, on "Remove key" and when the permission is revoked (FR-004)
 - [ ] T007 [US1] tests/qt/session_key_check.cpp and the window tests named in contracts/session-key.md
 - [ ] T008 Build and run quickstart.md; test_claude_connect, test_ai_account, the MG-1300, MG-1320 and MG-4379 tests stay green
