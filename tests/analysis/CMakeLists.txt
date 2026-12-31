@@ -76,7 +76,7 @@ endforeach()
 add_test(NAME backlog.mg_3378.ac01_playing COMMAND mg_core_tests playing_report_check durations)
 set_tests_properties(backlog.mg_3378.ac01_playing PROPERTIES PASS_REGULAR_EXPRESSION "playing_report_check durations: OK" TIMEOUT 300)
 add_test(NAME backlog.mg_3378.ac01_planted COMMAND mg_core_tests playing_report_check planted)
-set_tests_properties(backlog.mg_3378.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "playing_report_check planted: OK" TIMEOUT 300)
+set_tests_properties(backlog.mg_3378.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "playing_report_check planted: 4 of 4 rejected[\r\n]+playing_report_check planted: OK" TIMEOUT 300)
 # MG-3608: audibility proof cells, verdicts and receipts (synthetic signals and recorded floor readings).
 mg_test_program(mg_core_tests audibility_check "${CMAKE_CURRENT_LIST_DIR}/audibility_check.cpp")
 target_link_libraries(audibility_check PRIVATE mg_core)

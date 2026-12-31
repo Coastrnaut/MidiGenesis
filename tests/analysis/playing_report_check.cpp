@@ -1,7 +1,7 @@
 // MG-3056: rests and shortened notes are reported apart. MG-2999: pedal, gate and overlap are counted. One case for each CTest entry; the parts are made up for this test.
 // MG-3378 (cases durations, planted): note time, pedal-sustained time and the arrangement length are reported apart, in
-// beats and seconds; a checker rejects three planted wrong reports (D1 pedal inside note time, D2 arrangement from the last
-// note end, D3 one summed field).
+// beats and seconds; a checker rejects four planted wrong reports (D1 pedal inside note time, D2 arrangement from the last
+// note end, D3 one summed field, D4 the hanging-note finding with its imported length given as the arrangement length).
 #include "mg_test_main.h"
 
 #include <cmath>
@@ -10,6 +10,8 @@
 #include <vector>
 
 #include "midigenesis/analysis/playing_report.h"
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/shell/inspector.h"
 
 using namespace mg;
 
@@ -187,6 +189,16 @@ int durationDefects(const Json& report, double noteBeats, double pedalBeats, dou
     return defects;
 }
 
+// The same for the durations of the located hanging-note finding.
+int hangingDefects(const Json& durations, double imported, double repaired, double pedal, double arrangement) {
+    int defects = 0;
+    if (!near(durations["imported_beats"].asDouble(), imported)) ++defects;
+    if (!near(durations["repaired_beats"].asDouble(), repaired)) ++defects;
+    if (!near(durations["pedal_sustained_beats"].asDouble(), pedal)) ++defects;
+    if (!near(durations["arrangement_beats"].asDouble(), arrangement)) ++defects;
+    return defects;
+}
+
 int separateDurations() {
     const Composition c = pedalledPiano();
     const auto report = analysis::playingReport(c);
@@ -286,8 +298,23 @@ int plantedDurations() {
         d3["tracks"] = Json(tracks);
     }
     if (durationDefects(d3, 4, 2, 32) > 0) ++rejected;
-    PR_CHECK(rejected == 3);
-    std::printf("playing_report_check planted: 3 of 3 rejected\n");
+    // D4: the imported length reported as the arrangement length. The import closed the piano's note at beat 4; the repair
+    // ends it after one beat, the pedal holds five more (to beat 6) and the song is 32 beats long.
+    midi::ImportReport import;
+    import.danglingNoteOns = 1;
+    midi::ImportWarning open;
+    open.code = "import.dangling_note_on";
+    open.tick = 0;
+    import.warnings.push_back(open);
+    Json hanging;
+    for (const auto& f : shell::inspectorFindings(pedalledPiano(), &import))
+        if (f.code == "note.hanging") hanging = f.extra["durations"];
+    PR_CHECK(hanging.isObject() && hangingDefects(hanging, 4, 1, 5, 32) == 0);
+    Json d4 = hanging;
+    d4["arrangement_beats"] = hanging["imported_beats"];
+    if (hangingDefects(d4, 4, 1, 5, 32) > 0) ++rejected;
+    PR_CHECK(rejected == 4);
+    std::printf("playing_report_check planted: 4 of 4 rejected\n");
     return 0;
 }
 
