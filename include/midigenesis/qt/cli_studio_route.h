@@ -64,7 +64,10 @@ struct CliProgram {
     bool helpProbed = false;        // MG-4116: probeHelp ran for this program (confirmProgram runs it when not)
     int questionMs = 20000;         // how long --version and each --help may take (test seam)
     int timeoutMs = 600000;
-    int idleTimeoutMs = 120000;
+    // MG-4999 (ruling 359): as long as the wall limit. An answer may come as one piece at its end, and a call that is stopped for its
+    // silence has used up the allowance. A test may set less.
+    int idleTimeoutMs = 600000;
+    int noOutputMs = 300000;  // MG-4999: after this long without output CliSendPreview::onSilence is told; 0 = never
     int maxOutputTokens = 8192;
 };
 
@@ -100,6 +103,9 @@ struct CliSendPreview {
     // Ruling 488: a send for a new song that has no folder yet (the new-song window). Its answer is kept in `projectDir`, so it asks
     // whether saving works and whether that place can be written; any other send wants a song with a folder (ruling 369).
     bool answerKeptBesideSongs = false;
+    // MG-4999: called on the send's thread with false when nothing has come for CliProgram::noOutputMs, and with true when output comes
+    // after that. It only tells: the call goes on and nothing is sent again.
+    std::function<void(bool outputCame)> onSilence;
     std::function<Status()> lastCheck;  // MG-4805: the sender's last look, asked directly before the call is counted and started
     std::string proofRecordProblem;    // MG-4775: why the proof sends left are not known (the record can't be read)
     bool networkModeChosen = true;     // MG-4110: false while the studio has no stored network mode (the send goes online)

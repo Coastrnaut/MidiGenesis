@@ -1259,6 +1259,9 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     cfg.run.workRoot = prog.workRoot;
     cfg.run.timeoutMs = prog.timeoutMs;
     cfg.run.idleTimeoutMs = prog.idleTimeoutMs;
+    cfg.run.noOutputMs = prog.noOutputMs;  // MG-4999
+    cfg.run.onNoOutput = p.onSilence;
+    cfg.run.everySilence = true;
     cfg.run.extraEnv = prog.extraEnv;
     cfg.run.environmentSource = prog.environmentSource;
     // 2. Immediately before the start: the guard again, then the proof budget row and the counter (written first, so
