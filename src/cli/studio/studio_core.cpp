@@ -202,6 +202,9 @@ int exitCodeFor(std::string_view codeView) {
     if (startsWith(code, "private.")) return kExitRefused;
     // MG-4172: analyze form-review of a song with no sections keeps the library code (the validation class).
     if (code == "orch.form.no_sections") return kExitValidation;
+    // MG-2376: analyze form-review --open-end keeps the form specialist's codes; a lock is a refusal, the rest is validation.
+    if (code == "orch.form.locked") return kExitRefused;
+    if (startsWith(code, "orch.form.")) return kExitValidation;
     // MG-3852: region regeneration context refusals keep their library code (part alternatives --context-section).
     if (code == "regen.context_section" || code == "regen.context_required") return kExitValidation;
     // MG-1140: studio listen packet|unblind (contracts/studio-listen.md).

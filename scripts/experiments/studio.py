@@ -865,7 +865,7 @@ class api:
         return client.call("analyze", *words, **given(locals()))
 
     @staticmethod
-    def analyze_form_review(client, *words, branch: str = None, **host) -> Result:
+    def analyze_form_review(client, *words, branch: str = None, open_end: str = None, **host) -> Result:
         return client.call("analyze form-review", *words, **given(locals()))
 
     @staticmethod
