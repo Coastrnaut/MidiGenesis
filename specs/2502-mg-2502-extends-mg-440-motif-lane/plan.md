@@ -54,8 +54,8 @@ II offline/deterministic PASS; III modular (new function in `arrange`, tool opti
 
 ## Planted fault
 
-`MG2502_PLANT=ac01` swaps the theme check for an MG-440-only listing (lane entries with occurrences only, no skip
-reason, no derived flag) -> ac01 fails.
+Changed 2026-12-31: patches of the product outside the repository (P1 to P3 in tasks.md, T010), no switch in the test. P1 leaves skipped
+themes out, as MG-440 does -> ac01 fails.
 
 ## Splits
 

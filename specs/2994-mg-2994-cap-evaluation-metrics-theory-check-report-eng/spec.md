@@ -103,7 +103,7 @@ key, input out of scope with its cause, and so on); rules that ran and found not
 ### Measurable Outcomes
 
 - **SC-001**: On the fixture songs every finding entry has all fields of FR-002 and at least one located note, and every selected rule has exactly one rule line (backlog.mg_2994.ac01_report_named_located).
-- **SC-002**: Planted reports (one finding without its version, one without located notes, one rule missing from the rule list) are all rejected (backlog.mg_2994.ac01_planted).
+- **SC-002**: Planted reports (one finding without its version, one without located notes, one located note without its track, one rule missing from the rule list, one cadence entry without its kind, one without its reading) are all rejected, 6 of 6 (backlog.mg_2994.ac01_planted).
 - **SC-003**: The check without the report equals today's goldens (cli.r6_theory_check, cli.studio_theory_details).
 - **SC-004**: The report adds under 50 ms to the check of a fixture song.
 

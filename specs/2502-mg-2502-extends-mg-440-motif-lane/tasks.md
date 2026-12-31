@@ -10,7 +10,7 @@ description: "Task list for MG-2502 theme check in the diagnose output"
 
 **Feature CTest regex**: `^backlog\.r8_229\.ac01$` (plus the MCP evaluation tests and the MCP stdio catalogue test)
 
-**Planted fault**: `MG2502_PLANT=ac01` replaces the theme check with an MG-440-only listing (themes with occurrences only, no skip reason, no derived flag); ac01 must fail.
+**Planted fault**: the patches P1 to P3 of T010 (changed 2026-12-31; before, a switch `MG2502_PLANT` in the test); ac01 must fail with each.
 
 ## Phase 1: Setup
 
@@ -48,6 +48,6 @@ Single story; MVP is the whole feature. Studio display is a split.
 ### Added on 2026-12-31, before the build
 
 - [ ] T010 Cases for two themes with one id, for one-note and two-note themes, and the MCP reply with and without `motif_check`.
-- The planted fault is a patch of the product outside the repository (C:/GIT/MidiGenesis-tmp/spec-handover/planted-2502-*.patch), not a
+- The planted fault is a patch of the product outside the repository (to be C:/GIT/MidiGenesis-tmp/spec-handover/planted-2502-*.patch, not written yet), not a
   switch in the test: P1 skipped themes left out; P2 a fragment of any length counts as derived; P3 the later of two equal ids gets
   "no tagged notes". Each must turn ac01 red.

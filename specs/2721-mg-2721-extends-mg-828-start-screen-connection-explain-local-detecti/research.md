@@ -7,10 +7,11 @@ Alternative: link Qt into the journey (rejected: mg_core tests stay Qt-free and 
 
 ## R2 Step order and shared state
 1 offer (MG-828) -> 2 import markers and key change into the song (MG-830) -> 3 two tracks named Piano, lock the second by
-id (MG-829) -> 4 validate one plan via ws and ws_mcp, compare (ok, {code, severity, line}) (MG-831) -> 5 scripted slow
+id (MG-829) -> 4 validate one plan via `midigenesis` and ws_mcp, compare (ok, {code, severity, line}) (MG-831) -> 5 scripted slow
 provider: cancel request 1, request 2 answered (MG-832) -> 6 priced scripted provider: a request over the session cost
 limit refused before send, sent requests journalled (MG-833) -> 7 draft created, person edits main (unlocked Piano), draft
-promoted with main edit kept, offline-engine approval author recorded (MG-834). End: locked track byte-identical.
+promoted with main edit kept, offline-engine approval author recorded (MG-834). End: locked track equal in every value and in
+the bytes of its JSON.
 
 ## R3 Plants (each must fail at its own step)
 - P1 offer: `withdraw` skipped, the cancelled flow leaves mode `accepted` (MG-828 reverted).
@@ -24,4 +25,4 @@ Decision: plants act on the journey's own inputs or observations (a self-test of
 cases do; product code gets no plant hooks.
 
 ## R4 Executables
-Reuse the MG-831 argument convention: `rp178_journey_check <ws_mcp> <ws> <workdir> [--plant P]`.
+Reuse the MG-831 argument convention: `rp178_journey_check <ws_mcp> <ws> <midigenesis> <corpus> <workdir> [--plant P]` (changed 2026-12-31).

@@ -23,13 +23,14 @@ all of them. This feature adds that path as one offline journey; it adds no new 
 
 Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
 
-- Q: How does the journey run the MCP and CLI validate parity step without Qt? → A: As MG-831's own check does: it takes
-  the `midigenesis_ws` and `midigenesis_ws_mcp` executables as arguments and runs both offline on the same plan; the test
-  is registered only where both targets exist, and the journey refuses to report OK when the step could not run (never a
+- Q: How does the journey run the MCP and CLI validate parity step without Qt? → A: (changed 2026-12-31) It takes the
+  `midigenesis`, `midigenesis_ws` and `midigenesis_ws_mcp` executables as arguments, makes a workspace with the second, and compares
+  `midigenesis mgl validate --json` with the tool of the third on the same plan, offline; the test
+  is registered only where the targets exist, and the journey refuses to report OK when the step could not run (never a
   silent skip).
-- Q: How are the planted reversions applied? → A: Through the check's `--plant <step>` self-test mode, which feeds that
-  step the pre-fix input or observed value recorded in the predecessor's own planted case; the normal run uses no plant,
-  and each plant must make the journey fail at that step (SC-002).
+- Q: How are the planted reversions applied? → A: Through the check's `--plant <step>` self-test mode, which leaves
+  out or changes, in that step, the call or the input that the feature put right (changed 2026-12-31); the normal run uses no plant,
+  and each plant must make the journey fail at that step for its expected reason (SC-002).
 - Q: Does each step re-implement its predecessor's test? → A: No; each step reuses the predecessor check's fixture and
   public calls in one shared fresh workspace, so the steps see each other's state (the lock from step 3 must still hold
   in step 7).

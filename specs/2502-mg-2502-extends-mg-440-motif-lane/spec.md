@@ -18,7 +18,7 @@ Autonomous run (spec-ahead, owner decisions 311 and 323): documented reversible 
 - Q: How is "an exact supported transformation of an earlier theme" decided for two stored definitions? → A: With the MG-440 relation rule applied to the later definition's scale steps and durations against the earlier definition, using the scale size of the key at the song start; the first matching earlier theme in song order is the source.
 - Q: What is in the unknown counts of a checked theme? → A: One count per MG-440 unknown reason text that occurs among its occurrences; reasons with zero occurrences are omitted.
 - Q: Is there a cap on listed themes? → A: No cap on entries; each text field is clipped to the diagnose tool's existing clip length, and the lineage text is shown as stored, clipped the same way.
-- Q: What is the planted fault? → A: The check program swaps in an MG-440-only listing (entries only for themes with occurrences, no skip reasons, no derived flag); case ac01 must then fail.
+- Q: What is the planted fault? → A: (changed 2026-12-31) A patch of the product, not a switch in the test: skipped themes are left out, as MG-440 leaves them out; case ac01 must then fail. Two more plants are in tasks.md (T010).
 
 ### Session 2026-12-31 (before the build)
 
