@@ -13,6 +13,8 @@ change).
 - `planted-author-system`: in the commit event (service.cpp:865) write `actorKindName(ActorKind::System)` as `author_type` -> the
   `authorType == User` check in step (d) fails.
 
+- `planted-override-as-user` (FR-004): in service.cpp record `caller.label()` as the author also with the override -> step (g) fails.
+
 Each refusal step asserts the exact code, so a fault that lets a different check refuse instead (for example the heard-as-before check at
 service.cpp:663) still fails the test.
 
@@ -29,6 +31,9 @@ service.cpp:663) still fails the test.
 - [ ] T004 [US1] In the same file, the allowed path: (d) LockChange clearing only, `Actor::user()`: ok; `revisionMetadata(head)` has `authorType == ActorKind::User`, `author == "user"`, `operation == "lock_change"`; note 2 pitch unchanged; locks empty; (e) ManualEdit raising note 2 by 5, `Actor::user()`: ok, new pitch stored; history size grew by exactly 2 since (d) began; print `lock_clear_edit_check: OK`
 - [ ] T005 [US1] Register in tests/workspace_alternatives.cmake between the AC-2 block (line 124-125) and the AC-4 block: a comment "# MG-1610 (CAP-0223 AC-3): ...", `mg_test_program(mg_core_tests lock_clear_edit_check core_standalone/lock_clear_edit_check.cpp)`, `target_link_libraries(lock_clear_edit_check PRIVATE mg_core)`, `mg_apply_flags(lock_clear_edit_check)`, `add_test(NAME backlog.cap_0223.ac03_lock_clear_then_edit_two_commits COMMAND mg_core_tests lock_clear_edit_check)`, `set_tests_properties(... PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "lock_clear_edit_check: OK")`
 
+- [ ] T009 [US1] In the same file: (c2) MglCompile, Merge and Approval by the person that clear the lock are refused with `ws.service.locked`; (f) the command line without the flag, as script and as agent session, is refused with `ws.service.lock_override_required`; (g) with the flag one version is stored whose author is `lockOverrideAuthor(driver)` (FR-001, FR-002, FR-004)
+- [ ] T010 [US1] In the same file: (h) the person's undo of the version that locked the note clears the lock and leaves the note unchanged (FR-002)
+
 ## Phase 3: Polish
 
 - [ ] T006 If any step fails on current main, fix src/workspace/service.cpp in this feature (spec Assumptions) and note it in the report
@@ -37,7 +42,7 @@ service.cpp:663) still fails the test.
 
 ## Dependencies
 
-T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008.
+T001 -> T002 -> T003 -> T004 -> T009 -> T010 -> T005 -> T006 -> T007 -> T008.
 
 ## Strategy
 

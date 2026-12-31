@@ -36,6 +36,9 @@ Type**: library check | **Performance Goals**: under 1 s | **Constraints**: Qt-f
    (c) ManualEdit clearing the lock by the person (`ws.service.locked`). Allowed: (d) LockChange clearing only, by the person: one version;
    `revisionMetadata` gives `authorType == User`, `author == "user"`, `operation == "lock_change"`; note 2 unchanged; (e) ManualEdit moving
    note 2 by the person: a second version with the new pitch; history grew by 2. Prints `lock_clear_edit_check: OK`.
+   Added 2026-12-30 (research's sentences): (c2) MglCompile, Merge and Approval by the person that clear the lock: `ws.service.locked`;
+   (f) `Actor::cli(false, driver)` for a script and an agent session: `ws.service.lock_override_required`; (g) `Actor::cli(true, driver)` on a
+   draft branch each: stored with `lockOverrideAuthor(driver)`; (h) the person's undo of the lock: the lock is gone, the note unchanged.
 2. tests/workspace_alternatives.cmake: register it between AC-2 and AC-4 as `backlog.cap_0223.ac03_lock_clear_then_edit_two_commits`.
 
 ## Constitution Check
