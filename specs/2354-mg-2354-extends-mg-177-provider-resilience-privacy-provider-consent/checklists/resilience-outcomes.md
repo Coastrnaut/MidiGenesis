@@ -35,7 +35,7 @@ implementation)
 
 ## Scenario and Edge Coverage
 
-- [x] CHK015 - Are refused and invalid tallies (unplanned, duplicate, empty, oversized, pending batch) covered? [Coverage, Spec §FR-003, data-model]
+- [ ] CHK015 - Are refused and invalid tallies (unplanned, duplicate, empty, oversized, pending batch) covered? [Coverage, Spec §FR-003, data-model]
 - [x] CHK016 - Is the local-only fallback after a held primary covered? [Coverage, Spec §Edge Cases]
 - [x] CHK017 - Are mock and replay results kept apart from real model results? [Coverage, Spec §US1]
 
