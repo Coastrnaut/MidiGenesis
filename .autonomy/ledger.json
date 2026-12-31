@@ -245525,7 +245525,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-31T03:19:30+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -245533,7 +245533,8 @@
       "notes": [
         "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
         "Addition 2026-12-25: Music's three details on TAKE.",
-        "Research 2026-12-25: the chart specs at f5831e51e2 wait for the owner."
+        "Research 2026-12-25: the chart specs at f5831e51e2 wait for the owner.",
+        "Lead 2026-12-30: no longer waits for the owner. The owner approved MGL 2 and CHART 4 as new permanent versions, with the fixes listed on 25 December (decision 456 of 12-26, confirmed 12-30 22:17 EST as decision 490: \"Yes, make them permanent\"). Existing versions and their fixture hashes stay. In the ready list."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -246886,7 +246887,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T05:52:47+00:00",
+      "updated_utc": "2026-12-31T03:19:30+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -246895,7 +246896,8 @@
         "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
         "Note 2026-12-25: ruling 289 stays; the weak spot is minor to major with TRANSPOSE.",
         "Research 2026-12-25: MG-4544 closes MG-4606, with MG-4544's tests.",
-        "Research 2026-12-26 (R298): corrections to its text."
+        "Research 2026-12-26 (R298): corrections to its text.",
+        "Lead 2026-12-30: no longer waits for the owner. The owner approved MGL 2 and CHART 4 as new permanent versions, with the fixes listed on 25 December (decision 456 of 12-26, confirmed 12-30 22:17 EST as decision 490: \"Yes, make them permanent\"). Existing versions and their fixture hashes stay. In the ready list."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -247648,7 +247650,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-31T03:19:30+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -247657,7 +247659,8 @@
         "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
         "Ruling 303 (2026-12-25) applies.",
         "Note 2026-12-25 21:15: a track that only a key change moves stays in its register too (research's recommendation, taken by the lead, reversible).",
-        "Research 2026-12-25: the chart specs at f5831e51e2 wait for the owner."
+        "Research 2026-12-25: the chart specs at f5831e51e2 wait for the owner.",
+        "Lead 2026-12-30: no longer waits for the owner. The owner approved MGL 2 and CHART 4 as new permanent versions, with the fixes listed on 25 December (decision 456 of 12-26, confirmed 12-30 22:17 EST as decision 490: \"Yes, make them permanent\"). Existing versions and their fixture hashes stay. In the ready list."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -248164,7 +248167,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-31T03:19:30+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -248173,7 +248176,8 @@
         "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
         "Note 2026-12-25 21:15: MG-4901 goes into MGL 2; MG-4914 (dotted beats) is all engines or none and not in the first MGL 2 unless research says so.",
         "Ruling 318 (2026-12-25): MG-4914 is all engines or none, in the first MGL 2. This replaces the 21:15 note.",
-        "Research 2026-12-25: the chart specs at f5831e51e2 wait for the owner."
+        "Research 2026-12-25: the chart specs at f5831e51e2 wait for the owner.",
+        "Lead 2026-12-30: no longer waits for the owner. The owner approved MGL 2 and CHART 4 as new permanent versions, with the fixes listed on 25 December (decision 456 of 12-26, confirmed 12-30 22:17 EST as decision 490: \"Yes, make them permanent\"). Existing versions and their fixture hashes stay. In the ready list."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -248769,7 +248773,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T05:52:47+00:00",
+      "updated_utc": "2026-12-31T03:19:30+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -248782,7 +248786,8 @@
         "Research 2026-12-25 (outside read, group AA, READY AFTER THESE SENTENCES): A song in which this rule changed a note stores the mark mgl.theme_follow = 2. A stored song that has a key change under such a theme and no mark replays with the old rule, and the replay report says so. Stored notes are never changed.",
         "Research 2026-12-25 (outside read, group AA, READY AFTER THESE SENTENCES): The compiler and lint use one shared function for the key move and the fit. SNAP, KEY_CHANGE KEEP, and every plan without a key change under a followed theme compile byte-identically.",
         "Research 2026-12-25: MG-4544 closes MG-4606, with MG-4544's tests.",
-        "Research 2026-12-26 (R298): corrections to its text."
+        "Research 2026-12-26 (R298): corrections to its text.",
+        "Lead 2026-12-30: no longer waits for the owner. The owner approved MGL 2 and CHART 4 as new permanent versions, with the fixes listed on 25 December (decision 456 of 12-26, confirmed 12-30 22:17 EST as decision 490: \"Yes, make them permanent\"). Existing versions and their fixture hashes stay. In the ready list."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -257761,7 +257766,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T07:32:26+00:00",
+      "updated_utc": "2026-12-31T03:19:30+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -257770,7 +257775,8 @@
         "ruling 306, reserved 2026-12-25; waits for the owner's answer on MGL 2",
         "Ruling 306 items 6 to 9 in full (research 2026-12-25; MGL 2, waits for the owner): 6 a last shorter phrase group is written, cut at the section's end; 7 riser_build starts from the lowest tonic in the register and never falls, also in short sections; 8 the fifth is the chord's own fifth; 9 every note of tresillo_bass belongs to the chord of its bar and stays inside it. Engine songs without MGL text get the mark as in ruling 304.",
         "Research 2026-12-26: the MGL 2 branch 6f54506781 is neither built nor joined before the owner's answer.",
-        "Judge 2026-12-26: ready at 3c5a1b3b65 (owner's answer on MGL 2 first). Music default: two extra sixteenths repeat the beat's first two notes."
+        "Judge 2026-12-26: ready at 3c5a1b3b65 (owner's answer on MGL 2 first). Music default: two extra sixteenths repeat the beat's first two notes.",
+        "Lead 2026-12-30: no longer waits for the owner. The owner approved MGL 2 and CHART 4 as new permanent versions, with the fixes listed on 25 December (decision 456 of 12-26, confirmed 12-30 22:17 EST as decision 490: \"Yes, make them permanent\"). Existing versions and their fixture hashes stay. In the ready list."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258164,7 +258170,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T07:32:26+00:00",
+      "updated_utc": "2026-12-31T03:19:30+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -258174,7 +258180,8 @@
         "Ruling 318 (2026-12-25): all engines or none, in the first MGL 2. This replaces the earlier note that it is not in the first MGL 2.",
         "Research 2026-12-26: the MGL 2 branch 6f54506781 is neither built nor joined before the owner's answer.",
         "Music 2026-12-26: yes to long-short in 6/8, 9/8 and 12/8; steady sixteenths use the metre's own steps; note ends follow the same rule, no zero length; a doubled key on the same step keeps one, louder, with the later end; no extra swing; backbeat on beat 2 in 6/8, 2 and 4 in 12/8, none in 9/8; print \"dotted quarter = 60\"; 3/4, 5/8 and 7/8 outside; the same rule from the first bar of a new metre; test bars listed.",
-        "Judge 2026-12-26: ready at 3c5a1b3b65 (owner's answer on MGL 2 first). Music default: two extra sixteenths repeat the beat's first two notes."
+        "Judge 2026-12-26: ready at 3c5a1b3b65 (owner's answer on MGL 2 first). Music default: two extra sixteenths repeat the beat's first two notes.",
+        "Lead 2026-12-30: no longer waits for the owner. The owner approved MGL 2 and CHART 4 as new permanent versions, with the fixes listed on 25 December (decision 456 of 12-26, confirmed 12-30 22:17 EST as decision 490: \"Yes, make them permanent\"). Existing versions and their fixture hashes stay. In the ready list."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -270491,7 +270498,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T02:36:39+00:00",
+  "updated_utc": "2026-12-31T03:19:38+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
