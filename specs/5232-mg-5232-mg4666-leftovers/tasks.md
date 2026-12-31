@@ -17,7 +17,7 @@
 
 ## Phase 2: Polish
 
-- [x] T003 An outside reader follows specs/5232-mg-5232-mg4666-leftovers/quickstart.md; the report is named here: C:/GIT/MidiGenesis-tmp/closeout/reads-5232.md ("T003 is this report"), sha256 912f186fdd, read at c480bec1ed
+- [x] T003 An outside reader follows specs/5232-mg-5232-mg4666-leftovers/quickstart.md; the report is named here: C:/GIT/MidiGenesis-tmp/closeout/reads-5232.md ("T003 is this report"; "I built no part of it"), sha256 912f186fdd, read at c480bec1ed
 - [ ] T004 The lead copies the five ledger notes into .autonomy/ledger.json; MG-3592's own id is MG-5357 (decided 2026-12-29)
 
 ## Dependencies
