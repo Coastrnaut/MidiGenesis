@@ -127,6 +127,9 @@ std::string consentText(const Preview& p, const std::string& song);
 // when the folder can't be read. remove: tidies them away after a withdrawal; the first failure's reason, which names no path.
 std::optional<int> countConsents(const std::filesystem::path& folder, const std::filesystem::path& consentStore, const std::string& model = {});
 Status removeConsents(const std::filesystem::path& folder, const std::string& model = {});
+// MG-4440: the song `from` of the New song window was stored as the song `to`: its consent becomes that of `to`, unchanged, and `from` has
+// none any more, so a second song of that window asks. A consent that was taken back, or that can't be moved, isn't kept for either.
+Status moveConsent(const std::filesystem::path& folder, const std::filesystem::path& consentStore, const std::string& from, const std::string& to);
 
 struct SendOutcome {
     bool ok = false;

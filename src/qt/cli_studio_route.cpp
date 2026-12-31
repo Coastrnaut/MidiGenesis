@@ -914,6 +914,20 @@ Status CliStudioRoute::recordConsent(const std::string& projectId) {
     return s;
 }
 
+Status CliStudioRoute::moveConsent(const std::string& from, const std::string& to) {
+    if (from.empty() || to.empty() || from == to) return okStatus();
+    if (auto r = load(); !r) return r;
+    const CliRouteState state = stateNow();
+    const auto old = state.consents.find(from);
+    if (old == state.consents.end() || !stillStands(state, from, old->second) || state.consents.count(to) != 0) return okStatus();
+    {
+        const std::lock_guard lock(stateMutex_);
+        state_.consents[to] = old->second;
+        state_.consents.erase(from);
+    }
+    return save();
+}
+
 int CliStudioRoute::countConsents() const {
     const CliRouteState state = stateNow();
     return static_cast<int>(std::count_if(state.consents.begin(), state.consents.end(),

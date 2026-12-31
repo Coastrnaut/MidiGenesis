@@ -1301,6 +1301,21 @@ Status removeConsents(const fs::path& folder, const std::string& model) {
     return first;
 }
 
+Status moveConsent(const fs::path& folder, const fs::path& consentStore, const std::string& from, const std::string& to) {
+    if (from.empty() || to.empty() || from == to) return okStatus();
+    const fs::path old = folder / "projects" / projectKey(from) / "consent.json", next = folder / "projects" / projectKey(to) / "consent.json";
+    std::error_code ec, gone;
+    if (!fs::exists(old, ec)) return ec ? bad("io.read", "the consent of the new song can't be read") : okStatus();
+    const auto c = readConsent(old);
+    if (c && stillStands(consentPlaceOf(folder, consentStore), *c, projectKey(from)) && !fs::exists(next, ec) && !ec) {
+        fs::create_directories(next.parent_path(), ec);
+        if (!ec) fs::rename(old, next, ec);  // one step: never a consent for both songs
+        if (!ec) return okStatus();
+    }
+    fs::remove(old, gone);
+    return ec || gone ? bad("io.write", "the consent of the new song could not be moved") : okStatus();
+}
+
 Status ApiVerbRoute::grantConsent(const std::string& projectId) {
     const auto now = payerNow();
     return now.ok() ? grantConsent(projectId, now.value()) : Status(now.error());

@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -88,6 +89,11 @@ public:
     using StopQuestionRunner = std::function<bool(const QString& question)>;  // true = stop the request; empty: a message box
     void setStopQuestionRunner(StopQuestionRunner runner) { stopQuestion_ = std::move(runner); }
     bool closesWhenStopped() const { return closeWhenStopped_; }
+    // MG-4440: the song of the New song window was stored as `song`: the consents under which requests for it were sent go with it. The
+    // stored song asks again where that fails, so nothing is said.
+    void consentsGoTo(const std::string& song) const {
+        for (const auto& [place, m] : consentMovers_) (void)m.move(songId(), song);
+    }
     std::string songId() const { return song_->info().id.str(); }  // MG-5231: only an answer of this song is brought back here
     bool hasKeptReply() const;  // an answer that was not used is offered below the preview
     QString keptReplyText() const;
@@ -218,6 +224,7 @@ private:
     bool songStored_ = true;  // ruling 450
     std::string branch_;
     std::shared_ptr<VerbTransport> transport_;
+    std::map<std::string, ConsentMover> consentMovers_;  // MG-4440: by place, of every transport that was asked to send here
     std::shared_ptr<VerbTransport> sentBy_, answeredBy_;  // MG-4803: of the last send, and of the answer in the box
     bool songInMemory_ = false;
     std::function<QString()> beforeWrite_;

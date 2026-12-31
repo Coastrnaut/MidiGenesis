@@ -10,6 +10,7 @@
 #include <filesystem>
 
 #include "midigenesis/qt/paid_work_gate.h"  // MG-4707
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/record_append.h"
 #include "midigenesis/mgl/chart.h"
@@ -54,6 +55,12 @@ ai::apiroute::UnreadAnswers ApiRouteVerbTransport::newSongAnswersUnread() const 
     return route_ ? ai::apiroute::newSongAnswersUnread(route_->options().folder) : ai::apiroute::UnreadAnswers{};
 }
 std::filesystem::path ApiRouteVerbTransport::answersFolder() const { return route_ ? route_->options().folder : std::filesystem::path(); }
+ConsentMover ApiRouteVerbTransport::consentMover() const {
+    if (!route_) return {};
+    return {"claude-api " + pathToUtf8(route_->options().folder), [folder = route_->options().folder, store = route_->options().consentStore](const std::string& from, const std::string& to) {
+                return ai::apiroute::moveConsent(folder, store, from, to);
+            }};
+}
 
 void ApiRouteVerbTransport::setProject(const std::string& projectId, const QString& projectDir) {
     (void)projectDir;  // the route keeps its records in its own data folder, per project

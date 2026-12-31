@@ -228,6 +228,9 @@ public:
     // window may have asked anew.
     bool hasConsent(const std::string& projectId) const;
     Status recordConsent(const std::string& projectId);   // after the person accepted the wording; saved
+    // MG-4440: the song `from` of the New song window was stored as the song `to`: its consent becomes that of `to`, unchanged, and `from`
+    // has none any more. A consent that was taken back isn't moved. When it can't be saved, the stored song asks again after a restart.
+    Status moveConsent(const std::string& from, const std::string& to);
     // MG-4365: `stored` is the entry in the record of withdrawals (for every song and batch over Claude Code), `cleared` the old
     // entries of the settings file. withdrawAllConsent() gives the first error of the two.
     struct ConsentWithdrawal {

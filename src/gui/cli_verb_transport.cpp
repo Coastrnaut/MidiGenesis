@@ -34,6 +34,11 @@ void CliRouteVerbTransport::setSongStored(bool stored) {
     songStored_ = stored;
 }
 
+ConsentMover CliRouteVerbTransport::consentMover() const {
+    if (!route_) return {};
+    return {"claude-code " + dataDir_.toStdString(), [route = route_](const std::string& from, const std::string& to) { return route->moveConsent(from, to); }};
+}
+
 std::string CliRouteVerbTransport::projectId() const {
     std::lock_guard lock(m_);
     return projectId_.empty() ? std::string("studio-song") : projectId_;

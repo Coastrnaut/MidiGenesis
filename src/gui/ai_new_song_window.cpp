@@ -390,8 +390,12 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
             return c.ok() ? okStatus() : Status(c.error());
         }, false, storing);
     }();
-    if (stored.ok() && !storedId.empty())
+    if (stored.ok() && !storedId.empty()) {
         for (const auto& [folder, k] : marks) (void)ai::apiroute::markSongStored(folder, k, storedId, ownTaken);
+        // MG-4440: the yes was given for the song of this window. An answer brought back from another window belongs to another one.
+        const std::string back = panel_->answerBox()->applied() ? panel_->broughtBackKey() : std::string();
+        if (back.empty() || back == ai::apiroute::projectKey(panel_->songId())) panel_->consentsGoTo(storedId);
+    }
     if (!stored.ok()) {
         unsaved_ = Unsaved{sentence, wholeChart, panel_->answerBox()->applied()};
         notStored(QString::fromStdString(stored.error().message));
