@@ -157,6 +157,7 @@ the rank limit is reported with the limit marked as reached.
 - **SC-004**: The two-region pair yields exactly two regions in order (backlog.r8_143.ac05).
 - **SC-005**: 100% of flagged slices outside the changed bars are stable with identical values (backlog.r8_143.ac06).
 - **SC-006**: Each of the six checks fails when its planted fault (the MG-272 / MG-687 passed behaviour: no change report, no limit fields, no ranking, no regions, no stability status) is in place.
+  Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.
 - **SC-007**: Song-level registry values, MG-272 localization output and stored motif reports are byte-identical before and after this feature.
 
 - **SC-008**: A change report on a 200-bar synthetic fixture finishes in under 1 second on the Windows machine of record.
