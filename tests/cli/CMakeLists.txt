@@ -378,7 +378,7 @@ add_test(NAME cli.help_does_nothing COMMAND ${CMAKE_COMMAND} -DPART=mg "-DEXE=$<
     -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/help_does_nothing.cmake")
 set_tests_properties(cli.help_does_nothing PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "help_does_nothing mg: OK")
 set(_mg4144 "")
-foreach(_program midigenesis_mcp midigenesis_ws_mcp midigenesis_visualhost midigenesis_studio mg_ledger mg_evidence mg_repo_check)
+foreach(_program midigenesis_mcp midigenesis_ws_mcp midigenesis_visualhost midigenesis_studio midigenesis_studio_core mg_ledger mg_evidence mg_repo_check)
     if(TARGET ${_program})
         string(APPEND _mg4144 "${_program}=$<TARGET_FILE:${_program}>,")
     endif()

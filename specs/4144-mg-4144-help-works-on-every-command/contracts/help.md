@@ -2,8 +2,8 @@
 
 1. `--help` anywhere in the line, or `-h` that is no value: usage on standard output, nothing on the error channel, exit 0, no other effect.
 2. The first word must be a known command (`midigenesis`, `midigenesis_ws`) or absent. An unknown one stays a wrong call with exit 2.
-3. `midigenesis COMMAND [VERB ...] --help` prints a text that begins with `usage:` and names `midigenesis COMMAND`.
-4. `midigenesis_ws COMMAND --help` prints the usage of the program, of `album` or of `factory`.
+3. `midigenesis COMMAND [VERB ...] --help` prints a text that begins with `usage` and names `midigenesis COMMAND`.
+4. `midigenesis recipes --help` names `status` too. `midigenesis_ws COMMAND --help` prints the usage of the program, of `album` or of `factory`.
 5. `studio COMMAND --help` and `studio --help --json` print what they print today.
 6. Wrong options of `lifecycle` end with exit 2:
 
@@ -17,7 +17,7 @@
 
 | Where | Text |
 |---|---|
-| `midigenesis --help` | `midigenesis recipes list\|show\|validate\|compose ...   (ready-made combinations of strategies; run: midigenesis recipes)` |
+| `midigenesis --help` | `midigenesis recipes list\|show\|validate\|compose\|status ...   (ready-made combinations of strategies; run: midigenesis recipes)` |
 | `midigenesis --help` | `midigenesis nollm generate\|run ...   (songs made without a model, for comparisons; run: midigenesis nollm)` |
 | a command without a line | `midigenesis NAME ...   (run: midigenesis NAME --help)` |
 | `midigenesis_studio --help` | see below |
