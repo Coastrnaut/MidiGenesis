@@ -35,3 +35,10 @@ Other readers of the findings (FR-006, no own change): merge `voiceFindings` src
 
 1. SC-005 / FR-009 / US1 AC4 / US2 AC4: no planted-fault run is recorded and the named patches are not in the tree
    (tasks.md T019).
+
+## Correction (2026-12-30)
+
+From C:/GIT/MidiGenesis-tmp/closeout/reads-nightB4.md (sha256 96d7854de8), MG-4190 T015, read at cd0451833d, and checked
+in C:/GIT/MidiGenesis-tmp/spec-handover/g6-plants-run-2026-12-24/SUMMARY.txt: rows FR-009 and SC-005 and gap 1 above are
+out of date. The four planted runs are recorded and red there: 4190-cross (round 1), held (round 3), repeat (round 4) and
+drop (round 9), each turning backlog.mg_4190.* red. The patches lie in spec-handover, not in the tree, as for every plant.
