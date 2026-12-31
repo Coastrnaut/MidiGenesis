@@ -755,7 +755,7 @@ writes it, the plan hash that `factory consent` approves covers them too. For a 
 leaves them out, so that earlier approvals stay valid; there the check before each send protects them. `factory plan` and
 `factory consent` say which of the two it is. A send with another command line is refused with `factory.argv_mismatch`
 (exit 4) before Claude Code starts. Approving again does not help: make a pool with only the unsent songs, plan it in a new
-run folder, approve that plan and leave the old folder alone. The message lists those songs. After an update of MidiGenesis
+run folder, approve that plan and leave the old folder alone. The message lists those songs, as this run folder knows them; it can't see songs that were sent from another one. After an update of MidiGenesis
 that builds other command lines, `factory run`, `rerun` and `plan` refuse the old folder with the same code. A `cli` run
 folder planned before command lines were pinned is refused with `factory.plan_without_argv` (exit 4); plan it again in a new
 run folder.
