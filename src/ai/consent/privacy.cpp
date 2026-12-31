@@ -379,7 +379,7 @@ bool namesTrack(std::string_view in, std::string_view lower, std::size_t from, s
 
 std::vector<NamePattern> namePatterns(const std::vector<TrackAlias>& aliases, bool restore) {
     std::vector<NamePattern> out;
-    auto add = [&out](const std::string& from, const std::string& to) {
+    auto add = [&out, restore](const std::string& from, const std::string& to) {
         const bool shortName = from.size() < kMinTextNameChars;
         if (from.empty() || (shortName && restore)) return;
         out.push_back({lowerAscii(from), to, wordChar(from.front()), wordChar(from.back()), shortName});
