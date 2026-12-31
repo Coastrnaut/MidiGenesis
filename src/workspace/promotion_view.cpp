@@ -5,6 +5,7 @@
 #include <map>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/workspace/candidate_promotion.h"
 
 namespace mg::ws {
 
@@ -34,6 +35,58 @@ Result<std::optional<std::string>> promotedBranch(WorkspaceService& s, const Rev
 
 std::size_t nonNoteChanges(const VersionDiff& d) {
     return d.tracks.size() + d.chords.size() + d.sections.size() + d.constraints.size() + d.locks.size() + (d.plan ? 1 : 0) + d.song.size();
+}
+
+// MG-3025: what one side of a merge did to a note since the common version.
+NoteChange changeOf(const MergeValue& before, const MergeValue& after) {
+    NoteChange c;
+    c.before = before.note;
+    c.after = after.note;
+    c.note = before.note ? before.note->id : after.note ? after.note->id : 0;
+    if (before.note) c.fromTrack = before.noteTrack;
+    if (after.note) c.toTrack = after.noteTrack;
+    if (!before.note) c.kind = DiffKind::Added;
+    else if (!after.note) c.kind = DiffKind::Removed;
+    else {
+        c.fields = changedNoteFields(*before.note, before.noteTrack, *after.note, after.noteTrack);
+        c.kind = before.note->start != after.note->start || before.noteTrack != after.noteTrack ? DiffKind::Moved : DiffKind::Modified;
+    }
+    return c;
+}
+
+std::string sideText(const NoteChange& c) {
+    if (c.kind == DiffKind::Added || c.kind == DiffKind::Removed) return std::string(diffKindName(c.kind));
+    std::string t;
+    for (const auto& f : c.fields) t += (t.empty() ? "" : ", ") + f;
+    return t.empty() ? "no field" : t;
+}
+
+std::string spanText(const std::optional<NoteSpan>& s) {
+    return s ? formatPosition(s->position) + " len " + std::to_string(s->length) : "-";
+}
+
+// The conflicts of staging itself: a rule of the preview's own could promise what the promotion then refuses.
+void compareWithTarget(WorkspaceService& service, const PromotionRequest& request, PromotionPreview& out) {
+    auto staged = stagePromotion(service, *out.targetBranch, request.candidate, request.candidateHash, {}, {.checkHarmony = false});
+    if (!staged.ok()) {
+        if (staged.error().code == "ws.merge.nothing") out.targetCompared = true;
+        else out.conflictsUnknown = staged.error().code;
+        return;
+    }
+    const StagedMerge& merge = staged.value().merge;
+    if (merge.currentRevision != *out.targetHead) {  // another writer stored a version since the head was read
+        out.conflictsUnknown = "ws.service.stale";
+        return;
+    }
+    out.targetCompared = true;
+    for (const MergeConflict& c : merge.conflicts) {
+        ConflictingEdit e{c.kind, c.identity, c.reason, std::nullopt, std::nullopt};
+        if (c.kind == MergeItemKind::Note) {
+            e.target = changeOf(c.base, c.current);
+            e.candidate = changeOf(c.base, c.incoming);
+        }
+        out.conflicts.push_back(std::move(e));
+    }
 }
 
 }  // namespace
@@ -80,6 +133,28 @@ std::string PromotionPreview::text() const {
     return t;
 }
 
+std::string PromotionPreview::detailText() const {
+    std::string t;
+    const auto add = [&](const std::string& l) { t += (t.empty() ? "" : "\n") + l; };
+    for (std::size_t i = 0; i < timing.size(); ++i) {
+        const NoteTiming& n = timing[i];
+        std::string l = "note " + std::to_string(n.note) + ": " + spanText(n.before) + " -> " + spanText(n.after);
+        const auto& fields = notes[i].fields;
+        if (n.before && n.after && n.before->position != n.after->position && std::find(fields.begin(), fields.end(), "start") == fields.end())
+            l += " (same place; the bar count changed)";
+        add(l);
+    }
+    for (const ConflictingEdit& c : conflicts) {
+        std::string l = "conflict " + std::string(mergeItemKindName(c.kind)) + " " + c.identity + " (" + c.reason + ")";
+        if (c.target && c.candidate) l += ": target " + sideText(*c.target) + "; candidate " + sideText(*c.candidate);
+        add(l);
+    }
+    if (!conflictsUnknown.empty()) add("conflicts could not be checked (" + conflictsUnknown + ")");
+    else if (!targetCompared) add("no target compared");
+    else if (conflicts.empty()) add("no conflicting edits");
+    return t;
+}
+
 Result<PromotionPreview> previewPromotion(WorkspaceService& service, const PromotionRequest& request, const std::optional<std::string>& targetBranch) {
     auto cand = service.snapshotAt(request.candidate);
     if (!cand.ok()) return cand.error();
@@ -104,6 +179,12 @@ Result<PromotionPreview> previewPromotion(WorkspaceService& service, const Promo
     const VersionDiff d = diffEnvelopes(base.value().envelope, cand.value().envelope);
     out.notes = d.notes;
     out.otherChanges = nonNoteChanges(d);
+    const auto span = [](const Snapshot& version, const std::optional<Note>& n) -> std::optional<NoteSpan> {
+        if (!n) return std::nullopt;
+        return NoteSpan{version.envelope.score.timeMap.positionAt(n->start), n->duration};
+    };
+    for (const NoteChange& n : out.notes) out.timing.push_back({n.note, span(base.value(), n.before), span(cand.value(), n.after)});
+    if (targetBranch) compareWithTarget(service, request, out);
     auto promoted = promotedBranch(service, c.id);
     if (!promoted.ok()) return promoted.error();
     bool nameTaken = false;

@@ -62,21 +62,6 @@ bool sameContent(const NoteChange& removed, const NoteChange& added) {
            x.locked == y.locked;
 }
 
-std::vector<std::string> noteFields(const NoteAt& a, const NoteAt& b) {
-    std::vector<std::string> f;
-    const Note& x = *a.note;
-    const Note& y = *b.note;
-    if (x.articulation != y.articulation) f.push_back("articulation");
-    if (x.duration != y.duration) f.push_back("duration");
-    if (x.motifId != y.motifId) f.push_back("motif");
-    if (x.pitch != y.pitch) f.push_back("pitch");
-    if (releaseOf(x) != releaseOf(y)) f.push_back("release_velocity");  // MG-4161 (MG-3955: 0 is written as 64)
-    if (x.start != y.start) f.push_back("start");
-    if (a.track != b.track) f.push_back("track");
-    if (x.velocity != y.velocity) f.push_back("velocity");
-    return f;
-}
-
 std::vector<std::string> trackFields(const Track& a, const Track& b) {
     std::vector<std::string> f;
     if (a.channel != b.channel) f.push_back("channel");
@@ -174,6 +159,19 @@ std::string VersionDiff::summary() const {
     return s.str();
 }
 
+std::vector<std::string> changedNoteFields(const Note& x, StableId trackA, const Note& y, StableId trackB) {
+    std::vector<std::string> f;
+    if (x.articulation != y.articulation) f.push_back("articulation");
+    if (x.duration != y.duration) f.push_back("duration");
+    if (x.motifId != y.motifId) f.push_back("motif");
+    if (x.pitch != y.pitch) f.push_back("pitch");
+    if (releaseOf(x) != releaseOf(y)) f.push_back("release_velocity");  // MG-4161 (MG-3955: 0 is written as 64)
+    if (x.start != y.start) f.push_back("start");
+    if (trackA != trackB) f.push_back("track");
+    if (x.velocity != y.velocity) f.push_back("velocity");
+    return f;
+}
+
 VersionDiff diffEnvelopes(const RevisionEnvelope& from, const RevisionEnvelope& to) {
     VersionDiff d;
     auto ha = encodeEnvelope(from);
@@ -202,7 +200,7 @@ VersionDiff diffEnvelopes(const RevisionEnvelope& from, const RevisionEnvelope& 
             c.fromTrack = ia->second.track;
             c.before = *ia->second.note;
         } else {
-            c.fields = noteFields(ia->second, ib->second);
+            c.fields = changedNoteFields(*ia->second.note, ia->second.track, *ib->second.note, ib->second.track);
             lockChange(d.locks, LockSubject::Note, std::to_string(id), ia->second.note->locked, ib->second.note->locked);
             if (c.fields.empty()) continue;
             const bool moved = ia->second.note->start != ib->second.note->start || ia->second.track != ib->second.track;

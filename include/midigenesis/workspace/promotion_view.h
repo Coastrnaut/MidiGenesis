@@ -15,6 +15,8 @@
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/core/time.h"
+#include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/version_diff.h"
 
@@ -22,6 +24,24 @@ namespace mg::ws {
 
 enum class PromotionState { Ready, Stale, NotCandidate, NameTaken, AlreadyPromoted };
 std::string_view promotionStateName(PromotionState s);  // ready | stale | not_candidate | name_taken | already_promoted
+
+// MG-3025 (contract: specs/3025-mg-3025-cap-workspace-locks-promotion-preview-eng/contracts/promotion-preview.md): where a changed
+// note sits on each side, by that version's own metre; absent where the note is absent.
+struct NoteSpan {
+    MusicalPosition position;
+    Tick length = 0;
+    bool operator==(const NoteSpan&) const = default;
+};
+struct NoteTiming {
+    StableId note = 0;
+    std::optional<NoteSpan> before, after;
+};
+// MG-3025: a conflict that staging the candidate reports; for a note also what each side changed since the common version.
+struct ConflictingEdit {
+    MergeItemKind kind = MergeItemKind::Note;
+    std::string identity, reason;  // as in MergeConflict
+    std::optional<NoteChange> target, candidate;
+};
 
 struct PromotionPreview {
     RevisionId candidate;
@@ -38,8 +58,13 @@ struct PromotionPreview {
     std::vector<NoteChange> notes;          // base -> candidate, by note id
     bool deltaCurrent = true;               // false when stale: the stored content is not what was chosen
     std::size_t otherChanges = 0;           // non-note changes of the same comparison
+    std::vector<NoteTiming> timing;          // MG-3025: timing[i].note == notes[i].note
+    std::vector<ConflictingEdit> conflicts;  // MG-3025: with a target, the conflicts of stagePromotion in its order
+    bool targetCompared = false;             // MG-3025: staging answered, also when there was nothing to take
+    std::string conflictsUnknown;            // MG-3025: the code of a staging that failed; `conflicts` then says nothing
     std::size_t count(DiffKind k) const;
     std::string text() const;
+    std::string detailText() const;  // MG-3025: one line for each changed note, then for each conflict
 };
 
 // Reads only, never promotes. Errors: ws.service.revision, ws.service.branch (target), ws.blob.*, ws.envelope.*, ws.store.*.
