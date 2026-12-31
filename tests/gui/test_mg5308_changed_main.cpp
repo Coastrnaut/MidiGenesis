@@ -4,6 +4,7 @@
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QMessageBox>
+#include <QPointer>
 #include <QPushButton>
 #include <QTabWidget>
 #include <QTemporaryDir>
@@ -133,14 +134,16 @@ private slots:
         QStringList texts;
         QList<bool> noIsDefault;
         QTimer t;
+        QPointer<QMessageBox> pressed;  // Escape once: on macOS QMessageBox answers it with animateClick, which a second press restarts
         connect(&t, &QTimer::timeout, this, [&] {
             auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
-            if (!box) return;
+            if (!box || box == pressed) return;
             texts << box->text();
             noIsDefault << (box->defaultButton() == box->button(QMessageBox::No));
             if (texts.size() == 1) {
                 box->button(QMessageBox::Yes)->click();
             } else {
+                pressed = box;
                 QTest::keyClick(box, Qt::Key_Escape);
             }
         });

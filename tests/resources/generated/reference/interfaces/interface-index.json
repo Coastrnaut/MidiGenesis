@@ -9598,7 +9598,7 @@
       "owner": "MG-4917",
       "owner_source": "spec",
       "registry": "parity-map",
-      "spec_path": "specs/4917-mg-4917-mg4755-open-rows",
+      "spec_path": "specs/4917-mg-4917-overwrite-never-destroys-input",
       "support": "supported"
     },
     {

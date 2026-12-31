@@ -155,3 +155,7 @@ Gaps to carry (new ids): the studio continuation calling launchAssignedTask (GUI
 Prepared T015 (final run, after the next build): build mg_core_tests and mg_studio_cli targets, regenerate the command catalog, CLI reference and interface index for the handoff show `results` field (MODE=write, then MODE=check), then run
 `^(backlog\.r8_245\.ac0[12]|cli\.r8_245_handoff_show|core\.provider_handoff|backlog\.cap_0003\.ac01_fail_middle_role_handoff_offline|governance\.(interface_index|r6_test_honesty))$`,
 fill the counts here, then converge again.
+
+## Results
+
+Results: the named tests passed in gate 32 (cd0451833d), backlog.r8_245.ac01 no. 6219, ac02 no. 6220, cli.r8_245_handoff_show no. 4490. (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log; boxes left open for a re-read)

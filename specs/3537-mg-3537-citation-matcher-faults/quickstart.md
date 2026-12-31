@@ -68,3 +68,10 @@ tool (6); licence and origin notes (9).
 
 Recording: MG-3537 is recorded from a gate whose revision contains the three research/paper commits (lead
 2026-12-18); it is not in the 09:00 record.
+
+## On main (2026-12-30)
+
+`test_integrate_redteam.py` stays on research/paper only. Its planted cases for findings 4, 5a and 7 are now in
+`integrate.py selftest`. From docs/lab/paper: `python -I tools/integrate.py selftest`, `python -I tools/oa.py selftest` and
+`python -I tools/reread_audit.py selftest`. `oa.py selftest` uses a made-up key file in a temporary folder and never opens
+the owner's; before this change it read the owner's key file once, to look for it in the logs.

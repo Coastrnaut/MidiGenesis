@@ -252,6 +252,8 @@ target_link_libraries(lead_repetition_trace_check PRIVATE mg_core)
 mg_apply_flags(lead_repetition_trace_check)
 add_test(NAME backlog.mg_2996.ac01_planted COMMAND mg_core_tests lead_repetition_trace_check planted)
 set_tests_properties(backlog.mg_2996.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "lead_repetition_trace_check: OK planted [(]3 rejected[)]" TIMEOUT 300)
+add_test(NAME backlog.mg_2996.sc005_trace_time COMMAND mg_core_tests lead_repetition_trace_check timing)
+set_tests_properties(backlog.mg_2996.sc005_trace_time PROPERTIES PASS_REGULAR_EXPRESSION "lead_repetition_trace_check: OK timing" TIMEOUT 300 RUN_SERIAL TRUE)
 
 # MG-2589 (backlog.r8_316.ac01): the theme check separates within-section repeats from cross-section returns (Qt-free).
 mg_test_program(mg_core_tests mg2589_theme_recurrence_split_check core_standalone/mg2589_theme_recurrence_split_check.cpp)
@@ -2008,6 +2010,18 @@ target_link_libraries(mg4717_own_names_check PRIVATE mg_mcp)
 mg_apply_flags(mg4717_own_names_check)
 add_test(NAME core.mg4717_own_names COMMAND mg_core_tests mg4717_own_names_check)
 set_tests_properties(core.mg4717_own_names PROPERTIES PASS_REGULAR_EXPRESSION "mg4717_own_names_check: OK" TIMEOUT 300)
+# MG-4315: the answers of song_check_draft and song_propose_change name a track by its sent name.
+mg_test_program(mg_core_tests tool_answer_track_names_check ai/privacy/tool_answer_track_names_check.cpp)
+target_link_libraries(tool_answer_track_names_check PRIVATE mg_mcp)
+mg_apply_flags(tool_answer_track_names_check)
+add_test(NAME core.tool_answer_track_names COMMAND mg_core_tests tool_answer_track_names_check)
+set_tests_properties(core.tool_answer_track_names PROPERTIES PASS_REGULAR_EXPRESSION "tool_answer_track_names_check: OK" TIMEOUT 300)
+# MG-4315: roles, critique rounds and marked regions send no track name when names are withheld.
+mg_test_program(mg_core_tests withheld_names_routes_check ai/privacy/withheld_names_routes_check.cpp)
+target_link_libraries(withheld_names_routes_check PRIVATE mg_core)
+mg_apply_flags(withheld_names_routes_check)
+add_test(NAME core.withheld_names_routes COMMAND mg_core_tests withheld_names_routes_check)
+set_tests_properties(core.withheld_names_routes PROPERTIES PASS_REGULAR_EXPRESSION "withheld_names_routes_check: OK" TIMEOUT 300)
 set_tests_properties(core.mg4717_shared_name_cut PROPERTIES PASS_REGULAR_EXPRESSION "mg4717_shared_name_cut_check: OK" TIMEOUT 120)
 # MG-5320: private values inside JSON text, at the edges of an escape.
 mg_test_program(mg_core_tests mg5320_json_text_check ai/privacy/mg5320_json_text_check.cpp)
@@ -2808,6 +2822,10 @@ target_link_libraries(whole_song_crossing_check PRIVATE mg_core)
 mg_apply_flags(whole_song_crossing_check)
 add_test(NAME backlog.cap_0041.ac01_whole_song_hatching_crossing_notes COMMAND mg_core_tests whole_song_crossing_check)
 set_tests_properties(backlog.cap_0041.ac01_whole_song_hatching_crossing_notes PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_crossing_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
+# MG-3082 (RR16-0007): five p95 values on notes100k are printed; the gate fails only above 100 ms in all five (ruling 571: a
+# loaded machine). The 33 ms promise is proven by `whole_song_bench_check rr16_alone`, run by hand with nothing else running.
+add_test(NAME backlog.rr16_0007.ac01_notes100k_p95_required COMMAND mg_core_tests whole_song_bench_check rr16)
+set_tests_properties(backlog.rr16_0007.ac01_notes100k_p95_required PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
 # MG-1297: a failed revision request is revised from the history: saved, linked, nothing dispatched (event-log count
 # and a counting scripted mock); original, candidate and branch head unchanged; dispatching revise plant (Qt-free).
 mg_test_program(mg_core_tests revise_failed_request_check core_standalone/revise_failed_request_check.cpp)
@@ -3461,6 +3479,14 @@ mg_apply_flags(mg4575_chart_places_check)
 foreach(_mg4575 control_place bend_falls_back mute_more_lanes)
     add_test(NAME core.mg4575.${_mg4575} COMMAND mg_core_tests mg4575_chart_places_check ${_mg4575})
     set_tests_properties(core.mg4575.${_mg4575} PROPERTIES PASS_REGULAR_EXPRESSION "mg4575_chart_places_check ${_mg4575}: OK" TIMEOUT 300)
+endforeach()
+# MG-4575 FR-010: the three new warnings are in no stored check and no stored record (against files from before the feature).
+mg_test_program(mg_core_tests mg4575_record_unchanged_check core_standalone/mg4575_record_unchanged_check.cpp)
+target_link_libraries(mg4575_record_unchanged_check PRIVATE mg_core)
+mg_apply_flags(mg4575_record_unchanged_check)
+foreach(_mg4575 stored_check stored_record older_record_proved)
+    add_test(NAME core.mg4575.${_mg4575} COMMAND mg_core_tests mg4575_record_unchanged_check ${_mg4575} "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(core.mg4575.${_mg4575} PROPERTIES PASS_REGULAR_EXPRESSION "mg4575_record_unchanged_check ${_mg4575}: OK" TIMEOUT 300)
 endforeach()
 
 # MG-4577: the places in a song's record, the proof of records from before them, and that no text for an AI reads them.

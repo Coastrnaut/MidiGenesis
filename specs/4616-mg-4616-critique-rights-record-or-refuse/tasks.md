@@ -7,6 +7,7 @@ ticked by hand from the implementer's own logs.
 
 - [ ] T001 Read how `studio critique` maps an error code to its exit status (src/cli/studio) and note the status
   `send.rights_record_failed` will get; write it here
+  Answer (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, list E, read at cd0451833d; box left open for a re-read): `send.rights_record_failed` has no line of its own in `exitCodeFor` (src/cli/studio/studio_core.cpp:166-291), so it ends with 3, a file error.
 
 ## Phase 2: User Story 1 - The record is kept before the send (P1)
 

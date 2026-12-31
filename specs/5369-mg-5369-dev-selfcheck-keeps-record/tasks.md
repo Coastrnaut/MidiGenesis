@@ -36,7 +36,7 @@
 - [x] T007 (Green log: label `tier_gate` without `full`, 1.00 s) Add `evidence.selfcheck_keeps_record` to `MG_GATE_JOINED_TESTS` in tests/gate_scope.cmake; it leaves the list when it takes over 10 s
 - [x] T008 (Red log, green log) Red run on the tests' commit and green run on the tip: quickstart.md steps 1 and 2, logs named here; each shows the test's name
 - [x] T009 (Unchanged logs) The tests that must not change pass: quickstart.md step 3 (FR-006, SC-003), log named here
-- [ ] T010 The owner approves the two notes of contracts/selfcheck-keeps-record.md
+- [x] T010 (a text; owner's yes: C:/GIT/MidiGenesis-tmp/closeout/owner-answers-gate-17.txt, sha256 30893fbd46, typed 2026-12-30 ~21:15 EST, "approved as recommended", covering W19-W34 of C:/GIT/MidiGenesis-tmp/closeout/words-gate-28.md, sha256 b17646f7d9, rows W23 and W24 at :54-55; compared word for word with tools/evidence/registry_commands.cpp:143-145 and contracts/selfcheck-keeps-record.md:7-10 at ede17c2281: equal) The owner approves the two notes of contracts/selfcheck-keeps-record.md
 - [x] T011 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: the row stands there; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 3355 Passed) A row for the test in tests/test-audit.tsv and tests/governance/gate_core_step/core-step-dropped-tests.tsv, in a last commit of their own
 
 ## Dependencies

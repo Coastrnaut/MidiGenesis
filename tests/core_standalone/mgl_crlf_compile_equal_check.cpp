@@ -5,8 +5,8 @@
 // Cases: song (same composition hash and SMF bytes as LF), format (same canonical text), ai_reply (a fenced and a
 // header-line reply extract to text that compiles to the LF song and keeps its carriage returns), diagnostics (same
 // code, severity, message, line and column from checkPlan and lintPlan), fixes (each offered fix, applied and turned to
-// LF, equals the LF result), fix_line_ending (a fix in a CRLF text writes CRLF; the LF fixes are byte-equal to the
-// goldens). Qt-free, offline; the folders are only read.
+// LF, equals the LF result), fix_line_ending (a fix in a CRLF text writes CRLF, also where a block is closed at the
+// end of the text; the LF fixes are byte-equal to the goldens). Qt-free, offline; the folders are only read.
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -254,6 +254,20 @@ MG_TEST_MAIN_ARGS(mgl_crlf_compile_equal_check, int argc, char** argv) {
             const std::string golden =
                 "MGL 1\nKEY C_MAJOR\nTEMPO 100\nSECTION A 4 BARS\nHARMONY main { C | F | G | C }\nTRACK LEAD { ENGINE contour_arch; ROLE LEAD; REGISTER C4..C6\n}\nSECTION B 4 BARS\n";
             check(!fx.empty() && applied(p.lf, fx.front()) == golden, "fix_line_ending: unclosed block golden (LF)");
+        }
+    }
+
+    // fix_line_ending: a block that is still open at the end of the text is closed there, with the line ending of FR-004
+    // (CRLF in a CRLF text, else LF; T011 F3). Once with a line break at the end of the text and once without.
+    for (const bool lastBreak : {true, false}) {
+        const std::string lf = std::string("MGL 1\nKEY C_MAJOR\nTEMPO 100\nSECTION A 4 BARS\nTRACK LEAD {\n  ENGINE contour_arch") + (lastBreak ? "\n" : "");
+        for (int f = 0; f < 3; ++f) {
+            const std::string text = inForm(lf, f), eol = f == 1 ? "\r\n" : "\n";
+            const std::string want = text + (lastBreak ? "}" + eol : eol + "}");
+            bool closed = false;
+            for (const auto& fix : fixesOf(text)) closed = closed || applied(text, fix) == want;
+            check(closed, std::string("fix_line_ending: a block open at the end of the text is closed in ") + kForms[f] +
+                              (lastBreak ? ", with a last line break" : ", without a last line break"));
         }
     }
 

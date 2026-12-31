@@ -16,6 +16,7 @@
 
 #include "../core_standalone/take_history_scenario.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "ws_cli.h"
@@ -68,15 +69,19 @@ MG_TEST_MAIN_ARGS(ws_take_history_check, int argc, char** argv) {
         check(m.error.empty(), "fixture " + m.error);
     }
     const std::string task = m.task.task.str();
+    // Everything that the song's database holds: the bytes of its file and of what is not yet moved into it (-wal, when
+    // there is one with content).
+    const std::string database = mg::pathToUtf8(song / kDatabaseFileName);
     auto fingerprint = [&] {
-        std::size_t events = 0;
-        SqliteOptions o;
-        o.readOnly = true;
-        auto store = SqliteWorkspaceStore::open(mg::pathToUtf8(song / kDatabaseFileName), o);
-        if (store.ok()) events = ts::eventCount(*store.value());
-        return std::to_string(events);
+        std::string all;
+        for (const std::string& file : {database, database + "-wal"}) {
+            const auto h = mg::sha256File(file);
+            all += h.ok() && h->second > 0 ? h->first + " " : "none ";
+        }
+        return all;
     };
     const std::string before = fingerprint();
+    check(before.rfind("none", 0) != 0, "the database can be read");
 
     const Out list = cli({"take-history", dir, "--json"});
     const auto lj = Json::parse(list.out);
@@ -104,6 +109,18 @@ MG_TEST_MAIN_ARGS(ws_take_history_check, int argc, char** argv) {
     check(unknown.code != 0 && unknown.out.find("ws.take_history.not_found") != std::string::npos, "unknown task: " + unknown.out);
     check(cli({"take-history", dir, "--task", "bass"}).code != 0, "a wrong id is refused");
     check(fingerprint() == before, "reading changed nothing");
+    {  // planted: a reader that changes one row, which is in no event and no branch, is seen
+        auto store = SqliteWorkspaceStore::open(database, SqliteOptions{});
+        check(store.ok(), "open the song's database again");
+        if (!store.ok()) return 1;
+        const std::size_t events = ts::eventCount(*store.value());
+        {  // the store reads again only when this write is gone
+            auto tx = std::move(store.value()->write()).take();
+            check(tx->setTaskStatus(m.task.task, TaskStatus::Failed, "planted", utcNow()).ok() && tx->commit().ok(), "planted task change");
+        }
+        check(ts::eventCount(*store.value()) == events, "that change is in no event");
+    }
+    check(fingerprint() != before, "planted change of a task is caught");
 
     std::printf(failures ? "ws_take_history_check: %d FAIL\n" : "ws_take_history_check: OK\n", failures);
     return failures ? 1 : 0;

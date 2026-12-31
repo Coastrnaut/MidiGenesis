@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <set>
 #include <string>
 
 #include "midigenesis/ai/sent_names.h"
@@ -23,6 +24,7 @@
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/merge_action.h"
+#include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -344,9 +346,17 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
 // (locked material and plan changes included) are reported and refused; nothing is written on any refusal.
 // The sequence itself is ws::runMergeAction (merge_action.h, MG-690).
 
-// A refusal that keeps the staged report (conflicts) in the structured result.
+// A refusal with the staged report. The server sends only the text of an error (server.cpp), so the text of a conflict
+// names each cause once, in the merge window's words (MG-4112 FR-011).
 ToolOutcome refusedWith(const Error& e, Json report) {
-    ToolOutcome o = errorOutcome(e.code + ": " + e.message);
+    std::string text = e.code + ": " + e.message;
+    if (e.code == "ws.merge.conflicts") {
+        std::set<std::string> said;
+        for (const auto& c : report["conflicts"].asArray())
+            if (const std::string reason = c["reason"].asString(); said.insert(reason).second)
+                text += (said.size() == 1 ? ". " : " ") + ws::conflictReasonText(reason);
+    }
+    ToolOutcome o = errorOutcome(text);
     o.structured["report"] = std::move(report);
     return o;
 }
@@ -376,7 +386,7 @@ ToolOutcome mergeOrPromote(const Json& a, ToolContext& ctx, bool promote) {
     ws::MergeActionOutcome act = ws::runMergeAction(svc, req);
     if (act.error) {
         if (!act.report || act.committed) return fail(*act.error);  // staging failed, or the stored version was not readable
-        return refusedWith(*act.error, std::move(*act.report));    // conflicts, stale, locked: the report names them
+        return refusedWith(*act.error, std::move(*act.report));    // conflicts, stale, locked
     }
     if (act.committed && ctx.songWritten) ctx.songWritten(act.committed->revision.str());  // MG-4036: this server's own write
     return ok(std::move(*act.report));

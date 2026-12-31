@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1357-mg-1357-privacy-provider-performance-bench-system-persist/RESUME.md
+- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1357-mg-1357-privacy-provider-performance-bench-system-persist/RESUME.md Waived by amendments/001.md (ruling 573).
 
 ## Phase 2: Foundational
 

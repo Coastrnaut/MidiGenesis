@@ -61,4 +61,9 @@ window slot).
 
 ## Phase 7: Convergence
 
-- [ ] T013 Make the read-only checks compare the song's stored content (a hash of the database file in `tests/cli/ws_take_history_check.cpp`, and a dump of every store table in `tests/core_standalone/take_history_check.cpp`) before and after reading, not only the event count and branch heads, per SC-004 and FR-006 (partial)
+- [x] T013 (gate 37, run 20261231T091106Z at 68740bde79, C:/GIT/MidiGenesis-tmp/evidence-backup-g37/test-product.log, sha256 78a706ac24: cli.ws_take_history no. 4266, core.take_history_standalone no. 959 Passed; one part is built otherwise: the second check counts the stored changes instead of dumping every table, see "As built" below, and the independent reader agrees that the count shows the same: met, C:/GIT/MidiGenesis-tmp/closeout/reads-low-1-fixed-1231.md, section MG-2470, sha256 7a7634b9c5, read at 8bac560fe5) Make the read-only checks compare the song's stored content (a hash of the database file in `tests/cli/ws_take_history_check.cpp`, and a dump of every store table in `tests/core_standalone/take_history_check.cpp`) before and after reading, not only the event count and branch heads, per SC-004 and FR-006 (partial)
+
+As built (2026-12-31, branch fix/night-small-1), for the reader of T013: the CLI check compares the bytes of the song's
+database file and its -wal file; the memory-store check counts published commits, because the store's content changes only
+with one (whichever table), which is what a dump of every table would show. Both have a planted change of a task's status that
+the old probes (event count, branch heads) do not see. Compiled for syntax only; not built or run yet.

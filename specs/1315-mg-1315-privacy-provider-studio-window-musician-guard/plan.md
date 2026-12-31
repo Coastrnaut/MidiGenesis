@@ -23,10 +23,10 @@ Plan:
    src/shell/synced_open_notice.cpp). `onOpened(path, isWorkspace)` returns a `shell::Notice` (Warning, source Save, key
    `location:<normalised path>`, one action `exportArchive` "Export Portable Archive...") the first time a workspace with
    a risk is opened in the session, and nothing afterwards for the same normalised path; classic projects return
-   nothing. `syncedOpenNoticeText(risk)` builds the text naming the place, the File menu action and the import
-   counterpart.
-3. Studio window: `MainWindow` owns one `SyncedOpenNotices` and a private slot `noticeSyncedLocation()` that, when
-   `doc_->attached()`, passes `workspaceFolder()` to it and posts the returned notice to the `NotificationHub` center.
+   nothing. `syncedOpenNoticeText(risk)` builds the text naming the place and the File menu action.
+3. Studio window: `MainWindow` owns one `SyncedOpenNotices` and a private slot `noticeSyncedLocation()` that passes
+   `workspaceFolder()` and `true` for an attached song, or the file's own path and `false` for a classic file (which never gives a
+   notice), and posts the returned notice to the `NotificationHub` center.
    The notice hub is created with the studio shell (studio_shell.cpp:436, after the startup attach at mainwindow.cpp:175
    and the shell at :777), so right after the shell is made `MainWindow` calls the slot once (covers the startup
    folder) and connects `projectOpened` to it (covers every later attach). `NotificationHub::runAction`
@@ -41,8 +41,8 @@ shell (include/midigenesis/shell/notifications.h `Notice`, `NoticeAction`, `Noti
 NotificationHub)
 **Storage**: none (the warned-songs memory is in memory, one session)
 **Testing**: Qt-free program `synced_open_notice_check` (tests/core_standalone/synced_open_notice_check.cpp) registered in
-tests/privacy_provider.cmake as `backlog.cap_0029.ac01_warn_project_synced_cloud_folder`; GUI test tests/gui/test_synced_open_notice.cpp
-(glob-registered by tests/qt/CMakeLists.txt:521 as `test_synced_open_notice`); regression `core.composer_quickstart`
+tests/privacy_provider.cmake as `backlog.cap_0029.ac01_warn_project_synced_cloud_folder`; GUI test tests/gui/test_mg1315_synced_open_notice.cpp
+(glob-registered by tests/qt/CMakeLists.txt:521 as `test_mg1315_synced_open_notice`); regression `core.composer_quickstart`
 (tests/composer.cmake:14-18), `test_session_view_restore`, `test_studio`
 **Target Platform**: Windows x64 of record; Linux/macOS dev builds (share prefixes are Windows rules; POSIX paths only match
 sync components)
@@ -82,7 +82,7 @@ src/shell/synced_open_notice.cpp               # new
 src/gui/mainwindow.h, src/gui/mainwindow.cpp   # member SyncedOpenNotices; slot on projectOpened, one call after the shell is made
 src/gui/notification_area.cpp                  # runAction("exportArchive") triggers actionExportArchive
 tests/core_standalone/synced_open_notice_check.cpp
-tests/gui/test_synced_open_notice.cpp
+tests/gui/test_mg1315_synced_open_notice.cpp
 tests/privacy_provider.cmake                   # registration of the Qt-free check
 ```
 

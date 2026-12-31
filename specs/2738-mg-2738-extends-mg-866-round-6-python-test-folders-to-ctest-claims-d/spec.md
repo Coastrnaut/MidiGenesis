@@ -17,7 +17,7 @@ failure reason is unresolved."
 ### User Story 1 - Every retired negative harness is shown with its failure reason (Priority: P1)
 
 A reviewer of MG-866's port (the Round 6 Python test folders moved to C++ checks) wants proof that each retired
-Python check's negative cases still fail for the same reason in C++. `governance.r6_repo_check_batch_parity` now
+Python check's negative cases still fail for the same reason in C++. `backlog.mg_2738.sc001_real_records_covered`
 fails when an MG-866 check that replaced a harness records no negative case, or when a recorded negative case does not
 record its failure reason (no defect line).
 
@@ -43,7 +43,7 @@ every existing check today.
 ### User Story 2 - The neighbouring clauses are traced, not re-implemented (Priority: P2)
 
 A reviewer finds in `trace.md` where the source's other clauses live: retirement of the Round 3-5 audits and R1/R2
-history checks with last verdicts and checksums (MG-867, `governance.r6_retired_checks_recorded`,
+history checks with last verdicts and checksums (MG-867, recorded in
 docs/lab/engineering/rounds/round6/retired-checks.md), the tooling guards (MG-868 `governance.r6_tooling_portable`,
 MG-869 `governance.r6_no_python_tooling`) and the test-folder parity (MG-866, batch-parity), each kept distinct.
 
@@ -82,13 +82,16 @@ MG-869 `governance.r6_no_python_tooling`) and the test-folder parity (MG-866, ba
   without reason; an input-error (exit 2) negative, which passes; a `selftest_only` check without negatives; the record
   under another feature id (not subject).
 - **FR-004**: `trace.md` MUST map AC-1 and AC-2 to the owning features and tests, keeping the three concerns apart.
-- **FR-005**: No parity record, registration, CTest name or pass pattern changes.
+- **FR-005**: No parity record changes, and no registration, CTest name or pass pattern that existed on 2026-12-12 changes. Two
+  registrations are added for this feature (tests/repo_check/batches/mg-2738.cmake): `backlog.mg_2738.ac01_negative_needs_a_reason`
+  and `backlog.mg_2738.sc001_real_records_covered`. (Corrected 2026-12-30: the first text ruled out every new registration.)
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
 - **SC-001**: the real tree passes: 7 of 7 MG-866 checks covered (6 by recorded negatives, 1 named exception).
+  Test: `backlog.mg_2738.sc001_real_records_covered` (`mg_repo_check batch-parity --negatives`).
 - **SC-002**: 3 of 3 planted failures refused with their message; the clean, input-error and other-feature records pass.
 - **SC-003**: AC-1..AC-3 traced in trace.md.
 

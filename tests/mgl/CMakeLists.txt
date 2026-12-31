@@ -961,6 +961,9 @@ foreach(_mg1966 IN ITEMS "mgl.silent_span|silent_span" "mgl.precondition_parity|
     set_tests_properties(${_mg1966_name} PROPERTIES PASS_REGULAR_EXPRESSION "guard_part1_check ${_mg1966_case}: OK" TIMEOUT 300)
 endforeach()
 mg_mgl_cli(validate_brief_values 5 "mgl|validate|${MG_MGL_FX}/mg1966/c_major.mgl|--brief|${MG_MGL_FX}/mg1966/brief_d_minor.json" "-DREGEX=mgl.sem.brief_key_mismatch")
+# Each brief agrees with the plan but for one value, so the code found belongs to that value.
+mg_mgl_cli(validate_brief_tempo 5 "mgl|validate|${MG_MGL_FX}/mg1966/c_major.mgl|--brief|${MG_MGL_FX}/mg1966/brief_tempo_120.json" "-DREGEX=mgl.sem.brief_tempo_mismatch")
+mg_mgl_cli(validate_brief_metre 5 "mgl|validate|${MG_MGL_FX}/mg1966/c_major.mgl|--brief|${MG_MGL_FX}/mg1966/brief_metre_44.json" "-DREGEX=mgl.sem.brief_metre_mismatch")
 mg_mgl_cli(phrase_ends 0 "mgl|phrase-ends|${MG_MGL_FX}/mg1966/two_phrases.mgl|--json" "-DREGEX=mg.phrase_ends/1")
 # MG-1970: mgl.name_validation (specs/1970-mg-1970-mgl-plan-and-diagnostics-system-guard-part-2-of--part-4): invisible title
 # code points and reserved entry names warn on read and are refused by the workspace plan commit (ws.plan.name).
@@ -1011,3 +1014,10 @@ mg_apply_flags(mgl_crlf_compile_equal_check)
 add_test(NAME mgl.crlf_compile_equal COMMAND mg_core_tests mgl_crlf_compile_equal_check "${MG_MGL_FX}/compile" "${MG_MGL_FX}/valid"
          "${MG_MGL_FX}/mg1979" "${PROJECT_SOURCE_DIR}/tests/r6/mgl/versions/docs")
 set_tests_properties(mgl.crlf_compile_equal PROPERTIES PASS_REGULAR_EXPRESSION "mgl_crlf_compile_equal_check: OK" TIMEOUT 600)
+# MG-2689: every grammar statement is shown by the model reference or on the recorded grammar-page-only list and described
+# by docs/mgl/grammar.md; four planted inputs are rejected.
+mg_test_program(mg_core_tests model_reference_statements_check "${CMAKE_CURRENT_LIST_DIR}/model_reference_statements_check.cpp")
+target_link_libraries(model_reference_statements_check PRIVATE mg_core)
+mg_apply_flags(model_reference_statements_check)
+add_test(NAME mgl.model_reference_statements COMMAND mg_core_tests model_reference_statements_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(mgl.model_reference_statements PROPERTIES PASS_REGULAR_EXPRESSION "mgl_model_reference_statements: OK" TIMEOUT 300)

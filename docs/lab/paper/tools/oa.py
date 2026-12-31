@@ -235,11 +235,11 @@ class FakeReply:
 
 
 def selftest_calls():
-    """One planted case per fault of RP-735, through request() itself, with a temporary log and a made-up key."""
+    """One planted case per fault of RP-735, through request() itself, with a temporary log and a made-up key file."""
     g, ok = globals(), True
-    saved = {k: g[k] for k in ("LOG", "key")}
+    saved = {k: g[k] for k in ("LOG", "KEY_FILE")}
     real_open, real_out = urllib.request.urlopen, sys.stdout
-    sent = []
+    sent, shown = [], []
 
     def fake_open(body):
         def opener(req, timeout):
@@ -249,20 +249,24 @@ def selftest_calls():
     ts = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     old = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - WAIT_AFTER_429 - 5))
     too_many = {"reviewer": "mir", "cost_usd": 0, "remaining_usd": 0.5, "status": 429}
+    k = "made-up-selftest-key"
     cases = [  # name, rows already logged, key, reply, per-page, wanted exit, calls sent, last status, cost booked
-        ("good reply is booked", [], "k", b'{"results": []}', "10", 0, 1, 200, 0.001),
-        ("unreadable reply is booked", [], "k", b"<html>", "10", 3, 1, "unreadable reply", 0.001),
+        ("good reply is booked", [], k, b'{"results": []}', "10", 0, 1, 200, 0.001),
+        ("unreadable reply is booked", [], k, b"<html>", "10", 3, 1, "unreadable reply", 0.001),
         ("no key, no call", [], "", b"{}", "10", 2, 0, "refused", 0),
-        ("no call right after a 429", [{**too_many, "ts": ts}], "k", b"{}", "10", 2, 0, "refused", 0),
-        ("a refusal does not end the wait", [{**too_many, "ts": ts}, {**too_many, "ts": ts, "status": "refused"}], "k",
+        ("no call right after a 429", [{**too_many, "ts": ts}], k, b"{}", "10", 2, 0, "refused", 0),
+        ("a refusal does not end the wait", [{**too_many, "ts": ts}, {**too_many, "ts": ts, "status": "refused"}], k,
          b"{}", "10", 2, 0, "refused", 0),
-        ("call allowed after the wait", [{**too_many, "ts": old}], "k", b'{"results": []}', "10", 0, 1, 200, 0.001),
-        ("page too large", [], "k", b"{}", "200", 2, 0, "refused", 0),
+        ("call allowed after the wait", [{**too_many, "ts": old}], k, b'{"results": []}', "10", 0, 1, 200, 0.001),
+        ("page too large", [], k, b"{}", "200", 2, 0, "refused", 0),
     ]
     with tempfile.TemporaryDirectory() as folder:
         for i, (name, rows, secret, body, size, code, calls, status, cost) in enumerate(cases):
             g["LOG"] = os.path.join(folder, f"{i}.jsonl")
-            g["key"] = lambda secret=secret: secret
+            made_up = os.path.join(folder, f"{i}.key")
+            with open(made_up, "w", encoding="utf-8") as f:
+                f.write(secret)
+            g["KEY_FILE"] = made_up
             for x in rows:
                 log(x)
             sent.clear()
@@ -270,12 +274,17 @@ def selftest_calls():
             try:
                 got = request("mir", "search", "/works", {"per-page": size}, 0.001, False)
             finally:
+                shown.append(sys.stdout.getvalue())
                 urllib.request.urlopen, sys.stdout = real_open, real_out
                 last = read_log()[-1] if os.path.exists(LOG) else {}
             good = (got, len(sent), last.get("status"), last.get("cost_usd")) == (code, calls, status, cost)
             print("PASS" if good else "FAIL", name, "->", got, len(sent), last.get("status"), last.get("cost_usd"))
             ok &= good
+            shown += sent + ([open(LOG, encoding="utf-8").read()] if os.path.exists(LOG) else [])
     g.update(saved)
+    leaks = any(k in text for text in shown)
+    print("FAIL" if leaks else "PASS", "made-up key never printed, logged or put in a URL")
+    ok &= not leaks
     return ok
 
 
@@ -318,8 +327,8 @@ def selftest():
     globals().update(saved)
     ok &= selftest_calls()
     log_text = "".join(open(p["LOG"], encoding="utf-8").read() for p in PASSES.values() if os.path.exists(p["LOG"]))
-    leaks = "Authorization" in log_text or "Bearer" in log_text or (key() != "" and key() in log_text)
-    print(("PASS" if not leaks else "FAIL"), "key never printed or logged")
+    leaks = "Authorization" in log_text or "Bearer" in log_text  # the owner's key file is not read here
+    print(("PASS" if not leaks else "FAIL"), "no authorization header in the logs")
     return 0 if ok and not leaks else 1
 
 

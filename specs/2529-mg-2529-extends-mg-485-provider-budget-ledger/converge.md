@@ -36,3 +36,17 @@ CLI = src/cli/studio/studio_provider.cpp; PB = src/workspace/provider_budget.cpp
   reserved without its retained context. Appended T021 (Phase 8: Convergence).
 - Record note (not a gap): T017-T020 are still `[ ]` though the cases they ask for are in BG and pass in the gate;
   the plan's Results table still says "pending run". The study GUI split (plan: studio budget panel) is not built, by plan.
+
+## The smallest way in for the retained context (2026-12-31, proposal, not built)
+
+The ledger note of T021 is true: no product call keeps context outside its request, so the field is always 0. But then nobody can use FR-001
+(ruling 581), and the feature stays pending.
+
+- One new option, `--retained-tokens N` (0 to the ledger's limit, default 0), for `studio budget check` and `studio provider send`. Both build their
+  reservation in `reservationFor` (src/cli/studio/studio_provider.cpp:211); it puts N into `retainedContextTokens`. The answer names N beside the input
+  tokens. The ledger already adds and stores it (src/workspace/provider_budget.cpp:65, :555).
+- What a person does: they go on with a conversation that the provider keeps, know its size, and ask whether the next call still fits the limit.
+- Test: `cli.r8_256_budget_uncertainty` gets a session in which the call fits without N and is refused with it, in the check and in the send; the
+  stored attempt holds N [planted: the option is read and dropped]. Without the option all answers and stored rows are as today.
+- `studio provider send` reaches only a mock or a recorded answer, so nothing is paid. A paid route that keeps a conversation would have to give N
+  itself; there is none today.

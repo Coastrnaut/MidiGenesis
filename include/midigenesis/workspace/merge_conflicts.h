@@ -32,6 +32,8 @@ struct ConflictRow {
     std::vector<ConflictChoice> options;   // allowed choices, KeepCurrent first
 };
 
+// The plain sentence of a MG-384 reason code; an unknown code comes back as it is.
+std::string conflictReasonText(const std::string& reason);
 // Rows of every conflict, in the staged order. Never fails.
 std::vector<ConflictRow> conflictRows(const StagedMerge& staged);
 // Plain one-line rendering of one side of an item.

@@ -52,7 +52,7 @@ set(MG_GATE_RESERVED_DOCS "")
 
 # --- full: governance.* that test the process and experiment tools (exact names after "governance.") --------
 # MG-4465, MG-4573, MG-4535, MG-4574: page promise texts, CI docs only (their specs: "new CI docs test").
-set(MG_GATE_FULL_DOCS mg_4465_quickstart_text factory_usage_headroom_text mg_4535_keys_text factory_plan_argv_text factory_hold_before_start_text)
+set(MG_GATE_FULL_DOCS mg_4465_quickstart_text factory_usage_headroom_text mg_4535_keys_text factory_plan_argv_text factory_hold_before_start_text factory_bar_rule_text)
 set(MG_GATE_FULL_GOVERNANCE
     build_token build_token_pools build_token_reserve
     cmake_script_policy cmake_script_policy_selftest distribution gate_core_step_dropped_list
@@ -133,6 +133,8 @@ set(MG_GATE_JOINED_TESTS
     evidence.run_all_named_sealed_refused
     # MG-3811: a full run that cannot start anything still records the sealed and the paid entry as left out (one plan, one run)
     evidence.run_all_left_out_recorded
+    # MG-1833: a run whose calls differ from its frozen plan or its registration is refused (planted records only)
+    evidence.provenance_check
     # MG-5368: a run stopped at every point and resumed (3.8 to 4.5 s each, run alone). Named exception, ruling 567: the first one guards against
     # lost work and stays up to 120 s; each of the other two goes out at 30 s and then keeps a log of its own
     evidence.run_all_stopped_between_records evidence.run_all_stopped_in_record evidence.run_all_stopped_in_file

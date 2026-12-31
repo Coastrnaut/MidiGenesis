@@ -42,7 +42,7 @@ T007 stays open: the green log proves the message (RRR-003, RRR-004), but no log
 
 - [x] T008 (Red log, green log) Red run on the tests' commit and green run on the tip: quickstart.md steps 1 and 2, logs named here. The gate doesn't run this test, so a green gate is no proof
 - [x] T009 (Unchanged log; the first two tests in the green log) The resume tests that must not change pass: quickstart.md step 3 (SC-003): `evidence.run_all_resume_rerun_all`, `evidence.run_all_resume_kind`, `evidence.r7_run_all`, `evidence.run_all_named_sealed_refused`, `evidence.run_all_left_out_recorded`, `evidence.run_preflight_selftest`. A run stopped at every point is MG-5368
-- [ ] T010 The owner approves the two messages of contracts/run-all-registered-resume.md
+- [x] T010 (a text; owner's yes: C:/GIT/MidiGenesis-tmp/closeout/owner-answers-gate-17.txt, sha256 30893fbd46, typed 2026-12-30 ~21:15 EST, "approved as recommended", covering W19-W34 of C:/GIT/MidiGenesis-tmp/closeout/words-gate-28.md, sha256 b17646f7d9, rows W21 and W22 at :52-53; compared word for word with tools/evidence/runall.cpp:396-400 and contracts/run-all-registered-resume.md:11-14 at ede17c2281: equal) The owner approves the two messages of contracts/run-all-registered-resume.md
 - [x] T011 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: one row in each table) Rows for `evidence.run_all_resume_registered` in tests/test-audit.tsv and tests/governance/gate_core_step/core-step-dropped-tests.tsv, in a last commit of their own
 
 ## Dependencies

@@ -20,6 +20,7 @@
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -69,7 +70,7 @@ bool commitScore(ws::WorkspaceService& svc, const std::string& branch, const Com
     return svc.commit(r, ws::Actor::user()).ok();
 }
 
-enum class Fixture { Clean, Conflict, Locked, LockedSection, Candidate };
+enum class Fixture { Clean, Conflict, Locked, LockedSection, Candidate, Empty };
 
 struct Harness {
     ws::MemoryWorkspaceStore store;
@@ -96,6 +97,7 @@ struct Harness {
         server.emplace(std::move(r), std::move(o));
     }
     bool build(Fixture f) {
+        if (f == Fixture::Empty) return true;
         if (!commitScore(*svc, "main", song(0, 0, 0, false))) return false;
         if (!svc->createBranch("idea", ws::BranchKind::Draft, "main", ws::Actor::user()).ok()) return false;
         switch (f) {
@@ -105,6 +107,7 @@ struct Harness {
                 return commitScore(*svc, "idea", song(0, 0, 4, false)) && commitScore(*svc, "main", song(0, 0, 0, false, true), ws::ChangeKind::LockChange);
             case Fixture::LockedSection:
                 return commitScore(*svc, "idea", song(0, 0, 4, false)) && commitScore(*svc, "main", song(0, 0, 0, true), ws::ChangeKind::LockChange);
+            case Fixture::Empty: return true;
             case Fixture::Candidate: {
                 auto head = svc->snapshot("main");
                 if (!head.ok()) return false;
@@ -288,6 +291,11 @@ int checkConflicts() {
         CHECK(expected);
         auto ap = h.call("song.merge", mergeArgs("main", h.mainToken(), true));
         CHECK(refusedWith(ap, "ws.merge.conflicts"));
+        // MG-4112 FR-011: the refusal itself names the cause, once
+        const std::string cause = f == Fixture::Locked ? "Locked on the target branch; unlock it there first to take the incoming change."
+                                                       : "Changed differently on both branches since they split.";
+        const auto at = text(ap).find("nothing was written. " + cause);
+        CHECK(at != std::string::npos && text(ap).find(cause, at + 30) == std::string::npos);
         CHECK(h.mainHead() == head);
     }
     {  // a locked region (the chorus section) changed by the incoming side: since MG-655 the notes sounding in the
@@ -349,6 +357,40 @@ int checkPromote() {
     return 0;
 }
 
+// MG-4112 FR-011: main has a plan and the candidate another one; the refused song.promote says that plans are never merged.
+int checkPromoteConflict() {
+    std::fprintf(stderr, "r6_mcp_promote_merge_check: checkPromoteConflict\n");
+    std::fflush(stderr);
+    Harness h(Fixture::Empty, true);
+    CHECK(h.built);
+    const auto plan = [](int tempo) {
+        return "MGL 1\nCOMPOSITION \"Plan\"\nPPQ 96\nTEMPO " + std::to_string(tempo) +
+               "\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nHARMONY { C | Am | F | G }\n"
+               "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n";
+    };
+    auto person = ws::DocumentBridge::attach(*h.svc, "main").take();
+    CHECK(ws::compilePlan(person, {plan(100), 3, person.token(), "plan A"}).ok());
+    CHECK(h.svc->createBranch("other", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    auto other = ws::DocumentBridge::attach(*h.svc, "other").take();
+    CHECK(ws::compilePlan(other, {plan(120), 3, other.token(), "plan B"}).ok());
+    auto base = h.svc->snapshot("main");
+    CHECK(base.ok());
+    auto saved = ws::saveCandidate(*h.svc, base.value(), "assistant/plan", other.head().envelope, "assistant", "another plan");
+    CHECK(saved.ok());
+    const std::string head = h.mainHead();
+    Json a = Json::object();
+    a["candidate_revision"] = Json(saved->revision.str());
+    a["candidate_hash"] = Json(saved->hash);
+    a["into"] = Json("main");
+    a["base_revision"] = Json(h.mainToken());
+    a["apply"] = Json(true);
+    const Json refused = h.call("song.promote", a);
+    CHECK(refusedWith(refused, "ws.merge.conflicts"));
+    CHECK(refusedWith(refused, "Plans are never merged; the target keeps its plan."));
+    CHECK(h.mainHead() == head);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(r6_mcp_promote_merge_check) {
@@ -356,6 +398,7 @@ MG_TEST_MAIN(r6_mcp_promote_merge_check) {
     if (int r = checkMergeGranted()) return r;
     if (int r = checkConflicts()) return r;
     if (int r = checkPromote()) return r;
+    if (int r = checkPromoteConflict()) return r;
     std::printf("r6_mcp_promote_merge_check: OK\n");
     return 0;
 }

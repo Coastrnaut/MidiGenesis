@@ -61,7 +61,7 @@ First the list and story 1; it already ends the false success in the tools. Then
 ## Phase 7: Convergence
 
 - [ ] T022 After a build, make the same tool calls, best of n, lab arm and benchmark cell without a swap with the program from before and with the new one, and compare the whole answers (without random ids and times); today the tests only show that the field is absent, per SC-002, FR-010, US1/AC4, US2/AC4, US3/AC3 (partial)
-- [ ] T023 Show in a whole evolution that a phrase written again by its named engine loses the old entry (src/evolution/evolution.cpp, after `mutate`), or record why this cannot come up; today only the function and the named bars are tested, per FR-007, US2/AC3 (partial)
+- [x] T023 (gate 38, run 20261231T112840Z at 61ca852466: core.engine_that_played.evolution Passed; independent reader: yes, engine_that_played_check.cpp:669-722, read at 61ca852466, C:/GIT/MidiGenesis-tmp/closeout/reads-night-2-fixed-g38.md, sha256 79f3ca3148, section 34.2) Show in a whole evolution that a phrase written again by its named engine loses the old entry (src/evolution/evolution.cpp, after `mutate`), or record why this cannot come up; today only the function and the named bars are tested, per FR-007, US2/AC3 (partial)
 
 ## Phase 8: The number of swaps (ruling of 2026-12-23, FR-014 to FR-017)
 
@@ -78,7 +78,7 @@ First the list and story 1; it already ends the false success in the tools. Then
 
 ## Phase 9: Convergence
 
-- [ ] T032 Show in the search that a version whose edit was refused gives no number (src/mcp/tools/evolution_tools.cpp, `carriedOut`), or record that no gene can lead to a refused edit, per SC-005 (partial)
+- [x] T032 (gate 38, run 20261231T112840Z at 61ca852466: core.engine_that_played.search_tool Passed; independent reader: yes, engine_that_played_check.cpp:567-594, read at 61ca852466, C:/GIT/MidiGenesis-tmp/closeout/reads-night-2-fixed-g38.md, sha256 79f3ca3148, section 34.2) Show in the search that a version whose edit was refused gives no number (src/mcp/tools/evolution_tools.cpp, `carriedOut`), or record that no gene can lead to a refused edit, per SC-005 (partial)
 
 ## Phase 10: The whole-song draft (fault found by the independent reader)
 
@@ -92,7 +92,7 @@ First the list and story 1; it already ends the false success in the tools. Then
 
 ## Phase 11: Convergence
 
-- [ ] T038 After a build, find a draft in which a kept review round changes a swap (new engine, or the swap gone) and show it through the tool; today the step is tested on the review itself and on the tool with a round in another section, per FR-004 (partial)
+- [ ] T038 After a build, find a draft in which a kept review round changes a swap (new engine, or the swap gone) and show it through the tool; today the step is tested on the review itself and on the tool with a round in another section, per FR-004 (partial) (found 2026-12-31, test written: `chorale`, `A:3,B:5`, seed 3: comp_block plays the chords in bars 1 to 3, after the first round only in bars 2 and 3, after the third nowhere; the only one among 78 drafts with a swap, 59 presets, 3 forms, seeds 7, 1 and 3, program of fc642405e1)
 
 ## Phase 12: Convergence
 
@@ -101,4 +101,4 @@ First the list and story 1; it already ends the false success in the tools. Then
 
 ## Phase 13: Convergence
 
-- [ ] T041 Give the offline benchmark report (bench::runBenchmark, src/evolution/comparative_benchmark.cpp:873) a product entry point, or record why the cells are written only by the test program tests/tools/compare_tool.cpp, per FR-008, SC-001 (partial)
+- [ ] T041 Give the offline benchmark report (bench::runBenchmark, src/evolution/comparative_benchmark.cpp:873) a product entry point, or record why the cells are written only by the test program tests/tools/compare_tool.cpp, per FR-008, SC-001 (partial) (reason recorded 2026-12-31 in research.md, decision 9; an outside reader closes it)

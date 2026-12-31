@@ -60,3 +60,8 @@ MVP = US1 (both routes, rates). Then US2 (oracle judging and the planted runner)
 
 - T001 was waived by the lead later the same day; T013 was closed later the same day from the CI full run. RESUME.md was never written, so the unchanged-file check and regex result were not recorded there (the two files are unchanged on main and the feature tests passed in gate 4c).
 - T014 open: tests/core_standalone/lab_propose_fuzz_check.cpp has no network or process-start guard (SC-004 partial).
+
+As built for T014 (2026-12-31, branch fix/night-holds): backlog.cap_0069.sc004_propose_fuzz_offline watches the real command
+from outside with `mg_repo_check offline-probe watch` (tests/core_standalone/lab_propose_fuzz_offline.cmake): 1 program, 0
+connections, 0 listeners. A planted command that starts a second program must be seen. The connection tables are sampled every
+few milliseconds, so a connection shorter than that could be missed.

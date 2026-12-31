@@ -81,6 +81,7 @@ public:
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
     std::optional<ai::ProviderFailure> refusalBeforeSend(const ai::StructuredRequest& req) const override {  // MG-4314
         return inner_.refusalBeforeSend(req);
     }
@@ -523,6 +524,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     const int callsLeft = budget.maxCalls - prov.calls;
     if (tools && tools->cancelled()) return failWith("the session was cancelled; nothing sent", kFallbackCancelled);
     if (tools && caps.toolUse && callsLeft >= kMinRoleToolTurns) {
+        tools->setTrackNamesShared(provider.sharesTrackNames());  // MG-4315: the setting of the filter that this request passes
         std::vector<ai::ClientTool> offered = tools->clientTools(answerSchema);
         if (!offered.empty()) {
             std::vector<std::string> names;

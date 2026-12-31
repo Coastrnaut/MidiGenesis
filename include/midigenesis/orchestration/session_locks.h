@@ -39,6 +39,7 @@ public:
     std::optional<ai::ProviderFailure> refusalBeforeSend(const ai::StructuredRequest& req) const override;  // MG-4314: with the paragraph
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
 
 private:
     ai::StructuredRequest noted(ai::StructuredRequest req) const;

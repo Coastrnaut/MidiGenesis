@@ -195,7 +195,7 @@ const char* kSessionPlan =
     "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
     "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK DRUMS { ENGINE drums_rock; ROLE drums; CHANNEL 10 }\n";
 void waitIdle(ComposerSessionService& s) {
-    QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning(), 60000);
+    QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning() && !s.endNotToldYet(), 60000);
     QCoreApplication::processEvents();
 }
 int firstApprovable(const ComposerSessionService& s) {
@@ -481,9 +481,9 @@ class Mg4147ApprovalDraft : public QObject {
             if (afterStart && !afterStart(doc)) return false;
             QElapsedTimer t;
             t.start();
-            while (svc.isRunning() && t.elapsed() < 120000) QTest::qWait(20);
+            while ((svc.isRunning() || svc.endNotToldYet()) && t.elapsed() < 120000) QTest::qWait(20);
             QCoreApplication::processEvents();
-            return !svc.isRunning();
+            return !svc.isRunning() && !svc.endNotToldYet();
         }
         std::function<bool(StudioDocument&)> afterStart;  // MG-4319: what the person does right after pressing Resume
         int rowOf(const ComposerSessionService& svc) const {
@@ -546,10 +546,10 @@ class Mg4147ApprovalDraft : public QObject {
             if (!svc.resumeRun(std::make_shared<ResumeResponder>(-1))) return false;
             QElapsedTimer t;
             t.start();
-            while (svc.isRunning() && t.elapsed() < 120000) QTest::qWait(20);
+            while ((svc.isRunning() || svc.endNotToldYet()) && t.elapsed() < 120000) QTest::qWait(20);
             QCoreApplication::processEvents();
             (void)doc;
-            return !svc.isRunning();
+            return !svc.isRunning() && !svc.endNotToldYet();
         };
         // Copy A: the row the resumed run shows and the draft it stores for it.
         ws::RevisionEnvelope otherNotes;

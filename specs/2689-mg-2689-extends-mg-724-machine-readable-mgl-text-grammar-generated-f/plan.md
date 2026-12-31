@@ -14,7 +14,7 @@ prompts do not change.
 
 - Language: C++20, mg_core only (no Qt, no mg_mcp). CMake test registration in tests/mgl/CMakeLists.txt.
 - Inputs: `grammarProductions()` and `grammarRhsTerms()` (include/midigenesis/mgl/grammar_export.h:45, :54),
-  `modelReferenceLintClean()` (include/midigenesis/mgl/examples.h:56), docs/mgl/grammar.md read from
+  `modelReferenceLintClean()` (include/midigenesis/mgl/examples.h), docs/mgl/grammar.md read from
   `${PROJECT_SOURCE_DIR}`.
 - Output: one line per statement and `mgl_model_reference_statements: OK`; non-zero exit on any failure.
 - No provider, no network, no file writes. Runtime well under 1 s.
@@ -23,7 +23,7 @@ prompts do not change.
 
 - include/midigenesis/mgl/grammar_export.h:24-35 `GrammarProduction` (name, kind, rhs, ...); :45 `grammarProductions()`;
   :50-54 `GrammarTerm {quote, text}` and `grammarRhsTerms(rhs)` (quote `"` keyword, `'` contextual word, 0 a production
-  name). The `statement` production's rhs is 18 production names separated by `|`
+  name). The `statement` production's rhs is 19 production names separated by `|` (18 when this was planned; CUE came with grammar revision 9, MG-2339)
   (docs/mgl/grammar/mgl-1.grammar.json): composition, genre, style, channels, arrange, ppq, pickup, tempo, key, scale,
   tuning, meter, section, harmony, theme, phrase, track, patch. Each of those starts with one quoted keyword
   (`"COMPOSITION"`, `'GENRE'`, `'STYLE'`, `'CHANNELS'`, `'ARRANGE'`, `"PPQ"`, `"PICKUP"`, `"TEMPO"`, `"KEY"`,
@@ -50,10 +50,10 @@ prompts do not change.
 
 ## Design
 
-1. **Recorded list** (FR-003): in include/midigenesis/mgl/examples.h add
+1. **Recorded list** (FR-003): in include/midigenesis/mgl/reference_coverage.h (a header of its own) add
    `struct GrammarPageOnlyStatement { std::string keyword; std::string reason; };` and
    `const std::vector<GrammarPageOnlyStatement>& referenceGrammarPageOnly();`; define it in src/mgl/examples.cpp with the
-   four entries (reason: the plan prompt byte budget; the statement is in docs/mgl/grammar.md). It is not used by
+   five entries, CHANNELS, ARRANGE, SCALE, TUNING and CUE (reason: the plan prompt byte budget; the statement is in docs/mgl/grammar.md). It is not used by
    `referenceText`, so the reference bytes stay the same (FR-006).
 2. **Check** (FR-001..005), all in the new test file tests/mgl/model_reference_statements_check.cpp:
    - `statementKeywords(productions)`: terms of the `statement` rhs with quote 0 (production names), each mapped to the
@@ -92,8 +92,8 @@ prompts do not change.
 ## Project Structure
 
 ```text
-include/midigenesis/mgl/examples.h        # + GrammarPageOnlyStatement, referenceGrammarPageOnly()
-src/mgl/examples.cpp                      # + the four-entry list
+include/midigenesis/mgl/reference_coverage.h  # GrammarPageOnlyStatement, referenceGrammarPageOnly()
+src/mgl/examples.cpp                      # + the five-entry list
 tests/mgl/model_reference_statements_check.cpp   # new
 tests/mgl/CMakeLists.txt                  # + registration
 ```

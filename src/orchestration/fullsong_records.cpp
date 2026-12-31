@@ -20,6 +20,8 @@ namespace fs = std::filesystem;
 namespace {
 
 std::optional<std::string> readFile(const fs::path& p) {
+    std::error_code ec;
+    if (fs::is_directory(p, ec)) return std::nullopt;  // Linux and macOS open a folder as a file and throw at the first read; Windows doesn't open it
     std::ifstream f(p, std::ios::binary);
     if (!f) return std::nullopt;
     return std::string(std::istreambuf_iterator<char>(f), {});

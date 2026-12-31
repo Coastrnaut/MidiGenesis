@@ -12,9 +12,10 @@ AC-1/AC-2.
 
 ## Technical Context
 
-**Language/Version**: C++20, Qt-free mg_repo_check | **Testing**: existing `governance.r6_repo_check_batch_parity`
-(real records) and the batch-parity self-test run by `governance.r6_repo_check_helpers` | **Platform**: Windows,
-Linux, macOS | **Constraints**: no parity record, registration, CTest name or pass pattern change
+**Language/Version**: C++20, Qt-free mg_repo_check | **Testing**: `backlog.mg_2738.sc001_real_records_covered`
+(real records, `batch-parity --negatives`) and `backlog.mg_2738.ac01_negative_needs_a_reason` (the batch-parity self-test); the first plan's
+`governance.r6_repo_check_batch_parity` was retired at cf1b87619f | **Platform**: Windows,
+Linux, macOS | **Constraints**: no parity record change; existing registrations, CTest names and pass patterns stay, two are added (FR-005)
 
 ## Constitution Check
 
@@ -23,6 +24,7 @@ Qt-free C++ tooling; offline; no Python. Pass.
 ## Project Structure
 
 ```text
-tools/repo_check/checks/batch_parity.cpp   rules + planted records
+tools/repo_check/checks/batch_parity.cpp   rules + planted records, --negatives (the rules on the committed records)
+tests/repo_check/batches/mg-2738.cmake     the two registrations
 specs/2738-.../trace.md                    AC-1..AC-3 trace
 ```

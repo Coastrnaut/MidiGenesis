@@ -430,6 +430,7 @@ public:
     StructuredResponse send(const StructuredRequest& req) override;  // never throws
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
 
 private:
     ModelProvider& inner_;

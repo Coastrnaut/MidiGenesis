@@ -28,6 +28,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <mutex>
+#include <thread>
 
 #include "document.h"
 #include "mainwindow.h"
@@ -40,6 +41,7 @@
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "notification_area.h"
+#include "opening_progress.h"
 #include "start_screen.h"
 #include "studio_shell.h"
 
@@ -577,6 +579,73 @@ private slots:
         QVERIFY(!QDir(song).exists(QString::fromLatin1(ws::kMigrationBackupDirectoryName)));  // no safety copy
         qInfo("mg4049 ac08: during the check: '%s' [%s], %d event ticks, second open: %s; open: %s", qPrintable(label),
               qPrintable(cancelText), ticks, second.error().code.c_str(), st.error().code.c_str());
+    }
+
+    // The window comes up by itself while the person may be typing: Space, Enter, a letter and an early Escape end nothing. Cancel is still
+    // reached with Tab and Space, and an Escape later on ends the open.
+    void strayKeysDoNotCancel() {
+        for (const bool escape : {false, true}) {
+            QTemporaryDir d;
+            const QString song = d.filePath("song.mgworkspace");
+            makeSong(d, song);
+            std::atomic<bool> release{false};
+            StudioDocument::setSongCheckHoldForTest([&] {
+                for (int i = 0; i < 4000 && !release; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            });
+            struct Unhold {
+                ~Unhold() { StudioDocument::setSongCheckHoldForTest({}); }
+            } unhold;
+            MainWindow w(opts(d, QString()));
+            settle();
+            int ticks = 0;
+            bool strayFocus = false, strayEnded = false, tabReached = false, ended = false;
+            QTimer poll;
+            poll.setInterval(50);
+            QObject::connect(&poll, &QTimer::timeout, &w, [&] {
+                OpeningProgress* dlg = nullptr;
+                for (QWidget* top : QApplication::topLevelWidgets())
+                    if (auto* p = dynamic_cast<OpeningProgress*>(top); p && p->isVisible()) dlg = p;
+                auto* cancel = dlg ? dlg->findChild<QPushButton*>() : nullptr;
+                if (!cancel || !cancel->isVisible()) return;
+                ++ticks;
+                if (ticks == 1) {
+                    dlg->escapeWaitsMs = 600000;  // the second in which Escape doesn't count, however slow this computer is
+                    strayFocus = dlg->focusWidget() == cancel;
+                    for (const Qt::Key key : {Qt::Key_A, Qt::Key_Space, Qt::Key_Return, Qt::Key_Enter, Qt::Key_Escape}) {
+                        QWidget* to = dlg->focusWidget();
+                        QTest::keyClick(to ? to : dlg, key);
+                    }
+                    strayEnded = !dlg->isVisible() || dlg->wasCanceled();
+                    if (strayEnded) release = true;
+                } else if (ticks == 2) {
+                    if (escape) {
+                        dlg->escapeWaitsMs = 0;
+                        QTest::keyClick(dlg, Qt::Key_Escape);
+                    } else {
+#ifdef Q_OS_MACOS
+                        cancel->setFocus(Qt::TabFocusReason);  // Tab goes to buttons there only when the system is set to it
+#else
+                        QTest::keyClick(dlg, Qt::Key_Tab);
+#endif
+                        tabReached = dlg->focusWidget() == cancel;
+                        QTest::keyClick(cancel, Qt::Key_Space);
+                    }
+                    ended = dlg->wasCanceled();
+                    release = true;
+                }
+            });
+            poll.start();
+            const Status st = w.openSongWorkspace(song, QStringLiteral("Song"));
+            poll.stop();
+            QVERIFY2(!strayFocus, "Cancel has the focus when the window comes up");
+            QVERIFY2(!strayEnded, "a stray key ended the open");
+            QCOMPARE(ticks >= 2, true);
+            QVERIFY2(escape || tabReached, "Tab doesn't reach Cancel");
+            QVERIFY2(ended, escape ? "Escape later on doesn't cancel" : "Space on Cancel doesn't cancel");
+            QVERIFY(!st.ok());
+            QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("doc.open.cancelled"));
+            QVERIFY(!w.document()->attached());
+        }
     }
 
     // Reader K: the New Song ways (quick start, the AI new song window) attach a song through the document, not through
