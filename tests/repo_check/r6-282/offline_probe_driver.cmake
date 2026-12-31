@@ -138,6 +138,13 @@ if(skipped MATCHES "^[0-9]+$")
     set(ok TRUE)
 endif()
 check(ok "quiet: the record counts the processes it left out for an unreadable start time (pids_skipped ${skipped})")
+string(JSON kind ERROR_VARIABLE e TYPE "${out}" skipped_endpoints)
+string(JSON told ERROR_VARIABLE e2 TYPE "${out}" undecided)
+set(ok FALSE)
+if(kind STREQUAL "ARRAY" AND told STREQUAL "NULL")
+    set(ok TRUE)
+endif()
+check(ok "quiet: the record lists the skipped processes' endpoints, and nothing is undecided (${kind}, ${told})")
 
 # ---- 5. expected-exit mismatch is not ok even without endpoints; an expected non-zero exit is ok
 probe(watch --timeout 30 -- ${child} exit 3)

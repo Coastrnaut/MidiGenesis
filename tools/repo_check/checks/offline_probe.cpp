@@ -15,14 +15,17 @@
 // Observer: while the command runs, the connection tables (TCP IPv4/IPv6 with owner pid, UDP IPv4/IPv6) are sampled
 // every 5 ms and every row owned by the process or one of its descendants is recorded. A process that names a watched one
 // as its parent but whose start time cannot be read is not taken in; the record (pids_skipped) and the case lines (skipped=)
-// count those, so a real grandchild that went unwatched is seen. A non-loopback remote endpoint, a
-// listener on a non-loopback address or a UDP socket bound to a non-loopback address is a violation (every endpoint is
+// count those, so a real grandchild that went unwatched is seen. Its endpoints stand apart (skipped_endpoints) and fail the
+// case only when one breaks the case's own rule. The process tree is walked every 10 samples and at once when a sample shows a
+// process that no earlier one showed.
+// A non-loopback remote endpoint, a listener on a non-loopback address or a UDP socket bound to a non-loopback address is a violation (every endpoint is
 // one with --deny-loopback). MG-3079 listener rule (--deny-listeners; on for the smoke's MCP step): every listening TCP
 // socket and every bound UDP socket is a violation on any address, loopback included, because MG-184 promises the MCP
 // server uses standard input and output only; a loopback client connection stays allowed. Blocking: the standard proxy variables point at a local sink that counts and refuses every
 // connection; provider-key, token, secret and proxy variables are stripped from child environments (only their count
 // is reported; values are never read out). Limit: a connection opened and closed entirely between two samples outside
-// the proxy path can be missed. The operating-system calls live in offline_probe_os_windows.cpp / _posix.cpp (plan A1).
+// the proxy path can be missed, and one of a process that ends, or whose parent ends, before the tree is walked.
+// The operating-system calls live in offline_probe_os_windows.cpp / _posix.cpp (plan A1).
 // Exit codes: 0 clean, 1 violation/failed check, 2 observer unavailable or usage error.
 // The smoke's --package-zip mode moved to cmake/release_regression.cmake (extraction with CMake, then --origin package).
 #include <algorithm>
@@ -56,7 +59,9 @@ constexpr double kSamplePeriodS = 0.005;
 constexpr int kPidRefreshEvery = 10;
 constexpr double kClientHoldS = 0.4;  // the client child holds its connection this long, as the seeded child does
 const char* const kLimits =
-    "polling observer: a connection opened and closed between two samples outside the proxy path can be missed";
+    "polling observer: a connection opened and closed between two samples outside the proxy path can be missed, and so can one of "
+    "a process that ends, or whose parent ends, before the process tree is walked (at once when a sample shows a new process, "
+    "else every 10 samples)";
 const std::vector<std::string> kScrubFragments = {"API_KEY", "ANTHROPIC", "OPENAI", "LMSTUDIO", "TOKEN", "SECRET", "PROXY", "CLAUDE"};
 const std::vector<std::string> kProxyNames = {"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"};
 const char* const kPreAcceptanceFlag = "--smoke-offer-pending";
@@ -185,15 +190,22 @@ Findings findingsOf(const std::vector<Value>& seen, const std::set<unsigned long
     for (const auto& e : seen) {
         const bool own = std::any_of(pids.begin(), pids.end(),
                                      [&](unsigned long p) { return py::eq(e["pid"], Value::integer(static_cast<long long>(p))); });
-        if (!own) continue;
-        f.endpoints.push(e);
-        if (isViolation(e["class"].str(), isListener(e["proto"].str(), e["state"].str()), allowLoopback, denyListeners)) f.violations.push(e);
+        const bool breaks = isViolation(e["class"].str(), isListener(e["proto"].str(), e["state"].str()), allowLoopback, denyListeners);
+        (own ? f.endpoints : f.skippedEndpoints).push(e);
+        if (breaks && own) f.violations.push(e);
+        if (breaks && !own && f.undecided.empty())
+            f.undecided = "could not tell whether process " + py::str(e["pid"]) + " belongs to the program; it held " + e["proto"].str() + " " +
+                          e["state"].str() + " " + e["local"].str() + " -> " + e["remote"].str();
     }
     return f;
 }
 
 // Whether a sample shows a process that no earlier sample showed (known takes them in), so that the tree must be walked now.
-bool showsNewProcess(const std::vector<off::Row>& /*rows*/, std::set<unsigned long>& /*known*/) { return false; }
+bool showsNewProcess(const std::vector<off::Row>& rows, std::set<unsigned long>& known) {
+    bool shown = false;
+    for (const auto& r : rows) shown = known.insert(r.pid).second || shown;
+    return shown;
+}
 
 // ---- environment ---------------------------------------------------------------------------------------------------
 std::string upper(std::string s) {
@@ -308,22 +320,26 @@ Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long 
     std::condition_variable cv;
     bool stop = false;
     std::thread sampler([&] {
+        std::set<unsigned long> known;  // every process that a sample showed
         for (int i = 0;; ++i) {
             {
                 std::unique_lock<std::mutex> lk(mu);
                 if (stop) return;
             }
             try {
-                if (i % kPidRefreshEvery == 0) {
+                // The rows first, then the tree: a process that has just opened its first socket is judged at once, not at the
+                // next regular walk. The regular walk stays for processes without a socket and for reused process ids.
+                const auto rows = tables.rows();
+                const bool shown = showsNewProcess(rows, known);
+                if (shown || i % kPidRefreshEvery == 0) {
                     const off::Walk d = tables.descendants(proc.pid(), proc.startTime());
                     std::lock_guard<std::mutex> lk(mu);
                     pids.insert(d.pids.begin(), d.pids.end());
                     skipped.insert(d.skipped.begin(), d.skipped.end());
                 }
-                const auto rows = tables.rows();
                 std::lock_guard<std::mutex> lk(mu);
                 for (const auto& r : rows) {
-                    if (!pids.count(r.pid)) continue;
+                    if (!pids.count(r.pid) && !skipped.count(r.pid)) continue;
                     auto key = std::make_tuple(r.proto, r.pid, r.local, r.lport, r.remote, r.rport);
                     if (std::find(keys.begin(), keys.end(), key) != keys.end()) continue;
                     keys.push_back(key);
@@ -361,7 +377,8 @@ Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long 
     const long long exitCode = proc.exitCode();
     for (const auto p : pids) skipped.erase(p);  // taken in by another sample
     const Findings found = findingsOf(seen, pids, allowLoopback, denyListeners);
-    const bool ok = !timedOut && !error && samples > 0 && exitCode == expectExit && found.violations.items().empty();
+    const bool ok = !timedOut && !error && samples > 0 && exitCode == expectExit && found.violations.items().empty() &&
+                    found.undecided.empty();
     Value argvOut = Value::array();
     for (std::size_t i = 0; i < argv.size(); ++i) argvOut.push(Value::string(i == 0 ? baseName(argv[0]) : argv[i]));
     const double dur = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
@@ -377,6 +394,8 @@ Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long 
     rec.set("pids_skipped", Value::integer(static_cast<long long>(skipped.size())));
     rec.set("endpoints", found.endpoints);
     rec.set("violations", found.violations);
+    rec.set("skipped_endpoints", found.skippedEndpoints);
+    rec.set("undecided", found.undecided.empty() ? Value() : Value::string(found.undecided));
     rec.set("allow_loopback", Value::boolean(allowLoopback));
     if (denyListeners) rec.set("deny_listeners", Value::boolean(true));  // MG-3079: absent when off (reports unchanged)
     rec.set("duration_s", Value::real(py::round(dur, 3)));
@@ -556,7 +575,9 @@ int smoke(const Context& /*ctx*/, const Opts& o) {
             const bool ok = full["ok"].boolean();
             std::cout << "[" << (ok ? "ok" : "FAIL") << "] " << s.label << " exit=" << py::str(full["exit_code"])
                       << " samples=" << py::str(full["samples"]) << " endpoints=" << full["endpoints"].items().size()
-                      << " violations=" << full["violations"].items().size() << " skipped=" << py::str(full["pids_skipped"]) << "\n";
+                      << " violations=" << full["violations"].items().size() << " skipped=" << py::str(full["pids_skipped"])
+                      << " skipped_endpoints=" << full["skipped_endpoints"].items().size() << "\n";
+            if (full["undecided"].isStr()) std::cout << "  " << full["undecided"].str() << "\n";
             if (!ok) {
                 std::cout << "  stdout: " << tail200(full, "stdout_tail") << "\n";
                 std::cout << "  stderr: " << tail200(full, "stderr_tail") << "\n";
@@ -608,6 +629,8 @@ std::pair<bool, std::string> preAcceptanceVerdict(const Value& rec, long long pr
     if (!py::eq(ec, Value::integer(0))) return {false, "studio exit code " + py::str(ec)};
     const Value v = rec.get("violations");
     if (v.truthy()) return {false, std::to_string(v.size()) + " outbound endpoint(s) before acceptance"};
+    const Value undecided = rec.get("undecided");
+    if (undecided.truthy()) return {false, py::str(undecided)};
     if (proxyAttempts) return {false, std::to_string(proxyAttempts) + " proxy attempt(s) before acceptance"};
     std::vector<std::string> lines;
     for (const auto& ln : pySplitlines(py::str(rec.get("stdout_tail", Value::string(""))))) {
@@ -685,7 +708,8 @@ int preAcceptance(const Opts& o) {
         if (ln.rfind(kStatePrefix, 0) == 0) state.push_back(ln);
     std::cout << "studio " << kPreAcceptanceFlag << ": exit=" << py::str(rec["exit_code"]) << " samples=" << py::str(rec["samples"])
               << " endpoints=" << rec["endpoints"].items().size() << " violations=" << rec["violations"].items().size()
-              << " proxy_attempts=" << attempts << " skipped=" << py::str(rec["pids_skipped"]) << "\n";
+              << " proxy_attempts=" << attempts << " skipped=" << py::str(rec["pids_skipped"])
+              << " skipped_endpoints=" << rec["skipped_endpoints"].items().size() << "\n";
     if (!state.empty()) std::cout << state.back() << "\n";
     if (passed) {
         std::cout << "pre-acceptance: NO OUTBOUND CONNECTION (offer pending; 0 violations, 0 proxy attempts)\n";
@@ -762,8 +786,9 @@ int mcpListeners(const Context& ctx, const Opts& o) {
     for (const auto& r : results) {
         std::cout << "[" << (r.ok ? "ok" : "FAIL") << "] " << r.name << " exit=" << py::str(r.rec["exit_code"])
                   << " samples=" << py::str(r.rec["samples"]) << " endpoints=" << r.rec["endpoints"].items().size()
-                  << " violations=" << r.rec["violations"].items().size() << " skipped=" << py::str(r.rec["pids_skipped"]) << "\n";
-        if (!r.ok && failed.empty()) failed = r.name + ": " + r.why;
+                  << " violations=" << r.rec["violations"].items().size() << " skipped=" << py::str(r.rec["pids_skipped"])
+                  << " skipped_endpoints=" << r.rec["skipped_endpoints"].items().size() << "\n";
+        if (!r.ok && failed.empty()) failed = r.name + ": " + (r.rec["undecided"].isStr() ? r.rec["undecided"].str() : r.why);
         if (r.rec["observer_error"].isStr()) throw off::Unavailable(r.rec["observer_error"].str());
     }
     if (!failed.empty()) {

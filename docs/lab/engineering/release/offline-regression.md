@@ -36,7 +36,8 @@ package, package-check and offline-smoke steps run with TEMP and TMP set to the 
 and UDP IPv4/IPv6, rows with the owning process id) every 5 ms, keeping rows owned by the command or any of its
 descendants. Violations: a non-loopback remote endpoint, a listener on a non-loopback address, or a UDP socket
 bound to a non-loopback address. A process that names a watched one as its parent but whose start time cannot be read is not
-taken in; `pids_skipped` in the report and `skipped=` in the command's line count those. No administrator rights, firewall rules, drivers or packet capture are used.
+taken in; `pids_skipped` in the report and `skipped=` in the command's line count those. Its endpoints are listed apart (`skipped_endpoints`). They fail the command only when one
+would be a violation, with the line "could not tell whether process N belongs to the program". No administrator rights, firewall rules, drivers or packet capture are used.
 
 Smoke commands (package origin unless noted): `midigenesis --version`, `catalog`, `generate` → `validate` →
 `export` in a temporary directory; a full MCP stdio session through `tests/scripts/mcp_end_to_end.cpp`
@@ -51,7 +52,9 @@ every connection, `NO_PROXY` is empty, and inherited variables whose names conta
 The verdict `offline` needs every command to exit as expected with samples > 0, zero violations and zero proxy
 attempts.
 
-**Limit**: polling can miss a connection opened and closed entirely between two samples outside the proxy path.
+**Limit**: polling can miss a connection opened and closed entirely between two samples outside the proxy path. The process
+tree is walked every 10 samples (about 50 ms), and at once when a sample shows a process that no earlier sample showed. A
+process that ends, or whose parent ends, before that walk cannot be traced to the command, and its connection is missed.
 The 5 ms period and the proxy sink reduce this blind spot; they do not remove it. Commands that finish in a few
 milliseconds (`--version`, `catalog`, `validate`) are often observed in a single sample; each command's sample
 count is recorded in `offline-smoke.json` (`samples`) so the strength of the observation is visible, and longer
