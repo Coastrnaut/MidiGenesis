@@ -499,7 +499,7 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
         req.proposed.score = std::move(song);
         req.kind = ChangeKind::LockChange;
         req.reason = adds ? "marked private" : change.settle ? "settled the private marks" : "removed a private mark";
-        auto c = writeCommit(w, req, caller, true);
+        auto c = writeCommit(w, req, caller, StepKind::PrivateMarks);
         if (!c.ok()) {
             if (c.error().code == "ws.service.noop") continue;
             return c.error();

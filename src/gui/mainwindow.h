@@ -333,7 +333,15 @@ public:
     // MG-349: verifies `backupDir` completely and restores it into the new folder `target` (never over anything).
     // Returns one plain sentence (success with the number of versions, or the refusal reason). Used by File > Restore
     // Backup as New Workspace... after its two folder prompts.
-    QString restoreBackup(const QString& backupDir, const QString& target);
+    // `code`, when given, gets the code of a refusal (empty: restored).
+    QString restoreBackup(const QString& backupDir, const QString& target, QString* code = nullptr);
+    // MG-5385: the same with its message; a restore that is refused because the copy is damaged offers salvage beside the refusal.
+    void restoreInteractive(const QString& backupDir, const QString& target);
+    // MG-5385: after the person's yes, makes the new song folder `target` from the versions of the damaged song or copy in `folder` that
+    // can still be read, and shows the report. `refusal` is what a restore said before. False: nothing was made.
+    bool salvageInteractive(const QString& folder, const QString& target, const QString& refusal = {});
+    // MG-5385: the report of the salvage that made the open song; false when there is none.
+    bool showSalvageReport();
     // MG-1394: asks which copy to restore when the open song has copies from before a file upgrade; an empty folder means
     // that the person chooses a backup folder. False: cancelled.
     bool chooseUpgradeCopy(QString* folder);

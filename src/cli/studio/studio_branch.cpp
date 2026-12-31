@@ -16,10 +16,12 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/orchestration/restore_difference.h"
 #include "midigenesis/workspace/album_record.h"
 #include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/diff_locks.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/history_search.h"
 #include "midigenesis/workspace/merge_action.h"
@@ -181,9 +183,44 @@ Result<Json> cmdBranchSwitch(Invocation& inv) {
 }
 
 // ---------------- branch diff ----------------
+// MG-3017: --request-tracks "3,5" (track numbers) and --request-bars FROM-TO (from 1, both included, FROM <= TO).
+Result<std::optional<DiffRequest>> diffRequestOf(const Json& params) {
+    const bool hasTracks = params["request_tracks"].isString(), hasBars = params["request_bars"].isString();
+    if (!hasTracks && !hasBars) return std::optional<DiffRequest>{};
+    DiffRequest r;
+    if (hasTracks) {
+        const std::string text = params["request_tracks"].asString();
+        std::size_t at = 0;
+        while (at <= text.size()) {
+            const std::size_t comma = std::min(text.find(',', at), text.size());
+            std::string item = text.substr(at, comma - at);
+            while (!item.empty() && item.front() == ' ') item.erase(item.begin());
+            while (!item.empty() && item.back() == ' ') item.pop_back();
+            if (item.empty() || item.size() > 19 || item.find_first_not_of("0123456789") != std::string::npos)
+                return Result<std::optional<DiffRequest>>::fail("studio.usage.request", "--request-tracks takes track numbers separated by commas, such as 3,5; nothing was compared");
+            r.tracks.push_back(std::stoull(item));
+            at = comma + 1;
+        }
+    }
+    if (hasBars) {
+        const std::string text = params["request_bars"].asString();
+        auto bars = parseMergeBars(text);
+        const std::size_t dash = text.find('-');
+        const bool reversed = bars.ok() && dash != std::string::npos && text.substr(0, dash).find_first_not_of(" 0123456789") == std::string::npos &&
+                              !text.substr(0, dash).empty() && std::stoll(text.substr(0, dash)) != bars->first;
+        if (!bars.ok() || reversed)
+            return Result<std::optional<DiffRequest>>::fail("studio.usage.request", "--request-bars takes FROM-TO with 1 <= FROM <= TO, such as 9-16; nothing was compared");
+        r.fromBar = bars->first;
+        r.toBar = bars->second;
+    }
+    return std::optional<DiffRequest>{r};
+}
+
 Result<Json> cmdBranchDiff(Invocation& inv) {
     const std::string from = str(inv.params, "from");
     const std::string to = inv.params["to"].isString() ? inv.params["to"].asString() : inv.branch();
+    auto request = diffRequestOf(inv.params);  // MG-3017: a bad request is refused before anything is compared
+    if (!request.ok()) return Result<Json>(request.error());
     // Both versions are read once: the counts, the note list and the bars describe the same two versions even when a
     // branch moves on while the command runs (MG-1789 FR-005).
     auto a = resolveVersionRef(inv.service, from);
@@ -212,6 +249,16 @@ Result<Json> cmdBranchDiff(Invocation& inv) {
     c["song"] = Json(static_cast<std::uint64_t>(v.song.size()));
     out["counts"] = c;
     out["summary"] = v.summary();
+    {  // MG-3017: locked material of the older version, and the person's request (read only)
+        if (request.value()) {
+            auto scope = requestScope(*request.value(), a->envelope.score, b->envelope.score);
+            if (!scope.ok()) return Result<Json>::fail("studio.usage.request", scope.error().message + "; nothing was compared");
+        }
+        const DiffLocks locks = checkLocksAndRequest(a->envelope.score, b->envelope.score, request.value());
+        out["locks"] = diffLocksJson(locks);
+        out["region_locks_not_checked"] = locks.regionLocks ? Json(static_cast<std::uint64_t>(*locks.regionLocks)) : Json(nullptr);
+        if (locks.request) out["request"] = diffRequestJson(*locks.request);
+    }
     // MG-1789: --notes adds the changed notes of the same comparison and a per-bar note F1; without it the output is
     // unchanged. Read only.
     if (inv.params["notes"].asBool(false)) {
@@ -413,6 +460,10 @@ Result<Json> cmdRevisionShow(Invocation& inv) {
     out["tracks"] = Json(static_cast<std::uint64_t>(snap->envelope.score.tracks.size()));
     out["notes"] = Json(notes);
     if (const auto album = shownAlbum(inv); album && album->trackOf(r.branch.str())) out["album"] = ws::albumOfBranch(*album, r.branch.str());
+    if (meta->operation == "undo" || meta->operation == "redo") {  // MG-5376
+        const auto action = meta->operation == "undo" ? orch::RestoreAction::Undo : orch::RestoreAction::Redo;
+        out["note_difference"] = orch::noteDifferenceJson(action, orch::undoDifference(inv.service, r.id.str(), action));
+    }
     return out;
 }
 
@@ -655,9 +706,11 @@ void addBranchCommands(Registry& r) {
     add(r, "branch diff", "compare two versions (--from REF [--to REF], default the head of --branch) by stable identity", false,
         {0, 1, 2, 3, 4, 5, 7}, cmdBranchDiff,
         info(closed(branch + ", " + strProp("from", 256, kRefDesc) + ", " + strProp("to", 256, kRefDesc) +
-                        R"js(, "notes": {"type": "boolean", "description": "also list every changed note and a note F1 per bar (MG-1789, --notes)"})js",
+                        R"js(, "notes": {"type": "boolean", "description": "also list every changed note and a note F1 per bar (MG-1789, --notes)"})js" + ", " +
+                        strProp("request_tracks", 4096, "MG-3017: the requested tracks, track numbers separated by commas (as branch merge --track)") + ", " +
+                        strProp("request_bars", 32, "MG-3017: the requested bars FROM-TO (from 1, both included)"),
                     "\"from\""),
-             R"({"type": "object", "required": ["from", "to", "from_hash", "to_hash", "empty", "counts", "summary"], "properties": {
+             R"({"type": "object", "required": ["from", "to", "from_hash", "to_hash", "empty", "counts", "summary", "locks", "region_locks_not_checked"], "properties": {
                 "from": {"type": "string"}, "to": {"type": "string"}, "from_hash": {"type": "string"}, "to_hash": {"type": "string"},
                 "empty": {"type": "boolean"}, "counts": {"type": "object"}, "summary": {"type": "string"},
                 "notes": {"type": "array", "items": {"type": "object", "required": ["id", "kind", "track", "bar", "beat", "fields"],
@@ -667,7 +720,22 @@ void addBranchCommands(Registry& r) {
                 "bars": {"type": "array", "items": {"type": "object", "required": ["bar", "from_notes", "to_notes", "matched", "f1"], "properties": {
                     "bar": {"type": "integer"}, "from_notes": {"type": "integer"}, "to_notes": {"type": "integer"}, "matched": {"type": "integer"},
                     "f1": {"type": "number"}}}},
-                "f1_rule": {"type": "string"}}})",
+                "f1_rule": {"type": "string"},
+                "locks": {"type": "array", "description": "MG-3017: every track, note, chord and section locked in the older version; region locks are only counted. state speaks of notes and controller events, and of a chord's or section's own fields; subject then identity ascending",
+                    "items": {"type": "object", "required": ["subject", "identity", "state", "notes_changed", "controls_changed"], "properties": {
+                        "subject": {"type": "string", "enum": ["track", "note", "chord", "section"]}, "identity": {"type": "string"},
+                        "state": {"type": "string", "enum": ["identical", "changed", "removed"]},
+                        "notes_changed": {"type": "integer"}, "controls_changed": {"type": "integer"},
+                        "settings_changed": {"type": "array", "items": {"type": "string", "enum": ["locked", "muted", "solo", "group", "name", "program", "channel", "other"]},
+                            "description": "tracks only: the changed track settings"}}}},
+                "region_locks_not_checked": {"description": "MG-3017: the number of region locks of the older version, or null when they can't be read"},
+                "request": {"type": "object", "description": "MG-3017, only with --request-tracks or --request-bars; bars null when only tracks were named",
+                    "required": ["tracks", "bars", "changed_inside", "took_effect", "changed_outside", "outside", "more", "other_changes"], "properties": {
+                        "tracks": {"type": "array", "items": {"type": "integer"}}, "bars": {"description": "[FROM, TO], or null when only tracks were named"}, "changed_inside": {"type": "integer"}, "took_effect": {"type": "boolean"},
+                        "changed_outside": {"type": "integer", "description": "notes and controller events only; other_changes names what else changed"},
+                        "other_changes": {"type": "array", "items": {"type": "string", "enum": ["tempo", "metre", "key", "chords", "sections", "tracks"]}}, "more": {"type": "integer"},
+                        "outside": {"type": "array", "items": {"type": "object", "required": ["track", "bar"], "properties": {
+                            "track": {"type": "integer"}, "bar": {"type": "integer"}}}}}}}})",
              "read", {{{"studio", "branch", "diff", "--from", "main", "--to", "main", "--input", "{song}", "--json"}, 0, "identical versions give an empty diff"},
                       {{"studio", "branch", "diff", "--from", "main", "--to", "main", "--notes", "--input", "{song}", "--json"}, 0,
                        "list the changed notes and a note F1 per bar (none changed: every bar 1.0)"}}));
@@ -724,6 +792,7 @@ void addBranchCommands(Registry& r) {
                 "draft": {"type": "object", "description": "MG-4147: only for an approval naming its draft: revision, hash"},
                 "draft_role": {"type": "string"}, "draft_model": {"type": "string"}, "edited": {"type": "boolean"},
                 "created_at": {"type": "string"}, "tracks": {"type": "integer"}, "notes": {"type": "integer"},
+                "note_difference": {"type": "object", "description": "MG-5376: only for a version made by undo or redo: action, before, after, applied, and the ids of the added, removed and changed notes; when a version can't be read, action and an error with code and message"},
                 "album": {"type": "object", "description": "MG-3038: only for a track of the workspace's album: id, title, track, track_title, position"}}})",
              "read", {{{"studio", "revision", "show", "--input", "{song}", "--json"}, 0, "facts of the head of main"}}));
 

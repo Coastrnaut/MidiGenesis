@@ -80,6 +80,14 @@ target_link_libraries(workspace_lock_override_actor_check PRIVATE mg_core)
 mg_apply_flags(workspace_lock_override_actor_check)
 add_test(NAME core.workspace_lock_override_actor COMMAND mg_core_tests workspace_lock_override_actor_check)
 set_tests_properties(core.workspace_lock_override_actor PROPERTIES PASS_REGULAR_EXPRESSION "workspace_lock_override_actor_check: OK")
+
+# MG-1622 (CAP-0225 AC-4): an agent session's command line can't clear a lock, or go back to before it, without the override flag;
+# with it the version names the agent session. The refusal with the flag is MG-4632.
+mg_test_program(mg_core_tests agent_lock_guard_check core_standalone/agent_lock_guard_check.cpp)
+target_link_libraries(agent_lock_guard_check PRIVATE mg_core)
+mg_apply_flags(agent_lock_guard_check)
+add_test(NAME backlog.cap_0225.ac04_agent_cannot_change_lock COMMAND mg_core_tests agent_lock_guard_check)
+set_tests_properties(backlog.cap_0225.ac04_agent_cannot_change_lock PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "agent_lock_guard_check: OK")
 # MG-4688: going back by the person never changes material locked at the head (Qt-free).
 mg_test_program(mg_core_tests workspace_lock_going_back_check core_standalone/workspace_lock_going_back_check.cpp)
 target_link_libraries(workspace_lock_going_back_check PRIVATE mg_core)

@@ -173,6 +173,7 @@ Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view br
                             " task(s) were interrupted and wait for your Resume; nothing runs until you choose");
     }
     if (unchecked) s.reasons.push_back("the saved drafts could not be checked (" + unchecked->message + ")");
+    s.unreadableSessions = unreadable;
     for (const auto& code : unreadable) s.reasons.push_back("an orchestration session could not be read (" + code + ")");
     if (!s.pendingDecisions.empty())
         s.reasons.push_back(std::to_string(s.pendingDecisions.size()) +

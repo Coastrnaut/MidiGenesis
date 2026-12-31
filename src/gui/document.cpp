@@ -1999,6 +1999,13 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     return true;
 }
 
+Result<std::optional<ws::SalvageReport>> StudioDocument::salvageReport() const {
+    if (!ws_) return std::optional<ws::SalvageReport>();
+    auto reader = ws_->store->read();
+    if (!reader.ok()) return reader.error();
+    return ws::storedSalvageReport(*reader.value());
+}
+
 const ws::RecoveryScan* StudioDocument::recoveryScan() const { return scan_.get(); }
 
 QString StudioDocument::recoverySummary() const {

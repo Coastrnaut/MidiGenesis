@@ -2536,6 +2536,17 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # The progress window appears after 500 ms: these two depend on time and run alone.
     set_tests_properties(backlog.mg4049.ac08_check_shows_progress test_mg4049_damaged_song_guard PROPERTIES RUN_SERIAL TRUE)
+    # MG-5385: salvage restore in the window (tests/gui/test_mg5385_salvage_window.cpp, offscreen; it damages its own copy of a song).
+    target_link_libraries(test_mg5385_salvage_window PRIVATE mg_workspace_qt Qt6::Sql)
+    foreach(_sv "refused_restore_offers_salvage;refusedRestoreOffersSalvage" "report_names_what_was_lost;reportNamesWhatWasLost"
+                "refused_salvage_leaves_nothing;refusedSalvageLeavesNothing" "report_by_keyboard;reportByKeyboard"
+                "missing_versions_are_named;missingVersionsAreNamedAsFarAsKnown" "every_line_of_the_report;everyLineOfTheReport")
+        list(GET _sv 0 _sv_name)
+        list(GET _sv 1 _sv_slot)
+        add_test(NAME backlog.mg_5385.${_sv_name} COMMAND mg_studio_tests test_mg5385_salvage_window ${_sv_slot})
+        set_tests_properties(backlog.mg_5385.${_sv_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4856: opening never creates a song (tests/gui/test_mg4856_opening_is_safe.cpp, offscreen; folders in a temporary directory).
     target_link_libraries(test_mg4856_opening_is_safe PRIVATE mg_workspace_qt Qt6::Sql)
     foreach(_op "ac01_recent_song_refused;recentSongRefused" "ac02_start_with_folder_refused;startWithFolderRefused"
@@ -2944,6 +2955,17 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _cb 1 _cb_slot)
         add_test(NAME backlog.mg_5350.${_cb_name} COMMAND mg_studio_tests test_mg5350_changed_branch ${_cb_slot})
         set_tests_properties(backlog.mg_5350.${_cb_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-5379: Promote candidate shows the changed notes and the conflicts before the choice (offscreen; no model).
+    foreach(_pw "list_before_the_choice;listBeforeTheChoice" "whole_draft_is_listed;wholeDraftIsListed" "conflicts_are_those_of_staging;conflictsAreThoseOfStaging"
+                "unchecked_conflicts_are_said;uncheckedConflictsAreSaid" "enter_and_esc_choose_nothing;enterAndEscChooseNothing"
+                "branch_moves_on;branchMovesOn" "long_list_by_keyboard;longListByKeyboard"
+                "incomplete_list_is_said;incompleteListIsSaid" "own_edits_are_said;ownEditsAreSaid")
+        list(GET _pw 0 _pw_name)
+        list(GET _pw 1 _pw_slot)
+        add_test(NAME backlog.mg_5379.${_pw_name} COMMAND mg_studio_tests test_mg5379_promote_window ${_pw_slot})
+        set_tests_properties(backlog.mg_5379.${_pw_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-5370: Accept the candidate (A/B page) and Accept part (candidate decisions) do the same (offscreen; no model).

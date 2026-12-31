@@ -33,6 +33,7 @@
 #include "accessible_alerts.h"
 #include "pianoroll_accessible.h"  // MG-2522
 #include "pianoroll_raster.h"
+#include "promote_dialog.h"
 #include "promotion_notice.h"
 #include "button_space_guard.h"
 #include "shortcut_help.h"
@@ -104,6 +105,7 @@
 
 #include "candidate_decisions_panel.h"
 #include "changed_branch.h"
+#include "salvage_dialog.h"
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/outbound_summary.h"
@@ -1249,8 +1251,20 @@ void MainWindow::buildMenus() {
         const QString target = QFileDialog::getSaveFileName(this, tr("New song workspace folder"), QString(), QString(), nullptr,
                                                             QFileDialog::DontConfirmOverwrite);
         if (target.isEmpty()) return;
-        QMessageBox::information(this, tr("Restore backup"), restoreBackup(backup, target));
+        restoreInteractive(backup, target);
     })->setStatusTip(tr("Check a backup completely and restore it into a new song workspace folder"));
+    // MG-5385: the window part of salvage restore (MG-1641).
+    act(file, tr("Sal&vage Damaged Song..."), "actionSalvageSong", QKeySequence(), [this] {
+        const bool damagedHere = doc_->attached() && !doc_->songDamage().problems.isEmpty();
+        const QString folder = QFileDialog::getExistingDirectory(this, tr("Folder of the damaged song or backup"), damagedHere ? doc_->workspaceFolder() : QString());
+        if (folder.isEmpty()) return;
+        const QString target = QFileDialog::getSaveFileName(this, tr("New song workspace folder"), QString(), QString(), nullptr,
+                                                            QFileDialog::DontConfirmOverwrite);
+        if (!target.isEmpty()) (void)salvageInteractive(folder, target);
+    })->setStatusTip(tr("Make a new song from the versions of a damaged song that can still be read"));
+    act(file, tr("Sa&lvage Report..."), "actionSalvageReport", QKeySequence(), [this] {
+        (void)showSalvageReport();
+    })->setStatusTip(tr("Show again what was saved and what was lost when this song was made by a salvage restore"));
     // MG-353: one portable file of the whole song (verified; transcripts excluded; never replaces a file).
     act(file, tr("Export Portable &Archive..."), "actionExportArchive", QKeySequence(), [this] {
         if (!doc_->attached()) {
@@ -2698,6 +2712,7 @@ void MainWindow::announceSongDamage() {
     if (more > 0) text += tr(" (and %n more)", nullptr, more);
     text += tr(". Nothing is stored into it. You can look at it here (read-only), restore a backup as a new workspace "
                "(File > Restore Backup as New Workspace) or save a recovery copy (Edit > Save Recovery Copy).");
+    text += tr(" Without a good backup, File > Salvage Damaged Song makes a new song from the versions that can still be read.");  // MG-5385
     if (damage.damagedNewest) text += tr(" The newest version is damaged; showing version %1.").arg(damage.shownRevision);
     statusBar()->showMessage(status);
     QTimer::singleShot(0, this, [this, status, text] {
@@ -4067,14 +4082,55 @@ bool MainWindow::chooseUpgradeCopy(QString* folder) {
     return true;
 }
 
-QString MainWindow::restoreBackup(const QString& backupDir, const QString& target) {
+QString MainWindow::restoreBackup(const QString& backupDir, const QString& target, QString* code) {
     auto r = ws::restoreCopyAsNewWorkspace(backupDir.toStdString(), target.toStdString(), ws::kDatabaseFileName, ws::sqliteStoreOpener());
+    if (code) *code = r.ok() ? QString() : QString::fromStdString(r.error().code);
     if (!r.ok())
         return tr("The backup was not restored (%1): %2 Nothing was created and the open song is unchanged.")
             .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));
     return tr("Restored %1 checked versions into a new song workspace folder. Open it as a song workspace to continue there; "
               "the open song is unchanged.")
         .arg(static_cast<qulonglong>(r.value().versionsChecked));
+}
+
+void MainWindow::restoreInteractive(const QString& backupDir, const QString& target) {
+    QString code;
+    const QString said = restoreBackup(backupDir, target, &code);
+    if (damagedCopy(code) && !salvageSource(backupDir).isEmpty()) (void)salvageInteractive(backupDir, target, said);
+    else QMessageBox::information(this, tr("Restore backup"), said);
+}
+
+bool MainWindow::salvageInteractive(const QString& folder, const QString& target, const QString& refusal) {
+    const QString source = salvageSource(folder);
+    if (source.isEmpty()) {
+        QMessageBox::information(this, tr("Salvage restore"), tr("There is no song file in this folder. Nothing was created."));
+        return false;
+    }
+    if (!askSalvage(this, refusal)) return false;
+    const auto r = ws::salvageAsNewWorkspace(source.toStdString(), target.toStdString(), ws::kDatabaseFileName, ws::sqliteStoreOpener());
+    if (!r.ok()) {
+        QMessageBox::information(this, tr("Salvage restore"),
+                                 tr("Nothing was salvaged (%1): %2. No song was created and the damaged song is unchanged.")
+                                     .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message)));
+        return false;
+    }
+    SalvageReportDialog(salvageReportText(r.value()) + "\n\n" +
+                            tr("Open the new song as a song workspace to continue there. File > Salvage Report shows this list again."),
+                        this)
+        .exec();
+    return true;
+}
+
+bool MainWindow::showSalvageReport() {
+    const auto r = doc_->salvageReport();
+    if (r.ok() && r->has_value()) {
+        SalvageReportDialog(salvageReportText(r->value()), this).exec();
+        return true;
+    }
+    QMessageBox::information(this, tr("Salvage report"),
+                             r.ok() ? tr("This song was not made by a salvage restore.")
+                                    : tr("The report can't be shown (%1): %2").arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message)));
+    return false;
 }
 
 // MG-348: per-user backup policy (application settings), the first scheduled backup check and the 60 s timer.
@@ -4199,15 +4255,26 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
     }
     const auto chosen = entries.at(index);
     QString how = mode;
-    if (how.isEmpty()) {
-        const QStringList modes{tr("Keep as a named alternative"), tr("Stage into the active branch")};
-        bool okPressed = false;
-        const QString picked = QInputDialog::getItem(this, tr("Promote candidate"), tr("How to promote:"), modes, 0, false, &okPressed);
-        if (!okPressed) return false;
-        how = picked == modes.at(0) ? QStringLiteral("alternative") : QStringLiteral("stage");
-    }
+    ws::RevisionId listedFor;  // MG-5379: the version of the branch that the shown list of changes and conflicts was made for
+    // The person's own unsaved edits are stored after the choice (or by the autosave while the list is open): that is said, too.
+    const bool ownEdits = doc_->displayToken() != doc_->committedRevisionToken();
+    const ws::RevisionId shownFirst = shownVersion(*doc_->bridge()).id;
+    const auto ownEditsStored = [&] { return ownEdits && shownVersion(*doc_->bridge()).id != shownFirst; };
+    const auto askHow = [&](const QString& whyAgain) {
+        const PromotionList list = promotionList(*doc_->workspaceService(), chosen.revision, chosen.hash,
+                                                 QString::fromStdString(doc_->bridge()->branchId().str()), doc_->activeBranch());
+        listedFor = list.branchVersion;
+        PromoteDialog dialog(chosen.text, list.text, whyAgain, this);
+        dialog.exec();
+        if (dialog.choice().isEmpty())
+            statusBar()->showMessage(ownEditsStored() ? tr("Not promoted. Your own unsaved changes were saved as a new version; nothing else was changed.")
+                                                      : tr("Not promoted. Nothing was changed."));
+        return dialog.choice();
+    };
+    if (how.isEmpty()) how = askHow(QString());
+    if (how.isEmpty()) return false;
     QString why;
-    if (how == "alternative") {
+    const auto keepAsAlternative = [&] {
         QString name = alternative;
         if (name.isEmpty()) {
             bool okPressed = false;
@@ -4220,7 +4287,8 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
         }
         statusBar()->showMessage(tr("Kept as alternative \"%1\"; the song itself is unchanged.").arg(name.trimmed()));
         return true;
-    }
+    };
+    if (how == "alternative") return keepAsAlternative();
     const auto refused = [&] {
         statusBar()->showMessage(tr("Not accepted (%1): %2").arg(doc_->lastErrorCode(), why));
         return false;
@@ -4229,11 +4297,21 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
     // MG-5350: another writer's changes since the person saw the branch are named in the question. A yes counts for the version that
     // it was asked about only: when a newer one is there at the store, nothing is stored and the newer change is asked.
     SeenVersion seen = shownVersion(*doc_->bridge());
-    for (bool ask = mode.isEmpty();; ask = false) {
+    for (bool ask = mode.isEmpty();;) {
         auto staged = doc_->stagePromotion(chosen.revision, chosen.hash, &why);
         if (!staged) {
             statusBar()->showMessage(tr("Cannot stage (%1): %2").arg(doc_->lastErrorCode(), why));
             return false;
+        }
+        if (mode.isEmpty() && staged->merge.currentRevision != listedFor) {  // MG-5379: a newer version than the person's list is for
+            const bool mine = ownEditsStored() && doc_->activeBranchIsAt(shownVersion(*doc_->bridge()).id);
+            how = askHow((mine ? tr("Your own unsaved changes were saved first, so branch %1 has a new version. This is the new list.")
+                               : tr("Branch %1 changed since this list was made. This is the new list."))
+                             .arg(doc_->activeBranch()));
+            if (how.isEmpty()) return false;
+            if (how == "alternative") return keepAsAlternative();
+            ask = true;
+            continue;
         }
         if (!staged->merge.clean()) {
             statusBar()->showMessage(tr("The candidate conflicts with the current song in %1 place(s); use Merge from branch to resolve them.")
@@ -4261,6 +4339,7 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
         seen = preparedVersion(staged->merge);
         if (doc_->acceptPromotion(*staged, tr("promote candidate"), &why)) break;
         if (doc_->lastErrorCode() != QLatin1String("ws.service.stale") || doc_->activeBranchIsAt(seen.id)) return refused();
+        ask = false;
     }
     QString done = tr("Candidate accepted as a new version; the candidate itself is kept unchanged.");
     if (const QString note = doc_->lastPromotionNote(); !note.isEmpty()) done += " " + note;  // MG-4112 (reader K)

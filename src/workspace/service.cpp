@@ -546,7 +546,7 @@ Result<Snapshot> WorkspaceService::snapshotAt(std::string_view revision) {
 
 Result<RevisionEnvelope> WorkspaceService::envelopeAt(StoreReader& reader, const RevisionRecord& revision) { return loadEnvelope(reader, revision); }
 
-Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, const ChangeRequest& req, const Actor& caller, bool privateStep) {
+Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, const ChangeRequest& req, const Actor& caller, StepKind stepKind) {
     using R = Result<Prepared>;
     if (auto s = checkActor(caller); !s.ok()) return s.error();
     if (req.reason.size() > kMaxReasonBytes || req.scope.size() > kMaxScopeBytes)
@@ -624,7 +624,8 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
     // Locks: only a person's explicit lock change (or undo/redo/restore of one) may change the lock summary; locked
     // material that stays locked must be unchanged.
     // The rule itself is shared with classic songs (lock_rule.h, MG-3931).
-    const LockDelta locks = lockDelta(base->score, req.proposed.score);
+    // MG-1641: a stored copy names no lock here, so that the rule below finds none.
+    const LockDelta locks = stepKind == StepKind::StoredCopy ? LockDelta{} : lockDelta(base->score, req.proposed.score);
     const LockStep step = isRestoreKind(req.kind)                ? LockStep::GoingBack
                           : req.kind == ChangeKind::LockChange ? LockStep::LockChange
                           : req.kind == ChangeKind::MglCompile ? LockStep::PlanCompile
@@ -715,7 +716,7 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
             return R::fail("ws.service.restore", "the proposed content differs from the restored version");
     }
     // MG-4303: no change loses a private mark; only the person's own step on the marks removes one.
-    if (!privateStep) {
+    if (stepKind == StepKind::Change) {
         auto kept = keepMarks(rd, info_.id, req, caller, base->score, parents);
         if (!kept.ok()) return kept.error();
         if (kept.value()) {
@@ -781,6 +782,15 @@ Result<StagedChange> WorkspaceService::stage(const ChangeRequest& request, const
     return StagedChange{p->branch, p->head.id, tokenOf(p->head), p->encoded.envelope.hash, p->noop, request.kind};
 }
 
+Result<CommitResult> WorkspaceService::commitStoredCopy(const ChangeRequest& request, const Actor& caller) {
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto c = writeCommit(*tx.value(), request, caller, StepKind::StoredCopy);
+    if (!c.ok()) return c.error();
+    if (auto s = tx.value()->commit(); !s.ok()) return s.error();
+    return c;
+}
+
 Result<CommitResult> WorkspaceService::commit(const ChangeRequest& request, const Actor& caller) {
     using R = Result<CommitResult>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
@@ -834,7 +844,7 @@ Result<std::vector<CommitResult>> WorkspaceService::writeSequence(StoreTransacti
     return out;
 }
 
-Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, bool privateStep) {
+Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, StepKind step) {
     using R = Result<CommitResult>;
     auto revId = ids_->next<IdKind::Revision>();
     auto evtId = ids_->next<IdKind::Event>();
@@ -847,7 +857,7 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
         decId = d.value();
     }
     // Compare-and-commit: the head is re-read inside the single write transaction.
-    auto p = prepare(w, request, caller, privateStep);
+    auto p = prepare(w, request, caller, step);
     if (!p.ok()) return p.error();
     if (p->noop && !isRestoreKind(request.kind) && request.kind != ChangeKind::Merge)
         return R::fail("ws.service.noop", "the change does not alter the version");

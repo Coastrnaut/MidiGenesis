@@ -16,8 +16,10 @@
 
 #include "midigenesis/core/text.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
+#include "midigenesis/orchestration/restore_difference.h"
 #include "midigenesis/workspace/decided_drafts.h"
 #include "midigenesis/workspace/merge_action.h"
+#include "midigenesis/workspace/proposal_change.h"
 #include "midigenesis/workspace/stale_edit.h"
 #include "midigenesis/workspace/stale_parts.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -117,13 +119,21 @@ Result<ProposalRecord> findToDecide(Invocation& inv) {
 }
 
 // ---------------- list / show ----------------
+// MG-3014: the one report both list and show give: the record (its decision in `state`, as before) and, apart from it, what
+// the candidate changes against its base. Computed on read, never stored (the event payload stays proposalJson).
+Json proposalReport(Invocation& inv, const ProposalRecord& p) {
+    Json j = proposalJson(p);
+    j["change"] = ws::proposalChangeJson(ws::proposalChange(inv.service, p.baseRevision, p.id));
+    return j;
+}
+
 R cmdProposalsList(Invocation& inv) {
     auto all = listedProposals(inv);
     if (!all.ok()) return all.error();
     const std::string state = str(inv.params, "state");
     Json list = Json::array();
     for (const auto& p : all.value())
-        if (state.empty() || p.state == state) list.push(proposalJson(p));
+        if (state.empty() || p.state == state) list.push(proposalReport(inv, p));
     Json out = Json::object();
     out["count"] = Json(static_cast<std::uint64_t>(list.size()));
     out["proposals"] = list;
@@ -133,7 +143,7 @@ R cmdProposalsList(Invocation& inv) {
 R cmdProposalsShow(Invocation& inv) {
     auto p = findProposal(inv);
     if (!p.ok()) return p.error();
-    return proposalJson(p.value());
+    return proposalReport(inv, p.value());
 }
 
 // ---------------- check (MG-3050) ----------------
@@ -324,6 +334,7 @@ R cmdProposalsReject(Invocation& inv) {
     Json out = Json::object();
     out["proposal"] = proposalJson(p);
     out["state"] = inv.dryRun ? "staged" : "rejected";
+    out["note_difference"] = orch::noteDifferenceJson(orch::RestoreAction::Reject, orch::rejectDifference(inv.service, p.baseRevision, p.id));  // MG-5376
     return out;
 }
 
@@ -342,7 +353,8 @@ constexpr const char* kProposalItem =
         "candidate_branch": {"type": "string"}, "candidate_hash": {"type": "string"}, "tool": {"type": "string"},
         "state": {"type": "string", "enum": ["staged", "accepted", "rejected"]}, "at": {"type": "string"}, "reason": {"type": "string"},
         "accepted_revision": {"type": "string"}, "budget_session": {"type": "string"},
-        "provider_attempts": {"type": "array", "items": {"type": "string"}}}})J";
+        "provider_attempts": {"type": "array", "items": {"type": "string"}},
+        "change": {"type": "object", "description": "MG-3014 (list and show only): what the candidate changes against its base, apart from the decision: kind (notes, sound, both, other, nothing, unknown), base, notes, sound_tracks (track, fields), other, song_fields, reason (unknown only)"}}})J";
 
 std::string closed(const std::string& props, const char* required = nullptr) {
     std::string s = R"J({"type": "object", "additionalProperties": false, )J";
@@ -611,7 +623,8 @@ void addProposalCommands(Registry& r) {
                         R"J(, "reason": {"type": "string", "maxLength": 500, "description": "why the proposal is rejected (optional)"})J",
                     "\"args\""),
              std::string(R"J({"type": "object", "required": ["proposal", "state"], "properties": {"proposal": )J") + item +
-                 R"J(, "state": {"type": "string"}}})J",
+                 R"J(, "state": {"type": "string"},
+                 "note_difference": {"type": "object", "description": "MG-5376: what the proposal would have changed, against the version it was made on; applied is false: action, before, after, applied, and the ids of the added, removed and changed notes; when a version can't be read, action and an error with code and message"}}})J",
              "write",
              {{{"studio", "proposals", "reject", "rev_00000000-0000-0000-0000-000000000000", "--input", "{song}", "--json"}, 2,
                "an unknown proposal id is a usage error; nothing is recorded"}}));

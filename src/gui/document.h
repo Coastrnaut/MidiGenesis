@@ -41,6 +41,7 @@
 #include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/unreadable_drafts.h"
+#include "midigenesis/workspace/salvage_restore.h"
 #include "midigenesis/pianoroll/scoped_undo.h"
 
 class QTimer;
@@ -213,6 +214,8 @@ public:
         bool cancelRequested = false;  // Cancel was pressed while the check ran (the open then ends, nothing stored)
     };
     const SongDamage& songDamage() const { return damage_; }
+    // MG-5385: the stored report of the salvage that made the open song; none for any other song or without one. Reads only.
+    Result<std::optional<ws::SalvageReport>> salvageReport() const;
     // MG-4049 (FR-007): called about every 20 ms while the open's integrity check runs; the window shows its progress
     // ("Checking the song file", Cancel) and handles input there. Returning true asks to cancel: the open ends after the
     // check as doc.open.cancelled, nothing stored. The open phases are still reported once each (MG-550).

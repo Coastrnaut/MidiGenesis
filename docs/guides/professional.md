@@ -240,6 +240,11 @@ ways on: look at it here, restore a backup as a new workspace, or save a recover
 version wrote is not opened and not changed; restore a backup as a new workspace. If the newest version is damaged,
 the newest readable one is shown and named.
 
+Without a good backup, **File > Salvage Damaged Song...** makes a new song folder from the versions that can still be read. The studio offers the
+same when a restore is refused because the backup is damaged. Afterwards it lists every lost version with its number,
+branch, time and reason, the branches that start elsewhere and what isn't carried over. The damaged song isn't changed.
+Open the new song and choose **File > Salvage Report...** to read the list again.
+
 Classic `.mgproj` projects use a recovery journal instead: on start the studio asks *A recovery journal was found.
 Restore the last autosaved state?* **Yes** restores the newest valid snapshot; **No** keeps the journal and the studio asks
 again at the next start; **Discard** deletes it after you confirm. More in [troubleshooting](troubleshooting.md).
@@ -1118,7 +1123,9 @@ Tested by `backlog.mg_2609.ac01_history_replayed` and `backlog.mg_2609.ac01_firs
 #### Promote a candidate
 
 **Edit > Promote candidate...** takes a stored candidate either as a named alternative (a new branch you name) or
-stages it into the active branch after a confirmation. The candidate itself is kept unchanged; a conflict points you
+stages it into the active branch after a confirmation. Before you choose, the window lists every note that the candidate changes,
+with bar, beat and length before and after, and every conflict with the active branch with its reason. Enter and Esc
+promote nothing. If the branch changes while the list is open, you get a new list first. The candidate itself is kept unchanged; a conflict points you
 to Merge from branch. If another program changed the active branch after the window last showed it, the confirmation names the changed places.
 **Accept the candidate...** on the A/B page and **Accept part** in the Candidate decisions window name them and ask in the same way.
 
