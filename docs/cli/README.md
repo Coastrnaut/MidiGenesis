@@ -759,7 +759,7 @@ leaves them out, so that earlier approvals stay valid; there the check before ea
 plan holds only the songs that were surely never sent; the message lists them. Songs of which nobody knows whether they were sent
 are named and never taken. If some of the songs were sent from another folder, don't approve the new plan and don't
 run the old folder again, because both would send them again. Only the old run folder was looked at; songs that were sent from another one can't be seen here. Don't copy run
-folders: a copy of the old or the new folder can send the same songs again, and you pay twice. Don't lose the new folder: the old
+folders or put a backup of one back: a copy of the old or the new folder can send the same songs again, and you pay twice. Don't lose the new folder: the old
 one never sends these songs again. End every run of the old folder first, also one that hangs: it could still send its next song.
 Don't approve or run the old folder with a MidiGenesis from before this command: it doesn't know which songs were taken. When you
 approve the new plan, the file `taken-over.json` is written into the old folder first, with a copy beside it

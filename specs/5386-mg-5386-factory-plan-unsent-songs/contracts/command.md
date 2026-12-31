@@ -13,7 +13,7 @@ factory plan --arm ARM.json --pool POOL.json --run NEW_DIR --unsent-from OLD_DIR
 ```text
 taken from {old}: songs {numbers}. Approving this plan stops {old} from sending them.
 not taken, because it isn't known whether they were sent: {numbers}. Look at your account before you make them again.
-Only the old run folder was looked at; songs that were sent from another one can't be seen here. Don't copy run folders: a copy of the old or the new folder can send the same songs again, and you pay twice. Don't lose the new folder: the old one never sends these songs again. End every run of the old folder first, also one that hangs: it could still send its next song. Don't approve or run the old folder with a MidiGenesis from before this command: it doesn't know which songs were taken.
+Only the old run folder was looked at; songs that were sent from another one can't be seen here. Don't copy run folders or put a backup of one back: a copy of the old or the new folder can send the same songs again, and you pay twice. Don't lose the new folder: the old one never sends these songs again. End every run of the old folder first, also one that hangs: it could still send its next song. Don't approve or run the old folder with a MidiGenesis from before this command: it doesn't know which songs were taken.
 ```
 
 ## Refusals of the plan and of the approval (`factory.unsent_from`; nothing is written)
