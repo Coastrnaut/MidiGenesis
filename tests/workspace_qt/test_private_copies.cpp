@@ -6,6 +6,7 @@
 //   history_opened    a song with a damaged history record is closed; settling leaves it closed; the person opens it, and the record stays as it is
 //   history_original  a damaged original proves nothing about a copy, also after the person opened it
 //   history_restored  a copy of a song that was opened like this isn't open itself
+//   history_cut       events that can be read only up to a point count as a damaged record
 //   command           midigenesis_ws restore says each of these on standard error
 #include "mg_test_main.h"
 #include <QCoreApplication>
@@ -19,6 +20,7 @@
 
 #include "../core_standalone/private_canary.h"
 #include "../core_standalone/private_closed_copy.h"
+#include "../gui/mg5313_records.h"
 #include "damaged_history.h"
 #include "held_file.h"
 #include "midigenesis/ai/private_gate.h"
@@ -317,6 +319,31 @@ private slots:
         }
         QVERIFY(y.restore("copy") && pc::damageHistory(databaseIn(y.d.filePath("copy"))));
         QVERIFY(marksIn(y.d.filePath("copy")).damagedHistory);
+    }
+
+    // The song's events can be read only up to a point before the closing: as with a damaged record, and it proves nothing as an original either.
+    void history_cut() {
+        Yard y;
+        QVERIFY(y.make() && y.restore("copy") && y.restore("other"));
+        const QString folder = y.d.filePath("copy");
+        QVERIFY(closed(marksIn(folder)));
+        QString closing;
+        mg5313::setApart(folder, QString::fromLatin1(kWorkspaceRestoredEvent), &closing, 40, "judge.pair.result");
+        if (QTest::currentTestFailed()) return;
+        auto store = SqliteWorkspaceStore::open(databaseIn(folder));  // before the damage: a song that is damaged then is opened read-only
+        QVERIFY(store.ok());
+        auto s = WorkspaceService::open(*store.value());
+        QVERIFY(s.ok() && closed(s->presentPrivateMarks().marks));
+        mg5313::Broken list(folder, closing);
+        QVERIFY(list.works());
+        const auto now = s->presentPrivateMarks().marks;
+        const auto no = mg::ai::privateRefusal(now);
+        QVERIFY(now.damagedHistory && no && no->message.find(pc::kDamagedWords) != std::string::npos);
+        auto other = SqliteWorkspaceStore::open(databaseIn(y.d.filePath("other")));
+        QVERIFY(other.ok());
+        auto o = WorkspaceService::open(*other.value());
+        QVERIFY(o.ok() && !o->takePrivateMarksOf(*store.value(), Actor::user()).ok());
+        QVERIFY(list.putBack() && closed(s->presentPrivateMarks().marks));
     }
 
     void command() {

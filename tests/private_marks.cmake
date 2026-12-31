@@ -13,6 +13,14 @@ foreach(_case life damage old history actors rebuild follow copy)
     mg_private_test(private.marks.${_case} private_marks_check ${_case})
 endforeach()
 
+# MG-4303: a read that can't tell whether something private is in the song counts as closed.
+mg_test_program(mg_core_tests private_events_check core_standalone/private_events_check.cpp)
+target_link_libraries(private_events_check PRIVATE mg_core)
+mg_apply_flags(private_events_check)
+foreach(_case cut many unknown newer)
+    mg_private_test(private.events.${_case} private_events_check ${_case})
+endforeach()
+
 # MG-4338: a marked song reaches no AI. One test for each route; stand-ins only.
 mg_test_program(mg_core_tests private_gate_check core_standalone/private_gate_check.cpp)
 target_link_libraries(private_gate_check PRIVATE mg_core)
@@ -140,7 +148,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws)
     set_target_properties(test_private_copies PROPERTIES AUTOMOC ON)
     mg_apply_flags(test_private_copies)
     add_dependencies(test_private_copies midigenesis_ws)
-    foreach(_slot damaged locked stopped not_found other_copy command history_opened history_original history_restored)
+    foreach(_slot damaged locked stopped not_found other_copy command history_opened history_original history_restored history_cut)
         mg_private_qtest(private.copies.${_slot} mg_qt_tests test_private_copies ${_slot})
     endforeach()
 endif()
