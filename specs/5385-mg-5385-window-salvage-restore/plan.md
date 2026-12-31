@@ -16,6 +16,8 @@ C++20, Qt Widgets, no new dependency. Tests in the real window, offscreen, with 
 - Offline: nothing is sent. Pass.
 - The person's song: the damaged file is only read; the yes is explicit. Pass.
 
+Checked again after the design (research.md, data-model.md, contracts): Pass, no violation.
+
 ## Decisions
 
 - One question for both ways in, so that the promise about the damaged song is written once.

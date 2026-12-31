@@ -17,6 +17,8 @@ C++20, no new dependency. Reads stored versions only. Tests: CTest, in memory an
 - Offline: nothing is sent. Pass.
 - The person's song: nothing is written beyond the decision that `proposals reject` stores today. Pass.
 
+Checked again after the design (research.md, data-model.md, contracts): Pass, no violation.
+
 ## Decisions
 
 - The field stands beside the other facts and appears only where it has a meaning (AC-4), as `restore_target` and `draft` do.

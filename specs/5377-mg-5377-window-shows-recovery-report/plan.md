@@ -16,6 +16,8 @@ C++20, Qt Widgets, no new dependency. Tests in the real window, offscreen, with 
 - Offline: nothing is sent. Pass.
 - The report reads only. Pass.
 
+Checked again after the design (research.md, data-model.md, contracts): Pass, no violation.
+
 ## Decisions
 
 - The report is made once, while the song is attached, and kept: making it each time the summary is asked for would describe a later state.
