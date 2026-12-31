@@ -2856,6 +2856,16 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_5370.${_ca_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-3022, MG-3359: the report of an accept in Develop an idea, and parts of several candidates accepted together in the
+    # candidate decisions window (tests/gui/test_window_accepts.cpp, offscreen; no model).
+    foreach(_wa "mg_3022.window_edit_report;developEditReport" "mg_3022.window_refused_report;refusedAcceptReport"
+                "mg_3359.window_combined_acceptance;combinedAcceptance" "mg_3359.window_another_writer;combinedAfterAnotherWriter")
+        list(GET _wa 0 _wa_name)
+        list(GET _wa 1 _wa_slot)
+        add_test(NAME backlog.${_wa_name} COMMAND mg_studio_tests test_window_accepts ${_wa_slot})
+        set_tests_properties(backlog.${_wa_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4749: Cancel run, Pause and Save & close stop the AI run that is sending; the saved session is checked before each
     # request (tests/gui/test_run_controls_stop_sends.cpp, offscreen; scripted mock, no network).
     target_link_libraries(test_run_controls_stop_sends PRIVATE Qt6::Sql)  # the test is another program that holds the song
