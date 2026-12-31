@@ -1574,6 +1574,16 @@ void accountCase() {
     now = ana;
     EXPECT(moveConsent(d, {}, kProject, "second-song").ok() && !r->consentCovers("second-song"));  // nothing is left to move
     EXPECT(moveConsent(d, {}, "stored-song", kProject).ok() && r->consentCovers(kProject));
+    {  // A5: another program holds the file (on Windows it can't be moved or removed then): the window's next song asks all the same
+        std::ifstream holds(file, std::ios::binary);
+        const bool moved = moveConsent(d, {}, kProject, "held-song").ok();
+#ifdef _WIN32
+        EXPECT(!moved && fs::exists(file));
+#endif
+        EXPECT(!r->consentCovers(kProject) && !make(p, o)->consentCovers(kProject) && r->consentCovers("held-song") == moved);
+        EXPECT(send().failureCode == "route.api.consent_required" && countConsents(d, {}) == std::optional<int>(moved ? 1 : 0));
+    }
+    EXPECT(r->grantConsent(kProject).ok() && r->consentCovers(kProject));  // a new yes counts
 
     // One field alone, or none: no consent for a real key. A stand-in without a key counts only a consent without an account.
     for (const char* missing : {"account_salt", "account_sha256"}) {
@@ -1581,7 +1591,13 @@ void accountCase() {
         for (const auto& [k, v] : yes.asObject())
             if (k != missing) c[k] = v;
         store(c);
+        // MG-4337: an earlier consent is asked again. It is only read: its bytes stay, and no file is added, changed or removed.
+        const fs::path common = d.parent_path() / "consent-store.json";
+        const std::string bytes = readAll(file), general = readAll(common);
+        const std::size_t files = fileCount(d);
         EXPECT(!r->consentCovers(kProject) && !make(p, options(d))->consentCovers(kProject));
+        EXPECT(send().failureCode == "route.api.consent_required");
+        EXPECT(readAll(file) == bytes && readAll(common) == general && fileCount(d) == files);
     }
     store(yes);
     EXPECT(!make(p, options(d))->consentCovers(kProject));

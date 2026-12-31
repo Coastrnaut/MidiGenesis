@@ -361,6 +361,39 @@ private slots:
         QVERIFY(r.route->moveConsent("stored", "third").ok());
         QVERIFY(!r.route->hasConsent("third"));
     }
+    // MG-4440 A5: the consent can't be moved or stored. Neither the window's next song nor the stored song counts as allowed, also when the
+    // file is back with the old entry in it; a new yes counts.
+    void consentThatCannotMoveIsForgotten() {
+        for (const bool unreadable : {false, true}) {
+            Rig r;
+            r.open();
+            const QString file = r.tmp.filePath("settings/cli-route.json");
+            QVERIFY(r.route->recordConsent("window").ok());
+            QFile f(file);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            const QByteArray before = f.readAll();
+            f.close();
+            const auto put = [&f](const QByteArray& bytes) { return f.open(QIODevice::WriteOnly) && f.write(bytes) == bytes.size() && (f.close(), true); };
+            const auto writable = f.permissions();
+            if (unreadable) QVERIFY(put("{"));
+            else QVERIFY(f.setPermissions(QFileDevice::ReadOwner | QFileDevice::ReadUser));
+            QVERIFY(!r.route->moveConsent("window", "stored").ok());
+            const auto asks = [&r] {
+                const auto p = r.route->prepare("window", r.project(), "section_edit", "You edit songs.", "make the chorus brighter", mg::ai::SongContent::noSong());
+                return p.ok() && r.route->check(p.value(), r.reading()).code == "consent.required";
+            };
+            QVERIFY(!r.route->hasConsent("window") && !r.route->hasConsent("stored"));
+            if (!unreadable) QVERIFY(asks());
+            QVERIFY(f.setPermissions(writable));
+            if (unreadable) QVERIFY(put(before));
+            QVERIFY(r.route->load().ok());
+            QVERIFY(readJson(file)["consents"].contains("window"));  // the old entry is in the file, and doesn't count
+            QVERIFY(!r.route->hasConsent("window") && !r.route->hasConsent("stored") && r.route->countConsents() == 0);
+            QVERIFY(asks());
+            QVERIFY(r.route->recordConsent("window").ok());
+            QVERIFY(r.route->hasConsent("window") && !asks());
+        }
+    }
     // MG-4365 US1: two windows with the same settings file. What the second one withdraws holds in the first one, which has the
     // old consent in its memory and writes it back; a new yes in one window counts in both. Nothing is started.
     void openWindowObeysAWithdrawalMadeElsewhere() {
