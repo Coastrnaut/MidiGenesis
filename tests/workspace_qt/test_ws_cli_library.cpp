@@ -44,8 +44,8 @@ void makeSong(const QString& dir, const std::string& title, int n) {
     }
 }
 
-// One more version on main of an existing song.
-void addVersion(const QString& dir) {
+// One more version on main of an existing song, and a second branch from it.
+void addVersionAndBranch(const QString& dir) {
     auto opened = mg::ws::openWorkspaceDirectory(u8(dir), "test-ws-cli-library");
     QVERIFY(opened.ok() && !opened->readOnly);
     auto svc = mg::ws::WorkspaceService::open(*opened->store);
@@ -63,6 +63,7 @@ void addVersion(const QString& dir) {
     change.proposed = mg::ws::envelopeFromScore(score).value();
     change.reason = "one more version";
     QVERIFY(svc->commit(change, mg::ws::Actor::user()).ok());
+    QVERIFY(svc->createBranch("Second idea", mg::ws::BranchKind::Alternative, "main", mg::ws::Actor::user()).ok());
 }
 
 using Counts = std::pair<std::int64_t, std::int64_t>;  // versions, branches
@@ -89,8 +90,8 @@ std::map<QString, Counts> placesFromJson(const mg::Json& list, const std::string
     return out;
 }
 // MG-3116: one song in two places (the original and a restored backup), one of them edited: the library list shows
-// each place's own version and branch counts, in text and JSON; a list with the newest copy's counts everywhere
-// (planted) fails the same comparison.
+// each place's own version and branch counts (4 and 2 in the edited copy, 3 and 1 in the other), in text and JSON; two
+// planted lists, the newest copy's counts everywhere and only its branch count everywhere, fail the same comparison.
 void twoPlacesJourney(const QString& tmpRoot, bool editOriginal) {
     const QString root = QDir(tmpRoot).filePath(editOriginal ? "j-original" : "j-restored");
     const QString a = QDir(root).filePath("a"), b = QDir(root).filePath("b"), index = QDir(root).filePath("songs.library.json");
@@ -109,12 +110,12 @@ void twoPlacesJourney(const QString& tmpRoot, bool editOriginal) {
         if (r.code != 0) qWarning("%s", r.out.c_str());
         return runCli({"library", "list", "--index", u8(index), "--json"}).json();
     };
-    // Before any edit both places have 3 versions.
+    // Before any edit both places have 3 versions and 1 branch.
     const auto before = placesFromJson(listJson(), id);
     QCOMPARE(before.size(), std::size_t(2));
-    for (const auto& [path, counts] : before) QCOMPARE(counts.first, std::int64_t(3));
+    for (const auto& [path, counts] : before) QVERIFY((counts == Counts{3, 1}));
 
-    addVersion(editOriginal ? song : copy);
+    addVersionAndBranch(editOriginal ? song : copy);
     const mg::Json list = listJson();
     const Out text = runCli({"library", "list", "--index", u8(index)});
     QCOMPARE(text.code, 0);
@@ -129,8 +130,8 @@ void twoPlacesJourney(const QString& tmpRoot, bool editOriginal) {
         }
     QCOMPARE(entries, std::size_t(1));
     const std::map<QString, Counts> own = {{canon(song), ownCounts(song)}, {canon(copy), ownCounts(copy)}};
-    QCOMPARE(own.at(canon(editOriginal ? song : copy)).first, std::int64_t(4));
-    QCOMPARE(own.at(canon(editOriginal ? copy : song)).first, std::int64_t(3));
+    QVERIFY((own.at(canon(editOriginal ? song : copy)) == Counts{4, 2}));
+    QVERIFY((own.at(canon(editOriginal ? copy : song)) == Counts{3, 1}));
     const auto places = placesFromJson(list, id);
     QVERIFY2(places == own, list.dump().c_str());
     for (const auto& l : list["entries"].asArray())
@@ -144,6 +145,10 @@ void twoPlacesJourney(const QString& tmpRoot, bool editOriginal) {
     std::map<QString, Counts> planted = places;
     const Counts newest = own.at(canon(editOriginal ? song : copy));
     for (auto& [path, counts] : planted) counts = newest;
+    QVERIFY(!(planted == own));
+    // planted-newest-branches: every place's own versions, but the edited copy's branch count.
+    planted = places;
+    for (auto& [path, counts] : planted) counts.second = newest.second;
     QVERIFY(!(planted == own));
 }
 }  // namespace
