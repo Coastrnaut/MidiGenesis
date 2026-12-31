@@ -110,6 +110,7 @@ the proposed changes with their roles, footprints and status, role findings, bud
   pending until you decide them.
 
 "Use the selected provider" is off unless you tick it; the session then runs on the native algorithms. With it ticked,
+the page names the AI that is asked, and
 an approved local endpoint is used directly and Claude only after you allow it in the consent dialog; if you do not,
 nothing is sent. Provider calls are limited by the session call budget. More detail:
 [composer session panel](quickstart.md#composer-session-panel-mg-221).
@@ -520,7 +521,8 @@ contain a cycle is refused. The progress map shows each task's real state; no pr
 This table is the plan of a song session. "Compose with AI steps" adopts the plan and then runs its own list of 13 roles, in
 which the harmony, percussion, counterpoint and expression specialists are not included (MG-3517). Its last message names them.
 The approval keeps the roles that you ticked. If the generation starts later with **Start generation**, also after a restart, it uses those roles. For
-a plan whose approval names no roles, the page shows the boxes and asks you first. The lead composer then takes genre and length from the Brief tab.
+a plan whose approval names no roles, the page shows the boxes and asks you first. Beside the button stands the AI that is asked now,
+and the one of the approval when it was another. If the AI changes before you press, nothing is sent and the page names both. The lead composer then takes genre and length from the Brief tab.
 
 ### Consent
 
