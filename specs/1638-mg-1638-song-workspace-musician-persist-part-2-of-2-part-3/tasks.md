@@ -35,6 +35,11 @@ editor keeps the other branch's text after a switch.
   end the notice of a broken or compiling draft when `reopenedDraft()` is gone.
 - [ ] T007 [US2] `src/gui/mainwindow.cpp` `switchBranchInteractive`: the editor gets the draft of the branch shown (FR-010).
 
+- [ ] T010 [US1] After the outside converge of 2026-12-31, tests first in `tests/gui/test_mg1638_reopened_draft.cpp`: the notice of an
+  unreadable draft goes with a switch and comes back with its branch until it is dismissed; the branch in front repeats nothing; a typed
+  text in a read-only song is not called restored. Then `announceReopenedDraft`, `leaveUnreadableDraft` and `switchBranchInteractive` in
+  `src/gui/mainwindow.cpp`.
+
 ## Phase 4: Finish
 
 - [ ] T008 Build, run the feature tests and the reruns; red on the test commit, green at the tip.
@@ -42,7 +47,7 @@ editor keeps the other branch's text after a switch.
 
 ## Dependencies
 
-T001..T003 before T004; T004 before T005; T005 before T006 and T007; T008 and T009 last.
+T001..T003 before T004; T004 before T005; T005 before T006, T007 and T010; T008 and T009 last.
 
 ## Implementation strategy
 

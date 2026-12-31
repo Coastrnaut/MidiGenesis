@@ -20,4 +20,7 @@
 Expected on the test commit (279eb4a38d): the core test does not compile (its header is missing) and the window test finds no notice. The code is
 f6fff550dc and a80293896c. The merge f618e7ba0f joined FR-010 with the repair of main by hand; it is checked for syntax only.
 
-Open: every box, for a reader or a log (T008 first), the owner's yes to the texts (T009), and an outside converge. Gaps found: none, so no task was added.
+After the outside converge (closeout/converge-group-3-outside.md, findings 3 and 7): the notice of an unreadable draft goes with a switch and comes
+back with its branch, the branch in front repeats nothing, and a typed text in a read-only song is not called restored (T010).
+
+Open: every box, for a reader or a log (T008 first), and the owner's yes to the texts (T009).

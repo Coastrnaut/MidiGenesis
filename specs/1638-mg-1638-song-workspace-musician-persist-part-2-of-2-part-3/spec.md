@@ -46,6 +46,11 @@ Taken from what the first implementation (branch of 24 December, never on main) 
 - Q: What does the editor show after a switch of branch? → A: The draft of the branch that is shown now. Until now the
   other branch's text stayed in the editor and the next keystroke stored it over this branch's draft. In a read-only song,
   text that was typed and is kept nowhere stays in the editor.
+- Q: What becomes of the notice of an unreadable draft at a switch of branch? → A: It belongs to its branch: it ends at the switch and is
+  said again when that branch is shown, without the version heard, until the person dismisses it. Dismissed, it stays away for this session
+- Q: What if the branch chosen is the one in front already? → A: Then nothing is switched and nothing is said again
+- Q: What does the notice say when the editor keeps a typed text (read-only song)? → A: That the branch has an unsaved draft and that the
+  editor keeps the typed text. It doesn't say that the draft was restored
 - Q: Which version is named when the newest one is damaged and an older one is shown? → A: The version that is shown.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -100,7 +105,8 @@ version history has the same length as before.
 - A read-only reopen (another instance holds the project) shows the same report and writes nothing.
 - A draft on another branch is reported only when that branch is opened or switched to.
 - The notice of a broken or compiling draft goes when the song has a newer version, because it names the older one. The
-  notice of an unreadable draft stays until the person dismisses it.
+  notice of an unreadable draft stays until the person dismisses it, also with a newer version; at a switch of branch it goes and comes back
+  with its own branch.
 - A draft whose stored bytes are damaged keeps the song from opening today; that is MG-4743, not this feature.
 - A song with no accepted version yet (only the first empty version) names that version as the song heard.
 - Stored workspaces written before this feature open unchanged; no field is added to any stored record.
@@ -119,8 +125,9 @@ version history has the same length as before.
 - **FR-006**: The report MUST be plain sentences with no file paths, and MUST make no network or provider call.
 - **FR-007**: Workspaces without a draft MUST open exactly as today.
 - **FR-008**: A blank draft, and one that says the same as the plan of the version shown, MUST be reported as `none`.
-- **FR-009**: The studio MUST show the report's sentence once per opening and once per switch of branch, and MUST NOT
-  replace another opening message with it.
+- **FR-009**: The studio MUST show the report's sentence once per opening and once per switch to another branch, and MUST NOT
+  replace another opening message with it. A notice MUST NOT stay when another branch is shown, and MUST NOT say that a draft was
+  restored to the editor when the editor kept a typed text. Choosing the branch in front MUST NOT say anything again.
 - **FR-010**: After a switch of branch the editor MUST hold the draft of the branch shown; no draft of either branch may be
   overwritten by the other's text.
 
@@ -138,7 +145,8 @@ version history has the same length as before.
 - **SC-003**: Version count before and after reopen is equal in all four cases.
 - **SC-004**: 0 network or provider calls during reopen (none is reachable from the code path).
 - **SC-005**: In the window, a broken draft gives exactly one notice with the report's sentence, an applied plan gives none,
-  and after switching there and back both branches still hold their own draft text.
+  and after switching there and back both branches still hold their own draft text. An unreadable draft of one branch gives no open
+  notice while the other branch is shown, and exactly one after switching back.
 
 ## Assumptions
 

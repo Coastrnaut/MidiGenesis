@@ -32,7 +32,8 @@ same request: within 25%, parts sum to the estimate, the asset is dominant first
   check, which gives the reason when one doesn't; per asset `fs::file_size` (kind "asset:<name>", text the name); part "records"
   ("Archive records") = base + content/16; `compact = request.compact`; JSON and text as in contracts/archive-estimate.md
 - [ ] T004 [US1] src/cli/studio/studio_album_export.cpp archive branch (436-458): build `request` before the dry-run
-  branch; `inv.store->read()` then `ws::estimateArchive`; refusal returned; keep the estimate; after `j` is built (483+)
+  branch; `inv.store->read()` then `ws::estimateArchive`; a failed estimate doesn't stop the export, its reason goes into the
+  answer; keep the estimate; after `j` is built (483+)
   add `j["archive_estimate"]` for format archive only; manifest unchanged; schema text at 1340-1390 lists the optional
   property
 - [ ] T005 [US1] tests/workspace_qt/archive_estimate_check.cpp (new; header "MG-1629

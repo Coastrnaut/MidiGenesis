@@ -50,8 +50,8 @@ is kept as a planted patch outside the repository; it is not run without the own
 2. **Given** a song workspace whose last session did not close normally, **When** the person declines recovery (Open
    read-only, Escape or close), **Then** nothing in the workspace is written and the recovery question appears again at
    the next open.
-3. **Given** either screen, **When** the person chooses Discard and then confirms, **Then** the journal is removed (the
-   only way it goes).
+3. **Given** the classic journal offer, **When** the person chooses Discard and then confirms, **Then** the journal is removed (the
+   only way it goes). The song workspace question has no Discard; its choices are Recover, Open read-only and Export.
 4. **Given** an answer by code that removes the journal without a question, **When** the same check looks, **Then** it reports
    the journal as gone.
 
@@ -75,7 +75,7 @@ is kept as a planted patch outside the repository; it is not run without the own
 - **FR-002**: Declining recovery of a song workspace (Open read-only, Escape, close) MUST write nothing in the workspace:
   the song database file and the session marker keep their bytes. Export writes only its exported file.
 - **FR-003**: A declined journal or workspace MUST be offered again at the next start or open.
-- **FR-004**: At the recovery screen, only a confirmed Discard MUST remove the journal. (A decision made by code, with
+- **FR-004**: At the classic journal offer, only a confirmed Discard MUST remove the journal. (A decision made by code, with
   no screen, keeps its MG-1632 meaning and is out of scope.)
 - **FR-005**: The acceptance test MUST show that its check sees a removed journal; it runs offscreen, in scratch folders, with
   no provider contact.
