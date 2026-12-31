@@ -23,6 +23,15 @@ Autonomous run: each answer is a reversible lead default, not an owner approval.
 - Q: What counts as a stage failure? → A: An error that ends the stage (the batch run or reading its merged draft fails); quarantined or conflicting windows inside a stage are not failures and keep today's counts.
 - Q: Is the salvage choice stored with the run? → A: Yes, the report's JSON gains a `stage_failure` object only when salvage was on and a stage failed; without it the JSON bytes are unchanged.
 
+### Session 2026-12-31 (checked against today's code while taking the feature over)
+
+- Q: A stage writes its parts in several groups. What happens to the groups written before the one that failed? → A: They stay
+  (they may have been paid for): their draft is named last, as unfinished, and it is the song the run ends with (FR-001).
+- Q: How do the parts of the failed group read? → A: As failed, with the error, because they may have been sent; the parts after
+  them as not asked for (FR-006).
+- Q: Can a person switch this on? → A: Not yet: no command, tool or window sets it. That needs an MG id of its own (proposed as
+  `compose-command-keeps-finished-parts`, together with the cancel of MG-3028).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A failed arrangement does not lose the plan (Priority: P1)
@@ -52,10 +61,11 @@ A musician runs the full-song compose. The plan step makes a valid song plan (th
 
 ### Functional Requirements
 
-- **FR-001**: With salvage on, a failure in any stage after the plan stage MUST end the run with a report (not an error) that names the failed stage, its error code and message, and the kept drafts (stage name, branch, version) in stage order.
+- **FR-001**: With salvage on, a failure in any stage after the plan stage MUST end the run with a report (not an error) that names the failed stage, its error code and message, and the kept drafts (stage name, branch, version) in stage order. When the failed stage had written parts, its draft is the last one, marked unfinished, and it is the final draft.
 - **FR-002**: The kept drafts MUST be the ones the run already stored; nothing is rewritten, merged or deleted, and main is unchanged.
 - **FR-003**: With salvage off (default), behaviour MUST be exactly as before, so stored runs and existing callers replay unchanged.
 - **FR-004**: A failure in the plan stage MUST stay an error in both modes.
+- **FR-006**: After a stage failure the song is incomplete, never complete: the parts of the group that failed are listed as failed with the error code, the parts after it as not asked for, and no part is listed as written that the final draft doesn't hold.
 - **FR-005**: No provider is called by the salvage itself and nothing is resent; tests use the offline engine or a planted loopback failure only.
 
 ### Key Entities
@@ -67,6 +77,7 @@ A musician runs the full-song compose. The plan step makes a valid song plan (th
 
 - **SC-001**: In the planted-failure run, 100% of drafts completed before the failure are named and exist byte-identically.
 - **SC-002**: The kept plan exports to a standard MIDI file that reads back with the plan draft's note count.
+- **SC-004**: After a failure in the middle of a stage, a part is listed as missing exactly when the final draft has no notes there.
 - **SC-003**: With salvage off, the planted-failure run returns the same error code as before (0 behaviour changes).
 
 ## Assumptions

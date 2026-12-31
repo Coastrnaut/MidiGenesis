@@ -31,6 +31,8 @@ description: "Task list for MG-1457 Keep valid work when a later step fails (AC-
 - [ ] T006 [US1] `FullSongReport::toJson()` writes `stage_failure` only when set (bytes unchanged otherwise)
 - [ ] T007 [US1] Driver: offline variant, `MemoryWorkspaceStore`, F0 at orchestration start; assert report ok, `stageFailure.stage == "orchestration"`, a read-only refusal code (`ws.service.read_only` or `ws.store.read_only`, whichever write the stage reaches first), kept = plan, foundation, rhythm drafts in order and each branch's head revision equal to the named revision; after `setReadOnly(false)` export the kept plan with `writeSmf(compositionToSmf(...))`, read it back with `readSmf` and compare the note count with the kept snapshot; main head unchanged; F1, F2; a second run with F0 at rhythm start keeps plan and foundation only
 
+- [ ] T010 [US1] A stage that fails after its first group: the draft of that group is kept last, marked unfinished, and is the final draft; the failed group reads as failed, the rest as not asked for; the song is incomplete (FR-001, FR-006, SC-004); case in the same driver
+
 ## Phase 4: Polish
 
 - [ ] T008 Run the feature regex through the test token; `core.full_song_standalone` passes unchanged
