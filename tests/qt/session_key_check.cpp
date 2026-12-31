@@ -1,7 +1,8 @@
-// MG-1302 (backlog CAP-0016 AC-1): the key store of the computer is missing or locked, and the person keeps the key for this
+// MG-1302 (backlog CAP-0016 AC-1): the key store of the computer does not take the key, and the person keeps the key for this
 // session only. The key is in the memory of the window's store object alone; after a restart no key is known, no file holds it,
 // and a key that a store gives later is used only after the person's yes. Every provider here is a MOCK: the keyring backend and
-// the model list are scripted, nothing is sent, no real key is used (the canary contains "fake").
+// the model list are scripted, nothing is sent, no real key is used (the canary contains "fake"). Not proved here: what a keyring that
+// is missing or locked answers. The guard of the test run refuses before it is asked (see FixedKeyring).
 #include "mg_test_main.h"
 #include <QDir>
 #include <QDirIterator>
@@ -28,7 +29,9 @@ const QString kCanary = QStringLiteral("sk-ant-api03-fake-session-canary-5b1e8d0
 const QString kStoredKey = QStringLiteral("sk-ant-api03-fake-stored-later-key-00000000");
 const QString kTarget = QString::fromLatin1(kClaudeCredentialTarget);
 
-// MOCK keyring that answers one fixed status to every call (Unavailable: no Secret Service; Locked: locked keyring).
+// MOCK keyring behind the real store object of Linux. In a test run (MG_NO_LIVE_CALLS=1) that object refuses the name of the real key
+// with cred.live_refused before it asks any keyring, so these two stand for "a store that refuses before it is asked"; the fixed status
+// is never read. A store that is asked and refuses is RefusingStore.
 class FixedKeyring final : public SecretServiceBackend {
 public:
     explicit FixedKeyring(SecretStatus status) : status_(status) {}
@@ -153,7 +156,7 @@ class TestSessionKey : public QObject {
     Q_OBJECT
 private slots:
     void keptForThisSessionOnly() {
-        // Two keyrings that can't be used, and a store that is asked once to take the key and refuses.
+        // Two stores that the guard of the test run refuses before they are asked, and one that is asked once to take the key and refuses.
         const auto refusing = std::make_shared<RefusingStore>();
         for (const std::shared_ptr<CredentialStore>& store :
              {keyring(SecretStatus::Unavailable), keyring(SecretStatus::Locked), std::shared_ptr<CredentialStore>(refusing)}) {

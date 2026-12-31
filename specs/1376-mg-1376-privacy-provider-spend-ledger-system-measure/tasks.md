@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1376-mg-1376-privacy-provider-spend-ledger-system-measure/RESUME.md
+- [ ] T001 Stage and open tasks (planned as a file RESUME.md; none is kept: this list has the open tasks, and the commit messages the stage)
 
 ## Phase 2: Foundational
 
