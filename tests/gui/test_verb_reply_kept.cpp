@@ -1480,6 +1480,7 @@ void TestVerbReplyKept::briefReplyIsNamed_data() {
     QTest::newRow("Claude API") << false << false;
     QTest::newRow("Claude Code") << true << false;
     QTest::newRow("Claude API, window for a new song") << false << true;
+    QTest::newRow("Claude Code, window for a new song") << true << true;
 }
 
 void TestVerbReplyKept::briefReplyIsNamed() {
