@@ -18,6 +18,10 @@
 
 namespace mg::ws {
 
+// The new folder of a restore or a salvage: a free place with a plain name, never inside `sourceDirectory`.
+// Errors: ws.restore.exists, ws.restore.target.
+Status checkRestoreTarget(const std::string& sourceDirectory, const std::string& targetDirectory);
+
 struct BackupCheck {
     BackupManifest manifest;
     std::size_t versionsChecked = 0;

@@ -70,27 +70,13 @@ Result<std::size_t> decodeAllVersions(WorkspaceStore& store, const ImportObserve
 // True when `path` is `folder` or lies inside it (links and letter case resolved as far as the path exists).
 bool insideFolder(const fs::path& path, const fs::path& folder) {
     std::error_code ec;
-    const fs::path a = fs::weakly_canonical(path, ec);
+    const fs::path a = fs::weakly_canonical(fs::absolute(path, ec), ec);  // absolute: a relative name counts from the current folder
     if (ec) return false;
-    const fs::path b = fs::weakly_canonical(folder, ec);
+    const fs::path b = fs::weakly_canonical(fs::absolute(folder, ec), ec);
     if (ec) return false;
     const auto [end, rest] = std::mismatch(b.begin(), b.end(), a.begin(), a.end());
     (void)rest;
     return end == b.end();
-}
-
-// The new folder of a restore: a free place with a plain name, never inside the copy that is restored.
-Status checkTarget(const std::string& sourceDirectory, const std::string& targetDirectory) {
-    if (targetDirectory.empty()) return Status::fail("ws.restore.target", "no target folder was given");
-    const fs::path target = pathFromUtf8(targetDirectory).lexically_normal();
-    std::error_code ec;
-    if (fs::exists(target, ec) || fs::is_symlink(target, ec))
-        return Status::fail("ws.restore.exists", "the target folder already exists; a restore never overwrites anything");
-    const std::string name = pathToUtf8(target.filename());
-    if (name.empty() || name.front() == '.') return Status::fail("ws.restore.target", "the target folder name is not valid");
-    if (insideFolder(target, pathFromUtf8(sourceDirectory)))
-        return Status::fail("ws.restore.target", "the target folder lies inside the copy that is restored; choose a place outside it");
-    return okStatus();
 }
 
 // MG-1394: is this the folder of a copy made before a file upgrade (its manifest names that schema)?
@@ -141,6 +127,19 @@ Result<BackupCheck> verifyMigrationCopyForRestore(const std::string& directory, 
 }
 
 }  // namespace
+
+Status checkRestoreTarget(const std::string& sourceDirectory, const std::string& targetDirectory) {
+    if (targetDirectory.empty()) return Status::fail("ws.restore.target", "no target folder was given");
+    const fs::path target = pathFromUtf8(targetDirectory).lexically_normal();
+    std::error_code ec;
+    if (fs::exists(target, ec) || fs::is_symlink(target, ec))
+        return Status::fail("ws.restore.exists", "the target folder already exists; a restore never overwrites anything");
+    const std::string name = pathToUtf8(target.filename());
+    if (name.empty() || name.front() == '.') return Status::fail("ws.restore.target", "the target folder name is not valid");
+    if (insideFolder(target, pathFromUtf8(sourceDirectory)))
+        return Status::fail("ws.restore.target", "the target folder lies inside the copy that is restored; choose a place outside it");
+    return okStatus();
+}
 
 Result<BackupCheck> verifyBackupForRestore(const std::string& backupDirectory, const StoreOpener& open, const ImportObserver& observer) {
     using R = Result<BackupCheck>;
@@ -264,7 +263,7 @@ Result<RestoreReport> createRestoredWorkspace(const std::string& sourceDirectory
 Result<RestoreReport> restoreBackupAsNewWorkspace(const std::string& backupDirectory, const std::string& targetDirectory,
                                                   const std::string& databaseFileName,
                                                   const StoreOpener& open, std::optional<UtcTime> now, const ImportObserver& observer) {
-    if (auto s = checkTarget(backupDirectory, targetDirectory); !s.ok()) return s.error();
+    if (auto s = checkRestoreTarget(backupDirectory, targetDirectory); !s.ok()) return s.error();
     auto check = verifyBackupForRestore(backupDirectory, open, observer);
     if (!check.ok()) return check.error();
     return createRestoredWorkspace(backupDirectory, targetDirectory, databaseFileName, check.value(), false, open, now, observer);
@@ -275,7 +274,7 @@ Result<RestoreReport> restoreCopyAsNewWorkspace(const std::string& copyDirectory
                                                 const StoreOpener& open, std::optional<UtcTime> now, const ImportObserver& observer) {
     if (!isMigrationCopy(pathFromUtf8(copyDirectory)))
         return restoreBackupAsNewWorkspace(copyDirectory, targetDirectory, databaseFileName, open, now, observer);
-    if (auto s = checkTarget(copyDirectory, targetDirectory); !s.ok()) return s.error();
+    if (auto s = checkRestoreTarget(copyDirectory, targetDirectory); !s.ok()) return s.error();
     auto check = verifyMigrationCopyForRestore(copyDirectory, open, observer);
     if (!check.ok()) return check.error();
     return createRestoredWorkspace(copyDirectory, targetDirectory, databaseFileName, check.value(), true, open, now, observer);

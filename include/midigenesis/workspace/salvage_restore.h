@@ -4,9 +4,10 @@
 // specs/1641-mg-1641-song-workspace-musician-persist-part-2-of-2-part-6/data-model.md.
 //
 // The source is opened read only and never written. Every version is classified (intact when it reads completely);
-// the kept versions are committed again in sequence order, main first, then each other branch forked from the copy of
-// its fork point, or of the nearest intact first-parent ancestor (a Refork); a merge keeps its first parent only.
-// saved + lost == total always. On any error nothing is left at the target. No report field holds a path. Qt-free.
+// the kept versions are stored again as they were, in sequence order, main first, then each other branch forked from the copy
+// of its fork point, or of the nearest intact first-parent ancestor, or from the new song's empty first version (a Refork); a
+// merge keeps its first parent only. A version that equals the kept version before it gets no second copy and is listed.
+// saved + sameAsBefore + lost == total always; saved counts only what is in the new song. On any error nothing is left at the target. No report field holds a path. Qt-free.
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -25,22 +26,37 @@ struct LostVersion {
     std::uint64_t sequence = 0;
     std::string branch;
     UtcTime createdAt;
-    std::string code;  // the ws.* code of the failed read
+    std::string code;  // the ws.* code of the failed read, or of the refusal of the new song
+    bool operator==(const LostVersion&) const = default;
+};
+struct SameVersion {
+    std::string sourceId;
+    std::uint64_t sequence = 0;
+    std::string branch;
+    std::string equals;  // the source version whose copy it equals: notes, locks, plan and constraints
+    bool operator==(const SameVersion&) const = default;
 };
 struct Refork {
     std::string branch;
     std::string sourceFork;   // the source fork version (lost)
-    std::string usedInstead;  // the intact ancestor whose copy the branch starts from
+    std::string usedInstead;  // the intact ancestor whose copy the branch starts from; empty: the new song's empty first version
+    bool operator==(const Refork&) const = default;
 };
 struct SalvageReport {
     std::string sourceWorkspace, newWorkspace;
     std::size_t total = 0, saved = 0, lost = 0;
-    std::vector<LostVersion> lostVersions;
+    std::vector<LostVersion> lostVersions;  // by sequence
+    std::vector<SameVersion> sameAsBefore;  // by sequence
     std::vector<Refork> reforks;
     std::vector<std::string> droppedMergeParents;  // source merge version ids whose other parents were dropped
     std::vector<std::string> notCarried;           // sessions, proposals, named versions, checkpoints
     bool fingerprintMismatch = false;              // the folder's backup manifest names another file hash
+    bool operator==(const SalvageReport&) const = default;
 };
+
+// The same report, read from the new song (its workspace.salvaged events); none when the song was not salvaged.
+// Errors: ws.salvage.record (a part is missing or damaged), ws.store.*.
+Result<std::optional<SalvageReport>> storedSalvageReport(StoreReader& reader);
 
 // Errors: ws.salvage.open (source does not open), ws.salvage.nothing (no intact version), ws.restore.exists,
 // ws.restore.target, ws.restore.io, ws.store.*.

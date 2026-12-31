@@ -421,11 +421,20 @@ private:
     WorkspaceService(WorkspaceStore& store, IdGenerator& ids, Clock clock, WorkspaceRecord info)
         : store_(&store), ids_(&ids), clock_(std::move(clock)), info_(std::move(info)) {}
     struct Prepared;
-    // `privateStep`: the person's own step on the private marks (changePrivateMarks), the only one that may drop a mark.
-    Result<Prepared> prepare(StoreReader& reader, const ChangeRequest& request, const Actor& caller, bool privateStep = false);
+    enum class StepKind {
+        Change,
+        PrivateMarks,  // the person's own step on the private marks (changePrivateMarks), the only one that may drop a mark
+        // MG-1641: a version that another song already holds, stored again as it is. No rule about a new change is asked (locks,
+        // notes written by an AI, private marks); its content is validated and its base checked as for every version.
+        StoredCopy,
+    };
+    Result<Prepared> prepare(StoreReader& reader, const ChangeRequest& request, const Actor& caller, StepKind step = StepKind::Change);
     static Result<RevisionEnvelope> envelopeAt(StoreReader& reader, const RevisionRecord& revision);
     // The writes of one commit inside an open write transaction (no store commit). ws.service.noop before any write.
-    Result<CommitResult> writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, bool privateStep = false);
+    Result<CommitResult> writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, StepKind step = StepKind::Change);
+    // MG-1641: one version of a damaged song, stored in the new one (StepKind::StoredCopy). Only salvage_restore.cpp calls it.
+    Result<CommitResult> commitStoredCopy(const ChangeRequest& request, const Actor& caller);
+    friend struct SalvageStep;
     Result<BranchRecord> branchAt(std::string name, BranchKind kind, std::string_view from, const std::optional<NamedVersion>& version,
                                   const Actor& caller);
     // MG-4256: the writes of a sequence on one branch inside an open write transaction (no store commit).
