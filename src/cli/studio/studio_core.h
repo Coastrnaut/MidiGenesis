@@ -261,6 +261,8 @@ void addRangeCommands(Registry& r);  // MG-3706: range variants|screen|build (sr
 void addScreenCommand(Registry& r);
 // MG-1245: the approved reference sources of an MG-669 references manifest (`sources` only), with the same checks and
 // error codes as `studio screen` (studio.parse/usage/io.reference(s), studio.usage.input_format).
+// MG-2304, MG-2417: --tracks, --features and --record-reference-set, read alike by screen and by export --originality-screen.
+Status readScreenChoice(const Json& params, analysis::ScreenOptions& options);
 Result<std::vector<analysis::ScreenSource>> loadScreenReferences(const std::string& path);  // MG-669 (R6-008): screen (src/cli/studio/studio_screen.cpp)
 // MG-690 (R6-068): branch list|create|switch|promote|merge|diff, revision restore|show, history list|search
 // (src/cli/studio/studio_branch.cpp).

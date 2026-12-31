@@ -207,6 +207,9 @@ MG_TEST_MAIN(specialist_roles_check) {
         check(status == SessionStatus::Completed, "session completes (" + sessionStatusName(status) + ")");
         check(coord.usage().providerCalls <= 32 && static_cast<int>(mock.seen.size()) <= 32, "provider calls within the 32-call budget");
         check(cs.current()->sequence == 1, "nothing applied without approval");
+        check(countEvents(coord, "melody_specialist", "note", "score of the new theme HOOK: ") == 1 &&
+                  countEvents(coord, "melody_specialist", "note", " (model estimate, not listening)") == 1,
+              "MG-2370: the run log says what the melody candidate's score is");
         for (const auto& r : kCoordinatorProviderRoles) check(countEvents(coord, r, "start") == 1, "coordinator role still runs: " + r);
         check(countEvents(coord, "revision_specialist", "start") == 1, "revision specialist still runs");
         const auto staged = coord.stagedByRole();

@@ -40,6 +40,7 @@ public:
     QPushButton* reproposeButton() const { return repropose_; }
     QPushButton* reapplyButton() const { return reapply_; }
     QLabel* statusLabel() const { return status_; }
+    QLabel* editReportLabel() const { return editReport_; }  // MG-3022
     // The panel's proposal state: none | pending | accepted | rejected | out_of_date.
     QString proposalState() const;
     const edit::ScopedProposal* proposal() const;
@@ -72,6 +73,8 @@ private:
     QPushButton* repropose_;
     QPushButton* reapply_;
     QLabel* status_;
+    QLabel* editReport_ = nullptr;  // MG-3022: what the last accept changed
+    std::optional<edit::ProposalId> reported_;  // the proposal that editReport_ speaks of
     QSpinBox* answerFrom_;      // MG-4151, bars 1-based
     QSpinBox* answerTo_;
     QSpinBox* answerAt_;

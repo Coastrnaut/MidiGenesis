@@ -11,6 +11,7 @@
 #include <QVBoxLayout>
 
 #include <initializer_list>
+#include <set>
 
 #include "accessible_naming.h"
 #include "document.h"
@@ -18,6 +19,8 @@
 #include "midigenesis/generators/motif_develop.h"
 #include "midigenesis/shell/develop_idea.h"
 #include "midigenesis/workspace/answer_source.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/scoped_accept.h"
 
 namespace mg::gui {
 
@@ -126,6 +129,14 @@ DevelopIdeaPanel::DevelopIdeaPanel(MainWindow* window, QWidget* parent) : QWidge
     lay->addWidget(answerReport_);
     lay->addLayout(row2);
     lay->addWidget(status_);
+    editReport_ = new QLabel(this);  // MG-3022: the report of the last accept
+    editReport_->setObjectName(QStringLiteral("developEditReport"));
+    editReport_->setAccessibleName(tr("What the last accept changed"));
+    editReport_->setWordWrap(true);
+    editReport_->setTextInteractionFlags(Qt::TextSelectableByKeyboard | Qt::TextSelectableByMouse);
+    editReport_->setFocusPolicy(Qt::StrongFocus);
+    editReport_->setVisible(false);
+    lay->addWidget(editReport_);
     connect(import_, &QPushButton::clicked, this, [this] { (void)importIdea(); });
     connect(lock_, &QPushButton::clicked, this, [this] { (void)lockHook(); });
     connect(accompany_, &QPushButton::clicked, this, [this] { (void)accompany(); });
@@ -323,11 +334,41 @@ void DevelopIdeaPanel::refuseOutOfDate(const edit::ScopedProposal& p) {
     status_->setText(QString::fromStdString(text));
 }
 
+namespace {
+// MG-3022: the report in a musician's words, with counts; note numbers and codes stay in the program (amendments/001.md).
+QString editReportText(const ws::ScopedEditReport& r) {
+    const auto n = [](const std::vector<StableId>& ids) { return static_cast<int>(ids.size()); };
+    const QString proposed = QObject::tr("Notes proposed: %1 added, %2 removed, %3 altered.").arg(n(r.added)).arg(n(r.removed)).arg(n(r.altered));
+    if (r.committed) {
+        const QString changed = QObject::tr("Notes changed in the song: %1.").arg(n(r.actual));
+        if (r.agree) return QObject::tr("The accept changed exactly the notes you saw.") + " " + proposed + " " + changed;
+        std::set<StableId> seen(r.added.begin(), r.added.end());
+        seen.insert(r.removed.begin(), r.removed.end());
+        seen.insert(r.altered.begin(), r.altered.end());
+        int unseen = 0;
+        for (const StableId id : r.actual) unseen += seen.count(id) ? 0 : 1;
+        const int missing = static_cast<int>(seen.size()) - (n(r.actual) - unseen);
+        return QObject::tr("The accept did not change exactly the notes you saw (others changed: %1, proposed but not changed: %2). The earlier version is kept.")
+                   .arg(unseen).arg(missing) + " " + proposed + " " + changed;
+    }
+    QString text = proposed;
+    if (!r.outside.empty()) text += " " + QObject::tr("Notes outside the chosen part that it would have changed: %1.").arg(n(r.outside));
+    if (!r.priorKept) return text + " " + QObject::tr("Whether the song is unchanged could not be checked.");
+    return text + " " + (*r.priorKept ? QObject::tr("This accept changed nothing in the song.")
+                                      : QObject::tr("The song has a newer version; the proposal is not in it."));
+}
+}  // namespace
+
 bool DevelopIdeaPanel::acceptProposal() {
     const edit::ScopedProposal* p = proposal();
     if (!p || proposalState() != QStringLiteral("pending")) return false;
     StudioDocument* doc = w_->document();
     if (doc->revisionToken().toStdString() != p->baseToken) {
+        if (ws::WorkspaceService* service = doc->attached() ? doc->workspaceService() : nullptr) {  // MG-3022 FR-003: refused before any write
+            const auto refused = [] { return Result<ws::CommitResult>::fail("ws.service.stale", "the song has a newer version"); };
+            editReport_->setText(editReportText(ws::reportScopedAttempt(*service, *p, doc->bridge()->branchId().str(), refused)));
+            reported_ = current_;
+        }
         refuseOutOfDate(*p);
         refresh();
         return false;
@@ -335,7 +376,26 @@ bool DevelopIdeaPanel::acceptProposal() {
     QString err;
     const QString what = proposalLabel_.isEmpty() ? tr("Add bass and drums") : proposalLabel_;  // MG-4151
     const QString label = placedOn_.isEmpty() ? what : tr("%1 (made on %2, placed on %3)").arg(what, madeOn_, placedOn_);
-    if (!doc->approve(p->result, QString::fromStdString(p->baseToken), label, &err)) {
+    // MG-3022 FR-005: the report around the panel's own commit (its label and MG-4132 rules unchanged): the notes proposed and
+    // the notes that differ between the stored song right before and right after.
+    bool accepted = false;
+    const auto commit = [&]() -> Result<ws::CommitResult> {
+        accepted = doc->approve(p->result, QString::fromStdString(p->baseToken), label, &err);
+        if (!accepted) return Result<ws::CommitResult>::fail(doc->lastErrorCode().toStdString(), err.toStdString());
+        const ws::Snapshot& head = doc->bridge()->head();
+        ws::CommitResult c;
+        c.revision = head.revision.id;
+        c.sequence = head.token.sequence;
+        c.token = head.token;
+        return c;
+    };
+    if (ws::WorkspaceService* service = doc->attached() ? doc->workspaceService() : nullptr) {
+        editReport_->setText(editReportText(ws::reportScopedAttempt(*service, *p, doc->bridge()->branchId().str(), commit)));
+        reported_ = current_;
+    } else {  // a classic song keeps no versions to compare
+        accepted = doc->approve(p->result, QString::fromStdString(p->baseToken), label, &err);
+    }
+    if (!accepted) {
         if (doc->hasPendingEdits()) {  // MG-4132: an edit that cannot be saved stopped it; the proposal is not out of date
             status_->setText(tr("Not accepted: %1 Nothing was changed.").arg(err));
         } else if (doc->lastErrorCode() == QStringLiteral("ws.service.stale")) {
@@ -397,6 +457,7 @@ void DevelopIdeaPanel::refresh() {
         offered_ = again.ok();
     }
     reapply_->setVisible(offered_);
+    editReport_->setVisible(reported_ && reported_ == current_);  // a new proposal ends the report of the one before
     const bool pending = st == QStringLiteral("pending");
     lock_->setEnabled(tracks_->count() > 0);
     accompany_->setEnabled(tracks_->count() > 0 && !pending);
