@@ -191,6 +191,8 @@ A person changes the plan of an AI song in the plan editor and presses **Apply M
 - **FR-005**: FR-001 MUST hold for the roles of a plan, for a composer session, and for Regenerate, Vary and Revise, with Claude, with a local model and offline.
 - **FR-006**: An answer that the store refuses all the same MUST be kept as a refused answer is kept today (MG-4131), with the reason in words, MUST count as answered and
   as paid, and MUST NOT leave a state in which it is asked for again by itself or offered as "interrupted".
+  When the song refuses one answer of several alternatives, the remaining ones MUST NOT be requested, because the song would refuse them too. The answers that
+  already came are kept, and the person is told how many alternatives weren't requested and why.
 - **FR-007**: `studio song create` MUST check, before it asks, books or saves anything, whether the line it starts from holds AI notes. If it does, a call
   that would ask a provider (a dry run included) or would reach generate MUST end with exit code 7 and `ws.service.ai_notes_protected`, with 0 requests, 0 booked attempts and no new branch.
 - **FR-008**: The message of FR-007 MUST say in plain words that the song holds notes an AI wrote, that nothing was sent or booked, and the ways on: a new
@@ -217,6 +219,7 @@ Each planted fault is one change in the program that must turn exactly the named
 | FR-003 | an agent's change on the main line, through MCP and by a command is refused | the rule is off for agents |
 | FR-004 | the main line is the same byte for byte before Approve | the proposal is stored on the main line |
 | FR-006 | a refusal by the song in Vary leaves no "interrupted" alternative; its answer is listed with the reason | today's early return |
+| FR-006 | the song refuses the 2nd of 4 alternatives: 2 requests, both answers kept, "2 more alternatives were not requested" | the refusal counts as a good answer and the next one is requested |
 | FR-007 | song create: 0 requests, 0 attempts, no branch | the check comes after the plan |
 | FR-009 | `--until review --plan-out` writes the file | today's return before the file is written |
 | FR-010 | requests counted in every check above | a second request after a refusal |

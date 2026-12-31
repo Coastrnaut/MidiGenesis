@@ -210,6 +210,7 @@ struct ContextProviderReply {
     std::optional<std::int64_t> tokens;  // nullopt = unknown
     std::vector<std::string> servedModels;  // MG-3798: the model name of each answer, as roleResults; may be shorter
     std::size_t delivered = 0;      // MG-4048: answers already handed to onAnswer
+    int planned = 0;                // MG-4378: requests that the seam meant to send; 0 = one for each alternative
     std::optional<ContextProviderFailure> failure;  // MG-4048: set when a request failed, was cut off or was malformed
 };
 // The host's provider path (provider factory chain and the MG-590 fallback). Empty = no provider available.
@@ -242,7 +243,8 @@ struct ContextActionView {
     // and kept (refused_answer.h), with or without readable notes; empty and 0 in older records.
     std::string reason;
     int refused = 0, refusedWithNotes = 0;
-    std::string refusedText() const;  // the reason and where the answers are kept; "" when none was kept
+    int notRequested = 0;  // MG-4378: alternatives that were not requested, because the song refused an answer; 0 in older records
+    std::string refusedText() const;  // the reason, where the answers are kept, and notRequested; "" when none was kept
     std::int64_t requests = 0;
     std::optional<std::int64_t> tokens;
     ws::UtcTime at;

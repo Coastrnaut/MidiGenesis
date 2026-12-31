@@ -205,14 +205,40 @@ std::string refusedActionIsKept() {
     World w(aiSong());
     int sent = 0;
     auto v = w.act(w.request(ContextActionKind::Vary, 2), scripted(sent, {lowerAnswer(w, 45), lowerAnswer(w, 46)}));
-    T_CHECK(v.ok() && sent == 2);
-    T_CHECK(v.value().state == ContextActionState::Refused && v.value().code == kProtected && v.value().requests == 2);
-    T_CHECK(v.value().refused == 2 && v.value().refusedWithNotes == 2 && v.value().unstored == 0);
-    T_CHECK(has(v.value().stateText(), "AI-written") && has(v.value().stateText(), "2 refused answers are kept"));
+    T_CHECK(v.ok() && sent == 1);  // the second alternative would meet the same refusal, so it isn't paid for
+    T_CHECK(v.value().state == ContextActionState::Refused && v.value().code == kProtected && v.value().requests == 1);
+    T_CHECK(v.value().refused == 1 && v.value().refusedWithNotes == 1 && v.value().unstored == 0 && v.value().notRequested == 1);
+    T_CHECK(has(v.value().stateText(), "AI-written") && has(v.value().stateText(), "The answer is kept"));
+    T_CHECK(has(v.value().stateText(), "1 more alternative was not requested, because the song refused an answer."));
     const auto kept = refusedAnswers(w.store).take();
-    T_CHECK(kept.answers.size() == 2 && kept.answers[0].code == kProtected && kept.answers[0].notes);
+    T_CHECK(kept.answers.size() == 1 && kept.answers[0].code == kProtected && kept.answers[0].notes);
     T_CHECK(kept.answers[0].model == "mock-model-served" && has(kept.answers[0].title, "Vary"));
     T_CHECK(w.patchesWaiting() == 0 && lines(w) == 1);
+    return {};
+}
+
+// The song takes the first answer, which only adds a note, and refuses the second: the last two are not requested, both answers stay.
+std::string refusedAtTheSecond() {
+    World w(aiSong());
+    const std::string before = mainHash(w);
+    int sent = 0;
+    const Json adds = answer(guitarNote(45, 4 * kModeBar + kModeBar / 2));
+    auto v = w.act(w.request(ContextActionKind::Vary, 4), scripted(sent, {adds, lowerAnswer(w, 45), lowerAnswer(w, 46), lowerAnswer(w, 47)}));
+    T_CHECK(v.ok() && sent == 2);
+    T_CHECK(v.value().state == ContextActionState::Stored && v.value().candidates.size() == 1 && w.patchesWaiting() == 1);
+    T_CHECK(v.value().requests == 2 && v.value().refused == 1 && v.value().notRequested == 2 && v.value().unstored == 0);
+    T_CHECK(has(v.value().stateText(), "AI-written") && has(v.value().stateText(), "2 more alternatives were not requested, because the song refused an answer."));
+    T_CHECK(refusedAnswers(w.store).value().answers.size() == 1 && mainHash(w) == before);
+    // An answer that breaks a rule of the request is that answer's own fault: the next alternative is still asked for.
+    World o(aiSong());
+    int all = 0;
+    Json bad = Json::object();
+    bad["schema"] = Json("nothing");
+    auto r = o.request(ContextActionKind::Vary, 2);
+    r.person = ws::Actor::user();
+    auto u = o.act(r, scripted(all, {bad, lowerAnswer(o, 45)}));
+    T_CHECK(u.ok() && all == 2 && u.value().candidates.size() == 1 && u.value().refused == 1 && u.value().notRequested == 0);
+    T_CHECK(!has(u.value().stateText(), "not requested"));
     return {};
 }
 
@@ -385,7 +411,7 @@ MG_TEST_MAIN(mg4378_proposal_in_ai_song_check) {
                           {"rule holds elsewhere", ruleHoldsElsewhere}, {"leftover line stays", leftoverLineStays},
                           {"actions of the person", actionsOfThePerson}, {"refused action is kept", refusedActionIsKept},
                           {"variant job", variantJob},                 {"apply by the person", applyByThePerson},
-                          {"late answers", lateAnswers}};
+                          {"late answers", lateAnswers},                {"refused at the second", refusedAtTheSecond}};
     int failed = 0;
     for (const auto& c : cases)
         if (const std::string why = c.run(); !why.empty()) {

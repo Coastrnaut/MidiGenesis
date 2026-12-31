@@ -783,6 +783,7 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
     std::int64_t tokens = 0;
     bool tokensKnown = true;
     const int n = r.oneRequest ? 1 : std::clamp(call.count, 1, 8);  // MG-1291: an accepted offer is one request
+    reply.planned = n;
     for (int i = 0; i < n; ++i) {
         mg::ai::StructuredRequest req;
         req.model = r.model.toStdString();
@@ -830,7 +831,7 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
             reply.failure = orch::ContextProviderFailure{orch::kContextReplyMalformed, "the AI answer was not one role result object", resp.model, resp.text};
             break;
         }
-        if (!handOverContextAnswer(call, reply, j.value(), resp.model)) break;  // the song could not be written: send nothing more
+        if (!handOverContextAnswer(call, reply, j.value(), resp.model)) break;  // the song could not be written, or it refused the answer: send nothing more
     }
     if (tokensKnown) reply.tokens = tokens;
     return reply;

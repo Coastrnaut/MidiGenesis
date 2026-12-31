@@ -71,6 +71,7 @@
 - [ ] T018 [P] docs/guides/ai-composer.md: AI steps in a song that the AI made (FR-011)
 - [ ] T019 [P] docs/cli/README.md: when song create refuses and the ways on; `--plan-out` at review; the generated command list when its text changed (FR-011)
 - [ ] T020 Register backlog.mg_4378.ac01 and ac03 in tests/qt/CMakeLists.txt (window) and ac02 in tests/merge_faults_r7.cmake (the rule)
+- [ ] T027 After a refusal by the song the remaining alternatives aren't requested, and the record and the window say how many: `judge` in src/orchestration/contextual_actions.cpp; cases "refused action is kept" and "refused at the second" of ws.mg4378_proposal_in_ai_song (FR-006)
 - [ ] T021 Planted faults, each seen red in exactly the check that spec.md names: the step left out for the session; the step left out for the actions; the exception for the whole line; the mark taken from the line's name; the
   rule off for agents; the proposal stored on the main line; Vary's early return; the check of song create after the plan; the plan file only behind generate; a second request after a refusal; Apply refused as today; the mark dropped at Apply; the acceptance given to a command
 - [ ] T022 Targeted run: `^(core\.chart_project|ws\.mg4378_proposal_in_ai_song|ws\.mg4109_draft_together.*|test_ai_answer_in_ai_song|test_ai_song_flow.*|test_composer_session.*|test_context_ai_actions|test_variant_generation_panel|cli\.r6_studio_song|cli\.studio_song_launch|backlog\.mg_4378\.ac0[1-3])$`
