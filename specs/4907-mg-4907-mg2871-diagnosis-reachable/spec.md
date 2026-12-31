@@ -37,6 +37,8 @@ Autonomous run: the answers are the writer's defaults, reversible, unless a sour
   after a complete answer, or a role fell back offline because its answer was invalid. The last complete reply of that plan or role gets the cause.
 - Q: Which song has no plan that can be used? → A: A run whose result file says that its plan failed. A run without a plan step (a
   factory song, a resumed loop) counts as reached as soon as one request was sent. A factory song that was never sent counts as "not sent yet", not as one without a plan.
+- Q (from planning): What is an answer that came whole but that the program couldn't read as an answer? → A: `delivered` with the cause
+  `invalid_music`, in the text: "the whole answer came, but the program could not use it". A tool loop that ran to its limit has no such cause.
 - Q: Do the other parts of MG-2871 belong here? → A: No. Its window, history, planning and listening parts are listed as separate
   entries for the lead (closeout/ledger-group-1-new.tsv).
 
@@ -83,7 +85,7 @@ A person runs the command on a run from before this change. It reads, and it say
 A researcher opens the result file of a new run and finds the same diagnosis there, without running anything.
 
 **Independent Test**: a run against a stand-in on this computer, with one answer cut off at the output limit, writes the diagnosis on the
-line of that answer and in the result file; both equal what the command says about the folder.
+line of that answer and in the result file; the result file equals what the command says about the folder.
 
 **Acceptance Scenarios**:
 
@@ -112,7 +114,8 @@ line of that answer and in the result file; both equal what the command says abo
 - **FR-004**: A fact that the record doesn't hold MUST be `unknown`; it MUST NOT become 0, `delivered` or `no_answer`.
 - **FR-005**: Every run of the real validation tool that asks a model and writes a result file (`aisong`, `fullsong`, `bench`, `resume`) MUST
   add to the log line of each answer the length of its visible text, the number of whole notes and the diagnosis, and to the result file the
-  diagnosis of the whole log. The log line and the result file MUST agree with the command.
+  diagnosis of the whole log. The result file MUST agree with the command. The log line says what was known when the answer came:
+  that the music was refused is known only at the end, so only the result file and the command say it.
 - **FR-006**: New facts MUST be added, never replace or rename one; records without them MUST still open in every reader that opens them today.
 - **FR-007**: The feature MUST NOT send anything, ask a provider, read a key, change or add a booking, or change when a run stops. The
   spend file's lines MUST be the same as before.
