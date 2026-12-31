@@ -41,7 +41,7 @@ Composition song() {
     c.tracks.push_back(t);
     return c;
 }
-bool edit(MainWindow& w, int by) {
+bool changeNote(MainWindow& w, int by) {
     return w.document()->apply("edit", [by](Composition& c) {
         c.tracks.front().notes[0].pitch += by;
         return okStatus();
@@ -118,7 +118,7 @@ private slots:
         QVERIFY(w.transport()->isPlaying());
         // A later edit that waits still has the time of the last save.
         now_ = at(10, 20);
-        QVERIFY(edit(w, 1));
+        QVERIFY(changeNote(w, 1));
         QVERIFY(w.document()->hasPendingEdits());
         QCOMPARE(shows(w, lastSaved("09:05")), QString());
         QTRY_VERIFY_WITH_TIMEOUT(!w.document()->hasPendingEdits(), 10000);
@@ -140,7 +140,7 @@ private slots:
             return std::nullopt;
         });
         now_ = at(11, 40);
-        QVERIFY(edit(w, 1));
+        QVERIFY(changeNote(w, 1));
         QVERIFY(!w.document()->storePendingEdits().isEmpty());
         QCOMPARE(w.document()->saveBadge().state, ws::BadgeState::Failed);
         QCOMPARE(shows(w, lastSaved("09:05")), QString());
@@ -179,7 +179,7 @@ private slots:
             MainWindow w(options(d));
             now_ = at(9, 5);
             QVERIFY(w.document()->apply("seed", [](Composition& c) { c = song(); return okStatus(); }));
-            QVERIFY(edit(w, 1));
+            QVERIFY(changeNote(w, 1));
             QVERIFY(w.close());
         }
         MainWindow w(options(d));
@@ -211,7 +211,7 @@ private slots:
         QVERIFY2(w.saveBadgeLabel()->accessibleDescription().isEmpty(), qPrintable(w.saveBadgeLabel()->accessibleDescription()));
         QCOMPARE(w.saveBadgeLabel()->toolTip(), w.saveBadgeLabel()->text());
 
-        QVERIFY(edit(w, 1));
+        QVERIFY(changeNote(w, 1));
         QCOMPARE(w.document()->storePendingEdits(), QString());
         QCOMPARE(shows(w, lastSaved("10:20")), QString());
         now_ = at(11, 40);
@@ -242,14 +242,14 @@ private slots:
         w.show();
         now_ = QDateTime(QDate(2020, 1, 2), QTime(9, 5)).toMSecsSinceEpoch();
         if (savedBefore) {
-            QVERIFY(edit(w, 1));
+            QVERIFY(changeNote(w, 1));
             QCOMPARE(w.document()->storePendingEdits(), QString());
         }
         const QString expected = savedBefore ? QStringLiteral("Last saved at 02.01.20 09:05.") : kNothing;
         QCOMPARE(shows(w, expected), QString());
 
         now_ = QDateTime(QDate(2020, 1, 2), QTime(10, 20)).toMSecsSinceEpoch();
-        QVERIFY(edit(w, 1));
+        QVERIFY(changeNote(w, 1));
         QVERIFY(w.document()->hasPendingEdits());
         auto store = ws::SqliteWorkspaceStore::open(QDir(o.workspaceDir).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString());
         QVERIFY(store.ok());
@@ -277,7 +277,7 @@ private slots:
             QVERIFY(w.document()->apply("seed", [](Composition& c) { c = song(); return okStatus(); }));
             QCOMPARE(w.document()->storePendingEdits(), QString());
             QVERIFY(w.document()->workspaceService()->createBranch("alt", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
-            QVERIFY(edit(w, 1));
+            QVERIFY(changeNote(w, 1));
             QVERIFY(w.close());
         }
         MainWindow w(options(d));
