@@ -2,7 +2,7 @@
 
 **Input**: specs/3020-mg-3020-cap-workspace-locks-window-status-eng/ (spec, plan, research, data-model, contracts/window-state.md, quickstart)
 
-**Tests**: required (SC-001..SC-003). Feature test regex: `^backlog\.mg_3020\.` (also rerun `^core\.fullsong_records$`)
+**Tests**: required (SC-001..SC-006). Feature test regex: `^backlog\.mg_3020\.` (also rerun `^core\.fullsong_records$`)
 
 ## Phase 1: Setup
 
@@ -37,7 +37,7 @@
 - [ ] T015 An engine window whose turn never came is never attempted (FR-002); `nothingPlanned`; `windowStateLines(report)` in src/orchestration/song_outcome.cpp with the words that a missing part already has (FR-008); mode `shown` (SC-005)
 - [ ] T016 `midigenesis_ws compose` (src/cli_ws/ws_cli.cpp, after group 3, together with phase 7 of MG-3028): `windows` in the JSON answer from `windowOutcomesJson`, `windowStateLines` in the text, without listing the parts of a time stop twice (FR-007, FR-008)
 - [ ] T017 The song tool (src/mcp/tools/song_workspace_tools.cpp, after feat/chart4): the same list, and the optional `time_limit_seconds` (FR-007)
-- [ ] T018 User-path test through the real command and the song tool on a compose that its time limit stops, reading the shown text (SC-006); it must fail on the code before T015. The planted fault, an unsent window shown as attempted, is a patch that is not run
+- [ ] T018 User-path test `cli.compose_stop_limit` in tests/cli/compose/test_compose_stop_path.cpp and `backlog.mg_3028.tool_limit` in tests/core_standalone/compose_stop_tool_check.cpp, through the real command and the song tool on a compose that its time limit stops, reading the shown text (SC-006); it must fail on the code before T015. The planted fault, an unsent window shown as attempted, is a patch that is not run
 
 ## Phase 5: Polish
 
@@ -46,7 +46,7 @@
 
 ## Dependencies
 
-T001 -> T002 -> T003 -> T004 -> T005; T006/T007 after T004; T008 -> T009 -> T010 -> T011 -> T012.
+T001 -> T002 -> T003 -> T004 -> T005; T006/T007 after T004; T013 and T014 after T007; T008 -> T009 -> T010 -> T011 -> T012; T018 (red) -> T015 -> T016, T017.
 
 ## Parallel opportunities
 
@@ -54,4 +54,4 @@ T006 (test file) beside T004/T005.
 
 ## Implementation strategy
 
-MVP: US1. Then the summary (US2) and polish.
+MVP: US1. Then the summary (US2), then the answers of the command and the tool: without them no person sees a state, and the feature is not recorded.

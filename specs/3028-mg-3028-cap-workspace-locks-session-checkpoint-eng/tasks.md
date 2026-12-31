@@ -2,7 +2,7 @@
 
 **Input**: specs/3028-mg-3028-cap-workspace-locks-session-checkpoint-eng/ (spec, plan, research, data-model, contracts/cancel-stop.md, quickstart)
 
-**Tests**: required (SC-001..SC-003). Feature test regex: `^backlog\.mg_3028\.` (also rerun `^backlog\.cap_0228\.ac02` and `^core\.full_song_standalone$` unchanged)
+**Tests**: required (SC-001..SC-005). Feature test regex: `^backlog\.mg_3028\.` (also rerun `^backlog\.cap_0228\.ac02` and `^core\.full_song_standalone$` unchanged)
 
 **Splits**: none; the way in is phase 7 (ruling 580).
 
@@ -44,19 +44,19 @@
 
 ## Phase 7: The way in (FR-006, FR-007, FR-008, SC-005; also the way in of MG-1457 AC-3)
 
-- [ ] T014 Tests first: (1) a compose that is cancelled between two parts ends with a report: cancelled, the draft, the last complete section and every missing part; the exit code isn't 0 [planted: the report calls the song complete]; (2) a compose whose store can't be written any more in a later stage names the stage, the error and every kept draft, and the last draft has the notes that were written [planted: only the error is shown]; (3) after a cancel no request starts, counted by a planted provider [planted: one more part is asked for]; (4) the program is killed after the cancel and the song opened again: the drafts and their notes are there and nothing is sent a second time; (5) a compose that runs to its end has none of the new fields except the parts' states of MG-3020; (6) the host reads the cancel between two parts: another request's cancel changes nothing, other messages keep their order, a half line waits for its rest
+- [ ] T014 Tests first, in tests/workspace_qt/test_ws_cli_compose_stops.cpp (the command), tests/core_standalone/compose_stop_tool_check.cpp (the tool and the host) and tests/cli/compose/test_compose_stop_path.cpp (the real programs): (1) a compose that is cancelled between two parts ends with a report: cancelled, the draft, the last complete section and every missing part; the exit code isn't 0 [planted: the report calls the song complete]; (2) a compose whose store can't be written any more in a later stage names the stage, the error and every kept draft, and the last draft has the notes that were written [planted: only the error is shown]; (3) after a cancel no request starts, counted by a planted provider [planted: one more part is asked for]; (4) the program is killed after the cancel and the song opened again: the drafts and their notes are there and nothing is sent a second time; (5) a compose that runs to its end has none of the new fields except the parts' states of MG-3020; (6) the host reads the cancel between two parts: another request's cancel changes nothing, other messages keep their order, a half line waits for its rest
 - [ ] T015 `midigenesis_ws compose` (src/cli_ws/ws_cli.cpp, after group 3): Ctrl+C sets the cancel check; `salvageOnStageFailure` is on; the answer uses the words of the time stop and of `StageFailure::text`. Commit 5a7085ecda has the code for the failed stage
 - [ ] T016 The compose tool (src/mcp/tools/song_workspace_tools.cpp, after feat/chart4): its cancel sets the cancel check (`LineInput` in src/mcp/protocol/line_input.cpp, used by src/cli_ws/mcp_main.cpp; `cancelAsked` in ServerOptions and ToolContext); `salvageOnStageFailure` is on
-- [ ] T017 The user path of SC-005 through the real program, kept in the gate tier
+- [ ] T017 The user path of SC-005 through the real programs, `cli.compose_stop_key`, `cli.compose_stop_kill` and `cli.compose_stop_tool` in tests/cli/compose/test_compose_stop_path.cpp, kept in the gate tier. The planted answer that calls the song complete is a patch that is not run without the owner's approval
 
 ## Dependencies
 
-T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008 -> T009 -> T010 -> T011 -> T012.
+T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008 -> T013 -> T009 -> T010 -> T011 -> T012 -> T014 (red) -> T015, T016 -> T017.
 
 ## Parallel opportunities
 
-T007 (new test file) can be drafted beside T003-T006 (source).
+T007 (new test file) can be drafted beside T003-T006 (source). T015 and T016 are in different files.
 
 ## Implementation strategy
 
-MVP: US1 and US2 together (one acceptance sentence), then the planted oracle.
+MVP: US1 and US2 together (one acceptance sentence), then the planted oracle, then the way in: without it no person can cancel, and the feature is not recorded.
