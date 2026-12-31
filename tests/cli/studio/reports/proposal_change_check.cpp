@@ -98,7 +98,7 @@ std::vector<Planted> plant(Song& song) {
                    "staged", "notes", "[\"written_by\"]"});
     out.push_back({propose(song, "generator name", [](Composition& c) { c.tracks[0].engine = "riff"; }), "staged", "other", "[\"written_by\"]"});
     out.push_back({propose(song, "group", [](Composition& c) { c.tracks[0].group = "Band"; }), "staged", "other", "[\"track_groups\"]"});
-    out.push_back({propose(song, "route", [](Composition& c) { c.tracks[0].sourceChannel = 5; }), "staged", "other", "[\"source_route\"]"});
+    out.push_back({propose(song, "route", [](Composition& c) { c.tracks[0].sourcePort = 0; c.tracks[0].sourceChannel = 5; }), "staged", "other", "[\"source_route\"]"});
     out.push_back({propose(song, "number", [](Composition& c) { c.tracks[0].notes[0].id = c.allocateId(); }), "staged", "other", "[\"renumbered_notes\"]"});
     out.push_back({propose(song, "tempo", [](Composition& c) { c.timeMap.setTempo(0, 60); }), "staged", "other", "[\"song\"]", {}, "[\"tempos\"]"});
     // Stored, but no part of the comparison: the two versions are not identical.
