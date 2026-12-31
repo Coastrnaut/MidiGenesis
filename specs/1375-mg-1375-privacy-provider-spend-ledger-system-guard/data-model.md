@@ -6,11 +6,13 @@
 |-------|-------|------|
 | ToolLoopOptions (toolloop.h) | `int maxInputMultiple = 0` | 0 = off (byte-identical behaviour); 1..64 |
 | RoleTaskBudget (role_configuration.h) | `int maxLoopInputMultiple = 0` | 0 or 1..64, else `orch.roleconfig.invalid`; JSON `budget.maxLoopInputMultiple` written only when non-zero, accepted when absent; offline roles must keep 0 |
+| RoleToolPolicy (role_tool_session.h) | `inputMultiples` | role id to multiple, from `roleInputMultiples(saved configurations)` |
 | ProviderBudget (role.h) | `int maxLoopInputMultiple = 0` | copied by `roleProviderBudget`; passed to the tool loop |
 | ToolLoopResult (toolloop.h) | `long long inputSentTokens` | cumulative input counted by the check (0 when off) |
 
-Refusal: `tool.input_growth_exceeded` (FailureKind::LimitExceeded, not retryable), message "this tool loop has sent <sent> input
-tokens and the next request adds about <next>, above the limit of <multiple> x <first> = <limit>; nothing more is sent".
+Refusal: `tool.input_growth_exceeded` (FailureKind::LimitExceeded, not retryable), message "it could go past the input limit of <limit> tokens, <multiple> times the first request (used <sent>,
+the next request about <next>); nothing more was sent". A run and `studio role run` put "role <title>: " before it and
+". The limit is saved with the role in this song" after it.
 
 ## OverrunReport (estimate_overrun.h)
 

@@ -47,6 +47,7 @@
 #include "typed_limit.h"
 #include "withdrawal_message.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/claude_batch.h"
 #include "midigenesis/qt/paid_work_gate.h"  // MG-4707
@@ -271,6 +272,9 @@ void ProviderStudio::build() {
     costForm->addRow(tr("Max requests"), maxRequests_);
     costForm->addRow(tr("Max tokens"), maxTokens_);
     costForm->addRow(tr("Max cost"), maxCost_);
+    waitAsAsked_ = named(new QCheckBox(tr("Wait as long as the provider asks"), costBox), "studioWaitAsAsked",  // MG-1369
+                         tr("Wait as long as the provider asks, when its answers say that no request or too few tokens are left"));
+    costForm->addRow(waitAsAsked_);
     auto* scope = named(new QLabel(qt::limitScopeText(settingsFile_), costBox), "studioLimitScope", tr("What the limits count"));  // MG-4735
     capLabelName(scope, tr("What the limits count"));  // MG-2787: a long text keeps a short spoken name
     scope->setWordWrap(true);
@@ -426,6 +430,7 @@ void ProviderStudio::build() {
     connect(shareTitle_, &QCheckBox::toggled, this, [this](bool on) { setSharing(on, prefs_.shareTrackNames); });
     connect(shareTracks_, &QCheckBox::toggled, this, [this](bool on) { setSharing(prefs_.shareTitle, on); });
     connect(inspectPayload_, &QCheckBox::toggled, this, [this](bool on) { setInspectPayload(on); });
+    connect(waitAsAsked_, &QCheckBox::toggled, this, [this](bool on) { setWaitAsAsked(on); });
     connect(allowUnpriced_, &QCheckBox::toggled, this, [this](bool on) { setAllowUnpricedBillable(on); });
     connect(deleteTranscripts_, &QPushButton::clicked, this, [this] { deleteAllTranscripts(); });
     connect(deleteHeld_, &QPushButton::clicked, this, [this] { deleteKeptTranscripts(); });
@@ -924,7 +929,7 @@ void ProviderStudio::refresh() {
     }
     {
         QSignalBlocker b1(maxRequests_), b2(maxTokens_), b3(maxCost_), b4(retention_), b5(shareTitle_), b6(shareTracks_), b7(inspectPayload_),
-            b8(allowUnpriced_), b9(batchOptIn_);
+            b8(allowUnpriced_), b9(batchOptIn_), b10(waitAsAsked_);
         batchOptIn_->setChecked(models_->providerSettings().batchOptIn);
         maxRequests_->setValue(prefs_.budgetMaxRequests);
         maxTokens_->setValue(static_cast<int>(prefs_.budgetMaxTotalTokens));
@@ -934,6 +939,7 @@ void ProviderStudio::refresh() {
         shareTracks_->setChecked(prefs_.shareTrackNames);
         inspectPayload_->setChecked(prefs_.inspectPayload);
         allowUnpriced_->setChecked(prefs_.allowUnpricedBillable);
+        waitAsAsked_->setChecked(prefs_.paceFromHeaders);
     }
     limitsLost_->setText(lostLimitsNote());
     limitsLost_->setVisible(prefs_.limitLost());
@@ -1165,6 +1171,11 @@ void ProviderStudio::setSharing(bool title, bool trackNames) {
         if (title != shown.shareTitle) p.shareTitle = title;
         if (trackNames != shown.shareTrackNames) p.shareTrackNames = trackNames;
     });
+    refresh();
+}
+
+void ProviderStudio::setWaitAsAsked(bool on) {
+    edit([on](qt::StudioProviderPrefs& p) { p.paceFromHeaders = on; });
     refresh();
 }
 
@@ -1569,7 +1580,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     const QString name = QString::fromStdString(providerName);
     if (!r.ok) {
         const bool budget = r.failure.kind == mg::ai::FailureKind::LimitExceeded;
-        const QString msg = QString::fromStdString(r.failure.message);
+        const QString msg = QString::fromStdString(mg::ai::messageWithRemedy(r.failure));  // MG-1303
         const auto& known = mg::shell::knownRecoveryCodes();
         if (r.failure.code.rfind("budget.persistent", 0) == 0)  // MG-4287
             setLastCheck(tr("Not sent: the request could not be entered in the song's cost record; nothing was sent."));

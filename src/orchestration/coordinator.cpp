@@ -578,6 +578,7 @@ void Coordinator::attachTools(const std::string& role, SessionStage stage, const
     }
     ctx.budget.maxCalls = calls;
     ctx.budget.maxLoopOutputTokens = std::max<std::int64_t>(0, b.outputTokensPerSession - usage_.outputTokens);
+    if (const auto n = policy->inputMultiples.find(role); n != policy->inputMultiples.end()) ctx.budget.maxLoopInputMultiple = n->second;  // MG-1375
     ctx.tools = std::make_shared<RoleToolSession>(role, snap, policy);
     ctx.tools->setCancelCheck([this] { return cancelRequested(); });
     ctx.tools->setMayTakeTurn(config_.mayGoOn);  // MG-4749

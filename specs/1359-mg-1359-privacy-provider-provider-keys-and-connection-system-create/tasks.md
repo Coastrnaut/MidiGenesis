@@ -18,31 +18,31 @@ connections; no spend.
 
 ## Phase 1: Setup
 
-- [ ] T001 Read `localJourney` in tests/gui/test_ai_connection_e2e.cpp (line ~505) and reuse its set-up helpers
+- [x] T001 (outside reader, closeout/reads-night-2.md section 26) Read `localJourney` in tests/gui/test_ai_connection_e2e.cpp (line ~505) and reuse its set-up helpers
   (`MockHttpServer`, `MockModels`, `opts`, `storedSettings`, `findStudioAiConnection`) for the new slot
 
 ## Phase 2: Foundational
 
-- [ ] T002 Declare the private slot `freeTextLocalFirst()` in the `TestAiConnectionE2e` class in
+- [x] T002 (outside reader, closeout/reads-night-2.md section 26) Declare the private slot `freeTextLocalFirst()` in the `TestAiConnectionE2e` class in
   tests/gui/test_ai_connection_e2e.cpp (beside `localJourney`, line ~251)
 
 ## Phase 3: User Story 1 - Local first, cloud only by choice (P1)
 
 **Goal**: the named proof. **Independent test**: `backlog.cap_0073.ac01_route_free_text_request_local_model_`.
 
-- [ ] T003 [US1] In `freeTextLocalFirst`: assert the fresh settings folder stores `ProviderChoice::Offline` before the
+- [x] T003 (outside reader, closeout/reads-night-2.md section 26) [US1] In `freeTextLocalFirst`: assert the fresh settings folder stores `ProviderChoice::Offline` before the
   window opens (FR-003) in tests/gui/test_ai_connection_e2e.cpp
-- [ ] T004 [US1] Compose with AI; wait for `LocalModelOfferDialog`; assert `useButton()->isDefault()` and the Claude button
-  is not default; send Return to the dialog; assert the online offer is Connected with a non-remote LocalCompatible
+- [x] T004 (outside reader, closeout/reads-night-2.md section 26) [US1] Compose with AI; wait for `LocalModelOfferDialog`; assert that the Claude button
+  is not default; send Return, then Esc: nothing is chosen (MG-4864, clarified 2026-12-30); press the button of the local model; assert the online offer is Connected with a non-remote LocalCompatible
   target (FR-001) in tests/gui/test_ai_connection_e2e.cpp
-- [ ] T005 [US1] Send the brief prompt through the AI song flow; assert the plan request reached the loopback stand-in,
+- [x] T005 (outside reader, closeout/reads-night-2.md section 26) [US1] Send the brief prompt through the AI song flow; assert the plan request reached the loopback stand-in,
   the second loopback stand-in got 0 requests and `models->calls == 0` (FR-002, SC-001) in tests/gui/test_ai_connection_e2e.cpp
-- [ ] T006 [US1] Script the loopback stand-in to answer HTTP 500 and trigger a second plan request; assert an announced
-  offline fallback (mode Fallback and the announcement text), no Claude target and `models->calls == 0` (FR-004) in
+- [x] T006 (outside reader, closeout/reads-night-2.md section 26) [US1] Script the loopback stand-in to answer HTTP 500 and trigger a second plan request; assert `fallbackAnnounced()`,
+  no plan or offline song, the stored provider still the local model, one request only, and 0 Claude contacts (FR-004) in
   tests/gui/test_ai_connection_e2e.cpp
-- [ ] T007 [US1] Open a second window on a settings folder written with `ProviderChoice::Claude`; assert the stored choice
+- [x] T007 (outside reader, closeout/reads-night-2.md section 26) [US1] Open a second window on a settings folder written with `ProviderChoice::Claude`; assert the stored choice
   reads back unchanged and `models->calls == 0` until the person acts (FR-005, SC-003) in tests/gui/test_ai_connection_e2e.cpp
-- [ ] T008 [US1] Register `add_test(NAME backlog.cap_0073.ac01_route_free_text_request_local_model_ COMMAND mg_studio_tests
+- [x] T008 (outside reader, closeout/reads-night-2.md section 26) [US1] Register `add_test(NAME backlog.cap_0073.ac01_route_free_text_request_local_model_ COMMAND mg_studio_tests
   test_ai_connection_e2e freeTextLocalFirst)` with TIMEOUT 300 and the offscreen ENVIRONMENT
   (`PATH=${MG_QT_BIN_DIR}...;QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=...`) inside `if(TEST test_ai_connection_e2e)` in
   tests/online_offer.cmake
@@ -52,7 +52,7 @@ connections; no spend.
 
 ## Phase 4: Polish
 
-- [ ] T010 Run the targeted regex above through the test token after the final `git merge main`; report per test
+- [x] T010 (outside reader, closeout/reads-night-2.md section 26) Run the targeted regex above through the test token after the final `git merge main`; report per test
 
 ## Dependencies
 

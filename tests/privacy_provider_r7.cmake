@@ -19,6 +19,14 @@ set_tests_properties(backlog.r8_306.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2
 add_test(NAME backlog.r8_306.ac02 COMMAND mg_core_tests mg2579_run_record_check returned)
 set_tests_properties(backlog.r8_306.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2579_run_record_check returned: OK" TIMEOUT 300)
 
+# MG-1369 (CAP-0083) backlog.cap_0083.ac01: a request waits as long as the provider's rate-limit headers say; a 429 stops after one send.
+mg_test_program(mg_core_tests mg1369_header_pace_check ai/budget/mg1369_header_pace_check.cpp)
+target_link_libraries(mg1369_header_pace_check PRIVATE mg_core)
+mg_apply_flags(mg1369_header_pace_check)
+add_test(NAME backlog.cap_0083.ac01_pace_provider_call_rate_limit_header COMMAND mg_core_tests mg1369_header_pace_check)
+set_tests_properties(backlog.cap_0083.ac01_pace_provider_call_rate_limit_header PROPERTIES
+    PASS_REGULAR_EXPRESSION "mg1369_header_pace_check: OK" FAIL_REGULAR_EXPRESSION "mg1369_header_pace_check: FAIL" TIMEOUT 300)
+
 # MG-2922 (new capability under MG-1141) backlog.mg2922.ac01: the recovery view lists skipped optional roles even when complete,
 # one damaged part, the later roles never attempted and the roles to run again. Synthetic outcomes only (not evidence).
 mg_test_program(mg_core_tests mg2922_role_recovery_check core_standalone/mg2922_role_recovery_check.cpp)

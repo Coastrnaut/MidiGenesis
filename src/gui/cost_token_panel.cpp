@@ -218,7 +218,7 @@ void CostTokenPanel::showPeriod() {
                                    tokenSourceText(a.tokenSource), qs(mg::ws::formatCostMicros(a.charge.costMicros, v.currency)),
                                    costSourceText(a.costSource)});
     }
-    totals_->setText(qs(mg::ws::totalsText(v)));
+    totals_->setText(qs(mg::ws::totalsText(v, label == windowPeriod_)));
     totals_->setAccessibleDescription(totals_->text());
 }
 

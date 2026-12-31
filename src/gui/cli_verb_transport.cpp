@@ -11,6 +11,7 @@
 #include "cli_send_preview.h"
 #include "midigenesis/qt/paid_work_gate.h"  // MG-4707
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/record_append.h"
 
@@ -158,6 +159,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
         out.unusedReply = r.stoppedWithReply;
         out.replyFile = r.replyPath.toStdString();  // MG-4046: a reply that was complete before the stop (MG-4067)
         out.replyFileComplete = !r.replyPath.isEmpty();
+        out.replyStoreFailed = !out.reply.empty() && r.replyPath.isEmpty();  // MG-4610 FR-019
         QString note = QObject::tr("Call %1 was started with Claude Code and counts as a call.").arg(r.callNumber);  // MG-4865
         if (r.replyPath.isEmpty() && !r.streamPath.isEmpty())
             note += QLatin1Char(' ') + QObject::tr("What Claude Code had written so far is saved in %1.").arg(QDir::toNativeSeparators(r.streamPath));
@@ -169,13 +171,16 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     out.reply = r.response.isolationDenied ? r.response.refusedText : r.response.text;
     out.replyFile = r.replyPath.toStdString();  // the raw reply (MG-3588 FR-016)
     out.replyFileComplete = !r.replyPath.isEmpty();
+    // MG-4610 FR-019: its file could not be written. A denied answer is in no file on purpose (MG-4612).
+    out.replyStoreFailed = !out.reply.empty() && r.replyPath.isEmpty() && !r.response.isolationDenied;
     out.stopReasonRaw = r.response.stopReasonRaw;  // MG-4619
     out.stopReasonInferred = r.response.ok && r.response.stopReasonRaw.empty();
     out.modelServed = r.servedModel;
     if (r.servedModel) out.modelAsked = p.value().model;
     if (!r.response.ok) {
         out.failureCode = r.response.failure.code.empty() ? std::string("cli.failed") : r.response.failure.code;
-        out.failureText = r.response.failure.message;
+        // MG-1303: an overload names what to do. A usage limit of the subscription has its own words, not those of a bill.
+        out.failureText = r.response.failure.kind == ai::FailureKind::Overloaded ? ai::messageWithRemedy(r.response.failure) : r.response.failure.message;
     }
     // MG-4619 FR-004, FR-005: a reply cut at a limit is shown and never used (MG-4260); an empty reply is named as empty, not declined.
     if (r.response.ok && (r.response.stopReason == ai::StopReason::MaxTokens || r.response.stopReason == ai::StopReason::ContextWindowExceeded)) {

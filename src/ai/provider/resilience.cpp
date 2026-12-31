@@ -129,6 +129,12 @@ FailureAdvice adviseFailure(const ProviderFailure& f) {
         a.userAction = true;
         return a;
     }
+    if (f.code == kEmptyReplyCode) {  // MG-1366
+        a.title = "No answer";
+        a.remediation = "The request may cost something all the same. MidiGenesis does not resend it by itself. Send it again yourself, or choose another model.";
+        a.userAction = true;
+        return a;
+    }
     if (f.code == kPrivacyTextTooLong) {  // MG-4314: refused on this computer; no provider or address is at fault
         a.title = "Text too long";
         a.remediation = "Nothing was sent. Choose fewer tracks or bars, or write a shorter text.";
@@ -151,7 +157,8 @@ FailureAdvice adviseFailure(const ProviderFailure& f) {
         case FailureKind::Permission: set("Not permitted", "The key has no access to this model or resource. Check the account or workspace permissions or choose another model.", true); break;
         case FailureKind::NotFound: set("Not found", "The model or endpoint was not found. Check the model id and the provider address.", true); break;
         case FailureKind::RateLimited: set("Rate limited", "The provider is limiting requests. Try again later or lower the pace.", false); break;
-        case FailureKind::SpendLimit: set("Spend limit reached", "A spend limit at the provider was reached; retrying does not help until it is raised or resets. Check the provider console.", true); break;
+        case FailureKind::SpendLimit: set("Spend limit reached", "The provider refused the request because the credit is used up or a spend limit is reached. Add credit or raise the limit in the provider's console; "
+                                        "sending again before that does not help. MidiGenesis does not resend the request by itself.", true); break;
         case FailureKind::Overloaded: set("Provider overloaded", "The provider is temporarily overloaded. MidiGenesis does not resend the request by itself; try again later or use the offline engines.", false); break;
         case FailureKind::ServerError: set("Provider error", "The provider had an internal error and may already have processed the request, so MidiGenesis does not resend it by itself. Retry it yourself if you accept a possible second charge.", false); break;
         case FailureKind::Timeout: set("Timed out", "The provider did not answer in time and may already have processed the request; it is not resent by itself. Retry it yourself, raise the timeout or shorten the request.", false); break;
@@ -167,6 +174,20 @@ FailureAdvice adviseFailure(const ProviderFailure& f) {
     return a;
 }
 
+std::string messageWithRemedy(const ProviderFailure& f) {
+    const bool remedy = (f.kind == FailureKind::SpendLimit || f.kind == FailureKind::Overloaded) && f.code.rfind("keyring.", 0) != 0;
+    if (!remedy && f.code != kEmptyReplyCode) return f.message;
+    std::string text = f.message;
+    const auto cut = [&text] {
+        while (!text.empty() && (text.back() == '.' || text.back() == ' ')) text.pop_back();
+    };
+    cut();
+    if (!text.empty()) text += ". ";
+    text += adviseFailure(f).remediation;
+    cut();
+    return text;
+}
+
 bool looksLikeContextExhaustion(std::string_view message) {
     const std::string m = lower(message);
     for (const char* k : {"too long", "context length", "context_length", "context window", "maximum context", "too many tokens"})
@@ -174,7 +195,7 @@ bool looksLikeContextExhaustion(std::string_view message) {
     return false;
 }
 
-StructuredResponse normalizeResponse(StructuredResponse r) {
+StructuredResponse normalizeResponse(StructuredResponse r, bool toolsOffered) {
     if (r.ok && r.stopReason == StopReason::ContextWindowExceeded) {
         r.ok = false;
         r.refusedText = answerForThePerson(r);  // MG-4260 FR-033, MG-5293: the part that came is shown, never used
@@ -200,6 +221,12 @@ StructuredResponse normalizeResponse(StructuredResponse r) {
                    " output tokens); the provider did not report how many were reasoning tokens";
         r.failure = makeFailure(FailureKind::LimitExceeded, "response.truncated", msg + "; raise the output limit",
                                 200);  // an exchange took place (the budget charges its usage)
+    }
+    const bool ended = r.stopReason == StopReason::EndTurn || r.stopReason == StopReason::StopSequence || r.stopReason == StopReason::None;
+    if (r.ok && !toolsOffered && ended && r.toolCalls.empty() && r.text.find_first_not_of(" \t\r\n") == std::string::npos) {  // MG-1366
+        r.ok = false;
+        r.text.clear();
+        r.failure = makeFailure(FailureKind::MalformedResponse, kEmptyReplyCode, "the model sent no answer", 200);  // an exchange took place
     }
     return r;
 }

@@ -132,6 +132,7 @@ StudioProviderPrefs loadStudioProviderPrefs(QSettings& s) {
     field([&](StudioProviderPrefs& t) { t.shareTitle = storedYesNo(s.value("shareTitle")).value_or(false); });
     field([&](StudioProviderPrefs& t) { t.shareTrackNames = storedYesNo(s.value("shareTrackNames")).value_or(false); });
     field([&](StudioProviderPrefs& t) { t.allowUnpricedBillable = storedYesNo(s.value("allowUnpricedBillable")).value_or(false); });
+    p.paceFromHeaders = storedYesNo(s.value("paceFromHeaders")).value_or(false);  // MG-1369
     // MG-4379: "show the payload" is lost when its value makes no sense, or when its line is gone although a line that was added
     // later is there. Without that later line the settings may be older than the choice (before MG-487): off, as before.
     if (const auto on = storedYesNo(s.value("inspectPayload"))) p.inspectPayload = *on;
@@ -181,6 +182,8 @@ void saveStudioProviderPrefs(QSettings& s, const StudioProviderPrefs& p, bool wr
     s.setValue("shareTrackNames", p.shareTrackNames);
     s.setValue("inspectPayload", p.inspectPayload);
     s.setValue("allowUnpricedBillable", p.allowUnpricedBillable);
+    if (p.paceFromHeaders) s.setValue("paceFromHeaders", true);
+    else s.remove("paceFromHeaders");
     s.endGroup();
     s.sync();
 }
@@ -273,6 +276,7 @@ mg::ai::BudgetLimits budgetLimitsFor(const StudioProviderPrefs& p) {
     l.maxRequests = p.budgetMaxRequests;
     l.maxTotalTokens = p.budgetMaxTotalTokens;
     l.maxCost = p.budgetMaxCost;
+    l.paceFromHeaders = p.paceFromHeaders;  // MG-1369
     l.unconfirmed = lostLimitsText(p).toStdString();  // MG-4379
     return l;
 }

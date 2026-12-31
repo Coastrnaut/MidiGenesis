@@ -46,7 +46,7 @@ bool keptAsText(const QSettings& s) {
 }
 
 const QStringList& recordNames() {
-    static const QStringList names{kStoredMode, kStoredLimits, kStoredPayload, kStoredBackup};
+    static const QStringList names{kStoredMode, kStoredLimits, kStoredPayload, kStoredBackup, kStoredSessionKey};
     return names;
 }
 QString recordFile(const QSettings& s) { return s.fileName() + QStringLiteral(".stored"); }

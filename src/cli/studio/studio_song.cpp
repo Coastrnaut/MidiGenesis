@@ -471,6 +471,32 @@ R cmdSongCreate(Invocation& inv) {
         if (auto place = placesOk(); !place.ok()) return R(place.error());
     } else {
         if (auto place = placesOk(); !place.ok()) return R(place.error());
+        // MG-1379: a new flow that will ask a provider for its plan checks consent and budget first (read-only, the same
+        // check and error as the send), so a refused launch leaves no draft branch, flow record or saved brief.
+        if (prov.provider && untilIdx >= 1) {
+            orch::PlanPromptOptions firstAsk = promptOptions;
+            firstAsk.markDefaults = true;  // MG-1965: a new flow's record is "marked" (set below)
+            const std::string model = prm["model"].isString() ? prm["model"].asString() : std::string(kDefaultRequestModel);
+            const std::string session = prm["session"].isString() ? prm["session"].asString() : std::string(kDefaultBudgetSession);
+            const orch::PlanDraft first = baseDraft(in);
+            const ai::StructuredRequest probe = orch::llmPlanRequest(first, model, orch::planTokensForLayers(first.brief.layers), {}, firstAsk);
+            // A brief that is marked private keeps its own refusal at the send (MG-4338), whatever consent says.
+            const bool toldPrivate = refusedAsPrivate(inv, probe.turns.empty() ? std::string_view() : std::string_view(probe.turns.front().text)).has_value();
+            if (auto no = toldPrivate ? std::nullopt : launchRefusal(inv, prov, probe, session)) {
+                Json er = Json::object();
+                er["draft"] = draft;
+                er["step"] = "brief";
+                er["calls"] = 0;
+                er["replies"] = Json::array();
+                er["fallback"] = Json::object();
+                er["fallback"]["used"] = false;
+                er["fallback"]["reason"] = no->error.message;
+                er["prerequisites"] = launchPrerequisites(prov.name, no->outcome == "consent_required" ? "consent" : "budget", no->error.code, false);
+                er["fallback"]["reason_code"] = no->error.code;
+                inv.errorResult = er;
+                return R(no->error);
+            }
+        }
         auto created = svc.createBranch(draft, ws::BranchKind::Draft, target, ws::Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()));
         if (!created.ok()) return R(created.error());
     }
@@ -734,8 +760,11 @@ R cmdSongCreate(Invocation& inv) {
                     er["fallback"] = Json::object();
                     er["fallback"]["used"] = false;
                     er["fallback"]["reason"] = failure.message;
-                    if (failureOutcome == "consent_required" || failureOutcome == "budget_refused")  // MG-2870
-                        er["prerequisites"] = launchPrerequisites(prov.name, failureOutcome == "consent_required" ? "consent" : "budget");
+                    if (failureOutcome == "consent_required" || failureOutcome == "budget_refused") {  // MG-2870
+                        // MG-1379: the refused item and the fallback block name the error's own code beside the prose.
+                        er["prerequisites"] = launchPrerequisites(prov.name, failureOutcome == "consent_required" ? "consent" : "budget", failure.code);
+                        er["fallback"]["reason_code"] = failure.code;
+                    }
                     inv.errorResult = er;
                     return R(failure);
                 }
@@ -1214,7 +1243,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "pad_bass_repairs": {"type": "array", "items": {"type": "object"}, "description": "with --guard-pad-bass, once the song is made: track, section, engine, start_bar, bars, reasons and what is left"},
     "plan_prompt": {"type": "integer", "description": "with --plan-prompt: the prompt version of the plan request"},
     "lane": {"type": "object", "description": "with --lane offline: name, stages_run, stages_skipped (stage, reason), outbound_connections 0"},
-    "prerequisites": {"type": "array", "items": {"type": "object"}, "description": "with --dry-run when a plan request would be sent (also in the error result of a consent or budget refusal): brief, provider, consent and budget, each name, status (ok, refused, not_checked) and detail"},
+    "prerequisites": {"type": "array", "items": {"type": "object"}, "description": "with --dry-run when a plan request would be sent (also in the error result of a consent or budget refusal): brief, provider, consent and budget, each name, status (ok, refused, not_checked) and detail; a refused item also has reason_code, the error's code (MG-1379), and the error result's fallback carries the same reason_code"},
     "refused_plan": {"type": "object", "description": "after a plan refused after its one repair turn (error result; also with --fallback offline): attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit"},
     "received": {"type": "object", "description": "MG-4205, MG-4363: a plan reply that arrived and was neither used nor kept (cut, not a JSON object, or any error after it; error result, also with --fallback offline): text, bytes, sha256, stop_reason, turn, usable; the text is returned here once and is not kept in the song"},
     "received_earlier": {"type": "array", "items": {"type": "object"}, "description": "MG-4363: the replies before `received`, in turn order, when two or more were neither used nor kept"},

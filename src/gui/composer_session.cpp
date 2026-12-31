@@ -879,7 +879,17 @@ std::shared_ptr<const orch::RoleToolPolicy> ComposerSessionService::buildToolPol
     auto registry = toolRegistry_;
     auto resolve = mcp::registryToolResolver(*registry);
     policy->registryTool = [registry, resolve](const orch::RoleToolEntry& e) { return resolve(e); };
-    if (toolsDisabled_) policy->disabledRoles = toolsDisabled_();
+    // MG-1375: whichever of the two reads fails, no role gets a tool loop in this run, also after a resume, and the run says so.
+    if (toolsDisabled_ && toolsOffWhy_.empty()) {
+        if (auto off = toolsDisabled_(); off.ok()) policy->disabledRoles = std::move(off).take();
+        else toolsOffWhy_ = off.error().message.empty() ? off.error().code : off.error().message;
+    }
+    if (inputMultiples_ && toolsOffWhy_.empty()) {
+        if (auto limits = inputMultiples_(); limits.ok()) policy->inputMultiples = std::move(limits).take();
+        else toolsOffWhy_ = limits.error().message.empty() ? limits.error().code : limits.error().message;
+    }
+    if (!toolsOffWhy_.empty())
+        for (const auto& r : orch::builtinRoleProfiles()) policy->disabledRoles.insert(r.id);
     policy->runner = recordingRunner();  // start() gives the same one to the requests without tools, so attempts are counted once
     if (policy->runner)
         policy->loopLabel = "durably on the AI song session's task of the role, run " + runId_ +
@@ -1115,6 +1125,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         return false;
     }
     toolPolicy_.reset();
+    toolsOffWhy_ = resuming_ && resume_ ? resume_->toolsOffWhy : std::string();  // MG-1375: a resumed run goes on as it began
     if (!resuming_) runId_ = newRunId(runId_);  // MG-611 follow-up: a resumed run keeps its id (and so its loop records)
     askAgain_ = std::make_shared<AskAgain>();
     if (cfg.provider && params_.useTools) cfg.tools = toolPolicy_ = buildToolPolicy();  // MG-611
@@ -1193,6 +1204,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         r.baseLocks = ws::lockNames(doc_->comp());
         r.params = params_;
         r.padBassGuard = planGuard_;
+        r.toolsOffWhy = toolsOffWhy_;
         resume_ = r;
         const auto notStarted = [&](const QString& why) {
             putBackRecord(before);
@@ -1442,7 +1454,7 @@ void ComposerSessionService::cancel() {
     if (!isRunning()) {
         coordinator_->run();  // records the cancellation
         finishRefresh();
-        const QString offline = offlineRolesText(offlineRoles());  // MG-4735: it stays beside changes that can still be approved
+        const QString offline = offlineAndToolsText();  // MG-4735: it stays beside changes that can still be approved
         setStatus(tr("Cancelled: no further role runs. Staged changes stay pending until you approve or reject them.") +
                   (offline.isEmpty() ? QString() : QLatin1Char(' ') + offline));
         persist();  // MG-1590: after the status, so a failed save is appended instead of hidden
@@ -1861,6 +1873,14 @@ QString ComposerSessionService::offlineRolesText(const std::vector<ws::SessionOf
            (same ? QString() : tr(" The log has the reason of each role.")) + tr(" It is not asked again.");
 }
 
+QString ComposerSessionService::offlineAndToolsText() const {
+    QString said = offlineRolesText(offlineRoles());
+    if (!toolsOffWhy_.empty())
+        said += (said.isEmpty() ? QString() : QStringLiteral(" ")) +
+                tr("The saved settings of the roles could not be read: %1. So no role used musical tools in this run.").arg(q(toolsOffWhy_));
+    return said;
+}
+
 namespace {
 QString offlineMark(bool offlineByLimit) {
     return offlineByLimit ? ComposerSessionService::tr(" | made offline: a limit stopped the request") : QString();
@@ -2005,7 +2025,7 @@ void ComposerSessionService::finishRefresh() {
     } else if (c.status() != orch::SessionStatus::Idle && notRecorded_->request) {
         setStatus(tr("The song could not record a step of the run, so nothing more was sent. ") + status_);
     }
-    if (const QString said = offlineRolesText(offlineRoles()); !said.isEmpty()) setStatus(status_ + QLatin1Char(' ') + said);  // MG-4735
+    if (const QString said = offlineAndToolsText(); !said.isEmpty()) setStatus(status_ + QLatin1Char(' ') + said);  // MG-4735
     if (!note_.isEmpty()) {  // keep the outcome of the last decision visible
         setStatus(note_ + QLatin1Char(' ') + status_);
         note_.clear();
@@ -2660,6 +2680,7 @@ std::string ComposerSessionService::resumeRecordText(const ResumeRecord& record)
         j["earlier_models"] = earlier;
     }
     if (record.padBassGuard) j["pad_bass_guard"] = *record.padBassGuard;  // MG-1544: absent in older records
+    if (!record.toolsOffWhy.empty()) j["tools_off_why"] = record.toolsOffWhy;  // MG-1375: absent when the settings were read
     const auto& p = record.params;
     Json pj = Json::object();
     pj["genre"] = p.genre.toStdString();
@@ -2714,6 +2735,7 @@ void ComposerSessionService::loadResumeRecord() {
     if (v["earlier_models"].isArray())
         for (const auto& m : v["earlier_models"].asArray()) r.earlierModels.push_back({m["model"].asString(), m["provider"].asString()});
     if (v["pad_bass_guard"].isBool()) r.padBassGuard = v["pad_bass_guard"].asBool();
+    r.toolsOffWhy = v["tools_off_why"].asString();
     const Json& p = v["params"];
     r.params.genre = q(p["genre"].asString());
     r.params.durationSeconds = static_cast<int>(p["duration_seconds"].asInt(60));

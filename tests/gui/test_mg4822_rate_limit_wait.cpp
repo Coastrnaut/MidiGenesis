@@ -2,6 +2,7 @@
 // connection (StudioAiConnection::songConnection) sends to a stand-in server on this computer; Retry this step is the person's
 // press. No real model, no key, no network.
 #include "mg_test_main.h"
+#include <QCheckBox>
 #include <QDockWidget>
 #include <QElapsedTimer>
 #include <QFile>
@@ -28,6 +29,7 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/providersettings.h"
+#include "provider_studio.h"
 #include "studio_shell.h"
 
 using namespace mg;
@@ -167,6 +169,7 @@ private slots:
     void pauseAfterTheRecord();
     void otherSongEndsTheWait();
     void lockEndsTheWait();
+    void waitsByTheHeaders();
 };
 
 // The person retries at once; exactly one more request arrives, not before the two seconds the provider named. Until it leaves, the
@@ -242,6 +245,25 @@ void TestMg4822RateLimitWait::noNamedWait() {
     t.panel->retryButton()->click();
     QVERIFY(t.idle());
     QCOMPARE(t.server.requests.size(), 2);
+    QVERIFY2(t.flow->step() == composer::AiFlowStep::Review, qPrintable(t.said()));
+}
+
+// MG-1369: the person ticks "Wait as long as the provider asks". The answer names no wait but says that no request is left for two
+// seconds; the retry waits them out, although it goes over a new connection. The page tells of the wait, and one request is sent.
+void TestMg4822RateLimitWait::waitsByTheHeaders() {
+    Limited t("x-ratelimit-remaining-requests: 0\r\nx-ratelimit-reset-requests: 2s\r\n");
+    auto* box = t.w->providerStudio()->findChild<QCheckBox*>("studioWaitAsAsked");
+    QVERIFY(box && !box->isChecked());
+    QCOMPARE(box->text(), QStringLiteral("Wait as long as the provider asks"));
+    box->click();
+    QVERIFY(QSettings(t.dir.filePath("settings.ini"), QSettings::IniFormat).value("studio/paceFromHeaders").toBool());
+    QVERIFY2(t.askedAndLimited(), qPrintable(t.said()));
+    t.panel->retryButton()->click();
+    QTRY_VERIFY2_WITH_TIMEOUT(t.said().startsWith("Waiting "), qPrintable(t.said()), 10000);
+    QVERIFY(t.idle());
+    QCOMPARE(t.server.requests.size(), 2);
+    QCOMPARE(t.arrivals.size(), 2);
+    QVERIFY2(t.arrivals[1] - t.arrivals[0] >= 2000, qPrintable(QStringLiteral("the retry arrived after %1 ms").arg(t.arrivals[1] - t.arrivals[0])));
     QVERIFY2(t.flow->step() == composer::AiFlowStep::Review, qPrintable(t.said()));
 }
 

@@ -128,6 +128,7 @@ public:
     // RP-179 C12-R1: "Send to a billable model without a price" (persisted, off by default): the person's recorded approval;
     // without it a billable request with no price is refused with budget.price_missing.
     void setAllowUnpricedBillable(bool on);
+    void setWaitAsAsked(bool on);  // MG-1369: "Wait as long as the provider asks" (persisted, off by default)
     void setPayloadInspector(PayloadInspector i) { inspector_ = std::move(i); }
     // MG-4965: both ask first and name what goes; anything but Yes deletes nothing. The number of files deleted.
     int deleteAllTranscripts();
@@ -261,6 +262,7 @@ private:
     QCheckBox* shareTracks_ = nullptr;
     QCheckBox* inspectPayload_ = nullptr;  // MG-487
     QCheckBox* allowUnpriced_ = nullptr;   // RP-179 C12-R1
+    QCheckBox* waitAsAsked_ = nullptr;     // MG-1369
     QCheckBox* batchOptIn_ = nullptr;      // MG-1330
     QPushButton* batchOffer_ = nullptr;
     QPushButton* batchSend_ = nullptr;     // MG-3801

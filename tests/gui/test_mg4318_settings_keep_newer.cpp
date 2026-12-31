@@ -281,6 +281,7 @@ const std::vector<Press>& studioPresses() {
         {"share the track names", [](StudioWindow& s) { toggle(page(s), "studioShareTracks"); }, {"studio/shareTrackNames"}},
         {"payload view", [](StudioWindow& s) { toggle(page(s), "providerStudioInspectPayload"); }, {"studio/inspectPayload"}},
         {"unpriced model", [](StudioWindow& s) { toggle(page(s), "studioAllowUnpriced"); }, {"studio/allowUnpricedBillable"}},
+        {"wait as asked", [](StudioWindow& s) { toggle(page(s), "studioWaitAsAsked"); }, {"studio/paceFromHeaders"}},
         {"transcripts",  // MG-4173: the person's choice is also their agreement
          [](StudioWindow& s) { set(page(s), "studioRetention", 7); },
          {"studio/transcriptRetentionConfirmedDays", "studio/transcriptRetentionDays"}},

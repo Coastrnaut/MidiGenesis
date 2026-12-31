@@ -78,6 +78,9 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     keyRow->addWidget(replace);
     keyRow->addWidget(test);
     keyRow->addWidget(remove);
+    useStored_ = button(claude, tr("Use the stored key"), tr("Confirm that the stored Claude key may be used"));  // MG-1302
+    useStored_->setObjectName(QStringLiteral("aiKeyUseStored"));
+    connect(useStored_, &QPushButton::clicked, this, [this] { useStoredKey(); });
     stopFile_ = button(claude, tr("Stop using the key file"), tr("Stop using the chosen key file; the file itself is not deleted"));  // MG-4823
     stopFile_->setObjectName(QStringLiteral("aiKeyFileStop"));
     connect(stopFile_, &QPushButton::clicked, this, [this] { stopUsingKeyFile(); });
@@ -100,6 +103,7 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     cform->addWidget(keyState_);
     cform->addWidget(key_);
     cform->addLayout(keyRow);
+    cform->addWidget(useStored_, 0, Qt::AlignLeft);
     cform->addWidget(stopFile_, 0, Qt::AlignLeft);
     cform->addWidget(pin_);
     cform->addWidget(pinStatus_);
@@ -279,6 +283,7 @@ void AiSettingsPage::refreshKeyState() {
     const QString left = claudeWithoutStoredKey();
     keyState_->setText(state == qt::KeyState::None ? tr("No Claude key is stored. %1").arg(left) : qt::keyStateText(state));
     keyState_->setAccessibleDescription(keyState_->text());
+    useStored_->setVisible(state == qt::KeyState::NotConfirmed);
     stopFile_->setVisible(!keyFileInUse().isEmpty());
     const QString now = QStringLiteral("%1|%2").arg(int(state)).arg(left);
     if (!saidAbout_.isEmpty() && saidAbout_ != now) {  // an older message about what Claude can use is no longer true
@@ -358,7 +363,7 @@ QString AiSettingsPage::replaceKey(const QString& key) {
         if (!now.keyFilePath.isEmpty())
             text += tr(" The accounts of the key file %1 are not used until you choose one in the Models panel.").arg(QFileInfo(now.keyFilePath).fileName());
         text += tr(" Test it to check it with Claude.");
-    } else text = tr("The key was not stored: %1").arg(qt::redactSecrets(QString::fromStdString(r.error().message), {key}));
+    } else text = (r.error().code == qt::kKeyNotConfirmedCode ? tr("The new key is not used yet: %1") : tr("The key was not stored: %1")).arg(qt::redactSecrets(QString::fromStdString(r.error().message), {key}));
     sayAboutKeys(text);
     post(text, !r.ok());
     return text;
@@ -390,7 +395,23 @@ QString AiSettingsPage::testKey() {
     return keyStatus_->text();
 }
 
+QString AiSettingsPage::useStoredKey() {
+    const auto r = account_->confirmStoredKey();
+    const QString text = r.ok() ? tr("Claude requests may use the stored key from now on.")
+                                : tr("The stored key is not used yet: %1").arg(QString::fromStdString(r.error().message));
+    sayAboutKeys(text);
+    post(text, !r.ok());
+    return text;
+}
+
 QString AiSettingsPage::removeKey() {
+    if (account_->forgetSessionKey()) {  // MG-1302: a stored key stays; the line above says whether there is one
+        const QString text = tr("The key of this session is forgotten.");
+        sayAboutKeys(text);
+        refreshPrivacy();
+        post(text, false);
+        return text;
+    }
     const auto r = account_->removeKey();
     QString text;
     if (!r.ok())  // MG-4855: when the store deleted nothing and can't be read, "the key" would claim that there is one

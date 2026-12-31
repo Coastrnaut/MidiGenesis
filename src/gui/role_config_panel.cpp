@@ -196,6 +196,8 @@ orch::RoleConfiguration RoleConfigPanel::configuration() const {
     c.model = (p && p->kind != ai::ProviderKind::Offline) ? p->model : std::string();
     c.budget.maxRequests = requests_->value();
     c.budget.maxOutputTokens = tokens_->value();
+    // MG-1375: a saved input limit stays when another setting is saved (this panel shows it with MG-4017).
+    if (current_ && p && p->kind != ai::ProviderKind::Offline) c.budget.maxLoopInputMultiple = current_->config.budget.maxLoopInputMultiple;
     c.settings.toolsEnabled = tools_->isChecked();
     return c;
 }

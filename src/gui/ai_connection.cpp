@@ -131,9 +131,10 @@ mg::ai::ProviderFailure failureFromConnect(const mg::ai::ConnectError& e) {
 }
 
 // The check failed before or at the provider (no answer about the key itself): the studio continues offline.
+// MG-1303: a key that can use no model is an answer about the key, so the window stays open for another one.
 bool unreachable(mg::ai::ConnectErrorKind k) {
     using K = mg::ai::ConnectErrorKind;
-    return k == K::Network || k == K::RateLimited || k == K::ProviderError || k == K::Malformed || k == K::NoModels;
+    return k == K::Network || k == K::RateLimited || k == K::ProviderError || k == K::Malformed;
 }
 
 mg::ai::ValidationOutcome checkKey(const std::shared_ptr<mg::ai::ClaudeModelsPort>& port, const std::string& key) {
@@ -191,6 +192,7 @@ StudioAiConnection::StudioAiConnection(MainWindow* window, mg::ai::OnlineOfferPo
 StudioAiConnection::~StudioAiConnection() {
     // While the window is being destroyed `window_` is empty; its consent store lives until its last child is gone and tells
     // nobody any more.
+    if (auto* session = store_->sessionKey()) (void)session->forget();  // MG-1302: closing the window forgets the session's key
     if (MainWindow* w = window_.data(); w && withdrawalListener_) w->consentStore().removeRevocationListener(withdrawalListener_);
     if (verbApiOwner() == this) {
         clearVerbRoute("api");
@@ -433,7 +435,7 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
             !k.ok() && (!accounts || accounts->credentialManagerChosen())) {
             r.unavailable = k.error().code == "cred.none"
                                 ? tr("no Claude key is stored; connect Claude with your API key")
-                            : k.error().code == qt::kKeyStoreUnreadableCode  // MG-4855: a key may well be stored
+                            : qt::keyErrorIsItsOwnSentence(k.error().code)  // MG-4855: a key may well be stored; MG-1302: not confirmed
                                 ? QString::fromStdString(k.error().message)
                                 : tr("the stored value is not a usable Claude key (%1); connect Claude again").arg(QString::fromStdString(k.error().message));
             return r;
@@ -879,7 +881,7 @@ AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
         const Result<QString> key =
             account ? Result<QString>(*account) : qt::readClaudeKey(*store, QString::fromLatin1(qt::kClaudeCredentialTarget));
         if (!key.ok()) {
-            const bool none = key.error().code == "cred.none", unread = key.error().code == qt::kKeyStoreUnreadableCode;  // MG-4855
+            const bool none = key.error().code == "cred.none", unread = qt::keyErrorIsItsOwnSentence(key.error().code);  // MG-4855, MG-1302
             r.failure = mg::ai::makeFailure(mg::ai::FailureKind::CredentialMissing, mg::ai::kAccountUnusableCode,
                                             (none ? "no Claude key is stored" : unread ? key.error().message : "the stored value is not a usable Claude key: " + key.error().message) +
                                                 "; nothing was sent and no other key was used");
@@ -926,7 +928,7 @@ qt::KeyTester StudioAiConnection::keyTester() const {
                              : QObject::tr("The key works with Claude, but it can use no Opus model.");
             return r;
         }
-        r.code = (v.error.kind == K::InvalidKey || v.error.kind == K::NoAccess || v.error.kind == K::KeyFormat) ? QStringLiteral("key.invalid")
+        r.code = (v.error.kind == K::InvalidKey || v.error.kind == K::NoAccess || v.error.kind == K::NoModels || v.error.kind == K::KeyFormat) ? QStringLiteral("key.invalid")
                                                                                                                  : QStringLiteral("key.unreachable");
         r.message = QString::fromStdString(mg::ai::redactKey(v.error.message, k));
         r.httpStatus = v.error.httpStatus;  // MG-1367: for the record of the key check
@@ -1007,6 +1009,11 @@ void StudioAiConnection::verbApiLimitsChanged() {
 }
 
 void StudioAiConnection::consentWithdrawn() {
+    // MG-1302: without the permission to contact Claude the key of this session is forgotten, also while a local model is the chosen one.
+    if (auto claude = providerSettings(); window_ && store_->sessionKey()) {
+        claude.provider = qt::ProviderChoice::Claude;
+        if (window_->consentStore().grantFor(qt::consentRequestFor(claude)) == qt::ConsentScope::None) (void)store_->sessionKey()->forget();
+    }
     chain_.reset();
     chainKey_.clear();
     chainRoute_ = {};
@@ -1256,11 +1263,9 @@ private:
         (void)policy_->accept(t);  // the person chose Claude: its consent is the Connect press in the dialog
         c_->noteClaudeAccepted();
         dialog_ = c_->createConnectDialog(parent_);
-        if (!localNote.isEmpty()) {
-            dialog_->showLocalDetection(localNote);
-            connect(dialog_, &ConnectClaudeDialog::openAiSettingsRequested, this, [this] { leaveDialog(Leave::AiSettings); });
-            connect(dialog_, &ConnectClaudeDialog::composeOfflineRequested, this, [this] { leaveDialog(Leave::Offline); });
-        }
+        if (!localNote.isEmpty()) dialog_->showLocalDetection(localNote);
+        connect(dialog_, &ConnectClaudeDialog::openAiSettingsRequested, this, [this] { leaveDialog(Leave::AiSettings); });
+        connect(dialog_, &ConnectClaudeDialog::composeOfflineRequested, this, [this] { leaveDialog(Leave::Offline); });
         connect(dialog_, &ConnectClaudeDialog::connected, this, [this](const QString& modelId, const QString&) { onClaudeConnected(modelId); });
         connect(dialog_, &ConnectClaudeDialog::attemptFinished, this, [this](bool ok) {
             if (ok || !dialog_) return;
@@ -1281,7 +1286,7 @@ private:
         connect(dialog_, &QDialog::finished, this, [this](int) {
             if (!done_) return;
             using K = mg::ai::ConnectErrorKind;
-            const bool refused = attempted_ && (lastError_.kind == K::InvalidKey || lastError_.kind == K::NoAccess || lastError_.kind == K::NoOpus);
+            const bool refused = attempted_ && (lastError_.kind == K::InvalidKey || lastError_.kind == K::NoAccess || lastError_.kind == K::NoModels || lastError_.kind == K::NoOpus);
             if (refused) failed(mg::ai::FallbackReason::ProviderRefused);
             else cancelled();
         });
@@ -1549,7 +1554,8 @@ QString verbApiLimitsKey(const qt::StudioProviderPrefs& p, const qt::ProviderSet
         .arg(QString::number(p.budgetMaxCost, 'g', 17), p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok),
              num(p.cacheWritePerMTok), num(p.cacheReadPerMTok), p.currency, p.allowUnpricedBillable ? QStringLiteral("1") : QStringLiteral("0"),
              QString::number(ps.limits.maxOutputTokens)) +
-           QLatin1Char('|') + ps.claudeModel + QLatin1Char('|') + p.unconfirmed.join(QLatin1Char('+'));  // MG-4379: lost limits
+           QLatin1Char('|') + ps.claudeModel + QLatin1Char('|') + p.unconfirmed.join(QLatin1Char('+')) +  // MG-4379: lost limits
+           (p.paceFromHeaders ? QStringLiteral("|waits") : QString());                                 // MG-1369
 }
 
 bool verbApiSessionCurrent(const QString& builtNet, const QString& builtLimits, const QString& nowNet, const QString& nowLimits) {
