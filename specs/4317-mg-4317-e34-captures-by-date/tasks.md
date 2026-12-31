@@ -42,7 +42,7 @@ a6480077de, eighth read at 7e3ddf7c02. The code of T003 to T009 and T012 is writ
 
 - [x] T010 (reader: yes, eighth read) [US4] Write down by reading what the option needs (specs/4317-mg-4317-e34-captures-by-date/research.md, R5)
 - [x] T011 (reader: yes, seventh read) [US4] Research answers the question of R5 (ruling 451 of 2026-12-30, ebd2f29c1b on research/paper); the answer is in specs/4317-mg-4317-e34-captures-by-date/research.md, R5 and R6
-- [ ] T012 [US4] The short names with twins and planted faults in tests/cli/studio/toolsafety/short_track_names_check.cpp, registered as `core.short_track_names` in tests/cli/studio/toolsafety/toolsafety.cmake (FR-011, FR-013, SC-005)
+- [x] T012 (ticked 2026-12-31: gate 38, run 20261231T112840Z at 61ca852466, C:/GIT/MidiGenesis-tmp/evidence-backup-g38/test-product.log, sha256 29e855712c: core.short_track_names no. 4530 Passed, file unchanged to 71f2c8ef5f; C:/GIT/MidiGenesis-tmp/closeout/reads-low-9-fixed.md, sha256 4f17cb94c5, independent reader, read at 71f2c8ef5f, section 3) [US4] The short names with twins and planted faults in tests/cli/studio/toolsafety/short_track_names_check.cpp, registered as `core.short_track_names` in tests/cli/studio/toolsafety/toolsafety.cmake (FR-011, FR-013, SC-005)
 - [x] T013 (reader: yes, seventh read) [US4] The note in docs/lab/engineering/rounds/round6/results/E-34/deviations.md, outside its generated part (FR-014, SC-007)
 
 ## Phase 7: Polish
