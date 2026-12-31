@@ -3,7 +3,7 @@ arrangement.apply	yes	scope/changed/*	track names
 arrangement.density	yes	items/*/label	section and track names
 arrangement.orchestrate	yes	parts/*/name	track names
 arrangement.roles	yes	parts/*/name	track names
-arrangement.sections	yes	sections/*/label	section names
+arrangement.sections	yes	sections/*/label	names of the sections, from the list that the caller sent
 arrangement.templates	no	-	the program's own templates
 arrangement.transition	no	-	numbers and notes
 candidate.create	yes	tracks_changed/*	section and track names
@@ -26,7 +26,7 @@ edit.compare	yes	summary/tracks_changed/*	section and track names
 edit.preview	yes	summary/tracks_changed/*	section and track names
 edit.undo	no	-	ids
 engines.search	no	-	the program's own engines
-evaluate.adherence	no	-	numbers and fixed sentences
+evaluate.adherence	yes	-	section and track names of the compared items
 evaluate.compare	no	-	metric names and numbers
 evaluate.critique_support	yes	marked	the critique and facts about parts of the song
 evaluate.diagnose	yes	flagged/*/track_name	section and track names
@@ -87,10 +87,10 @@ rhythm.fill	no	-	notes
 rhythm.groove	no	-	numbers
 rhythm.polyrhythm	no	-	notes
 score.form	yes	review/sections/*/label	section names
-score.harmony	no	-	chord symbols
+score.harmony	yes	items/*/symbol	chord names as the song stores them; from a file they can be any text
 score.motifs	yes	themes/*/name	theme names
 score.notes	yes	track	track names
-score.screen	no	-	numbers and fixed sentences
+score.screen	yes	-	track names of the compared lines
 score.sections	yes	items/*/label	section and track names
 score.summary	yes	title	title, section and track names
 song.compose_draft	yes	-	the title

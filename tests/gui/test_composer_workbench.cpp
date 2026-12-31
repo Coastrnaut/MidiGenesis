@@ -126,6 +126,7 @@ void TestComposerWorkbench::renamedPartBeforeLoad() {
     QTemporaryDir d;
     MainWindow w(opts(d));
     auto* bench = w.composerWorkbench();
+    const State first = stateOf(*w.document());
     QVERIFY(bench->loadPlanText(plan({"DRUMS", "BASS"}), 1));
     auto* input = bench->findChild<QPlainTextEdit*>("wbPlanInput");
     auto* line = bench->findChild<QLabel*>("wbRenamedParts");
@@ -147,6 +148,13 @@ void TestComposerWorkbench::renamedPartBeforeLoad() {
     QCOMPARE(stateOf(*w.document()).json, before.json);
     QCOMPARE(w.document()->revisionToken(), version);
 
+    // Two renamed parts: one line with all four names.
+    input->setPlainText(plan({"BEATS", "LOW"}));
+    const QString both = "Renamed or replaced: the song has DRUMS, BASS, this plan has BEATS, LOW instead. The engine notes of BEATS, LOW are drawn again.";
+    QTRY_COMPARE_WITH_TIMEOUT(line->text(), both, 3000);
+    QVERIFY(!line->isHidden());
+    QCOMPARE(stateOf(*w.document()).json, before.json);
+
     // It goes away with its reason, and there is none for parts that are added, removed or moved, or for a text that isn't a plan.
     for (const auto& text : {plan({"DRUMS", "BASS"}), plan({"PAD", "DRUMS", "BASS"}), plan({"BASS"}), plan({"BASS", "DRUMS"}), QString("not a plan"), QString()}) {
         input->setPlainText(plan({"BEATS", "BASS"}));
@@ -159,6 +167,11 @@ void TestComposerWorkbench::renamedPartBeforeLoad() {
     QTRY_VERIFY_WITH_TIMEOUT(!line->isHidden(), 3000);
     bench->findChild<QPushButton*>("wbLoadPlan")->click();
     QTRY_VERIFY_WITH_TIMEOUT(line->isHidden(), 3000);
+    // The line made no step of its own: the first Undo takes the new plan back, the second the plan before it.
+    w.document()->undo();
+    QCOMPARE(stateOf(*w.document()).json, before.json);
+    w.document()->undo();
+    QCOMPARE(stateOf(*w.document()).json, first.json);
 }
 
 void TestComposerWorkbench::dockAndAccessibility() {

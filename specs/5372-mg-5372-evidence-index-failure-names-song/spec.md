@@ -19,7 +19,8 @@ Answered by the building agent with the default that is easiest to change back; 
 - Q: How does an evidence run end, as a refusal or as a technical failure? → A: As a technical failure (not run, exit 5), the way a missing key of a studio answer already ends it. An analysis can't catch it by accident.
 - Q: Does the run go on with the other songs and report all of them at the end? → A: No. It ends at the first one. A disk that is full stays full, and the first name is enough to look.
 - Q: Is the cut-off row taken out again? → A: No. Nothing of a run's folder is rewritten. The run is not run, so nobody reads its index as complete.
-- Q: Which name does the message give when plan and project belong to the song? → A: The song file's place in the songs folder, as in the index. The others stand beside it with the same name.
+- Q: Which name does the message give when plan and project belong to the song? → A: The first file that is concerned, by its place in the songs folder, as in the index: the song file when its row is missing. When the song is listed or kept and only a
+  file beside it (its plan, project or records) couldn't be copied or listed, that file is named, as "file" instead of "song".
 - Q: Does `real_validation` mark the song as kept in its result when only the row is missing? → A: No, `song_kept` stays false as today. The message says that the file is there.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -65,13 +66,14 @@ A person runs `real_validation`. The row of a song can't be written. The run sto
 **Acceptance Scenarios**:
 
 1. **Given** two runs of one experiment that started in the same second, **When** both take their songs folder at the same moment, **Then** they have two folders; the second name ends in `-2`.
-2. **Given** a folder of that name is there already, **When** a run takes its folder, **Then** the folder there stays as it is and the run gets the next number.
+2. **Given** the folders above the run folder aren't there yet, **When** two runs make them at the same moment, **Then** both runs get a folder.
+3. **Given** a folder of that name is there already, **When** a run takes its folder, **Then** the folder there stays as it is and the run gets the next number.
 
 ### Edge Cases
 
 - The song itself can't be copied in `mg_evidence run`: the run ends in the same way and says that the song isn't kept. Today this is silent too.
 - The disk fills in the middle of a row: the cut-off row stays; the run ends and names the song.
-- Several files belong to one song (plan, project): the message names the song file, not each of them.
+- Several files belong to one song (plan, project): their rows are written in one piece, and the message names the song file, not each of them. When only a file beside the song can't be copied or listed, the message names that file.
 - The songs folder can't be made at all: `real_validation` says so and names the song that isn't kept. No endless search for a free number.
 - A file outside the run folder never stands in a message or record with its full path: the song is named by its place in the songs folder.
 - A run without such a failure: the same files with the same bytes and the same messages as before.
@@ -82,8 +84,9 @@ A person runs `real_validation`. The row of a song can't be written. The run sto
 
 - **FR-001**: `mg_evidence run` MUST check that the rows of a kept song were written. When not, the run MUST end as not run with exit 5 and a reason that names the index and the song.
 - **FR-002**: FR-001 MUST hold for a song that the analysis keeps itself and for one that a studio call of the run made.
-- **FR-003**: When the song file itself can't be copied, `mg_evidence run` MUST end in the same way and say that the song isn't kept.
-- **FR-004**: `real_validation` MUST name the song in the message at the failure and in the last line of the run, beside the name of the file that couldn't be written. Exit code 3 and "nothing more is sent" stay.
+- **FR-003**: When the song file itself can't be copied, `mg_evidence run` MUST end in the same way and say that the song isn't kept. When a file beside the song (its plan or project) can't be copied, the run MUST end
+  in the same way and name that file; the song stays kept and listed.
+- **FR-004**: `real_validation` MUST name the song, or the file beside it whose row is missing, in the message at the failure and in the last line of the run, beside the name of the file that couldn't be written. Exit code 3 and "nothing more is sent" stay.
 - **FR-005**: A song file that was written MUST stay. `real_validation` MUST write the song files before it opens the index, so a closed index doesn't cost the song.
 - **FR-006**: `real_validation` MUST make its run folder in one step that fails when the folder is there, and take the next number then. When the folder can't be made for another reason, it MUST stop with a message.
 - **FR-007**: The record of an evidence run MUST count only songs whose row was written.
@@ -99,7 +102,7 @@ A person runs `real_validation`. The row of a song can't be written. The run sto
 
 - **SC-001**: In 100% of the tested failures at the index the run doesn't end as finished, and its last message names the song.
 - **SC-002**: In each of these cases the song file is there with the bytes of a run without the failure.
-- **SC-003**: In 50 rounds with 8 starts of the same second each, every start has a folder of its own.
+- **SC-003**: In 50 rounds with 8 starts of the same second each, and in 200 rounds with 2 starts while none of the folders above exists yet, every start has a folder of its own.
 - **SC-004**: The existing checks of both programs' kept songs pass unchanged.
 
 ## Assumptions

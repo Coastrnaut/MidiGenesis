@@ -20,6 +20,7 @@ Answered by the building agent with the default that is easiest to change back; 
 - Q: Is the field set only when an answer really holds a name, or always for the tool? → A: Always for the tool. An answer can then be checked against its description, and nobody has to search the text for names.
 - Q: Does the readable text of an answer get a sentence as well? → A: No. Only the field is asked for. When the text is the same data as the fields, it stays the same data and so has the field.
 - Q: How is a new tool kept from being forgotten? → A: The kept list names every tool with yes or no, and a test fails for a tool that isn't in it.
+- Q: Who decides yes or no for a new tool? → A: Whoever adds the tool, by the rule of FR-001 and the edge cases below; the row's reason says why, and the reader of that change checks it. In doubt it is yes.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -73,18 +74,20 @@ A program that checks answers against the description the server gives finds the
 - An answer that is given a second time as text inside the message: when that text is the same data as the fields, it has the field too. When it is a sentence written for reading, it stays as it is.
 - A tool that holds song text only sometimes (a warning that names a track) is marked always, because the description has to be true for every answer.
 - Names from fixed lists (keys, roles, engines, chart lanes, metric names), numbers of versions, hashes, the names that the server gives to projects and candidates, and files given as encoded bytes aren't song text.
-- Text that the caller sent in the same call and that comes back counts as song text when it is a plan, a chart or a review of a song.
-- A new tool must be entered in the kept list, or the test fails.
+- Text that the caller sent in the same call and that comes back counts as song text when it is a plan, a chart, a list of sections with their names or a review of a song.
+- A new tool must be entered in the kept list with yes or no by whoever adds it, or the test fails. In doubt it is yes.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: Every successful answer of a tool that can hold a title, a track, part, section or theme name, a lyric, a comment, a reason with such a name, a plan's or a chart's text, MUST have the field `song_text_is_data` with the
+- **FR-001**: Every successful answer of a tool that can hold a title, a track, part, section or theme name, a chord name or roman numeral that the song stores, a lyric, a comment, a reason with such a name, a plan's or a chart's text, MUST have the field `song_text_is_data` with the
   value true.
 - **FR-002**: The answer of every other tool MUST NOT have the field.
 - **FR-003**: The server's listing MUST describe the field as required and always true for exactly the tools of FR-001. Every answer MUST agree with its description.
-- **FR-004**: One kept list MUST name every tool, whether its answer can hold song text, and for each that can, a place in the answer that the free-text list of MG-1154 has too. A test MUST compare it with the server.
+- **FR-004**: One kept list MUST name every tool, whether its answer can hold song text, and for each that can, a place in the answer that the free-text list of MG-1154 has too. When the
+  text stands in a part of the answer whose fields the listing doesn't describe one by one, the row has `-` as its place, data-model.md says where the text is, and a test MUST show a real answer of that tool with a planted text. A test MUST
+  compare the kept list with the server.
 - **FR-005**: Nothing else in any answer and in any tool description MUST change.
 - **FR-006**: What the studio itself sends to an AI (its role requests with their tool answers) MUST stay byte for byte as it is.
 
@@ -104,6 +107,7 @@ A program that checks answers against the description the server gives finds the
 
 ## Assumptions
 
+- Scope: only the answers that the two MCP servers send to a program outside. The requests that the studio itself sends to an AI, with their tool answers, are not marked (FR-006).
 - The field is a reminder for the reading program. It doesn't make the text safe and replaces no lock, consent or right.
 - The introduction's sentence (MG-4283) stays.
 - The studio's song server (`midigenesis_ws_mcp`) sends its answers in the same way and offers the same tools. Its answers are marked too, with its own song tools in the kept list, so that a missing field means the same in both.

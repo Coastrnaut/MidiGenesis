@@ -161,6 +161,12 @@ void TestMglEditor::renamedPartInPreview() {
     p.setPlanText("not a plan");
     QVERIFY(!p.previewPlan());
     QVERIFY(!preview->toPlainText().contains("Renamed or replaced"));
+    // None of the looks above is a step: one Undo goes back to the empty song, and Redo brings the song again.
+    doc.undo();
+    QCOMPARE(dump(doc.comp()), dump(Composition{}));
+    QVERIFY(!doc.canUndo());
+    doc.redo();
+    QCOMPARE(dump(doc.comp()), song);
 }
 
 void TestMglEditor::jsonAndCommentOnlyPlans() {

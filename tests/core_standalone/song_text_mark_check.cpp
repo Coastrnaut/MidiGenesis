@@ -26,6 +26,8 @@
 #include "midigenesis/mcp/song_workspace.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/workbench_bridge.h"
 
 namespace {
 using namespace mg;
@@ -44,14 +46,16 @@ COMPOSITION "PLANT title"
 KEY C_MAJOR
 TEMPO 120
 METER 4/4
-SECTION PLANTVERSE 4 BARS { TYPE VERSE; HARMONY h }
-HARMONY h { C | F | G7 | Am }
+SECTION PLANTVERSE 4 BARS { TYPE VERSE; HARMONY PLANTHARM }
+HARMONY PLANTHARM { C | F | G7 | Am }
 THEME PLANTHOOK { MOTIF C4 E4 G4 E4; RHYTHM 1/4 1/4 1/4 1/4 }
 TRACK PLANTBASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER C2..C3 }
 TRACK PLANTLEAD { ROLE LEAD; THEME PLANTHOOK }
 )MGL";
 
 bool has(const std::string& s, const std::string& what) { return s.find(what) != std::string::npos; }
+// A planted text; the label of a section list can only have small letters.
+bool hasPlanted(const std::string& s) { return has(s, "PLANT") || has(s, "plantpart"); }
 
 struct Row {
     bool yes = false;
@@ -103,13 +107,13 @@ struct Server {
         sessions = mcp::WorkspaceSessions::create(cfg).take();
         mcp::ServerOptions o;
         o.workspace = sessions.get();
-        if (!o.permissions.grantFromLaunch("candidate.write").ok()) std::abort();
+        if (!o.permissions.grantFromLaunch("candidate.write").ok() || !o.permissions.grantFromLaunch("export.render").ok()) std::abort();
         server.emplace(mcp::builtinRegistry(), std::move(o));
     }
     ~Server() {
         server.reset();
         sessions.reset();
-        mgtest::cleanupTemp(root);
+        if (!root.empty()) mgtest::cleanupTemp(root);
     }
     Json send(const char* method, Json params) {
         Json meta = Json::object();
@@ -122,6 +126,21 @@ struct Server {
         msg["method"] = Json(method);
         msg["params"] = std::move(params);
         return *server->handle(msg);
+    }
+    // The other server: one stored song with planted names, bound to it as midigenesis_ws_mcp does (song.*).
+    explicit Server(ws::WorkspaceService& svc) {
+        mcp::ToolRegistry r = mcp::builtinRegistry();
+        mcp::registerSongWorkspaceTools(r);
+        mcp::registerSongMergeTools(r);
+        mcp::WorkspaceConfig cfg;
+        cfg.offersSong = true;
+        sessions = mcp::WorkspaceSessions::create(cfg).take();
+        mcp::ServerOptions o;
+        o.workspace = sessions.get();
+        o.songWorkspace = &svc;
+        o.songMergeTarget = std::string("main");
+        if (!o.permissions.grantFromLaunch("candidate.write").ok() || !o.permissions.grant("project.mutate").ok()) std::abort();
+        server.emplace(std::move(r), std::move(o));
     }
     Json arguments(bool song, const std::vector<std::pair<std::string, Json>>& more) const {
         Json a = Json::object();
@@ -146,6 +165,57 @@ struct Call {
     bool planted;  // the answer holds a planted name
     std::vector<std::pair<std::string, Json>> more;
 };
+Composition planted(int lastPitch, const std::string& motif = {}) {
+    Composition c;
+    c.title = "PLANT title";
+    Track t;
+    t.id = c.allocateId();
+    t.name = "PLANTBASS";
+    t.role = TrackRole::Bass;
+    for (int i = 0; i < 4; ++i) {
+        Note n;
+        n.id = c.allocateId();
+        n.start = i * 1920;
+        n.duration = 480;
+        n.pitch = i == 3 ? lastPitch : 40 + i;
+        t.notes.push_back(n);
+    }
+    c.tracks.push_back(t);
+    if (!motif.empty()) {
+        MotifDef m;
+        m.id = motif;
+        c.motifs.push_back(m);
+    }
+    return c;
+}
+bool commitOn(ws::WorkspaceService& svc, const std::string& branch, const Composition& c) {
+    const auto head = svc.snapshot(branch);
+    if (!head.ok()) return false;
+    ws::ChangeRequest r;
+    r.branch = branch;
+    r.baseToken = head->token.str();
+    r.proposed = ws::envelopeFromScore(c).value();
+    r.kind = ws::ChangeKind::ManualEdit;
+    r.reason = "PLANT reason";
+    return svc.commit(r, ws::Actor::user()).ok();
+}
+
+// One answer: it stands with the kept list, it holds a planted name where it must, and it is as the listing describes it.
+bool judge(const std::string& tool, const Json& got, bool mustHold, bool yes, const Json& listed) {
+    if (got["isError"].asBool(true)) {
+        check(false, tool + " failed: " + got.dump().substr(0, 300));
+        return false;
+    }
+    const Json& data = got["structuredContent"];
+    const std::string text = got["content"].asArray().at(0)["text"].asString();
+    const bool mark = data[kField].asBool(false);
+    check(!mustHold || hasPlanted(data.dump()), tool + ": no planted name in the answer");
+    check(!hasPlanted(data.dump()) || yes, tool + ": gives a planted name, but the kept list says no");
+    check(mark == yes && data.contains(kField) == yes, tool + (yes ? ": the answer isn't marked" : ": the answer is marked"));
+    check(mcp::validate(listed["outputSchema"], data).empty(), tool + ": the answer isn't as the listing describes it");
+    if (!text.empty() && text[0] == '{') check(text == data.dump(), tool + ": the text of the answer is other data than its fields");
+    return true;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(song_text_mark_check, int argc, char** argv) {
@@ -179,7 +249,8 @@ MG_TEST_MAIN_ARGS(song_text_mark_check, int argc, char** argv) {
     mcp::registerSongWorkspaceTools(all, mcp::ProposeInput::ScoreOrCandidate);
     mcp::registerSongMergeTools(all);
     std::map<std::string, Json> listed;
-    for (const auto& tool : all.toolList().asArray()) {
+    const Json listing = all.toolList();  // kept: asArray gives a reference into it
+    for (const auto& tool : listing.asArray()) {
         const std::string name = tool["name"].asString();
         listed[name] = tool;
         const auto row = kept.find(name);
@@ -190,7 +261,8 @@ MG_TEST_MAIN_ARGS(song_text_mark_check, int argc, char** argv) {
         check(listsField(tool) == row->second.yes, name + (row->second.yes ? ": the listing doesn't have the field" : ": the listing has the field, but the tool gives no song text"));
     }
     for (const auto& [tool, row] : kept) check(listed.count(tool) == 1, tool + " is in the kept list, but there is no such tool");
-    for (const auto& tool : all.exportDocument()["tools"].asArray())
+    const Json document = all.exportDocument();  // kept: asArray gives a reference into it
+    for (const auto& tool : document["tools"].asArray())
         check(tool["outputSchema"] == listed[tool["name"].asString()]["outputSchema"], tool["name"].asString() + ": the exported list describes another answer");
 
     // Real answers.
@@ -207,11 +279,18 @@ MG_TEST_MAIN_ARGS(song_text_mark_check, int argc, char** argv) {
         {"score.sections", true, true, {}},
         {"score.motifs", true, true, {}},
         {"score.form", true, true, {}},
-        {"arrangement.sections", true, true, {}},
+        {"arrangement.sections", false, true, {{"spec", Json("plantpart:8:0.5:DB")}}},  // a label is a-z, 0-9 and _ only
         {"arrangement.roles", true, true, {}},
         {"arrangement.density", true, true, {}},
         {"evaluate.metrics", true, false, {}},
         {"score.harmony", true, false, {}},
+        {"score.screen", true, true, {{"references", Json(JsonArray{Json(JsonObject{{"label", Json("reference 1")}, {"provenance", Json("original")},
+            {"notes", Json(JsonArray{Json(JsonObject{{"pitch", Json(60)}, {"start", Json(0)}, {"duration", Json(480)}})})}})})}}},
+        {"evaluate.adherence", true, true, {{"mgl", plan}}},
+        {"evaluate.uncertainty", true, false, {{"perturbation", Json("transpose")}}},
+        {"evolve.rank", true, false, {{"objectives", Json(JsonArray{Json(JsonObject{{"metric", Json("pitch.range_semitones")}, {"sense", Json("more")}})})}}},
+        {"export.audio_preview", true, false, {{"seconds", Json(1)}}},
+        {"candidate.list", false, false, {{"session_id", Json(s.session)}}},
         {"mgl.format", false, true, {{"source", plan}}},
         {"mgl.validate", false, false, {{"source", plan}}},
         {"mgl.lint", false, false, {{"source", plan}}},
@@ -220,29 +299,23 @@ MG_TEST_MAIN_ARGS(song_text_mark_check, int argc, char** argv) {
         {"evolve.operators", false, false, {}},
     };
     int marked = 0;
+    std::set<std::string> answered;
     for (const auto& c : calls) {
         const std::string tool = c.tool;
         s.project = project;
         const Json args = s.arguments(c.song, c.more);
         const Json got = s.call(tool, args);
-        if (got["isError"].asBool(true)) {
-            check(false, tool + " failed: " + got.dump().substr(0, 300));
-            continue;
-        }
+        const bool yes = kept[tool].yes;
+        if (!judge(tool, got, c.planted, yes, listed[tool])) continue;
         const Json& data = got["structuredContent"];
-        const std::string text = got["content"].asArray().at(0)["text"].asString();
-        const bool mark = data[kField].asBool(false), yes = kept[tool].yes;
-        check(!c.planted || has(data.dump(), "PLANT"), tool + ": no planted name in the answer");
-        check(!has(data.dump(), "PLANT") || yes, tool + ": gives a planted name, but the kept list says no");
-        check(mark == yes && data.contains(kField) == yes, tool + (yes ? ": the answer isn't marked" : ": the answer is marked"));
-        check(mcp::validate(listed[tool]["outputSchema"], data).empty(), tool + ": the answer isn't as the listing describes it");
-        if (!text.empty() && text[0] == '{') check(text == data.dump(), tool + ": the text of the answer is other data than its fields");
-        marked += mark;
+        marked += yes;
+        answered.insert(tool);
 
         // Without the server the tool answers as before (the studio's own role requests).
         mcp::ToolContext ctx;
         ctx.deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
         ctx.workspace = s.sessions.get();
+        ctx.exportAllowed = true;
         const auto own = all.call(tool, args, ctx);
         if (!own || own->isError) {
             check(false, tool + " fails without the server");
@@ -253,7 +326,70 @@ MG_TEST_MAIN_ARGS(song_text_mark_check, int argc, char** argv) {
         if (yes) with[kField] = Json(true);
         check(with == data, tool + ": the server changes more than the field");
     }
-    check(marked == 12, "marked answers: " + std::to_string(marked) + ", expected 12");
+    check(marked == 15, "marked answers: " + std::to_string(marked) + ", expected 15");
+
+    // The yes rows without a place: the free-text list has no field of theirs, so a real answer with a planted name proves each.
+    const auto real = [&](Server& on, const std::string& tool, const Json& args) {
+        const Json got = on.call(tool, args);
+        judge(tool, got, true, kept[tool].yes, listed[tool]);
+        answered.insert(tool);
+        return got["structuredContent"];
+    };
+    s.project = project;
+    const Json opened = s.call("workspace.open_project", s.arguments(true, {}))["structuredContent"];
+    real(s, "harmony.apply",
+         s.arguments(true, {{"base_revision", opened["revision"]}, {"harmony", Json("PLANTHARM")}, {"preview", Json(true)},
+                            {"revisions", Json(JsonArray{Json(JsonObject{{"bar", Json(2)}, {"chords", Json(JsonArray{Json("Dm")})}})})}}));
+    {
+        ws::MemoryWorkspaceStore store;
+        auto svc = ws::WorkspaceService::create(store, "PLANT song").take();
+        const bool made = commitOn(svc, "main", planted(43)) && svc.createBranch("idea", ws::BranchKind::Draft, "main", ws::Actor::user()).ok() &&
+                          commitOn(svc, "idea", planted(45, "PLANTmotif"))  /* the merge names the motif it takes */;
+        check(made, "the planted song isn't stored");
+        Server w(svc);
+        real(w, "song.info", Json::object());
+        real(w, "song.history", Json::object());
+        const Json now = real(w, "song.read", Json::object());
+        real(w, "song.merge", w.arguments(false, {{"from", Json("idea")}, {"into", Json("main")}}));
+        const Json candidate =
+            w.call("mgl.compile_candidate", w.arguments(false, {{"source", plan}, {"base_revision", now["revision_token"]}, {"reason", Json("PLANT reason")}}))["structuredContent"];
+        const std::string revision = candidate["candidate_revision"].asString(), hash = candidate["candidate_hash"].asString();
+        const Json which = w.arguments(false, {{"candidate_revision", Json(revision)}, {"candidate_hash", Json(hash)}});
+        Json into = which;
+        into["into"] = Json("main");
+        real(w, "song.promote", into);
+        auto person = ws::DocumentBridge::attach(svc).take();
+        const auto id = ws::RevisionId::parse(revision);
+        const auto from = ws::BranchId::parse(candidate["origin_branch"].asString());
+        check(id.ok() && from.ok() && ws::acceptStoredCandidate(person, id.value(), hash, now["revision_token"].asString(), "the person's yes", from.value()).ok(),
+              "the candidate isn't accepted");
+        real(w, "song.export", which);
+        real(w, "song.compose_draft", w.arguments(false, {{"preset", Json("progressive_trance")}, {"form", Json("A:8,B:8")}, {"seed", Json(11)}, {"title", Json("PLANT study")}, {"critique_rounds", Json(0)}}));
+    }
+    {   // A song from a file: its chord names are whatever the file says.
+        ws::MemoryWorkspaceStore store;
+        auto svc = ws::WorkspaceService::create(store, "PLANT song").take();
+        Composition song = planted(43);
+        ChordEvent chord;
+        chord.duration = 1920;
+        chord.symbol = "PLANT chord name";
+        chord.roman = "PLANT numeral";
+        chord.pitchClasses = {0, 4, 7};
+        song.chords.push_back(chord);
+        check(commitOn(svc, "main", song), "the song with the planted chord isn't stored");
+        Server w(svc);
+        w.session = w.call("workspace.open_session", Json::object())["structuredContent"]["session_id"].asString();
+        const Json offered = w.call("workspace.list_projects", w.arguments(true, {}))["structuredContent"]["projects"];
+        check(offered.size() == 1, "the song isn't offered as a project");
+        if (offered.size() == 1) {
+            w.project = offered.asArray()[0]["project_id"].asString();
+            (void)w.call("workspace.open_project", w.arguments(true, {}));
+            const std::string said = real(w, "score.harmony", w.arguments(true, {})).dump();
+            check(has(said, "PLANT chord name") && has(said, "PLANT numeral"), "score.harmony doesn't give the planted chord name and numeral: " + said.substr(0, 400));
+        }
+    }
+    for (const auto& [tool, row] : kept)
+        if (row.yes && row.place == "-") check(answered.count(tool) == 1, tool + ": a yes row without a place needs a real answer in this check");
 
     // An error answer isn't marked.
     const Json refused = s.call("score.summary", s.arguments(true, {{"project_id", Json("p_00000000000000000000000000000000")}}));

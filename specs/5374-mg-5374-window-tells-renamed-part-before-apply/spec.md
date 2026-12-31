@@ -23,17 +23,17 @@ Answered by the building agent with the default that is easiest to change back; 
 
 ### User Story 1 - The preview of the MGL window names the renamed parts (Priority: P1)
 
-A musician changes DRUMS to BEATS in the plan and presses Preview. The preview says that the notes of BEATS are drawn again, so the musician can go back before the song changes.
+A musician changes DRUMS to BEATS in the plan and presses Dry run. The preview says that the notes of BEATS are drawn again, so the musician can go back before the song changes.
 
 **Why this priority**: this is where most plans are changed, and the preview is made to show what Apply will do.
 
-**Independent Test**: preview a plan with one renamed part; read the preview; the song and the plan are as before.
+**Independent Test**: press Dry run for a plan with one renamed part; read the preview; the song and the plan are as before.
 
 **Acceptance Scenarios**:
 
-1. **Given** a song with DRUMS, **When** a plan that has BEATS instead is previewed, **Then** the preview has one line with both names that says that the notes of BEATS are drawn again.
+1. **Given** a song with DRUMS, **When** Dry run is pressed for a plan that has BEATS instead, **Then** the preview has one line with both names that says that the notes of BEATS are drawn again.
 2. **Given** that preview, **When** nothing else is done, **Then** the song, its versions and the plan text are unchanged, and Apply is possible as before.
-3. **Given** two renamed parts, **When** the plan is previewed, **Then** the one line names all four names.
+3. **Given** two renamed parts, **When** Dry run is pressed, **Then** the one line names all four names.
 
 ---
 
@@ -48,7 +48,8 @@ A musician pastes a plan into the workbench. Load plan replaces the song at once
 **Acceptance Scenarios**:
 
 1. **Given** a song with DRUMS, **When** a plan with BEATS instead is put into the field, **Then** the same line as in the MGL window is shown before Load plan is pressed.
-2. **Given** the line, **When** the text is changed back, emptied or loaded, **Then** the line goes away.
+2. **Given** two renamed parts, **When** the plan is put into the field, **Then** the one line names all four names.
+3. **Given** the line, **When** the text is changed back, emptied or loaded, **Then** the line goes away.
 
 ---
 
@@ -70,7 +71,7 @@ A musician adds, removes or moves parts. The other parts keep their notes and no
 - A plan with errors: the line is shown when the plan can be read, because the names are known; what the errors block stays blocked. A text that can't be read as a plan gives no line.
 - An empty song has no names that could be missing: no line.
 - Long or strange names from an imported file are shown as plain text, never as formatting.
-- The song changes in another window: the line is made anew with the next preview, and in the workbench at once.
+- The song changes in another window: the line is made anew with the next preview, and in the workbench about 300 ms later.
 - A line that is shown never asks a question and never blocks: the person decides by pressing the button or not.
 
 ## Requirements *(mandatory)*
