@@ -611,6 +611,7 @@ void longPromptCase() {
         EXPECT(!above.ok() && above.error().code == "route.api.unpriced");
         if (above.ok()) return;
         EXPECT(above.error().message.find("nothing was sent") != std::string::npos);  // the words with the reason wait for the owner (wording 5)
+        EXPECT(r->grantConsent(kProject).ok());
         const auto sent = p->seen.size();
         EXPECT(r->send(kProject, std::string(atLimit + 2, 'a'), mg::ai::SongContent::noSong()).failureCode == "route.api.unpriced");
         EXPECT(p->seen.size() == sent);
