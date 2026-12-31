@@ -20,7 +20,7 @@
 
 **Independent test**: `core.owned_bars.patch`, `cli.patch_keeps_next_bar`
 
-- [ ] T005 [US1] Case `patch`: chorale A:3,B:5 seed 3: bar 1 of the bass by `regenerate_phrase` keeps the A at 1918; bar 2 removes it; each single bar of each track is written once and no note of another bar changes ; a new motif in section A keeps the early first note of section B (AC-1, SC-002) [planted: today's comparison by ticks]
+- [ ] T005 [US1] Case `patch`: the small plan of `tests/fixtures/mgl/transaction` with an early first note put into bar 2 of the bass: `regenerate_phrase` of bar 1 keeps it, of bar 2 removes it; each of the four bars is written once and no note of another bar changes; a new motif in section A keeps the early first note of section B (AC-1, SC-002) [planted: today's comparison by ticks]
 - [ ] T006 [P] [US1] User path in `tests/cli/patch_keeps_next_bar.cmake`: compile, patch bar 1, read bar 2 with the real program; the same with `"early_notes": 0` (AC-1, AC-5)
 - [ ] T007 [US1] Rule 1 in `replaceRegion`, `regeneratePhrase` and `replaceMotif` in `src/mgl/transaction.cpp`
 
