@@ -19,7 +19,7 @@
 - [ ] Success criteria are technology-agnostic - waits, sends, switches.
 - [ ] All acceptance scenarios are defined - US1 4, US2 2.
 - [ ] Edge cases are identified - missing headers, past reset, both limits, replay, compatible form.
-- [ ] Scope is clearly bounded - off by default; GUI toggle a split.
+- [ ] Scope is clearly bounded - off by default; one box in the Provider studio, "Wait as long as the provider asks", under the cost limit (Assumptions).
 - [ ] Dependencies and assumptions identified - MG-1363 shared send loop; MG-493 key rule.
 
 ## Feature Readiness
