@@ -4,6 +4,7 @@
 // an open question and the edit window, with the panels alone: test_mg4958_answer_waits.
 #include "mg_test_main.h"
 #include <QDockWidget>
+#include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QTabWidget>
@@ -183,6 +184,36 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
         QCOMPARE(ai->sends.load(), 1);
         QCOMPARE(ai->asked, shown);
+    }
+
+    // The branch stands beside the scope of the request before the person presses Send, and as long as the request runs or its
+    // answer waits it is the branch the request was made for.
+    void theTabNamesTheBranchBeforeTheSend() {
+        Studio s;
+        QVERIFY(s.open(true));
+        auto* panel = s.tab<AiVerbPanel>("ai_verbs");
+        QVERIFY(panel);
+        const auto* scope = panel->findChild<QLabel*>("aiVerbScope");
+        QVERIFY(scope);
+        auto ai = std::make_shared<StandIn>(halfTimeReply(s.svc(), "idea"));
+        ai->held = true;
+        askForHalfTime(*panel, s.svc(), ai);
+        QVERIFY2(scope->text().endsWith(". Branch: idea"), qPrintable(scope->text()));
+        QVERIFY2(panel->prepare(), qPrintable(panel->statusText()));
+        QVERIFY2(scope->text().endsWith(". Branch: idea"), qPrintable(scope->text()));
+        QCOMPARE(ai->sends.load(), 0);
+        QVERIFY(s.doc().switchBranch("main"));  // the prepared text is gone; the next request is for main
+        QVERIFY2(scope->text().endsWith(". Branch: main"), qPrintable(scope->text()));
+
+        QVERIFY(s.doc().switchBranch("idea"));
+        QVERIFY2(panel->prepare() && panel->confirmSend(), qPrintable(panel->statusText()));
+        QTRY_COMPARE_WITH_TIMEOUT(ai->sends.load(), 1, 10000);
+        QVERIFY(s.doc().switchBranch("main"));
+        QVERIFY2(scope->text().endsWith(". Branch: idea"), qPrintable(scope->text()));
+        ai->held = false;
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
+        QCOMPARE(panel->statusText(), kOfIdea);
+        QVERIFY2(scope->text().endsWith(". Branch: idea"), qPrintable(scope->text()));
     }
 
     void sectionChangeGoesToTheBranchInFront() {

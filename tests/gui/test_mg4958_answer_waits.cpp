@@ -1,6 +1,7 @@
 // MG-4958: the panels alone, on a song in memory: the branch of an answer is gone, a question is open during a switch, an answer to
 // a question is judged against its own branch, and an edit window stays with the branch of its candidate. The AI is a stand-in.
 #include "mg_test_main.h"
+#include <QLabel>
 #include <QPointer>
 #include <QtTest>
 
@@ -42,6 +43,19 @@ struct Song {
 class TestMg4958AnswerWaits : public QObject {
     Q_OBJECT
 private slots:
+    // In a song with one branch there is nothing to mix up: the scope stands alone, as before.
+    void oneBranchIsNotNamed() {
+        ws::MemoryWorkspaceStore store;
+        auto svc = ws::WorkspaceService::create(store, "one").take();
+        AiVerbPanel panel(svc, "main");
+        const auto* scope = panel.findChild<QLabel*>("aiVerbScope");
+        QVERIFY(scope);
+        for (const auto verb : {v::Verb::Create, v::Verb::Ask, v::Verb::GlobalChange}) {
+            panel.setVerb(verb);
+            QCOMPARE(scope->text(), panel.scopeText());
+        }
+    }
+
     void itsBranchIsGone_data() {
         QTest::addColumn<bool>("newSong");
         QTest::newRow("a section change") << false;

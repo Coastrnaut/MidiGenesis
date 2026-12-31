@@ -33,7 +33,7 @@ These parts stay with the earlier branch. The feature is not finished by this br
   instruction.
 - The overlay of AI work and the timeline comparison still show the main line.
 - The edit window of a kept candidate whose branch is gone has no message of its own.
-- Texts that name the branch at all times (a row "Branch:" in the three tabs) need the owner's yes.
+- A permanent row "Branch:" in the list of kept candidates needs the owner's yes.
 - Promote and "Brief and Write" write the main line on purpose; naming the main line before they act needs new texts.
 
 ## Clarifications
@@ -48,6 +48,9 @@ The person could not be asked. Each answer is the default taken and can be rever
   branch the answer was made for, keeps the answer, and offers Apply again as soon as that branch is in front.
 - Q: What happens to a branch name that the person typed in the plan editor? → A: It stays; only an untouched field follows.
 - Q: Which words are shown? → A: Only words the studio has already, from MG-3592, MG-4805 and MG-5284.
+- Q: Does the window name the branch before the send? (the lead's point of 2026-12-31) → A: Yes, with an existing text: the
+  studio's status bar shows "Branch: X" at all times (MG-382), and the scope line of the AI verbs tab gets the same words,
+  beside the text to be sent. In a song with one branch the scope line stays as it was.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -73,6 +76,8 @@ the text that was sent and compare both branches before and after.
 4. **Given** a text is prepared on "idea", **When** the person switches to the main line and presses Send, **Then** nothing is
    sent and the tab says that a new Prepare is needed. The same holds when the switch comes after Send but before the request leaves.
 5. **Given** the main line is in front from the start, **When** the person asks and applies, **Then** all is as before.
+6. **Given** a song with more than one branch, **When** the person looks at the tab before Send, **Then** the scope line names
+   the branch the request is for; while a request runs or its answer waits, it names the branch of that request.
 
 ---
 
@@ -158,6 +163,8 @@ A person on "idea" starts a session from a plan. Today the field "Branch" says m
 - **FR-007**: The list of kept candidates MUST close an unconfirmed Apply on a switch, and an open edit window MUST keep its
   edit on the branch of its candidate.
 - **FR-008**: The plan editor's branch field MUST keep a name that the person typed.
+- **FR-010**: In a song with more than one branch the tab MUST name the branch of the request before it is sent, in the
+  existing words "Branch: X".
 - **FR-009**: The feature MUST NOT add shown words, requests, or stored record fields, and MUST NOT send again by itself.
 
 ### Key Entities

@@ -23,6 +23,8 @@ A box is ticked only from a reviewer's written report or a test log that names i
 - [ ] T003 [US1] Test in `tests/gui/test_mg4958_results_follow_branch.cpp`: the prepared and the sent text hold the music of "idea" and none of "main" (SC-002); red on the code before
 - [ ] T004 [US1] Tests in the same file: a section change and a new song asked for on "idea" change "idea" only (SC-001); with main in front all is as before
 - [ ] T005 [US1] Tests in the same file: a switch after Prepare, and one after Send but before the request leaves, send nothing (SC-004, W1)
+- [ ] T020 [US1] Tests: the scope line names the branch before the send, while the request runs and while its answer waits (`tests/gui/test_mg4958_results_follow_branch.cpp`); one branch isn't named (`tests/gui/test_mg4958_answer_waits.cpp`) (FR-010, W5)
+- [ ] T021 [US1] In `src/gui/ai_verb_panel.{h,cpp}`: the scope line with the branch of the request (FR-010)
 - [ ] T006 [US1] In `src/gui/ai_verb_panel.{h,cpp}`: `setBranch`, the branch fixed at Prepare and used by text, checks, record, candidate and Apply (FR-002); a prepared text ends at a switch (FR-003)
 
 ## Phase 4: User Story 2 - The answer stays with its branch (P1)
