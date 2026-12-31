@@ -401,6 +401,21 @@ void Invocation::warnFolderNotFlushed(const std::string& reason) {
 
 Status Invocation::keepInputs(const std::vector<std::string>& outputs) const {
     std::error_code ec;
+    if (outputs.size() > 1 && outputs.size() <= 16) {  // MG-4870: two outputs of one name, also when neither exists yet. A longer list is a set with names of its own
+        std::vector<NamedFile> named;
+        std::set<std::string> taken;
+        for (const auto& output : outputs) {
+            std::string what = "an output";
+            for (const auto& [key, value] : params.asObject())
+                if (outputOptions.count(key) && value.isString() && value.asString() == output && taken.insert(key).second) {
+                    what = "--" + key;
+                    std::replace(what.begin(), what.end(), '_', '-');
+                    break;
+                }
+            named.push_back({what, output});
+        }
+        if (const std::string why = outputClash(named, {}); !why.empty()) return Status::fail("studio.usage.output_is_input", why);
+    }
     for (const auto& output : outputs) {
         if (output.empty() || !fs::exists(pathFromUtf8(output), ec)) continue;  // a new file replaces nothing
         std::vector<NamedFile> inputs;
