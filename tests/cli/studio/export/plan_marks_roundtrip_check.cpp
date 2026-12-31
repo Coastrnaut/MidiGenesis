@@ -6,6 +6,7 @@
 // same chords, sections (label, type, start, bars, energy, tension), motifs and part roles; (2) the export without marks is
 // byte-identical to writeSmf(compositionToSmf(score, V3)); (3) one broken mg:section mark gives one import.plan_mark_ignored
 // and the other sections are kept; (4) planted fault energy-dropped: a read-back with every energy reset is refused. The
+// (5) the plan marks win over the plain section markers, which stay in the file; a song without sections and motifs gets no plan mark. The
 // package's full_composition.mid with --song-marks is read back too. Prints "plan_marks_roundtrip_check: OK". Offline, 0 USD.
 #include "mg_test_main.h"
 
@@ -21,6 +22,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/midi/plan_marks.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/envelope.h"
@@ -249,6 +251,36 @@ int run(const std::string& songPath, const fs::path& work) {
     mg::Composition dropped = back.song;
     for (auto& s : dropped.sections) s.energy = 0.5;
     EXPECT(!planMiss(*score, dropped).empty(), "planted fault energy-dropped not caught");
+
+    // (5) other programs still find a plain marker for each section; with other names in them the plan marks give the sections
+    auto file = midi::readSmf(std::vector<std::uint8_t>(marked.begin(), marked.end()));
+    EXPECT(file.ok(), "the marked file is read");
+    if (file.ok()) {
+        std::vector<std::string> plainNames;
+        for (auto& track : file.value().tracks)
+            for (auto& e : track.events)
+                if (e.isMeta() && e.metaType == 0x06) {
+                    plainNames.emplace_back(e.data.begin(), e.data.end());
+                    const std::string other = "another name";
+                    e.data.assign(other.begin(), other.end());
+                }
+        std::vector<std::string> labels;
+        for (const auto& s : score->sections) labels.push_back(s.label);
+        EXPECT(plainNames == labels, "one plain marker for each section, with its name (got " + std::to_string(plainNames.size()) + ")");
+        const auto bytes = midi::writeSmf(file.value());
+        const Reread both = reread(std::string(bytes.begin(), bytes.end()));
+        const std::string bothMiss = both.ok ? planMiss(*score, both.song) : "not read";
+        EXPECT(bothMiss.empty(), "the plan marks win over the plain markers: " + bothMiss);
+    }
+    mg::Composition bare = *score;
+    bare.sections.clear();
+    bare.motifs.clear();
+    for (auto& t : bare.tracks)
+        for (auto& n : t.notes) n.motifId.clear();
+    midi::SmfFile unmarked = midi::compositionToSmf(bare, midi::SmfExportVersion::V3);
+    const auto bareBytes = midi::writeSmf(unmarked);
+    midi::addPlanMarks(bare, unmarked);
+    EXPECT(midi::writeSmf(unmarked) == bareBytes, "a song without sections and motifs gets no plan mark");
 
     // The package: full_composition.mid carries the plan too.
     fs::create_directories(work / "package");
