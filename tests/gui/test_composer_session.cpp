@@ -8,6 +8,7 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDirIterator>
 #include <QDockWidget>
 #include <QFileDialog>
 #include <QLabel>
@@ -47,9 +48,11 @@
 #include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace/workbench_bridge.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 
 using namespace mg;
@@ -174,6 +177,16 @@ qt::ConsentRequest consentRequest() {
     r.model = "mock-model";
     r.maxOutputTokensPerRequest = 1024;
     return r;
+}
+// The files of an open song folder, without its lock: the folder as the next start finds it when the program ends now.
+void copyWithoutLock(const QString& from, const QString& to) {
+    QDirIterator it(from, QDir::Files | QDir::Hidden | QDir::System, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString file = it.next(), target = QDir(to).filePath(QDir(from).relativeFilePath(file));
+        if (it.fileName() == QLatin1String(ws::kLockFileName)) continue;
+        QVERIFY(QDir().mkpath(QFileInfo(target).absolutePath()));
+        QVERIFY2(QFile::copy(file, target), qPrintable(file));
+    }
 }
 int firstRow(const ComposerSessionPanel& p, orch::ProposalStatus s) {
     const auto& ps = p.coordinator()->proposals();
@@ -1701,7 +1714,7 @@ void TestComposerSession::otherModelAnswerOnlyInItsSong() {
 // provider receives request 1, and the start goes on without a question. Before Start nothing is recorded or sent; the
 // offline route names nothing.
 void TestComposerSession::modelChangeShownBeforeSend() {
-    QTemporaryDir dir, consent;
+    QTemporaryDir dir, consent, stopped;
     StudioDocument doc;
     QVERIFY(doc.attachWorkspace(dir.path(), "Model change").ok());
     doc.loadSong(planSong(), "load");
@@ -1747,7 +1760,22 @@ void TestComposerSession::modelChangeShownBeforeSend() {
     auto request = consentRequest();
     request.model = "mock-model-2";
     p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
-    p.setProviderSupplier([mock, request] { return ComposerSessionPanel::ProviderAccess{mock, request, {}}; });
+    // Every request is booked in the song folder before it leaves, as the studio's own provider chain does.
+    const std::string period = "studio 2026-12-31T10:00:00Z";
+    ws::OpenOnUseBudgetPort port(
+        [open = doc.workerStoreFactory()]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
+            auto s = open();
+            if (!s.ok()) return s.error();
+            return std::shared_ptr<ws::WorkspaceStore>(std::move(s).take());
+        },
+        period);
+    ws::BudgetBinding binding;
+    binding.sessionLabel = period;
+    binding.role = "session";
+    binding.providerProfile = "mock";
+    binding.defaultModel = "mock-model-2";
+    auto booked = std::make_shared<ws::PersistentBudgetProvider>(*mock, port, binding);
+    p.setProviderSupplier([booked, request] { return ComposerSessionPanel::ProviderAccess{booked, request, {}}; });
     int asked = 0;
     p.setConsent(&store, [&](const qt::ConsentRequest&) {
         ++asked;
@@ -1766,6 +1794,7 @@ void TestComposerSession::modelChangeShownBeforeSend() {
         shownAtFirst = p.statusText();
         auto rec = ws::parseSessionRecord(doc.draft(QString::fromUtf8(ws::kSessionDraftKey)).value_or(QString()).toStdString());
         if (rec.ok()) recordedAtFirst = rec.value().modelChanges;
+        copyWithoutLock(dir.path(), stopped.filePath("song"));  // first KILL case: the files as they are while request 1 is held
     };
     QVERIFY(p.startFromPlan());
     WAIT_IDLE(p);
@@ -1786,6 +1815,31 @@ void TestComposerSession::modelChangeShownBeforeSend() {
     WAIT_IDLE(offline);
     QVERIFY(offline.service()->modelChangeLines().empty());
     QCOMPARE(requests->load(), before);
+
+    // first KILL case: the studio ended while request 1 was held. Its folder opens with the lines in the session record and
+    // request 1 with no known outcome; a panel with the same provider opened on it sends nothing by itself.
+    StudioDocument reopened;
+    QVERIFY(reopened.attachWorkspace(stopped.filePath("song"), "Model change").ok());
+    QVERIFY(reopened.workspaceService() && !reopened.workspaceService()->readOnly());
+    auto kept = ws::parseSessionRecord(reopened.draft(QString::fromUtf8(ws::kSessionDraftKey)).value_or(QString()).toStdString());
+    QVERIFY(kept.ok());
+    QCOMPARE(kept.value().modelChanges, expected);
+    ComposerSessionPanel again(&reopened);
+    again.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    again.setProviderSupplier([booked, request] { return ComposerSessionPanel::ProviderAccess{booked, request, {}}; });
+    again.setConsent(&store, [&](const qt::ConsentRequest&) {
+        ++asked;
+        return qt::ConsentScope::Session;
+    });
+    QTest::qWait(50);
+    QCOMPARE(requests->load(), before);
+    QCOMPARE(asked, 1);
+    auto files = reopened.workerStoreFactory()();
+    QVERIFY(files.ok() && files.value());
+    auto attempts = ws::ProviderBudgetLedger(*files.value()).attempts(period);
+    QVERIFY(attempts.ok());
+    QCOMPARE(int(attempts.value().size()), 1);
+    QVERIFY(attempts.value()[0].state == ws::AttemptState::Uncertain && attempts.value()[0].dispatched);
 }
 
 
