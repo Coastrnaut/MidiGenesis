@@ -3,14 +3,16 @@
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/captures.md, quickstart.md
 **Tests**: this feature is a test; its planted cases are changed copies of the stored data. Boxes are ticked from a test log or an
 independent reader's report, named beside them.
+**Reader's report**: closeout/reads-4317.md, sha256 33c2dbbd014109a54da945c53058f7b781228951ac78daf242334a8a86ce45d7: second read at bec18147dc, third read at
+e5a35ae78f. The code of T003 to T009 is written and read; the boxes wait for a green run.
 
 ## Phase 1: Setup
 
-- [ ] T001 Add the captures of 2026-12-30 as tests/r6/e34/fixtures/recorded/2026-12-30-fa8b25def2/ (call-0001.json to call-0004.json, calls.json)
+- [x] T001 (reader: yes, second read) Add the captures of 2026-12-30 as tests/r6/e34/fixtures/recorded/2026-12-30-fa8b25def2/ (call-0001.json to call-0004.json, calls.json)
 
 ## Phase 2: Foundational
 
-- [ ] T002 In tests/r6/e34/fixtures/MANIFEST.json, a record for each new file, and the commit in the record of each old file (FR-001, FR-003; research R1)
+- [x] T002 (reader: yes, second read) In tests/r6/e34/fixtures/MANIFEST.json, a record for each new file, and the commit in the record of each old file (FR-001, FR-003; research R1)
 - [ ] T003 In tests/r6/e34/test_e34.cpp, find the newest dated capture by research R3 and read it into its own inputs (FR-004): E34-A08, with the planted folder names of E34-A08P
 
 ## Phase 3: User Story 1 - The program is compared with what it does today (P1)
@@ -38,14 +40,14 @@ independent reader's report, named beside them.
 
 **Independent test**: every one of the 240 cases is counted in a capture with track names shared
 
-- [ ] T010 [US4] Write down by reading what the option needs (specs/4317-mg-4317-e34-captures-by-date/research.md, R5)
+- [x] T010 (reader: yes, third read) [US4] Write down by reading what the option needs (specs/4317-mg-4317-e34-captures-by-date/research.md, R5)
 - [ ] T011 [US4] Research answers the question of R5: which path counts as "track names shared"
 - [ ] T012 [US4] The option in src/cli/studio/studio_toolsafety_inject.cpp with its checks and generated pages, by the answer to T011 (FR-011)
 - [ ] T013 [US4] The capture with track names shared in tests/r6/e34/fixtures/recorded-shared/<date>-<commit>/ (research R3), its counts reported as found, and its check in tests/r6/e34/test_e34.cpp (FR-011, SC-005)
 
 ## Phase 7: Polish
 
-- [ ] T014 The new files' rows in tests/fixtures/pins-manifest.json
+- [x] T014 (reader: yes, second read) The new files' rows in tests/fixtures/pins-manifest.json
 - [ ] T015 A build, and quickstart.md steps 1 to 3 green, log named here (SC-001, FR-012: the CI run of the same commit)
 
 ## Dependencies
