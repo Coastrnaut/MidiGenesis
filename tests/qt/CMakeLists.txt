@@ -1490,6 +1490,16 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.mg_1602.studio_estimates_on_request COMMAND mg_studio_tests test_import_estimate estimatesOnlyWhenTicked)
     set_tests_properties(backlog.mg_1602.studio_estimates_on_request PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2587 (R8-314): start-screen announcements, Enter in the five named views, drop-down names and dialog button contrast
+    # (tests/gui/test_mg2587_a11y.cpp, offscreen; the accessibility update handler stands in for a screen reader).
+    foreach(_a11y "ac01;startScreenAnnounces" "ac02;enterInNamedViews" "ac03;comboNames" "ac04;dialogButtonsContrast"
+                  "ac05;enterInNamedViews" "ac06;comboNames" "ac07;dialogButtonsContrast")
+        list(GET _a11y 0 _a11y_ac)
+        list(GET _a11y 1 _a11y_slot)
+        add_test(NAME backlog.r8_314.${_a11y_ac} COMMAND mg_studio_tests test_mg2587_a11y ${_a11y_slot})
+        set_tests_properties(backlog.r8_314.${_a11y_ac} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-3525: Enter on the current row of the instrument browser, the Panels tree, the recent songs and the settings results.
     add_test(NAME backlog.mg_3525.ac02_enter_in_lists COMMAND mg_studio_tests test_enter_key)
     set_tests_properties(backlog.mg_3525.ac02_enter_in_lists PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -1657,6 +1667,7 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_composer_accessibility_ext PRIVATE Qt6::GuiPrivate)  # MG-2522
     target_link_libraries(test_mg4443_actions_reach_the_model PRIVATE Qt6::GuiPrivate)  # MG-4443: a click as the desktop sends it
     target_link_libraries(test_ai_results_announced PRIVATE Qt6::GuiPrivate)  # MG-4866
+    target_link_libraries(test_mg2587_a11y PRIVATE Qt6::GuiPrivate)  # MG-2587: announcements of the start screen
     # Studio-window tests run side by side (gate speed-up, 2026-12-20). MG-1197 had put them under one RESOURCE_LOCK,
     # qt-offscreen, so they ran one at a time: the offscreen platform is per process, but the programs shared one
     # settings store (QSettings() without a settings file: the registry under HKCU on Windows) and one set of
