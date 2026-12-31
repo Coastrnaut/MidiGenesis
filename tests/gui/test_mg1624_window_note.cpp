@@ -1,5 +1,5 @@
 // MG-1624 (CAP-0225 AC-6) in the studio window (offscreen, real song folders in a temporary folder): a project copy of one
-// version, by Save As and by Export in the recovery question, is followed by one notice that says what stays only in the song
+// version, by Save As, by Export in the recovery question and by Edit > Save Recovery Copy, is followed by one notice that says what stays only in the song
 // folder. A copy that was not written, and a song without a song folder, get none. No model, no network, no provider.
 #include "mg_test_main.h"
 #include <QDir>
@@ -90,6 +90,29 @@ private slots:
         QVERIFY(QFileInfo::exists(file));
     }
 
+    // The notice about a damaged song points people to this command.
+    void recoveryCopySaysWhatStays() {
+        QTemporaryDir tmp;
+        const QDir d(tmp.path());
+        const QString song = d.filePath("song.mgworkspace"), folder = d.filePath("recovery");
+        QVERIFY(d.mkpath(folder));
+        makeSong(song);
+        MainWindow w(options(d, song));
+        w.show();
+        QVERIFY(w.document()->attached());
+        w.setRecoveryFolderChooser([] { return QString(); });  // the folder question is cancelled
+        QVERIFY(!w.saveRecoveryCopyInteractive());
+        QCOMPARE(notices(w, kAnyNote), 0);
+        w.setRecoveryFolderChooser([&] { return folder; });
+        QString file;
+        QVERIFY(w.saveRecoveryCopyInteractive(&file));
+        const QString said = w.statusBar()->currentMessage();
+        QVERIFY2(said.startsWith(QStringLiteral("Recovery copy written: %1. ").arg(QFileInfo(file).fileName())) && said.contains(QLatin1String(kNote)),
+                 qPrintable(said));
+        QCOMPARE(notices(w, kNote), 1);
+        QVERIFY(QFileInfo::exists(file));
+    }
+
     void songWithoutAFolderSaysNothing() {
         QTemporaryDir tmp;
         const QDir d(tmp.path());
@@ -99,6 +122,9 @@ private slots:
         QVERIFY(!w.document()->attached());
         QVERIFY(w.saveProjectAs(file).ok());
         QCOMPARE(w.statusBar()->currentMessage(), QStringLiteral("Saved %1").arg(file));
+        w.setRecoveryFolderChooser([&] { return d.path(); });
+        QVERIFY(w.saveRecoveryCopyInteractive());
+        QVERIFY2(w.statusBar()->currentMessage().startsWith("Recovery copy written: "), qPrintable(w.statusBar()->currentMessage()));
         QCOMPARE(notices(w, kAnyNote), 0);
     }
 
