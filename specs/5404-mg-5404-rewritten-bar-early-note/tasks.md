@@ -8,39 +8,39 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the program `owned_bars_check` with the cases `rule`, `fit`, `patch`, `region`, `check`, `selection`, `ways`, `locks`, `stored`, `verb`, `evolve`, `proposal`, `candidate`, `campaign`, `campaign_new` as `core.owned_bars.<case>` in `tests/workspace/CMakeLists.txt`, and `cli.patch_keeps_next_bar` in `tests/cli/CMakeLists.txt`
+- [x] T001 Register the program `owned_bars_check` with the cases `rule`, `fit`, `patch`, `region`, `check`, `selection`, `ways`, `locks`, `stored`, `verb`, `evolve`, `proposal`, `candidate`, `campaign`, `campaign_new` as `core.owned_bars.<case>` in `tests/workspace/CMakeLists.txt`, and `cli.patch_keeps_next_bar` in `tests/cli/CMakeLists.txt`
 
 ## Phase 2: The shared question (blocks every story)
 
-- [ ] T002 Case `rule` in `tests/core_standalone/owned_bars_check.cpp`: the table of `contracts/owned-bars.md`; the last bar; an edge between lines; a change of metre (FR-001, FR-004) [planted: every note before a line counts as next bar]
-- [ ] T003 Case `fit` in the same file: a new note ends where the kept early note starts; a new early note starts on the line beside a kept note; other pitches and kept notes stay (FR-005) [planted: the new note left out]
-- [ ] T004 Add `include/midigenesis/core/owned_bars.h` on `startsEarlyFor` of MG-5403 (FR-002)
+- [x] T002 Case `rule` in `tests/core_standalone/owned_bars_check.cpp`: the table of `contracts/owned-bars.md`; the last bar; an edge between lines; a change of metre (FR-001, FR-004) [planted: every note before a line counts as next bar]
+- [x] T003 Case `fit` in the same file: a new note ends where the kept early note starts; a new early note starts on the line beside a kept note; other pitches and kept notes stay (FR-005) [planted: the new note left out]
+- [x] T004 Add `include/midigenesis/core/owned_bars.h` on `startsEarlyFor` of MG-5403 (FR-002)
 
 ## Phase 3: User Story 1 - The bar next door keeps its first note (P1)
 
 **Independent test**: `core.owned_bars.patch`, `cli.patch_keeps_next_bar`
 
-- [ ] T005 [US1] Case `patch`: the small plan of `tests/fixtures/mgl/transaction` with an early first note put into bar 2 of the bass: `regenerate_phrase` of bar 1 keeps it, of bar 2 removes it; each of the four bars is written once and no note of another bar changes; a new motif in section A keeps the early first note of section B (AC-1, SC-002) [planted: today's comparison by ticks]
-- [ ] T006 [P] [US1] User path in `tests/cli/patch_keeps_next_bar.cmake`: compile, patch bar 1, read bar 2 with the real program; the same with `"early_notes": 0` (AC-1, AC-5)
-- [ ] T007 [US1] Rule 1 in `replaceRegion`, `regeneratePhrase` and `replaceMotif` in `src/mgl/transaction.cpp`
+- [x] T005 [US1] Case `patch`: the small plan of `tests/fixtures/mgl/transaction` with an early first note put into bar 2 of the bass: `regenerate_phrase` of bar 1 keeps it, of bar 2 removes it; each of the four bars is written once and no note of another bar changes; a new motif in section A keeps the early first note of section B (AC-1, SC-002) [planted: today's comparison by ticks]
+- [x] T006 [P] [US1] User path in `tests/cli/patch_keeps_next_bar.cmake`: compile, patch bar 1, read bar 2 with the real program; the same with `"early_notes": 0` (AC-1, AC-5)
+- [x] T007 [US1] Rule 1 in `replaceRegion`, `regeneratePhrase` and `replaceMotif` in `src/mgl/transaction.cpp`
 
 ## Phase 4: User Story 2 - Every way in gives the same answer (P1)
 
 **Independent test**: `core.owned_bars.region`, `.check`, `.ways`
 
-- [ ] T008 [US2] Case `region`: `regenerateRegion` of bar 1 keeps the note, of bar 2 removes it (AC-2)
-- [ ] T009 [US2] Case `check`: `checkScopedResult` refuses a result that loses the early note of the next bar (`regen.outside_scope`) and accepts a new first note 2 ticks early; refuses 21 ticks (AC-2) [planted: the check on the old rule]
-- [ ] T010 [US2] Case `ways`: a developed motif, pipeline output, a take, a paste (replace and insert), a proposal placed on a newer version, a model's phrase (scripted): each on bar 1, bar 2 stays (AC-2) [planted: one way in left on the old rule]
-- [ ] T011 [US2] Region edits and their check in `src/generators/edit.cpp`
-- [ ] T012 [US2] `src/generators/motif_develop.cpp`, `src/generators/pipeline.cpp`, `src/workspace/take_comp.cpp`, `src/pianoroll/clipboard.cpp`, `src/workspace/stale_proposal.cpp`, `src/ai/ai.cpp`
-- [ ] T013 [US2] Verb answers in `src/ai/verb_reply.cpp` and `wholeScoreEventDiff` in `src/ai/verbs.cpp`; controllers and bends keep the tick. Case `verb` counts the early note of bar 2 that an answer for bar 1 takes away; a case in `tests/core/test_ai_verbs.cpp` answers for the bass of bars 13-16 and keeps the early first note of bar 17, and an answer that changes it is refused
+- [x] T008 [US2] Case `region`: `regenerateRegion` of bar 1 keeps the note, of bar 2 removes it (AC-2)
+- [x] T009 [US2] Case `check`: `checkScopedResult` refuses a result that loses the early note of the next bar (`regen.outside_scope`) and accepts a new first note 2 ticks early; refuses 21 ticks (AC-2) [planted: the check on the old rule]
+- [x] T010 [US2] Case `ways`: a developed motif, pipeline output, a take, a paste (replace and insert), a proposal placed on a newer version, a model's phrase (scripted): each on bar 1, bar 2 stays (AC-2) [planted: one way in left on the old rule]
+- [x] T011 [US2] Region edits and their check in `src/generators/edit.cpp`
+- [x] T012 [US2] `src/generators/motif_develop.cpp`, `src/generators/pipeline.cpp`, `src/workspace/take_comp.cpp`, `src/pianoroll/clipboard.cpp`, `src/workspace/stale_proposal.cpp`, `src/ai/ai.cpp`
+- [x] T013 [US2] Verb answers in `src/ai/verb_reply.cpp` and `wholeScoreEventDiff` in `src/ai/verbs.cpp`; controllers and bends keep the tick. Case `verb` counts the early note of bar 2 that an answer for bar 1 takes away; a case in `tests/core/test_ai_verbs.cpp` answers for the bass of bars 13-16 and keeps the early first note of bar 17, and an answer that changes it is refused
 
 ## Phase 5: User Story 3 - Only early first notes are treated this way (P2)
 
 **Independent test**: `core.owned_bars.selection`, `core.owned_bars.rule`
 
-- [ ] T014 [US3] Case `selection`: a selection that ends between lines goes by the start tick at that edge; one that ends on a line keeps the early note (AC-3) [planted: the rule at every edge]
-- [ ] T015 [US3] `src/generators/scoped_write.cpp`
+- [x] T014 [US3] Case `selection`: a selection that ends between lines goes by the start tick at that edge; one that ends on a line keeps the early note (AC-3) [planted: the rule at every edge]
+- [x] T015 [US3] `src/generators/scoped_write.cpp`
 
 ## Phase 6: User Story 4 - Locks win (P1)
 
@@ -74,10 +74,10 @@
 
 **Independent test**: `core.owned_bars_repair.*`, `core.contextual_actions`, `core.parallel_roles_standalone`, `test_result_ingestion`
 
-- [ ] T032 [US2] Tests first: `tests/core_standalone/owned_bars_repair_check.cpp` with the cases `revision`, `transition`, `form`, `return`, `loop`, `arms`, `side`, `bass`, `voices` (counterpoint), `drums`, `strings` (orchestrator) and `variant`; case `early` of `critique_exception_check.cpp` as `core.owned_bars_repair.exception`. Each: a repair of bars that begin with an early first note is not thrown away; where the check can be asked directly, a change of the next bar's early first note is refused (FR-015)
-- [ ] T033 [US2] The specialists `revision`, `transition`, `form`, `bass`, `counterpoint`, `percussion` and the orchestrator; `autonomy_loop.cpp`, `revision_arms.cpp`, `critique_iteration.cpp`, `durable_critique.cpp` in `src/orchestration` (FR-015)
-- [ ] T034 [US2] Tests first: "early first note" in `contextual_actions_check.cpp` (Regenerate is kept, a correction of the bar before works), `toolRunTakesAnEarlyFirstNote` in `tests/unit/test_result_ingestion.cpp`, two tasks on one early note in `parallel_roles_check.cpp` (FR-015, FR-016)
-- [ ] T035 [US2] `IngestScope::ownedBars` and the six scopes; the footprint of a tool run; the conflict of two tasks in `parallel_roles.cpp`; `inline_correction.cpp` (FR-015, FR-016)
+- [x] T032 [US2] Tests first: `tests/core_standalone/owned_bars_repair_check.cpp` with the cases `revision`, `transition`, `form`, `return`, `loop`, `arms`, `side`, `bass`, `voices` (counterpoint), `drums`, `strings` (orchestrator) and `variant`; case `early` of `critique_exception_check.cpp` as `core.owned_bars_repair.exception`. Each: a repair of bars that begin with an early first note is not thrown away; where the check can be asked directly, a change of the next bar's early first note is refused (FR-015)
+- [x] T033 [US2] The specialists `revision`, `transition`, `form`, `bass`, `counterpoint`, `percussion` and the orchestrator; `autonomy_loop.cpp`, `revision_arms.cpp`, `critique_iteration.cpp`, `durable_critique.cpp` in `src/orchestration` (FR-015)
+- [x] T034 [US2] Tests first: "early first note" in `contextual_actions_check.cpp` (Regenerate is kept, a correction of the bar before works), `toolRunTakesAnEarlyFirstNote` in `tests/unit/test_result_ingestion.cpp`, two tasks on one early note in `parallel_roles_check.cpp` (FR-015, FR-016)
+- [x] T035 [US2] `IngestScope::ownedBars` and the six scopes; the footprint of a tool run; the conflict of two tasks in `parallel_roles.cpp`; `inline_correction.cpp` (FR-015, FR-016)
 
 ## Phase 9: Golden values and end
 
