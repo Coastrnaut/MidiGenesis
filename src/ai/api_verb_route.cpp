@@ -417,30 +417,11 @@ std::optional<Json> readConsent(const fs::path& file) {
 constexpr const char* kAccountChanged = "route.api.account_changed";
 constexpr const char* kAccountChangedText = "the Claude account changed; nothing was sent; prepare the change again";
 
-// MG-4337: the account fields of a consent. The key hides the name in the sum, and a new salt with every yes keeps two songs from
-// showing that the same account pays for them.
-std::string newSalt() {
-    std::random_device source;
-    std::string out;
-    while (out.size() < 32) {
-        char part[9];
-        std::snprintf(part, sizeof part, "%08x", static_cast<unsigned>(source()));
-        out += part;
-    }
-    return out;
-}
-std::string accountSum(const std::string& salt, const PayingAccount& a) {
-    std::string all;
-    for (const std::string* part : {&salt, &a.name, &a.key}) all += std::to_string(part->size()) + ":" + *part;
-    const std::string sum = sha256Hex(all);
-    wipeString(all);
-    return sum;
-}
 // A stand-in without a key has no account; for a real key both fields have to be there and fit.
 bool accountFits(const Json& consent, const Payer& payer) {
     if (!payer) return consent["account_salt"].isNull() && consent["account_sha256"].isNull();
     const std::string salt = consent["account_salt"].asString();
-    return salt.size() == 32 && consent["account_sha256"].asString() == accountSum(salt, *payer);
+    return salt.size() == 32 && sameAccount(salt + ":" + consent["account_sha256"].asString(), *payer);
 }
 
 // Nothing took this consent back. `song`: the folder name of the song.
@@ -1369,9 +1350,9 @@ Status ApiVerbRoute::grantConsent(const std::string& projectId, const Payer& pay
     c["key_label"] = o_.keyLabel;
     c["wording_sha256"] = wordingOf(o_);
     if (payer) {  // MG-4337: how the same account is recognised; neither its name nor its key
-        const std::string salt = newSalt();
-        c["account_salt"] = salt;
-        c["account_sha256"] = accountSum(salt, *payer);
+        const std::string mark = accountMark(*payer);
+        c["account_salt"] = mark.substr(0, 32);
+        c["account_sha256"] = mark.substr(33);
     }
     c["at"] = Json(nowMs());
     if (note.value() > 0) c["after"] = Json(note.value());  // without a withdrawal the bytes stay as before

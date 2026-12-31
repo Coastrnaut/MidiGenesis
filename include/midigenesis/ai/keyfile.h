@@ -82,6 +82,17 @@ struct PayingAccount {
     bool operator==(const PayingAccount&) const = default;
 };
 
+// MG-4337: "salt:sum" over name and key, by which the same account and key is recognised later. The key hides the name in the sum, and a new
+// salt each time keeps two songs from showing that the same account pays for them.
+std::string accountMark(const PayingAccount& a);
+// MG-5429: the paying account as a page names it. No key; an empty mark: it can't be determined.
+struct ShownAccount {
+    std::string name, mark;
+};
+ShownAccount shownAccount(const PayingAccount& a);
+// An account that can't be determined, then or now, is never the same.
+bool sameAccount(const std::string& mark, const PayingAccount& now);
+
 // ---------------- key source precedence ----------------
 inline constexpr const char* kCredentialManagerAccount = "credential-manager";  // persisted selection token
 enum class KeySource { None, ExplicitSelection, KeyFileFirst, CredentialManager, KeyRing };

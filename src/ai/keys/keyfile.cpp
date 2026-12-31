@@ -4,11 +4,14 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <cstring>
+#include <random>
 
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/core/project.h"
 
 namespace mg::ai {
 
@@ -99,6 +102,39 @@ void wipeString(std::string& s) {
     for (std::size_t i = 0; i < s.size(); ++i) p[i] = 0;
     s.clear();
     s.shrink_to_fit();
+}
+
+namespace {
+constexpr std::size_t kSaltLength = 32;
+std::string newSalt() {
+    std::random_device source;
+    std::string out;
+    while (out.size() < kSaltLength) {
+        char part[9];
+        std::snprintf(part, sizeof part, "%08x", static_cast<unsigned>(source()));
+        out += part;
+    }
+    return out;
+}
+std::string accountSum(const std::string& salt, const PayingAccount& a) {
+    std::string all;
+    for (const std::string* part : {&salt, &a.name, &a.key}) all += std::to_string(part->size()) + ":" + *part;
+    const std::string sum = sha256Hex(all);
+    wipeString(all);
+    return sum;
+}
+}  // namespace
+
+std::string accountMark(const PayingAccount& a) {
+    const std::string salt = newSalt();
+    return salt + ":" + accountSum(salt, a);
+}
+
+ShownAccount shownAccount(const PayingAccount& a) { return {a.name, a.key.empty() ? std::string() : accountMark(a)}; }
+
+bool sameAccount(const std::string& mark, const PayingAccount& now) {
+    if (now.key.empty() || mark.size() <= kSaltLength || mark[kSaltLength] != ':') return false;
+    return mark.substr(kSaltLength + 1) == accountSum(mark.substr(0, kSaltLength), now);
 }
 
 KeyFileParse parseKeyFile(std::string_view text) {
