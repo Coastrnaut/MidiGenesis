@@ -29,7 +29,7 @@ In the five compared songs no early first note sounds over the end of its own se
 ## R2 Decision: section starts only
 
 - **Decision**: the rule is used where a new section starts, not at a part boundary inside a section.
-- **Rationale**: inside a section these notes are whole today (48 to 64 of them in each default song with sections longer than eight
+- **Rationale**: inside a section these notes are whole today (46 to 64 of them in each default song with sections longer than eight
   bars). Moving them to the next part changes only the order in which notes get their ids. That would change hashes of songs that sound
   the same, and the last bar of some parts, which a paid run sees.
 - **Not covered**: inside a section, when one part comes from a provider and the next from the program, the early first note still goes
@@ -47,7 +47,7 @@ for cut early first notes. The hash of the drop equals the golden value in the l
 | `core.engine_that_played.compose_draft` | `055e52ead85f...` (same) | baroque_fugue A:8,B:2 seed 7, rounds 0 | piano 53 at 15358: 2 ticks become 242 |
 | same | `5cfd3d4dee65...` (same) | baroque_fugue A:8,B:8 seed 7, rounds 0 | same note |
 | same | `839487193ebc...` | A:8,B:2, rounds 3 | starts from the first song |
-| `core.compose_route...` journey song (`compose_route_check.cpp:106`) | `621b47bea0c4...` (same) | default song, seed 7 | 22 notes |
+| `core.revision_route_compose`, journey song (`compose_route_check.cpp:106`) | `621b47bea0c4...` (same) | default song, seed 7 | 22 notes |
 | same, earlier theme rule (`:105`) | `58b4b84fb023...` | default song, seed 7 | the same song but for six lead notes |
 | journeys `cli.txt:45`, `mcp.txt:14,23` | `621b47bea0c4...` | default song, seed 7 | 22 notes |
 | journeys, promoted song (`cli.txt`, `mcp.txt`) | `bae5f3ba2540...`, `ea9b7f2d7009...` | the same, on main | follows |
