@@ -5,8 +5,9 @@
 change).
 
 **Planted faults** (local, uncommitted, reverted before any commit; each must make the test fail):
-- `planted-unattributed-clear` (ledger fail text 1): in src/workspace/service.cpp remove the `caller.kind != ActorKind::User` refusal
-  (lines 634-635) -> the agent clear is stored and step (b) fails.
+- `planted-unattributed-clear` (ledger fail text 1): in src/workspace/service.cpp let the lock rule see no lock change from an agent
+  (line 628) -> the agent clear is stored and step (b) fails. Without the `caller.kind != ActorKind::User` refusal alone the lock rule still
+  refuses it (`ws.service.locked`), so that would not show an agent clearing a lock.
 - `planted-one-commit` (ledger fail text 2): skip the `ws.service.lock_change_content` check (lock_rule.cpp, step LockChange) -> the combined change is stored
   and step (a) fails.
 - `planted-edit-clears`: allow any kind to change locks (checkLockRule: `locksMayChange` always true) -> step (c) fails.
