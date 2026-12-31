@@ -1,7 +1,7 @@
 #pragma once
 // MG-479 per-role configuration panel for one song: choose a role (title; "native algorithms only" for roles that
 // never consult a provider), its provider profile (label, kind, origin, model and whether consent is needed, in words),
-// the request and output-token budget of one task, whether its curated tools are offered, and a reason; the preview
+// the request and output-token budget of one task, its input limit (MG-4017: MG-1375's multiple of the first request), whether its curated tools are offered, and a reason; the preview
 // lists every problem, the consent statement and what changes and what stays (only this role; default, other roles and
 // existing tasks unchanged). Save (Alt+S) asks for consent first when the consent rule requires it (declining stores
 // nothing). Apply to a session (Alt+A) reassigns that role's unfinished tasks through the person-only reassignment after
@@ -68,6 +68,8 @@ private:
     QLabel* model_ = nullptr;
     QSpinBox* requests_ = nullptr;
     QSpinBox* tokens_ = nullptr;
+    QSpinBox* inputLimit_ = nullptr;     // MG-4017
+    QLabel* inputLimitNote_ = nullptr;
     QCheckBox* tools_ = nullptr;
     QLabel* toolsNote_ = nullptr;  // MG-611 cost note
     QLineEdit* reason_ = nullptr;

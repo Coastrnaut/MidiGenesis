@@ -16,6 +16,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <map>
 #include <vector>
 
 #include "midigenesis/ai/consent_policy.h"
@@ -35,10 +36,14 @@ inline constexpr const char* kRoleConfigAppliedSchema = "mg.role.config.applied/
 inline constexpr int kMaxRoleTaskRequests = 20;
 inline constexpr int kMinRoleOutputTokens = 256;
 inline constexpr int kMaxRoleOutputTokens = 32768;
+inline constexpr int kMaxLoopInputMultiple = 64;  // MG-1375
 
 struct RoleTaskBudget {
     int maxRequests = 0;      // provider requests per task, 0..20 (0 for offline)
     int maxOutputTokens = 0;  // per request: 0 = role default, else 256..32768
+    // MG-1375: how many times the input of its first request a tool loop of the role may use in all: 0 = no limit, else 1..64;
+    // 0 for offline. JSON budget.maxLoopInputMultiple, written only when it isn't 0.
+    int maxLoopInputMultiple = 0;
     bool operator==(const RoleTaskBudget&) const = default;
 };
 struct RoleSettings {
@@ -92,6 +97,8 @@ Json roleConfigurationToJson(const RoleConfiguration& c);
 Result<RoleConfiguration> roleConfigurationFromJson(const Json& j);
 // The per-task provider budget runners read (maxCalls = maxRequests; maxOutputTokens when set).
 ProviderBudget roleProviderBudget(const RoleConfiguration& c);
+// MG-1375: role id -> input-growth multiple, for the roles that have one (RoleToolPolicy::inputMultiples).
+std::map<std::string, int> roleInputMultiples(const std::vector<StoredRoleConfiguration>& saved);
 
 class RoleConfigService {
 public:

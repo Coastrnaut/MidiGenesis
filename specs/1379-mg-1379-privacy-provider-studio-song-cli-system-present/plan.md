@@ -14,7 +14,9 @@ builds the error result with `fallback.reason` (prose) and `prerequisites = laun
 The change: `launchPrerequisites` gains a third parameter, the refusal code, written as `reason_code` on the one refused
 item; the song flow passes `failure.code` and also writes `er["fallback"]["reason_code"] = failure.code`. The dry-run
 success path (`would_send`, line 558) calls it with `""` and no code, unchanged. The output schema description
-(studio_song.cpp:950) names `reason_code`. No dispatch, consent, budget or reservation logic changes.
+(studio_song.cpp:950) names `reason_code`. No dispatch, consent, budget or reservation rule changes. The
+consent and budget checks of `dispatchProvider` move into `launchRefusal` (studio_provider.cpp), which the send and the start of a
+new flow both call, so a refused launch leaves no song branch (Clarifications 2026-12-30).
 
 ## Technical Context
 

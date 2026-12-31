@@ -10,6 +10,15 @@ send until the window resets whenever 0 requests remain or the remaining tokens 
 Each wait goes on the attempt record with its source. With the option on, a 429 is never retried. Everything is
 off by default and unchanged when off.
 
+## Built 2026-12-31 on top of main
+
+- Main had no reading of these headers. The parser and the tests come from a7ab81dd00, e6ee68ba8f and eca7ef2f0c; the budget part is
+  written new, because MG-1363 and MG-4822 changed the send loop since, and because a reading now belongs to a place, not to a layer.
+- The wait uses MG-4822's display (`waitBeforeSendMs`), so every page that shows a wait shows this one. Its words say "after too many
+  requests"; that is not exact for a wait before any 429 and is named in the report (new words need the owner).
+- Way in for the person: the box in the Provider Studio, `StudioProviderPrefs::paceFromHeaders` -> `budgetLimitsFor`; a kept
+  connection is replaced when it changes (`spendSafetyKey`, `verbApiLimitsKey`).
+
 ## Technical Context
 
 **Language**: C++20. The pacing logic is in mg_core (`src/ai/keys/budget.cpp`, Qt-free). Header reading is in the Qt

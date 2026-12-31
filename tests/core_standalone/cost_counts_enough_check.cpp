@@ -312,7 +312,14 @@ void batchEndings() {
         check(sender.accept(offer.id) && sender.send(offer.id, items).ok, "a batch is sent");
         const auto worst = sender.openWorst();
         route.answer = {true, true, {{"a", failed(f)}}, ""};
-        check(sender.collect("batch-1").ok, "the batch is collected");
+        const auto got = sender.collect("batch-1");
+        check(got.ok, "the batch is collected");
+        if (ai::sentButNotProcessed(f.code)) {  // MG-2354 FR-008: the tally says "not processed" and changes nothing of what is booked
+            const double before = ledger.totals().knownCost;
+            const auto tally = ai::tallyBatch(got, {"a"}, {});
+            check(tally.ok() && tally->heldFailures.empty() && tally->notProcessed.size() == 1 && tally->notProcessed[0].code == f.code, f.code + " is named as sent and not processed");
+            check(ledger.totals().knownCost == before && sender.openWorst().outputTokens == 0, f.code + ": the booking is the same after the tally");
+        }
         const auto t = ledger.totals();
         check(t.outputTokens == 0 || t.outputTokens == worst.outputTokens, "all output tokens or none");
         return t.knownCost == 0 ? 0 : std::fabs(t.knownCost - worst.knownCost) < 1e-9 ? 1 : -1;

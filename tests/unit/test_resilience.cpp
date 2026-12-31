@@ -139,6 +139,13 @@ void TestResilience::adviceForEveryKind() {
     QVERIFY(adviseFailure(makeFailure(FailureKind::Authentication, "c", "m")).userAction);
     QVERIFY(QString::fromStdString(adviseFailure(makeFailure(FailureKind::ContextExhausted, "c", "m")).remediation).contains("shorten"));
     QVERIFY(!adviseFailure(makeFailure(FailureKind::Overloaded, "c", "m")).userAction);
+    // MG-1303: only a billing refusal and an overload add what to do; a stop of the key ring keeps its own words.
+    for (int k = static_cast<int>(FailureKind::Offline); k <= static_cast<int>(FailureKind::ContextExhausted); ++k) {
+        const auto kind = static_cast<FailureKind>(k);
+        const bool added = messageWithRemedy(makeFailure(kind, "c", "m.")) != "m.";
+        QCOMPARE(added, kind == FailureKind::SpendLimit || kind == FailureKind::Overloaded);
+    }
+    QCOMPARE(messageWithRemedy(makeFailure(FailureKind::SpendLimit, "keyring.cap", "m")), std::string("m"));
     // MG-4283: the studio and the commands send with no retry (maxRateLimitRetries 0), so the advice claims none.
     const auto limited = QString::fromStdString(adviseFailure(makeFailure(FailureKind::RateLimited, "c", "m")).remediation);
     QVERIFY2(!limited.contains("waits") && !limited.contains("retries") && limited.contains("Try again later"), qPrintable(limited));

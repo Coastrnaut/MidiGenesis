@@ -1,10 +1,9 @@
 # Quickstart: MG-1302
 
-Build `session_key_check` and the MG-1300 targets through the build token, then run:
+Build `mg_qt_tests` and `mg_studio_tests` through the build token, then run:
 
 ```text
-ctest --preset agent-ninja-release -j 8 --timeout 900 -R "^backlog\.cap_001[46]\."
+ctest --preset agent-ninja-release -j 8 --timeout 900 -R "^backlog\.cap_001[46]\.|^test_connect_claude_dialog$|mg1320|^test_claude_connect$|^test_ai_account$|mg4379"
 ```
 
-Expected: all pass; no network use (mock keyring, mock model list); no file in the test's temporary folder contains the
-canary key.
+Nothing is sent: the keyring and the model list are scripted, and every key is invented.

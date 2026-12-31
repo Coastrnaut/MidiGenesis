@@ -125,7 +125,7 @@ foreach(_unit IN LISTS MG_CORE_UNIT_TARGETS)
     target_link_libraries(${_unit} PRIVATE mg_platform)
 endforeach()
 
-add_executable(midigenesis cli/main.cpp cli/suggest.cpp cli/suggest_explain.cpp cli/events_cli.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/factory_cli.cpp cli/nollm_cli.cpp cli/listen_cli.cpp cli/target_cli.cpp cli/adherence_cli.cpp cli/tension_rank_cli.cpp cli/seam_preview_cli.cpp cli/version_cli.cpp cli/recipes_cli.cpp cli/lanes_cli.cpp cli/chart_identity_cli.cpp cli/memory_cli.cpp cli/lifecycle_cli.cpp cli/revision_cli.cpp cli/factory_post_cli.cpp cli/brief_options.cpp cli/param_parse.cpp cli/factory_batch_cli.cpp cli/envelope_cli.cpp cli/review_stdio_cli.cpp)
+add_executable(midigenesis cli/main.cpp cli/suggest.cpp cli/suggest_explain.cpp cli/events_cli.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/factory_cli.cpp cli/nollm_cli.cpp cli/listen_cli.cpp cli/target_cli.cpp cli/adherence_cli.cpp cli/tension_rank_cli.cpp cli/seam_preview_cli.cpp cli/version_cli.cpp cli/recipes_cli.cpp cli/lanes_cli.cpp cli/chart_identity_cli.cpp cli/memory_cli.cpp cli/lifecycle_cli.cpp cli/revision_cli.cpp cli/factory_post_cli.cpp cli/brief_options.cpp cli/param_parse.cpp cli/factory_batch_cli.cpp cli/envelope_cli.cpp cli/review_stdio_cli.cpp cli/replies_cli.cpp)
 # MG-3462: Windows passes the arguments as UTF-8 (as Linux and macOS do), so paths with any letters reach the
 # core intact; the manifest also makes every narrow file-name conversion in the program read UTF-8.
 if(MSVC)

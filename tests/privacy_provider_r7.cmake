@@ -19,6 +19,14 @@ set_tests_properties(backlog.r8_306.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2
 add_test(NAME backlog.r8_306.ac02 COMMAND mg_core_tests mg2579_run_record_check returned)
 set_tests_properties(backlog.r8_306.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2579_run_record_check returned: OK" TIMEOUT 300)
 
+# MG-1369 (CAP-0083) backlog.cap_0083.ac01: a request waits as long as the provider's rate-limit headers say; a 429 stops after one send.
+mg_test_program(mg_core_tests mg1369_header_pace_check ai/budget/mg1369_header_pace_check.cpp)
+target_link_libraries(mg1369_header_pace_check PRIVATE mg_core)
+mg_apply_flags(mg1369_header_pace_check)
+add_test(NAME backlog.cap_0083.ac01_pace_provider_call_rate_limit_header COMMAND mg_core_tests mg1369_header_pace_check)
+set_tests_properties(backlog.cap_0083.ac01_pace_provider_call_rate_limit_header PROPERTIES
+    PASS_REGULAR_EXPRESSION "mg1369_header_pace_check: OK" FAIL_REGULAR_EXPRESSION "mg1369_header_pace_check: FAIL" TIMEOUT 300)
+
 # MG-2922 (new capability under MG-1141) backlog.mg2922.ac01: the recovery view lists skipped optional roles even when complete,
 # one damaged part, the later roles never attempted and the roles to run again. Synthetic outcomes only (not evidence).
 mg_test_program(mg_core_tests mg2922_role_recovery_check core_standalone/mg2922_role_recovery_check.cpp)
@@ -152,6 +160,13 @@ foreach(_mg2871 IN ITEMS "ac01|reply" "ac02|batch" "ac03|stages")
     add_test(NAME backlog.mg2871.${_name} COMMAND mg_core_tests mg2871_truncation_diagnosis_check ${_mode})
     set_tests_properties(backlog.mg2871.${_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg2871_truncation_diagnosis_check ${_mode}: OK" TIMEOUT 300)
 endforeach()
+
+# MG-4907 AC-1: MG-2871's diagnosis on planted run folders, new and older records (nothing sent).
+mg_test_program(mg_core_tests reply_records_check core_standalone/reply_records_check.cpp)
+target_link_libraries(reply_records_check PRIVATE mg_core)
+mg_apply_flags(reply_records_check)
+add_test(NAME backlog.mg4907.ac01 COMMAND mg_core_tests reply_records_check)
+set_tests_properties(backlog.mg4907.ac01 PROPERTIES TIMEOUT 120)
 
 # MG-2531 (extends MG-487) backlog.mg2531.ac01: the excluded-bar listing of a scoped payload (outside the selection, private
 # tracks, private regions), its text line and its cross-check against the context; two planted listings are rejected.

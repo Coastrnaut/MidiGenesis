@@ -20,6 +20,22 @@
 - Q: Which failure kinds do the two codes use? → A: `response.empty` uses MalformedResponse; `response.truncated` keeps LimitExceeded with the exchange marked as taken place (as today), so the budget charges both.
 - Q: May any caller still accept a cut-off reply as an answer? → A: no; a caller that wants more text raises the output limit and asks again, as the failure message says.
 
+### Session 2026-12-31
+
+Main has changed since 2026-12-22. Every caller now judges a cut-off reply by its stop reason: the structured questions
+(`structured.truncated`), the tool loop (`tool.truncated`), the roles, the AI verbs (`route.api.reply_cut_off`), the batch run,
+the plan (one continuation, `provider.max_tokens`). A test of MG-178 states that a cut-off reply with text keeps its text.
+
+- Q: Is a cut-off reply with text still turned into a failure in the one normaliser? → A: No. That would change six callers and
+  the paid continuation of a plan, and no caller uses such a reply as an answer today. FR-002 states what holds and a test
+  guards it. (Decision of the engineering agent, reversible.)
+- Q: Is every reply without a word a failure? → A: Not when the request offered tools. A model may end its turn without a word
+  after its tool calls did the work; the tool loop and its caller judge that, as today.
+- Q: Which words does the person read? → A: The same as the editors use for it (MG-2871 calls it `no_answer`): "the model sent
+  no answer", followed by what to do.
+- Q: What does it cost when no usage is reported? → A: The worst case, booked as for any answer.
+- Q: Is it asked for again? → A: No. Until now a structured question and a plan sent a second request after an empty reply.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An empty answer is a failure the person can see (Priority: P1)
@@ -38,13 +54,13 @@ A provider returns "success" with no text and no tool call. The studio reports i
 
 ### User Story 2 - A cut-off answer is a failure, not a half answer (Priority: P1)
 
-A provider stops at the output limit after writing part of an answer. The studio reports it as `response.truncated`, says how many output tokens were used, and does not treat the partial text as the answer. The partial text is kept for the person to read in the record.
+A provider stops at the output limit after writing part of an answer. No caller treats the partial text as the answer, also when it happens to parse. The person can read the part that came.
 
-**Independent Test**: a scripted reply with stop max_tokens and the text `{"notes": [` becomes a failure `response.truncated`. Its usage is kept, and the partial text is available as the failure's kept text, not as `text`.
+**Independent Test**: a scripted reply with stop max_tokens and a text that parses is refused by the structured question and by the tool loop after one request, and is classed as truncated.
 
 **Acceptance Scenarios**:
 
-1. **Given** a max-tokens stop with partial text and no tool call, **When** normalised, **Then** it is `response.truncated`.
+1. **Given** a max-tokens stop with text that is valid JSON, **When** a structured question or a tool loop reads it, **Then** it fails with its code for a cut-off reply and nothing is sent again.
 2. **Given** a max-tokens stop with tool calls, **When** normalised, **Then** it is unchanged here; the tool loop's own rule (MG-1954 `tool.arguments_truncated`) applies.
 3. **Given** a recorded reply replayed from a journal or a stored run, **When** it is read back, **Then** it is not normalised again, so stored runs replay unchanged.
 
@@ -70,21 +86,22 @@ This story is already on main (MG-2153). It is listed so the AC-2 test name has 
 
 ### Functional Requirements
 
-- **FR-001**: A success reply with stop end_turn or stop_sequence (or no stop reason), no non-blank text and no tool call MUST become a provider failure with code `response.empty`, keeping its usage.
-- **FR-002**: A success reply with stop max_tokens, non-blank text and no tool call MUST become a provider failure with code `response.truncated`. The partial text is kept apart from the answer.
-- **FR-003**: Both rules MUST apply in the one response normaliser that every provider path already calls. Replayed, recorded replies MUST NOT be normalised again.
+- **FR-001**: A success reply to a request without tools, with stop end_turn or stop_sequence (or no stop reason), no non-blank text and no tool call MUST become a provider failure with code `response.empty`, keeping its usage. Nothing MUST be sent again for it, and without a reported usage the worst case MUST be booked.
+- **FR-002**: No caller MUST use a reply with stop max_tokens as a whole answer. Without any text it is `response.truncated` (MG-178); with text each caller fails with its own code or, for a plan, continues once (MG-1128).
+- **FR-003**: The rule for empty replies MUST apply in the one response normaliser that every provider path already calls. Replayed, recorded replies MUST NOT be normalised again.
 - **FR-004**: AC-2 MUST be covered by the existing reference guard. The ledger test name points at it.
-- **FR-005**: Features that continue or report a cut-off reply (MG-1128 plan continuation, the long plan outline) MUST keep their behaviour and stop codes, reading the kept cut-off text.
+- **FR-005**: Features that continue or report a cut-off reply (MG-1128 plan continuation, the long plan outline) MUST keep their behaviour and stop codes.
+- **FR-007**: The person MUST read "the model sent no answer" and what to do; the editors keep their words for it (`ctx.empty_reply`).
 - **FR-006**: Tests use scripted replies only, and they never count as real models.
 
 ### Key Entities
 
-- **Provider failure** (existing): gains the code `response.empty`. `response.truncated` now also covers partial text.
+- **Provider failure** (existing): gains the code `response.empty`.
 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 0 empty or white-space-only success replies are accepted as answers, across the planted cases (3 of 3 classified correctly).
-- **SC-002**: 0 partial max-tokens replies are accepted as answers, and every one keeps its usage.
+- **SC-002**: 0 partial max-tokens replies are accepted as answers by the structured question, the tool loop and the attempt classes.
 - **SC-003**: The planted 16-note run is flagged (existing check, 1 of 1).
 
 ## Assumptions

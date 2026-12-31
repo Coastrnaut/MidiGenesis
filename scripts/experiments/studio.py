@@ -999,6 +999,10 @@ class api:
         return client.call("budget check", *words, **given(locals()))
 
     @staticmethod
+    def budget_overruns(client, *words, session: str = None, **host) -> Result:
+        return client.call("budget overruns", *words, **given(locals()))
+
+    @staticmethod
     def budget_set(client, *words, breaker_threshold: int = None, max_call_cost_micros: int = None,
                    max_cost_usd: float = None, max_input_tokens: int = None, max_output_tokens: int = None,
                    max_requests: int = None, session: str = None, **host) -> Result:

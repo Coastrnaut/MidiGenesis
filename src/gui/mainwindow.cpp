@@ -175,6 +175,9 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     // old form "studio <second>Z" stay as they are: every reader takes the whole text or the prefix "studio ".
     spendPeriod_ = QStringLiteral("studio ") + opt_.startedAt.value_or(QDateTime::currentDateTimeUtc()).toUTC().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss.zzz")) +
                    QStringLiteral("Z ") + QUuid::createUuid().toString(QUuid::Id128).right(12);
+    // MG-1302: one key store object for the whole window, with the place of a Claude key that is kept until the window closes.
+    if (!opt_.credentialStore) opt_.credentialStore = qt::makePlatformCredentialStore();
+    opt_.credentialStore->useSessionKey(std::make_shared<qt::SessionOnlyKey>(opt_.settingsFile));
     QString dataDir = qt::studioAppLocalDataFolder();
     QDir().mkpath(dataDir);
     if (opt_.journalPath.isEmpty()) opt_.journalPath = dataDir + "/recovery.mgj";
@@ -563,6 +566,7 @@ QString MainWindow::spendSafetyKey() const {
         .arg(p.allowUnpricedBillable ? 1 : 0)  // RP-179 C12-R1
         + p.unconfirmed.join(QLatin1Char('+')) + QLatin1Char('|')  // MG-4379: a lost or confirmed limit makes a new chain
         + num(p.cacheWritePerMTok) + QLatin1Char('|') + num(p.cacheReadPerMTok)  // MG-1330
+        + (p.paceFromHeaders ? QStringLiteral("|waits") : QString())  // MG-1369
         + QLatin1Char('|') + qt::parameterLimitsKey(settingsPath());  // MG-4735: a kept connection follows the parameters page too
 }
 
@@ -788,15 +792,21 @@ void MainWindow::build() {
     });
     // MG-611: roles whose stored Roles-panel configuration names a provider profile with tools switched off run without
     // tools; every other provider role uses its tools when the provider reports tool use.
-    session_->service()->setRoleToolsDisabled([this]() {
+    session_->service()->setRoleToolsDisabled([this]() -> mg::Result<std::set<std::string>> {
         std::set<std::string> off;
         if (ws::WorkspaceService* svc = doc_->workspaceService()) {
             auto all = orch::RoleConfigService(svc->store()).all();
-            if (all.ok())
-                for (const auto& c : all.value())
-                    if (c.config.providerProfile != "offline" && !c.config.settings.toolsEnabled) off.insert(c.config.role);
+            if (!all.ok()) return all.error();  // MG-1375: a saved limit that can't be read can't be kept; the session switches the tools off and says so
+            for (const auto& c : all.value())
+                if (c.config.providerProfile != "offline" && !c.config.settings.toolsEnabled) off.insert(c.config.role);
         }
         return off;
+    });
+    session_->service()->setRoleInputMultiples([this]() {  // MG-1375
+        ws::WorkspaceService* svc = doc_->workspaceService();
+        const auto all = svc ? orch::RoleConfigService(svc->store()).all() : mg::Result<std::vector<orch::StoredRoleConfiguration>>(std::vector<orch::StoredRoleConfiguration>{});
+        using Limits = mg::Result<std::map<std::string, int>>;
+        return all.ok() ? Limits(orch::roleInputMultiples(all.value())) : Limits(all.error());
     });
     // MG-482: the session's provider (also used by the orchestration coordinator) comes from the shared factory. The
     // chain carries a consent gate on this (GUI) thread's store; the panel still asks for consent before it starts.

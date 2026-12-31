@@ -337,6 +337,13 @@ Result<AiActivity> buildAiActivity(ws::WorkspaceService& song, SessionService& s
         c.inputTokens = u.inputTokens;
         c.outputTokens = u.outputTokens;
         c.knownCostMicros = u.knownCostMicros;
+        const auto& sp = v.value().split;  // MG-1314
+        c.billedAttempts = sp.billed.attempts;
+        c.billedCostMicros = sp.billed.knownCostMicros;
+        c.billedUnknown = sp.billed.unknownCostAttempts;
+        c.bookedAttempts = sp.booked.attempts;
+        c.bookedCostMicros = sp.booked.knownCostMicros;
+        c.bookedUnknown = sp.booked.unknownCostAttempts;
         for (const auto& row : v.value().attempts) {  // MG-2583
             if (row.record.dispatched && !row.record.usageKnown && row.tokenSource == ws::TokenSource::ReservedEstimate) ++c.unknownUsageAttempts;
             if (row.costSource == ws::CostSource::Estimate || row.costSource == ws::CostSource::ReservedEstimate) ++c.knownCostAttempts;

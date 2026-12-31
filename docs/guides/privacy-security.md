@@ -255,6 +255,8 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
 
 The studio can use the Claude Code program on this computer, with your own Claude subscription, instead of an API key. It
 is off by default. You turn it on in **AI settings** with **Use Claude Code (subscription) for the studio's AI actions**.
+The settings then show the program, its version, the folder and the command that each send will start; it is on after you press
+**Turn on Claude Code**.
 **Find Claude Code** only asks the program for its version and its list of options. You enter the full model name yourself.
 
 **Which actions use it.** The tab **AI verbs**, creating a song with AI on the Create page, and song batches. **AI Regenerate**,
@@ -465,6 +467,9 @@ journal pages not yet checkpointed, and anything a provider or LM Studio keeps u
 
 - **Credential Manager.** A Claude API key is stored in the Windows Credential Manager entry
   `MidiGenesis/claude-api-key`, for this Windows user on this computer. Invalid keys are refused and not echoed.
+- **This session only.** When the key can't be stored there, the connect window lets you keep it until the studio closes. It is
+  then in the studio's memory only; the settings note that this happened, without any part of the key. A key that is stored
+  later is not used until you confirm it.
 - **Key file (opt-in).** A plain-text key file with one account per block. Keep it out of git; only its path and the
   chosen account's e-mail are saved in settings.
 - **Which key is used:** every page uses the account chosen in the Models panel: your explicit choice, then the first key-file

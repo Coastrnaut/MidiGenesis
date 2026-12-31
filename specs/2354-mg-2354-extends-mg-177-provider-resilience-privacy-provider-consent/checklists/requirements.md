@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous
+- [ ] Requirements are testable and unambiguous (reopened 2026-12-31, closeout/reads-low-7.md part 1: FR-006 named a group that FR-001 doesn't have; the name is corrected, a reader answers)
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria (reopened 2026-12-31, closeout/reads-low-7.md part 1: needs the green run of T021 to T024, and the Provider studio's words about the cost, which wait for the owner)
 - [x] No implementation details leak into specification
 
 ## Notes

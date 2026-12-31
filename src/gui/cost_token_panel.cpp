@@ -9,6 +9,8 @@
 #include <QTableWidget>
 #include <QVBoxLayout>
 
+#include "midigenesis/workspace/estimate_overrun.h"
+
 namespace mg::gui {
 
 namespace {
@@ -91,10 +93,17 @@ CostTokenPanel::CostTokenPanel(StoreSource store, LabelSource labels, QWidget* p
     layout->addWidget(attemptsLabel);
     attempts_ = makeTable(this, tr("Recorded provider attempts"),
                           {tr("Role"), tr("Provider profile"), tr("Model"), tr("State"), tr("Input tokens"), tr("Output tokens"),
-                           tr("Tokens are"), tr("Cost"), tr("Cost is")});
+                           tr("Tokens are"), tr("Cost"), tr("Cost is"), tr("Used more than estimated")});
     attempts_->setObjectName(QStringLiteral("costAttemptTable"));
     attemptsLabel->setBuddy(attempts_);
     layout->addWidget(attempts_, 2);
+
+    overruns_ = new QLabel(this);  // MG-4017
+    overruns_->setWordWrap(true);
+    overruns_->setTextFormat(Qt::PlainText);
+    overruns_->setObjectName(QStringLiteral("costOverruns"));
+    overruns_->setAccessibleName(tr("Calls that used more than estimated"));
+    layout->addWidget(overruns_);
 
     totals_ = new QLabel(this);
     totals_->setWordWrap(true);
@@ -172,6 +181,8 @@ int CostTokenPanel::refresh() {
 void CostTokenPanel::showPeriod() {
     caps_->setRowCount(0);
     attempts_->setRowCount(0);
+    overruns_->clear();
+    overruns_->setAccessibleDescription(QString());
     auto* store = store_ ? store_() : nullptr;
     if (!store) {
         totals_->setText(tr("No song workspace is open; there is no AI budget to show."));
@@ -208,6 +219,7 @@ void CostTokenPanel::showPeriod() {
         caps_->item(int(i), 0)->setToolTip(qs(mg::ws::capText(c, v.currency, v.totals.unknownCostAttempts)));
     }
     attempts_->setRowCount(int(v.attempts.size()));
+    std::vector<mg::ws::ProviderAttemptRecord> records;  // MG-4017
     for (std::size_t i = 0; i < v.attempts.size(); ++i) {
         const auto& a = v.attempts[i];
         QString state = qs(mg::ws::attemptStateName(a.record.state));
@@ -216,9 +228,14 @@ void CostTokenPanel::showPeriod() {
         setRow(attempts_, int(i), {qs(a.record.role), qs(a.record.providerProfile), qs(a.record.model), state,
                                    QString::number(a.charge.inputTokens), QString::number(a.charge.outputTokens),
                                    tokenSourceText(a.tokenSource), qs(mg::ws::formatCostMicros(a.charge.costMicros, v.currency)),
-                                   costSourceText(a.costSource)});
+                                   costSourceText(a.costSource), qs(mg::ws::callEstimateText(mg::ws::callEstimate(a.record)))});
+        auto* over = attempts_->item(int(i), attempts_->columnCount() - 1);
+        over->setToolTip(over->text());  // the text can be longer than the column
+        records.push_back(a.record);
     }
-    totals_->setText(qs(mg::ws::totalsText(v)));
+    if (v.budgetExists) overruns_->setText(qs(mg::ws::overrunText(mg::ws::estimateOverruns(records))));
+    overruns_->setAccessibleDescription(overruns_->text());
+    totals_->setText(qs(mg::ws::totalsText(v, label == windowPeriod_)));
     totals_->setAccessibleDescription(totals_->text());
 }
 

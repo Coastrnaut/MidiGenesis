@@ -72,7 +72,7 @@ the stated code; the stand-in program records zero entry starts and the spend jo
    `wrong_build` and no entry starts.
 3. **Given** a tree with an uncommitted change, **When** the run starts, **Then** it is refused with `dirty_tree` and
    no entry starts.
-4. **Given** the matching clean build, **When** the run starts, **Then** the preflight passes and the first entry
+4. **Given** the matching clean build, **When** the run starts, **Then** the preflight passes, the lines of the spend journal stay as they were (a booking may be added) and the first entry
    starts (control case, stand-in only).
 
 ---
@@ -123,12 +123,13 @@ exactly two requests; rows 3 and 4 never start; row 2's record is refused with z
   refusal is recorded in the run's own records as today.
 - **FR-004**: The acceptance test for AC-1 MUST drive the run command itself (not only the preflight command) and count
   entry starts with the stand-in program.
-- **FR-005**: A driver row answered by an HTTP 400 spend reply MUST stop the run at that row: no later row is sent, the
-  result is the spend-refusal stop, and the stop is announced.
+- **FR-005**: A driver row answered by an HTTP 400 spend reply MUST stop the run: no row that had not started is started; rows
+  already on their way (at most jobs - 1) finish and are kept; the result is the spend-refusal stop, and the stop is announced. The
+  test adds jobs = 2 with 6 rows, where row 2 is refused: in events.log no "start" line comes after the line of the refusal.
 - **FR-006**: The refused row MUST be kept as attempt 1 with zero reported tokens and no automatic attempt 2; a rerun is
   only the same cell on a later approved key, started by the operator.
 - **FR-007**: A 429 rate limit MUST NOT be treated as a spend refusal and MUST NOT switch keys; a non-spend 400 keeps the
-  existing failure handling.
+  existing failure handling (MG-5006 FR-003: the run stops under its own name, `factory.unknown_failure`).
 - **FR-008**: The acceptance test for AC-2 MUST use the real HTTP provider against a loopback mock server and count the
   server's requests; zero outbound connections beyond loopback, and mock results never count as real model results.
 - **FR-009**: Reservation before send, no automatic resend and no silent switch of provider or key stay unchanged; the
@@ -160,7 +161,21 @@ exactly two requests; rows 3 and 4 never start; row 2's record is refused with z
 - AC-1 → User Story 1, FR-001..FR-004, SC-001. AC-2 → User Story 2, FR-005..FR-008, SC-002, SC-003. Safety → FR-009,
   FR-010, SC-004.
 
+## Clarifications
+
+### Session 2026-12-30
+
+The sentences of research's outside read of 2026-12-25 (ledger notes, group LL) are in FR-005, the tasks and the assumptions.
+
+- Q: Research's sentence for the case plain_400 said 4 requests. Does it still hold? → A: No, research has withdrawn it. MG-5006 FR-003 says that after any other failure the batch must not start another song, unless a rule names
+  that failure. Research's sentence now: "Case plain_400: 2 requests; cell 1 is replied, cell 2 is other/failed, cells 3 and 4 are not sent, and the halt does not name a spend refusal." The product isn't changed: that would loosen a stop.
+- Q: plain_400 and spend_400 both give 2 requests and a stop. What tells them apart? → A: The class and the state of cell 2 (other/failed against spend/refused) and the words of the stop. The case all_good (4 requests, 4 replied cells)
+  is the only one that shows that the run doesn't always stop after two requests.
+- Q: How does the test count entry starts? → A: It plants its own runner script, passed with --runner and --python; its first act is one line in `starts.txt` in the case folder.
+
 ## Assumptions
+
+- MG-1335 covers the song factory; MG-1353 covers the lane recorder of mg_evidence. Neither repeats the other's test.
 
 - "The driver" is read as the in-repository driver that sends rows and can be tested: the song factory runner. The
   paid-run client `mg_real_run` already halts after any failure and is never run by a test (it has no mock-server seam and

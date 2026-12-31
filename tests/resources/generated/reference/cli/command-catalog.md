@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 218
+Catalog version: mg.studio.catalog/1 minor 219
 
-Commands: 218. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 219. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -2454,6 +2454,40 @@ Output schema (`result`):
           "attempts": {
             "type": "object"
           },
+          "diagnostics": {
+            "description": "MG-1338: role budgets that differ only in upper and lower case or in spaces around the name",
+            "items": {
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "roles": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "session": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "session",
+                "key",
+                "roles",
+                "message"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "label": {
             "type": "string"
           },
@@ -2542,6 +2576,16 @@ Output schema (`result`):
             "type": "object"
           },
           "usage": {
+            "properties": {
+              "billed": {
+                "description": "MG-1314: attempts, cost_usd (reported tokens times your prices, not the provider's bill), unknown_cost_attempts",
+                "type": "object"
+              },
+              "booked": {
+                "description": "MG-1314: attempts held at their worst-case reservation: attempts, worst_case_usd, unknown_cost_attempts",
+                "type": "object"
+              }
+            },
             "type": "object"
           }
         },
@@ -2559,6 +2603,123 @@ Output schema (`result`):
   },
   "required": [
     "sessions"
+  ],
+  "type": "object"
+}
+```
+
+## studio budget overruns
+
+how often and by how much reported usage passed the preflight estimate of a budget session (input and output apart; reads only)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 9 (budget)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio budget overruns --input {song} --json` -> exit 2: --session is required (studio.usage.session)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "session": {
+      "description": "the budget session label",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "session"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "input": {
+      "description": "also largest, median, p95 (nearest rank) and mean: null when there are no overruns",
+      "properties": {
+        "comparable": {
+          "type": "integer"
+        },
+        "frequency": {
+          "type": "object"
+        },
+        "overruns": {
+          "type": "integer"
+        },
+        "sizes": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "comparable",
+        "overruns",
+        "frequency",
+        "sizes"
+      ],
+      "type": "object"
+    },
+    "not_comparable": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "output": {
+      "description": "also largest, median, p95 (nearest rank) and mean: null when there are no overruns",
+      "properties": {
+        "comparable": {
+          "type": "integer"
+        },
+        "frequency": {
+          "type": "object"
+        },
+        "overruns": {
+          "type": "integer"
+        },
+        "sizes": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "comparable",
+        "overruns",
+        "frequency",
+        "sizes"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.budget.overruns/1"
+      ],
+      "type": "string"
+    },
+    "session": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "session",
+    "input",
+    "output",
+    "not_comparable"
   ],
   "type": "object"
 }
@@ -20111,7 +20272,7 @@ Output schema (`result`):
       "type": "string"
     },
     "prerequisites": {
-      "description": "with --dry-run when a plan request would be sent (also in the error result of a consent or budget refusal): brief, provider, consent and budget, each name, status (ok, refused, not_checked) and detail",
+      "description": "with --dry-run when a plan request would be sent (also in the error result of a consent or budget refusal): brief, provider, consent and budget, each name, status (ok, refused, not_checked) and detail; a refused item also has reason_code, the error's code (MG-1379), and the error result's fallback carries the same reason_code",
       "items": {
         "type": "object"
       },

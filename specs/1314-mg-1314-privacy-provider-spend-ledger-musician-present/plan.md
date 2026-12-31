@@ -61,8 +61,8 @@ specs/1314-mg-1314-privacy-provider-spend-ledger-musician-present/
 ### Source Code (repository root)
 
 ```text
-include/midigenesis/workspace/provider_budget.h   # ChargeBasis, chargeBasis(), SpendGroup, SpendSplit, spendSplit()
-src/workspace/provider_budget.cpp                 # chargeBasis() beside attemptCharge(); spendSplit()
+include/midigenesis/workspace/spend_split.h       # ChargeBasis, chargeBasis(), SpendGroup, SpendSplit, spendSplit()
+src/workspace/spend_split.cpp                     # chargeBasis() by the rule of attemptCharge(); spendSplit()
 include/midigenesis/workspace/cost_token_view.h   # CostTokenView.split
 src/workspace/cost_token_view.cpp                 # costTokenView fills split; totalsText states billed, booked, total counted
 src/cli/studio/studio_provider.cpp                # sessionJson: usage.billed / usage.booked objects; budget show schema text
@@ -86,6 +86,26 @@ MG-2529 (`budget check --calls`, `budget uncertainty`) and MG-1375 (new row `bud
 MG-1336 reconciles billed, booked and held amounts of mg_evidence lane journals (tools/evidence/spend_reconcile.cpp),
 a different artifact from the studio ledger split here; the words billed and booked mean the same in both. Read the committed sibling
 folders 1374 and 1377 (key-ring files only): no function, field or test name here is planned there.
+
+## Results
+
+Runs of 2026-12-31 on Windows (Release) at fbe4158086; the logs lie outside the repository, in closeout/logs-group-1. Stand-ins and planted
+sessions only: no provider was contacted.
+
+| Test | Result | Log |
+|---|---|---|
+| backlog.cap_0028.ac01_show_billed_spend_apart_booked_reser (`spend_split_check`) | passed | t53.log:553 |
+| core.cost_token_view | passed | t53.log:595 |
+| cli.r6_studio_provider | passed | t53.log:283 |
+| core.r6_studio_provider_select | passed | t53.log:673 |
+| core.r6_studio_consent_flag | passed | t53.log:685 |
+| core.r6_studio_no_fallback | passed | t56.log:59 |
+| core.ai_activity | passed | t56.log:61 |
+| governance.interface_index | passed | t54-lists.log:16 |
+
+governance.r6_test_honesty is not in these logs as passed: it was red for tests of other features (t41.log), and the gate answers for it.
+SC-003 is met inside `spend_split_check`, which compares a view with one combined figure; no fault was planted in the program. The words
+on the screen wait for the owner's yes.
 
 ## Splits
 

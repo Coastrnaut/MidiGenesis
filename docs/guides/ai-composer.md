@@ -490,6 +490,11 @@ table with the reason for each role is in [Role tool sets](../../tests/resources
   has "Offer the role's curated musical tools (propose only)". It is ticked when you pick a provider that supports
   tools and unticked for offline; the note under it repeats the cost (about 2x). Untick it and choose "Save for this
   song" to switch tools off for that role in every session of the song.
+- **Input limit of a role.** With tools, each further request sends the whole conversation again. "Input limit" in Role settings
+  sets how much input one task of the role may use in all, as a multiple of its first request (1 to 64; 0 is no limit). The role
+  stops before a request that would pass the limit; answers that were already paid for stay, and the rest of its work is done offline.
+- **Used more than estimated.** "Cost and tokens" shows for each call whether it used more tokens than were set aside for it, and
+  by how much. "not known" means that the call is still open, was never sent, or came back without a token count.
 - **The draft check.** Before a role gives its answer or stages a change, it is told to check the draft with the draft
   check tool and fix every issue reported. The check runs the same MGL dry run and lock check as the session (and, if
   asked, compares a metric family with and without the change); it stores and changes nothing.
