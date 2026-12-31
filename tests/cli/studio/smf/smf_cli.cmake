@@ -11,6 +11,7 @@
 #               output; D3 failure exits 2, 3, 5; D4 a repeat run is byte-identical and no output holds an absolute path.
 #               L1 (MG-3335) diff --what layers: a file against itself and against a copy with another file time is
 #               identical with equal bytes and no file time in the reply; the usage refusals name layers.
+#               L3 (MG-3335, ruling 453) one order_unknown answer with its place, through the program.
 #               L2 (MG-3335 FR-006, SC-003) the replies of --what events, notes, maps and notes --events on two pairs of
 #               different fixtures have the sha256 of the replies written by the build before MG-3335 (c3c9a59fe9, line ends
 #               as LF); --what layers with an unreadable file fails as the other values do and gives no layer report.
@@ -193,6 +194,33 @@ if(MODE STREQUAL "smf")
         foreach(_code note_off_order release_velocity end_of_track time_signature_clocks unmatched_note_off)
             if(NOT _nc MATCHES "\"${_code}\"")
                 fail("L1 ${_hn} identical without naming ${_code} as not compared: ${_nc}")
+            endif()
+        endforeach()
+        # L3 (MG-3335, ruling 453) two tracks share a channel and a tick, and their order can be heard: the copy in one track is
+        # order_unknown with its place, never identical; the file against itself is identical.
+        execute_process(COMMAND "${RUNNER}" smf_layers_check files "${WORK}" OUTPUT_VARIABLE _so RESULT_VARIABLE _sr)
+        if(NOT _sr EQUAL 0)
+            fail("L3 the two files could not be made: ${_so}")
+        endif()
+        foreach(_case "one-track;order_unknown;different;1" "two-tracks;identical;identical;0")
+            list(GET _case 0 _b)
+            list(GET _case 1 _want)
+            list(GET _case 2 _want_out)
+            list(GET _case 3 _want_n)
+            run(_rc _o "${_h}" studio smf diff --a "${WORK}/two-tracks.mid" --b "${WORK}/${_b}.mid" --what layers)
+            get(_lo "${_o}" layers layer_outcome)
+            get(_out "${_o}" outcome)
+            string(JSON _n ERROR_VARIABLE _e LENGTH "${_o}" result layers order_unknown)
+            if(NOT _rc EQUAL 0 OR NOT "${_lo};${_out};${_n}" STREQUAL "${_want};${_want_out};${_want_n}")
+                fail("L3 ${_hn} two tracks against ${_b}: exit ${_rc}, '${_lo};${_out};${_n}', want '${_want};${_want_out};${_want_n}'")
+            endif()
+            if(_want_n EQUAL 1)
+                get(_ch "${_o}" layers order_unknown 0 channel)
+                get(_bar "${_o}" layers order_unknown 0 bar)
+                get(_beat "${_o}" layers order_unknown 0 beat)
+                if(NOT "${_ch} ${_bar} ${_beat}" STREQUAL "0 1 1")
+                    fail("L3 ${_hn} the unknown place is channel, bar and beat '${_ch} ${_bar} ${_beat}', want '0 1 1'")
+                endif()
             endif()
         endforeach()
         run(_rc _o "${_h}" studio smf diff --a "${FIX}/reference.mid" --b "${FIX}/reference.mid" --what bogus)

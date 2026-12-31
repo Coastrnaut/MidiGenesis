@@ -6,15 +6,19 @@
 // pitch and start and changes only its length or only its velocity is one "changed" note), edge_ppq (another PPQ; a tick
 // that does not scale exactly has exact false) and edge_marks_sysex (every "mg:" text is notation, a SysEx is heard).
 // Research's plants of 2026-12-25, each called identical (the mg:section one metadata_only) before: order_in_tick (FR-004b),
-// note_off_order and sysex_order (ruling 452), order_unknown (one channel in two tracks at one tick), hanging_note (FR-004c) and edge_ppq_fraction (FR-004d). Usage: smf_layers_check <case>; prints "smf_layers_check: OK <case>".
+// note_off_order and sysex_order (ruling 452), order_unknown (one channel in two tracks at one tick), hanging_note (FR-004c) and edge_ppq_fraction (FR-004d). 
+// Ruling 453: order_unknown, order_no_conflict and order_rules (one line per rule). Usage: smf_layers_check <case>; prints
+// "smf_layers_check: OK <case>". smf_layers_check files <dir> writes the two files that cli.r7_smf compares through the program.
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
+#include <fstream>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/midi/smf_doc.h"
 #include "midigenesis/midi/smf_layers.h"
 
@@ -536,6 +540,83 @@ int run(const std::string& c) {
             show(r);
             CHECK(r.orderUnknown.size() == 1 && r.orderUnknown[0].channel == 0);
         }
+    } else if (c == "order_rules") {  // ruling 453, the points that no other case tells apart: each line names its own rule
+        int missed = 0;
+        const auto say = [&](const std::string& what, bool ok) {
+            std::printf("%s %s\n", ok ? "ok" : "MISSED", what.c_str());
+            missed += ok ? 0 : 1;
+        };
+        // Two tracks with one event each on tick 480, against both orders in one track. In conflict neither copy is identical.
+        const auto conflicts = [&](const std::string& what, const Bytes& x, const Bytes& y) {
+            std::vector<Trk> two(2);
+            two[0].events = {{0, {0x90, 50, 90}}, {480, x}};
+            two[1].events = {{0, {0x90, 60, 90}}, {480, y}};  // the note that a note-off of 60 ends
+            for (const bool swapped : {false, true}) {
+                Trk one;
+                one.events = {two[0].events[0], two[1].events[0], {480, swapped ? y : x}, {480, swapped ? x : y}};
+                const auto r = compare(smf(1, two), smf(0, {one}));
+                say(what + (swapped ? ", swapped" : ""), r.layerOutcome == "order_unknown" && r.orderUnknown.size() == 1 && r.orderUnknown[0].channel == 0);
+            }
+            say(what + ", same tracks", compare(smf(1, two), smf(1, two)).layerOutcome == "identical");
+        };
+        // b: no value is set twice here, so only the reading makes the conflict.
+        conflicts("b: a program reads bank 0", {0xB0, 0, 1}, {0xC0, 5});
+        conflicts("b: a program reads bank 32", {0xB0, 32, 1}, {0xC0, 5});
+        conflicts("b: a note-off reads controller 66", {0xB0, 66, 127}, {0x80, 60, 0});
+        // d: the other event is a volume, which no other rule ties to these controllers. 121 stands here too: against a note-on, rule b
+        // would find it as well.
+        for (const int number : {96, 97, 120, 121, 122, 123, 124, 125, 126, 127})
+            conflicts("d: controller " + std::to_string(number), {0xB0, static_cast<std::uint8_t>(number), 0}, {0xB0, 7, 100});
+        // c, the exception: equal note-ons, or note-offs only, are free.
+        const auto free = [&](const std::string& what, const Trk& x, const Trk& y) {
+            for (const bool swapped : {false, true}) {
+                Trk one = swapped ? y : x;
+                const Trk& rest = swapped ? x : y;
+                one.events.insert(one.events.end(), rest.events.begin(), rest.events.end());
+                const auto r = compare(smf(1, {x, y}), smf(0, {one}));
+                say(what + (swapped ? ", swapped" : ""), r.layerOutcome == "identical" && r.orderUnknown.empty());
+            }
+        };
+        Trk half, whole, late, louder;
+        note(half, 0, 60, 0, 480);
+        note(whole, 0, 60, 0, 960);
+        note(late, 0, 60, 240, 720);
+        note(louder, 0, 60, 0, 480, 99);
+        free("c: two equal note-ons", half, whole);
+        free("c: two note-offs", whole, late);
+        {
+            Trk one = louder;
+            one.events.insert(one.events.end(), whole.events.begin(), whole.events.end());
+            say("c: two note-ons of other velocities", !compare(smf(1, {louder, whole}), smf(0, {one})).orderUnknown.empty());
+        }
+        // SysEx against SysEx of another track, with no channel event on the tick.
+        const Bytes gmOn{0xF0, 5, 0x7E, 0x7F, 0x09, 0x01, 0xF7}, volume{0xF0, 7, 0x7F, 0x7F, 0x04, 0x01, 0x00, 0x40, 0xF7};
+        Trk resets, volumes;
+        resets.events = {{0, gmOn}};
+        volumes.events = {{0, volume}};
+        note(volumes, 0, 60, kBar, 960);
+        const Bytes apart = smf(1, {resets, volumes});
+        for (const bool swapped : {false, true}) {
+            Trk one;
+            one.events = {{0, swapped ? volume : gmOn}, {0, swapped ? gmOn : volume}, volumes.events[1], volumes.events[2]};
+            const auto r = compare(apart, smf(0, {one}));
+            say(std::string("SysEx against SysEx of another track") + (swapped ? ", swapped" : ""),
+                r.layerOutcome == "order_unknown" && r.orderUnknown.size() == 1 && r.orderUnknown[0].channel == -1);
+        }
+        say("SysEx against SysEx, same tracks", compare(apart, smf(1, {resets, volumes})).layerOutcome == "identical");
+        // The SysEx and every event of its tick in one track: format 0 and format 1 are the same song (FR-004e).
+        Trk conductor, part;
+        conductor.events = {{0, metaRaw(0x51, {0x07, 0xA1, 0x20})}};
+        part.events = {{0, gmOn}, {0, {0xC0, 5}}, {0, volume}};
+        note(part, 0, 60, 0, 960);
+        Trk joined = conductor;
+        joined.events.insert(joined.events.end(), part.events.begin(), part.events.end());
+        for (const bool swapped : {false, true}) {
+            const Bytes one = smf(0, {joined}), two = smf(1, {conductor, part});
+            const auto r = swapped ? compare(two, one) : compare(one, two);
+            say("SysEx and its events in one track, format 0 against 1", r.layerOutcome == "identical" && r.orderUnknown.empty() && !r.bytesIdentical);
+        }
+        CHECK(missed == 0);
     } else if (c == "hanging_note") {  // FR-004c: a note-on without a note-off is heard
         const auto song = [](int open, int velocity = 80) {
             Trk piano;
@@ -588,6 +669,22 @@ int run(const std::string& c) {
 
 MG_TEST_MAIN_ARGS(smf_layers_check, int argc, char** argv) {
     const std::string c = argc > 1 ? argv[1] : "";
+    if (c == "files" && argc == 3) {  // cli.r7_smf L3: bank 1, program 5 beside bank 2, bank 1, in two tracks and in one
+        const Ev bank1{0, {0xB0, 0, 1}}, bank2{0, {0xB0, 0, 2}}, program{0, {0xC0, 5}};
+        Trk x, y, one;
+        x.events = {bank1, program};
+        y.events = {bank2, bank1};
+        one.events = {bank1, program, bank2, bank1};
+        note(y, 0, 60, 480, 480);
+        note(one, 0, 60, 480, 480);
+        for (const auto& [name, bytes] : {std::pair{"two-tracks.mid", smf(1, {x, y})}, std::pair{"one-track.mid", smf(0, {one})}}) {
+            std::ofstream f(mg::pathFromUtf8(argv[2]) / name, std::ios::binary);
+            f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+            if (!f) return 1;
+        }
+        std::printf("smf_layers_check: OK files\n");
+        return 0;
+    }
     if (int rc = run(c)) return rc;
     std::printf("smf_layers_check: OK %s\n", c.c_str());
     return 0;
