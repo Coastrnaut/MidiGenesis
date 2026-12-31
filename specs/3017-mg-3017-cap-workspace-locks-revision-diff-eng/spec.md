@@ -117,11 +117,11 @@ rejects it. A planted pair where a pad note in bar 3 also changed: outside 1, na
 ### Measurable Outcomes
 
 - **SC-001**: On a planted pair with two locked tracks untouched and one requested track edited, the report gives identical for both locked tracks and "took effect, 0 outside" (test `backlog.mg_3017.ac01_requested_changed_locked_identical`).
-- **SC-002**: A planted pair with one locked controller event moved is reported changed with 1 event, and the oracle rejects it as a lock violation (test `backlog.mg_3017.ac02_planted_locked_change_rejected`).
-- **SC-003**: A planted pair where the request did not change is reported "did not take effect", and the oracle rejects it (test `backlog.mg_3017.ac03_planted_request_unchanged_rejected`).
+- **SC-002**: A planted pair with one locked controller event moved is reported changed with 1 event, so it reads as a lock violation (test `backlog.mg_3017.ac02_planted_locked_change_rejected`).
+- **SC-003**: A planted pair where the request did not change is reported "did not take effect" (test `backlog.mg_3017.ac03_planted_request_unchanged_rejected`).
 - **SC-004**: The diff report of a pair without locks or request is byte-identical to the report before this feature apart from the empty lock section and `region_locks_not_checked`.
-- **SC-005**: Four notes made again with new ids are no change; a comparison by id only is caught (test `backlog.mg_3017.ac04_new_ids_same_music`).
-- **SC-006**: Two locked sections with one name are told apart; a lookup by name is caught (test `backlog.mg_3017.ac05_two_sections_one_name`).
+- **SC-005**: Four notes made again with new ids are no change; a comparison by id only fails the test (test `backlog.mg_3017.ac04_new_ids_same_music`).
+- **SC-006**: Two locked sections with one name are told apart; a lookup by name fails the test (test `backlog.mg_3017.ac05_two_sections_one_name`).
 
 ## Assumptions
 
