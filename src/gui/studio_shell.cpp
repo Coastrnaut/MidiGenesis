@@ -2278,11 +2278,12 @@ QString StudioShell::newSongFolder() const {
 
 bool StudioShell::connectAi(mg::ai::ConnectEntry entry) {
     if (!flow_) return false;
-    if (StudioAiConnection* ai = aiConnection()) ai->setConnectEntry(entry);  // MG-2576
+    const bool refused = flow_->running();  // MG-2576: the running flow keeps the name of the button that started it
+    if (StudioAiConnection* ai = aiConnection(); ai && !refused) ai->setConnectEntry(entry);
     QPointer<StudioShell> self(this);
-    flow_->start(w_, *offer_, [self](const ConnectionOutcome& o) {
+    flow_->start(w_, *offer_, [self, refused](const ConnectionOutcome& o) {
         if (!self) return;
-        if (StudioAiConnection* ai = self->aiConnection()) ai->setConnectEntry(mg::ai::ConnectEntry::FileConnectAi);  // for the start screen
+        if (StudioAiConnection* ai = self->aiConnection(); ai && !refused) ai->setConnectEntry(mg::ai::ConnectEntry::FileConnectAi);  // for the start screen
         auto& p = *self->offer_;
         auto post = [self](const QString& text, bool assertive) {
             self->w_->statusBar()->showMessage(text);

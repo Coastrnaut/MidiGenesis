@@ -587,6 +587,17 @@ void TestMg2576RetiredModelStudio::entries() {
         // File > Connect AI after it names its own entry again.
         action->trigger();
         QTRY_VERIFY(c->lastConnectFlow().entry == ai::ConnectEntry::FileConnectAi);
+        closeDialogs();
+        QTest::qWait(100);
+        // While one flow runs, the other button is refused, and the running flow keeps its own entry.
+        button->click();
+        action->trigger();
+        QTRY_VERIFY(c->lastConnectFlow().entry == ai::ConnectEntry::SettingsAiSection);
+        closeDialogs();
+        QTest::qWait(100);
+        action->trigger();
+        button->click();
+        QTRY_VERIFY(c->lastConnectFlow().entry == ai::ConnectEntry::FileConnectAi);
         QCOMPARE(models->calls.load(), 0);
         closeDialogs();
         std::printf("entries %s: %s\n", loopback ? "loopback" : "remote", ai::connectFlowToJson(fromSettings).dump().c_str());
