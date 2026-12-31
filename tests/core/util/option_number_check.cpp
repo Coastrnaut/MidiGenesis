@@ -19,7 +19,7 @@ void expect(bool ok, const std::string& what) {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(option_number_check) {
     for (const char* text : {"", " ", "1,5", "1 2", "1x", "0x", "inf", "nan", "1e999", "1.2.3", "-", "120 bpm"}) {
         expect(!mg::readNumber("--tempo", text).ok(), std::string("a number read from '") + text + "'");
         expect(!mg::readWhole("--seed", text).ok(), std::string("a whole number read from '") + text + "'");
