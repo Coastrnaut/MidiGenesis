@@ -275,6 +275,8 @@ public:
     // MG-4303: the private marks that hold for this song now, on every branch of its folder. Never fails: what can't be read is
     // private.
     PrivateMarks presentPrivateMarks() const;
+    // Another number for every song folder that is opened, also when the same one is opened again; 0 without a folder.
+    std::uint64_t openedSongNumber() const;
     // The same question for later and for any thread, about the song that is shown now, also after another one is opened.
     std::function<PrivateMarks()> privateMarksSource() const;
     // MG-4341, MG-5354: the recorded sends of this song from every place (ws::earlierSends). A song without a folder has no record.
@@ -283,7 +285,7 @@ public:
     void setStudioDataFolder(const QString& folder) { studioDataFolder_ = folder; }
     void setLastLocalSend(std::function<std::optional<ws::EarlierSend>()> source) { lastLocalSend_ = std::move(source); }  // MG-4878
     QString studioDataFolder() const { return studioDataFolder_; }
-    // The person sets one mark, removes marks, or settles marks that can't be read or lost their place. `present`: the marks
+    // The person sets one mark, removes marks, or settles marks that can't be read or lost their place, or opens a restored copy to AI. `present`: the marks
     // that hold afterwards. Pending edits are stored first. Errors: those of WorkspaceService::changePrivateMarks.
     bool changePrivateMarks(ws::PrivateMarksChange change, QString* error = nullptr);
 
@@ -616,6 +618,7 @@ public:
 
 signals:
     void changed();
+    void classicMarksChanged();  // MG-4303: the person changed the private marks of a song without a song folder
     void saveStateChanged();  // MG-342: the save badge may have changed
     void projectOpened();     // MG-404: a song workspace was attached or a .mgproj file was opened (legacy)
     // MG-1562: another song took the place of the one shown (new, composed, imported, library; also by undo, redo or an

@@ -3809,6 +3809,7 @@ midigenesis_ws studio private add --project out/song1 --kind bars --start-bar 0 
 midigenesis_ws studio private add --project out/song1 --kind song
 midigenesis_ws studio private remove --project out/song1 --mark pm1 --confirm-visible-to-ai
 midigenesis_ws studio private settle --project out/song1
+midigenesis_ws studio private settle --open-to-ai --project out/song1-restored
 ```
 
 - Bars count from 0 and the end bar is not included. Without `--tracks`, `--kind bars` marks these bars on all tracks.
@@ -3819,8 +3820,11 @@ midigenesis_ws studio private settle --project out/song1
 - `remove` without `--confirm-visible-to-ai` changes nothing. It says what AI features could see afterwards and ends with exit 7
   (`private.confirm_required`).
 - `settle` is for marks that cannot be read or that lost their place. They become one mark on the whole song.
-- `remove` and `settle` are refused in a session of an assistant (`private.not_a_person`, exit 7), as far as MidiGenesis can
-  tell from its environment. An assistant may set a mark.
+- A song that `restore` made from a backup or an archive is closed to AI until it was compared with its original. When the original
+  isn't found or can't be read, it stays closed and `restore` says so. `settle --open-to-ai` opens it in one step; private marks
+  that the copy has itself stay.
+- `remove` and `settle` ask you to type `yes` at a terminal. A script or an assistant has no terminal, so it is refused
+  (`private.not_a_person`, exit 7); use *Edit > Private parts...* in the studio's window instead. An assistant may set a mark.
 - A command that asks an AI about a marked song ends with exit 7 and one of `private.part`, `private.whole_song`,
   `private.unsettled` and `private.unreadable`. Nothing is sent.
 - Before a `studio` command sends anything of a song without marks to an AI, it says so once on standard error:
@@ -4377,8 +4381,8 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio lyric fit` | fit marked words (--lyrics TEXT) to the notes of one part (--track ID) and keep them as one version; no note changes; shows the stress share and the left-out syllables (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lyric-fit) |
 | `studio private list` | the private marks of a song (track, bars, section or whole song) and whether AI features get it | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-private-list) |
 | `studio private add` | mark a part private: --kind song, --kind track --tracks IDS, --kind section --section LABEL, or --kind bars --start-bar A --end-bar B [--tracks IDS] (bars from 0, end not included); no AI feature gets a song with a mark | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-private-add) |
-| `studio private remove` | remove a private mark (--mark ID, see studio private list); --confirm-visible-to-ai says that AI features may get the part again; refused in a session of an assistant | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-private-remove) |
-| `studio private settle` | settle marks that can't be read or lost their place: they become one mark on the whole song; refused in a session of an assistant | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-private-settle) |
+| `studio private remove` | remove a private mark (--mark ID, see studio private list); --confirm-visible-to-ai says that AI features may get the part again; asks for a typed yes at a terminal, refused without one | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-private-remove) |
+| `studio private settle` | settle marks that can't be read or lost their place: they become one mark on the whole song; --open-to-ai instead opens a restored copy that is closed to AI, and marks of its own stay; asks for a typed yes at a terminal, refused without one | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-private-settle) |
 | `studio reproduce` | re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) and compare the SMF with --recorded FILE.mid and/or --expect-sha256 per track | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-reproduce) |
 | `studio lab arm` | experimental research command: an MG-286 offline arm (A0-A3) or a parser-only stand-in (P-text, P-hint) for a prompt and seed, or --replay of a recorded report's A0 cells | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lab-arm) |
 | `studio lab plant` | experimental research command: plant one R6-018 transform into a song (--song F --transform T --level L --seed N) and print its labels | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lab-plant) |

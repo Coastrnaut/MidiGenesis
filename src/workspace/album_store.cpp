@@ -1,5 +1,6 @@
 // Album persistence (MG-629). See include/midigenesis/workspace/album_store.h.
 #include "midigenesis/workspace/album_store.h"
+#include "midigenesis/workspace/private_present.h"
 
 #include <algorithm>
 #include <utility>
@@ -304,12 +305,14 @@ Result<std::vector<album::TrackReadings>> AlbumService::readings(const album::Al
 Result<std::vector<album::ExportTrackInput>> AlbumService::exportInputs(const album::Album& a) {
     auto sources = trackSources(a);
     if (!sources.ok()) return sources.error();
+    const bool isPrivate = svc_->presentPrivateMarks().marks.any();  // MG-4340: every plan written from here carries the private line
     std::vector<album::ExportTrackInput> out;
     for (const auto& src : sources.value()) {
         album::ExportTrackInput in;
         if (src.snapshot) {
             in.score = src.snapshot->envelope.score;
             in.plan = src.snapshot->envelope.plan;
+            if (in.plan) in.plan->privateText = isPrivate;
             in.revision = src.snapshot->revision.id.str();
         }
         out.push_back(std::move(in));

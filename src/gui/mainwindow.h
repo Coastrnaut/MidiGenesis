@@ -347,6 +347,7 @@ public:
     bool salvageInteractive(const QString& folder, const QString& target, const QString& refusal = {});
     // MG-5385: the report of the salvage that made the open song; false when there is none.
     bool showSalvageReport();
+    QString takeMarksOfOriginal(const QString& target, const QString& source);
     // MG-1394: asks which copy to restore when the open song has copies from before a file upgrade; an empty folder means
     // that the person chooses a backup folder. False: cancelled.
     bool chooseUpgradeCopy(QString* folder);

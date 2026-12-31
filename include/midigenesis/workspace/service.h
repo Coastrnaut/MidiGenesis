@@ -290,12 +290,13 @@ struct PromotionResult {
 struct CleanupPlan;  // MG-389, storage_budget.h
 
 // MG-4303: one step of a person on the private marks of the song: set one mark, remove marks, or settle marks that can't be
-// read or lost their place (they become one mark on the whole song). Exactly one of the three.
+// read or lost their place (they become one mark on the whole song), or open a restored copy to AI. Exactly one of the four.
 struct PrivateMarksChange {
     std::string branch;               // `add`: the branch whose newest version the mark's place belongs to
     std::optional<PrivateMark> add;   // number, author and time are set by the service
     std::vector<std::string> remove;  // numbers
     bool settle = false;
+    bool openCopy = false;  // the person opens a restored copy that is closed to AI; marks of its own stay. No new version
 };
 struct PrivateMarksChanged {
     std::string mark;                     // the number of the new mark (add, settle)
@@ -352,6 +353,7 @@ public:
 
     // New branch whose head is `from` (revision id or branch name/id). Kind Draft or Alternative.
     // Errors: ws.service.name (empty, too long, control characters, duplicate), ws.service.revision, ws.service.branch.
+    // MG-4303: when the song has private marks that `from` lacks, the branch gets one version of its own that adds them; `head` is that version then.
     Result<BranchRecord> createBranch(std::string name, BranchKind kind, std::string_view from, const Actor& caller);
     // MG-4109: createBranch and commit of `request` on that new branch (`request.branch` is set to it) in one transaction:
     // either the branch, its branch.created event and the version are stored, or nothing is. Errors: those of createBranch
@@ -449,9 +451,15 @@ public:
     // MG-4338: the same answer at the time of each call, on any thread and also after this service is gone. For ai::SongContent.
     std::function<PrivateMarks()> privateMarksSource() const;
     // Sets, removes or settles marks on every branch whose newest version isn't a draft of a role or assistant, in one
-    // transaction. Person only; a session of an assistant can add but not remove or settle. Errors: private.not_a_person,
+    // transaction. Person only; a command removes, settles or opens only as CliDriver::Person (it asked at a terminal). Errors: private.not_a_person,
     // private.bad_mark, private.no_mark, private.unreadable, private.unsettled, private.draft and those of commit.
     Result<PrivateMarksChanged> changePrivateMarks(const PrivateMarksChange& change, const Actor& caller);
+    // FR-012: this song was restored from a backup or an archive; it takes the marks that `original` holds now. False: `original` is
+    // another song, or itself a restored copy (its marks are taken over, but it doesn't know what the original got later). Errors: private.unreadable (nothing is taken over), ws.store.* and those of commit.
+    Result<bool> takePrivateMarksOf(WorkspaceStore& original, const Actor& caller);
+    // After that: a restored copy counts as private as a whole until this step (private_present.h, kPrivateMarksOpenField). Ends only the
+    // last restore; private.unreadable when an earlier one is still open.
+    Status openRestoredCopy();
 
     WorkspaceStore& store() { return *store_; }
 
@@ -486,17 +494,22 @@ private:
         // notes written by an AI, private marks); its content is validated and its base checked as for every version.
         StoredCopy,
     };
-    Result<Prepared> prepare(StoreReader& reader, const ChangeRequest& request, const Actor& caller, StepKind step = StepKind::Change);
+    // `newBranch`: the first version of a new branch, which takes the present marks of the whole song along.
+    Result<Prepared> prepare(StoreReader& reader, const ChangeRequest& request, const Actor& caller, StepKind step = StepKind::Change,
+                             bool newBranch = false);
     static Result<RevisionEnvelope> envelopeAt(StoreReader& reader, const RevisionRecord& revision);
     // The writes of one commit inside an open write transaction (no store commit). ws.service.noop before any write.
-    Result<CommitResult> writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, StepKind step = StepKind::Change);
+    Result<CommitResult> writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, StepKind step = StepKind::Change,
+                                     bool newBranch = false);
+    // MG-4303 FR-012: a branch that was just made gets a version of its own with the present private marks, unless it has them all.
+    Status writeMarksThatFollow(StoreTransaction& w, BranchRecord& branch, const Actor& caller);
     // MG-1641: one version of a damaged song, stored in the new one (StepKind::StoredCopy). Only salvage_restore.cpp calls it.
     Result<CommitResult> commitStoredCopy(const ChangeRequest& request, const Actor& caller);
     friend struct SalvageStep;
     Result<BranchRecord> branchAt(std::string name, BranchKind kind, std::string_view from, const std::optional<NamedVersion>& version,
                                   const Actor& caller, const std::string& runId = {});
     // MG-4256: the writes of a sequence on one branch inside an open write transaction (no store commit).
-    Result<std::vector<CommitResult>> writeSequence(StoreTransaction& w, std::vector<ChangeRequest>& requests, const Actor& caller);
+    Result<std::vector<CommitResult>> writeSequence(StoreTransaction& w, std::vector<ChangeRequest>& requests, const Actor& caller, bool newBranch = false);
     // MG-4109: the checks and writes of one new branch inside an open write transaction (no store commit).
     Result<BranchRecord> writeBranch(StoreTransaction& w, std::string name, BranchKind kind, std::string_view from,
                                      const std::optional<NamedVersion>& version, const Actor& caller, const std::string& runId = {});

@@ -144,6 +144,9 @@ struct Host {
     // host; the host must still refuse, before connecting, a name that resolves to any non-loopback address and any
     // redirect (studio.provider.not_loopback), send at most once and never retry or switch provider. Trailing.
     std::function<LocalModelOutcome(const LocalModelCall&)> localModel;
+    // MG-4303 FR-003: asks the person a question and gives the typed line; nullopt: no person at a terminal. Empty: this
+    // process's own terminal. Only tests set it. Trailing, so initialisers stay valid.
+    std::function<std::optional<std::string>(const std::string& question)> askPerson;
     // MG-1282: test switches of `studio export` (no product host sets them). Trailing.
     struct ExportFaults {
         platform::SaveStep archiveReplace = platform::SaveStep::None;  // fail the archive's replace step here

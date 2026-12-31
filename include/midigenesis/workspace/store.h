@@ -469,6 +469,8 @@ public:
     // and writes nothing. Whatever lets something go on (a request to a model, a start, a Resume) asks after its last read and before it
     // decides; views and stops don't. No default, so that no kind of store forgets it.
     virtual Status whole() = 0;
+    // MG-4303: the same for the lists of branches alone, because a song whose events break off can still have all its branches read.
+    virtual Status branchesWhole() { return whole(); }
 
     // MG-404 view preferences (table view_preferences): a person's view of a song (never music). Default: unsupported,
     // so wrapping stores in tests keep compiling; the memory and SQLite stores implement it.

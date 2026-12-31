@@ -1,7 +1,7 @@
 // MG-4338: a song with a private mark never reaches an AI, the person's way through the studio window. An offscreen window over a
 // real song folder connects Claude through the start screen (scripted MOCK model list and MOCK adapter behind the real provider
 // chain; Claude Code is a stand-in program). For each route the test first shows that the unmarked song does reach the stand-in,
-// then marks the song in three ways (parts, whole, marks that can't be read): nothing reaches the stand-in, no question about
+// then marks the song in three ways (parts, whole, marks that can't be read) and makes it a restored copy that nobody checked: nothing reaches the stand-in, no question about
 // consent opens, no cost is booked, and the person reads why. No network, no spend, never a real model.
 #include "mg_test_main.h"
 #include <algorithm>
@@ -11,6 +11,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -26,8 +27,10 @@
 #include <mutex>
 
 #include "../core_standalone/private_canary.h"
+#include "../core_standalone/private_closed_copy.h"
 #include "../qt/claude_cli_test_util.h"
 #include "../support/mock_http_server.h"
+#include "../workspace_qt/damaged_history.h"
 #include "ai_connection.h"
 #include "ai_new_song_window.h"
 #include "brief_panel.h"
@@ -57,9 +60,11 @@
 #include "midigenesis/workspace/kept_edits.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/restore.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "pianoroll_raster.h"
+#include "private_marks_panel.h"
 #include "start_screen.h"
 #include "studio_shell.h"
 
@@ -153,15 +158,18 @@ struct State {
     const char* name;
     Composition song;
     const char* words;  // of the message the person reads
+    bool closedCopy = false;  // restored, and not yet compared with its original: the song itself has no mark
 };
 std::vector<State> states() {
     return {{"parts", pc::withParts(), "parts of this song are marked private"},
             {"whole", pc::whole(), "private as a whole"},
-            {"unreadable", pc::unreadable(), "can't be read"}};
+            {"unreadable", pc::unreadable(), "can't be read"},
+            {"closed copy", pc::song(), pc::kClosedCopyWords, true}};
 }
-// The same three on another song: Section edit and Global change work on chart songs only.
+// The same four on another song: Section edit and Global change work on chart songs only.
 std::vector<State> statesOf(const Composition& base) {
-    std::vector<State> out{{"parts", base, states()[0].words}, {"whole", base, states()[1].words}, {"unreadable", base, states()[2].words}};
+    std::vector<State> out{{"parts", base, states()[0].words}, {"whole", base, states()[1].words}, {"unreadable", base, states()[2].words},
+                           {"closed copy", base, states()[3].words, true}};
     (void)setPrivateMarks(out[0].song, {pc::trackMark(base, base.tracks.size() - 1)});
     (void)setPrivateMarks(out[1].song, {pc::songMark()});
     out[2].song.metadata[kPrivateMarksKey] = pc::unreadable().metadata.at(kPrivateMarksKey);
@@ -264,6 +272,9 @@ struct Studio {
         if (!off.remove.empty() && !doc->changePrivateMarks(off, &why)) qWarning("%s", qPrintable(why));
         return !doc->presentPrivateMarks().any() && set(c) && !doc->presentPrivateMarks().any();
     }
+    bool put(const State& state) {
+        return state.closedCopy ? unmark(state.song) && pc::closeAsRestoredCopy(song().store()) && !hasPrivateMarks(w->document()->comp()) : set(state.song);
+    }
     // Everything in the song that a booked or recorded request leaves behind: the plan requests and the attempts of every budget.
     // MG-4864: this looked for kinds of records that the program doesn't write, so it was 0 whatever was booked.
     std::size_t booked() {
@@ -291,7 +302,7 @@ struct Studio {
         QVERIFY2(!open_.contains("private"), qPrintable(open_));                                                                       \
         QVERIFY2((studio).booked() > before_, "the unmarked song's request leaves no record, so the count below proves nothing");      \
         for (const auto& state_ : (marked)) {                                                                                          \
-            QVERIFY((studio).set(state_.song));                                                                                        \
+            QVERIFY((studio).put(state_));                                                                                             \
             const int calls_ = (studio).receiver->calls(), questions_ = (studio).questions;                                            \
             const std::size_t booked_ = (studio).booked();                                                                             \
             const QString said_ = (attempt)();                                                                                         \
@@ -327,8 +338,11 @@ private slots:
     void new_song_window();
     void pasted_text();
     void files_window();
+    void older_copies_window();
     void rescued_window();
     void copied_window();
+    void closed_copy_window();
+    void damaged_history_window();
     void speed();
 
 private:
@@ -463,7 +477,7 @@ void TestPrivateRoutes::r2_cli() {
     const auto open = ask();
     QVERIFY2(linesIn(starts) > 0, open.failureText.c_str());
     for (const auto& state : states()) {
-        QVERIFY(s.set(state.song));
+        QVERIFY(s.put(state));
         const int started = linesIn(starts), shown = previews;
         const auto r = ask();
         QVERIFY2(!r.ok && ai::isPrivateRefusal(r.failureCode), (r.failureCode + ": " + r.failureText).c_str());
@@ -575,7 +589,7 @@ void TestPrivateRoutes::new_song_window() {
     const QString route = s.conn->buildVerbApiRoute();
     QVERIFY2(route.isEmpty(), qPrintable(route));
     for (const auto& state : states()) {
-        QVERIFY(s.set(state.song));
+        QVERIFY(s.put(state));
         composer::SongBrief brief;
         brief.prompt = "Regenschirm waltz for the open song";
         BriefPanel(s.w->document()).setBrief(brief);
@@ -685,6 +699,88 @@ void TestPrivateRoutes::copied_window() {
     QVERIFY(QTest::qWaitFor([&] { return said().contains(QStringLiteral("Private as well now: track 'Double'")); }, 3000));
 }
 
+// What leaves a closed copy stays closed: a recovery copy, copied notes and the plan text. Its own song has no mark at all.
+void TestPrivateRoutes::closed_copy_window() {
+    QTemporaryDir d;
+    Studio s;
+    QVERIFY(s.open() && s.set(chartSong()));
+    StudioDocument* doc = s.w->document();
+    QVERIFY(doc->workspaceService() && !doc->presentPrivateMarks().any());
+    const auto recovered = [&](const char* name) {
+        QString path;
+        if (!QDir().mkpath(d.filePath(name)) || !doc->saveRecoveryCopy(d.filePath(name), &path).ok()) return PrivateMarks{PrivateState::Unsettled, {}};
+        const auto song = loadProject(path.toStdString());
+        return song.ok() ? privateMarksOf(song.value()) : PrivateMarks{PrivateState::Unsettled, {}};
+    };
+    QCOMPARE(recovered("open").state, PrivateState::None);
+    auto* roll = s.w->findChild<LayeredRollWidget*>();
+    QVERIFY(roll);
+    roll->adoptSelection({doc->comp().tracks[0].notes[0].id});
+    QVERIFY(roll->copySelection() && !roll->clipboard().isPrivate && !roll->clipboard().fromClosedSong);
+    QVERIFY(pc::closeAsRestoredCopy(doc->workspaceService()->store()));
+    QVERIFY(doc->presentPrivateMarks().uncheckedCopy && !hasPrivateMarks(doc->comp()));
+    QCOMPARE(recovered("closed").state, PrivateState::Unreadable);
+    QVERIFY(roll->copySelection() && !roll->clipboard().isPrivate && roll->clipboard().fromClosedSong);
+    const auto notes = [&] {
+        std::size_t n = 0;
+        for (const auto& t : doc->comp().tracks) n += t.notes.size();
+        return n;
+    };
+    const auto before = notes();
+    QVERIFY2(roll->pasteAtBar(roll->nextPasteBar()), qPrintable(roll->statusText()));
+    QVERIFY(notes() > before && !hasPrivateMarks(doc->comp()));  // within the closed song itself: no new mark
+    const auto plan = doc->planStatus().planText;
+    QVERIFY(plan.isEmpty() || isPrivateText(plan.toStdString()));
+    // Another song: the same notes are marked where they are pasted.
+    QVERIFY(doc->attachWorkspace(d.filePath("another.mgworkspace")).ok());
+    QVERIFY(s.set(chartSong()) && !doc->presentPrivateMarks().any());
+    const auto there = notes();
+    QVERIFY2(roll->pasteAtBar(4), qPrintable(roll->statusText()));
+    QVERIFY(notes() > there);
+    QCOMPARE(int(privateMarksOf(doc->comp()).state), int(PrivateState::Some));
+}
+
+// A song with a damaged history record: named, its files are closed too, "Settle" doesn't say that it is settled, and one press opens it.
+void TestPrivateRoutes::damaged_history_window() {
+    QTemporaryDir d;
+    StudioDocument doc;
+    const QString folder = d.filePath("song.mgworkspace");
+    QVERIFY(doc.attachWorkspace(folder).ok());
+    doc.setComposition(pc::song(), "work");
+    QVERIFY(!doc.presentPrivateMarks().any());
+    const std::string database = QDir(folder).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString();
+    QVERIFY(pc::damageHistory(database));
+    const QString record = pc::damagedRecord(database);
+    QVERIFY(doc.presentPrivateMarks().damagedHistory);
+    const auto written = [&](const char* name) {
+        QString path;
+        if (!QDir().mkpath(d.filePath(name)) || !doc.saveRecoveryCopy(d.filePath(name), &path).ok()) return PrivateState::Unsettled;
+        const auto song = loadProject(path.toStdString());
+        return song.ok() ? privateMarksOf(song.value()).state : PrivateState::Unsettled;
+    };
+    QCOMPARE(int(written("closed")), int(PrivateState::Unreadable));  // the written file carries the closing
+
+    PrivateMarksDialog parts(&doc, 0, 0, 0);
+    const auto line = [&] {
+        QStringList all;
+        for (const auto* label : parts.findChildren<QLabel*>()) all << label->text();
+        return all.join(QLatin1Char('\n'));
+    };
+    QVERIFY(parts.stateLabel()->text().contains(pc::kDamagedWords) && !parts.openCopyButton()->isHidden());
+    parts.settleButton()->click();
+    QVERIFY2(!line().contains("Settled") && line().contains("still closed to AI"), qPrintable(line()));
+    QVERIFY(!parts.openCopyButton()->isHidden());
+    parts.openCopyButton()->click();
+    QVERIFY2(line().contains("Opened, but this song has private marks"), qPrintable(line()));
+    QCOMPARE(int(doc.presentPrivateMarks().state), int(PrivateState::Whole));
+    ws::PrivateMarksChange change;
+    change.remove = {doc.presentPrivateMarks().marks.at(0).id};
+    QVERIFY(doc.changePrivateMarks(change) && !doc.presentPrivateMarks().any());
+    QCOMPARE(int(written("open")), int(PrivateState::None));
+    QCOMPARE(pc::damagedRecord(database), record);
+    QVERIFY(doc.shutdown().ok());
+}
+
 // SC-009: the question before a send, on a stored song of 10,000 notes with three branches.
 void TestPrivateRoutes::speed() {
     Studio s;
@@ -743,7 +839,7 @@ void TestPrivateRoutes::files_window() {
     // The recovery copy of a branch from before the marks has them too.
     QVERIFY(s.song().createBranch("Early", ws::BranchKind::Alternative, early, ws::Actor::user()).ok());
     QVERIFY(s.w->document()->switchBranch(QStringLiteral("Early")));
-    QVERIFY(!hasPrivateMarks(s.w->document()->comp()));
+    QVERIFY(hasPrivateMarks(s.w->document()->comp()));  // the new branch took them (amendment 001, point 2)
     QString copy;
     QVERIFY(QDir(s.d.path()).mkpath(QStringLiteral("rescue")));
     QVERIFY(s.w->document()->saveRecoveryCopy(s.d.filePath("rescue"), &copy).ok());
@@ -766,6 +862,7 @@ void TestPrivateRoutes::files_window() {
     const std::string again = s.d.filePath("again").toStdString();
     const auto imported = ws::importArchiveAsNewWorkspace(s.d.filePath("closed.mgarchive").toStdString(), again, ws::kDatabaseFileName, ws::sqliteStoreOpener());
     QVERIFY2(imported.ok(), imported.ok() ? "" : imported.error().message.c_str());
+    QVERIFY(ws::takeMarksOfOriginal(again + "/" + ws::kDatabaseFileName, s.d.filePath("closed.mgarchive").toStdString(), &s.song().store(), ws::sqliteStoreOpener()).ok());
     QVERIFY(marksIn(again + "/" + ws::kDatabaseFileName).marks == present.marks);
     const auto backup = s.w->document()->backupNow(ws::BackupReason::Named, QStringLiteral("marked"));
     QVERIFY2(backup.ok(), backup.ok() ? "" : backup.error().message.c_str());
@@ -790,6 +887,77 @@ void TestPrivateRoutes::files_window() {
     yes.stop();
     const auto marks = s.w->document()->presentPrivateMarks();
     for (const auto& t : s.w->document()->comp().tracks) QVERIFY(isPrivatePlace(marks, t.id, 0, 1));
+}
+
+// FR-012: a backup and an archive from before the mark take the marks of their song, open or beside the backup. FR-010: a mark on a
+// song without a song folder is in the recovery copy at once.
+void TestPrivateRoutes::older_copies_window() {
+    QTemporaryDir d;
+    const QString folder = d.filePath("song.mgworkspace"), archive = d.filePath("early.mgarchive");
+    const auto marksIn = [&](const QString& name) {
+        StudioDocument copy;
+        return copy.attachWorkspace(d.filePath(name)).ok() ? copy.presentPrivateMarks() : PrivateMarks{};
+    };
+    const auto databaseOf = [&](const QString& name) { return QDir(d.filePath(name)).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString(); };
+    MainWindow::Options options;
+    options.autosaveMs = 3600000;  // the timer writes nothing in this test
+    options.journalPath = d.filePath("recovery.mgj");
+    options.settingsFile = d.filePath("settings.ini");
+    options.libraryPath = d.filePath("library.sqlite");
+    options.extensionDir = d.filePath("extensions");
+    options.audioDevice = false;
+    options.shell = QStringLiteral("studio2");
+    options.credentialStore = std::make_shared<MemoryStore>();
+    ws::PrivateMarksChange change;
+    change.add = pc::trackMark(pc::song(), 2, "");
+    const StableId marked = pc::song().tracks[2].id;
+    QString backup, why;
+    {
+        MainWindow w(options);
+        QVERIFY(w.document()->attachWorkspace(folder).ok());
+        w.document()->setComposition(pc::song(), "work");
+        ws::BackupRequest early;
+        early.root = QDir(folder).filePath("backups").toStdString();
+        const auto made = ws::createBackup(w.document()->workspaceService()->store(), early, ws::sqliteStoreOpener());
+        QVERIFY2(made.ok(), made.ok() ? "" : made.error().message.c_str());
+        backup = QString::fromStdString(made->directory);
+        QVERIFY(w.exportArchive(archive).startsWith("Exported"));
+        QVERIFY(w.restoreBackup(backup, d.filePath("unmarked")).startsWith("Restored "));
+        QVERIFY(!marksIn("unmarked").any());
+        QVERIFY2(w.document()->changePrivateMarks(change, &why), qPrintable(why));
+        QVERIFY(w.restoreBackup(backup, d.filePath("restored")).startsWith("Restored "));
+        QVERIFY(trackHasPrivatePart(marksIn("restored"), marked));
+        QVERIFY(w.importArchive(archive, d.filePath("imported")).startsWith("Imported"));
+        QVERIFY(trackHasPrivatePart(marksIn("imported"), marked));
+    }
+    // Nobody has the song open: it is found beside its backup.
+    QVERIFY(ws::restoreCopyAsNewWorkspace(backup.toStdString(), d.filePath("alone").toStdString(), ws::kDatabaseFileName, ws::sqliteStoreOpener()).ok());
+    QVERIFY(marksIn("alone").uncheckedCopy);  // closed until the next step
+    QVERIFY(ws::takeMarksOfOriginal(databaseOf("alone"), backup.toStdString(), nullptr, ws::sqliteStoreOpener()).ok());
+    QVERIFY(trackHasPrivatePart(marksIn("alone"), marked));
+    // The original is nowhere: the copy stays closed, the message says why, and one press opens it, also for the next time.
+    MainWindow w(options);
+    QVERIFY(QDir(d.path()).mkpath("away/a/b/c"));
+    const QString away = d.filePath("away/a/b/c/early.mgarchive");
+    QVERIFY(QFile::copy(archive, away));
+    const QString said = w.importArchive(away, d.filePath("lonely"));
+    QVERIFY2(said.startsWith("Imported") && said.contains(ws::kOriginalNotFound) && said.contains(ws::kOpenCopyInWindow), qPrintable(said));
+    QVERIFY(marksIn("lonely").uncheckedCopy);
+    {
+        StudioDocument lonely;
+        QVERIFY(lonely.attachWorkspace(d.filePath("lonely")).ok());
+        PrivateMarksDialog parts(&lonely, 0, 0, 0);
+        QVERIFY(parts.stateLabel()->text().contains(pc::kClosedCopyWords) && !parts.openCopyButton()->isHidden());
+        parts.openCopyButton()->click();
+        QVERIFY2(!lonely.presentPrivateMarks().any() && parts.openCopyButton()->isHidden(), qPrintable(parts.stateLabel()->text()));
+    }
+    QVERIFY(!marksIn("lonely").any());
+    // A song without a song folder.
+    w.document()->setComposition(pc::song(), "work");
+    QVERIFY2(w.document()->changePrivateMarks(change, &why), qPrintable(why));
+    const auto look = StudioDocument::lookAtRecovery(w.document()->journalPath());
+    QVERIFY(look.kind == StudioDocument::RecoveryLook::Kind::Song);
+    QVERIFY(trackHasPrivatePart(privateMarksOf(*look.song), marked));
 }
 
 // After a crash: the export of the recovery question, and the copy of edits that could not be saved. Both are made from music
@@ -872,6 +1040,15 @@ void TestPrivateRoutes::rescued_window() {
     QVERIFY(second.ok());
     QCOMPARE(QString::fromStdString(second->title), QStringLiteral("Moved"));
     QCOMPARE(privateMarksOf(second.value()).marks.size(), std::size_t(3));
+    // Marks on another branch that can't be read: the file of the shown version is closed too, not written as if nothing were private.
+    QVERIFY(doc.switchBranch(QStringLiteral("Marked")));
+    doc.setComposition(pc::unreadable(), "damaged marks");
+    QVERIFY(doc.switchBranch(QStringLiteral("main")));
+    QVERIFY(!hasPrivateMarks(doc.comp()) && doc.presentPrivateMarks().state == PrivateState::Unreadable);
+    QVERIFY(doc.saveRecoveryCopy(d.filePath("rescue"), &copy).ok());
+    const auto third = loadProject(copy.toStdString());
+    QVERIFY(third.ok());
+    QCOMPARE(int(privateMarksOf(third.value()).state), int(PrivateState::Unreadable));
     QVERIFY(doc.shutdown().ok());
 }
 

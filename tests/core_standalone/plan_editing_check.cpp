@@ -386,7 +386,7 @@ MG_TEST_MAIN(plan_editing_check) {
             const std::string subj = svc.info().id.str();
             for (int i = 0; i < 100001; ++i) {
                 std::optional<std::string> s = (i % 2 == 0) ? std::optional<std::string>(subj) : std::nullopt;
-                CHECK(tx->appendEvent(ws::EventRecord{ids.next<ws::IdKind::Event>().take(), "test.filler", s, "{}",
+                CHECK(tx->appendEvent(ws::EventRecord{ids.next<ws::IdKind::Event>().take(), "judge.pair.result", s, "{}",
                                                       ws::UtcTime{1800000000000 + i}})
                           .ok());
             }

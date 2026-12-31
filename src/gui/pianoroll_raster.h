@@ -185,6 +185,12 @@ public:
     const mg::roll::NoteClipboard& clipboard() const { return clipboard_; }
     void setPasteMapping(const mg::roll::TrackMapping& mapping);
     const mg::roll::TrackMapping& pasteMapping() const { return mapping_; }
+    // MG-4303: the private marks that hold for the shown song now; notes copied from a private place stay private where they are pasted.
+    // `songNumber`: another number for every song that is opened, 0: not known. Only the same number says for certain that notes go back into their own song.
+    void setPresentPrivateMarks(std::function<mg::PrivateMarks()> marks, std::function<std::uint64_t()> songNumber) {
+        presentMarks_ = std::move(marks);
+        songNumber_ = std::move(songNumber);
+    }
     bool copySelection();
     bool pasteAtBar(int bar);                                       // with pasteMapping()
     bool pasteAtBar(int bar, const mg::roll::TrackMapping& mapping);
@@ -406,6 +412,9 @@ private:
     bool authorshipSet_ = false;
     mg::roll::GuideSettings guides_{false, false};
     mg::roll::NoteClipboard clipboard_;
+    std::function<mg::PrivateMarks()> presentMarks_;
+    std::function<std::uint64_t()> songNumber_;
+    std::uint64_t clipboardSong_ = 0;  // songNumber_ when the notes were copied
     QListWidget* findingsList_ = nullptr;          // MG-1565
     std::vector<mg::theory::Finding> findings_;    // MG-1565
     QMenu* noteMenu_ = nullptr;                    // MG-1565
