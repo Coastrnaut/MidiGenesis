@@ -330,6 +330,7 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
     noteEngineSwaps(out, rep.engineSwaps);  // MG-4274: of the proposal
     orch::addSongOutcome(out, rep);  // MG-4432: a song with a hole is never reported as done
     orch::addComposeStop(out, rep);  // MG-3020, MG-3028
+    if (rep.cancelStop) out["cancel_stop"] = rep.toJson()["cancel_stop"];  // MG-3028: the command has it in its report
     std::string note;
     if (orch::songOutcome(rep) != orch::SongOutcome::Complete) {
         note = rep.timeStop ? rep.timeStop->message : orch::songOutcomeSentence(rep);
@@ -504,7 +505,7 @@ void registerSongWorkspaceTools(ToolRegistry& r, ProposeInput proposeInput) {
               "outcome":{"type":"string","enum":["complete","incomplete","paused","stopped"]},"complete":{"type":"boolean"},
               "missing_parts":{"type":"array","items":{"type":"object"}},"left_empty":{"type":"array","items":{"type":"object"}},
               "sections":{"type":"array","items":{"type":"object"}},
-              "windows":{"type":"array","items":{"type":"object"}},"cancelled":{"type":"boolean"},"time_stop":{"type":"boolean"}}})J")),
+              "windows":{"type":"array","items":{"type":"object"}},"cancelled":{"type":"boolean"},"cancel_stop":{"type":"object"},"time_stop":{"type":"boolean"}}})J")),
             {"candidate.write"}, SideEffect::CandidateWrite, composeDraft);
 }
 
