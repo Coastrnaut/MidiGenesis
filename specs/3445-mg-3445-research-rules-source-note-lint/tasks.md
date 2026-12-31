@@ -15,6 +15,9 @@
 
 - [X] T003 Register `governance.research_rules_sources` in `tests/repo_check/batches/research-records.cmake` and add its rows in `tests/repo_check/parity/research-records.json`, `tests/governance/dispositions.json` and `tests/test-audit.tsv`.
 - [ ] T004 Run quickstart.md steps 1 and 2 and `^(governance|docs)\.` in the slot. (run deferred to the final test run.)
+  Facts for the reader (2026-12-31): step 1 is today `backlog.cap_0517.ac01_add_checker_research_ledger` (amendments/002.md, point 1), no. 3611 Passed in gate 38 (run 20261231T112840Z, 61ca852466, C:/GIT/MidiGenesis-tmp/evidence-backup-g38/test-product.log, sha256 29e855712c).
+  `^(governance|docs)\.` runs in CI: in linux-ci 52946003357 at 9106d3ae71 no test of these two groups is red (the one red test is test_offline_journey_window).
+  Step 2 is no longer needed as written, because the rules are on main (docs/lab/paper/rules/RP-723-rules.md); in its place stands the run by hand on the real folder (amendments/002.md, point 2). No log of such a run is named here yet, so this part is open.
 
 ## Phase 3: Fixes of the second reading (2026-12-12)
 
