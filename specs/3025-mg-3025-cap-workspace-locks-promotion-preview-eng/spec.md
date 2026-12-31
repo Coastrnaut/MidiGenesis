@@ -90,7 +90,7 @@ or lists note 9 is rejected.
 
 - **SC-001**: For a planted candidate with 3 changed notes, all 3 are listed with correct timing on both sides (test `backlog.mg_3025.ac01_changed_notes_with_timing`).
 - **SC-002**: For five planted pairs (same change on both sides, lock on the target only, delete against change, notes added with the same number, a chord changed on both sides) the list equals the staged promotion's conflicts, and equals what is written down by hand (test `backlog.mg_3025.ac01_conflicting_edits`).
-- **SC-003**: The same checks run on a preview with a rule of its own (notes changed on both sides) and one meter for both sides fail in 5 places: the two timings of a meter change, the same change, the lock and the same number (test `backlog.mg_3025.ac01_planted_preview_rejected`); the existing MG-2481 preview test still passes unchanged.
+- **SC-003**: Faults put into the product (a conflict rule of its own, the base's meter for both sides, "no conflicting edits" for a failed staging) turn these tests red; they are patches, run only on the owner's approval. The existing MG-2481 preview test still passes unchanged.
 
 ## Assumptions
 

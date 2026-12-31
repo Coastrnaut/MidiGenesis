@@ -9,13 +9,20 @@
 //   lineage          AC-2: after promotion and one later edit of note 5 on the alternative, every head note's origin
 //                    equals the oracle, the removed note is listed, main is refused; nothing stored.
 //   lineage-planted  the same oracle with every note credited to the candidate must fail.
+// MG-3025 (specs/3025-mg-3025-cap-workspace-locks-promotion-preview-eng):
+//   timing     a moved, a lengthened and a new note with bar.beat.tick and length on both sides, worked out by hand; a
+//              candidate that starts 3/4 in bar 5 and changes only the pitch of the note at tick 9600: 6.1.0, then 6.2.0.
+//   conflicts  six pairs of a target edit and a candidate edit with the conflicts written down by hand, which are also those of
+//              staging; no target, nothing to take, and a wrong content hash (not checked, never "no conflicts").
 #include "mg_test_main.h"
 #include <cstdio>
 #include <exception>
 #include <functional>
 #include <map>
 #include <string>
+#include <vector>
 
+#include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/promotion_view.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -212,6 +219,141 @@ int checkLineage(const LineageFn& lineage) {
     CHECK(promotionLineage(s, "Darker").ok());
     return 0;
 }
+
+using Edit = std::function<void(mg::Composition&)>;
+
+// The song of the MG-2481 modes with a note at tick 9600 and a chord in bar 2; `mine` is stored on main after the candidate.
+struct Pair {
+    MemoryWorkspaceStore store;
+    std::optional<WorkspaceService> svc;
+    SavedCandidate cand;
+    std::vector<mg::StableId> ids;  // notes 0..7 at tick i * 480, then the one at 9600
+};
+int buildPair(Pair& p, const Edit& mine, const Edit& theirs) {
+    p.svc.emplace(WorkspaceService::create(p.store, "Promote view").take());
+    CHECK(edit(*p.svc, "main", [](mg::Composition& c) {
+        c = song();
+        mg::Note far = c.tracks[0].notes.back();
+        far.id = c.allocateId();
+        far.start = 9600;
+        c.tracks[0].notes.push_back(far);
+        mg::ChordEvent chord;
+        chord.start = 1920;
+        chord.duration = 1920;
+        chord.symbol = "Am";
+        c.chords.push_back(chord);
+    }).ok());
+    const Snapshot base = p.svc->snapshot("main").take();
+    for (const auto& n : base.envelope.score.tracks[0].notes) p.ids.push_back(n.id);
+    mg::Composition c = base.envelope.score;
+    theirs(c);
+    auto saved = saveCandidate(*p.svc, base, "candidate/bass", envelopeFromScore(c).take(), "bass", "darker bass", "notes 5-8");
+    CHECK(saved.ok());
+    p.cand = saved.value();
+    if (mine) CHECK(edit(*p.svc, "main", mine).ok());
+    return 0;
+}
+mg::Result<PromotionPreview> previewOf(Pair& p, const std::optional<std::string>& target) {
+    return previewPromotion(*p.svc, {p.cand.revision.str(), p.cand.hash, "Darker", "", "keep", std::nullopt}, target);
+}
+void addNote(mg::Composition& c, mg::Tick start, int pitch) {
+    mg::Note n;
+    n.id = c.allocateId();
+    n.start = start;
+    n.duration = 240;
+    n.pitch = pitch;
+    c.tracks[0].notes.push_back(n);
+}
+bool has(const std::string& text, const std::string& line) { return ("\n" + text + "\n").find("\n" + line + "\n") != std::string::npos; }
+
+int checkTiming() {
+    Pair p;
+    if (buildPair(p, nullptr, [](mg::Composition& c) {
+            auto& n = c.tracks[0].notes;
+            n[4].start += 960;     // 2.1.0 -> 2.3.0
+            n[2].duration = 480;   // stays at 1.3.0
+            addNote(c, 3840, 52);  // 3.1.0
+        }) != 0) return 1;
+    const auto preview = previewOf(p, std::nullopt);
+    CHECK(preview.ok());
+    const PromotionPreview& v = preview.value();
+    CHECK(v.notes.size() == 3 && v.timing.size() == 3);
+    for (std::size_t i = 0; i < 3; ++i) CHECK(v.timing[i].note == v.notes[i].note);
+    const auto id = [&](std::size_t i) { return std::to_string(p.ids[i]); };
+    const std::string text = v.detailText();
+    CHECK(has(text, "note " + id(2) + ": 1.3.0 len 240 -> 1.3.0 len 480"));
+    CHECK(has(text, "note " + id(4) + ": 2.1.0 len 240 -> 2.3.0 len 240"));
+    CHECK(has(text, "note " + std::to_string(v.notes[2].note) + ": - -> 3.1.0 len 240"));
+    CHECK(!v.timing[2].before && v.timing[2].after && v.timing[2].after->length == 240);
+
+    Pair m;
+    if (buildPair(m, nullptr, [](mg::Composition& c) {
+            c.timeMap.setMeter(4, 3, 4);  // bar 5: tick 7680; bar 6: tick 9120
+            c.tracks[0].notes[8].pitch += 1;
+            c.tracks[0].notes.erase(c.tracks[0].notes.begin() + 7);
+        }) != 0) return 1;
+    const auto metre = previewOf(m, std::nullopt);
+    CHECK(metre.ok() && metre.value().timing.size() == 2);
+    const std::string moved = metre.value().detailText();
+    CHECK(has(moved, "note " + std::to_string(m.ids[7]) + ": 2.4.0 len 240 -> -"));
+    CHECK(has(moved, "note " + std::to_string(m.ids[8]) + ": 6.1.0 len 240 -> 6.2.0 len 240 (same place; the bar count changed)"));
+    return 0;
+}
+
+int checkConflicts() {
+    struct Case {
+        const char* what;
+        Edit mine, theirs;
+        std::size_t note;           // the index of the note in conflict (npos: none)
+        std::string line;           // the one conflict line, with # for the number of the note; empty: none
+    };
+    const auto pitch = [](std::size_t i, int by) { return Edit([=](mg::Composition& c) { c.tracks[0].notes[i].pitch += by; }); };
+    const auto chord = [](const char* symbol) { return Edit([=](mg::Composition& c) { c.chords[0].symbol = symbol; }); };
+    const Case cases[] = {
+        {"the same change on both sides", pitch(5, 2), pitch(5, 2), 5, ""},
+        {"a lock on the target only", [](mg::Composition& c) { c.tracks[0].notes[6].locked = true; },
+         [](mg::Composition& c) { c.tracks[0].notes[6].velocity = 60; }, 6, "conflict note # (locked): target no field; candidate velocity"},
+        {"removed on the target, changed in the candidate", [](mg::Composition& c) { c.tracks[0].notes.erase(c.tracks[0].notes.begin() + 7); },
+         pitch(7, 3), 7, "conflict note # (delete_modify): target removed; candidate pitch"},
+        {"new notes with one number", [](mg::Composition& c) { addNote(c, 3840, 52); }, [](mg::Composition& c) { addNote(c, 5760, 55); }, 0, ""},
+        {"a chord changed on both sides", chord("F"), chord("Dm"), 0, "conflict chord 1920 (both_changed)"},
+        {"a note changed on both sides, others on one", [](mg::Composition& c) { c.tracks[0].notes[3].pitch += 5; c.tracks[0].notes[1].pitch += 1; },
+         [](mg::Composition& c) { c.tracks[0].notes[3].pitch -= 5; c.tracks[0].notes[3].duration = 480; c.tracks[0].notes[2].pitch += 1; }, 3,
+         "conflict note # (both_changed): target pitch; candidate duration, pitch"},
+    };
+    for (const Case& k : cases) {
+        Pair p;
+        if (buildPair(p, k.mine, k.theirs) != 0) return 1;
+        const std::size_t before = events(p.store);
+        const auto preview = previewOf(p, std::string("main"));
+        CHECK(preview.ok() && preview.value().targetCompared && preview.value().conflictsUnknown.empty());
+        const std::string text = preview.value().detailText();
+        std::string want = k.line.empty() ? "no conflicting edits" : k.line;
+        if (const auto at = want.find('#'); at != std::string::npos) want.replace(at, 1, std::to_string(p.ids[k.note]));
+        if (!has(text, want)) std::fprintf(stderr, "%s: expected \"%s\" in:\n%s\n", k.what, want.c_str(), text.c_str());
+        CHECK(has(text, want));
+        const auto staged = stagePromotion(*p.svc, "main", p.cand.revision.str(), p.cand.hash);
+        CHECK(staged.ok());
+        const auto& listed = preview.value().conflicts;
+        const auto& real = staged.value().merge.conflicts;
+        CHECK(listed.size() == (k.line.empty() ? 0u : 1u) && listed.size() == real.size());
+        for (std::size_t i = 0; i < real.size(); ++i)
+            CHECK(listed[i].kind == real[i].kind && listed[i].identity == real[i].identity && listed[i].reason == real[i].reason);
+        CHECK(events(p.store) == before);  // stores nothing
+    }
+    Pair p;
+    if (buildPair(p, pitch(5, 2), pitch(5, 4)) != 0) return 1;
+    const auto alone = previewOf(p, std::nullopt);
+    CHECK(alone.ok() && !alone.value().targetCompared && alone.value().conflicts.empty() && has(alone.value().detailText(), "no target compared"));
+    const auto contained = previewOf(p, p.cand.branch);  // the draft itself: staging says that there is nothing to take
+    CHECK(contained.ok() && contained.value().targetCompared && has(contained.value().detailText(), "no conflicting edits"));
+    PromotionRequest wrong{p.cand.revision.str(), std::string(64, 'a'), "Darker", "", "keep", std::nullopt};
+    const auto unknown = previewPromotion(*p.svc, wrong, std::string("main"));
+    CHECK(unknown.ok() && !unknown.value().targetCompared && unknown.value().conflictsUnknown == "ws.promote.hash");
+    CHECK(has(unknown.value().detailText(), "conflicts could not be checked (ws.promote.hash)"));
+    CHECK(!has(unknown.value().detailText(), "no conflicting edits") && unknown.value().timing.size() == 1);
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(promotion_view_check, int argc, char** argv) {
@@ -227,6 +369,11 @@ MG_TEST_MAIN_ARGS(promotion_view_check, int argc, char** argv) {
             std::printf("promotion_view_check: OK lineage (8 notes credited, 1 removed, later edit named)\n");
             return 0;
         }
+        if (mode == "timing" || mode == "conflicts") {
+            if ((mode == "timing" ? checkTiming() : checkConflicts()) != 0) return 1;
+            std::printf("promotion_view_check: OK %s\n", mode.c_str());
+            return 0;
+        }
         if (mode == "preview-planted" || mode == "lineage-planted") {
             std::fprintf(stderr, "planted run: the CHECK failure below is expected\n");
             const int rc = mode == "preview-planted" ? checkPreview(PreviewFn(&hashOnly)) : checkLineage(LineageFn(&allCandidate));
@@ -238,6 +385,6 @@ MG_TEST_MAIN_ARGS(promotion_view_check, int argc, char** argv) {
         std::fprintf(stderr, "exception: %s\n", e.what());
         return 1;
     }
-    std::fprintf(stderr, "usage: promotion_view_check preview|preview-planted|lineage|lineage-planted\n");
+    std::fprintf(stderr, "usage: promotion_view_check preview|preview-planted|lineage|lineage-planted|timing|conflicts\n");
     return 2;
 }

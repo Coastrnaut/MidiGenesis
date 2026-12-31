@@ -20,7 +20,7 @@ comparison of version_diff.cpp made public. The Promote window showing them (FR-
 
 **Storage**: none; read-only
 
-**Testing**: CTest; extend tests/core_standalone/promotion_view_check.cpp with modes `timing`, `conflicts` and `planted`; registered in tests/candidate_decisions.cmake beside `backlog.r8_208.ac01`
+**Testing**: CTest; extend tests/core_standalone/promotion_view_check.cpp with modes `timing` and `conflicts`; registered in tests/candidate_decisions.cmake beside `backlog.r8_208.ac01`
 
 **Target Platform**: Windows x64 record; Linux and macOS build
 
@@ -35,7 +35,7 @@ comparison of version_diff.cpp made public. The Promote window showing them (FR-
 ## Constitution Check
 
 - I/II: mg_core only, no Qt, no network; ordered lists. PASS.
-- V/VI: planted false previews rejected by an oracle that recomputes from stored versions. PASS.
+- V/VI: expected places and conflicts are written down by hand; faults in the product as patches. PASS.
 - Studio 2.0: promotion stays the person's explicit act (`WorkspaceService::promoteCandidate`); no stored field; no competing score. PASS.
 
 Re-check after design: PASS.
@@ -45,7 +45,7 @@ Re-check after design: PASS.
 ```text
 include/midigenesis/workspace/promotion_view.h   # NoteTiming, ConflictingEdit, new PromotionPreview fields, detailText()
 src/workspace/promotion_view.cpp                 # compute timing and conflicts
-tests/core_standalone/promotion_view_check.cpp   # modes timing, conflicts, planted
+tests/core_standalone/promotion_view_check.cpp   # modes timing, conflicts
 tests/candidate_decisions.cmake                  # backlog.mg_3025.* registration
 ```
 

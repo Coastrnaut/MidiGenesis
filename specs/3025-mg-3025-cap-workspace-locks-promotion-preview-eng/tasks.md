@@ -12,7 +12,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 In include/midigenesis/workspace/promotion_view.h add `NoteSpan`, `NoteTiming`, `ConflictingEdit` and the members `timing` ("timing[i].note == notes[i].note"), `conflicts` ("ascending note id; empty without a target"), `targetCompared` and `detailText()` per contracts/promotion-preview.md (include "midigenesis/core/time.h" for `MusicalPosition`); in the oracle T008 also assert `timing.size() == notes.size()`; leave every existing member, `previewPromotion`'s signature and `text()` unchanged
+- [ ] T002 In include/midigenesis/workspace/promotion_view.h add `NoteSpan`, `NoteTiming`, `ConflictingEdit` and the members `timing` ("timing[i].note == notes[i].note"), `conflicts`, `targetCompared`, `conflictsUnknown` and `detailText()` per contracts/promotion-preview.md (include "midigenesis/core/time.h" for `MusicalPosition`); leave every existing member, `previewPromotion`'s signature and `text()` unchanged
 
 ## Phase 3: User Story 1 - changed notes with timing (P1)
 
@@ -31,13 +31,13 @@
 
 ## Phase 5: Planted rejection
 
-- [ ] T008 Mode `planted`: the checks of T004 and T007 run on a preview with a conflict rule of its own (notes changed on both sides) and the base's meter for both sides must fail for the meter change, the same change, the lock and the same number; print `promotion_view_check: OK planted (own-rule caught)`
-- [ ] T009 Register in tests/candidate_decisions.cmake beside `backlog.r8_208.ac01`: `backlog.mg_3025.ac01_changed_notes_with_timing` (timing), `backlog.mg_3025.ac01_conflicting_edits` (conflicts), `backlog.mg_3025.ac01_planted_preview_rejected` (planted), each `COMMAND mg_core_tests promotion_view_check <mode>` with PASS_REGULAR_EXPRESSION `promotion_view_check: OK <mode>`
+- [ ] T008 Faults in the product, as patches (not run without the owner's approval): conflicts from notes changed on both sides (red: conflicts); the base's time map for both sides (red: timing); an unknown conflict list read as "no conflicting edits" (red: conflicts)
+- [ ] T009 Register in tests/candidate_decisions.cmake: `backlog.mg_3025.ac01_changed_notes_with_timing` (timing) and `backlog.mg_3025.ac01_conflicting_edits` (conflicts), each `COMMAND mg_core_tests promotion_view_check <mode>`
 
 ## Phase 6: Polish
 
 - [ ] T010 Add core-step-dropped rows if the core filter drops the tests; run the interface-index check (MODE=check, "0 defects")
-- [ ] T011 Build `mg_core_tests` through the build token; run `ctest -R "^backlog\.mg_3025\.|^backlog\.r8_208\."`; planted fault in the product: the detail text of an unknown conflict list says "no conflicting edits" (red: conflicts)
+- [ ] T011 Build `mg_core_tests` through the build token; run `ctest -R "^backlog\.mg_3025\.|^backlog\.r8_208\."`
 - [ ] T012 [US2] The Promote candidate window shows `detailText()` before the person chooses; Enter and Esc promote nothing; offscreen user-path test (red when the text is left out)
 
 ## Dependencies
@@ -46,8 +46,8 @@ T001 -> T004, T007 (tests first) -> T002 -> T003 -> T005 -> T006 -> T008 -> T009
 
 ## Parallel opportunities
 
-None inside one file pair; the test modes T004, T007 and T008 share one file and run in order.
+None inside one file pair; the test modes T004 and T007 share one file and run in order.
 
 ## Implementation strategy
 
-MVP: US1 (timing), then US2 (conflicts), then the planted oracle.
+MVP: US1 (timing), then US2 (conflicts).

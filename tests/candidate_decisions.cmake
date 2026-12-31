@@ -109,6 +109,12 @@ set_tests_properties(backlog.r8_208.ac02 PROPERTIES TIMEOUT 300
 add_test(NAME backlog.r8_208.ac02_planted COMMAND mg_core_tests promotion_view_check lineage-planted)
 set_tests_properties(backlog.r8_208.ac02_planted PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "promotion_view_check: OK planted \\(lineage-planted caught\\)")
+# MG-3025: the places of the changed notes and the conflicts that staging the candidate reports
+# (specs/3025-mg-3025-cap-workspace-locks-promotion-preview-eng).
+add_test(NAME backlog.mg_3025.ac01_changed_notes_with_timing COMMAND mg_core_tests promotion_view_check timing)
+set_tests_properties(backlog.mg_3025.ac01_changed_notes_with_timing PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "promotion_view_check: OK timing")
+add_test(NAME backlog.mg_3025.ac01_conflicting_edits COMMAND mg_core_tests promotion_view_check conflicts)
+set_tests_properties(backlog.mg_3025.ac01_conflicting_edits PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "promotion_view_check: OK conflicts")
 
 # MG-2011 (CAP-0436 AC-1): a rejected candidate cannot be promoted - staging and accepting (whole or limited, staged before
 # the rejection) refused with ws.promote.rejected and nothing stored; keep-as-alternative unchanged (MG-509); reinstated
