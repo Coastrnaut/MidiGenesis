@@ -43,8 +43,8 @@
 
 - [x] T010 (Red log, red log S2, green log) Red run on the tests' commit and green run on the tip: quickstart.md steps 1 and 2, logs named here. The gate doesn't run this test, so a green gate is no proof
 - [x] T011 (Unchanged log; the first test in the green log) The resume tests that must not change pass: quickstart.md step 3 (SC-004): `evidence.run_all_resume_rerun_all`, `evidence.r7_run_all`, `evidence.run_all_named_sealed_refused`, `evidence.run_all_left_out_recorded`, `evidence.run_preflight_selftest`. A run stopped at every point is MG-5368
-- [ ] T012 The owner approves the two messages of contracts/run-all-resume-kind.md
-- [ ] T013 Rows for `evidence.run_all_resume_kind` in tests/test-audit.tsv and tests/governance/gate_core_step/core-step-dropped-tests.tsv, in a last commit of their own
+- [x] T012 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: W19 and W20 approved 12-30, about 21:15) The owner approves the two messages of contracts/run-all-resume-kind.md
+- [x] T013 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: rows in tests/test-audit.tsv and core-step-dropped-tests.tsv) Rows for `evidence.run_all_resume_kind` in tests/test-audit.tsv and tests/governance/gate_core_step/core-step-dropped-tests.tsv, in a last commit of their own
 
 ## Dependencies
 
