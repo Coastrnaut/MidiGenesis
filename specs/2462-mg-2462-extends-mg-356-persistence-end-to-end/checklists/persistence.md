@@ -9,21 +9,21 @@
 
 ## Requirement Completeness
 
-- [x] CHK001 - Is the idempotency key defined from stored data only, with its source named? [Completeness, Spec §FR-001]
-- [x] CHK002 - Is the meaning of "candidate list" tied to one named list in the product? [Clarity, Spec §FR-002]
+- [ ] CHK001 (taken back 2026-12-31: section 28, describes the withdrawn AC-1) - Is the idempotency key defined from stored data only, with its source named? [Completeness, Spec §FR-001]
+- [ ] CHK002 (taken back 2026-12-31: section 28, describes the withdrawn AC-1) - Is the meaning of "candidate list" tied to one named list in the product? [Clarity, Spec §FR-002]
 - [x] CHK003 - Are the "pending queues" enumerated? [Completeness, Spec §Key Entities]
 - [x] CHK004 - Are the fields of a note in the note sequence and their order specified? [Completeness, Spec §FR-006]
 
 ## Requirement Clarity
 
-- [x] CHK005 - Is it stated which delivery of a key is listed and what happens to the others? [Clarity, Spec §FR-002, §FR-003]
+- [ ] CHK005 (taken back 2026-12-31: section 28, describes the withdrawn AC-1) - Is it stated which delivery of a key is listed and what happens to the others? [Clarity, Spec §FR-002, §FR-003]
 - [x] CHK006 - Is "independent code" defined (what it must not reuse)? [Ambiguity, Spec §FR-006, Assumptions]
 - [x] CHK007 - Is it stated at which point the killed run is compared (after the person's Recover)? [Clarity, Spec §FR-005]
 
 ## Requirement Consistency
 
 - [x] CHK008 - Do FR-004 and the Assumptions agree that no stored field is added? [Consistency]
-- [x] CHK009 - Is the "not approvable from the list" rule consistent with folded proposals staying pending? [Consistency, Spec §FR-003]
+- [ ] CHK009 (taken back 2026-12-31: section 28, describes the withdrawn AC-1) - Is the "not approvable from the list" rule consistent with folded proposals staying pending? [Consistency, Spec §FR-003]
 
 ## Acceptance Criteria Quality
 
@@ -32,14 +32,14 @@
 
 ## Scenario and Edge Case Coverage
 
-- [x] CHK012 - Are chains longer than two, identical retried results and missing journal entries covered? [Edge Case]
+- [ ] CHK012 (taken back 2026-12-31: section 28, describes the withdrawn AC-1) - Are chains longer than two, identical retried results and missing journal entries covered? [Edge Case]
 - [x] CHK013 - Is the state that a graceful close and a Recover may legitimately differ in (session wording) excluded explicitly? [Gap]
 - [x] CHK014 - Is the read-only opener case excluded from the comparison with a stated reason? [Edge Case]
 
 ## Non-Functional and Constraints
 
 - [x] CHK015 - Is "reopen sends nothing" kept as a requirement? [Spec §FR-008]
-- [x] CHK016 - Is a bound on retry-chain walking stated so a corrupt chain cannot loop? [Gap]
+- [ ] CHK016 (taken back 2026-12-31: section 28, describes the withdrawn AC-1) - Is a bound on retry-chain walking stated so a corrupt chain cannot loop? [Gap]
 - [x] CHK017 - Are stored records' exact bytes and hashes required to stay unchanged? [Spec §FR-004]
 
 ## Notes
