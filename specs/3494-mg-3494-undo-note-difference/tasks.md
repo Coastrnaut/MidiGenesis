@@ -5,7 +5,7 @@
 
 Feature regex: `^backlog\.mg3494\.ac0[12]$`
 Regression regex: `^core\.regen_undo_standalone$|candidate_note_diff|version_diff|^backlog\.r8_201\.`
-Planted: `planted-nonempty-empty` (ac01), `planted-missing-change` (ac02).
+Planted in the product, local and taken back (plan.md): `planted-missing-field`, `planted-wrong-way`, `planted-nonempty-empty`.
 
 ## Phase 1: Setup
 
@@ -21,15 +21,15 @@ Planted: `planted-nonempty-empty` (ac01), `planted-missing-change` (ac02).
 
 ## Phase 4: Tests
 
-- [ ] T004 [P] Write tests/core_standalone/restore_difference_check.cpp mode `ac01`: in-memory workspace (as tests/core_standalone/regen_undo_check.cpp), accept a proposal that adds, removes and changes notes (one by pitch, one by start = move), undo via `WorkspaceService::restore(..., ChangeKind::Undo, ...)`, expect the exact id lists; redo gives added/removed swapped; reject of a changing proposal gives its lists with the stored head hash unchanged; reject of an identical proposal gives empty lists; first-version and pending-proposal refusals; the store's head sequence and revision count are unchanged after every read (SC-003); planted `planted-nonempty-empty` (a hand-made list with one id for the identical proposal) must fail the emptiness check; prints `restore_difference_check: OK`
-- [ ] T005 Mode `ac02` of the same file: for every case of ac01 compute the oracle from `ws::diffEnvelopes(before, after)` (version_diff.h:99): Added -> added, Removed -> removed, Modified/Moved whose `fields` meet {duration, pitch, start, track, velocity} -> changed; include a note whose only change is articulation (absent from both); compare lists for equality; planted `planted-missing-change` (product list with one changed id removed) must be reported unequal
+- [ ] T004 [P] Write tests/core_standalone/restore_difference_check.cpp mode `ac01`: in-memory workspace (as tests/core_standalone/regen_undo_check.cpp), accept a proposal that adds, removes and changes notes (one by pitch, one by start = move), undo via `WorkspaceService::restore(..., ChangeKind::Undo, ...)`, expect the exact id lists; redo gives added/removed swapped; reject of a changing proposal gives its lists; reject of an identical proposal gives empty lists; first-version and pending-proposal refusals; the store's head sequence and revision count are unchanged after every read (SC-003); prints `restore_difference_check: OK`
+- [ ] T005 Mode `ac02` of the same file: for every case of ac01 compute the oracle from `ws::diffEnvelopes(before, after)` (version_diff.h:99): Added -> added, Removed -> removed, Modified/Moved whose `fields` meet {duration, pitch, start, track, velocity} -> changed; include a note whose only change is articulation (absent from both); compare lists for equality; one note each for a change of velocity alone and of duration alone
 - [ ] T006 Register in tests/regen_scope.cmake: `mg_test_program(mg_core_tests restore_difference_check core_standalone/restore_difference_check.cpp)`, link mg_core, `add_test(NAME backlog.mg3494.ac01 COMMAND mg_core_tests restore_difference_check ac01)` and `backlog.mg3494.ac02 ... ac02`, PASS_REGULAR_EXPRESSION "restore_difference_check: OK", TIMEOUT 300; add the program to the core-only test list rows the build checks require
 
 - [ ] T008 Mode `ac01`: the undo of a version that only locked a note gives three empty lists, and a change of the release velocity alone isn't listed (spec Edge Cases)
 
 ## Phase 5: Polish
 
-- [ ] T007 Run the feature and regression regexes through the test pool (quickstart.md)
+- [ ] T007 Run the feature and regression regexes through the test pool (quickstart.md), then each planted fault: see it red, take it back
 
 ## Dependencies
 

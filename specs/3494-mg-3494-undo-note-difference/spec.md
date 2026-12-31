@@ -92,7 +92,7 @@ separate comparison of the base and the proposal's result. Planted: a non-empty 
 - **FR-004**: A changed note is one whose id is on both sides with any of track, start, pitch, duration or velocity
   different.
 - **FR-005**: The acceptance tests MUST compare each list with a comparison of the same two versions made by separate
-  code (one that shares no difference code with the product's list: the existing whole-version comparison), and include planted cases (a missing changed note; a non-empty list for an empty proposal) that they reject.
+  code (one that shares no difference code with the product's list: the existing whole-version comparison). Each of the five fields changes alone in one note, so a list built from other fields fails.
 - **FR-007**: Nothing new is stored; the difference is computed from the two stored versions when asked.
 - **FR-006**: Reading the difference writes nothing and contacts no provider; it runs without the studio window.
 
