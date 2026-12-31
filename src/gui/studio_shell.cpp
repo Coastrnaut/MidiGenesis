@@ -365,7 +365,10 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
     viewSave_ = new QTimer(this);
     viewSave_->setSingleShot(true);
     viewSave_->setInterval(1000);
-    connect(viewSave_, &QTimer::timeout, this, [this] { (void)saveViewSession(); });
+    connect(viewSave_, &QTimer::timeout, this, [this] {
+        if (w_->document()->heldWhileClosing()) viewSave_->start();  // MG-5402: later
+        else (void)saveViewSession();
+    });
     connect(w_->document(), &StudioDocument::projectOpened, this, [this] {
         recordRecentSong();  // MG-586: the start screen's recent songs
         viewReady_ = false;

@@ -123,6 +123,7 @@ public:
     Result<std::unique_ptr<StoreTransaction>> write() override;
     bool readOnly() const override { return inner_->readOnly(); }
     ReadingOpener readingOpener() const override { return inner_->readingOpener(); }
+    WriteWait* shareWriteWait(WriteWait* wait) override { return inner_->shareWriteWait(wait); }
     // MG-347: a backup snapshot only reads the live store; passes through (no write gate).
     Status snapshotInto(const std::string& path, const std::vector<std::string>& scrubTables) override {
         return inner_->snapshotInto(path, scrubTables);

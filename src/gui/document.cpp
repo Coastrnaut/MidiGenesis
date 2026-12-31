@@ -326,7 +326,7 @@ bool StudioDocument::flushPending(QString* error) {
 // ---- MG-547 asynchronous store (fix of the MG-545 drag-release measurement) ----
 
 void StudioDocument::pumpStore() {
-    if (!ws_ || !ws_->writer || ws_->inflight || !ws_->autosave->asyncStore()) return;
+    if (!ws_ || !ws_->writer || ws_->inflight || !ws_->autosave->asyncStore() || putOffDueSave()) return;
     if (auto job = ws_->autosave->takeDue(clock_.elapsed())) startStore(std::move(*job));
 }
 
@@ -373,7 +373,8 @@ void StudioDocument::armSaveTimer() {
         saveTimer_->stop();
         return;
     }
-    const qint64 wait = std::max<qint64>(0, *d - clock_.elapsed());
+    const bool putOff = closing_ && clock_.elapsed() < askHeldAgainAt_;  // MG-5402: a due save looks again after a second
+    const qint64 wait = std::max<qint64>(putOff ? 1000 : 0, *d - clock_.elapsed());
     saveTimer_->start(static_cast<int>(std::min<qint64>(wait, ws::kMaxAutosaveMaxDelayMs)));
 }
 
@@ -385,6 +386,7 @@ void StudioDocument::onSaveTimer() {
         if (!ws_->inflight) armSaveTimer();
         return;
     }
+    if (putOffDueSave()) return armSaveTimer();  // MG-5402
     auto r = ws_->autosave->tick(clock_.elapsed());
     if (r.outcome == ws::FlushOutcome::Nothing) {
         armSaveTimer();
@@ -1221,7 +1223,7 @@ bool StudioDocument::keepJournalForLater() {
     return false;
 }
 
-Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QString* summary, bool stayOpenWhenTakenBack) {
+Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QString* summary, bool stayOpenWhenTakenBack, ws::WriteWait* wait) {
     if (!ws_) {
         if (stopDispatch) stopDispatch();
         return okStatus();
@@ -1238,7 +1240,13 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
         if (ws_->journal) journalTimer_->start();
         return Status::fail("ws.shutdown.taken_back", "edits that waited were taken back");
     };
+    if (ws_->inflight && wait) {  // MG-5402: the writer's own wait for the song
+        const auto from = wait->now();
+        ws_->inflight->wait();
+        wait->waited(wait->now() - from);
+    }
     if (ws_->inflight && !settleStore(true).takenBack.empty() && stayOpenWhenTakenBack) return stayOpen();
+    const ws::SharedWriteWait shared(wait ? ws_->store.get() : nullptr, wait);
     ws::ShutdownInputs in;
     in.stopWhenTakenBack = stayOpenWhenTakenBack;
     in.service = &*ws_->service;
@@ -1269,6 +1277,36 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
         return e;
     }
     return Status::fail("ws.shutdown.incomplete", "the close could not be recorded");
+}
+
+bool StudioDocument::setClosing(bool closing) {
+    askHeldAgainAt_ = 0;
+    const bool before = std::exchange(closing_, closing);
+    if (before && !closing && givenUpSeq_ != displaySeq_) armSaveTimer();  // not for edits that the person has just given up
+    return before;
+}
+
+void StudioDocument::keepWaitingEdits() {
+    if (!ws_ || !ws_->autosave->hasPending()) return;
+    waitingOn_ = ws_->bridge->head().revision.id.str();
+    (void)keepUnsavedEdits();  // without a place for the file the edits wait in the window alone, as before
+}
+
+bool StudioDocument::putOffDueSave() {
+    const auto due = ws_->autosave->deadline();
+    if (!due || clock_.elapsed() < *due || !heldWhileClosing()) return false;
+    keepWaitingEdits();
+    return true;
+}
+
+bool StudioDocument::heldWhileClosing() {
+    if (!closing_ || !ws_) return false;
+    if (clock_.elapsed() < askHeldAgainAt_) return true;
+    const ws::SharedWriteWait brief(ws_->store.get(), 250);
+    const auto lock = ws_->store->write();  // writes nothing: given back at the end of this function
+    if (lock.ok() || lock.error().code != "ws.store.busy") return false;  // any other fault: the save itself meets it and tells it
+    askHeldAgainAt_ = clock_.elapsed() + 5000;
+    return true;
 }
 
 ws::WorkspaceService* StudioDocument::workspaceService() { return ws_ ? &*ws_->service : nullptr; }
@@ -1471,6 +1509,7 @@ std::optional<ws::MaintenanceReport> StudioDocument::journalReport() const {
 
 void StudioDocument::onCheckpointTimer() {
     if (!ws_ || ws_->bridge->readOnly()) return;
+    if (const auto due = ws_->checkpoints->nextDue(); !due || clock_.elapsed() < *due || heldWhileClosing()) return;  // MG-5402
     const bool hadError = ws_->checkpoints->view().error.has_value();
     auto r = ws_->checkpoints->tick(clock_.elapsed());
     if (!r.ok() || (r.value() && hadError)) emit saveStateChanged();
@@ -2326,7 +2365,12 @@ Status StudioDocument::saveRecoveryCopy(const QString& folder, QString* writtenP
 
 void StudioDocument::followUnsavedEdits() {
     if (!ws_) return;
-    if (!ws_->autosave->kept()) return removeUnsavedEditsFile();  // stored, or taken out by the person
+    if (!ws_->autosave->kept()) {
+        // MG-5402: edits that wait beside a question of the close stay in the file until a save has moved the stored version on.
+        if (waitingOn_ && ws_->autosave->hasPending() && *waitingOn_ == ws_->bridge->head().revision.id.str()) return;
+        waitingOn_.reset();
+        return removeUnsavedEditsFile();  // stored, or taken out by the person
+    }
     if (!keepTimer_->isActive()) keepTimer_->start();
 }
 

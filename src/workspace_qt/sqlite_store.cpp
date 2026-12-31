@@ -58,6 +58,8 @@ struct SqliteWorkspaceStore::Impl {
     std::function<void()> closeCompactionRemovalHook;  // MG-4167 test only (SqliteOptions)
     std::function<void()> duringOlderCheckForTest;  // MG-4909, see SqliteOptions
     bool schemaPending = false;     // MG-4049: an integrity-check-only open of a file not at the current schema
+    int busyTimeoutMs = 5000;       // MG-5402: SqliteOptions, set again after a write that waited less
+    std::function<void(int, bool)> watchWrites;  // MG-5402 test only
     QSqlDatabase db() const { return QSqlDatabase::database(conn, false); }
 };
 
@@ -2164,6 +2166,7 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
     impl->conn = QStringLiteral("mg_workspace_%1").arg(++g_connectionCounter);
     impl->owner = std::this_thread::get_id();
     impl->readOnly = options.readOnly;
+    impl->busyTimeoutMs = options.busyTimeoutMs;
     impl->readOnlyFallback = immutable;
     impl->duringOlderCheckForTest = options.duringOlderCheckForTest;
     impl->path = qpath;
@@ -2347,7 +2350,16 @@ Result<std::unique_ptr<StoreTransaction>> SqliteWorkspaceStore::write() {
     if (mg::core::guardWrite("ws.store.write")) return R::fail("gen.not_read_only", "a GEN tool call may not write the song workspace");
     if (impl_->readOnly) return R::fail("ws.store.read_only", "workspace database is open read-only");
     if (impl_->inTransaction) return R::fail("ws.store.busy", "this store already has an open transaction");
-    if (auto s = runPlain(*impl_, QStringLiteral("BEGIN IMMEDIATE")); !s.ok()) return s.error();
+    // MG-5402: only the wait for the lock is shared. Everything after it has the usual time again, so no commit is hurried.
+    const Status begun = withWriteWait(writeWait_, impl_->busyTimeoutMs, [&](int ms) {
+        const bool less = ms != impl_->busyTimeoutMs;
+        if (less) (void)runPlain(*impl_, QStringLiteral("PRAGMA busy_timeout=%1").arg(ms));
+        Status s = runPlain(*impl_, QStringLiteral("BEGIN IMMEDIATE"));
+        if (less) (void)runPlain(*impl_, QStringLiteral("PRAGMA busy_timeout=%1").arg(impl_->busyTimeoutMs));
+        if (impl_->watchWrites) impl_->watchWrites(ms, s.ok());
+        return s;
+    });
+    if (!begun.ok()) return begun.error();
     impl_->inTransaction = true;
     impl_->inWrite = true;
     impl_->statementIndex = 0;
@@ -2413,6 +2425,7 @@ Result<JournalCheckpointResult> SqliteWorkspaceStore::checkpointJournal(JournalC
     return r;
 }
 void SqliteWorkspaceStore::setStatementHookForTest(StatementHook hook) { impl_->hook = std::move(hook); }
+void SqliteWorkspaceStore::watchWritesForTest(std::function<void(int, bool)> watch) { impl_->watchWrites = std::move(watch); }
 
 Result<SqliteDiagnostics> SqliteWorkspaceStore::diagnostics() {
     SqliteDiagnostics d;

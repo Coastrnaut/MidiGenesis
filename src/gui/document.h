@@ -23,6 +23,7 @@
 #include <mutex>
 #include <optional>
 #include <set>
+#include <utility>
 
 #include "midigenesis/core/memory_budget.h"
 #include "midigenesis/core/private_marks.h"
@@ -406,7 +407,18 @@ public:
     // file and offered when the song is opened again.
     // MG-3934: with `stayOpenWhenTakenBack` a close that finds the waiting edits refused stops with
     // "ws.shutdown.taken_back" after editsTakenBack; the next call finds nothing waiting and closes.
-    Status shutdown(const std::function<void()>& stopDispatch = {}, QString* summary = nullptr, bool stayOpenWhenTakenBack = false);
+    // MG-5402: with `wait` its writes share that waiting time; the wait for a store on its way counts too.
+    Status shutdown(const std::function<void()>& stopDispatch = {}, QString* summary = nullptr, bool stayOpenWhenTakenBack = false,
+                    ws::WriteWait* wait = nullptr);
+    // MG-5402: true while the window closes. An automatic save runs then only beside an open question. Returns the value before.
+    // When the window stays, a save that was put off runs at once.
+    bool setClosing(bool closing);
+    // MG-5402: writes the edits that wait for their save into the file of the MG-4370 kept edits, before they have failed. The
+    // window calls it when a question of the close opens. The file goes when the edits are stored.
+    void keepWaitingEdits();
+    // Asked by an automatic save that is due. True: the window closes and another program holds the song, so the save comes later;
+    // it has not failed and nothing is told. Waits a quarter of a second at most, once in 5 s, so that the question answers.
+    bool heldWhileClosing();
 
     // ---- MG-4370 edits that could not be saved (contract: specs/4370-.../contracts/kept-edits.md) ----
     // While a refused or failed save leaves edits in the window, they also lie in a file of the song folder, or of the second
@@ -623,6 +635,7 @@ private:
     void armSaveTimer();
     void onSaveTimer();
     void pumpStore();                              // MG-547: hands a due copy to the writer thread
+    bool putOffDueSave();  // MG-5402: heldWhileClosing() for edits that are due; they are then in the file of the kept edits
     void startStore(ws::AsyncStoreJob job);
     void onStoreFinished(std::uint64_t ticket);    // queued from the writer thread
     ws::FlushResult settleStore(bool fromFlush);   // waits for the store in flight and applies its answer
@@ -700,9 +713,12 @@ private:
     std::optional<KeptFile> unsavedFile_;  // of this session, without the song
     std::uint64_t unsavedFileSeq_ = 0;     // displaySeq_ when it was written
     std::optional<std::uint64_t> givenUpSeq_;
+    std::optional<std::string> waitingOn_;  // MG-5402: the stored version that the edits of keepWaitingEdits() follow
     bool keptAtSessionEnd_ = false;
     QString keptSecondFolder_;
     QTimer* keepTimer_ = nullptr;
+    bool closing_ = false;  // MG-5402
+    qint64 askHeldAgainAt_ = 0;  // on clock_
     QTimer* saveTimer_ = nullptr;
     QTimer* checkpointTimer_ = nullptr;  // MG-343: 1 s wake-up; the scheduler decides due-ness
     QTimer* journalTimer_ = nullptr;     // MG-344: 30 s maintenance request

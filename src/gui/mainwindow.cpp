@@ -146,6 +146,7 @@
 #include <QActionGroup>
 #include <QGuiApplication>
 #include <QStyleHints>
+#include <QWindow>
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -4616,7 +4617,11 @@ bool MainWindow::askToStopRequests() {
 bool MainWindow::mayLoseSessionAnswer() {
     auto* session = session_ ? session_->service() : nullptr;
     if (!session || (!session->isRunning() && session->unsavedAnswers() == 0 && session->unstoredRejections() == 0)) return true;
-    const bool answersSaved = session->saveUnsavedAnswers() || session->unsavedAnswers() == 0;  // an offline session's changes are not asked about
+    const bool answersSaved = [&] {
+        auto* song = doc_->workspaceService();
+        const ws::SharedWriteWait shared(song ? &song->store() : nullptr, &closeWait_);  // MG-5402: not shared while the question is open
+        return session->saveUnsavedAnswers() || session->unsavedAnswers() == 0;  // an offline session's changes are not asked about
+    }();
     const int rejections = session->unstoredRejections();  // MG-2900
     if (answersSaved && rejections == 0) return true;
     QStringList lost;
@@ -4713,6 +4718,28 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         for (AiVerbPanel* panel : findChildren<AiVerbPanel*>()) panel->answersLetGo();
         (void)ai::apiroute::saveKeptRecordLines(verbApiFolder(opt_.settingsFile), kWindowRecordWait);  // MG-5228: the last try
     });
+    // MG-5402: while another program holds the song, the writes of this close wait for it together, not each for itself. After
+    // every question they have the whole time again: a question blocks this window, and its end is told by WindowUnblocked.
+    // Edits that still wait for their save when a question opens go into the file of the kept edits, in case the program is ended there.
+    closeWait_.renew();
+    struct Answered final : QObject {
+        Answered(ws::WriteWait& w, StudioDocument& d) : wait(w), doc(d) {}
+        bool eventFilter(QObject*, QEvent* event) override {
+            if (event->type() == QEvent::WindowUnblocked) wait.renew();
+            if (event->type() == QEvent::WindowBlocked) doc.keepWaitingEdits();
+            return false;
+        }
+        ws::WriteWait& wait;
+        StudioDocument& doc;
+    } answered(closeWait_, *doc_);
+    installEventFilter(&answered);
+    if (QWindow* native = windowHandle()) native->installEventFilter(&answered);  // it is told first; a second renew changes nothing
+    const auto openAgain = qScopeGuard([this, before = doc_->setClosing(true)] { (void)doc_->setClosing(before); });
+    if (!sessionEnds_ && doc_->hasPendingEdits()) {  // also in that file while the window stands still and waits for the song
+        const auto from = closeWait_.now();
+        if (doc_->heldWhileClosing()) doc_->keepWaitingEdits();
+        closeWait_.waited(closeWait_.now() - from);
+    }
     // MG-3939, MG-4260: a paid AI reply that only this window holds. Asked before anything is closed, so that "Go back" leaves
     // everything open.
     for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())
@@ -4731,7 +4758,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     }
     if (auto* flow = findChild<AiSongFlow*>()) flow->cancelUnrecorded();  // MG-4441: the questions below must not let it leave
     for (auto* action : findChildren<ContextActionDialog*>())  // MG-4448: after the request of an action, before the session's answer
-        if (!sessionEnds_ && !action->mayLoseAnswer()) {
+        if (!sessionEnds_ && !action->mayLoseAnswer(&closeWait_)) {
             statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
             e->ignore();
             return;
@@ -4762,7 +4789,11 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     const auto endOpenTour = [this] {
         if (GuidedTourDialog* tour = shell_ ? shell_->guidedTour() : nullptr; tour && tour->isVisible()) tour->close();
     };
-    if (shell_) (void)shell_->saveViewSession();  // MG-404: the song's view, before the workspace closes
+    if (shell_) {  // MG-404: the song's view, before the workspace closes
+        auto* song = doc_->workspaceService();
+        const ws::SharedWriteWait shared(song ? &song->store() : nullptr, &closeWait_);  // MG-5402
+        (void)shell_->saveViewSession();
+    }
     if (doc_->unsavedEditsKeptAtSessionEnd()) {  // MG-4370: Windows ends the session; the edits are kept, nobody is asked
         endOpenTour();
         saveLayout();
@@ -4782,7 +4813,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         };
         QString summary;
         const QScopedValueRollback<bool> closing(closing_, true);
-        Status st = doc_->shutdown(stopDispatch, &summary, true);
+        Status st = doc_->shutdown(stopDispatch, &summary, true, &closeWait_);
         closeRecoveryCopy_.clear();
         // RP-178 F2-01: while the save keeps failing the window closes only on the explicit "close anyway (discard)"
         // answer. After kMaxCloseQuestions answers in one close attempt the close is refused and the unsaved changes
@@ -4819,7 +4850,8 @@ void MainWindow::closeEvent(QCloseEvent* e) {
                 e->ignore();
                 return;
             }
-            st = doc_->shutdown(stopDispatch, &summary, true);
+            closeWait_.renew();  // MG-5402: each Retry has its own waiting time
+            st = doc_->shutdown(stopDispatch, &summary, true, &closeWait_);
         }
         endOpenTour();
         closed_ = true;  // MG-4379: damage met by this last write is told at the next start

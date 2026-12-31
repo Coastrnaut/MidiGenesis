@@ -9,7 +9,7 @@ if(MIDIGENESIS_BUILD_QT)
         target_compile_definitions(${name} PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/artifacts")
         set_target_properties(${name} PROPERTIES AUTOMOC ON)
         mg_apply_flags(${name})
-        add_test(NAME ${name} COMMAND ${runner} ${name})
+        add_test(NAME ${name} COMMAND ${runner} ${name} ${MG_QTEST_CASES})  # no case named: all of them
         set_tests_properties(${name} PROPERTIES ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endfunction()
@@ -678,6 +678,31 @@ if(MIDIGENESIS_BUILD_QT)
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
     foreach(src IN LISTS _gui_tests)
         get_filename_component(n ${src} NAME_WE)
+        # MG-4850: one program in two tests of 300 s, every other case each. On a loaded CI runner all cases together took 294 s
+        # and more. The names come from the list of slots in the file, so a new case is in one of the two.
+        # MG-4399: the same for test_unsaved_answer_kept (293 s on Linux CI, over 600 s on macOS CI).
+        # MG-5402: the same for test_mg5402_close_held_song (273 s on the build computer: it waits for a song that is held).
+        set(MG_QTEST_CASES "")
+        set(_other_cases "")
+        if(n MATCHES "^(test_mg4850_close_batch|test_unsaved_answer_kept|test_mg5402_close_held_song)$")
+            set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${src}")
+            file(STRINGS "${src}" _slots REGEX "^    void [A-Za-z0-9_]+\\(\\);")
+            string(REGEX MATCHALL "    void [A-Za-z0-9_]+\\(" _slots "${_slots}")  # without a comment behind a slot
+            list(FILTER _slots EXCLUDE REGEX "_data\\(")  # the rows of a case, not a case
+            foreach(_slot IN LISTS _slots)
+                string(REGEX REPLACE "^    void ([A-Za-z0-9_]+).*" "\\1" _slot "${_slot}")
+                list(LENGTH MG_QTEST_CASES _here)
+                list(LENGTH _other_cases _there)
+                if(_here GREATER _there)
+                    list(APPEND _other_cases ${_slot})
+                else()
+                    list(APPEND MG_QTEST_CASES ${_slot})
+                endif()
+            endforeach()
+            if(NOT _other_cases)
+                message(FATAL_ERROR "${src}: no list of cases found")
+            endif()
+        endif()
         mg_add_qtest(mg_studio_tests ${n} ${src})
         target_link_libraries(${n} PRIVATE mg_gui Qt6::Widgets Qt6::Network)
         target_compile_definitions(${n} PRIVATE MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
@@ -732,8 +757,11 @@ if(MIDIGENESIS_BUILD_QT)
             endif()
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
-        if(n STREQUAL "test_mg4850_close_batch")  # MG-4850: one slot starts and ends a second studio
-            set_tests_properties(${n} PROPERTIES TIMEOUT 300)
+        if(_other_cases)  # MG-4850: one slot starts and ends a second studio; MG-4399; MG-5402
+            add_test(NAME ${n}_2 COMMAND mg_studio_tests ${n} ${_other_cases})
+            get_test_property(${n} ENVIRONMENT _env)
+            set_tests_properties(${n}_2 PROPERTIES ENVIRONMENT "${_env}")
+            set_tests_properties(${n} ${n}_2 PROPERTIES TIMEOUT 300)
         endif()
         if(n STREQUAL "test_mg4888_rejected_everywhere")  # MG-4888: the window, both command lines and song.promote in process
             target_link_libraries(${n} PRIVATE mg_ws_cli mg_mcp mg_workspace_qt)
@@ -2722,9 +2750,10 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-4399: an answer that could not be stored is tried again at every save, and closing asks before it is lost
     # (tests/gui/test_unsaved_answer_kept.cpp, offscreen, scripted stand-in model; no network).
     target_link_libraries(test_unsaved_answer_kept PRIVATE Qt6::Sql)  # the test locks the song file itself
-    # The whole file at once waits for the locked song many times, up to 5 s or more each. macos-ci 52902340679 and 52925483357: the slots
-    # below pass there in about 670 s together, more than the usual limit of 600 s.
-    set_tests_properties(test_unsaved_answer_kept PROPERTIES TIMEOUT 1200)
+    target_link_libraries(test_mg5402_close_held_song PRIVATE Qt6::Sql)  # MG-5402: the test is the other program that holds the song
+    # The two parts wait for the locked song many times, up to 5 s or more each. macos-ci 52902340679 and 52925483357: all slots together
+    # pass there in about 670 s.
+    set_tests_properties(test_unsaved_answer_kept test_unsaved_answer_kept_2 PROPERTIES TIMEOUT 600)
     foreach(_ua "backlog.mg4399.ac01_saved_with_the_song;savedWithTheSong" "backlog.mg4399.ac02_saved_after_an_edit;savedAfterAnEdit"
                 "backlog.mg4399.ac03_nothing_to_list;nothingToList" "backlog.mg4399.ac04_closing_asks;closingAsks"
                 "backlog.mg4399.ac05_closing_saves_first;closingSavesFirst"

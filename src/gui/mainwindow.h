@@ -52,6 +52,7 @@
 #include "midigenesis/ai/api_verb_route.h"  // MG-5231: UnusedAnswer
 #include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace/transcripts.h"
+#include "midigenesis/workspace/write_wait.h"
 #include "shell_presentation.h"
 #include "midigenesis/shell/theme.h"
 
@@ -632,6 +633,7 @@ private:
     std::function<Status()> composeLockCheck() const;  // the same for the job's thread, right before each request
     std::shared_ptr<std::atomic<bool>> gone_ = std::make_shared<std::atomic<bool>>(false);  // MG-4883: set first in the destructor
     bool closing_ = false;                             // MG-3934: the close sequence is storing what waits
+    ws::WriteWait closeWait_;                          // MG-5402: how long the writes of a close may still wait together
     QString closeFailureReason_;                       // RP-178 F2-01: why the last save on close failed
     QString closeRecoveryCopy_;                        // RP-178 F2-01: recovery copy written during this close, if any
     int askCloseAfterFailedSave();
