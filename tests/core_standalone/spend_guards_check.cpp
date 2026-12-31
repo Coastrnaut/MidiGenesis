@@ -234,6 +234,22 @@ void overruns() {
     auto kept = row(S::Completed, true, true, 1000, 500, 1250, 1);
     kept.retainedContextTokens = 200;
     EXPECT(ws::estimateOverruns({kept}).input.sizes == std::vector<std::int64_t>{50}, "retained context belongs to what was reserved");
+    // MG-4017: the words of one call and of the period, as the studio window shows them.
+    const auto words = [](const ws::ProviderAttemptRecord& a) { return ws::callEstimateText(ws::callEstimate(a)); };
+    EXPECT(words(rows[0]) == "input: 1050 instead of 1000 tokens (50 more, 5%)", "input over: " + words(rows[0]));
+    EXPECT(words(rows[2]) == "input: 2000 instead of 1000 tokens (1000 more, 100%); output: 530 instead of 500 tokens (30 more, 6%)", "both over: " + words(rows[2]));
+    EXPECT(words(rows[3]) == "no", "within the estimate: " + words(rows[3]));
+    for (std::size_t i = 10; i < rows.size(); ++i) EXPECT(words(rows[i]) == "not known", "not comparable: " + words(rows[i]));
+    EXPECT(words(kept) == "input: 1250 instead of 1200 tokens (50 more, 4%)", "kept context belongs to the estimate: " + words(kept));
+    EXPECT(words(row(S::Completed, true, true, 0, 500, 7, 1)) == "input: 7 instead of 0 tokens (7 more)", "no percentage of nothing");
+    EXPECT(ws::overrunText(r) == "Input was higher than estimated in 3 of 10 calls: at most 1000 tokens more, half of them at most 200, 95% of them at most 1000. "
+                                 "Output was higher than estimated in 2 of 10 calls: at most 30 tokens more, half of them at most 5, 95% of them at most 30. "
+                                 "4 calls can't be compared: they are still open, were never sent, or their tokens were not reported.",
+           "the period: " + ws::overrunText(r));
+    EXPECT(ws::overrunText(ws::estimateOverruns({kept, row(S::Completed, true, true, 1000, 500, 900, 1)})) ==
+               "Input was higher than estimated in 1 of 2 calls, by 50 tokens. Output was higher than estimated in 0 of 2 calls.",
+           "one call over, none left out");
+    EXPECT(ws::overrunText(ws::OverrunReport{}) == "No call of this period can be compared with its estimate.", "an empty period gives no percentage");
     // Empty: frequency none.
     const Json e = ws::overrunReportJson(ws::estimateOverruns(std::vector<ws::ProviderAttemptRecord>{}));
     EXPECT(e["input"]["frequency"]["percent"].isNull() && e["input"]["median"].isNull() && e["output"]["comparable"].asInt() == 0, "empty: none");

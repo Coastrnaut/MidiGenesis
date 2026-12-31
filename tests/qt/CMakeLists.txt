@@ -2361,6 +2361,11 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg4287_every_send_booked)  # the glob's whole-program test opens every window of the file in one run
         set_tests_properties(test_mg4287_every_send_booked PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()
+    # MG-4017 (CAP-0089 AC-4): Role settings store the input limit of one role and refuse a number out of range; "Cost and tokens" shows the
+    # calls that passed their estimate (offscreen, songs in memory, a scripted mock).
+    add_test(NAME backlog.cap_0089.ac04_studio_overrun_view COMMAND mg_studio_tests test_mg4017_studio_overrun_view)
+    set_tests_properties(backlog.cap_0089.ac04_studio_overrun_view PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_NO_LIVE_CALLS=1")
     # MG-4735: every paid page of a window follows the same limits and draws on one count per window and way
     # (tests/gui/test_mg4735_one_count.cpp, offscreen, invented keys, MOCK adapter and a stand-in on 127.0.0.1).
     foreach(_oc "resume_request_limit;resumeRequestLimit" "resume_page_request_limit;resumePageRequestLimit" "resume_page_token_limit;resumePageTokenLimit"
