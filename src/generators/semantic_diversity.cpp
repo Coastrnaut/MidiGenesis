@@ -77,6 +77,14 @@ SemanticDescriptor semanticDescriptor(const std::vector<Note>& input, const Cont
     return d;
 }
 
+// MG-2400 test-first stub: the reference is ignored, so every interval is still the MG-253 event-stream step.
+SemanticDescriptor semanticDescriptor(const std::vector<Note>& notes, const Context& ctx, IntervalReference) { return semanticDescriptor(notes, ctx); }
+std::vector<int> semanticIntervals(const std::vector<Note>& notes, const Context&, IntervalReference) {
+    std::vector<int> out;
+    for (std::size_t i = 0; i < notes.size(); ++i) out.push_back(i ? std::clamp(notes[i].pitch - notes[i - 1].pitch, -12, 12) : 0);
+    return out;
+}
+
 double semanticDistance(const SemanticDescriptor& a, const SemanticDescriptor& b) {
     if (a.shingles.empty() && b.shingles.empty()) return 0.0;
     std::size_t i = 0, j = 0, inter = 0;

@@ -78,6 +78,9 @@ Status GeneratorRegistry::setEnabled(const std::string& id, bool en) {
     e->enabled = en;
     return okStatus();
 }
+// MG-2400 test-first stub: disables, but neither checks nor keeps the reason.
+Status GeneratorRegistry::disable(const std::string& id, std::string) { return setEnabled(id, false); }
+std::string GeneratorRegistry::disabledReason(const std::string&) const { return {}; }
 Status GeneratorRegistry::declareSeedPolicy(const std::string& id, SeedPolicy policy, std::string reason) {
     Entry* e = find(id);
     if (!e) return Status::fail("registry.unknown", "unknown strategy '" + id + "'");

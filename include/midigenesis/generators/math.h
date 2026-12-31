@@ -107,7 +107,11 @@ std::vector<Note> chooseChordStatement(const std::function<std::vector<Note>(int
 class GeneratorRegistry {
 public:
     Status add(StrategyInfo info, StrategyFn fn);
-    Status setEnabled(const std::string& id, bool enabled);
+    Status setEnabled(const std::string& id, bool enabled);  // MG-2400: clears any recorded disable reason
+    // MG-2400: disables with a reason (registry.unknown for an unknown id, registry.bad_reason for an empty or
+    // whitespace-only reason). disabledReason is empty for enabled strategies and for ones disabled by setEnabled.
+    Status disable(const std::string& id, std::string reason);
+    std::string disabledReason(const std::string& id) const;
     // MG-253: registry.unknown for an unknown id, registry.bad_policy for a non-open policy without a reason.
     Status declareSeedPolicy(const std::string& id, SeedPolicy policy, std::string reason);
     // MG-1544: marks an engine that holds pitches on purpose (registry.unknown for an unknown id).
@@ -126,7 +130,7 @@ public:
     static const GeneratorRegistry& builtin();  // the documented catalog (MG-059)
 
 private:
-    struct Entry { StrategyInfo info; StrategyFn fn; bool enabled = true; };
+    struct Entry { StrategyInfo info; StrategyFn fn; bool enabled = true; std::string disabledReason; };
     std::vector<Entry> entries_;
     const Entry* find(const std::string& id) const;
     Entry* find(const std::string& id);
