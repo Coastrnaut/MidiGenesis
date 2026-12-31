@@ -236013,11 +236013,11 @@
       "spec_path": "specs/4187-mg-4187-taught-marks-have-an-effect",
       "scope": "By research, repeated on build 37b6567bed: the song instructions teach the short mark on G lines and carried loudness, which work only in CHART 3, but do not ask for that line. 91 of 256 finished songs play some notes differently from how they were written (10,967 lengths, 1,943 loudness values)",
       "acceptance": "AC-1: a test compares each mark the instructions name with and without it in the format they ask for, and fails when one has no effect [planted: the short mark without CHART 3] | AC-2: new instructions ask for CHART 3 as the first line or leave the marks out; research chooses, since the wording is part of its comparisons | AC-3: approved plans and filed songs stay as they are",
-      "state": "pass",
+      "state": "pending",
       "attempts": 1,
       "source_revision": "68740bde79f5ea474f77ff8effdd6f0e89c309de",
       "started_utc": null,
-      "updated_utc": "2026-12-31T10:02:21+00:00",
+      "updated_utc": "2026-12-31T10:11:58+00:00",
       "checks": [
         {
           "name": "configure",
@@ -236061,7 +236061,8 @@
         "Lead note 2026-12-23: its work is on the branch feat/mg-4187-4188-4221-chart-marks (911e5628a1), not on main yet.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 05, 2026-12-24); records from gate 3 once its boxes are judged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "owner reopen 2026-12-31T10:11:58+00:00 (pass -> pending): lead correction under the owner's standing rule of 2026-12-06: recorded too early on 2026-12-31 from gate 37; reads-night-2.md section 14 (row MG-4187) had found that the T013 case of an industrial version 1 chart is missing and that copy_clear.clean cannot fire; both are mended in candidate 38, so it is recorded from the gate that contains them"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -273042,7 +273043,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T10:04:20+00:00",
+  "updated_utc": "2026-12-31T10:12:48+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
