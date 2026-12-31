@@ -55,6 +55,12 @@ song order with those statuses.
 2. **Given** a theme whose every occurrence has an unknown relation, **Then** it is "checked" with 0 known and the unknown reasons counted by reason.
 3. **Given** a song with no stored motifs and no tags, **Then** the motif check is present and empty with the note "No stored motifs".
 4. **Given** a diagnose request without the motif check, **Then** the output is byte-identical to today's.
+5. **Given** two stored themes with the id "A", the later one with the notes of the first, and one tagged placement of "A", **When** the
+   motif check is requested, **Then** both are listed in song order: the first is "checked" with 1 occurrence, the second is "skipped" with
+   "an earlier theme has this id" and derived from "A" as "original" (backlog.r8_229.ac01).
+6. **Given** a four-note theme and three later themes that hold its first note, its first two notes and its first three notes, **When** the
+   motif check is requested, **Then** only the three-note one is derived, as "fragment (first 3 of 4 notes)". **Given** a two-note theme that
+   moves an earlier two-note theme along the scale, **Then** it is derived from that one (backlog.r8_229.ac01).
 
 ### Edge Cases
 
