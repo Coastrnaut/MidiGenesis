@@ -1161,12 +1161,18 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         cc.options.margin = 0.0;
         cc.options.seed = 1;
         cc.engineSwaps = &report.engineSwaps;
+        if (options.cancelRequested) cc.cancelRequested = [&cancel] { return cancel->ask(); };
         auto cr = DurableCritiqueLoop(service).run(cc);
         if (!cr.ok()) return cr.error();
         report.critiqueStop = cr.value().stop ? cr.value().stop->stop : std::string("unfinished");
         report.roundsRun = cr.value().rounds.size();  // MG-834: the stop is reported with its detail, never silently
         report.critiqueDetail = cr.value().stop ? cr.value().stop->detail + " (" + std::to_string(cr.value().stop->finalFindings) + " findings left)"
                                                 : std::string("the loop did not record a stop");
+        if (cancel->ask()) {  // MG-3028: also when it came during the last round
+            report.critiqueStop = kCancelDuringCritique;
+            report.critiqueDetail = "the compose was cancelled during the review; " + std::to_string(report.roundsRun) + " of " +
+                                    std::to_string(options.critiqueRounds) + " review rounds ran, and the song is whole";
+        }
         StageReport rv;
         rv.name = "review";
         rv.jobs = cr.value().rounds.size();

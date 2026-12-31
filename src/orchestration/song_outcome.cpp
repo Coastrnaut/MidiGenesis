@@ -225,7 +225,9 @@ std::vector<std::string> composeDetailLines(const FullSongReport& report, const 
     return out;
 }
 
-bool composeCancelled(const FullSongReport& report) { return report.cancelStop || report.critiqueStop == kCancelStopCritique; }
+bool composeCancelled(const FullSongReport& report) {
+    return report.cancelStop || report.critiqueStop == kCancelStopCritique || report.critiqueStop == kCancelDuringCritique;
+}
 
 void addComposeStop(Json& out, const FullSongReport& report) {
     out["windows"] = windowOutcomesJson(report.windows, {}, report.timeStop ? &*report.timeStop : nullptr);

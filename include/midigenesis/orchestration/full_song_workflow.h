@@ -182,10 +182,10 @@ struct FullSongOptions {
     std::function<void(const StudyWindow& w, const DraftCheck& check)> onDraftChecked;
     // MG-3019: called when a stage starts, after each batch of parts and when it ends. Empty = no call and no clock reading.
     std::function<void(const StageProgress& progress)> onStage;
-    // MG-3028: the caller's cancel check, asked before every part starts (before the time check) and once before the
-    // review. Once it answers true no further part starts; the parts not started are cancelled and the report carries
+    // MG-3028: the caller's cancel check, asked before every part starts (before the time check), once before the
+    // review, before each of its rounds and once after it. Once it answers true no further part starts; the parts not started are cancelled and the report carries
     // cancelStop. A part that was already sent finishes, with its repairs. The check is asked from the threads that
-    // write the parts, by one at a time. Empty = never cancelled; nothing sets it yet.
+    // write the parts, by one at a time. Empty = never cancelled.
     std::function<bool()> cancelRequested;
 };
 
@@ -248,6 +248,8 @@ struct TimeStop {
 // outcome and are not listed.
 inline constexpr const char* kCancelStopCritique = "skipped_cancel";
 using CancelStop = TimeStop;
+// MG-3028: critiqueStop after a cancel that came when the review had begun. The song is whole and stays; no cancelStop then.
+inline constexpr const char* kCancelDuringCritique = "cancelled";
 
 // MG-4432: a planned bar range of one track that the song does not have. Reasons: the constants in `missing`.
 struct MissingPart {
