@@ -32,7 +32,7 @@ build phase.
 - [X] T009 [P] Describe `reimport` in `docs/cli/README.md` and the export folder check in `docs/lab/reference/guides/daw-compatibility.md`, with what was not tested in a DAW
 - [X] T010 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
 - [X] T011 Compile `midigenesis`, `midigenesis_ws`, `mg_core_tests` and `mg_repo_check` without warnings
-- [ ] T012 Run `ws.import.daw_reimport_provenance`, `daw.reaper_schema2_exact`, `core.workspace_legacy_import_standalone` and `workspace.ws_cli_process` (left to the final test run)
+- [x] T012 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 5686, 4695, 5685, 1660 Passed) Run `ws.import.daw_reimport_provenance`, `daw.reaper_schema2_exact`, `core.workspace_legacy_import_standalone` and `workspace.ws_cli_process` (left to the final test run)
 - [ ] T013 Owner step: import an export folder with REAPER and compare its reports with `mg_repo_check daw-reaper-reports` (open part of AC-1)
 
 ## Dependencies
