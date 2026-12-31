@@ -46,3 +46,7 @@ From C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md (sha256 fd8a6bc80f), findi
 contracts say. The walk above said exit 3 and is corrected; T016 in tasks.md says 3 as well and is wrong in the same way.
 The rows FR-001 and FR-003 above ("not built") are out of date: both are built and tested by
 backlog.r8_361.ac01_conflict_observable and ac03_surface_terminology (tests/originality_screen.cmake:22).
+The US1 Independent Test and T013 expect the wrong detectors to match a re-rhythmed copy. The built check is right; they read
+(same report, MG-2634 T013): "a reference phrase copied with a changed rhythm matches in the contour representation, but not
+in the top-line near-literal screen or the guard's note run; the interval steps and the invariant fingerprint keep the rhythm
+and don't match either."

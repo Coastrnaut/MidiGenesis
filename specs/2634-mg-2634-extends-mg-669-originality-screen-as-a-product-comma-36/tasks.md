@@ -68,6 +68,7 @@
 ## Phase 7: Polish
 
 - [ ] T023 Mode `planted` in `screen_part2_check.cpp`: apply the six planted faults above to in-memory copies and print `screen_part2_check planted: OK (6 rejected)` only when each is rejected (partial: faults 1, 2, 4 and 5 are in mode `planted` and as code plants outside the repository; 3 and 6 stay in modes `scope` and `uncertainty`)
+  Note (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; box left open for a re-read): planted: 4 of 4 rejected; faults 3 and 6 are rejected in modes scope and uncertainty.
 - [ ] T024 Build through the build token and run `ctest -R "^backlog\.r8_361\."` (6 pass) and the regression regex (green); run `ctest --preset agent-ninja-product` because tests/ and CMake files changed
 - [ ] T025 Update `docs/cli/README.md` (screen options) and the ledger notes through the lead; no metric, registry row or CHART input changes
 
