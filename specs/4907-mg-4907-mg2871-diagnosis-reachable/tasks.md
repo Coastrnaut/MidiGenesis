@@ -16,7 +16,7 @@
 - [ ] T003 [US1] Tests `tests/core_standalone/reply_records_check.cpp`: planted research folder (partial with 3 notes, reasoning only, refusal, HTTP 500, context window, never sent, without an end, failed plan) and factory folder (whole, cut off, not sent yet); planted fault: the cut-off reply reported as delivered; the folders' bytes unchanged (FR-009, FR-010, SC-004)
 - [ ] T004 [US1] Folder readers in `src/orchestration/reply_records.cpp`: `wire.jsonl` with `result.json`, `run.json` with its attempts (FR-002, FR-003)
 - [ ] T005 [US1] `src/cli/replies_cli.cpp` and the row, usage line and call in `src/cli/main.cpp` (FR-001, FR-009)
-- [ ] T006 [US1] `tests/cli/replies.cmake` with the real binary: text, `--json`, two folders, a plain folder (exit 3), a wrong option (exit 2); register in `tests/cli/CMakeLists.txt` and `tests/privacy_provider.cmake`
+- [ ] T006 [US1] `tests/cli/replies.cmake` with the real binary: text, `--json`, two folders, a plain folder (exit 3), a wrong option (exit 2); register in `tests/cli/CMakeLists.txt`; the program of T003 is registered in `tests/privacy_provider_r7.cmake`
 
 ## Phase 3: User Story 2 - Older records still open (P1)
 
@@ -36,7 +36,7 @@
 
 - [ ] T011 [P] `docs/cli/README.md`: the command, with what `unknown` means
 - [ ] T012 [P] The command's new words in closeout/night-new-texts.md; the owner's yes
-- [ ] T013 Build, run the regex of quickstart.md and name the log here
+- [ ] T013 Build, run the regex of quickstart.md and name the log here (the runs t40 and t42 of 2026-12-31, closeout/reads-night-2.md section 35: green, before T018)
 - [ ] T014 Generated lists in a last commit of their own (cmake/regen_generated.cmake)
 
 ## Dependencies
@@ -53,3 +53,4 @@ red runs follow when a build is possible.
 - [ ] T015 Check `reply_diagnosis` in the result files of `fullsong` and `bench` in the stand-in tests that already run these commands; `resume` takes no stand-in, so read its code per FR-005 (partial)
 - [ ] T016 Cases in `tests/core_standalone/reply_records_check.cpp`: one request answered twice in a resumed run, and a whole answer that the run's result refused per US3/AC2 (partial)
 - [ ] T017 Cases in `tests/core_standalone/reply_records_check.cpp`: a log without a reply, a role name with control characters and too many letters, the stop names of local servers per Edge Cases (partial)
+- [ ] T018 A request whose arrival is uncertain counts as one without a known end and is no error reply (`uncertainEnd` in `src/orchestration/reply_records.cpp`; case `uncertain` in `tests/core_standalone/reply_records_check.cpp`) per FR-003 and ruling 589; not compiled, not run

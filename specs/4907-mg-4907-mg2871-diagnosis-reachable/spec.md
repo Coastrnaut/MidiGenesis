@@ -31,6 +31,11 @@ Autonomous run: the answers are the writer's defaults, reversible, unless a sour
   in another form (a chart, plan text) has the count "unknown", never 0.
 - Q: What is a request that never left the program, or whose answer nobody knows? → A: Neither is a reply. The command counts
   them apart: "never sent" and "without a known end".
+- Q: What is a request whose arrival is uncertain (the connection ended or the time ran out before an answer; Claude Code ended without a
+  result)? → A (ruling 589, 2026-12-31): uncertain, never an error reply. It counts as "without a known end", and its log line has the status `unknown`
+  and the cause `uncertain`. An answer with an error status is an error reply.
+- Q: What if a factory run has attempts, but its log of starts is lost? → A: As in the factory itself (MG-4833), every planned song without a
+  trace counts as possibly sent: "without a known end", not "not sent yet".
 - Q: How are repeated requests counted? → A: By the name that the record gives the request (its stored key, or the song number of
   a factory run). A resumed run that asks the same again is one request with two replies.
 - Q: When is a complete reply "music that does not validate"? → A: Only when the run's result file says it: the plan was refused
@@ -111,6 +116,7 @@ line of that answer and in the result file; the result file equals what the comm
 - **FR-002**: It MUST read both kinds of run folder: a song factory run and a research run with a request log.
 - **FR-003**: It MUST give the counts over all folders: replies by status (unknown included), songs without a usable plan, songs not
   sent yet, distinct requests, requests never sent, requests without a known end and unreadable lines.
+  A request whose arrival is uncertain MUST count as one without a known end and MUST NOT be shown as an error reply (ruling 589).
 - **FR-004**: A fact that the record doesn't hold MUST be `unknown`; it MUST NOT become 0, `delivered` or `no_answer`.
 - **FR-005**: Every run of the real validation tool that asks a model and writes a result file (`aisong`, `fullsong`, `bench`, `resume`) MUST
   add to the log line of each answer the length of its visible text, the number of whole notes and the diagnosis, and to the result file the
@@ -121,7 +127,7 @@ line of that answer and in the result file; the result file equals what the comm
   spend file's lines MUST be the same as before.
 - **FR-008**: The diagnosis MUST hold codes, counts and the role's name only: no reply text, prompt, key or account detail.
 - **FR-009**: The command MUST write no file. A folder that is no run folder MUST be refused with its reason and an error exit; a wrong
-  option MUST be refused with the usage.
+  option MUST be refused with the usage. An option given twice is refused before the command reads anything, with the sentence that every command has (MG-1646).
 - **FR-010**: Tests MUST include the planted fault of AC-2: a reply cut off at the output limit reported as delivered is caught, by the
   command and in the result file.
 

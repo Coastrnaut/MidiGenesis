@@ -32,7 +32,7 @@ new case in `tests/qt/test_real_validation_role_outcomes.cpp` (stand-in answers 
 1. **Facts on the line** (`addReplyFacts(line, response, toolsOffered)`): `visible_chars`, `tools_offered`, `reasoning_reported`,
    `notes_parsed` (only when the form can hold note entries), `candidates` (only when the answer has such a list), `diagnosis`.
 2. **Reading a line** (`diagnoseLine`): the stop reason's spellings of local servers (`length`, `content_filter`) are read as the Claude names.
-   HTTP status: the failure's own when given; else 200 when the answer was ok or a stop reason came; else 0, which is a provider error.
+   HTTP status: the failure's own when given; else 200 when the answer was ok or a stop reason came; else 0, which is a provider error, unless the arrival is uncertain (ruling 589: `uncertainEnd`).
    Without `visible_chars`, a refusal, an error, an answer with a tool call and the two "no answer" codes are certain; the rest is `unknown`.
 3. **A folder**: `run.json` of a factory run → its songs and attempts; else `wire.jsonl` → its result lines, each id once, with `result.json`
    for the plan's state, the roles' fallbacks and the mock mark; else refused with `replies.folder`.

@@ -92,6 +92,20 @@ std::string stopName(const std::string& raw) {  // the spellings of local server
 }
 bool cutOffStop(const std::string& stop) { return stop == "max_tokens" || stop == "model_context_window_exceeded"; }
 
+constexpr const char* kUncertain = "uncertain";
+
+// Ruling 589: the request was on its way, and its record doesn't say whether it arrived or how it ended. An answer with an error status
+// is an answer. The stops of a tool loop (`tool.`) come after answers. Kinds: as possiblyProcessed() in resilience.cpp.
+bool uncertainEnd(const Json& line) {
+    if (line["ok"].asBool(false) || line["failed_before_sending"].asBool(false) || line["http_status"].asInt(0) >= 400) return false;
+    const std::string code = line["failure_code"].asString(), kind = line["failure_kind"].asString();
+    if (code == "cli.uncertain" || code == "provider.stream_idle" || code.rfind("stream.", 0) == 0) return true;
+    if (code.rfind("tool.", 0) == 0) return false;
+    for (const auto k : {ai::FailureKind::Timeout, ai::FailureKind::Network, ai::FailureKind::Cancelled})
+        if (kind == ai::failureKindName(k)) return true;
+    return false;
+}
+
 struct Judged {
     ReplyFacts facts;
     bool known = true, notesKnown = true, reasoningKnown = true;
@@ -367,7 +381,14 @@ void addReplyFacts(Json& line, const ai::StructuredResponse& r, int toolsOffered
     addReplyFacts(line, !r.text.empty() || r.refusedRaw ? r.text : r.refusedText, &r.toolCalls, r.usage.reasoningReported, toolsOffered);
 }
 
-Json diagnoseLine(const Json& line, bool musicRefused) { return diagnosisOf(judge(line, musicRefused)); }
+Json diagnoseLine(const Json& line, bool musicRefused) {
+    Json out = diagnosisOf(judge(line, musicRefused));
+    if (uncertainEnd(line)) {
+        out["status"] = out["recoverable_notes"] = out["recovered_notes"] = std::string(kUnknown);
+        out["cause"] = std::string(kUncertain);
+    }
+    return out;
+}
 
 RunReplies repliesOfLog(const std::string& log, const Json& result, const std::string& run) {
     RunReplies out;
@@ -392,6 +413,7 @@ RunReplies repliesOfLog(const std::string& log, const Json& result, const std::s
         else if (event == "refused") ++out.neverSent;
         else if (event == "result" && (id.empty() || resulted.insert(id).second)) {
             if (l["failed_before_sending"].asBool(false)) ++out.neverSent;
+            else if (uncertainEnd(l)) ++out.withoutEnd;
             else answers.push_back(l);
         }
     }
@@ -495,6 +517,7 @@ std::string repliesText(const std::vector<RunReplies>& runs) {
     }
     t += "Requests: " + std::to_string(j["requests"].asInt()) + " answered (a repeated one counts once), " + std::to_string(j["never_sent"].asInt()) +
          " never sent, " + std::to_string(j["without_known_end"].asInt()) + " without a known end\n";
+    if (j["without_known_end"].asInt() > 0) t += "Without a known end: nobody knows whether the request arrived; it may have been charged.\n";
     if (n["no_candidate"].asInt() > 0) t += "Runs without a plan that could be used: " + std::to_string(n["no_candidate"].asInt()) + "\n";
     if (n["not_sent"].asInt() > 0) t += "Not sent yet: " + counted(n["not_sent"].asInt(), "song", "songs") + "\n";
     if (j["unreadable_lines"].asInt() > 0) t += counted(j["unreadable_lines"].asInt(), "line of the log", "lines of the log") + " could not be read\n";

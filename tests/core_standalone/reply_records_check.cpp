@@ -210,6 +210,46 @@ void special(const fs::path& root) {
     check(none.ok() && has(repliesText({none.value()}), "These records hold no reply.\n"), "a log without a reply says so");
 }
 
+// Ruling 589: a request that was on its way, and nobody knows whether it arrived: never an error reply, never counted as answered.
+void uncertain(const fs::path& root) {
+    std::string log;
+    const auto add = [&](Json l) {
+        addReplyFacts(l, "", nullptr, false, 0);
+        log += dispatch(l["id"].asString()) + l.dump() + "\n";
+        return l;
+    };
+    const Json lost = add(failedLine("u1", "arranger", "net.uncertain_delivery", "network", 0));
+    const Json cli = add(failedLine("u2", "critic", "cli.uncertain", "malformed_response", 0));
+    (void)add(failedLine("u3", "critic", "cli.timeout", "timeout", 0));
+    (void)add(failedLine("u4", "critic", "stream.cut", "malformed_response", 200));
+    const Json server = add(failedLine("u5", "arranger", "http.504", "timeout", 504));  // the service answered, with an error
+    Json unsent = failedLine("u6", "critic", "net.offline", "network", 0, true);        // and this one never left
+    (void)add(unsent);
+    for (const Json* l : {&lost, &cli})
+        check((*l)["diagnosis"]["status"].asString() == "unknown" && (*l)["diagnosis"]["cause"].asString() == "uncertain" &&
+                  (*l)["diagnosis"]["recovered_notes"].dump() == Json("unknown").dump(),
+              "the log line itself says uncertain: " + l->dump());
+    check(server["diagnosis"]["cause"].asString() == "provider_error", "an error answer stays one: " + server.dump());
+
+    const fs::path dir = root / "uncertain";
+    write(dir / "wire.jsonl", log);
+    const auto run = readRunReplies(dir);
+    if (!run.ok()) return check(false, "the uncertain folder opens: " + run.error().message);
+    const Json j = repliesJson({run.value()});
+    check(j["replies"].asArray().size() == 1 && byId(j, "u5")["cause"].asString() == "provider_error", "only the error answer is a reply: " + j.dump());
+    check(j["without_known_end"].asInt() == 4 && j["never_sent"].asInt() == 1 && j["requests"].asInt() == 1, "four without a known end: " + j.dump());
+    check(j["totals"]["not_sent"].asInt() == 0 && j["totals"]["no_answer"].asInt() == 1, "counts: " + j["totals"].dump());
+    const std::string text = repliesText({run.value()});
+    check(has(text, "Requests: 1 answered (a repeated one counts once), 1 never sent, 4 without a known end\n") &&
+              has(text, "Without a known end: nobody knows whether the request arrived; it may have been charged.\n"), text);
+    check(!has(text, "uncertain critic") && !has(text, "Not sent yet"), text);
+
+    // Only such a request: the run reached the service or not, so it isn't called unsent.
+    write(root / "lost" / "wire.jsonl", dispatch("u1") + lost.dump() + "\n");
+    const auto alone = readRunReplies(root / "lost");
+    check(alone.ok() && alone->rows.empty() && alone->withoutEnd == 1 && !has(repliesText({alone.value()}), "Not sent yet"), "a lost request alone");
+}
+
 void factory(const fs::path& root) {
     const fs::path dir = root / "batch";
     write(dir / "run.json", R"({"schema":"mg.factory.run/1","cells":[{"number":1,"title":"One"},{"number":2,"title":"Two"},{"number":3,"title":"Three"}]})");
@@ -245,6 +285,7 @@ MG_TEST_MAIN(reply_records_check) {
     research(tmp.path());
     old(tmp.path());
     special(tmp.path());
+    uncertain(tmp.path());
     factory(tmp.path());
     fs::create_directories(tmp.path() / "plain");
     const auto plain = readRunReplies(tmp.path() / "plain");

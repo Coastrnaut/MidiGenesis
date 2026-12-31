@@ -22,7 +22,8 @@ inline constexpr const char* kReplyDiagnosisSchema = "mg.reply_diagnosis/1";
 void addReplyFacts(Json& line, const std::string& text, const std::vector<ai::ToolCall>* calls, bool reasoningReported, int toolsOffered);
 void addReplyFacts(Json& line, const ai::StructuredResponse& r, int toolsOffered);
 
-// The diagnosis of one `result` line, older lines included. `musicRefused`: the run's result says that the program refused this answer.
+// The diagnosis of one `result` line, older lines included. A request of which nobody knows whether it arrived has status unknown and cause
+// uncertain; it is no reply, so it is no row of RunReplies (ruling 589). `musicRefused`: the run's result says that the program refused this answer.
 Json diagnoseLine(const Json& line, bool musicRefused = false);
 
 struct ReplyRow {
@@ -35,7 +36,7 @@ struct ReplyRow {
 struct RunReplies {
     std::string run;  // the folder's name
     bool factory = false, mock = false, planFailed = false;
-    int neverSent = 0, withoutEnd = 0, unreadableLines = 0;
+    int neverSent = 0, withoutEnd = 0, unreadableLines = 0;  // withoutEnd: also a request whose arrival is uncertain
     std::vector<ReplyRow> rows;
     std::vector<std::pair<int, std::string>> songs;  // a factory run: number and title of every song
     std::vector<int> songsWithoutEnd;                // songs with an attempt whose end nobody knows
