@@ -149,7 +149,9 @@ In a song workspace every change is a version. Only **Tools > Storage and cleanu
   after you close and reopen the song.
 - **Edit > Switch branch...** (<kbd>Ctrl+Alt+B</kbd>) makes another branch active, with its own versions, undo and
   pending work. A song opens on the branch that this window last showed, and the status line names the branch when it isn't
-  main. The same command goes back to main.
+  main. The same command goes back to main. Each branch also keeps its own unfinished text in the MGL editor: after a change
+  the editor shows the text of the branch you are on, or nothing. When a song that you open has such a text, what you typed
+  before is not mixed in: a line below the editor offers it, and **Use that text here** puts it in.
 - **Edit > Merge from branch...** picks the branch and what to merge (for example only the active track, or a bar
   range). Where both branches changed the same thing, you choose Keep current, Take incoming, Take base or a manual
   value. The result is one version with both branches as parents, or with only the current one when something stays behind;
@@ -1067,6 +1069,8 @@ Tested by `test_workspace_versions`, `test_document_workspace` and `core.workspa
 
 **Edit > Switch branch...** (<kbd>Ctrl+Alt+B</kbd>) makes another branch active, with its own versions, undo and pending
 work; work prepared for other branches stays with them. The next time, the song opens on the branch you were on.
+The MGL editor changes with the branch: each keeps its own unfinished plan text, and what you typed is stored on the old
+branch first.
 The unfinished texts of one branch can take 4 MiB together as they are stored, where a quote or a line break counts twice. A plan text that has
 no room any more stays only in the window, and the plan panel says so.
 
