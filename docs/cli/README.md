@@ -2957,11 +2957,16 @@ Every command accepts only the options in its usage line. An unknown or misspell
 value but has none, stops with exit 2 before anything is opened or written; the message names the option and, for a
 near match, the one you probably meant. Every failure prints `error: <message>` on stderr.
 
+**Numbers.** A number is read whole or refused with exit 2, before a file is read or written; the message names the option and the text
+you typed. Decimals take a point: `--tempo 120.5`, not `120,5`. A seed, a count or a limit takes digits only: `--seed 1500`, not `1,500`,
+`-1` or `1e3`. Both programs keep to this (MG-4870).
+
 **Existing files.** The file options of `midigenesis` replace an existing file without asking: `--out` and `--project` of
 `generate`, `--out` of `render`, and most others. A replaced MIDI or audio file is gone. Only two kinds of files
 leave a backup copy: a replaced project file (`FILE.mgproj.bak`) and a plan that `mgl patch` or `mgl fill` replaces
 (`FILE.mgl.bak`, MG-5326). A command stops with exit 2 and writes nothing when an output is a file it reads,
-or when two of its outputs are one file, also under another spelling or through a link (MG-4755). A command that writes a MIDI file to
+or when two of its outputs are one file, also under another spelling, through a link or by a network path (MG-4755, MG-4870). It also stops when the
+system cannot say whether two existing names are one file; the message says so. A command that writes a MIDI file to
 `--out` stops with exit 2, too, when the name ends in `.mgproj`, `.mgl` or `.mgchart`, or when the file there is a MidiGenesis project under
 any name (MG-5327). A link or a short Windows name (`OTHER~1.MGC`) that leads to such a file counts, too. Give a name that ends in `.mid`. `--project` of `generate` and `mgl compile` saves a project; `shape`, `beat-feel`, `kick-lock`,
 `harmonize`, `restyle` and `song-from-source` save one when `--out` ends in `.mgproj`, and `kick-lock` writes a chart when it ends in `.mgchart`. `mgl compile --base FILE
@@ -3738,7 +3743,7 @@ midigenesis_ws studio private settle --project out/song1
   name the holder and write nothing. Close the song there and run again.
 - Requests act as you whatever fields they contain. A request prepared against an older version is refused as stale;
   locked notes and tracks stay protected.
-- Exports are copies: written to a temporary file and renamed into place, never inside the workspace directory and
+- Exports are copies: written to a temporary file and renamed into place, never inside the workspace directory (also not by a network path or a linked folder) and
   never over an existing file unless you pass `--overwrite`.
 - `validate` never repairs. When it finds problems, keep the workspace as it is and export an intact version, or
   recover in the studio with File > Restore Backup as New Workspace or File > Import Portable Archive as New Workspace.
