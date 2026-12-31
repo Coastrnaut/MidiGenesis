@@ -106,5 +106,6 @@ A program that checks answers against the description the server gives finds the
 
 - The field is a reminder for the reading program. It doesn't make the text safe and replaces no lock, consent or right.
 - The introduction's sentence (MG-4283) stays.
+- The studio's song server (`midigenesis_ws_mcp`) sends its answers in the same way and offers the same tools. Its answers are marked too, with its own song tools in the kept list, so that a missing field means the same in both.
 - The server's pages for reading (resources) are outside this feature, because they have no fields to carry it.
 - No provider and no network are concerned.
