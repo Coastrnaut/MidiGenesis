@@ -26,6 +26,7 @@
 #include "midigenesis/orchestration/factory_provenance.h"
 #include "midigenesis/orchestration/factory_takes.h"
 #include "midigenesis/core/platform.h"
+#include "command_usage.h"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -38,6 +39,39 @@
 
 using namespace mg;
 namespace fp = mg::orch::factory;
+
+void writeFactoryPostUsage(std::ostream& os) {
+    os << "usage:\n"
+                 "  midigenesis factory post REPLY.txt --dialect funk|industrial --song DIR [--number NNN]\n"
+                 "      [--kind first|join|repair|hand|rebuild] [--parent-attempt N] [--author AUTHOR] [--reason TEXT]\n"
+                 "      [--owner-order REF] [--catalogue FILE_OR_DIR]... [--parent PARENT.mgchart --binding BINDING.json\n"
+                 "      [--coverage RECEIPT.json]] [--pin NAME=FILE]... [--credit TEXT] [--rules judge-400|judge-strict]\n"
+                 "      [--keymap KIT.json | --genre-keymap] [--require-sound] [--trace TRACE.json] [--json]\n"
+                 "      (check, MIDI with every lane, judge guards, likeness, accept/coverage binding; a new attempt folder;\n"
+                 "       exit 0 ready, 5 held)\n"
+                 "      (DIR is an MG-3659 song record: midigenesis factory record init; overrides and hand edits are record\n"
+                 "       events: midigenesis factory record event DIR --kind override|hand_edit ... --data {\"rule\",\"attempt\"})\n"
+                 "  midigenesis factory deliver SONGDIR --album DIR --run RUNDIR [--idea TEXT] [--author AUTHOR] [--index FILE [--index-root DIR]\n"
+                 "      [--label TEXT] [--workflow TEXT] [--model TEXT] [--arm TEXT]] [--prints FILE] [--prompt FILE] [--json]\n"
+                 "      (a ready song to its album folder, write-once, inside the arm's run folder only; exit 5 held, outside the run folder, mismatched, foreign folder or print duplicate)\n"
+                 "  midigenesis factory binding-check BINDING --chart FILE --midi FILE [--rules-stamp STAMP] [--constants-sha256 HEX]\n"
+                 "      [--coverage RECEIPT] [--require-coverage] [--verdict FILE] [--json]   (mg.binding/1; exit 0 bound, 5 refused)\n"
+                 "  midigenesis factory parity --catalogue DIR --status FILE --profile funk|industrial [--overrides FILE]\n"
+                 "      [--reason-map FILE] [--prints FILE] [--catalogue ...]... [--rules judge-400|judge-strict]\n"
+                 "      [--fake-run DIR --expected FILE] --out REPORT.json [--json]\n"
+                 "      (MG-3666 parity proof: re-judge a delivered catalogue against its status table, and count a batch run\n"
+                 "       against an expected record; no model call; exit 0 clean, 5 a difference or missing song)\n"
+                 "  midigenesis factory state DIR [--json]   (ready, held or delivered; exit 0 ready or delivered, 5 held or a record problem)\n"
+                 "  midigenesis factory takes DIR [--json]   (MG-3031: each attempt's take or its no-output reason, attempt folders\n"
+                 "      only; exit 0 clean, 5 a take missing, changed or unreadable)\n"
+                 "  midigenesis factory reprove --plan PLAN.json --out DIR [--json]   (MG-3680: re-run the post-step on archived replies and\n"
+                 "      re-build title steps, no model call; DIR/reprove.json; exit 0 all reproved, 5 any quarantined)\n"
+                 "  midigenesis factory provenance check RECORD --chart F [--midi F] [--parent-record F] [--json]\n"
+                 "  midigenesis factory provenance step --parent-record F --operation NAME --before-chart F --after-chart F\n"
+                 "      [--before-midi F --after-midi F] --out F [--json]\n"
+                 "  midigenesis factory provenance historical --inventory TSV --out F [--json]   (MG-3686: per-parent provenance\n"
+                 "      records; check exit 0 ok, 5 provenance_changed|provenance_mismatch|provenance_chain)\n";
+}
 
 namespace {
 
@@ -73,36 +107,7 @@ Parsed parse(int argc, char** argv, int from, const std::set<std::string>& value
 }
 
 int usageFactory() {
-    std::cout << "usage:\n"
-                 "  midigenesis factory post REPLY.txt --dialect funk|industrial --song DIR [--number NNN]\n"
-                 "      [--kind first|join|repair|hand|rebuild] [--parent-attempt N] [--author AUTHOR] [--reason TEXT]\n"
-                 "      [--owner-order REF] [--catalogue FILE_OR_DIR]... [--parent PARENT.mgchart --binding BINDING.json\n"
-                 "      [--coverage RECEIPT.json]] [--pin NAME=FILE]... [--credit TEXT] [--rules judge-400|judge-strict]\n"
-                 "      [--keymap KIT.json | --genre-keymap] [--require-sound] [--trace TRACE.json] [--json]\n"
-                 "      (check, MIDI with every lane, judge guards, likeness, accept/coverage binding; a new attempt folder;\n"
-                 "       exit 0 ready, 5 held)\n"
-                 "      (DIR is an MG-3659 song record: midigenesis factory record init; overrides and hand edits are record\n"
-                 "       events: midigenesis factory record event DIR --kind override|hand_edit ... --data {\"rule\",\"attempt\"})\n"
-                 "  midigenesis factory deliver SONGDIR --album DIR --run RUNDIR [--idea TEXT] [--author AUTHOR] [--index FILE [--index-root DIR]\n"
-                 "      [--label TEXT] [--workflow TEXT] [--model TEXT] [--arm TEXT]] [--prints FILE] [--prompt FILE] [--json]\n"
-                 "      (a ready song to its album folder, write-once, inside the arm's run folder only; exit 5 held, outside the run folder, mismatched, foreign folder or print duplicate)\n"
-                 "  midigenesis factory binding-check BINDING --chart FILE --midi FILE [--rules-stamp STAMP] [--constants-sha256 HEX]\n"
-                 "      [--coverage RECEIPT] [--require-coverage] [--verdict FILE] [--json]   (mg.binding/1; exit 0 bound, 5 refused)\n"
-                 "  midigenesis factory parity --catalogue DIR --status FILE --profile funk|industrial [--overrides FILE]\n"
-                 "      [--reason-map FILE] [--prints FILE] [--catalogue ...]... [--rules judge-400|judge-strict]\n"
-                 "      [--fake-run DIR --expected FILE] --out REPORT.json [--json]\n"
-                 "      (MG-3666 parity proof: re-judge a delivered catalogue against its status table, and count a batch run\n"
-                 "       against an expected record; no model call; exit 0 clean, 5 a difference or missing song)\n"
-                 "  midigenesis factory state DIR [--json]   (ready, held or delivered; exit 0 ready or delivered, 5 held or a record problem)\n"
-                 "  midigenesis factory takes DIR [--json]   (MG-3031: each attempt's take or its no-output reason, attempt folders\n"
-                 "      only; exit 0 clean, 5 a take missing, changed or unreadable)\n"
-                 "  midigenesis factory reprove --plan PLAN.json --out DIR [--json]   (MG-3680: re-run the post-step on archived replies and\n"
-                 "      re-build title steps, no model call; DIR/reprove.json; exit 0 all reproved, 5 any quarantined)\n"
-                 "  midigenesis factory provenance check RECORD --chart F [--midi F] [--parent-record F] [--json]\n"
-                 "  midigenesis factory provenance step --parent-record F --operation NAME --before-chart F --after-chart F\n"
-                 "      [--before-midi F --after-midi F] --out F [--json]\n"
-                 "  midigenesis factory provenance historical --inventory TSV --out F [--json]   (MG-3686: per-parent provenance\n"
-                 "      records; check exit 0 ok, 5 provenance_changed|provenance_mismatch|provenance_chain)\n";
+    writeFactoryPostUsage(std::cout);
     return 2;
 }
 

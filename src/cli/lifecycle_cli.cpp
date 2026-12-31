@@ -22,15 +22,15 @@
 #include "midigenesis/workspace/experiment_report.h"
 #include "midigenesis/workspace/experiment_schedule.h"
 #include "midigenesis/workspace/replay_cache.h"
+#include "command_usage.h"
+#include "option_table.h"
 
 using namespace mg;
 using namespace mg::exper;
 namespace fs = std::filesystem;
 
-namespace {
-
-int lifecycleUsage() {
-    std::cout << "usage:\n"
+void writeLifecycleUsage(std::ostream& os) {
+    os << "usage:\n"
                  "  midigenesis lifecycle run PLAN.json --workspace DIR --observations DIR [--catalogue DIR] [--memory-root DIR]\n"
                  "      [--workers 1|2] [--token-held] [--tokens DIR] [--cache DIR] [--budget SECONDS] [--reserve SECONDS]\n"
                  "      (plan, run or resume an mg.experiment.controller/1 plan; each step's observation is read from\n"
@@ -41,6 +41,12 @@ int lifecycleUsage() {
                  "  midigenesis lifecycle report WORKSPACE... [--engineer-hours H] [--elapsed-hours H] [--qa-hours H]\n"
                  "      [--starting-strict ID,ID,...]\n"
                  "  The controller only proposes; credit needs a strict pass verdict and never moves a pointer.\n";
+}
+
+namespace {
+
+int lifecycleUsage() {
+    writeLifecycleUsage(std::cout);
     return exitcode::kUsage;
 }
 
@@ -120,22 +126,18 @@ private:
     fs::path dir_;
 };
 
-std::map<std::string, std::string> options(int argc, char** argv, int from, std::vector<std::string>& positional,
-                                           std::set<std::string>& flags) {
-    static const std::set<std::string> boolean{"token-held"};
-    std::map<std::string, std::string> out;
-    for (int i = from; i < argc; ++i) {
-        const std::string a = argv[i];
-        if (a.rfind("--", 0) == 0) {
-            const std::string k = a.substr(2);
-            if (boolean.count(k)) flags.insert(k);
-            else if (i + 1 < argc) out[k] = argv[++i];
-            else out[k] = "";
-        } else {
-            positional.push_back(a);
-        }
-    }
-    return out;
+// MG-4144: the options of each verb; any other option is refused before anything is read or written.
+const std::map<std::string, cli::OptionTable>& verbOptions() {
+    static const std::map<std::string, cli::OptionTable> verbs = {
+        {"run", {{"workspace", "observations", "catalogue", "memory-root", "workers", "tokens", "cache", "budget", "reserve", "rules-stamp"},
+                 {"token-held"}}},
+        {"status", {}},
+        {"cancel", {}},
+        {"inspect", {}},
+        {"credit", {{"rules-stamp"}, {}}},
+        {"report", {{"engineer-hours", "elapsed-hours", "qa-hours", "starting-strict"}, {}}},
+    };
+    return verbs;
 }
 
 int print(const Json& j, int code = exitcode::kOk) {
@@ -148,9 +150,13 @@ int print(const Json& j, int code = exitcode::kOk) {
 int runLifecycleCommand(int argc, char** argv) {
     if (argc < 3) return lifecycleUsage();
     const std::string sub = argv[2];
-    std::vector<std::string> pos;
-    std::set<std::string> flags;
-    auto opt = options(argc, argv, 3, pos, flags);
+    const auto verb = verbOptions().find(sub);
+    if (verb == verbOptions().end()) return lifecycleUsage();
+    const auto parsed = cli::parseOptions(std::vector<std::string>(argv, argv + argc), 3, verb->second, "lifecycle " + sub);
+    if (!parsed.error.empty()) return fail(exitcode::kUsage, parsed.error + " (run midigenesis lifecycle for the usage)");
+    const auto& pos = parsed.positional;
+    const auto& flags = parsed.flags;
+    auto opt = parsed.values;
     auto get = [&](const char* k) { return opt.count(k) ? opt[k] : std::string(); };
     if (sub == "status" || sub == "cancel" || sub == "inspect") {
         if (pos.size() != 1) return lifecycleUsage();

@@ -15,14 +15,13 @@
 #include "midigenesis/core/option_number.h"
 #include "midigenesis/workspace/experiment_controller.h"
 #include "midigenesis/workspace/revision_store.h"
+#include "command_usage.h"
 
 using namespace mg;
 namespace fs = std::filesystem;
 
-namespace {
-
-int revisionsUsage() {
-    std::cout << "usage:\n"
+void writeRevisionsUsage(std::ostream& os) {
+    os << "usage:\n"
                  "  midigenesis revisions STORE scan                       (every record, verified or why not)\n"
                  "  midigenesis revisions STORE show REVISION_ID\n"
                  "  midigenesis revisions STORE pointer|trusted|journal|recover TITLE\n"
@@ -30,6 +29,12 @@ int revisionsUsage() {
                  "  midigenesis revisions STORE promote TITLE CANDIDATE_ID --parent ID --generation N --holder NAME\n"
                  "  midigenesis revisions STORE rollback TITLE --generation N --holder NAME\n"
                  "  promote and rollback need the live title lease and the current generation; nothing else moves a pointer.\n";
+}
+
+namespace {
+
+int revisionsUsage() {
+    writeRevisionsUsage(std::cout);
     return exitcode::kUsage;
 }
 

@@ -24,18 +24,23 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/theory/theory.h"
 #include "option_table.h"
+#include "command_usage.h"
 
 using namespace mg;
 
-namespace {
-
-int recipesUsage() {
-    std::cout << "usage:\n"
+void writeRecipesUsage(std::ostream& os) {
+    os << "usage:\n"
                  "  midigenesis recipes list [--json]\n"
                  "  midigenesis recipes show ID [--json]\n"
                  "  midigenesis recipes validate (ID | --file RECIPE.json) [--json]\n"
                  "  midigenesis recipes compose (ID | --file RECIPE.json) [--seed N] [--tempo BPM] [--title T] [--out FILE.mid] [--manifest FILE.json]\n"
                  "  Recipes are curated combinations of existing strategies (mg.recipe/1). Offline; never contacts a model.\n";
+}
+
+namespace {
+
+int recipesUsage() {
+    writeRecipesUsage(std::cout);
     return exitcode::kUsage;
 }
 

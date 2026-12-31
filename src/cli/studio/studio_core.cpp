@@ -21,6 +21,7 @@
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/help_request.h"
 #include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
@@ -870,8 +871,20 @@ void fillHead(WorkspaceService& svc, const std::string& branch, Outcome& o) {
 
 }  // namespace
 
-int run(const std::vector<std::string>& args, const Host& host, std::ostream& out, std::ostream& err, std::istream& in,
+int run(const std::vector<std::string>& line, const Host& host, std::ostream& out, std::ostream& err, std::istream& in,
         const Registry& registry) {
+    // MG-4144: asked first, so help never runs a command, wherever it stands. -h after an option that takes a value is
+    // that value.
+    std::vector<std::string> args = line;
+    const bool help = takeHelp(args, 0, [&](const std::string& option) {
+        const CommandRow* named = registry.match(parse(line).words);
+        if (kFlags.count(option)) return false;
+        if (!named) return true;
+        const auto yesNo = yesNoOptions(*named);
+        return std::find(named->flags.begin(), named->flags.end(), option) == named->flags.end() &&
+               std::find(yesNo.begin(), yesNo.end(), option) == yesNo.end();
+    });
+    if (help && args.empty()) args.push_back("studio");
     Outcome o;
     ArrivedReplies arrived;  // MG-4363: outside the try, so no way the command ends loses a reply
     o.arrived = &arrived;
@@ -905,7 +918,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 return emit(o, json || std::find(args.begin(), args.end(), std::string("--json")) != args.end(), out, err);
             }
         if (auto v = registry.validate(); !v.ok()) return fail(v.error().code, v.error().message);
-        if (p.has("help")) {
+        if (help) {
             if (!json) {
                 const CommandRow* named = registry.match(p.words);
                 if (named && !named->details.empty()) out << host.program << " studio " << named->name << "\n" << named->summary << "\n\n" << named->details;

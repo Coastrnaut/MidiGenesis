@@ -64,19 +64,13 @@
 #include "midigenesis/orchestration/fix_preview.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "option_table.h"
+#include "command_usage.h"
 
 using namespace mg;
 using mg::mgl::CliExit;
 
-namespace {
-
-constexpr std::size_t kMaxInputBytes = 16u * 1024u * 1024u;
-
-int code(CliExit e) { return static_cast<int>(e); }
-
-int usage(const std::string& why = {}) {
-    if (!why.empty()) std::cerr << "error: " << why << "\n";
-    std::cerr << "usage:\n"
+void writeMglUsage(std::ostream& os) {
+    os << "usage:\n"
                  "  midigenesis mgl validate PLAN [--lint] [--json] [--value-ranges] [--brief BRIEF.json]\n"
                  "      --value-ranges lists numbers of the plan that can be changed without changing a note\n"
                  "      validate and compile print 'flag:' lines for a song without notes and the like; no flag is no proof of a good song\n"
@@ -126,6 +120,17 @@ int usage(const std::string& why = {}) {
                  "      shows what an offered fix would change (lines, metre, locked music, notes) and writes nothing;\n"
                  "      N counts the problems as validate lists them (default: the first with a fix); 0 = safe to apply, 5 = not\n"
                  "  midigenesis mgl scaffold --template ID [--key KEY] [--out FILE]\n";
+}
+
+namespace {
+
+constexpr std::size_t kMaxInputBytes = 16u * 1024u * 1024u;
+
+int code(CliExit e) { return static_cast<int>(e); }
+
+int usage(const std::string& why = {}) {
+    if (!why.empty()) std::cerr << "error: " << why << "\n";
+    writeMglUsage(std::cerr);
     return code(CliExit::Usage);
 }
 

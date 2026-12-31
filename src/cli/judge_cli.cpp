@@ -14,20 +14,25 @@
 #include "midigenesis/orchestration/pairwise_judge.h"
 #include "midigenesis/workspace/store.h"
 #include "option_table.h"
+#include "command_usage.h"
 
 using namespace mg;
+
+void writeJudgeUsage(std::ostream& os) {
+    os << "usage:\n"
+                 "  midigenesis judge flip --set SET.json (--mock KIND[,KIND...] | --verdicts FILE.jsonl) [--policy tie|escalate]\n"
+                 "                         [--escalate-to NAME] [--threshold X] [--seed N] [--text]\n"
+                 "  KIND: consistent | first_position | second_position | mixed | malformed | all\n"
+                 "  Runs every pair in both orders (fresh labels); disagreement -> tie (or escalation, which only names the\n"
+                 "  target). Mock judges are labelled mock and are not model results. Never contacts a model.\n";
+}
 
 namespace {
 
 constexpr std::size_t kMaxJudgeFileBytes = 16u * 1024u * 1024u;
 
 int judgeUsage() {
-    std::cout << "usage:\n"
-                 "  midigenesis judge flip --set SET.json (--mock KIND[,KIND...] | --verdicts FILE.jsonl) [--policy tie|escalate]\n"
-                 "                         [--escalate-to NAME] [--threshold X] [--seed N] [--text]\n"
-                 "  KIND: consistent | first_position | second_position | mixed | malformed | all\n"
-                 "  Runs every pair in both orders (fresh labels); disagreement -> tie (or escalation, which only names the\n"
-                 "  target). Mock judges are labelled mock and are not model results. Never contacts a model.\n";
+    writeJudgeUsage(std::cout);
     return 2;
 }
 

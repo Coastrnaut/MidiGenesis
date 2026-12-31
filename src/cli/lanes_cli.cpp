@@ -26,14 +26,13 @@
 #include "midigenesis/midi/song_open.h"
 #include "midigenesis/mgl/input_kind.h"
 #include "option_table.h"
+#include "command_usage.h"
 
 using namespace mg;
 namespace fs = std::filesystem;
 
-namespace {
-
-int lanesUsage() {
-    std::cout << "usage:\n"
+void writeLanesUsage(std::ostream& os) {
+    os << "usage:\n"
                  "  midigenesis lanes list [--dir DIR]   (the shipped layouts, and the layout files of a folder)\n"
                  "  midigenesis lanes show LAYOUT [--json]   (LAYOUT is a shipped name or a file)\n"
                  "  midigenesis lanes check FILE.json\n"
@@ -47,6 +46,12 @@ int lanesUsage() {
                  "  midigenesis lanes album SONG [SONG ...] --layout LAYOUT --dir DIR [--assign \"PART=LANE,...\"] [--keep-sounds] [--exclude-muted] [--report FILE.json] [--verbose]\n"
                  "      (one MIDI file per song, \"01 Title.mid\", with every lane of the layout; all songs or none)\n"
                  "  A layout names the lanes of one DAW set, so that every song arrives on the same tracks. Keys are numbers or names; middle C is C4.\n";
+}
+
+namespace {
+
+int lanesUsage() {
+    writeLanesUsage(std::cout);
     return exitcode::kUsage;
 }
 

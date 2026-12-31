@@ -12,19 +12,24 @@
 #include "midigenesis/analysis/preference_loop.h"
 #include "midigenesis/core/option_number.h"
 #include "midigenesis/core/project.h"
+#include "command_usage.h"
 
 using namespace mg;
 
-namespace {
-
-int listenUsage() {
-    std::cout << "usage:\n"
+void writeListenUsage(std::ostream& os) {
+    os << "usage:\n"
                  "  midigenesis listen package --variants VARIANTS.json --out DIR --key KEY.json [--repeats N] [--seed N]\n"
                  "  midigenesis listen rank --key KEY.json --sheet SHEET.csv [--text]\n"
                  "  VARIANTS.json: {\"variants\":[{\"id\":\"v1\",\"clip\":\"v1.wav\"},...],\"pairs\":[[\"v1\",\"v2\"],...]}\n"
                  "  (clip paths relative to the VARIANTS.json folder; pairs optional, default all pairs).\n"
                  "  The key must lie outside DIR. Fill the sheet with A, B or = (or same) per trial and set provenance to\n"
                  "  owner-run when you filled it yourself; synthetic-test sheets are labelled fixtures, never owner listening.\n";
+}
+
+namespace {
+
+int listenUsage() {
+    writeListenUsage(std::cout);
     return 2;
 }
 

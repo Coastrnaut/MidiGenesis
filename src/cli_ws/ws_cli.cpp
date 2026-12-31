@@ -32,6 +32,7 @@
 #include "write_guard.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/help_request.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/option_number.h"
 #include "midigenesis/core/output_files.h"
@@ -3199,9 +3200,37 @@ std::function<void(ws::SqliteOptions&)>& readOnlyOpenHookForTest() {
     return hook;
 }
 
+namespace {
+// MG-4144: asked before anything else, so help never does what the rest of the line says. True: the help was printed. An
+// unknown command stays a wrong call. `studio` asks the same question for its own pages.
+bool printedHelp(const std::vector<std::string>& args, std::ostream& out) {
+    std::vector<std::string> names;  // the command and, for library and album, its verb
+    for (const auto& w : args)
+        if (w != "--help" && w != "-h" && names.size() < 2) names.push_back(w);
+    names.resize(2);
+    const OptionTable* table = optionTableFor(names[0], names[1]);
+    std::vector<std::string> words = args;
+    if (!mg::takeHelp(words, 0, [&](const std::string& option) { return table && table->valued.count(option) > 0; })) return false;
+    if (names[0] == "factory") {
+        (void)mg::cli::runFactoryCommand({"--help"}, out, out, factoryHostRoutes(), factoryDetacher(), factoryUsageReader());
+        return true;
+    }
+    if (names[0] == "album") {
+        albumUsage(out);
+        return true;
+    }
+    if (!table && !names[0].empty() && names[0] != "library" && names[0] != "help" && names[0] != "--version") return false;
+    usage(out);
+    return true;
+}
+}  // namespace
+
 int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err, std::istream& in) {
     if (args.empty()) return usage(err);
-    const std::string& sub = args[0];
+    const auto command = std::find_if(args.begin(), args.end(), [](const std::string& w) { return w != "--help" && w != "-h"; });
+    if (command != args.end() && *command == "studio") return studio::run(args, studioHost(), out, err, in);  // MG-662: Qt-free command family
+    if (printedHelp(args, out)) return kExitOk;
+    const std::string& sub = args.front();
     if (sub == "--version") {  // MG-645: --version --json prints the shared build provenance object
         if (args.size() == 1) {
             out << "midigenesis_ws " MIDIGENESIS_VERSION "\n";
@@ -3214,11 +3243,10 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         err << "usage: midigenesis_ws --version [--json]\n";
         return kExitUsage;
     }
-    if (sub == "--help" || sub == "help") {
+    if (sub == "help") {
         usage(out);
         return kExitOk;
     }
-    if (sub == "studio") return studio::run(args, studioHost(), out, err, in);  // MG-662: Qt-free command family
     // MG-4108: the clearing command needs the studio route, so the host handles it before the batch runner.
     if (sub == "factory" && args.size() >= 3 && args[1] == "usage" &&
         std::find(args.begin(), args.end(), std::string("--clear-suspected")) != args.end())
