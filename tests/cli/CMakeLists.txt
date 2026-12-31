@@ -1068,6 +1068,18 @@ add_test(NAME cli.locks_before_saving_writers COMMAND mg_core_tests locks_before
     "${PROJECT_SOURCE_DIR}/src/cli" "${CMAKE_CURRENT_SOURCE_DIR}/cli/song_writers.tsv")
 set_tests_properties(cli.locks_before_saving_function cli.locks_before_saving_commands cli.locks_before_saving_writers PROPERTIES
     TIMEOUT 600 PASS_REGULAR_EXPRESSION "locks_before_saving_check: OK")
+# MG-4820: a locked note stays in its track; fitted words that a compile drops are named.
+mg_test_program(mg_core_tests mg4820_locked_note_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/mg4820_locked_note_check.cpp")
+target_link_libraries(mg4820_locked_note_check PRIVATE mg_mcp mg_core mg_test_harness)
+target_include_directories(mg4820_locked_note_check PRIVATE "${MG_TEST_HARNESS_DIR}")
+mg_apply_flags(mg4820_locked_note_check)
+add_test(NAME core.mg4820.locked_note_rule COMMAND mg_core_tests mg4820_locked_note_check rule)
+add_test(NAME core.mg4820.locked_note_songs COMMAND mg_core_tests mg4820_locked_note_check songs)
+add_test(NAME core.mg4820.dropped_words_mcp COMMAND mg_core_tests mg4820_locked_note_check mcp "${CMAKE_CURRENT_BINARY_DIR}/mg4820_mcp")
+add_test(NAME cli.mg4820.dropped_words_commands COMMAND mg_core_tests mg4820_locked_note_check commands
+    $<TARGET_FILE:midigenesis> "${CMAKE_CURRENT_BINARY_DIR}/mg4820_commands")
+set_tests_properties(core.mg4820.locked_note_rule core.mg4820.locked_note_songs core.mg4820.dropped_words_mcp cli.mg4820.dropped_words_commands
+    PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg4820_locked_note_check [a-z]+: OK")
 # MG-1469: `midigenesis harmonize` (a chord track under a melody). Written and compiled, not run.
 add_test(NAME cli.harmonize COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
