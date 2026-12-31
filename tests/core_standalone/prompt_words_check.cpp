@@ -246,6 +246,9 @@ void meterTable(const Reader& read) {
         int named = 0;
         for (const auto& x : c.conflicts) named += x.find(std::string(text).substr(10)) != std::string::npos ? 1 : 0;
         check(!c.meter && named == 1, std::string("'") + text + "': metre " + meterOf(c) + ", " + std::to_string(named) + " conflict(s) naming it");
+        // MG-3952 T015, FR-004: the whole sentence that a person reads
+        const std::string sentence = "metre " + std::string(text).substr(10) + " in the text is not used: a metre has 1 to 32 beats";
+        check(std::count(c.conflicts.begin(), c.conflicts.end(), sentence) == 1, std::string("'") + text + "': the conflict reads: " + sentence);
     }
 }
 
