@@ -38,7 +38,7 @@ Decided with documented defaults under the standing rule for autonomous work (no
   every other door keeps those rules (FR-003, FR-008). It is recorded as kind restore, with the reason named above.
 - Q: What counts as saved? → A: Only what is in the new song. A version equal to the kept version before it is listed as
   same as before (FR-003, FR-004).
-- Q: Can the event be too long? → A: Yes, after about 80 lost versions. The report then stands in several events of the same
+- Q: Can the event be too long? → A: Yes, after somewhat more than a hundred lost versions. The report then stands in several events of the same
   kind, stored in one step, and is read back as one (FR-005).
 
 ## User Scenarios & Testing *(mandatory)*

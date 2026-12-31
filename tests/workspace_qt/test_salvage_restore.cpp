@@ -5,7 +5,7 @@
 // does not open, an existing target; a kept track lock stays. Any change is carried: a lost unlock before an edit, a restore
 // that cleared a lock and changed the notes, versions that differ only in constraints or a region lock; a version equal to
 // the one before it is named, not counted as saved; a branch without an intact ancestor starts from the empty first version; a
-// merge keeps its first parent; the stored report equals the returned one, also with 150 lost versions. Strict restore
+// merge keeps its first parent; the stored report equals the returned one, also with 200 lost versions. Strict restore
 // refuses the same damage, and both refuse a target in the folder of the backup, by any path. Real SQLite files (QtSql for the damage); nothing is sent.
 #include "mg_test_main.h"
 #include <QCryptographicHash>
@@ -393,7 +393,7 @@ private slots:
         const std::string two = s.add(scoreWith(61));
         QVERIFY(s.svc->createBranch("idea", BranchKind::Alternative, two, Actor::user()).ok());
         std::vector<std::string> lost{two};
-        for (int n = 0; n < 149; ++n) {
+        for (int n = 0; n < 199; ++n) {  // 200 lost versions don't fit in one event of 16 KiB
             mg::Composition c = scoreWith(62);
             c.tracks[0].notes[0].duration = 480 + n;
             lost.push_back(s.add(c));
@@ -402,14 +402,14 @@ private slots:
         QVERIFY(!s.add(scoreWith(99)).empty() && !s.add(scoreWith(70), ChangeKind::ManualEdit, "idea").empty());
         const auto r = s.salvage(lost);
         SALVAGED(r);
-        QVERIFY(adds(r.value()) && r->lost == 150 && r->reforks.size() == 1);
+        QVERIFY(adds(r.value()) && r->lost == 200 && r->reforks.size() == 1);
         Salvaged made(s);
         auto rd = made.store->read();
         QVERIFY(rd.ok());
         const auto stored = storedSalvageReport(*rd.value());
         SALVAGED(stored);
         QVERIFY(stored->has_value());
-        QCOMPARE(stored.value()->lostVersions.size(), std::size_t(150));
+        QCOMPARE(stored.value()->lostVersions.size(), std::size_t(200));
         QCOMPARE(stored.value()->lostVersions[7].createdAt.ms, r->lostVersions[7].createdAt.ms);
         QVERIFY(*stored.value() == r.value());
         // A song that was not salvaged has none.

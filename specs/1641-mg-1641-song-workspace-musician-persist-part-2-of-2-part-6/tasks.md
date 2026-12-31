@@ -64,7 +64,7 @@ the event. These are patches of the product; they run only on the owner's approv
 - [x] T009 (log: closeout/logs-group-2/group2-green-1af310c7ef.log, backlog.cap_0229.ac06_salvage_lists_damaged_versions, 1af310c7ef; read: reads-night-2.md section 28) [US2] Slots of the same program: `lostUnlock` (the version that cleared a lock is lost, the next has other notes), `restoreThatClearsAndChanges`
   (a restore by the command line's override), `equalVersionsAreNamed` (the version between two equal ones is lost; versions that differ only in
   constraints or a region lock are kept), `branchWithoutIntactAncestor`, `changedBackupFile` (strict refuses, salvage says that the fingerprint
-  differs), `mergeKeepsFirstParent`, `targetInsideTheBackupIsRefused` (absolute, relative, through a link), `reportIsReadBack` (the stored report equals the returned one, also with 150 lost versions)
+  differs), `mergeKeepsFirstParent`, `targetInsideTheBackupIsRefused` (absolute, relative, through a link), `reportIsReadBack` (the stored report equals the returned one, also with 200 lost versions)
 - [x] T010 (log: closeout/logs-group-2/group2-green-1af310c7ef.log, backlog.cap_0229.ac06_salvage_lists_damaged_versions, 1af310c7ef; read: reads-night-2.md section 28) [US2] The stored copy in the workspace service: a private step that only salvage can make, without the lock rule, the AI-notes rule and
   the private-marks rule; the content is validated and the base version checked as for every version
 
