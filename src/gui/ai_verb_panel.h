@@ -225,7 +225,9 @@ private:
     std::string requestBranch_, flowBranch_, appliedBranch_;
     QString resultNote_;                                 // shown with the result each time it is offered
     std::optional<ai::apiroute::UnusedAnswer> waiting_;  // a stored answer refused only because another branch is in front
+    QString branchName(const std::string& branch) const;  // empty: the song no longer has it
     QString otherBranchText(const std::string& branch) const;
+    QString scopeLine() const;  // the scope and, in a song with more than one branch, the branch of the request
     bool requestBranchGone() const;
     void offerResultHere();
     void offerWaitingAnswer();

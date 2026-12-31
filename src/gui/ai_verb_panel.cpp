@@ -277,12 +277,24 @@ void AiVerbPanel::setBranch(std::string branch) {
     updateHeader();
 }
 
+QString AiVerbPanel::branchName(const std::string& branch) const {
+    if (const auto all = song_->branches(); all.ok())
+        for (const auto& b : all.value())
+            if (b.id.str() == branch || b.name == branch) return q(b.name);
+    return {};
+}
+
+// MG-4958 (FR-010): the person reads which branch goes to the AI before pressing Send; a running or waiting request keeps its own.
+QString AiVerbPanel::scopeLine() const {
+    if (!song_) return scopeText();
+    const auto all = song_->branches();
+    const QString name = all.ok() && all.value().size() > 1 ? branchName(request_ ? requestBranch_ : branch_) : QString();
+    return name.isEmpty() ? scopeText() : scopeText() + QStringLiteral(". ") + tr("Branch: %1").arg(name);
+}
+
 // The sentences of MG-5284: a fresh answer waits for its branch in the same way as one that is brought back.
 QString AiVerbPanel::otherBranchText(const std::string& branch) const {
-    QString name;
-    if (auto all = song_->branches(); all.ok())
-        for (const auto& b : all.value())
-            if (b.id.str() == branch || b.name == branch) name = q(b.name);
+    const QString name = branchName(branch);
     return name.isEmpty() ? tr("This answer was made for a branch that this song no longer has, so it can't be applied. You can show, copy, save or delete it.")
                           : tr("This answer was made for another branch of the song (%1), so it can't be applied here. You can show, copy, save or delete it.").arg(name);
 }
@@ -357,7 +369,7 @@ void AiVerbPanel::selectionFromControls() {
         selection_.begin = tm.barToTick(barFrom_->value() - 1);
         selection_.end = tm.barToTick(barTo_->value());
     }
-    scope_->setText(scopeText());
+    scope_->setText(scopeLine());
 }
 
 AiVerbPanel::~AiVerbPanel() {
@@ -771,7 +783,7 @@ QString AiVerbPanel::backendText() const {
 
 void AiVerbPanel::updateHeader() {
     backend_->setText(backendText());
-    scope_->setText(scopeText());
+    scope_->setText(scopeLine());
     fields_->setEnabled(verb() == v::Verb::GlobalChange);
     const bool running = busy();
     verbBox_->setEnabled(!running);  // MG-4260 FR-030: the list shows the kind of request that runs
