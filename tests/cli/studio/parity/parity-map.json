@@ -1329,6 +1329,17 @@
         }
       ]
     },
+    "metrics details": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_metric_details.cpp",
+          "calls": [
+            "analysis::metricDetails("
+          ]
+        }
+      ]
+    },
     "screen": {
       "kind": "cli_only",
       "cli": [
