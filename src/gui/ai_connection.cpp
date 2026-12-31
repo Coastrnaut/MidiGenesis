@@ -131,9 +131,10 @@ mg::ai::ProviderFailure failureFromConnect(const mg::ai::ConnectError& e) {
 }
 
 // The check failed before or at the provider (no answer about the key itself): the studio continues offline.
+// MG-1303: a key that can use no model is an answer about the key, so the window stays open for another one.
 bool unreachable(mg::ai::ConnectErrorKind k) {
     using K = mg::ai::ConnectErrorKind;
-    return k == K::Network || k == K::RateLimited || k == K::ProviderError || k == K::Malformed || k == K::NoModels;
+    return k == K::Network || k == K::RateLimited || k == K::ProviderError || k == K::Malformed;
 }
 
 mg::ai::ValidationOutcome checkKey(const std::shared_ptr<mg::ai::ClaudeModelsPort>& port, const std::string& key) {
@@ -925,7 +926,7 @@ qt::KeyTester StudioAiConnection::keyTester() const {
                              : QObject::tr("The key works with Claude, but it can use no Opus model.");
             return r;
         }
-        r.code = (v.error.kind == K::InvalidKey || v.error.kind == K::NoAccess || v.error.kind == K::KeyFormat) ? QStringLiteral("key.invalid")
+        r.code = (v.error.kind == K::InvalidKey || v.error.kind == K::NoAccess || v.error.kind == K::NoModels || v.error.kind == K::KeyFormat) ? QStringLiteral("key.invalid")
                                                                                                                  : QStringLiteral("key.unreachable");
         r.message = QString::fromStdString(mg::ai::redactKey(v.error.message, k));
         r.httpStatus = v.error.httpStatus;  // MG-1367: for the record of the key check
@@ -1280,7 +1281,7 @@ private:
         connect(dialog_, &QDialog::finished, this, [this](int) {
             if (!done_) return;
             using K = mg::ai::ConnectErrorKind;
-            const bool refused = attempted_ && (lastError_.kind == K::InvalidKey || lastError_.kind == K::NoAccess || lastError_.kind == K::NoOpus);
+            const bool refused = attempted_ && (lastError_.kind == K::InvalidKey || lastError_.kind == K::NoAccess || lastError_.kind == K::NoModels || lastError_.kind == K::NoOpus);
             if (refused) failed(mg::ai::FallbackReason::ProviderRefused);
             else cancelled();
         });

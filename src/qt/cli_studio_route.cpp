@@ -345,6 +345,7 @@ std::string unknownRouteValue(const Json& o) {
     if (!parseProofRun(o["proof_run"].asString())) return "proof_run";
     if (!is("consents", &Json::isObject)) return "consents";
     if (!is("settings_log", &Json::isArray)) return "settings_log";
+    if (!is("setup_confirmed", &Json::isObject)) return "setup_confirmed";  // MG-1303
     if (o.contains("consents"))
         for (const auto& [pid, c] : o["consents"].asObject())
             if (!c.isObject() || (c.contains("withdrawn") && !c["withdrawn"].isBool()) ||
@@ -412,6 +413,8 @@ std::optional<Error> CliStudioRoute::readStored(Stored& out) const {
             s.consents[pid] = CliConsentEntry{c["cli_version"].asString(), c["model"].asString(), c["accepted_at"].asString(),
                                               c["wording_sha256"].asString(), c["withdrawn"].asBool(true),  // MG-4793: only a stored "not withdrawn" counts
                                               c["after"].asInt(0)};
+    s.setupSha256 = o["setup_confirmed"]["sha256"].asString();  // MG-1303
+    s.setupAt = o["setup_confirmed"]["at"].asString();
     if (o["settings_log"].isArray())
         for (const auto& l : o["settings_log"].asArray()) out.log << QString::fromStdString(l.asString());
     if (auto v = validateCliRouteSettings(s.settings); !v) return unreadable(v.error().message);
@@ -550,7 +553,7 @@ Status CliStudioRoute::write(const CliRouteState& state, const QStringList& sett
     JsonArray log;
     for (const auto& l : settingsLog) log.push_back(Json(l.toStdString()));
     const auto& st = state.settings;
-    const Json o(JsonObject{{"schema", "mg.studio_cli_route/1"},
+    JsonObject o{{"schema", "mg.studio_cli_route/1"},
                             {"chosen", state.chosen},
                             {"program_path", state.programPath.toStdString()},
                             {"model", st.model},
@@ -561,11 +564,12 @@ Status CliStudioRoute::write(const CliRouteState& state, const QStringList& sett
                             {"size_limit_bytes", st.sizeLimitBytes},
                             {"personal_calls_started", state.personalCallsStarted},
                             {"consents", Json(std::move(consents))},
-                            {"settings_log", Json(std::move(log))}});
+                            {"settings_log", Json(std::move(log))}};
+    if (!state.setupSha256.empty()) o["setup_confirmed"] = Json(JsonObject{{"sha256", state.setupSha256}, {"at", state.setupAt}});  // MG-1303
     QDir().mkpath(QFileInfo(settingsFile_).absolutePath());
     QSaveFile f(settingsFile_);
     if (!f.open(QIODevice::WriteOnly)) return Error{"cli.settings.write", "the Claude Code route settings cannot be saved"};
-    f.write(QByteArray::fromStdString(o.dump(2) + "\n"));
+    f.write(QByteArray::fromStdString(Json(std::move(o)).dump(2) + "\n"));
     if (!f.commit()) return Error{"cli.settings.write", "the Claude Code route settings cannot be saved"};
     seen_ = true;
     return Unit{};
@@ -579,6 +583,59 @@ Status CliStudioRoute::choose(bool on) {
         state_.chosen = on;
         settingsLog_ << QStringLiteral("%1 backend %2 by the person")
                             .arg(QString::fromStdString(isoTime(now())), on ? QStringLiteral("chosen") : QStringLiteral("turned off"));
+    }
+    return save();
+}
+
+CliSetupSummary CliStudioRoute::setupSummary() const {
+    CliSetupSummary s;
+    if (!program_) return s;
+    s.program = QDir::toNativeSeparators(program_->program);
+    s.cliVersion = program_->cliVersion;
+    s.workFolder = QDir::toNativeSeparators(program_->workRoot.isEmpty() ? QDir::tempPath() : program_->workRoot);
+    CliInvocation inv;
+    std::string model;
+    {
+        const std::lock_guard lock(stateMutex_);
+        model = state_.settings.model;
+        inv.effort = state_.settings.effort;
+    }
+    constexpr const char* kNoModel = "claude-model";  // stands for a model that is not chosen yet, shown as <model>
+    inv.model = model.empty() ? kNoModel : model;
+    inv.systemPrompt = "<rules>";
+    inv.support = program_->support;
+    inv.support.helpNotAsked = !inv.support.helpRead;  // only shown here; a send checks the flags (MG-4116)
+    const CliArgsResult built = buildCliArgs(inv);
+    std::string line;
+    if (built.args) {
+        s.args = built.args->args;
+        for (std::string& a : s.args) {
+            if (model.empty() && a == kNoModel) a = "<model>";
+            line += a.empty() || a.find(' ') != std::string::npos ? " \"" + a + "\"" : " " + a;
+        }
+    } else {
+        line = " (" + built.failure.message + ")";
+    }
+    s.text = "Program: " + s.program.toStdString() + "\nVersion: " + s.cliVersion + "\nFolder: a new one for each send in " + s.workFolder.toStdString() +
+             "\nCommand: claude" + line + "\nInput: <text>";
+    s.sha256 = sha256(s.text);
+    return s;
+}
+
+Status CliStudioRoute::turnOn(const std::string& shownSha256) {
+    if (auto r = load(); !r) return r;
+    const CliSetupSummary summary = setupSummary();
+    if (summary.sha256.empty() || shownSha256 != summary.sha256)
+        return Error{"cli.route.setup_not_shown", "Claude Code was not turned on, because what it would start has changed. Read it again and press the button again."};
+    {
+        const std::lock_guard lock(stateMutex_);
+        shownIsOld_ = false;
+        const std::string at = isoTime(now());
+        state_.chosen = true;
+        state_.setupSha256 = summary.sha256;
+        state_.setupAt = at;
+        settingsLog_ << QStringLiteral("%1 setup summary %2 confirmed by the person").arg(QString::fromStdString(at), QString::fromStdString(summary.sha256))
+                     << QStringLiteral("%1 backend chosen by the person").arg(QString::fromStdString(at));
     }
     return save();
 }

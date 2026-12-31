@@ -53,6 +53,7 @@
 #include "mainwindow.h"
 #include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/ai/brief.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/sentence_song.h"
 #include "midi_recorder.h"
@@ -552,6 +553,7 @@ private slots:
     void refusedReply_data();
     void refusedReply();
     void failedCallWithText();
+    void billingAndOverloadSayWhatToDo();  // MG-1303 AC-2
     void unreadableReply();
     void privatePartsAreNamed();
     void unsavedReplyIsAskedAboutBeforeTheNextSend();
@@ -722,6 +724,39 @@ void TestVerbReplyKept::failedCallWithText() {
     QCOMPARE(filesHolding(tmp.path(), "half of a reply"), QStringList{file});
     QVERIFY2(panel.statusText().endsWith(savedIn(file)), qPrintable(panel.statusText()));
     QCOMPARE(api.provider->calls(), 1);
+}
+
+// MG-1303 (CAP-0017 AC-2): the window says what to do about a billing refusal (402) and about an overload (529), each in its own words, and
+// only then; nothing is sent again. Planted fault: one text for both.
+void TestVerbReplyKept::billingAndOverloadSayWhatToDo() {
+    const auto failed = [](const ai::ProviderFailure& f) {
+        ai::StructuredResponse r = answer("");
+        r.ok = false;
+        r.failure = f;
+        return r;
+    };
+    const auto shown = [&](const ai::ProviderFailure& f, QString& text) {
+        QTemporaryDir tmp;
+        Song s;
+        Api api(tmp.path(), {failed(f)});
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(api.transport);
+        QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
+        text = panel.statusText();
+        QCOMPARE(api.provider->calls(), 1);
+        QVERIFY2(!text.contains(".."), qPrintable(text));
+    };
+    const QString credit = "Add credit or raise the limit in the provider's console", later = "try again later or use the offline engines";
+    QString text;
+    shown(ai::classifyHttpError(402, "billing_error", "", "Your credit balance is too low.", -1, {}), text);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(text.contains("Your credit balance is too low. ") && text.contains(credit) && !text.contains(later), qPrintable(text));
+    shown(ai::classifyHttpError(529, "overloaded_error", "", "Overloaded", -1, {}), text);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(text.contains("HTTP 529: Overloaded. ") && text.contains(later) && !text.contains(credit), qPrintable(text));
+    shown(ai::makeFailure(ai::FailureKind::ServerError, "http.500", "mock failure", 500), text);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(text.contains("mock failure. The song is unchanged") && !text.contains(credit) && !text.contains(later), qPrintable(text));
 }
 
 void TestVerbReplyKept::unreadableReply() {

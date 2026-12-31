@@ -309,7 +309,7 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& prepare
         out.repeatsNote = o.reply.empty() ? "The record of this call couldn't be saved." : "The answer is here, but the record of this call couldn't be saved.";
     if ((!o.ok && !o.cancelled) || o.failureCode == "route.api.stopped_by_settings") {  // MG-4260: a setting stopped it
         out.failureCode = o.failureCode;
-        out.failureText = o.failureText;
+        out.failureText = o.shownText.empty() ? o.failureText : o.shownText;
     }
     const bool noRoom = o.failureCode == "journal.over_pot" || o.failureCode == "journal.over_global";
     if (limitReached_ && (noRoom || o.providerCalled)) limitReached_(route_, noRoom);  // MG-4866

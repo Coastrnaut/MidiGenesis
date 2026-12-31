@@ -47,6 +47,7 @@
 #include "typed_limit.h"
 #include "withdrawal_message.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/claude_batch.h"
 #include "midigenesis/qt/paid_work_gate.h"  // MG-4707
@@ -1569,7 +1570,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     const QString name = QString::fromStdString(providerName);
     if (!r.ok) {
         const bool budget = r.failure.kind == mg::ai::FailureKind::LimitExceeded;
-        const QString msg = QString::fromStdString(r.failure.message);
+        const QString msg = QString::fromStdString(mg::ai::messageWithRemedy(r.failure));  // MG-1303
         const auto& known = mg::shell::knownRecoveryCodes();
         if (r.failure.code.rfind("budget.persistent", 0) == 0)  // MG-4287
             setLastCheck(tr("Not sent: the request could not be entered in the song's cost record; nothing was sent."));

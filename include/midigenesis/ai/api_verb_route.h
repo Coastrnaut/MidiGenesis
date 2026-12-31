@@ -113,6 +113,7 @@ struct SendOutcome {
     std::string outcome;      // ok | failed | cancelled | spend_refused | refused (nothing sent)
     std::string failureCode;  // the route's refusal code or the provider's failure code
     std::string failureText;
+    std::string shownText;    // MG-1303: failureText for the window, with what to do about a billing refusal or an overload; empty = as failureText
     std::string callRecordId;  // api-call-<n>; empty when refused before a record was opened
     TokenUsage usage;
     std::optional<std::int64_t> costMicros;

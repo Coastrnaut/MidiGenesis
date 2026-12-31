@@ -255,6 +255,8 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
 
 The studio can use the Claude Code program on this computer, with your own Claude subscription, instead of an API key. It
 is off by default. You turn it on in **AI settings** with **Use Claude Code (subscription) for the studio's AI actions**.
+The settings then show the program, its version, the folder and the command that each send will start; it is on after you press
+**Turn on Claude Code**.
 **Find Claude Code** only asks the program for its version and its list of options. You enter the full model name yourself.
 
 **Which actions use it.** The tab **AI verbs**, creating a song with AI on the Create page, and song batches. **AI Regenerate**,

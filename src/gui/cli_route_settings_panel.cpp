@@ -39,6 +39,17 @@ CliRouteSettingsPanel::CliRouteSettingsPanel(std::shared_ptr<qt::CliStudioRoute>
     chosen_->setObjectName(QStringLiteral("cliRouteChosen"));
     chosen_->setToolTip(tr("Off by default. Every send is previewed and needs your Send; consent is asked per project."));
     form->addRow(chosen_);
+    setup_ = new QLabel(box);  // MG-1303
+    setup_->setObjectName(QStringLiteral("cliRouteSetup"));
+    setup_->setAccessibleName(tr("What Claude Code will start"));
+    setup_->setTextFormat(Qt::PlainText);
+    setup_->setWordWrap(true);
+    setup_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    form->addRow(setup_);
+    turnOn_ = new QPushButton(tr("Turn on Claude Code"), box);
+    turnOn_->setObjectName(QStringLiteral("cliRouteTurnOn"));
+    form->addRow(turnOn_);
+    connect(turnOn_, &QPushButton::clicked, this, [this] { (void)turnOnAsShown(); });
     auto* progRow = new QHBoxLayout();
     program_ = new QLineEdit(box);
     program_->setObjectName(QStringLiteral("cliRouteProgram"));
@@ -136,6 +147,12 @@ void CliRouteSettingsPanel::refresh() {
     if (!problem.isEmpty() && !status_->text().contains(problem)) announcement_->setText(problem);
     else announcement_->setText(st.chosen ? tr("Connected AI: %1").arg(route_->announcement())
                                      : tr("Claude Code is not used. Turn it on above to choose it."));
+    if (st.chosen || !problem.isEmpty()) shown_.reset();
+    setup_->setVisible(shown_.has_value());
+    turnOn_->setVisible(shown_.has_value());
+    if (shown_)
+        setup_->setText(tr("For each send, the studio starts this program on this computer:") + QLatin1Char('\n') + QString::fromStdString(shown_->text) + QLatin1Char('\n') +
+                        tr("<rules> and <text> stand for the text that you see before each send. A new model or effort changes the command."));
     startNew_->setVisible(!problem.isEmpty());
     startNew_->setText(askedNew_ ? tr("Yes, start with new settings") : tr("Start with new settings"));
 }
@@ -151,14 +168,31 @@ QString CliRouteSettingsPanel::show(const QString& text, bool askedNew) {
 }
 
 QString CliRouteSettingsPanel::setChosen(bool on) {
-    if (auto s = route_->choose(on); !s) return show(QString::fromStdString(s.error().code + ": " + s.error().message));
-    if (on && !route_->program()) {
-        const QPointer<CliRouteSettingsPanel> self(this);
-        (void)findProgram();
-        if (!self) return {};  // MG-4116: closed while it searched
+    shown_.reset();
+    if (!on) {
+        if (auto s = route_->choose(false); !s) return show(QString::fromStdString(s.error().code + ": " + s.error().message));
+        return show(tr("Claude Code turned off. Nothing is sent through it."));
     }
-    return show(on ? tr("Claude Code (subscription) chosen. Every send is previewed and needs your Send.")
-                   : tr("Claude Code turned off. Nothing is sent through it."));
+    // MG-1303: the program, its folder and its command line are read before the route is on; the box stays empty until then.
+    if (auto s = route_->load(); !s) return show(QString::fromStdString(s.error().code + ": " + s.error().message));
+    if (!route_->program()) {
+        const QPointer<CliRouteSettingsPanel> self(this);
+        const QString found = findProgram();
+        if (!self) return {};  // MG-4116: closed while it searched
+        if (!route_->program()) return show(found);
+    }
+    shown_ = route_->setupSummary();
+    return show(tr("Claude Code is not on yet. Read below the box what will be started, then press Turn on Claude Code."));
+}
+
+QString CliRouteSettingsPanel::turnOnAsShown() {
+    if (!shown_) return status_->text();
+    if (auto s = route_->turnOn(shown_->sha256); !s) {
+        shown_ = route_->setupSummary();
+        if (shown_->sha256.empty()) shown_.reset();  // no program any more
+        return show(QString::fromStdString(s.error().code + ": " + s.error().message));
+    }
+    return show(tr("Claude Code (subscription) chosen. Every send is previewed and needs your Send."));
 }
 
 QString CliRouteSettingsPanel::findProgram() {

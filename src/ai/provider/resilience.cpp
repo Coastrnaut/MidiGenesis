@@ -151,7 +151,8 @@ FailureAdvice adviseFailure(const ProviderFailure& f) {
         case FailureKind::Permission: set("Not permitted", "The key has no access to this model or resource. Check the account or workspace permissions or choose another model.", true); break;
         case FailureKind::NotFound: set("Not found", "The model or endpoint was not found. Check the model id and the provider address.", true); break;
         case FailureKind::RateLimited: set("Rate limited", "The provider is limiting requests. Try again later or lower the pace.", false); break;
-        case FailureKind::SpendLimit: set("Spend limit reached", "A spend limit at the provider was reached; retrying does not help until it is raised or resets. Check the provider console.", true); break;
+        case FailureKind::SpendLimit: set("Spend limit reached", "The provider refused the request because the credit is used up or a spend limit is reached. Add credit or raise the limit in the provider's console; "
+                                        "sending again before that does not help. MidiGenesis does not resend the request by itself.", true); break;
         case FailureKind::Overloaded: set("Provider overloaded", "The provider is temporarily overloaded. MidiGenesis does not resend the request by itself; try again later or use the offline engines.", false); break;
         case FailureKind::ServerError: set("Provider error", "The provider had an internal error and may already have processed the request, so MidiGenesis does not resend it by itself. Retry it yourself if you accept a possible second charge.", false); break;
         case FailureKind::Timeout: set("Timed out", "The provider did not answer in time and may already have processed the request; it is not resent by itself. Retry it yourself, raise the timeout or shorten the request.", false); break;
@@ -165,6 +166,20 @@ FailureAdvice adviseFailure(const ProviderFailure& f) {
         case FailureKind::ContextExhausted: set("Context full", "The request is too long for the model's context window: shorten the request or the score context, or choose a model with a larger context.", true); break;
     }
     return a;
+}
+
+std::string messageWithRemedy(const ProviderFailure& f) {
+    const bool remedy = (f.kind == FailureKind::SpendLimit || f.kind == FailureKind::Overloaded) && f.code.rfind("keyring.", 0) != 0;
+    if (!remedy) return f.message;
+    std::string text = f.message;
+    const auto cut = [&text] {
+        while (!text.empty() && (text.back() == '.' || text.back() == ' ')) text.pop_back();
+    };
+    cut();
+    if (!text.empty()) text += ". ";
+    text += adviseFailure(f).remediation;
+    cut();
+    return text;
 }
 
 bool looksLikeContextExhaustion(std::string_view message) {

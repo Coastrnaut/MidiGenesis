@@ -68,6 +68,9 @@ struct FailureAdvice {
     bool userAction = false;  // the user must change something (key, permission, limits, request size, provider choice)
 };
 FailureAdvice adviseFailure(const ProviderFailure& f);
+// MG-1303: the failure's message for a window, followed for a billing refusal (402) and an overload (529) by what the person can do.
+// Any other kind, and a stop of the program's own (keyring.*), gives the message alone. No full stop at the end.
+std::string messageWithRemedy(const ProviderFailure& f);
 
 // Keyword heuristic over a provider error message ("too long", "context length", "context window", "maximum context",
 // "too many tokens"); documented as a heuristic because providers word this differently.

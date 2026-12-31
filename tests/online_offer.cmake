@@ -39,6 +39,11 @@ if(TEST test_ai_connection_e2e)
     set_tests_properties(test_ai_connection_e2e PROPERTIES TIMEOUT 300)
     # MG-1359 (CAP-0073 AC-1): the song description goes to the model on this computer unless the person chooses Claude.
     add_test(NAME backlog.cap_0073.ac01_route_free_text_request_local_model_ COMMAND mg_studio_tests test_ai_connection_e2e freeTextLocalFirst)
-    set_tests_properties(backlog.cap_0073.ac01_route_free_text_request_local_model_ PROPERTIES TIMEOUT 300
+    # MG-1303 (CAP-0017): a key without models keeps its window; 402 and 529 say what to do; Claude Code is read before it is on.
+    add_test(NAME backlog.cap_0017.ac01_show_key_without_model_access_key_pr COMMAND mg_studio_tests test_ai_connection_e2e keyWithoutModelsKeepsTheWindow)
+    add_test(NAME backlog.cap_0017.ac02_show_remedy_provider_error_type COMMAND mg_studio_tests test_verb_reply_kept billingAndOverloadSayWhatToDo)
+    add_test(NAME backlog.cap_0017.ac03_show_target_workspace_command_before COMMAND mg_studio_tests test_cli_send_preview turnedOnAfterItsSummary)
+    set_tests_properties(backlog.cap_0073.ac01_route_free_text_request_local_model_ backlog.cap_0017.ac01_show_key_without_model_access_key_pr
+        backlog.cap_0017.ac02_show_remedy_provider_error_type backlog.cap_0017.ac03_show_target_workspace_command_before PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

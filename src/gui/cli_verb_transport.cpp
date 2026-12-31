@@ -11,6 +11,7 @@
 #include "cli_send_preview.h"
 #include "midigenesis/qt/paid_work_gate.h"  // MG-4707
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/record_append.h"
 
@@ -178,7 +179,8 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     if (r.servedModel) out.modelAsked = p.value().model;
     if (!r.response.ok) {
         out.failureCode = r.response.failure.code.empty() ? std::string("cli.failed") : r.response.failure.code;
-        out.failureText = r.response.failure.message;
+        // MG-1303: an overload names what to do. A usage limit of the subscription has its own words, not those of a bill.
+        out.failureText = r.response.failure.kind == ai::FailureKind::Overloaded ? ai::messageWithRemedy(r.response.failure) : r.response.failure.message;
     }
     // MG-4619 FR-004, FR-005: a reply cut at a limit is shown and never used (MG-4260); an empty reply is named as empty, not declined.
     if (r.response.ok && (r.response.stopReason == ai::StopReason::MaxTokens || r.response.stopReason == ai::StopReason::ContextWindowExceeded)) {

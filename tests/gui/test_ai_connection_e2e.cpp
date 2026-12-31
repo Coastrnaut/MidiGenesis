@@ -258,6 +258,7 @@ private slots:
     void nothingContactedBeforeAcceptance();
     void claudeJourney();
     void claudeFailureFallsBackOffline();
+    void keyWithoutModelsKeepsTheWindow();  // MG-1303 AC-1
     void localJourney();
     void freeTextLocalFirst();  // MG-1359
     void anotherRecipientIsShownFirst();
@@ -536,6 +537,52 @@ void TestAiConnectionE2e::claudeFailureFallsBackOffline() {
     QTRY_VERIFY(!s->isVisible());
     QCOMPARE(w.studioShell()->onlineOffer().mode(), ai::OfferMode::Offline);
     QCOMPARE(models->calls.load(), 1);  // never resent
+}
+
+// MG-1303 (CAP-0017 AC-1): a key that can use no model, or that may not list them, is a problem of the key: the window stays open and
+// says so, another key can be tried in it, and nothing says that Claude could not be reached. Planted fault: "no models" counts as unreachable.
+void TestAiConnectionE2e::keyWithoutModelsKeepsTheWindow() {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    MockHttpServer noLocal;
+    noLocal.status = 404;
+    noLocal.reason = "Not Found";
+    noLocal.body = "{}";
+    auto models = std::make_shared<MockModels>();
+    models->script = {okPage(page({})), {ai::makeFailure(ai::FailureKind::Permission, "http.403", "not allowed (mock)", 403), {}}, okPage(claudeList())};
+    MainWindow w(opts(d, "nomodels.mgworkspace", store));
+    StudioAiConnection* conn = findStudioAiConnection(&w);
+    QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });
+    conn->setDetectPorts({port(noLocal)});
+    conn->setModelsPortFactory([models] { return models; });
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    StartScreenDialog* s = w.studioShell()->openStartScreen();
+    s->composeAiButton()->click();
+    QPointer<ConnectClaudeDialog> dlg = waitForChild<ConnectClaudeDialog>(&w);
+    QVERIFY(dlg);
+    const auto tryKey = [&](int calls, ai::ConnectErrorKind kind, const char* words) {
+        dlg->findChild<QLineEdit*>("connectClaudeKey")->setText(kFakeKey);
+        dlg->startConnect();
+        QTRY_COMPARE_WITH_TIMEOUT(models->calls.load(), calls, 10000);
+        QTRY_VERIFY(!dlg || dlg->lastResult().error.kind == kind);
+        QCoreApplication::processEvents();
+        QVERIFY(dlg && dlg->isVisible());
+        QVERIFY2(QString::fromStdString(dlg->lastResult().statusText).contains(words), dlg->lastResult().statusText.c_str());
+        QVERIFY(w.studioShell()->onlineOffer().announcements().empty());
+        QVERIFY(store->items.empty());
+    };
+    tryKey(1, ai::ConnectErrorKind::NoModels, "This key can use no Claude models");
+    if (QTest::currentTestFailed()) return;
+    tryKey(2, ai::ConnectErrorKind::NoAccess, "no permission to list Claude models");
+    if (QTest::currentTestFailed()) return;
+    // The next key works in the same window.
+    dlg->findChild<QLineEdit*>("connectClaudeKey")->setText(kFakeKey);
+    dlg->startConnect();
+    QTRY_COMPARE_WITH_TIMEOUT(w.studioShell()->onlineOffer().mode(), ai::OfferMode::Connected, 10000);
+    QVERIFY(w.studioShell()->onlineOffer().announcements().empty());
+    QCOMPARE(models->calls.load(), 3);
 }
 
 void TestAiConnectionE2e::localJourney() {
