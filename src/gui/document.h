@@ -368,6 +368,8 @@ public:
     QString lastPromotionNote() const { return promotionNote_; }
     // Test seam: the next accepted records fail to be written while set.
     static void setAcceptedRecordFailsForTest(bool fails);
+    // Test seam (MG-1835): the wall clock (Unix milliseconds) that notes when a save was confirmed; empty = the real one.
+    static void setWallClockForTest(std::function<qint64()> now);
 
     // ---- MG-328 plan semantics ----
     struct PlanStatus {

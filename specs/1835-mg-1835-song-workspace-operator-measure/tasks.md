@@ -7,7 +7,7 @@ Reruns: `^core\.workspace_autosave_standalone$|^core\.workspace_durability_stand
 measure step skipped) → no confirmed time; (b) the delay measured from the newest edit instead of the oldest → 900
 becomes 500; (c) `failed()` clears the previous confirmed time; (d) the writer-thread path (`finishAsync`) does not
 record the time; (e) the autosave calls the transport (any change to the snapshot or event list fails).
-**Split**: MG-1835-gui (show the time in the studio window; needs its own id and the owner's yes for its words). The studio's clock is passed here.
+**Shown in the window**: part of this feature (ruling 583), on its own branch until the owner's yes to the two sentences.
 **Song kinds**: workspace songs; classic `.mgproj` has no save status (not covered).
 
 ## Phase 1: Setup
@@ -58,10 +58,19 @@ record the time; (e) the autosave calls the transport (any change to the snapsho
 - [ ] T008 [US1] `src/gui/document.cpp`: pass the studio's clock to the autosave at all three places where one is made (song
   opened, new autosave options, switch of branch); `tests/gui/test_mg1835_save_time.cpp` stores an edit after each of them.
 
+## Phase 6: User Story 3 - the time in the window (P1)
+
+- [ ] T009 [US3] Tests first: `tests/gui/test_mg1835_time_shown.cpp`, through the window: nothing saved yet (new song and reopened
+  song), saved by itself while the song plays, a failed save after a good one and its retry, Undo and a switch of branch, a
+  classic song.
+- [ ] T010 [US3] `StudioDocument::lastSavedAtMs()` in `src/gui/document.{h,cpp}` (FR-008 to FR-010).
+- [ ] T011 [US3] `MainWindow::updateSaveBadge` in `src/gui/mainwindow.cpp`: the sentence in the tooltip and the accessible
+  description; a paragraph in `docs/guides/professional.md`.
+
 ## Dependencies
 
-T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008.
+T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008 → T009 → T010 → T011.
 
 ## Implementation strategy
 
-Core first (status fields, autosave clock), then the check; the status-bar display is MG-1835-gui.
+Core first (status fields, autosave clock), then the check; the window last.

@@ -2174,6 +2174,14 @@ std::function<void()> songCheckHold() {
 
 void StudioDocument::setAcceptedRecordFailsForTest(bool fails) { acceptedRecordFails().store(fails); }
 
+namespace {
+std::function<qint64()>& wallClockForTest() {
+    static std::function<qint64()> now;
+    return now;
+}
+}  // namespace
+void StudioDocument::setWallClockForTest(std::function<qint64()> now) { wallClockForTest() = std::move(now); }
+
 void StudioDocument::setSongCheckHoldForTest(std::function<void()> hold) {
     std::lock_guard<std::mutex> g(songCheckHoldMutex());
     songCheckHoldSlot() = std::move(hold);
