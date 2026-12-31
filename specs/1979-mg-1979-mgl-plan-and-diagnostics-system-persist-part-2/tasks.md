@@ -56,6 +56,10 @@ touched areas: the MGL suite (src/mgl/fixits.cpp changed) and `ctest --preset ag
 
 - [ ] T011 Run the existing fix tests (`mgl\.fix_.*`, `cli\.r6_mgl_validate_fix_json`) and the version corpus to show LF
   results unchanged (SC-003); planted faults F1-F3, recorded and reverted
+  Amended 2026-12-31: F1 can't be seen. The LF of the same line break sets the column back before anything reads it
+  (C:/GIT/MidiGenesis-tmp/closeout/plants-results.md, note 2; plant-MG-1979-n041.log). So no case fails, and none is missing. F2 was red in
+  mgl.crlf_compile_equal (plant-MG-1979-n042.log), F3 with its new case (plant-MG-1979-F3-new-case-2.log); these two are the proof. Not shown by a
+  planted fault: that the diagnostics case notices a wrong column after a lone CR. The proposal F1b would show it and waits for the owner.
 - [X] T012 Run the feature regex and touched-area tests through the test token (reader tick02, 2026-12-24: gate 2 test-product.log, mgl.crlf_compile_equal, mgl.fix_*, cli.r6_mgl_validate_fix_json, core.r6_mgl_version_corpus Passed)
 
 ## Dependencies
