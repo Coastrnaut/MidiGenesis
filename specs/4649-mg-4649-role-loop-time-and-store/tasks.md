@@ -44,7 +44,7 @@ owner's yes. A task box is ticked only from its log, naming the log and the sha 
 
 - [x] T006 [US2] Add red core cases to tests/r6/provider_cancel/role_loop_time_check.cpp: replayed_no_time (a durable loop with two
   recorded turns an hour earlier on the test clock; the resumed loop sends its next turn and its time counts from that send),
-  replay_only_never_refused, clock_back (the clock goes back: elapsed 0, sent), saturating (maxMillis near INT64_MAX x turns: no
+  replay_only_never_refused, clock_back (the clock goes back by 1e19 ms, more than 64 bits hold: sent), saturating (maxMillis near INT64_MAX x turns: no
   overflow, sent); registered as backlog.mg_4649.core_<case>; red log $H/red-core-us2.log
 - [x] T007 [US2] Make them green in src/orchestration/roles/role.cpp (start set only by a send that reaches the inner provider;
   clip at 0; saturating product); log $H/green-core-us2.log
@@ -120,6 +120,9 @@ owner's yes. A task box is ticked only from its log, naming the log and the sha 
   replay_only_never_refused, clock_back and saturating (T006). The red run (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/
   red-run-4650-4649.log) shows the other five red: over_budget_refused, at_budget_refused, default_budget, staged_kept, words.
   The cases are registered from tests/r6/provider_cancel (CMake in tests/core), as backlog.mg_4649.core_<case>.
+- T006, clock_back (2026-12-31): until then the case went back by 9e18 ms only, which still fits in 64 bits. It showed that a
+  request is sent after the clock went back, but not the clip at 0: a plain subtraction passed it too (closeout/
+  plant-MG-4649-n094r.log). It now goes back by 1e19 ms in two steps.
 - Finding 10 (outside reading of 12-28): the code is 8840978fad (the time stop with no calls left says so and offers no Resume).
   Its test `backlog.mg_4649.window_time_stop_no_calls_left` was written first (6649760172, 4 calls) but went red on its count,
   not its sentence (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/red3-run.log: 3 requests). Probes: with 5 calls the rhythm
