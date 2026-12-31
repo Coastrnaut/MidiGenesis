@@ -334,6 +334,23 @@ Json FullSongReport::toJson() const {
     // MG-4432: only when something is missing or was left empty, so the report of a complete song keeps its bytes.
     if (songOutcome(*this) != SongOutcome::Complete || !leftEmpty.empty()) addSongOutcome(j, *this);
     j["basis"] = kMeasurementBasis;
+    if (stageFailure) {  // MG-1457: only after a salvaged stage failure, so other reports keep their bytes
+        Json f = Json::object();
+        f["stage"] = stageFailure->stage;
+        f["code"] = stageFailure->code;
+        f["message"] = stageFailure->message;
+        Json k = Json::array();
+        for (const auto& d : stageFailure->kept) {
+            Json o = Json::object();
+            o["stage"] = d.stage;
+            o["branch"] = d.branch;
+            o["revision"] = d.revision;
+            o["unfinished"] = d.unfinished;
+            k.push(o);
+        }
+        f["kept"] = k;
+        j["stage_failure"] = f;
+    }
     auto stopJson = [](const TimeStop& stop) {
         Json t = Json::object();
         t["message"] = stop.message;
@@ -635,12 +652,12 @@ public:
         now_.notAccepted = notAccepted;
         send("running");
     }
-    void end(std::size_t written, std::size_t deferred, std::size_t notAccepted) {
+    void end(std::size_t written, std::size_t deferred, std::size_t notAccepted, bool failed = false) {
         if (!options_.onStage) return;
         now_.written = written;
         now_.deferred = deferred;
         now_.notAccepted = notAccepted;
-        send(deferred == 0 ? "done" : (written + notAccepted == 0 ? "deferred" : "partly deferred"));
+        send(failed ? "failed" : deferred == 0 ? "done" : (written + notAccepted == 0 ? "deferred" : "partly deferred"));
     }
 
 private:
@@ -686,6 +703,12 @@ Status refuseComposeOnLocks(const Composition& head, const LockSummary& locks, c
 }
 
 }  // namespace
+
+std::string StageFailure::text() const {
+    std::string t = "The compose stopped in the " + stage + " stage: " + code + ": " + message + ". Kept drafts:";
+    for (const auto& d : kept) t += "\n  " + d.stage + (d.unfinished ? " (unfinished)" : "") + ": draft branch " + d.branch;
+    return t;
+}
 
 Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const FullSongOptions& options) {
     using R = Result<FullSongReport>;
@@ -752,7 +775,22 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                     {"rhythm", {{TaskKind::Bass, TaskKind::Rhythm}}},
                                     {"orchestration", {{TaskKind::Orchestration}}}};
     std::map<std::string, WindowEnd> ends;  // MG-4432: how each window's job ended
-    const auto ended = [&] { return songStop.stopped() || report.draftMoved; };  // MG-5362: nothing more is asked
+    // MG-1457: the drafts written so far (plan, then each completed stage), kept when a later stage fails.
+    std::vector<KeptDraft> kept{{"plan", base.value().branch.name, base.value().revision.id.str()}};
+    std::optional<StageFailure> failed;
+    // Off: the error is returned unchanged. On: the failure is recorded and the stage loop ends.
+    // The parts of the group that failed are failed parts: they may have been sent, so they never read as not asked for.
+    auto stageError = [&](const std::string& stage, const Error& e, const std::vector<RoleJob>& group) -> std::optional<Error> {
+        if (!options.salvageOnStageFailure) return e;
+        failed = StageFailure{stage, e.code, e.message, {}};
+        for (const auto& job : group) {
+            records[job.key].outcome = JobOutcome::Failed;
+            records[job.key].errorCode = e.code;
+            ends[job.key] = WindowEnd{JobOutcome::Failed, e.code};
+        }
+        return std::nullopt;
+    };
+    const auto ended = [&] { return songStop.stopped() || report.draftMoved || failed; };  // MG-5362, MG-1457: nothing more is asked
     for (const auto& stage : stages) {
         if (ended()) break;
         StageReport sr;
@@ -955,7 +993,10 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                 po.workers = options.workers;
                 po.storeJobCandidates = false;  // the merged draft is the stage's durable result
                 auto br = runParallelBatch(service, ids, plan.value(), base.value(), jobs, budget, po);
-                if (!br.ok()) return br.error();
+                if (!br.ok()) {
+                    if (auto e = stageError(stage.name, br.error(), jobs)) return *e;
+                    break;
+                }
                 tally(sr, br.value());
                 progress.counts(writtenParts(sr), sr.budgetExhausted, notAcceptedParts(sr));
                 for (const auto& j : br.value().jobs) {
@@ -967,18 +1008,27 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                 if (br.value().baseMoved) {  // MG-5362: the changed draft is the newest one, so it is the one the song names
                     report.draftMoved = true;
                     auto now = service.snapshot(base.value().branch.name);
-                    if (!now.ok()) return now.error();
+                    if (!now.ok()) {
+                        if (auto e = stageError(stage.name, now.error(), jobs)) return *e;
+                        break;
+                    }
                     base = std::move(now);
                 } else if (br.value().mergedBranch) {
                     auto next = service.snapshot(*br.value().mergedBranch);
-                    if (!next.ok()) return next.error();
+                    if (!next.ok()) {
+                        if (auto e = stageError(stage.name, next.error(), jobs)) return *e;
+                        break;
+                    }
                     base = std::move(next);
                 }
             }
         sr.draftBranch = base.value().branch.name;
         sr.draftHash = base.value().revision.envelopeHash;
         report.stages.push_back(sr);
-        progress.end(writtenParts(sr), sr.budgetExhausted, notAcceptedParts(sr));
+        // MG-1457: of a failed stage only a draft that holds something new is kept, and it is called unfinished.
+        if (!failed || kept.back().revision != base.value().revision.id.str())
+            kept.push_back({stage.name, base.value().branch.name, base.value().revision.id.str(), failed.has_value()});
+        progress.end(writtenParts(sr), sr.budgetExhausted, notAcceptedParts(sr), failed.has_value());
     }
 
     // ---- MG-1631: time stop record (the merged windows stay on the drafts; the rest is listed apart) ----
@@ -1046,6 +1096,11 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         if (const auto it = songStop.codes().find(w.key); !report.stop && it != songStop.codes().end())
             report.stop = StopRecord{w.key, w.track, w.fromBar, w.toBar, it->second};
 
+    if (failed) {  // MG-1457: the song is the last kept draft
+        failed->kept = kept;
+        report.stageFailure = std::move(failed);
+    }
+
     // ---- final draft and review ----
     const ws::Snapshot finalDraft = base.value();
     report.finalBranch = finalDraft.branch.name;
@@ -1054,6 +1109,11 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     if (report.timeStop) {  // MG-1631: no review after a time stop
         report.critiqueStop = kTimeStopCritique;
         report.critiqueDetail = "the review stage did not run: the time limit was reached";
+        if (options.critiqueRounds > 0) {
+            progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
+            progress.end(0, static_cast<std::size_t>(options.critiqueRounds), 0);
+        }
+    } else if (report.stageFailure && !report.cancelStop) {  // MG-1457: no review after a stage failure
         if (options.critiqueRounds > 0) {
             progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
             progress.end(0, static_cast<std::size_t>(options.critiqueRounds), 0);

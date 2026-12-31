@@ -99,6 +99,7 @@ std::string missingReasonFor(JobOutcome outcome, const std::string& code) {
 
 SongOutcome songOutcome(const FullSongReport& report) {
     if (report.stop) return SongOutcome::Stopped;
+    if (report.stageFailure) return SongOutcome::Incomplete;  // MG-1457
     if (report.missing.empty()) return SongOutcome::Complete;
     return failedParts(report).empty() ? SongOutcome::Paused : SongOutcome::Incomplete;
 }
@@ -124,6 +125,8 @@ std::string songOutcomeSentence(const FullSongReport& report) {
                counted(report.missing.size(), "bar range is", "bar ranges are") + " not written yet; what was written is kept. To finish it, compose again" +
                (budget ? " with a higher limit." : ".");
     }
+    if (report.stageFailure)
+        return "The song is not complete: the " + report.stageFailure->stage + " stage failed (" + report.stageFailure->code + "). What was written before is kept.";
     return "The song is not complete: " + counted(report.missing.size(), "bar range is", "bar ranges are") + " missing in " +
            counted(trackCount(report.missing), "track", "tracks") + ".";
 }

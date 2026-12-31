@@ -123,7 +123,7 @@ struct FsdWindowCounts {
 struct StageProgress {
     std::string name;          // plan | foundation | rhythm | orchestration | review
     int index = 1, count = 1;  // place from 1, stages of this compose (no review stage: one fewer)
-    std::string state;         // running | done | partly deferred | deferred
+    std::string state;         // running | done | partly deferred | deferred | failed (MG-1457)
     std::size_t planned = 0, written = 0, deferred = 0, notAccepted = 0;
     double seconds = 0;  // since the stage started
 };
@@ -143,6 +143,10 @@ struct FullSongOptions {
     int critiqueRounds = 1;  // 0..kMaxWorkflowCritiqueRounds (0 = no review stage)
     std::int64_t inputTokenEstimate = 2000;
     int maxOutputTokens = 4096;
+    // MG-1457: when a stage after the plan fails, keep the drafts already written and report the failure (stage_failure)
+    // instead of returning the error; the review stage does not run. Off = the error is returned (unchanged behaviour).
+    // Plan-stage errors are errors in both modes.
+    bool salvageOnStageFailure = false;
     // Reduced provider runs (a budget-limited real run): when set, only the windows it selects go to the provider;
     // every other window is composed by the native engine exactly as in the offline variant. Empty = every window.
     std::function<bool(const StudyWindow&)> providerWindows;
@@ -280,6 +284,20 @@ struct SectionState {
     std::string draftBranch;  // the draft that holds the written ranges, "" when there are none
 };
 
+// MG-1457: a draft kept after a stage failed: the plan draft, then each completed stage's draft, in order, and last the
+// draft of the failed stage when parts of it were written (unfinished).
+struct KeptDraft {
+    std::string stage, branch, revision;
+    bool unfinished = false;
+};
+// MG-1457: the stage that failed (salvageOnStageFailure), its error and the drafts kept before it.
+struct StageFailure {
+    std::string stage, code, message;
+    std::vector<KeptDraft> kept;
+    // Plain text for the person: where the compose stopped and why, then one line for each kept draft.
+    std::string text() const;
+};
+
 struct FullSongReport {
     WorkflowVariant variant = WorkflowVariant::Offline;
     bool mock = false;
@@ -315,6 +333,8 @@ struct FullSongReport {
     // MG-5362: the draft changed while a group was written. That group is kept as candidates (its ranges are in `missing`), nothing
     // more is asked, no review runs, and the final draft is the changed one. Not in toJson; `missing` says it.
     bool draftMoved = false;
+    // MG-1457: set only when a stage failed with salvageOnStageFailure on (JSON stage_failure only then).
+    std::optional<StageFailure> stageFailure;
     std::vector<SectionState> sections;  // MG-1592, song order
     Json toJson() const;
 };
