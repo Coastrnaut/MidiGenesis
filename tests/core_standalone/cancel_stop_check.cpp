@@ -2,7 +2,7 @@
 // before it on the drafts, reports the complete sections and the last playable one, lists the parts not written
 // because of the cancel apart from its message, and skips the review stage; without a cancel nothing changes. A
 // counting cancel check and one worker make the cancel fall on a known part. Qt-free, offline, nothing sent.
-// Modes: playable | missing | review (the cancel comes during it) | sent (scripted provider) | planted.
+// Modes: playable | missing | review (the cancel comes during it) | nothing (parts with nothing to write) | sent (scripted provider) | planted.
 #include "mg_test_main.h"
 #include <algorithm>
 #include <atomic>
@@ -18,6 +18,7 @@
 
 #include "../orchestration/song_outcome/song_outcome_mocks.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
+#include "midigenesis/orchestration/fullsong_records.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -117,7 +118,8 @@ int checkPlayable(const Composition& reference, const std::vector<StudyWindow>& 
     const std::size_t started = static_cast<std::size_t>(cancelAt - 1);
     const auto order = startOrder(windows);
     std::set<std::string> notWritten;
-    for (std::size_t i = started; i < order.size(); ++i) notWritten.insert(order[i].key);
+    for (std::size_t i = started; i < order.size(); ++i)
+        if (!windowPatch(reference, order[i]).add.empty()) notWritten.insert(order[i].key);  // a part with nothing to write is never missing
     std::map<std::string, std::size_t> expected;
     std::map<int, bool> complete;
     for (const auto& w : windows) {
@@ -146,7 +148,7 @@ int checkPlayable(const Composition& reference, const std::vector<StudyWindow>& 
     CHECK(j["message"].asString() == cs.message && j["remaining"].asArray().size() == cs.remaining.size());
     CHECK(j["complete_sections"].asArray().size() == cs.completeSections.size());
     if (!expectComplete) CHECK(j["last_complete_section"].isNull());
-    if (cancelAt == 1) CHECK(cs.remaining.size() == windows.size());
+    CHECK(cs.remaining.size() == notWritten.size());
     CHECK(!rep.toJson().contains("time_stop"));
     return 0;
 }
@@ -158,14 +160,15 @@ std::string comparable(Json j) {
     return std::regex_replace(j.dump(), id, "\"<id>\"");
 }
 
-int checkMissing(const std::vector<StudyWindow>& windows) {
+int checkMissing(const Composition& reference, const std::vector<StudyWindow>& windows) {
     Run run;
     if (compose(run, 101)) return 1;
     const FullSongReport& rep = *run.report;
     CHECK(rep.cancelStop.has_value());
     const auto order = startOrder(windows);
     std::set<std::string> notWritten;
-    for (std::size_t i = 100; i < order.size(); ++i) notWritten.insert(order[i].key);
+    for (std::size_t i = 100; i < order.size(); ++i)
+        if (!windowPatch(reference, order[i]).add.empty()) notWritten.insert(order[i].key);
     // FR-003: exactly the cancelled windows, plan order, with section, track, bars, stage and key; no merged window.
     std::size_t at = 0;
     for (const auto& w : windows) {
@@ -264,6 +267,59 @@ int checkSent() {
     return 0;
 }
 
+// A part with nothing to write is never missing, whichever stop reaches it, and never keeps a section from being complete.
+int checkNothingToWrite() {
+    namespace mocks = song_outcome_mocks;
+    mocks::Song song;
+    const auto empties = [&song] { return std::count_if(song.windows.begin(), song.windows.end(), [&](const StudyWindow& w) { return !song.planned(w); }); };
+    for (double energy = 0.3; empties() == 0 && energy < 1.0; energy += 0.05) {  // the lead then rests in the quieter section
+        for (auto& r : song.request.roleSpecs)
+            if (r.role == TrackRole::Lead) r.minEnergy = energy;
+        song.reference = gen::composeSong(song.request).take();
+        song.windows = studyWindows(song.reference);
+    }
+    CHECK(empties() > 0 && empties() < static_cast<std::ptrdiff_t>(song.windows.size()));
+    const auto parts = static_cast<std::int64_t>(song.windows.size());
+    for (const bool time : {false, true})
+        for (std::int64_t at = 1; at <= parts + 1; ++at) {  // the stop is there from the at-th question on
+            ws::MemoryWorkspaceStore store;
+            auto svc = ws::WorkspaceService::create(store, "rests").take();
+            FullSongOptions o;
+            o.request = song.request;
+            o.variant = WorkflowVariant::Offline;
+            o.workers = 1;
+            o.critiqueRounds = 0;
+            auto asked = std::make_shared<std::int64_t>(0);
+            if (time) {
+                o.budget.maxWallMs = at;
+                o.clock = [asked] { return ++*asked; };
+            } else {
+                o.cancelRequested = [asked, at] { return ++*asked >= at; };
+            }
+            const auto r = runFullSongWorkflow(svc, o);
+            CHECK(r.ok());
+            const auto& stop = time ? r->timeStop : r->cancelStop;
+            std::set<std::string> missing, remaining;
+            std::set<int> incomplete;
+            for (const auto& p : r->missing) missing.insert(p.key);
+            if (stop)
+                for (const auto& p : stop->remaining) remaining.insert(p.key);
+            CHECK(missing == remaining);
+            for (const auto& w : r->windows) {
+                const bool planned = song.planned(w.window);
+                CHECK(nothingPlanned(w) == !planned);
+                if (!planned) CHECK(missing.count(w.window.key) == 0);
+                else if (w.outcome != JobOutcome::Merged) incomplete.insert(w.window.section);
+            }
+            CHECK(stop.has_value() == !incomplete.empty());
+            CHECK((songOutcome(r.value()) == SongOutcome::Complete) == incomplete.empty());
+            if (stop)
+                for (int s = 0; s < static_cast<int>(song.reference.sections.size()); ++s)
+                    CHECK((std::find(stop->completeSections.begin(), stop->completeSections.end(), s) == stop->completeSections.end()) == (incomplete.count(s) > 0));
+        }
+    return 0;
+}
+
 int checkPlanted() {
     Run run;
     if (compose(run, 135)) return 1;
@@ -299,15 +355,17 @@ MG_TEST_MAIN_ARGS(cancel_stop_check, int argc, char** argv) {
             // A cancel in the last stage keeps complete sections; a cancel before the first part keeps none.
             if (checkPlayable(reference, windows, 135, true) || checkPlayable(reference, windows, 1, false)) return 1;
         } else if (mode == "missing") {
-            if (checkMissing(windows)) return 1;
+            if (checkMissing(reference, windows)) return 1;
         } else if (mode == "review") {
             if (checkReview(windows)) return 1;
+        } else if (mode == "nothing") {
+            if (checkNothingToWrite()) return 1;
         } else if (mode == "sent") {
             if (checkSent()) return 1;
         } else if (mode == "planted") {
             if (checkPlanted()) return 1;
         } else {
-            std::fprintf(stderr, "usage: cancel_stop_check playable|missing|review|sent|planted\n");
+            std::fprintf(stderr, "usage: cancel_stop_check playable|missing|review|nothing|sent|planted\n");
             return 2;
         }
     } catch (const std::exception& e) {
