@@ -4,8 +4,8 @@
 
 ## Summary
 
-No frozen checker code changes. The version 2 entry point (checkers_cadence_v2.cpp, not frozen) counts note starts only in
-`off_grid_notes_after_pre1`. Part A (US1) wires the existing MG-877 entry point
+No frozen checker code changes. The version 2 entry point (checkers_cadence_v2.cpp, not in seam-metrics.frozen.json) counts note starts
+only in `off_grid_notes_after_pre1`; it is the exception that spec FR-006 names, and no stored result holds the old number. Part A (US1) wires the existing MG-877 entry point
 `theory::checkCadencesDefinitionsV2` (include/midigenesis/theory/checkers_cadence_v2.h) and the MG-890 option
 `CadenceOptions::voiceSeparation` (include/midigenesis/theory/checkers_harmony.h:66-72) into `studio theory check`
 (src/cli/studio/studio_theory.cpp, cadence family at lines 300-320; input kind from `realisationOf`, line 112;

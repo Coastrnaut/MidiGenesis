@@ -37,6 +37,12 @@ Read from these sentences by the builder on 2026-12-31 (reversible):
 - `key_differs` needs a chord map: without one no chord-map key is used, so the source is `no_chord_map`.
 - `not_applicable_reason` is the reason of the mode without a finding, the realised one first; where the entry holds for the whole
   mode (no key, no chord map), that one.
+- Counting note starts only gives `off_grid_notes_after_pre1` another number for the same song where notes end off the grid (gate 2's copy:
+  79 before, 0 now). What does that do to stored reports? → Nothing holds the old number. The count belongs to the version 2 entry point
+  of MG-877, and before this feature no command, tool or experiment called it, only the test core.r6_theory_v2_checkers, which doesn't read the
+  number. Searched on 2026-12-31: docs, scripts, src, include, and tests folder by folder; no fixture, golden or research result has
+  the field. Not searched: run folders outside the repository, where no program on main could have written it. So the old way of counting
+  isn't kept under a version. The scope, the subtypes and the findings don't depend on the number.
 
 ### Session 2026-12-22
 
@@ -165,7 +171,10 @@ change to G major before its second phrase end gives that phrase end PAC in G (D
   finding.
 - **FR-005**: A test MUST assert the chord-map mode's per-phrase-end key lookup on a modulating passage (NA-0922).
 - **FR-006**: No metric value, registry row, seam rule, frozen checker code path or CHART input changes; the seam metrics'
-  calls to the checker are untouched. Changing MG-756's count of HC at a boundary, or what `seam.cadence_at_boundary`
+  calls to the checker are untouched. One exception among the checker files, outside the frozen list of the seam metrics: the version 2
+  cadence entry point of MG-877 counts only note starts in `off_grid_notes_after_pre1`, where it also counted ends. The off-grid entries of
+  the voice report keep counting both. Should a stored result with the old number turn up, the old count comes back under its own
+  version. Changing MG-756's count of HC at a boundary, or what `seam.cadence_at_boundary`
   means, **needs a research or owner ruling** and is not planned here. The routing of "three individual metrics"
   (NA-0937) does not name the three metrics; it **needs a research ruling** to name them and is not planned here.
 - **FR-007**: Offline, deterministic, Qt-free core; no provider call.
