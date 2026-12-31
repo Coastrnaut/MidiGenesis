@@ -73,6 +73,8 @@
 #   c68ea6ee8f39868920d28a76b075c3f1071840edd2b53e09bec9c0c98780d548
 # Re-pinned: the window Merge from branch covers its question of the same name (MG-5350). Earlier value of resources/ux/ia-catalogue.json:
 #   9cc7616c74064593c5d3e669993c1fd3f51f8dc4216661979b0be27b28fe94ef
+# Re-pinned: the Provider studio covers its question "Is this the same Claude account?" (MG-1302, found by the short check of gate 39). Earlier value of resources/ux/ia-catalogue.json:
+#   d53f54e80c73f7a6c1f42a36a7888c0017c5973e764ad7391fd03a0b8a513ff3
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
 cmake_minimum_required(VERSION 3.25)
@@ -99,7 +101,7 @@ set(want
     "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
     "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
     "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
-    "resources/ux/ia-catalogue.json=d53f54e80c73f7a6c1f42a36a7888c0017c5973e764ad7391fd03a0b8a513ff3")
+    "resources/ux/ia-catalogue.json=9b33309618b3230876b2c0db0becb369517bf695d1daffc70354a0a334e2f1dc")
 set(bad "")
 set(equal 0)
 foreach(pair IN LISTS want)
