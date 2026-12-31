@@ -26,12 +26,14 @@ public:
     fac::SendOutcome send(const StructuredRequest& req, const fs::path& attemptDir) override {
         fac::SendOutcome o;
         if (auto off = offlineRefusal(f_.offline)) {  // MG-4227: Offline chosen in the studio while the run goes; nothing starts
+            o.reachedModel = false;
             o.response.failure = makeFailure(FailureKind::PolicyRefused, off->code, off->message);
             return o;
         }
         // MG-4116: a run lasts hours and Claude Code updates itself: the check belongs to the program file, so it is asked
         // again when the file changed since the last song. A refusal starts nothing; the runner stops the run on it.
         if (auto x = factoryProgramRefusal(f_.program, version_, f_.effort)) {
+            o.reachedModel = false;
             o.response.failure = makeFailure(FailureKind::PolicyRefused, x->code, x->message);
             return o;
         }
@@ -69,7 +71,7 @@ public:
             if (const std::string now = cliArgvSha256(args); !planned.empty() && now != planned)
                 return makeFailure(FailureKind::PolicyRefused, "factory.argv_mismatch",
                                    "the command line differs from the approved plan (planned " + planned + ", now " + now +
-                                       "); read the plan and approve it again with `factory consent --run DIR --plan-sha256 SHA`; nothing was sent");
+                                       "); nothing was sent now");  // MG-5375: the run adds what helps, with the songs
             // MG-4562, MG-4852: another song could not be stored, STOP, PAUSE, the window's Stop, a withdrawn consent ... since the
             // runner booked this one. Last, because the checks above take a moment, so that no other check follows it.
             if (look)

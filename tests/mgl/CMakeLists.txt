@@ -724,6 +724,13 @@ foreach(_mg4160 IN ITEMS fill rest rename same)
              "-DREPO=${PROJECT_SOURCE_DIR}" -DMODE=${_mg4160} -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl/mg4160_part_edits.cmake")
     set_tests_properties(cli.mg4160.${_mg4160} PROPERTIES PASS_REGULAR_EXPRESSION "mg4160 ${_mg4160}: OK" TIMEOUT 600)
 endforeach()
+# MG-5373: the rename warning comes from the names, once, and says what the stable mode keeps (specs/5373-*).
+foreach(_mg5373 IN ITEMS ac01_only_renames:unchanged ac03_names_all:renamed ac04_help_and_warning:help)
+    string(REGEX MATCH "^(.*):(.*)$" _ "${_mg5373}")
+    add_test(NAME backlog.mg_5373.${CMAKE_MATCH_1} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_MGL_OUT}/mg5373"
+             "-DREPO=${PROJECT_SOURCE_DIR}" -DMODE=${CMAKE_MATCH_2} -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl/mg5373_rename_warning.cmake")
+    set_tests_properties(backlog.mg_5373.${CMAKE_MATCH_1} PROPERTIES PASS_REGULAR_EXPRESSION "mg5373 ${CMAKE_MATCH_2}: OK" TIMEOUT 600)
+endforeach()
 # MG-5271: patch and fill save the plan and the project together: a failed save leaves both as before (specs/5271-*), and so that
 # a stop between the two can be made good, the real command is stopped as soon as the plan is new.
 foreach(_mg5271 IN ITEMS project plan same whole)
