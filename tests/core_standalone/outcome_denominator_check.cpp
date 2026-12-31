@@ -12,6 +12,7 @@
 #include <memory>
 #include <set>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "midigenesis/ai/batch_send.h"
@@ -120,6 +121,37 @@ int partTally() {
     CHECK(classifyUnitOutcome(unit("a", failed(FailureKind::MalformedResponse, "stream.incomplete"), true, false)) == OutcomeGroup::UncertainHeld);
     CHECK(classifyUnitOutcome(unit("a", okReply(), true, false)) == OutcomeGroup::AnsweredNoMusic);
 
+    // FR-003 (2026-12-31): a timeout after sending, then an offline retry. The song is in one group, and the first request stays listed.
+    {
+        UnitOutcome again = unit("a", failed(FailureKind::Offline, "net.offline"), false, false);
+        again.earlier = {unit("", failed(FailureKind::Timeout, "api.timeout"), true, false), unit("", failed(FailureKind::RateLimited, "http.429", 429), true, false)};
+        const auto held = tallyOutcomes({"a", "b"}, {again, unit("b", failed(FailureKind::ServerError, "http.500", 500), true, false)});
+        CHECK(held.ok() && held->units.at(OutcomeGroup::RefusedBeforeSend) == std::vector<std::string>{"a"} && held->counts.at(OutcomeGroup::UncertainHeld) == 1);
+        CHECK(held->heldFailures.size() == 2 && held->heldFailures[0].name == "a" && held->heldFailures[0].kind == FailureKind::Timeout &&
+              held->heldFailures[0].code == "api.timeout" && held->heldFailures[1].name == "b");
+        again.earlier.clear();  // the planted old rule: only the last attempt is looked at
+        const auto lastOnly = tallyOutcomes({"a"}, {again});
+        CHECK(lastOnly.ok() && lastOnly->heldFailures.empty());
+    }
+    // The caller knows that the request may have been processed, whatever the kind says (stopped by Offline while it ran).
+    {
+        UnitOutcome stopped = unit("a", failed(FailureKind::Offline, "net.offline"), false, false);
+        CHECK(classifyUnitOutcome(stopped) == OutcomeGroup::RefusedBeforeSend);
+        stopped.uncertain = true;
+        CHECK(classifyUnitOutcome(stopped) == OutcomeGroup::UncertainHeld);
+        const auto held = tallyOutcomes({"a"}, {stopped});
+        CHECK(held.ok() && held->heldFailures.size() == 1 && held->heldFailures[0].kind == FailureKind::Offline);
+    }
+    // FR-004: the words, always over the plan.
+    CHECK(outcomeSummary(t.value(), "song", "songs") == "12 songs planned, 8 kept, 1 earlier or last request may have been charged.");
+    CHECK(keptShareText(t.value()) == "8 of 12 kept, 4 of them mock");
+    {
+        const auto one = tallyOutcomes({"a"}, {unit("a", okReply(), true, true)});
+        CHECK(one.ok() && outcomeSummary(one.value(), "song", "songs") == "1 song planned, 1 kept, 0 earlier or last requests may have been charged.");
+        CHECK(keptShareText(one.value()) == "1 of 1 kept");
+    }
+    CHECK(std::string(kAnsweredNoMusicWords) == "No usable music: the provider refused, or its answer had none.");
+
     // Bounds: 1 and 10,000 units add up; 0 and 10,001 are refused.
     for (int n : {1, 10000}) {
         const auto p = names(n);
@@ -153,6 +185,22 @@ int partTally() {
     CHECK(bt.ok() && tallyMeetsPlan(bt.value(), 4, 1));
     CHECK(bt->counts.at(OutcomeGroup::UncertainHeld) == 1 && bt->units.at(OutcomeGroup::UncertainHeld)[0] == "b-3");
     CHECK(bt->counts.at(OutcomeGroup::AnsweredNoMusic) == 1 && bt->counts.at(OutcomeGroup::NotAttempted) == 1);
+    // FR-006 (2026-12-31): the provider says that these two were not processed, so neither is held. Without a result it is.
+    BatchCollected ended;
+    ended.ok = true;
+    for (const auto& [name, kind, code] : {std::tuple("b-1", FailureKind::Cancelled, "batch.canceled"), std::tuple("b-2", FailureKind::Timeout, "batch.expired")}) {
+        BatchItemOutcome item;
+        item.name = name;
+        item.response = failed(kind, code);
+        ended.items.push_back(item);
+    }
+    BatchItemOutcome gone;
+    gone.name = "b-3";
+    gone.missing = true;
+    ended.items.push_back(gone);
+    const auto et = tallyBatch(ended, names(3, "b"), {});
+    CHECK(et.ok() && et->units.at(OutcomeGroup::Cancelled) == std::vector<std::string>{"b-1"} && et->units.at(OutcomeGroup::RefusedBeforeSend) == std::vector<std::string>{"b-2"});
+    CHECK(et->units.at(OutcomeGroup::UncertainHeld) == std::vector<std::string>{"b-3"} && et->heldFailures.size() == 1 && et->heldFailures[0].code == "batch.missing");
     BatchCollected pending;
     pending.pending = true;
     CHECK(tallyBatch(pending, names(4, "b"), {}).error().code == "outcome.tally_invalid");
