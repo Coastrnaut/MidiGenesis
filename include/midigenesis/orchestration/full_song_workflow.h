@@ -176,6 +176,11 @@ struct FullSongOptions {
     std::function<void(const StudyWindow& w, const DraftCheck& check)> onDraftChecked;
     // MG-3019: called when a stage starts, after each batch of parts and when it ends. Empty = no call and no clock reading.
     std::function<void(const StageProgress& progress)> onStage;
+    // MG-3028: the caller's cancel check, asked before every part starts (before the time check) and once before the
+    // review. Once it answers true no further part starts; the parts not started are cancelled and the report carries
+    // cancelStop. A part that was already sent finishes, with its repairs. The check is asked from the threads that
+    // write the parts, by one at a time. Empty = never cancelled; nothing sets it yet.
+    std::function<bool()> cancelRequested;
 };
 
 struct StageReport {
@@ -232,6 +237,11 @@ struct TimeStop {
     std::optional<int> lastCompleteSection;
     std::vector<RemainingWindow> remaining;  // plan order
 };
+// MG-3028: what a cancel kept and what it left, in the time stop's shape: the complete sections, the last playable one and
+// the parts not written because of the cancel (cancelled, plan order). Parts refused for other reasons keep their own
+// outcome and are not listed.
+inline constexpr const char* kCancelStopCritique = "skipped_cancel";
+using CancelStop = TimeStop;
 
 // MG-4432: a planned bar range of one track that the song does not have. Reasons: the constants in `missing`.
 struct MissingPart {
@@ -293,6 +303,8 @@ struct FullSongReport {
     std::vector<FsdWindowCounts> fsdWindows;  // MG-1144: window order; not in toJson
     // MG-1631: set when the time limit stopped the stages (JSON time_stop only then); the review stage did not run.
     std::optional<TimeStop> timeStop;
+    // MG-3028: set when the caller's cancel check stopped parts (JSON cancel_stop only then); the review stage did not run.
+    std::optional<CancelStop> cancelStop;
     // MG-4274: parts of the proposed draft (the newest version the review kept, else the final draft) that another engine wrote
     // or that are silent; only bars an engine was asked for, never those of a provider or of a part not written. Not in toJson.
     std::vector<gen::EngineSwap> engineSwaps;

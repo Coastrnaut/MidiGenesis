@@ -7,6 +7,7 @@
 #include <chrono>
 #include <cmath>
 #include <iterator>
+#include <memory>
 #include <mutex>
 #include <utility>
 
@@ -333,15 +334,15 @@ Json FullSongReport::toJson() const {
     // MG-4432: only when something is missing or was left empty, so the report of a complete song keeps its bytes.
     if (songOutcome(*this) != SongOutcome::Complete || !leftEmpty.empty()) addSongOutcome(j, *this);
     j["basis"] = kMeasurementBasis;
-    if (timeStop) {  // MG-1631: only after a time stop, so other reports keep their bytes
+    auto stopJson = [](const TimeStop& stop) {
         Json t = Json::object();
-        t["message"] = timeStop->message;
+        t["message"] = stop.message;
         Json cs = Json::array();
-        for (int c : timeStop->completeSections) cs.push(Json(c));
+        for (int c : stop.completeSections) cs.push(Json(c));
         t["complete_sections"] = cs;
-        t["last_complete_section"] = timeStop->lastCompleteSection ? Json(*timeStop->lastCompleteSection) : Json();
+        t["last_complete_section"] = stop.lastCompleteSection ? Json(*stop.lastCompleteSection) : Json();
         Json rem = Json::array();
-        for (const auto& r : timeStop->remaining) {
+        for (const auto& r : stop.remaining) {
             Json o = Json::object();
             o["section"] = r.section;
             o["track"] = r.track;
@@ -352,8 +353,10 @@ Json FullSongReport::toJson() const {
             rem.push(o);
         }
         t["remaining"] = rem;
-        j["time_stop"] = t;
-    }
+        return t;
+    };
+    if (timeStop) j["time_stop"] = stopJson(*timeStop);        // MG-1631: only after a time stop, so other reports keep their bytes
+    if (cancelStop) j["cancel_stop"] = stopJson(*cancelStop);  // MG-3028: only after a cancel
     return j;
 }
 
@@ -430,6 +433,27 @@ private:
     std::atomic<bool> stopped_{false};
     std::mutex mutex_;
     std::map<std::string, std::string> codes_;
+};
+
+// MG-3028: the caller's cancel check. The parts run on several threads: it is asked by one at a time, and never again once
+// it has answered true.
+class CancelCheck {
+public:
+    explicit CancelCheck(std::function<bool()> asked) : asked_(std::move(asked)) {}
+    bool ask() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        hit_ = hit_ || (asked_ && asked_());
+        return hit_;
+    }
+    bool hit() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return hit_;
+    }
+
+private:
+    std::function<bool()> asked_;
+    std::mutex mutex_;
+    bool hit_ = false;
 };
 
 // Wraps the provider of one window: sends nothing once the song has stopped, and stops the song on a refusal. A tool
@@ -677,6 +701,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     if (options.variant != WorkflowVariant::Offline)
         if (auto no = ai::privateRefusal(ai::SongContent::askedIn(privateMarks))) return *no;
     SharedBudget budget(options.budget, options.clock);  // MG-1631: the time limit counts from the start of the compose
+    auto cancel = std::make_shared<CancelCheck>(options.cancelRequested);  // MG-3028
     gen::ComposeReport made;
     auto ref = gen::composeSong(options.request ? *options.request : referenceStudyRequest(), &made);
     if (!ref.ok()) return R::fail("orch.fullsong.reference", ref.error().message);
@@ -916,6 +941,16 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                             return Error{"orch.parallel.budget_time", "the time limit of " + std::to_string(limit) + " ms was reached before this part started"};
                         return inner(b, shared);
                     };
+                // MG-3028: the caller's cancel check is asked first; once it answers true no further part starts. A part that was
+                // already sent finishes with its repairs: the shared budget itself is not cancelled.
+                if (options.cancelRequested)
+                    for (auto& job : jobs)
+                        job.work = [inner = std::move(job.work), cancel](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
+                            if (cancel->ask()) {
+                                return Error{"orch.parallel.cancelled", "the compose was cancelled before this part started"};
+                            }
+                            return inner(b, shared);
+                        };
                 ParallelOptions po;
                 po.workers = options.workers;
                 po.storeJobCandidates = false;  // the merged draft is the stage's durable result
@@ -973,6 +1008,32 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         }
     }
 
+    // ---- MG-3028: cancel stop record (the parts written before the cancel stay on the drafts) ----
+    if (cancel->hit()) {
+        CancelStop cs;
+        std::map<int, bool> complete;
+        for (const auto& w : windows) {
+            const WindowReport& r = records[w.key];
+            auto [it, fresh] = complete.emplace(w.section, true);
+            (void)fresh;
+            if (r.outcome != JobOutcome::Merged && r.outcome != JobOutcome::Analysis) it->second = false;
+            // Only what the cancel stopped: a part that was not asked for after a declined request is cancelled too (MG-1370).
+            if (r.outcome == JobOutcome::Cancelled && r.errorCode != kSongStoppedCode) {
+                const char* stage = (w.kind == TaskKind::Harmony || w.kind == TaskKind::Motif) ? "foundation"
+                                    : (w.kind == TaskKind::Bass || w.kind == TaskKind::Rhythm)  ? "rhythm"
+                                                                                                : "orchestration";
+                cs.remaining.push_back({w.section, w.track, w.fromBar, w.toBar, stage, w.key});
+            }
+        }
+        if (!cs.remaining.empty()) {
+            for (const auto& [section, done] : complete)
+                if (done) cs.completeSections.push_back(section);
+            if (!cs.completeSections.empty()) cs.lastCompleteSection = cs.completeSections.back();
+            cs.message = "the compose was cancelled; it stopped before the next part";
+            report.cancelStop = std::move(cs);
+        }
+    }
+
     // MG-4274: what the generator said holds for the windows it filled; a provider's window and one not written have no engine.
     report.engineSwaps = gen::engineSwaps(made);
     for (const auto& w : windows) {
@@ -993,6 +1054,13 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     if (report.timeStop) {  // MG-1631: no review after a time stop
         report.critiqueStop = kTimeStopCritique;
         report.critiqueDetail = "the review stage did not run: the time limit was reached";
+        if (options.critiqueRounds > 0) {
+            progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
+            progress.end(0, static_cast<std::size_t>(options.critiqueRounds), 0);
+        }
+    } else if (report.cancelStop || cancel->ask()) {  // MG-3028
+        report.critiqueStop = kCancelStopCritique;
+        report.critiqueDetail = "the review stage did not run: the compose was cancelled";
         if (options.critiqueRounds > 0) {
             progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
             progress.end(0, static_cast<std::size_t>(options.critiqueRounds), 0);
