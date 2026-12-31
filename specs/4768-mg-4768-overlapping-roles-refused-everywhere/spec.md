@@ -19,6 +19,17 @@ a pair is refused before any call. Its check runs only on a route that nothing i
 
 No plan of the product is known to have such a pair, so this is a missing guard and not a proven double charge.
 
+## Clarifications
+
+### Session 2026-12-25 (autonomous defaults, recorded as reversible decisions)
+
+- Q: Is a pair refused or run one after the other? → A: Refused when both name the same bars as their own, because one answer would be paid for
+  and lost. Run one after the other when only a ringing note reaches into the next window (FR-001, FR-004).
+- Q: When is a whole song checked? → A: Once, over all stages, before anything is stored, so that no stage has been paid for (FR-002).
+- Q: Do two tasks of different stages for the same bars of a part count in a whole song? → A: Yes; the later would write over the paid work of
+  the earlier (FR-002).
+- Q: May a caller switch the check off? → A: Only a test inside the program (FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A whole song with overlapping tasks costs nothing (Priority: P1)
@@ -76,7 +87,8 @@ Every way of running role tasks side by side checks them first, also one that is
 - **FR-001**: Every run of role tasks side by side MUST refuse, before any task starts, two writing tasks whose parts and bars intersect, with
   `orch.schedule.overlap` and a message that names both roles and tasks, the shared parts and the bars. The check MUST sit in the one place that
   every such run passes.
-- **FR-002**: The whole-song composition MUST check the bars of all its tasks, over all stages, before it stores a draft or makes a request.
+- **FR-002**: The whole-song composition MUST check the bars of all its tasks, over all stages together, before it stores a draft or makes a
+  request. Bars that a note only rings into are not a window's own bars.
 - **FR-003**: Tasks that only read MUST NOT count.
 - **FR-004**: Two windows of one part whose own bars differ and whose declared bars meet only because a note rings on MUST run one after the
   other and MUST NOT be refused. A song without such windows MUST be composed exactly as before.
