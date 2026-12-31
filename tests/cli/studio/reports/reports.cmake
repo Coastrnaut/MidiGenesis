@@ -47,6 +47,7 @@ mg_reports_test(backlog.mg_3048.ac02_false_lineage_refused song_lineage_check li
 mg_reports_test(backlog.mg_3014.ac01_decision_and_change_apart proposal_change_check pairs)
 mg_reports_test(backlog.mg_3014.ac02_planted_collapse_rejected proposal_change_check apart)
 mg_reports_test(backlog.mg_3014.ac03_surfaces_agree proposal_change_check surfaces)
+mg_reports_test(backlog.cap_0227.ac03_phrase_links_source_roles song_lineage_check roles "${CMAKE_CURRENT_BINARY_DIR}/song_lineage_roles")  # MG-1628
 mg_reports_test(backlog.mg_3050.ac01_proposal_states stale_parts_check proposals)
 mg_reports_test(backlog.mg_3050.ac02_conflicting_stale_refused stale_parts_check accept)
 mg_reports_test(backlog.mg_3050.ac03_merge_flags_dependent_parts stale_parts_check merge_flags)
