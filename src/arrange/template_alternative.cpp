@@ -73,7 +73,7 @@ Status writeTemplateAlternativeFile(const std::string& path, const std::string& 
     if (path.empty()) return Status::fail("template.no_path", "choose a file name for the alternative");
     std::error_code ec;
     const auto target = pathFromUtf8(path);
-    if (std::filesystem::exists(target, ec) || (!openSongPath.empty() && isSameFile(target, pathFromUtf8(openSongPath))))
+    if (std::filesystem::exists(target, ec) || (!openSongPath.empty() && mayBeSameFile(target, pathFromUtf8(openSongPath))))
         return Status::fail("template.file_exists", "'" + path + "' already exists; the alternative is never written over a file");
     if (auto s = checkAdaptationStorable(song, a); !s.ok()) return s;
     if (!hasPrivateMarks(song)) return saveProject(path, a.result);

@@ -3,13 +3,16 @@
 // the studio monitor and the experiment controller see the same records. Exit codes: 0 ok, 2 usage, 3 file problem,
 // 7 refused (the error names why: revision.lease, revision.stale_generation, revision.stale_parent, ...).
 #include <chrono>
+#include <cstdint>
 #include <iostream>
+#include <limits>
 #include <map>
 #include <string>
 #include <vector>
 
 #include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/option_number.h"
 #include "midigenesis/workspace/experiment_controller.h"
 #include "midigenesis/workspace/revision_store.h"
 
@@ -35,6 +38,8 @@ int refuse(const Error& e) {
     std::cerr << "error: [" << e.code << "] " << e.message << "\n";
     return io ? exitcode::kIo : exitcode::kRefused;
 }
+
+constexpr auto kMaxGeneration = static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max());
 
 int print(const Json& j) {
     std::cout << j.dump(1) << "\n";
@@ -78,13 +83,14 @@ int runRevisionsCommand(int argc, char** argv) {
         else if (a.rfind("--", 0) == 0) return revisionsUsage();
         else pos.push_back(a);
     }
+    if (opt.count("generation"))  // MG-4870: a number is read whole
+        if (const auto n = readWhole("--generation", opt["generation"], 0, kMaxGeneration); !n.ok()) {
+            std::cerr << "error: [" << n.error().code << "] " << n.error().message << "\n";
+            return exitcode::kUsage;
+        }
     auto generation = [&]() -> std::optional<std::int64_t> {
         if (!opt.count("generation")) return std::nullopt;
-        try {
-            return std::stoll(opt["generation"]);
-        } catch (const std::exception&) {
-            return std::nullopt;
-        }
+        return static_cast<std::int64_t>(readWhole("--generation", opt["generation"], 0, kMaxGeneration).value());
     };
     const std::string holder = opt.count("holder") ? opt["holder"] : std::string();
 

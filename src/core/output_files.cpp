@@ -17,7 +17,7 @@ namespace mg {
 
 namespace fs = std::filesystem;
 
-std::string outputClash(const std::vector<NamedFile>& given, const std::vector<NamedFile>& inputs) {
+std::string outputClash(const std::vector<NamedFile>& given, const std::vector<NamedFile>& inputs, FileIdentityQuestion ask) {
     std::vector<NamedFile> outputs = given;
     std::error_code ec;
     for (const auto& out : given)
@@ -28,17 +28,19 @@ std::string outputClash(const std::vector<NamedFile>& given, const std::vector<N
     struct Seen {
         NamedFile file;
         fs::path path;
-        bool exists = false;
+        bool exists = false, known = true;  // known: the disk could say both
         std::uintmax_t size = 0;
         std::string lowerName{};
     };
-    const auto look = [&ec](const std::vector<NamedFile>& files) {
+    const auto look = [](const std::vector<NamedFile>& files) {
         std::vector<Seen> all;
         for (const auto& f : files) {
             if (f.path.empty()) continue;
             Seen s{f, pathFromUtf8(f.path)};
-            s.exists = fs::exists(s.path, ec);
-            if (s.exists) s.size = fs::file_size(s.path, ec);
+            std::error_code asked, sized;
+            s.exists = fs::exists(s.path, asked);
+            if (s.exists) s.size = fs::file_size(s.path, sized);
+            s.known = !asked && !sized;
             s.lowerName = pathToUtf8(fullPathName(s.path));
             for (char& c : s.lowerName)
                 if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
@@ -46,17 +48,23 @@ std::string outputClash(const std::vector<NamedFile>& given, const std::vector<N
         }
         return all;
     };
-    const auto same = [](const Seen& a, const Seen& b) {
-        if (a.exists && b.exists ? a.size != b.size : a.lowerName != b.lowerName) return false;
-        return isSameFile(a.path, b.path);
+    const auto compared = [ask](const Seen& a, const Seen& b) {
+        if (!ask && a.known && b.known && (a.exists && b.exists ? a.size != b.size : a.lowerName != b.lowerName)) return SameFile::No;
+        return compareFiles(a.path, b.path, ask);
+    };
+    const auto unknown = [](const NamedFile& x, const NamedFile& y) {  // MG-4870: never guessed
+        return "cannot tell whether " + x.what + " and " + y.what + " are one file: " + x.path + "; nothing was written";
     };
     const auto written = look(outputs), read = look(inputs);
     for (const auto& out : written)
         for (const auto& in : read)
-            if (same(out, in)) return out.file.what + " is " + in.file.what + ": " + out.file.path + "; nothing was written";
+            if (const auto s = compared(out, in); s != SameFile::No)
+                return s == SameFile::Unknown ? unknown(out.file, in.file) : out.file.what + " is " + in.file.what + ": " + out.file.path + "; nothing was written";
     for (std::size_t i = 0; i < written.size(); ++i)
         for (std::size_t k = i + 1; k < written.size(); ++k)
-            if (same(written[i], written[k]))
+            if (const auto s = compared(written[i], written[k]); s == SameFile::Unknown)
+                return unknown(written[k].file, written[i].file);
+            else if (s == SameFile::Yes)
                 return written[i].file.what + " and " + written[k].file.what + " are the same file: " + written[k].file.path + "; nothing was written";
     return {};
 }
@@ -257,7 +265,7 @@ Status writeFilesTogether(const std::vector<FileToWrite>& files, const ReplaceFa
     }
     for (std::size_t i = 0; i < set.size(); ++i)
         for (std::size_t k = i + 1; k < set.size(); ++k)
-            if (isSameFile(set[i].target, set[k].target))
+            if (mayBeSameFile(set[i].target, set[k].target))
                 return Status::fail("io.same_file", "'" + set[i].name + "' and '" + set[k].name + "' are the same file; no file was changed");
 
     const auto cleanUp = [&set] {

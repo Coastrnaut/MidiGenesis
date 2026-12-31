@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/option_number.h"
 #include "midigenesis/orchestration/pairwise_judge.h"
 #include "midigenesis/workspace/store.h"
 #include "option_table.h"
@@ -79,10 +80,16 @@ int runJudgeCommand(int argc, char** argv) {
         else return judgeFail(2, "--policy must be tie or escalate");
     }
     if (opts.count("escalate-to")) policy.escalateTo = opts["escalate-to"];
-    if (opts.count("seed")) policy.labelSeed = std::stoull(opts["seed"]);
+    if (opts.count("seed")) {  // MG-4870: a number is read whole
+        const auto n = readWhole("--seed", opts["seed"]);
+        if (!n.ok()) return judgeFail(2, n.error().message);
+        policy.labelSeed = n.value();
+    }
     double threshold = orch::kDefaultFlipThreshold;
     if (opts.count("threshold")) {
-        threshold = std::stod(opts["threshold"]);
+        const auto t = readNumber("--threshold", opts["threshold"]);
+        if (!t.ok()) return judgeFail(2, t.error().message);
+        threshold = t.value();
         if (!(threshold >= 0.0 && threshold <= 1.0)) return judgeFail(2, "--threshold must be in [0, 1]");
     }
 

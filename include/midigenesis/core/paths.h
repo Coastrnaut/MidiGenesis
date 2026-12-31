@@ -13,6 +13,9 @@
 
 namespace mg {
 
+// The answer about two names (MG-4870). Unknown: the system could not say; a place that guards a file counts it as Yes.
+enum class SameFile { No, Yes, Unknown };
+
 // Exact: components compare byte for byte. Insensitive: ASCII letters compare without case (other bytes exactly).
 enum class CaseRule { Exact, Insensitive };
 
@@ -57,10 +60,35 @@ inline bool throughDanglingLink(const std::filesystem::path& target) {
 }
 }  // namespace detail
 
+// Whether a folder at or above `target` is the folder `dir`, by the file system's identity: a network path or a mapped drive
+// is another spelling of the same place. Existing links in `target` are resolved first, so a link inside `dir` that points
+// outside is outside. A `target` that does not exist yet is judged by the folders above it. Unknown when `dir` or the
+// nearest existing folder cannot be examined; folders further up that cannot (a server's name) are passed. Never throws.
+inline SameFile compareFolders(const std::filesystem::path& target, const std::filesystem::path& dir) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    if (!fs::exists(dir, ec)) return ec ? SameFile::Unknown : SameFile::No;
+    const fs::path full = fs::absolute(target, ec);
+    if (ec) return SameFile::Unknown;
+    fs::path at = fs::weakly_canonical(full, ec);
+    if (ec || at.empty()) at = full.lexically_normal();
+    for (bool nearest = true; !at.empty();) {
+        const bool there = fs::exists(at, ec);
+        const bool same = there && !ec && fs::equivalent(at, dir, ec);
+        if (same && !ec) return SameFile::Yes;
+        if (nearest && ec) return SameFile::Unknown;
+        nearest = nearest && !there;
+        const fs::path parent = at.parent_path();
+        if (parent == at) break;
+        at = parent;
+    }
+    return SameFile::No;
+}
+
 // True when `target` is `dir` itself or lies under it. Both are made absolute (against the current folder) and
 // weakly canonical (existing links resolved, so a link inside `dir` that points outside is outside), then compared
 // component by component; empty components of `dir` (a trailing separator) are skipped. Never throws. MG-1093b: a
-// path through a dangling link (or a chain over 40 links) is outside.
+// path through a dangling link (or a chain over 40 links) is outside. MG-4870: names that differ are asked by identity too.
 inline bool isInsideDir(const std::filesystem::path& target, const std::filesystem::path& dir, CaseRule rule) {
     namespace fs = std::filesystem;
     std::error_code ec;
@@ -70,7 +98,7 @@ inline bool isInsideDir(const std::filesystem::path& target, const std::filesyst
     auto ti = t.begin();
     for (auto di = d.begin(); di != d.end(); ++di, ++ti) {
         if (di->empty()) continue;
-        if (ti == t.end() || !detail::samePathComponent(*ti, *di, rule)) return false;
+        if (ti == t.end() || !detail::samePathComponent(*ti, *di, rule)) return compareFolders(target, dir) == SameFile::Yes;
     }
     return true;
 }
@@ -209,21 +237,33 @@ inline bool holdsByIdentity(const std::filesystem::path& t, const std::filesyste
     return detail::identityHolds(t, dir) || detail::identityInside(t, dir);
 }
 
-// MG-1387: true when both names mean one file; every check that an output is not its own input uses this. Two existing
-// files: the file system's identity decides (hard and symbolic links are followed). Exactly one exists: only the same
-// full name counts, because another spelling of it would exist too. Neither exists: the full names are compared by
-// caseRuleAt (ASCII letters). Never throws.
-inline bool isSameFile(const std::filesystem::path& x, const std::filesystem::path& y) {
+// Asks the file system whether two existing names are one file; `ec` is set when it cannot say. Only a test gives another one.
+using FileIdentityQuestion = bool (*)(const std::filesystem::path&, const std::filesystem::path&, std::error_code&);
+
+// MG-1387, MG-4870: whether both names mean one file. Two existing files: the file system's identity decides (hard and
+// symbolic links, network paths and short names are followed). Exactly one exists: only the same full name counts, because
+// another spelling of it would exist too. Neither exists: the full names are compared by caseRuleAt (ASCII letters). When a
+// name cannot be examined or the identity is not known, an equal full name is Yes and any other one Unknown. Never throws.
+inline SameFile compareFiles(const std::filesystem::path& x, const std::filesystem::path& y, FileIdentityQuestion ask = nullptr) {
     namespace fs = std::filesystem;
-    std::error_code ec;
-    const bool haveX = fs::exists(x, ec), haveY = fs::exists(y, ec);
+    std::error_code ex, ey, ec;
+    const bool haveX = fs::exists(x, ex), haveY = fs::exists(y, ey);
+    bool known = !ex && !ey;
     if (haveX && haveY) {
-        const bool same = fs::equivalent(x, y, ec);
-        if (!ec) return same;  // unreadable identity: the names are the best answer left
+        const bool same = ask ? ask(x, y, ec) : fs::equivalent(x, y, ec);
+        if (!ec) return same ? SameFile::Yes : SameFile::No;
+        known = false;
     }
     const fs::path fx = fullPathName(x);
-    return detail::samePathComponent(fx, fullPathName(y), haveX != haveY ? CaseRule::Exact : caseRuleAt(fx));
+    if (detail::samePathComponent(fx, fullPathName(y), haveX != haveY ? CaseRule::Exact : caseRuleAt(fx))) return SameFile::Yes;
+    return known ? SameFile::No : SameFile::Unknown;
 }
+
+// Known to be one file.
+inline bool isSameFile(const std::filesystem::path& x, const std::filesystem::path& y) { return compareFiles(x, y) == SameFile::Yes; }
+
+// One file, or not known: every check that keeps an output from replacing a file that is read uses this (MG-4870).
+inline bool mayBeSameFile(const std::filesystem::path& x, const std::filesystem::path& y) { return compareFiles(x, y) != SameFile::No; }
 
 // The nearest folder at or above `start` (absolute, lexically normal) that holds a regular file named `marker`.
 // io.not_found when the file-system root is reached without one (or `start` cannot be made absolute).

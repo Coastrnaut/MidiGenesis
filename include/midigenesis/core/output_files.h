@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/result.h"
 
@@ -21,8 +22,9 @@ struct NamedFile {
 // Empty when every output is a file of its own. Otherwise the reason to refuse, for the first output that is an input
 // ("--out is the plan: song.mgl; nothing was written") or another output. One file under another spelling, a hard
 // link or a symbolic link counts as the same (isSameFile). An empty path is skipped; the .bak that an output would leave is
-// "the backup of --project". Writes nothing.
-std::string outputClash(const std::vector<NamedFile>& outputs, const std::vector<NamedFile>& inputs);
+// "the backup of --project". When the system cannot say whether two are one file, that is a reason too (MG-4870); only a
+// test gives `ask`. Writes nothing.
+std::string outputClash(const std::vector<NamedFile>& outputs, const std::vector<NamedFile>& inputs, FileIdentityQuestion ask = nullptr);
 
 // MG-5327: why a command may not write MIDI to `out`, or empty when it may: the name ends in .mgproj, .mgl or .mgchart (in any
 // case), or the file that is there now is a MidiGenesis project whatever its name (its first bytes say so; a damaged one counts), or

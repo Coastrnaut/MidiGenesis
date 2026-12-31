@@ -641,7 +641,7 @@ int cmdDiff(const Args& a) {
 int cmdFormat(const Args& a) {
     if (a.positional.size() != 1) return usage("format takes exactly one PLAN");
     if (a.has("check") && a.has("out")) return usage("--check and --out cannot be combined");
-    if (a.has("out") && isSameFile(pathFromUtf8(a.get("out")), pathFromUtf8(a.positional[0]))) {  // MG-1716
+    if (a.has("out") && mayBeSameFile(pathFromUtf8(a.get("out")), pathFromUtf8(a.positional[0]))) {  // MG-1716
         std::cerr << "error: --out is the input file '" << a.positional[0] << "'; format never overwrites the plan it reads\n";
         return code(CliExit::Usage);
     }
@@ -1147,7 +1147,7 @@ int cmdTransitions(const Args& a) {
     if (a.has("out")) {
         const fs::path out = pathFromUtf8(a.get("out"));
         for (const auto& f : files)
-            if (isSameFile(out, f)) {
+            if (mayBeSameFile(out, f)) {
                 std::cerr << "error: --out is the input file '" << pathToUtf8(f) << "'; transitions never writes over a plan it reads\n";
                 return code(CliExit::Usage);
             }
@@ -1523,7 +1523,7 @@ int cmdRegisters(const Args& a) {
         if (o.seeds.empty() || o.seeds.size() > mgl::kMaxRegisterSeeds) return usage("--seeds must be 1 to 3 comma-separated decimal integers");
     }
     const std::string& plan = a.positional[0];
-    if (a.has("out") && isSameFile(pathFromUtf8(plan), pathFromUtf8(a.get("out")))) {  // MG-4755: links count too
+    if (a.has("out") && mayBeSameFile(pathFromUtf8(plan), pathFromUtf8(a.get("out")))) {  // MG-4755, MG-4870: links and network paths count too
         std::cerr << "error registers.same_path: --out must name a new file; the planner never overwrites the plan '" << plan << "'\n";
         return code(CliExit::Validation);
     }

@@ -9,12 +9,14 @@
 #include <sstream>
 #include <map>
 #include <set>
+#include <limits>
 #include <string>
 #include <vector>
 
 #include "midigenesis/ai/arm_envelope.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/option_number.h"
 #include "midigenesis/core/output_files.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_check.h"
@@ -138,11 +140,9 @@ int cmdPost(int argc, char** argv) {
     o.dialect = *dialect;
     if (p.has("kind")) o.kind = p.one("kind");
     if (p.has("parent-attempt")) {
-        try {
-            o.parentAttempt = std::stoi(p.one("parent-attempt"));
-        } catch (...) {
-            return usageError("--parent-attempt takes a number");
-        }
+        const auto n = readWhole("--parent-attempt", p.one("parent-attempt"), 0, static_cast<std::uint64_t>(std::numeric_limits<int>::max()));  // MG-4870
+        if (!n.ok()) return usageError(n.error().message);
+        o.parentAttempt = static_cast<int>(n.value());
     }
     o.author = p.one("author");
     o.reason = p.one("reason");

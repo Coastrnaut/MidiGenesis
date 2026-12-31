@@ -305,7 +305,7 @@ Result<Composition> loadSong(const std::string& path) {
 std::string pathProblem(const std::string& path, const std::vector<std::string>& read, bool replace, bool mayReplace) {
     const fs::path file = pathFromUtf8(path);
     for (const auto& r : read)
-        if (isSameFile(file, pathFromUtf8(r))) return path + " is the song itself or the layout; choose another file";
+        if (mayBeSameFile(file, pathFromUtf8(r))) return path + " is the song itself or the layout; choose another file";
     std::error_code ec;
     if (fs::is_directory(file, ec)) return path + " is a folder";
     if (fs::exists(file, ec) && !replace) return path + (mayReplace ? " exists; --replace writes over it" : " exists and is not written over; choose another name");
@@ -381,7 +381,7 @@ int cmdExport(const cli::ParsedOptions& p) {
     if (value("layout").find_first_of("./\\") != std::string::npos) read.push_back(value("layout"));
     for (const auto& path : {out, report})
         if (const std::string problem = path.empty() ? path : pathProblem(path, read, replace, dir.empty()); !problem.empty()) return lanesFail(exitcode::kIo, problem);
-    if (!out.empty() && !report.empty() && isSameFile(pathFromUtf8(out), pathFromUtf8(report)))
+    if (!out.empty() && !report.empty() && mayBeSameFile(pathFromUtf8(out), pathFromUtf8(report)))
         return lanesFail(exitcode::kIo, "--out and --report name the same file");
 
     // The music comes last: then a file that --replace writes over never has to be put back.
@@ -445,7 +445,7 @@ int cmdAlbum(const cli::ParsedOptions& p) {
     for (const auto& f : files.value()) paths.push_back(pathToUtf8(folder / pathFromUtf8(f.name)));
     if (!report.empty())
         for (const auto& path : paths)
-            if (isSameFile(pathFromUtf8(path), pathFromUtf8(report))) return undo("--report names a song of the album");
+            if (mayBeSameFile(pathFromUtf8(path), pathFromUtf8(report))) return undo("--report names a song of the album");
     if (!report.empty()) paths.push_back(report);
     for (const auto& path : paths)
         if (const std::string problem = pathProblem(path, read, false, false); !problem.empty()) return undo(problem);

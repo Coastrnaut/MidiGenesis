@@ -33,6 +33,7 @@
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/option_number.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
@@ -103,6 +104,14 @@ struct Args {
         return it == opts.end() ? d : it->second;
     }
 };
+
+// MG-4870: a whole-number option, its whole text or a usage refusal.
+Result<std::uint64_t> wholeOption(const Args& a, const std::string& name, std::uint64_t lowest = 0,
+                                  std::uint64_t highest = std::numeric_limits<std::uint64_t>::max()) {
+    auto n = readWhole("--" + name, a.get(name), lowest, highest);
+    if (!n.ok()) return Error{"ws.cli.usage", n.error().message};
+    return n;
+}
 
 // RP-178 F6-01/F6-02 (+F2-03): one option table per command (the usage lines name them). An unknown option, or a
 // value option without a value ("--out" at the end, "--title --json"), is refused with exit 2 before anything is
@@ -448,11 +457,9 @@ int cmdHistory(Ctx& c, const Args& a) {
     if (a.positional.size() != 1) return usage(c.err);
     std::size_t limit = 20;
     if (a.has("limit")) {
-        try {
-            limit = static_cast<std::size_t>(std::stoull(a.get("limit")));
-        } catch (...) {
-            return refuse(c, {"ws.cli.usage", "--limit must be a number from 1 to 1000"}, kExitUsage);
-        }
+        const auto n = wholeOption(a, "limit", 1, 1000);
+        if (!n.ok()) return refuse(c, n.error(), kExitUsage);
+        limit = static_cast<std::size_t>(n.value());
     }
     auto store = openReadOnly(a.positional[0]);
     if (!store.ok()) return refuse(c, store.error());
@@ -746,7 +753,10 @@ int cmdValidate(Ctx& c, const Args& a) {
 // One way: `target` is `dir` or lies inside it (import and restore, which never replace a folder, and the first export
 // check). MG-4721: the shared mg::isInsideDir with the case rule of mg::overlapsDir (links resolved, case ignored on
 // Windows and wherever the drive ignores it or cannot tell).
-bool insideDir(const fs::path& target, const fs::path& dir) { return mg::isInsideDir(target, dir, mg::overlapCaseRule(target, dir)); }
+// MG-4870: names that differ are asked by the folders themselves (a network path, a mapped drive); a place that cannot be examined counts as inside.
+bool insideDir(const fs::path& target, const fs::path& dir) {
+    return mg::isInsideDir(target, dir, mg::overlapCaseRule(target, dir)) || mg::compareFolders(target, dir) != SameFile::No;
+}
 
 // MG-4721: an export target that holds the workspace (DIR lies inside it) is refused like one inside it.
 bool holdsDir(const fs::path& target, const fs::path& dir) { return mg::overlapsDir(target, dir) && !insideDir(target, dir); }
@@ -1290,13 +1300,9 @@ std::optional<std::uint64_t> freeBytesAt(const std::string& dir) {
 
 Result<std::uint64_t> minFreeFrom(const Args& a) {
     if (!a.has("min-free-mb")) return kDefaultMinFreeBytes;
-    try {
-        const auto mb = std::stoull(a.get("min-free-mb"));
-        if (mb > (1ull << 30)) throw std::out_of_range("too large");
-        return static_cast<std::uint64_t>(mb) * 1024ull * 1024ull;
-    } catch (...) {
-        return Result<std::uint64_t>::fail("ws.cli.usage", "--min-free-mb must be a number of MiB");
-    }
+    const auto mb = wholeOption(a, "min-free-mb", 0, 1ull << 30);
+    if (!mb.ok()) return mb.error();
+    return mb.value() * 1024ull * 1024ull;
 }
 
 // MG-4050: the write guard's facts and recheck (integrity plus the full history check; a refusal for damage names the
@@ -1446,11 +1452,9 @@ int cmdImport(Ctx& c, const Args& a) {
     const fs::path target = pathFromUtf8(dir);
     std::uint64_t seed = 1;
     if (a.has("seed")) {
-        try {
-            seed = std::stoull(a.get("seed"));
-        } catch (...) {
-            return refuse(c, {"ws.cli.usage", "--seed must be a non-negative integer"}, kExitUsage);
-        }
+        const auto n = wholeOption(a, "seed");
+        if (!n.ok()) return refuse(c, n.error(), kExitUsage);
+        seed = n.value();
     }
     std::optional<LegacyFormat> format;
     if (!a.positional.empty()) {
@@ -1980,12 +1984,9 @@ int cmdLibrary(Ctx& c, const std::vector<std::string>& args) {
     };
     int depth = 4;
     if (a.has("depth")) {
-        try {
-            depth = std::stoi(a.get("depth"));
-        } catch (...) {
-            depth = 0;
-        }
-        if (depth < 1 || depth > 8) return refuse(c, {"ws.cli.usage", "--depth must be 1..8"}, kExitUsage);
+        const auto n = wholeOption(a, "depth", 1, 8);
+        if (!n.ok()) return refuse(c, n.error(), kExitUsage);
+        depth = static_cast<int>(n.value());
     }
 
     if (verb == "rebuild") {
@@ -2074,13 +2075,9 @@ int cmdLibrary(Ctx& c, const std::vector<std::string>& args) {
     if (verb == "list") {
         std::vector<LibraryEntry> shown = idx.entries;
         if (a.has("recent")) {
-            std::size_t n = 10;
-            try {
-                n = static_cast<std::size_t>(std::stoul(a.get("recent")));
-            } catch (...) {
-                return refuse(c, {"ws.cli.usage", "--recent must be a number"}, kExitUsage);
-            }
-            shown = recentEntries(idx, n);
+            const auto n = wholeOption(a, "recent");
+            if (!n.ok()) return refuse(c, n.error(), kExitUsage);
+            shown = recentEntries(idx, static_cast<std::size_t>(n.value()));
         }
         if (c.json) {
             Json j = Json::object();
@@ -2407,11 +2404,9 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         if (!a.has("mgl") || !a.has("id") || !a.has("base")) return albumUsage(c.err);
         std::uint64_t seed = 1;
         if (a.has("seed")) {
-            try {
-                seed = std::stoull(a.get("seed"));
-            } catch (...) {
-                return refuse(c, {"ws.cli.usage", "--seed must be a number"}, kExitUsage);
-            }
+            const auto n = wholeOption(a, "seed");
+            if (!n.ok()) return refuse(c, n.error(), kExitUsage);
+            seed = n.value();
         }
         auto read = readLegacy(a.get("mgl"), LegacyFormat::Mgl, seed, gen::EngineMode::Default, gen::EngineFamily::Declared, {}, !a.has("no-guard-pad-bass"));  // MG-1544
         if (!read.ok()) return refuse(c, read.error());
@@ -2762,6 +2757,25 @@ int cmdCompose(Ctx& c, const Args& a) {
             return refuse(c, {"ws.cli.usage", "--time-limit takes whole seconds from 1 to 604800; nothing was written"}, kExitUsage);
         o.budget.maxWallMs = static_cast<std::int64_t>(seconds) * 1000;
     }
+    // MG-4870: every number is read whole before the brief, the song or any file is opened.
+    std::optional<std::uint64_t> seed;
+    std::optional<double> tempo;
+    if (a.has("seed")) {
+        const auto n = wholeOption(a, "seed");
+        if (!n.ok()) return refuse(c, n.error(), kExitUsage);
+        seed = n.value();
+    }
+    if (a.has("tempo")) {
+        const auto t = readNumber("--tempo", a.get("tempo"));
+        if (!t.ok()) return refuse(c, {"ws.cli.usage", t.error().message}, kExitUsage);
+        if (!(t.value() >= 40 && t.value() <= 200)) return refuse(c, {"ws.cli.usage", "--tempo must lie in 40..200 BPM"}, kExitUsage);  // the composer's limits
+        tempo = t.value();
+    }
+    if (a.has("rounds")) {
+        const auto n = wholeOption(a, "rounds", 0, static_cast<std::uint64_t>(orch::kMaxWorkflowCritiqueRounds));
+        if (!n.ok()) return refuse(c, n.error(), kExitUsage);
+        o.critiqueRounds = static_cast<int>(n.value());
+    }
     gen::ComposeRequest req = orch::referenceStudyRequest();
     const bool custom = a.has("preset") || a.has("seed") || a.has("tempo") || a.has("key") || a.has("form") || a.has("title") || a.has("brief");
     // MG-1399: a song written from a brief has its own title; only the reference study itself keeps the reference title.
@@ -2776,8 +2790,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         auto brief = briefOption(a.get("brief"));
         if (!brief.ok()) return refuse(c, brief.error(), kExitUsage);
         // --preset and --tempo win over the brief, but keep what else it states; the tempo also sets how many bars its length takes.
-        if (a.has("tempo"))
-            if (const double t = std::strtod(a.get("tempo").c_str(), nullptr); t >= 40 && t <= 200) brief.value().tempo = t;
+        if (tempo) brief.value().tempo = *tempo;
         auto request = composer::requestFromBrief(brief.value(), req.seed, a.has("preset") ? a.get("preset") : std::string(), &tempoNote);
         if (!request.ok()) return refuse(c, request.error(), kExitUsage);
         req = std::move(request).take();
@@ -2789,46 +2802,35 @@ int cmdCompose(Ctx& c, const Args& a) {
     } else if (custom) {
         if (auto p = gen::findPreset(a.has("preset") ? a.get("preset") : req.preset); p.ok()) title = p.value().name + " song";
     }
-    try {
-        if (a.has("preset") && !a.has("brief")) {
-            req.preset = a.get("preset");
-            req.roles.clear();
-            req.strategyOverride.clear();
-            req.tempo.reset();
-            req.key.reset();
-            if (auto gp = gen::findGenreProfile(req.preset)) {
-                const auto pr = gen::profileRequest(gp.value(), req.seed);
-                req.meterNumerator = pr.meterNumerator;
-                req.meterDenominator = pr.meterDenominator;
-            } else {
-                req.meterNumerator = 4;
-                req.meterDenominator = 4;
-            }
+    if (a.has("preset") && !a.has("brief")) {
+        req.preset = a.get("preset");
+        req.roles.clear();
+        req.strategyOverride.clear();
+        req.tempo.reset();
+        req.key.reset();
+        if (auto gp = gen::findGenreProfile(req.preset)) {
+            const auto pr = gen::profileRequest(gp.value(), req.seed);
+            req.meterNumerator = pr.meterNumerator;
+            req.meterDenominator = pr.meterDenominator;
+        } else {
+            req.meterNumerator = 4;
+            req.meterDenominator = 4;
         }
-        if (a.has("seed")) req.seed = std::stoull(a.get("seed"));
-        if (a.has("tempo")) {
-            const double t = std::stod(a.get("tempo"));
-            if (!(t >= 40 && t <= 200)) return refuse(c, {"ws.cli.usage", "--tempo must lie in 40..200 BPM"}, kExitUsage);  // the composer's limits
-            req.tempo = t;
-        }
-        if (a.has("key")) {
-            const std::string k = a.get("key");
-            const auto colon = k.find(':');
-            auto tonic = theory::pitchClassFromName(k.substr(0, colon));
-            if (!tonic.ok()) return refuse(c, {"ws.cli.usage", "--key must be NOTE[:scale], e.g. D:minor"}, kExitUsage);
-            req.key = KeySignature{tonic.value(), colon == std::string::npos ? "major" : k.substr(colon + 1)};
-        }
-        if (a.has("form")) {
-            req.form = a.get("form");
-            req.sections.clear();
-        }
-        req.title = a.has("title") ? a.get("title") : title;
-        if (a.has("rounds")) o.critiqueRounds = std::stoi(a.get("rounds"));
-    } catch (const std::exception&) {
-        return refuse(c, {"ws.cli.usage", "--seed, --tempo and --rounds take numbers"}, kExitUsage);
     }
-    if (o.critiqueRounds < 0 || o.critiqueRounds > orch::kMaxWorkflowCritiqueRounds)
-        return refuse(c, {"ws.cli.usage", "--rounds must lie in 0..3"}, kExitUsage);
+    if (seed) req.seed = *seed;
+    if (tempo) req.tempo = *tempo;
+    if (a.has("key")) {
+        const std::string k = a.get("key");
+        const auto colon = k.find(':');
+        auto tonic = theory::pitchClassFromName(k.substr(0, colon));
+        if (!tonic.ok()) return refuse(c, {"ws.cli.usage", "--key must be NOTE[:scale], e.g. D:minor"}, kExitUsage);
+        req.key = KeySignature{tonic.value(), colon == std::string::npos ? "major" : k.substr(colon + 1)};
+    }
+    if (a.has("form")) {
+        req.form = a.get("form");
+        req.sections.clear();
+    }
+    req.title = a.has("title") ? a.get("title") : title;
     if (custom) o.request = req;
     const std::string dir = a.positional[0];
     auto opened = openExistingForWrite(dir, c.err);

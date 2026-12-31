@@ -14,6 +14,7 @@
 
 #include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/option_number.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/experiment_controller.h"
@@ -52,6 +53,41 @@ int fail(const Error& e) {
     const bool plan = e.code == "experiment.plan" || e.code == "experiment.cycle" || e.code == "experiment.dangling" ||
                       e.code == "experiment.predicate" || e.code == "experiment.duplicate";
     return fail(io ? exitcode::kIo : plan ? exitcode::kValidation : exitcode::kRefused, "[" + e.code + "] " + e.message);
+}
+
+// MG-4870: the numbers of `report` and `run`, each read whole. Empty, or why they are refused.
+std::string hoursFrom(const std::map<std::string, std::string>& opt, ReportInput& in) {
+    const auto read = [&](const char* name, auto& field) {
+        const auto it = opt.find(name);
+        if (it == opt.end()) return std::string();
+        const auto v = readNumberFromZero(std::string("--") + name, it->second);
+        if (!v.ok()) return v.error().message;
+        field = v.value();
+        return std::string();
+    };
+    std::string why = read("engineer-hours", in.engineerHours);
+    if (why.empty()) why = read("elapsed-hours", in.elapsedHours);
+    if (why.empty()) why = read("qa-hours", in.qaHours);
+    return why;
+}
+
+std::string limitsFrom(const std::map<std::string, std::string>& opt, RunOptions& o) {
+    if (const auto it = opt.find("workers"); it != opt.end()) {
+        const auto n = readWhole("--workers", it->second, 1, 2);
+        if (!n.ok()) return n.error().message;
+        o.limits.maxWorkers = static_cast<int>(n.value());
+    }
+    if (const auto it = opt.find("budget"); it != opt.end()) {
+        const auto v = readNumberFromZero("--budget", it->second);
+        if (!v.ok()) return v.error().message;
+        o.budgetSeconds = v.value();
+    }
+    if (const auto it = opt.find("reserve"); it != opt.end()) {
+        const auto v = readNumberFromZero("--reserve", it->second);
+        if (!v.ok()) return v.error().message;
+        o.reserveSeconds = v.value();
+    }
+    return {};
 }
 
 // Reads supplied observations: DIR/<input_sha256>.json, mg.experiment.observation/1 with the step's input digest.
@@ -149,13 +185,7 @@ int runLifecycleCommand(int argc, char** argv) {
         if (pos.empty()) return lifecycleUsage();
         ReportInput in;
         for (const auto& p : pos) in.workspaces.push_back(pathFromUtf8(p));
-        try {
-            if (opt.count("engineer-hours")) in.engineerHours = std::stod(opt["engineer-hours"]);
-            if (opt.count("elapsed-hours")) in.elapsedHours = std::stod(opt["elapsed-hours"]);
-            if (opt.count("qa-hours")) in.qaHours = std::stod(opt["qa-hours"]);
-        } catch (const std::exception&) {
-            return fail(exitcode::kUsage, "hours must be numbers");
-        }
+        if (const std::string why = hoursFrom(opt, in); !why.empty()) return fail(exitcode::kUsage, why);
         std::string ids = get("starting-strict");
         for (std::size_t s = 0; !ids.empty() && s <= ids.size();) {
             const auto c = ids.find(',', s);
@@ -170,24 +200,17 @@ int runLifecycleCommand(int argc, char** argv) {
     }
     if (sub == "run") {
         if (pos.size() != 1 || get("workspace").empty() || get("observations").empty()) return lifecycleUsage();
+        RunOptions o;
+        if (const std::string why = limitsFrom(opt, o); !why.empty()) return fail(exitcode::kUsage, why);  // before any file is read
         auto pj = readJson(pathFromUtf8(pos[0]));
         if (!pj.ok()) return fail(pj.error());
         auto plan = parsePlan(pj.value());
         if (!plan.ok()) return fail(plan.error());
-        RunOptions o;
         o.catalogueRoot = pathFromUtf8(get("catalogue"));
         o.memoryRoot = pathFromUtf8(get("memory-root"));
         o.rulesStamp = get("rules-stamp");
         if (o.rulesStamp.empty())
             if (auto e = platform::getEnv("MG_RULES_STAMP"); e && !e->empty()) o.rulesStamp = *e;
-        try {
-            if (opt.count("workers")) o.limits.maxWorkers = std::stoi(opt["workers"]);
-            if (opt.count("budget")) o.budgetSeconds = std::stod(opt["budget"]);
-            if (opt.count("reserve")) o.reserveSeconds = std::stod(opt["reserve"]);
-        } catch (const std::exception&) {
-            return fail(exitcode::kUsage, "workers, budget and reserve must be numbers");
-        }
-        if (o.limits.maxWorkers < 1 || o.limits.maxWorkers > 2) return fail(exitcode::kUsage, "use 1 or 2 workers");
         const fs::path ws = pathFromUtf8(get("workspace"));
         auto probe = machineProbe(ws.has_parent_path() ? ws.parent_path() : fs::current_path(), pathFromUtf8(get("tokens")),
                                   flags.count("token-held") > 0);

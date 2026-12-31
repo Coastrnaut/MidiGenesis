@@ -63,6 +63,7 @@
 #include "midigenesis/composer/song_text.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/loop_region.h"
+#include "midigenesis/core/option_number.h"
 #include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
@@ -1263,7 +1264,7 @@ int cmdAnalyze(const Args& a) {
 }
 
 // MG-1387: the shared rule for two names as typed (UTF-8).
-bool sameFile(const std::string& x, const std::string& y) { return isSameFile(pathFromUtf8(x), pathFromUtf8(y)); }
+bool sameFile(const std::string& x, const std::string& y) { return mayBeSameFile(pathFromUtf8(x), pathFromUtf8(y)); }  // MG-4870
 
 // MG-1387: "-18.21", "none" without a value; a value that rounds to zero has no sign.
 std::string twoDecimals(const std::optional<double>& v) {
@@ -1644,7 +1645,11 @@ int campaignExit(const Error& e) {
 
 int cmdCampaign(const Args& a) {
     evo::CampaignOptions opt;
-    if (a.has("max-jobs")) opt.maxJobs = std::stoi(a.get("max-jobs"));
+    if (a.has("max-jobs")) {  // MG-4870: a number is read whole
+        const auto n = readWhole("--max-jobs", a.get("max-jobs"), 0, static_cast<std::uint64_t>(std::numeric_limits<int>::max()));
+        if (!n) return fail(2, n.error().message);
+        opt.maxJobs = static_cast<int>(n.value());
+    }
     const auto joined = [](const std::vector<std::string>& codes) {
         std::string t;
         for (const auto& c : codes) t += (t.empty() ? "" : ",") + c;
@@ -3708,7 +3713,11 @@ int cmdPipeline(const Args& a) {
     if (!text) return fail(3, text.error().message);
     auto p = gen::parsePipelineText(text.value());
     if (!p) return fail(4, "[" + p.error().code + "] " + p.error().message);
-    if (a.has("seed")) p.value().seed = std::stoull(a.get("seed"));
+    if (a.has("seed")) {  // MG-4870: a number is read whole
+        const auto n = readWhole("--seed", a.get("seed"));
+        if (!n) return fail(2, n.error().message);
+        p.value().seed = n.value();
+    }
     // MG-1544: the document's key or the switch; a new song (no --project) has the guard, a project keeps its own setting.
     bool guard = p.value().guardPadBass.value_or(!a.has("project"));
     if (auto st = readPadBassGuard(a, guard, p.value().oneNoteRiff); !st) return fail(2, "[" + st.error().code + "] " + st.error().message);
