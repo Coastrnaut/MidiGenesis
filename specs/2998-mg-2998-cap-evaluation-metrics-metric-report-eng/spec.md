@@ -22,6 +22,18 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 
 - Q: Is the sum rule a requirement? → A: Yes: for every metric, eligible + missing + not scored MUST equal the table's row count (FR-003); repair from the independent reader (reader acac, 2026-12-23, coverage.md CHK002).
 
+### Session 2026-12-31
+
+Research's sentences of 2026-12-26 (group QUY) are taken over into FR-002 and FR-004.
+
+- Q: What is a number inside a reason? → A: digits, with a decimal part if there is one. "0 eighth pair(s), at least 4 needed" and
+  "3 eighth pair(s), at least 4 needed" are one reason.
+- Q: Does the schema get a new number for the new header line? → A: no, it stays `mg.metrics_batch.coverage/1`: the feature isn't recorded
+  yet and no reader of the file exists.
+- Q: How does a person check that a report and a table belong together? → A: by the SHA-256 of the table file, with any program that
+  computes one; the summary of the run names it too (`out.sha256`).
+- Q: And letter case, or `--coverage` against `--list` and the maps? → A: MG-4870's list, not here.
+
 ## User Scenarios & Testing *(mandatory)*
 
 When many songs are scored at once, the table shows a value or a reason per song and metric, but nobody can see per metric
@@ -57,9 +69,12 @@ unknown) and the most frequent reason seen with its count.
 ### Functional Requirements
 
 - **FR-001**: The batch scoring MUST accept an opt-in coverage report output.
-- **FR-002**: The report MUST hold one line per registered metric in registry order: metric id, eligible, missing, not scored, failure condition (verbatim) and most frequent unknown reason with its count (ties broken by the reason text).
+- **FR-002**: The report MUST hold one line per registered metric in registry order: metric id, eligible, missing, not scored, failure condition (verbatim) and most frequent unknown reason with its count. Reasons that differ only
+  in their numbers count as one reason. The report shows its smallest text and the count of the whole group; ties between groups go to
+  the smaller text.
 - **FR-003**: Counts MUST be derived from the same rows as the table, so they agree with the table's status columns. For every metric, eligible + missing + not scored MUST equal the table's row count.
-- **FR-004**: The report MUST carry the table's scorer digest, the row count and the unit (songs or windows), so it pairs with its table.
+- **FR-004**: The report carries the table's scorer digest, the row count, the unit and `# table_sha256 <hex>`, the SHA-256 of the exact table
+  bytes of the same run. A report whose table_sha256 differs from the table beside it belongs to another run.
 - **FR-005**: Without the request, every output stays byte-identical; no metric value, registry row, CHART input or stored song changes; offline.
 
 ### Key Entities

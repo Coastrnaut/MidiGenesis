@@ -38,3 +38,18 @@ T006/T007 (tests) and T004/T005 (CLI) touch different files and can run in paral
 ## Strategy and splits
 
 One feature, about 2.5 h, no split. GUI coverage view: a separate studio window split.
+
+## Phase 5: 59eda7c72e and research's sentences of 2026-12-26 (built 2026-12-31 on feat/night-group-4)
+
+- [ ] T010 Time of the report on 100 songs, under 5% of the batch (backlog.mg_2998.sc03_time; from 59eda7c72e, SC-003).
+- [ ] T011 The report with `--part drums --window-bars` (cli.metrics_batch B11; from 59eda7c72e).
+- [ ] T012 Neither file left when one can't be written, one file for both refused (cli.metrics_batch B11 and studio_metrics_batch.cpp; from
+  59eda7c72e).
+- [ ] T013 [US1] Six songs with 0, 0, 1, 1, 2 and 3 eighth pairs and three songs with another reason: the six win, count 6, text of the 0
+  (coverage-units in tests/cli/studio/metrics_batch/metrics_batch_check.cpp). Wrong program it catches: a tally by raw text (2, and the
+  other reason would win).
+- [ ] T014 [US1] cli.metrics_batch B12: the report's table_sha256 is the table's, in song and window mode; the report of a second list beside
+  the first table is refused by the same check. Wrong programs it catches: no line; the hash of something other than the file.
+- [ ] T015 [US1] The tally and the header line in src/analysis/metrics_batch.cpp, the caller in src/cli/studio/studio_metrics_batch.cpp.
+- [ ] T016 Run the feature and regression regexes in a build (feature regex now `^backlog\.mg_2998\.`). Way in: `studio metrics batch --coverage`.
+  No golden changes; generated lists to renew: none (the catalogue text of `--coverage` stays).
