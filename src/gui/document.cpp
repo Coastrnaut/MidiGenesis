@@ -1940,12 +1940,17 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
 
 const ws::RecoveryScan* StudioDocument::recoveryScan() const { return scan_.get(); }
 
-static QString rescueText(ws::WorkspaceService& service, const ws::RevisionId& exported) {
+static QString rescueText(ws::WorkspaceService& service, const std::optional<ws::RevisionId>& exported) {
     const auto note = ws::rescueNote(service, exported);
     return note.ok() ? qs(note->text) : QObject::tr("What stays only in the song folder could not be counted: %1").arg(qs(note.error().message));
 }
 
-QString StudioDocument::rescueNoteText() const { return ws_ ? rescueText(*ws_->service, ws_->bridge->head().revision.id) : QString(); }
+QString StudioDocument::rescueNoteText() const {
+    if (!ws_) return {};
+    // A change that could not be stored is in the file, but in no version: then the last stored version is another one too.
+    const bool stored = !ws_->autosave->hasPending();
+    return rescueText(*ws_->service, stored ? std::optional(ws_->bridge->head().revision.id) : std::nullopt);
+}
 
 const ws::DraftReopenReport* StudioDocument::reopenedDraft() const {
     return ws_ && ws_->reopenedDraft.acceptedRevision == ws_->bridge->head().revision.id ? &ws_->reopenedDraft : nullptr;

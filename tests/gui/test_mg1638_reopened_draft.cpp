@@ -1,7 +1,7 @@
 // MG-1638 (CAP-0229 AC-3) in the studio window (offscreen, real song folders in a temporary folder): a broken saved song text
 // opens as a draft in the editor with one notice, and the song that opens is the accepted version; an unreadable draft is said
 // in a writable window too and its bytes stay; an applied plan is no unsaved draft; the notice ends with a newer version; a
-// switch of branch shows that branch's own draft. No model, no network, no provider.
+// switch of branch shows that branch's own draft and its own notice, and none that isn't true there. No model, no network, no provider.
 #include "mg_test_main.h"
 #include <QDir>
 #include <QFileInfo>
@@ -221,6 +221,84 @@ private slots:
         said = draftNotices(w);
         QVERIFY(said.size() == 1 && said[0].happened.find("it compiles but is not accepted yet") != std::string::npos);
         QVERIFY(said[0].count == 1);
+    }
+
+    // The notice of a draft that can't be read belongs to its branch: it goes with a switch and comes back with the branch, until
+    // the person dismisses it.
+    void unreadableNoticeFollowsItsBranch() {
+        QTemporaryDir tmp;
+        const QDir d(tmp.path());
+        const QString song = d.filePath("song.mgworkspace");
+        withSong(song, [&](ws::WorkspaceService& s) {
+            twoVersions(s);
+            QVERIFY(s.createBranch("idea", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+            QVERIFY(s.checkpoint("main", ws::CheckpointReason::Manual, std::string("{not json"), ws::Actor::user()).ok());
+        });
+        MainWindow w(options(d, song));
+        w.show();
+        auto said = draftNotices(w);
+        QVERIFY(said.size() == 1 && !said[0].resolved && said[0].key == "draft:unreadable");
+        QVERIFY2(w.switchBranchInteractive("idea"), qPrintable(w.statusBar()->currentMessage()));
+        said = draftNotices(w);
+        QVERIFY(said.size() == 1 && said[0].resolved);
+        QVERIFY(w.switchBranchInteractive("main"));
+        said = draftNotices(w);
+        QVERIFY(said.size() == 1 && !said[0].resolved);
+        QVERIFY2(said[0].happened.find("could not be read and was not restored") != std::string::npos, said[0].happened.c_str());
+        auto* hub = w.findChild<NotificationHub*>();
+        QVERIFY(hub && hub->center().dismiss(said[0].id));
+        QVERIFY(w.switchBranchInteractive("idea") && w.switchBranchInteractive("main"));
+        said = draftNotices(w);
+        QVERIFY(said.size() == 1 && said[0].resolved);
+    }
+
+    // The list of branches offers the one in front first: choosing it is no switch and says nothing again.
+    void branchInFrontRepeatsNothing() {
+        QTemporaryDir tmp;
+        const QDir d(tmp.path());
+        const QString song = d.filePath("song.mgworkspace");
+        withSong(song, [&](ws::WorkspaceService& s) {
+            twoVersions(s);
+            QVERIFY(ws::saveDraft(s, "main", ws::kSongTextDraftKey, kBroken).ok());
+        });
+        MainWindow w(options(d, song));
+        w.show();
+        auto said = draftNotices(w);
+        QVERIFY(said.size() == 1 && !said[0].resolved);
+        auto* hub = w.findChild<NotificationHub*>();
+        QVERIFY(hub && hub->center().dismiss(said[0].id));
+        QVERIFY(w.switchBranchInteractive("main"));
+        said = draftNotices(w);
+        QVERIFY(said.size() == 1 && said[0].resolved);
+    }
+
+    // A read-only song keeps nothing, so a typed text stays in the editor: the other branch's draft is named, not called restored.
+    void typedTextInAReadOnlySongIsNotCalledRestored() {
+        QTemporaryDir tmp, second;
+        const QDir d(tmp.path()), d2(second.path());
+        const QString song = d.filePath("song.mgworkspace"), typed = QStringLiteral("typed here");
+        withSong(song, [&](ws::WorkspaceService& s) {
+            twoVersions(s);
+            QVERIFY(s.createBranch("idea", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+            QVERIFY(ws::saveDraft(s, "idea", ws::kSongTextDraftKey, kBroken).ok());
+        });
+        MainWindow owner(options(d, song));
+        MainWindow w(options(d2, song));
+        w.show();
+        QVERIFY(!owner.document()->workspaceReadOnly() && w.document()->workspaceReadOnly());
+        QVERIFY(w.switchBranchInteractive("idea"));  // nothing typed: the draft goes into the editor
+        QCOMPARE(w.mglEditor()->planText(), QString::fromLatin1(kBroken));
+        auto said = draftNotices(w);
+        QVERIFY(said.size() == 1 && said[0].happened.find("was restored to the editor") != std::string::npos);
+        QVERIFY(w.switchBranchInteractive("main"));
+        w.mglEditor()->setPlanText(typed);
+        QVERIFY(w.switchBranchInteractive("idea"));
+        QCOMPARE(w.mglEditor()->planText(), typed);
+        said = draftNotices(w);
+        QVERIFY(said.size() == 1 && !said[0].resolved);
+        QVERIFY2(said[0].happened.find("restored to the editor") == std::string::npos, said[0].happened.c_str());
+        QVERIFY2(said[0].happened.find("The editor keeps the text you typed") != std::string::npos, said[0].happened.c_str());
+        QVERIFY(said[0].happened.find("The song you hear is version #") != std::string::npos);
     }
 };
 

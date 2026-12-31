@@ -26,8 +26,8 @@
 
 ## Split and tests
 
-- [x] CHK012 Is the studio part marked as a GUI split with its own acceptance? [Scope, Spec FR-006, US2] - met by FR-006 and US2 (split MG-1309b, its own scenarios).
-- [x] CHK013 Is the repeat-at-every-open rule for the studio warning stated? [Clarity, Spec Clarifications Q2, FR-006] - met by Clarifications Q2 and FR-006.
+- [ ] CHK012 Is it stated which feature shows the studio warning, with its own acceptance? [Scope, Spec FR-006, US2] - opened 2026-12-31: the reason was a split MG-1309b, which does not exist; FR-006 names MG-1315; closeout/converge-group-3-outside.md.
+- [ ] CHK013 Is it stated how often the studio warning is shown? [Clarity, Spec Clarifications 2026-12-31, FR-006] - opened 2026-12-31: the reason was "at every open", which the clarification of that day replaced by one notice per song and session; the same report.
 - [x] CHK014 Is the planted fault named, and are tests limited to local temporary folders? [Acceptance, Spec US1 scenario 5, FR-007] - met by US1 scenario 5 and FR-007.
 
 ## Added 2026-12-31 (open for the reader)

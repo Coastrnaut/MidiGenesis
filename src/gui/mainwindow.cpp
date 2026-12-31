@@ -297,6 +297,7 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
 namespace {
 constexpr const char* kComposeRole = "generate_compose";
 constexpr const char* kReopenedDraftNotice = "draft:reopened";  // MG-1638
+constexpr const char* kUnreadableDraftNotice = "draft:unreadable";
 // MG-4650 (FR-001): the person's limits of this chain against what the song used in all its studio windows.
 ws::SongSpan songSpanFor(const qt::ProviderChainOptions& o, const ai::BudgetLimits& l, const std::string& currency) {
     ws::SongSpan sp;
@@ -2718,25 +2719,48 @@ void MainWindow::announceOpenRefused(const QString& status) {
 
 // MG-1638: a saved song text that is not the accepted song is said once, in the notice area; a window without one adds the
 // sentence to its status line. A notice of an earlier branch ends here.
-void MainWindow::announceReopenedDraft() {
-    QTimer::singleShot(0, this, [this] {
+void MainWindow::announceReopenedDraft(bool typedTextStays) {
+    QTimer::singleShot(0, this, [this, typedTextStays] {
         endReopenedDraftNotice();
+        auto* hub = findChild<NotificationHub*>();
+        const auto postUnreadable = [&](const std::string& text) {
+            mg::shell::Notice n;
+            n.key = kUnreadableDraftNotice;
+            n.severity = mg::shell::Severity::Warning;
+            n.source = mg::shell::NoticeSource::Save;
+            n.title = tr("Saved draft not restored").toStdString();
+            n.happened = text;
+            (void)hub->center().replace(std::move(n));
+        };
+        // This session's own marks are newer than a draft it could not read, so the report of a later switch doesn't name it.
+        if (const auto left = unreadableDraftsOf_.find(doc_->activeBranchId()); hub && left != unreadableDraftsOf_.end()) {
+            unreadableDraft_ = left->second;
+            unreadableDraftsOf_.erase(left);
+            postUnreadable(unreadableDraft_);
+        }
         const auto* draft = doc_->reopenedDraft();
         if (!draft || draft->state == ws::DraftReopenState::None) return;
-        const bool unreadable = draft->state == ws::DraftReopenState::Unreadable;
-        auto* hub = findChild<NotificationHub*>();
+        std::string sentence = draft->sentence;
+        if (typedTextStays && draft->state != ws::DraftReopenState::Unreadable)
+            sentence = tr("This branch has an unsaved song-text draft. The editor keeps the text you typed instead, because nothing is "
+                          "stored in a song that is open read-only.").toStdString() + draft->songHeard;
         if (!hub) {
-            const QString now = statusBar()->currentMessage(), said = QString::fromStdString(draft->sentence);
+            const QString now = statusBar()->currentMessage(), said = QString::fromStdString(sentence);
             statusBar()->showMessage(now.isEmpty() ? said : now + QLatin1Char(' ') + said);
             return;
         }
+        if (draft->state == ws::DraftReopenState::Unreadable) {
+            unreadableDraft_ = sentence.substr(0, sentence.size() - draft->songHeard.size());
+            postUnreadable(sentence);
+            return;
+        }
         mg::shell::Notice n;
-        n.key = unreadable ? "draft:unreadable" : kReopenedDraftNotice;
+        n.key = kReopenedDraftNotice;
         n.severity = draft->state == ws::DraftReopenState::Compiles ? mg::shell::Severity::Info : mg::shell::Severity::Warning;
         n.source = mg::shell::NoticeSource::Save;
-        n.title = (unreadable ? tr("Saved draft not restored") : tr("Unsaved song text")).toStdString();
-        n.happened = draft->sentence;
-        draftNotice_ = draftNotice_ || !unreadable;
+        n.title = tr("Unsaved song text").toStdString();
+        n.happened = sentence;
+        draftNotice_ = true;
         (void)hub->center().replace(std::move(n));
     });
 }
@@ -2748,6 +2772,11 @@ void MainWindow::endReopenedDraftNotice() {
     if (draft && (draft->state == ws::DraftReopenState::Compiles || draft->state == ws::DraftReopenState::Broken)) return;
     draftNotice_ = false;
     if (auto* hub = findChild<NotificationHub*>()) (void)hub->center().resolve(kReopenedDraftNotice);
+}
+
+void MainWindow::leaveUnreadableDraft(const QString& branchId) {
+    auto* hub = findChild<NotificationHub*>();
+    if (hub && hub->center().resolve(kUnreadableDraftNotice)) unreadableDraftsOf_[branchId] = unreadableDraft_;
 }
 
 int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks, PadBassRepairs repairs) {
@@ -4329,10 +4358,15 @@ bool MainWindow::switchBranchInteractive(const QString& chosen) {
         return false;
     }
     if (shell_) (void)shell_->restoreViewSession(true);
-    if (mgl_ && !(notStored && doc_->workspaceReadOnly()) && mgl_->planText() != stored()) mgl_->setPlanText(stored());
+    const bool typedTextStays = mgl_ && notStored && doc_->workspaceReadOnly();
+    if (mgl_ && !typedTextStays && mgl_->planText() != stored()) mgl_->setPlanText(stored());
     // Also when both branches hold the same text; not when the branch chosen was in front already.
-    if (mgl_ && doc_->activeBranchId() != before) mgl_->forgetTextUndo();
-    announceReopenedDraft();  // MG-1638: this branch's own draft
+    const bool switched = doc_->activeBranchId() != before;
+    if (mgl_ && switched) mgl_->forgetTextUndo();
+    if (switched) {  // MG-1638: this branch's own draft
+        leaveUnreadableDraft(before);
+        announceReopenedDraft(typedTextStays);
+    }
     statusBar()->showMessage(tr("Active branch: %1. Work prepared for other branches stays with them.").arg(doc_->activeBranch()));
     updateSaveBadge();
     return true;

@@ -14,6 +14,10 @@
 | FR-006 | rescue_note.cpp | core (a damaged draft, also under a newer empty one) | written, not run |
 | FR-007 | `saveProjectAs`, the recovery notice and the recovery copy in src/gui/mainwindow.cpp; `rescueNoteText`, `recoveryExportNote` in src/gui/document.cpp | window (savedCopy, recoveryCopy, recoveryExport, songWithoutAFolder); that a kept edit has no note is read only | written, not run |
 
+After the outside converge (closeout/converge-group-3-outside.md, findings 1, 2, 6a and 8): the copy of a change that could not be stored
+counts the last stored version too, the empty first version alone is no warning, and FR-007 and SC-004 name the two ways a person has (T014).
+`saveProjectAs` keeps its note, although no command reaches it for a song in a song folder.
+
 Expected on the test commits: core and command line fail or do not compile on 86fbec287b; the recovery-copy case of the window fails on bfbb09ba82. The
 code is ace4fe4180, 96b60e76bb and 8da1557e34. The faults of SC-003 are not run (decision 484).
 

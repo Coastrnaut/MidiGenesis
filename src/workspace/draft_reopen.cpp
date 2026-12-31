@@ -54,7 +54,7 @@ Result<DraftReopenReport> draftReopenReport(WorkspaceService& service, std::stri
     DraftReopenReport r;
     r.acceptedRevision = shown->revision.id;
     r.acceptedSequence = shown->revision.sequence;
-    const std::string heard = " The song you hear is version #" + std::to_string(r.acceptedSequence) + ".";
+    r.songHeard = " The song you hear is version #" + std::to_string(r.acceptedSequence) + ".";
     auto checkpoint = service.latestCheckpoint(branch);
     if (!checkpoint.ok()) return checkpoint.error();
     if (!checkpoint.value() || !checkpoint.value()->draft) return r;  // None
@@ -62,7 +62,7 @@ Result<DraftReopenReport> draftReopenReport(WorkspaceService& service, std::stri
     if (!bundle.ok()) {
         r.state = DraftReopenState::Unreadable;
         r.sentence = "A saved draft could not be read and was not restored. It can hold the song text, the brief and the composer "
-                     "session. What is stored of it is kept in the song folder (" + checkpoint.value()->record.id.str() + ")." + heard;
+                     "session. What is stored of it is kept in the song folder (" + checkpoint.value()->record.id.str() + ")." + r.songHeard;
         return r;
     }
     const auto text = bundle->get(kSongTextDraftKey);
@@ -82,11 +82,11 @@ Result<DraftReopenReport> draftReopenReport(WorkspaceService& service, std::stri
         }
         r.firstError = mgl::sanitizeText(e->message, 200);
         r.sentence = "An unsaved song-text draft was restored to the editor; it does not compile (" +
-                     (r.line ? "line " + std::to_string(*r.line) + ": " : std::string()) + r.firstError + ")." + heard;
+                     (r.line ? "line " + std::to_string(*r.line) + ": " : std::string()) + r.firstError + ")." + r.songHeard;
         return r;
     }
     r.state = DraftReopenState::Compiles;
-    r.sentence = "An unsaved song-text draft was restored to the editor; it compiles but is not accepted yet." + heard;
+    r.sentence = "An unsaved song-text draft was restored to the editor; it compiles but is not accepted yet." + r.songHeard;
     return r;
 }
 

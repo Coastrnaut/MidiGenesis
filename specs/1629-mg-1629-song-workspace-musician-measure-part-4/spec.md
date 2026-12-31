@@ -62,7 +62,7 @@ first among the parts that dominate it.
 - The compact form (MG-3851): the estimate is the stored size and says the compact archive may be smaller.
 - No part reaches a fifth: the largest part alone is named as dominating.
 - Listening copies turned off: they are not counted.
-- An attached file that is missing or has no licence: the estimate is refused with the same reason, word for word, as the export.
+- An attached file that is missing or has no licence: the estimate gives the same reason, word for word, as the export, which refuses.
 
 ## Requirements *(mandatory)*
 

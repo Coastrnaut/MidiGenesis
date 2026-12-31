@@ -21,8 +21,12 @@
 - [ ] T002 [US1] Register it in tests/workspace/CMakeLists.txt as `backlog.cap_0225.ac06_rescue_warns_what_is_lost`
 - [ ] T003 [US1] tests/workspace_qt/mg3070_rescue_procedure.cpp: `not_kept` in `export` (mid, mgproj, json) and in `studio snapshot
   --project`, with the song's real counts; none in the archive export; the json export's bytes equal the stored version
-- [ ] T004 [US1] Create tests/gui/test_mg1624_window_note.cpp (offscreen, real song folder): Save As, the recovery question's Export and
-  Edit > Save Recovery Copy show one notice with the note; a copy that was not written and a song without a workspace show none
+- [ ] T004 [US1] Create tests/gui/test_mg1624_window_note.cpp (offscreen, real song folder): the recovery question's Export and
+  Edit > Save Recovery Copy, through the menu command, show one notice with the note; a copy that was not written and a song without a workspace show none
+
+- [ ] T014 [US1] After the outside converge of 2026-12-31, tests first: the copy of a change that could not be stored (another program holds
+  the song file) counts the last stored version too; the empty first version alone is no warning. In the core test and in the window test;
+  then rescue_note.h, rescue_note.cpp and `rescueNoteText` in src/gui/document.cpp
 
 ## Phase 2: User Story 1 - The person knows what a one-file rescue leaves behind (P1)
 

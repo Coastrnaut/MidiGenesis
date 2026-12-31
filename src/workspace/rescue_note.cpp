@@ -15,14 +15,21 @@ constexpr std::size_t kMaxPendingCounted = 10000;
 
 std::string counted(std::size_t n, const char* one, const char* many) { return std::to_string(n) + ' ' + (n == 1 ? one : many); }
 
+// The version every song starts with, when it holds no track.
+bool isEmptyStart(WorkspaceService& service, const RevisionRecord& r) {
+    if (!r.parents.empty()) return false;
+    const auto shown = service.snapshotAt(r.id.str());
+    return shown.ok() && shown->envelope.score.tracks.empty();
+}
+
 // "a, b and c" of the counts above zero; `total` gets their sum.
-std::string countedList(const RescueNote& n, std::size_t& total) {
+std::string countedList(const RescueNote& n, std::size_t versions, std::size_t& total) {
     std::vector<std::string> parts;
     const auto add = [&](std::size_t count, const char* one, const char* many) {
         total += count;
         if (count > 0) parts.push_back(counted(count, one, many));
     };
-    add(n.otherVersions, "other version", "other versions");
+    add(versions, "other version", "other versions");
     add(n.otherBranches, "draft or other branch", "drafts or other branches");
     add(n.savedDrafts, "saved song-text draft", "saved song-text drafts");
     add(n.pendingProposals, "pending proposal", "pending proposals");
@@ -32,7 +39,7 @@ std::string countedList(const RescueNote& n, std::size_t& total) {
 }
 }  // namespace
 
-Result<RescueNote> rescueNote(WorkspaceService& service, const RevisionId& exported) {
+Result<RescueNote> rescueNote(WorkspaceService& service, const std::optional<RevisionId>& exported) {
     RescueNote n;
     auto graph = service.graph();  // every stored version once, however long the history is
     if (!graph.ok()) return graph.error();
@@ -43,8 +50,12 @@ Result<RescueNote> rescueNote(WorkspaceService& service, const RevisionId& expor
     }
     for (const auto& p : named)
         if (!versions.count(p)) n.complete = false;  // a version that others are made from can't be found
-    versions.erase(exported.str());
+    if (exported) versions.erase(exported->str());
     n.otherVersions = versions.size();
+    std::size_t toLose = n.otherVersions;
+    if (toLose == 1)
+        for (const auto& r : graph->records())
+            if (versions.count(r.id.str()) && isEmptyStart(service, r)) toLose = 0;
     auto branches = service.branches();
     if (!branches.ok()) return branches.error();
     for (const auto& b : branches.value()) {
@@ -71,10 +82,10 @@ Result<RescueNote> rescueNote(WorkspaceService& service, const RevisionId& expor
     n.pendingProposals = pending->size();
     if (n.pendingProposals == kMaxPendingCounted) n.complete = false;
     std::size_t total = 0;
-    const std::string list = countedList(n, total);
+    const std::string list = countedList(n, toLose, total);
     if (total == 0 && n.complete) {
-        n.text = "This file holds this version's music. No other versions, saved song-text drafts or pending proposals were found in the "
-                 "song workspace; anything else there (briefs, prompts, settings) is not in this file.";
+        n.text = "This file holds this version's music. No other versions with music, saved song-text drafts or pending proposals were "
+                 "found in the song workspace; anything else there (briefs, prompts, settings) is not in this file.";
         return n;
     }
     n.text = "This file holds only this version's music.";

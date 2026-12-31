@@ -6,6 +6,7 @@
 #include <QPointer>
 #include <atomic>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <set>
@@ -493,9 +494,12 @@ private:
     // MG-4049: a song opened read-only because its file is damaged: the status bar and one notice name it and the ways on.
     void announceSongDamage();
     void announceExportFailure();  // MG-4350
-    void announceReopenedDraft();  // MG-1638
+    void announceReopenedDraft(bool typedTextStays = false);  // MG-1638; true: the editor kept a typed text instead of the draft
     void endReopenedDraftNotice();
+    void leaveUnreadableDraft(const QString& branchId);  // the notice goes with its branch
     bool draftNotice_ = false;  // one that names the version shown is in the notice area
+    std::string unreadableDraft_;                        // what it says, without the version heard
+    std::map<QString, std::string> unreadableDraftsOf_;  // of branches that were left before the person dismissed it, by id
     bool mayLoseSessionAnswer();   // MG-4399
     bool mayStopSessionRequest();
     bool askToStopRequests();      // MG-4443: that question alone; true: stop them and close
