@@ -8,7 +8,8 @@
 
 A small header beside the rule of MG-5403 answers "does this note belong to these bars" and fits new notes beside the kept ones. Every
 way in uses it for removing, writing and checking. A phrase change of a plan patch carries the number of its rule, so stored rounds are
-made again as they were. The evolution comes as a second step with its own rule number in the settings of a run.
+made again as they were. The evolution comes as a second step with its own rule number in the settings of a run. MG-5403 and this feature
+join together, never MG-5403 alone.
 
 ## Technical Context
 
@@ -26,7 +27,7 @@ made again as they were. The evolution comes as a second step with its own rule 
 
 **Performance Goals**: one comparison more for each note; no new pass over a song
 
-**Constraints**: request texts and tool descriptions for a provider stay byte-identical
+**Constraints**: request texts and tools for a provider stay byte-identical; only the patch help of four MCP tools changes (FR-010)
 
 **Scale/Scope**: 1 new header, about 12 changed files, 2 new tests
 

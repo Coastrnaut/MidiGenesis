@@ -18,4 +18,5 @@ Reading and writing a stored patch gives the same bytes.
 
 ## Settings of an evolution run (second step)
 
-`early_notes`, the same values; absent means 0.
+`earlyNotes` inside `evolution` of `campaign.json`, the same values; another value is refused with `campaign.bad_evolution`. Absent in a stored
+campaign means 0. A new campaign gets 1 and stores it.

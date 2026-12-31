@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the program `owned_bars_check` with the cases `rule`, `fit`, `patch`, `region`, `check`, `selection`, `ways`, `locks`, `stored` as `core.owned_bars.<case>` in `tests/workspace/CMakeLists.txt`, and `cli.patch_keeps_next_bar` in `tests/cli/CMakeLists.txt`
+- [ ] T001 Register the program `owned_bars_check` with the cases `rule`, `fit`, `patch`, `region`, `check`, `selection`, `ways`, `locks`, `stored`, `verb`, `evolve`, `campaign` as `core.owned_bars.<case>` in `tests/workspace/CMakeLists.txt`, and `cli.patch_keeps_next_bar` in `tests/cli/CMakeLists.txt`
 
 ## Phase 2: The shared question (blocks every story)
 
@@ -33,7 +33,7 @@
 - [ ] T010 [US2] Case `ways`: a developed motif, pipeline output, a take, a paste (replace and insert), a proposal placed on a newer version, a model's phrase (scripted): each on bar 1, bar 2 stays (AC-2) [planted: one way in left on the old rule]
 - [ ] T011 [US2] Region edits and their check in `src/generators/edit.cpp`
 - [ ] T012 [US2] `src/generators/motif_develop.cpp`, `src/generators/pipeline.cpp`, `src/workspace/take_comp.cpp`, `src/pianoroll/clipboard.cpp`, `src/workspace/stale_proposal.cpp`, `src/ai/ai.cpp`
-- [ ] T013 [US2] Verb answers in `src/ai/verb_reply.cpp` and `wholeScoreEventDiff` in `src/ai/verbs.cpp`; controllers and bends keep the tick. Add a case to the verb reply test: the reply for bar 1 without the early note of bar 2 is refused
+- [ ] T013 [US2] Verb answers in `src/ai/verb_reply.cpp` and `wholeScoreEventDiff` in `src/ai/verbs.cpp`; controllers and bends keep the tick. Case `verb` counts the early note of bar 2 that an answer for bar 1 takes away; a case in `tests/core/test_ai_verbs.cpp` answers for the bass of bars 13-16 and keeps the early first note of bar 17, and an answer that changes it is refused
 
 ## Phase 5: User Story 3 - Only early first notes are treated this way (P2)
 
@@ -59,13 +59,13 @@
 
 ## Phase 8: The evolution (second step, own rule number)
 
-- [ ] T021 [US2] Tests first: a mutation, a crossover and a refinement of bar 1 keep the early note of bar 2; a stored campaign without the number goes on with the old rule and gives the same final hash (FR-003, FR-011) in `tests/core_standalone/owned_bars_check.cpp` and the campaign tests [planted: new rule for an old campaign]
+- [ ] T021 [US2] Tests first: a mutation, a crossover and a refinement of bar 1 keep the early note of bar 2; a stored campaign without the number goes on with the old rule and gives the same final hash (FR-003, FR-011) in the cases `evolve` and `campaign` of `tests/core_standalone/owned_bars_check.cpp` and in `r7_campaign_identity_check.cpp`, whose ten values from before must hold [planted: new rule for an old campaign]
 - [ ] T022 [US2] The rule number in the settings of a run; `src/evolution/evolution.cpp`, `mutation_catalog.cpp`, `crossover_catalog.cpp`, `local_refinement.cpp`, `campaign.cpp`, `staged_campaign.cpp`, `lab_commands.cpp`
 
 ## Phase 9: Golden values and end
 
 - [ ] T023 First run: compare each changed value with research.md R6; anything else is a fault (FR-012, SC-005). New values in `tests/core_standalone/engine_that_played_check.cpp`, with the reason
-- [ ] T024 Read the diff: no request text, no tool description and no reader of songs changed (FR-009, FR-010); the prompt and tool hash tests stay green
+- [ ] T024 Read the diff: no request text, no tool of a role and no reader of songs changed (FR-009, FR-010); the prompt hash tests stay green; the tool catalogue and the census change in the four lines each that research.md R6 names
 - [ ] T025 Targeted tests: quickstart.md, the region, motif, take, clipboard, verb, critique and patch tests, the CLI, MCP and studio suites
 - [ ] T026 The owner's yes to the changed results and to running the planted faults; join together with MG-5403
 

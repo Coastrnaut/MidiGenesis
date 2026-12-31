@@ -37,7 +37,7 @@ patches. Region edits, takes and pastes store the finished song and are never ma
 - Decision: field `early_notes` in `regenerate_phrase` and `replace_motif` (both write bars again through `replaceRegion`), 0 or 1. Absent: 0 for the stored-change reader, 1 for the request reader. An absent
   value is written back as absent, so a stored patch keeps its bytes.
 - Alternative: raise `mgl_patch` to 2. Rejected: every old patch file would be refused.
-- The patch text of a provider's answer goes through the request reader. The tool descriptions do not name the field (FR-010).
+- The patch text of a provider's answer goes through the request reader. The patch help of the four MCP tools names the field (FR-010); no role of the program gets these tools.
 
 ## R5 The evolution
 
@@ -45,8 +45,14 @@ A campaign can be stopped and resumed (`campaign.cpp:500`, `staged_campaign.cpp:
 (`lab_commands.cpp`). The random draws depend on which notes are in the bars, so the rule changes every later step of a run.
 
 - Decision: a rule number in the stored settings of a run; absent means 0. The mutation, the crossover and the refinement check get the same
-  number. This is a step of its own (tasks, phase 8), written after the rest is built.
-- Until then the evolution removes by the start tick as today. The feature is not complete without it.
+  number. This is a step of its own (tasks, phase 8).
+- As built: the key is `earlyNotes` inside `evolution` of the stored campaign and of the staged campaign, 0 or 1; it is written only when
+  set. A file without it is read as "not named". Started in a new folder it gets 1, and 1 is stored. Started in a folder that already
+  holds a campaign, it takes what that campaign says. If that names nothing, the run goes by the old rule and its file keeps its bytes.
+- An operator of the catalogue sees an early first note of its bars on the line while it works; afterwards the note gets its lead back.
+  Quantizing leaves it on the line. New notes are fitted beside the kept ones as in FR-005.
+- The recorded lab protocol of the comparison benchmark keeps the old rule. The two lab reports that name their settings now name the rule
+  (`early_notes` in `lab critic-ablation` and in `refinement` of `lab critique-loop --mode a1`). A search over the whole song has no edges, so nothing changes.
 
 ## R6 Golden values
 
@@ -58,6 +64,9 @@ A campaign can be stopped and resumed (`campaign.cpp:500`, `staged_campaign.cpp:
 Expected to stay: `r1-3b32b7f5…` and `r1-9cd04806…` of `core.engine_that_played` (one plan patch each; to be looked at in the first
 run), the song hashes with 0 rounds beyond the change of MG-5403, `core.mcp_propose_candidate` (tool descriptions), `draft_review` (old rounds).
 Values that depend on the text of a patch (`patch_hash` of a new round) change, because the text names the rule; no test pins one.
+The evolution adds: `evo.evolve_small` in `tests/fixtures/regression/library_v7.txt`, if a step of that run writes at a bar line with an early
+note. The patch help adds: four lines of `tests/fixtures/mcp/interop/tools.catalog.txt` and four of the tool census. The ten values of
+`r7_campaign_identity_check` stay, because the test now starts from a campaign that is stored without a rule.
 Any other change in the first run is a fault or must be added here with its reason.
 
 ## R7 A finding outside this feature

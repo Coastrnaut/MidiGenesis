@@ -32,6 +32,10 @@ In the five compared songs no early first note sounds over the end of its own se
 - **Rationale**: inside a section these notes are whole today (46 to 64 of them in each default song with sections longer than eight
   bars). Moving them to the next part changes only the order in which notes get their ids. That would change hashes of songs that sound
   the same, and the last bar of some parts, which a paid run sees.
+- **Why the fault cannot happen there in a composed song**: `windowPatch` in `full_song_workflow.cpp` shortens a note only at the end of
+  the section and never looks at the end of the part. The last bar a part may write reaches as far as its notes sound, up to the end of
+  the section. So the check lets the whole note through. Case `parts` of `early_note_check` holds this: a note 5 ticks before an inner
+  boundary with a length of 900 stays whole.
 - **Not covered**: inside a section, when one part comes from a provider and the next from the program, the early first note still goes
   with the part before. Only the paid test tool can mix parts like this; the product composes offline.
 - **Alternatives**: every part boundary (more golden changes, no audible gain); a stored written place (exact, but changes the bytes of

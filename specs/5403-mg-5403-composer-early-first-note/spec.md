@@ -24,7 +24,9 @@
 Nobody could be asked. Each answer is the recommended one, chosen by the author; the lead can change it before the join.
 
 - Q: Does the rule also move an early first note at a part boundary inside a section (every eight bars)? → A: No. These notes are
-  whole today. Moving them would change the hash of nearly every longer song without any audible change.
+  whole today: the composer shortens a note only where its section ends, not where a part ends (research.md R2). Moving them would change
+  the hash of nearly every longer song without any audible change.
+- Q: May this feature join without MG-5404? → A: No. The two join together (lead, 2026-12-31).
 - Q: What happens to a compose that was interrupted before the change? → A: Offline composing has no "go on": a new compose starts from
   the request. The drafts of the stopped one stay as they are and are never read. Only the paid test tool can go on; see FR-010.
 - Q: May a provider's answer use the rule too? → A: Yes, at the start of a section only. It gets the same check as an offline part.
@@ -166,6 +168,6 @@ Opening, exporting or replaying a song that was composed before the change gives
   anticipation that was meant to be up to 20 ticks early. Both then belong to the section after the line.
 - New drafts sound different at section starts, so the owner is asked before this joins.
 - Writing one bar again (review rounds, edits, AI tools) still decides by the start tick until MG-5404. A review round that writes the
-  first bar of B again then leaves a whole early chord beside the new one, where today only a few ticks were left. So this feature
-  should join together with MG-5404.
+  first bar of B again then leaves a whole early chord beside the new one, where today only a few ticks were left. So the two
+  features join together, never MG-5403 alone.
 - MG-834 (review rounds on a composed draft) is done; nothing else has to come first.

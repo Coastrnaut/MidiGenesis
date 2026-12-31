@@ -156,9 +156,12 @@ A song made by the earlier program opens with the same bytes, and its review rou
 - **FR-008**: A change that comes from outside as a new request (a patch file, an AI tool call) and names no rule MUST use the new rule.
   With the old rule named, it MUST give the old result.
 - **FR-009**: Reading, exporting and replaying stored songs MUST give the bytes they gave before.
-- **FR-010**: The text and the tool descriptions sent to a provider MUST stay the same. The feature MUST make no outbound connection.
+- **FR-010**: The text and the tools that the program sends to a provider MUST stay the same. The patch help of the four MCP tools that take a
+  patch (`edit.preview`, `edit.apply`, `candidate.create`, `workspace.revise_song`; no role of the program uses them) MUST name `early_notes`
+  for `regenerate_phrase` and `replace_motif` and say what 0 and 1 mean. The feature MUST make no outbound connection.
 - **FR-011**: An evolution run that was stored before the change MUST go on, and be made again, with the old rule: its stored settings name the
-  rule, and none means the old one. A new run uses the new rule.
+  rule, and none means the old one. A new run stores the new rule and uses it. A run that names no rule and is started again in its folder
+  MUST go on by what the folder's stored settings say.
 - **FR-012**: Every golden value that changes MUST be named before the join.
 
 ### Key Entities
@@ -180,7 +183,10 @@ A song made by the earlier program opens with the same bytes, and its review rou
 
 - The rule goes by distance, because a note does not store the bar it was written for. A stored bar would be exact but would change the
   bytes of every song.
-- New results of edits sound different at bar lines, so the owner is asked before the join. It joins together with MG-5403.
+- New results of edits sound different at bar lines, so the owner is asked before the join. MG-5403 and this feature join together,
+  never MG-5403 alone.
+- The step `evolve.refine_keep` makes a refinement again from its inputs. These name no rule, so one that was shown before the change and is
+  kept after it is made by the new rule. It differs only if a note starts early at an edge of its bars.
 - Reading a range without writing (metrics, reports, displays) stays as it is: no note is lost there.
 - Copying a section while a new song is made (shared sections) stays as it is.
 - MG-5403 comes first; it brings the shared rule and the number 20.

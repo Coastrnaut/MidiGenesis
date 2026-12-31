@@ -38,5 +38,5 @@
 
 ## Non-Functional Requirements and Assumptions
 
-- [ ] CHK016 Is it said that no request text and no tool description changes? [Completeness, Spec §FR-010]
+- [ ] CHK016 Is it said that no request text and no tool of a role changes, and which patch help does? [Completeness, Spec §FR-010]
 - [ ] CHK017 Is the limit of a rule by distance written down as an assumption? [Assumption, Spec §Assumptions]
