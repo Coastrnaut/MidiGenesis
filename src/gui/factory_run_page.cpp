@@ -483,9 +483,9 @@ bool FactoryRunPage::rerunSelected() {
     std::optional<fac::UsageLimit> limit;  // MG-4745: read now, not from the table
     if (auto states = fac::cellStates(pathFromUtf8(panel_->runDir().toStdString())); states.ok())
         for (const auto& c : states.value())
-            if (c.number == cell) limit = c.usageLimit;
+            if (c.number == cell && fac::limitNeedsYes(c)) limit = c.usageLimit;  // MG-5423: the runner's rule
     const bool uncertain = st == QLatin1String("uncertain");
-    if (limit && limit->answers != 0) {
+    if (limit) {
         const bool yes = rerunAsk_ ? rerunAsk_(cell) : makeLimitRerunQuestion(this, cell, limit->answers > 0)->exec() == QMessageBox::Yes;
         if (!yes) return refuse("factory.rerun_cancelled", "the cell was not sent again; nothing was sent");
     } else if (uncertain) {  // MG-3914: the first try may already have been sent; ask, nothing sent before
@@ -498,7 +498,7 @@ bool FactoryRunPage::rerunSelected() {
         const bool yes = rerunAsk_ ? rerunAsk_(cell) : makeRerunQuestion(this, cell, true)->exec() == QMessageBox::Yes;
         if (!yes) return refuse("factory.rerun_cancelled", "the cell keeps its stored answer; nothing was sent");
     }
-    return launch(cell, stored, uncertain);  // MG-4409: only a yes to that question; when the folder has gone on since, the runner refuses
+    return launch(cell, stored, uncertain || limit);  // MG-4409, MG-5423: only a yes to one of these questions; when the folder has gone on since, the runner refuses
 }
 
 bool FactoryRunPage::launch(std::optional<int> rerunCell, bool payAgain, bool acceptUncertain) {

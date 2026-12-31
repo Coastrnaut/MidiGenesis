@@ -129,6 +129,24 @@ std::optional<UsageLimit> usageLimitOf(const fs::path& attemptDir, const Json& r
     return u;
 }
 
+bool limitNeedsYes(const CellState& s) { return s.attempt > 0 && s.usageLimit && s.usageLimit->answers != 0; }
+
+std::string paidPartMessage(const UsageLimit& u, int cell, const std::string& folder) {
+    std::string s = "cell " + std::to_string(cell) + " was stopped by " + cliLimitName(u.limit);
+    if (u.answers < 0)
+        return s + ", and it can't be read whether an answer had come before. A part of this song may already have been paid for (or counted against "
+                   "your allowance). Nothing was sent now. Check the account first.";
+    const bool one = u.answers == 1;
+    s += " after " + std::to_string(u.answers) + (one ? " answer had come. That answer is" : " answers had come. Those answers are") +
+         " already paid for (or counted against your allowance).";
+    if (!u.files.empty()) {
+        std::string names;
+        for (const auto& f : u.files) names += (names.empty() ? "" : ", ") + f;
+        s += std::string(one ? " Its" : " Their") + " text is incomplete: " + names + " in " + folder + ".";
+    }
+    return s + " Nothing was sent now.";
+}
+
 std::string usageLimitNote(const UsageLimit& u, int cell) {
     if (u.recordedAs.empty()) return "";
     return "cell " + std::to_string(cell) + " was stopped by " + cliLimitName(u.limit) + " (recorded as " + u.recordedAs + ")";

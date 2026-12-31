@@ -362,7 +362,7 @@ struct RunOptions {
     bool dryRun = false;
     std::optional<int> rerunCell;         // factory rerun --cell N
     bool payAgain = false;                // MG-1373: the person has said yes to a rerun although this song's reply is stored (storedReply)
-    bool acceptUncertain = false;         // MG-4409: ... although this song may already have been paid for (checkUncertainRerun); --pay-again gives both
+    bool acceptUncertain = false;         // MG-4409, MG-5423: ... although this song, or a part of it, may already have been paid for (checkSecondPayment); --pay-again gives both
     int pilot = 0;                        // plan: the first N cells are the pilot
     std::string poolSchema = kCellsSchema;  // plan: the schema of the pool file (pinned as pool_schema)
     int planVersion = 1;                  // plan: the pool's plan_version (MG-4574: 2 hashes the command lines); a planned folder keeps its own
@@ -735,6 +735,8 @@ std::optional<UsageLimit> usageLimitOf(const std::filesystem::path& attemptDir, 
 // What the person does now: wait (or add credit), what came, what a second send costs. It names no rerun command.
 std::string limitAdvice(const UsageLimit& limit, bool othersWait, std::int64_t now);
 std::string usageLimitNote(const UsageLimit& limit, int cell);  // "" unless recordedAs is set
+// MG-5423: what was already paid for, for the refusal of a rerun; folder: where the texts lie, seen from the run folder.
+std::string paidPartMessage(const UsageLimit& limit, int cell, const std::string& folder);
 std::string limitOpenCells(int count);                          // the closing message's part about these cells
 std::string estTime(std::int64_t t);                            // "YYYY-MM-DD HH:MM EST" (US Eastern standard time, UTC-5)
 
@@ -755,6 +757,9 @@ struct CellState {
     std::int64_t barRuleVersion = 0;  // MG-4250 FR-016: the version of the BAR rule that judged the last attempt; 0: the record names none
     bool joinNotAccepted = false;  // MG-4250 FR-014: the program joined it from several replies and no person has accepted that
 };
+// MG-5423: a rerun of this song needs the person's yes: a usage limit stopped it after an answer, or nobody can read whether one had come.
+// The runner and the studio's page both ask this.
+bool limitNeedsYes(const CellState& state);
 // MG-3772: runnerLive true (a live runner holds runner.lock) shows a last attempt still sending, with no recovery
 // record, as state sending, class live, with no rerun advice; false (the default) reads it as uncertain, as before.
 // MG-1333: checkReplies false opens no reply file (a changed or missing reply is then not named incomplete here).
@@ -841,11 +846,12 @@ std::string replyReceiptMismatch(const std::filesystem::path& runDir, int cell, 
 // MG-1373 amendment 002: the reply file of the last attempt when its record never ended but the reply is stored and checks out (kept by
 // a recovery, or ready to be kept at the next start); empty otherwise. Such a song is rerun only with RunOptions::payAgain. Reads only.
 std::filesystem::path storedReply(const std::filesystem::path& runDir, int cell);
-// MG-4409: refused (factory.rerun_uncertain) when the song's last send has no known end (factory status: uncertain) and no answer is stored:
-// a rerun may pay for it a second time and needs RunOptions::acceptUncertain. Fine for a song without a try, one with a known end, one whose
-// answer is stored (storedReply: factory.reply_stored speaks for it) and one that a live runner is sending now (that rerun is refused as
-// factory.runner_busy). now 0: the current time. Reads only.
-Status checkUncertainRerun(const std::filesystem::path& runDir, int cell, std::int64_t now = 0, const Liveness& live = {});
+// A rerun that may pay a second time is refused until RunOptions::acceptUncertain says yes. MG-4409, factory.rerun_uncertain: the song's last
+// send has no known end (factory status: uncertain). MG-5423, factory.rerun_paid_part: a usage limit stopped it after an answer that is paid
+// for (limitNeedsYes). Fine for a song without a try, one with another known end, one whose answer is stored (storedReply:
+// factory.reply_stored speaks for it) and one that a live runner is sending now (that rerun is refused as factory.runner_busy). now 0: the
+// current time. Reads only.
+Status checkSecondPayment(const std::filesystem::path& runDir, int cell, std::int64_t now = 0, const Liveness& live = {});
 // For the song commands, after "the attempt did not end": the way on (factory rerun keeps the stored answer and sends nothing). Empty
 // when this is not the last attempt or no stored answer checks out: then a rerun would send and pay. Reads only.
 std::string storedAnswerHint(const std::filesystem::path& attemptDir);

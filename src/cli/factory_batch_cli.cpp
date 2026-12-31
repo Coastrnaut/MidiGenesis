@@ -55,8 +55,9 @@ const char* kUsage =
     "       factory run --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run] [--claude PATH]\n"
     "            [--quiet-dir DIR (default MG_BUILD_TOKEN_DIR)] [--consent-max-age-hours 1..168 (default 24)] [--auto-usage]\n"
     "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH] [--quiet-dir DIR] [--auto-usage]\n"
-    "            [--pay-again]   (also when the answer to this song is already stored, or when its last send has no known end and may\n"
-    "             already have been paid for; without it the rerun says so and stops)\n"
+    "            [--pay-again]   (also when the answer to this song is already stored, when its last send has no known end and may\n"
+    "             already have been paid for, or when a usage limit stopped it after an answer; without it the rerun says so\n"
+    "             and stops)\n"
     "       (each song is sent once; a song that you rerun is sent again with the same text and is paid again, and the approval\n"
     "        of the plan covers it; --cap-cells counts the sends of this start only)\n"
     "       factory release --run DIR --author NAME\n"
@@ -752,8 +753,9 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         ro.rerunCell = static_cast<int>(*c);
         ro.payAgain = ro.acceptUncertain = has("--pay-again");  // MG-1373, MG-4409
     }
-    const auto refuseUncertain = [&](const Error& e) {  // MG-4409: the runner's refusal, with this program's way on
-        return refuse(err, e.code, e.message + " To send the song once more, and maybe pay a second time, add --pay-again.");
+    const auto refuseSecondPayment = [&](const Error& e) {  // MG-4409, MG-5423: the runner's refusal, with this program's way on
+        return refuse(err, e.code, e.message + (e.code == "factory.rerun_paid_part" ? " To send the song again and pay again, add --pay-again."
+                                                                                    : " To send the song once more, and maybe pay a second time, add --pay-again."));
     };
     // MG-1373: a rerun that will only say that the answer is stored says it here, not in the log of a detached runner.
     const bool onlySays = ro.rerunCell && !ro.payAgain && !fac::storedReply(run, *ro.rerunCell).empty();
@@ -765,7 +767,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                                     Json(), ro.caps, false, false, ro.planDialect, ro.planVersion); !pin.ok())
             return refuse(err, pin.error().code, pin.error().message);
         if (ro.rerunCell && !ro.acceptUncertain)  // MG-4409: said to the person, not into runner.log
-            if (auto s = fac::checkUncertainRerun(run, *ro.rerunCell); !s.ok()) return refuseUncertain(s.error());
+            if (auto s = fac::checkSecondPayment(run, *ro.rerunCell); !s.ok()) return refuseSecondPayment(s.error());
         if (auto s = fac::checkConfigDir(run, arm.value()); !s.ok()) return refuse(err, s.error().code, s.error().message);  // MG-3911
         std::vector<std::string> again{"factory"};
         for (const auto& a : args)
@@ -790,14 +792,14 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     stopKey.reset();
     if (!res.ok() && res.error().code == "factory.reply_stored")
         return refuse(err, res.error().code, res.error().message + " To send the song again and pay again, add --pay-again.");
-    if (!res.ok() && res.error().code == "factory.rerun_uncertain") return refuseUncertain(res.error());
+    if (!res.ok() && (res.error().code == "factory.rerun_uncertain" || res.error().code == "factory.rerun_paid_part")) return refuseSecondPayment(res.error());
     if (!res.ok()) return refuseOrStopped(err, res.error(), sub == "rerun");
     const auto& r = res.value();
     if (ro.dryRun) {
         auto pin = fac::runStatus(run);
         out << "factory arm label " << arm.value().label << "\nplan sha256 " << r.planSha256 << "\n" << commandLinesLine(run);
         if (!arm.value().modelAlias.empty()) out << aliasLine(arm.value());  // MG-3909
-        if (ro.rerunCell && !fac::checkUncertainRerun(run, *ro.rerunCell).ok())  // MG-4409
+        if (ro.rerunCell && !fac::checkSecondPayment(run, *ro.rerunCell).ok())  // MG-4409
             out << "cell " << *ro.rerunCell << " may already have been paid for: the real start needs --pay-again\n";
         out << plannedUseLine(arm.value());
         out << fac::kRestartCostText << "\n";

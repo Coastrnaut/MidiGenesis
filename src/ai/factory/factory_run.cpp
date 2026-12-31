@@ -1454,24 +1454,35 @@ static std::set<std::pair<int, int>> silentSends(const fs::path& runDir) {
     return silent;
 }
 
-// MG-4409: the number of the song's last try when that send has no known end and no answer is stored, else 0.
-static int uncertainTry(const fs::path& runDir, int cell, bool runnerLive) {
+// MG-4409, MG-5423: why a rerun of this song needs the person's yes, or no try (0) when it doesn't.
+struct SecondPayment {
+    int attempt = 0;             // the song's last try
+    std::string state;           // of that try
+    std::string event;           // events.log, once the yes was used
+    Status refusal = okStatus();
+};
+
+static SecondPayment secondPayment(const fs::path& runDir, int cell, bool runnerLive) {
     const auto states = cellStates(runDir, runnerLive);
-    if (!states.ok()) return 0;  // no run folder: the plan check refuses it
-    for (const auto& s : states.value())
-        if (s.number == cell && s.attempt > 0 && s.state == "uncertain") return storedReply(runDir, cell).empty() ? s.attempt : 0;
-    return 0;
+    if (!states.ok()) return {};  // no run folder: the plan check refuses it
+    for (const auto& s : states.value()) {
+        if (s.number != cell || s.attempt <= 0) continue;
+        const bool paidPart = limitNeedsYes(s);
+        if ((!paidPart && s.state != "uncertain") || !storedReply(runDir, cell).empty()) return {};
+        if (paidPart)
+            return {s.attempt, s.state, "paid_part_accepted",
+                    Status::fail("factory.rerun_paid_part", paidPartMessage(*s.usageLimit, cell, attemptDir({}, cell, s.attempt).generic_string()))};
+        return {s.attempt, s.state, "uncertain_accepted",
+                Status::fail("factory.rerun_uncertain", "the last send of cell " + std::to_string(cell) +
+                                                            " has no known end; the song may already have been paid for (or counted against "
+                                                            "your allowance). Nothing was sent now. Check the account first.")};
+    }
+    return {};
 }
 
-static Status rerunUncertain(int cell) {
-    return Status::fail("factory.rerun_uncertain", "the last send of cell " + std::to_string(cell) +
-                                                       " has no known end; the song may already have been paid for (or counted against "
-                                                       "your allowance). Nothing was sent now. Check the account first.");
-}
-
-Status checkUncertainRerun(const fs::path& runDir, int cell, std::int64_t now, const Liveness& live) {
+Status checkSecondPayment(const fs::path& runDir, int cell, std::int64_t now, const Liveness& live) {
     const bool runnerLive = runnerAlive(runDir, now == 0 ? systemNow() : now, live).value_or(false);
-    return uncertainTry(runDir, cell, runnerLive) > 0 ? rerunUncertain(cell) : okStatus();
+    return secondPayment(runDir, cell, runnerLive).refusal;
 }
 
 Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness& live) {
@@ -1637,9 +1648,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         return R::fail("factory.safety_stop_unchanged", "cell " + std::to_string(*opt.rerunCell) +
                                                             " was stopped by Claude's safety check; it is not sent again unchanged. Write the brief "
                                                             "differently in a new plan (a new run folder), or leave the song out.");
-    // MG-4409: a song that may already have been paid for is sent again only with the person's yes (before any program starts).
+    // MG-4409, MG-5423: a song that may already have been paid for, or a part of it, is sent again only with the person's yes (before any program starts).
     if (opt.rerunCell && !opt.acceptUncertain)
-        if (auto s = checkUncertainRerun(run, *opt.rerunCell, now(), opt.liveness); !s.ok()) return R(s.error());
+        if (auto s = checkSecondPayment(run, *opt.rerunCell, now(), opt.liveness); !s.ok()) return R(s.error());
     // The songs that this run may send. MG-5245 FR-015: a log or a folder that can't be read since the check above is no answer: then the
     // run isn't started. What a person has accepted as lost stays "started".
     const auto toSend = [&]() -> Result<std::vector<const Cell*>> {
@@ -1739,10 +1750,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                        ". The song's record was not finished; the answer was checked and kept. Nothing was sent.");
         }
     // MG-4409: once more under the lock: another runner may have died after the first look and left this song without an end.
-    const int uncertainBefore = opt.rerunCell ? uncertainTry(run, *opt.rerunCell, false) : 0;
-    if (uncertainBefore > 0 && !opt.acceptUncertain) {
+    const SecondPayment second = opt.rerunCell ? secondPayment(run, *opt.rerunCell, false) : SecondPayment{};
+    if (second.attempt > 0 && !opt.acceptUncertain) {
         (void)writeStatusTsv(run);
-        return R(rerunUncertain(*opt.rerunCell).error());
+        return R(second.refusal.error());
     }
     (void)saveJson(run / "status.json", Json(JsonObject{{"state", Json("running")}, {"started_at", Json(now())}, {"attended", Json(opt.attended)}}));
     (void)writeStatusTsv(run, true);
@@ -2487,8 +2498,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     }
                     return;
                 }
-                if (uncertainBefore > 0)  // MG-4409: who asks later sees that this second send was accepted
-                    appendEvent(run, started, "uncertain_accepted", cell->number, uncertainBefore, "uncertain", "attempt " + std::to_string(attempt));
+                if (second.attempt > 0)  // MG-4409, MG-5423: who asks later sees that this second send was accepted
+                    appendEvent(run, started, second.event, cell->number, second.attempt, second.state, "attempt " + std::to_string(attempt));
                 sendBefore = std::exchange(lastSend, started);
                 ++res.sends;
                 ++res.songsSent;  // MG-4810: taken back below when it did not leave
