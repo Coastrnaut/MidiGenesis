@@ -39,5 +39,8 @@ Result<mgl::BriefValues> briefValues(const std::string& path);
 // MG-1978: the length in seconds a composer brief states (duration_seconds); nullopt for a brief without one and for a
 // brief file with hints. Used by `mgl validate --brief`.
 Result<std::optional<double>> briefDurationSeconds(const std::string& path);
+// MG-2269: the chords a composer brief asks for (roman numerals, one for each bar from bar 1); empty for a brief without them
+// and for a brief file with hints. Used by `mgl validate --brief`.
+Result<std::vector<std::string>> briefProgression(const std::string& path);
 
 }  // namespace mg::cli

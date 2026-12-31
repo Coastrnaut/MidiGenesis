@@ -35,6 +35,8 @@ inline constexpr std::size_t kMaxInstrumentsWithLayers = 32;  // MG-3538: one na
 inline constexpr std::size_t kMaxInstrumentBytes = 64;
 inline constexpr std::size_t kMaxConstraints = 32;
 inline constexpr std::size_t kMaxConstraintBytes = 300;
+inline constexpr std::size_t kMaxProgressionBars = 64;       // MG-2269
+inline constexpr std::size_t kMaxProgressionItemBytes = 16;  // MG-2269
 inline constexpr double kMinBriefTempo = 20.0, kMaxBriefTempo = 300.0;
 inline constexpr double kMinBriefSeconds = 2.0, kMaxBriefSeconds = 1200.0;
 
@@ -60,6 +62,9 @@ struct SongBrief {
     // MG-3948: how the text is read (ai::RequestReading, 2 up to the newest). Absent = 1, the reading before MG-3948, so a
     // brief stored before it, or written by hand, replays as it was made. Written only by markNewBrief.
     std::optional<int> reading;
+    // MG-2269: the chords the brief asks for, one roman numeral for each bar from bar 1 (at most 64, each 1..16 bytes); written
+    // only when set. `mgl validate --brief` compares them with the plan. They shape no song and are not sent to a model.
+    std::vector<std::string> progression;
     bool operator==(const SongBrief&) const = default;
 };
 
@@ -87,7 +92,7 @@ Result<SongBrief> parseBrief(std::string_view text);
 
 // ---------------- validation ----------------
 struct BriefIssue {
-    std::string field;    // prompt | genre | mood | tempo | meter | duration_seconds | instruments | constraints
+    std::string field;    // prompt | genre | mood | tempo | meter | duration_seconds | instruments | constraints | progression
     std::string code;     // composer.brief.<field>
     std::string message;  // one sentence for the person
 };
