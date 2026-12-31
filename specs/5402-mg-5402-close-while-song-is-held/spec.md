@@ -101,6 +101,7 @@ While a question of the close is open, automatic saves try only briefly, so the 
 
 - 5 s is today's waiting time of one write; it stays the measure, so that a short hold behaves as today.
 - 0.25 s is the short try that the studio already uses before a start (MG-2900).
+- The automatic save of the view asks for the song in the same way as the draft and a waiting edit. It has no test case of its own; the draft and the edit have one.
 - "Up to 7 s" in the ledger's AC-1 and AC-2 is the shared 5 s plus the work itself. The tests count the allowed waits; a wall-clock limit is only an addition.
 - On a machine where the engine's pauses last longer than asked for, the real wait can be longer than the counted one.
 - Follows MG-4399 and MG-2900, which say what is asked and tried again; they stay unchanged.
