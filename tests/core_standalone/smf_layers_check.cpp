@@ -6,13 +6,13 @@
 // pitch and start and changes only its length or only its velocity is one "changed" note), edge_ppq (another PPQ; a tick
 // that does not scale exactly has exact false) and edge_marks_sysex (every "mg:" text is notation, a SysEx is heard).
 // Research's plants of 2026-12-25, each called identical (the mg:section one metadata_only) before: order_in_tick (FR-004b),
-// order_unknown (one channel in two tracks at one tick), hanging_note (FR-004c) and edge_ppq_fraction (FR-004d). Usage: smf_layers_check <case>; prints "smf_layers_check: OK <case>".
+// note_off_order and sysex_order (ruling 452), order_unknown (one channel in two tracks at one tick), hanging_note (FR-004c) and edge_ppq_fraction (FR-004d). Usage: smf_layers_check <case>; prints "smf_layers_check: OK <case>".
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <string>
-#include <tuple>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/midi/smf_doc.h"
@@ -307,7 +307,7 @@ int run(const std::string& c) {
         CHECK(compare(build(marked), a).layerOutcome == "structure_only");
         // What the report does not compare is said in the reply.
         const auto j = doc::layersJson(compare(a, a));
-        CHECK(j["not_compared"].dump() == "[\"release_velocity\",\"end_of_track\",\"time_signature_clocks\",\"unmatched_note_off\",\"note_off_order\",\"sysex_order\"]");
+        CHECK(j["not_compared"].dump() == "[\"release_velocity\",\"end_of_track\",\"time_signature_clocks\",\"unmatched_note_off\",\"note_off_order\",\"sysex_order_between_tracks\"]");
     } else if (c == "order_in_tick") {  // FR-004b: the order within one tick, one track and one channel
         // The channel events of one tick of one track in this order; a note at tick 0 and one in bar 2.
         const auto song = [](const std::vector<Bytes>& atTick, std::int64_t tick = kBar) {
@@ -364,25 +364,66 @@ int run(const std::string& c) {
             return smf(1, {t});
         };
         CHECK(compare(two(true), two(false)).layerOutcome == "identical");
-        // Two orders that can be heard and are not compared: such a pair is called identical, and the same answer names the limit.
-        const auto repeated = [](bool offFirst) {  // the same key ends and starts again on one tick
+        // Not compared, and named in the same answer: a note-off against a note-on of another key (heard on a mono sound only).
+        const auto legato = [](bool offFirst) {
             Trk t;
-            const Ev off{kBar, {0x80, 60, 0}}, again{kBar, {0x90, 60, 90}};
-            t.events = {{0, {0x90, 60, 90}}, offFirst ? off : again, offFirst ? again : off, {2 * kBar, {0x80, 60, 0}}};
+            const Ev off{kBar, {0x80, 60, 0}}, next{kBar, {0x90, 62, 90}};
+            t.events = {{0, {0x90, 60, 90}}, offFirst ? off : next, offFirst ? next : off, {2 * kBar, {0x80, 62, 0}}};
             return smf(1, {t});
         };
-        const auto sysex = [](bool sysexFirst) {
+        CHECK(legato(true) != legato(false));
+        const auto free = compare(legato(true), legato(false));
+        CHECK(free.layerOutcome == "identical" && doc::layersJson(free)["not_compared"].dump().find("\"note_off_order\"") != std::string::npos);
+    } else if (c == "note_off_order") {  // ruling 452: a note-off against the same key and against the pedals
+        const auto song = [](const std::vector<Bytes>& atTick) {
             Trk t;
-            const Ev reset{0, {0xF0, 5, 0x7E, 0x7F, 0x09, 0x01, 0xF7}}, sound{0, {0xC0, 5}};
-            t.events = {sysexFirst ? reset : sound, sysexFirst ? sound : reset};
-            note(t, 0, 60, 0, 960);
+            t.events.push_back({0, {0x90, 60, 90}});
+            for (const Bytes& b : atTick) t.events.push_back({480, b});
+            t.events.push_back({960, {0x80, 60, 0}});
             return smf(1, {t});
         };
-        for (const auto& [x, y, code] : {std::tuple{repeated(true), repeated(false), "\"note_off_order\""}, std::tuple{sysex(true), sysex(false), "\"sysex_order\""}}) {
-            CHECK(x != y);
-            const auto r = compare(x, y);
-            CHECK(r.layerOutcome == "identical" && doc::layersJson(r)["not_compared"].dump().find(code) != std::string::npos);
+        const Bytes off{0x80, 60, 0}, again{0x90, 60, 90}, sustain{0xB0, 64, 127}, sostenuto{0xB0, 66, 127}, other{0xB0, 7, 100};
+        struct Case { std::vector<Bytes> a, b; const char* layer; };
+        for (const Case& k : {Case{{off, again}, {again, off}, "notes"}, Case{{sustain, off}, {off, sustain}, "controllers"},
+                              Case{{sostenuto, off}, {off, sostenuto}, "controllers"}, Case{{other, off}, {off, other}, ""}}) {
+            for (const bool swapped : {false, true}) {
+                const auto r = swapped ? compare(song(k.b), song(k.a)) : compare(song(k.a), song(k.b));
+                show(r);
+                const std::string layer = k.layer;
+                if (layer.empty()) {
+                    CHECK(r.layerOutcome == "identical");
+                    continue;
+                }
+                CHECK(r.layerOutcome == "sounding" && heard(r) == 1 && count(r, k.layer) == 1 && r.orderUnknown.empty());
+                const auto& ch = r.layer(k.layer).changes[0];
+                CHECK(ch.kind == "changed" && ch.tick == 480 && ch.a.size() == 2 && ch.b.size() == 2 && ch.a.dump() != ch.b.dump());
+            }
         }
+        // A note that only ends earlier, exactly where the same key starts again, is one changed note and no changed order.
+        const auto two = [](std::int64_t end) {
+            Trk t;
+            t.events = {{0, {0x90, 60, 90}}, {end, {0x80, 60, 0}}, {480, {0x90, 60, 90}}, {960, {0x80, 60, 0}}};
+            return smf(1, {t});
+        };
+        CHECK(count(compare(two(400), two(480)), "notes") == 1);
+    } else if (c == "sysex_order") {  // ruling 452: another order of SysEx is noticed and never called identical
+        const auto song = [](const std::vector<Bytes>& atTick) {
+            Trk t;
+            for (const Bytes& b : atTick) t.events.push_back({kBar, b});
+            note(t, 0, 60, 2 * kBar, 960);
+            return smf(1, {t});
+        };
+        const Bytes gmOn{0xF0, 5, 0x7E, 0x7F, 0x09, 0x01, 0xF7}, volume{0xF0, 7, 0x7F, 0x7F, 0x04, 0x01, 0x00, 0x40, 0xF7}, program{0xC0, 5};
+        for (const auto& [x, y] : {std::pair{song({gmOn, volume}), song({volume, gmOn})}, std::pair{song({gmOn, program}), song({program, gmOn})}}) {
+            const auto r = compare(x, y);
+            show(r);
+            CHECK(r.layerOutcome == "order_unknown" && heard(r) == 0 && r.orderUnknown.size() == 1);
+            CHECK(r.orderUnknown[0].channel == -1 && r.orderUnknown[0].tick == kBar && r.orderUnknown[0].bar == 2);
+        }
+        CHECK(compare(song({gmOn, volume, program}), song({gmOn, volume, program})).layerOutcome == "identical");
+        CHECK(compare(song({gmOn, gmOn, program}), song({gmOn, gmOn, program})).orderUnknown.empty());
+        // A heard change goes before an unknown order.
+        CHECK(compare(song({gmOn, volume}), song({volume, gmOn, program})).layerOutcome == "sounding");
     } else if (c == "order_unknown") {  // FR-004b: one channel in two tracks on one tick has no defined order
         const auto song = [](bool programsFirst, int format) {
             Trk notes, programs;
@@ -400,10 +441,23 @@ int run(const std::string& c) {
         CHECK(same.layerOutcome == "identical" && same.orderUnknown.empty());
         for (const auto& r : {compare(song(true, 1), song(false, 1)), compare(song(true, 1), song(false, 0)), compare(song(false, 0), song(true, 1))}) {
             show(r);
-            CHECK(r.layerOutcome == "identical" && r.orderUnknown.size() == 1);
+            CHECK(r.layerOutcome == "order_unknown" && heard(r) == 0 && r.orderUnknown.size() == 1);
             CHECK(r.orderUnknown[0].channel == 0 && r.orderUnknown[0].tick == kBar && r.orderUnknown[0].bar == 2 && r.orderUnknown[0].beat == 1);
             CHECK(doc::layersJson(r)["order_unknown"].size() == 1);
         }
+        // Two tracks that set the same program: every order gives the same sound, so the copy in one track is identical.
+        const auto twoHands = [](int format, int leftProgram) {
+            Trk right, left;
+            right.events.push_back({0, {0xC0, 5}});
+            left.events.push_back({0, {0xC0, static_cast<std::uint8_t>(leftProgram)}});
+            note(right, 0, 72, 0, 960);
+            note(left, 0, 48, 0, 960);
+            if (format == 1) return smf(1, {right, left});
+            right.events.insert(right.events.end(), left.events.begin(), left.events.end());
+            return smf(0, {right});
+        };
+        CHECK(compare(twoHands(1, 5), twoHands(0, 5)).layerOutcome == "identical");
+        CHECK(compare(twoHands(1, 6), twoHands(0, 6)).layerOutcome == "order_unknown");  // the last program wins, and which is last is open
         // Both files of format 0: the order is defined, and it differs.
         const auto defined = compare(song(true, 0), song(false, 0));
         CHECK(defined.layerOutcome == "sounding" && count(defined, "programs") == 1 && defined.orderUnknown.empty());
