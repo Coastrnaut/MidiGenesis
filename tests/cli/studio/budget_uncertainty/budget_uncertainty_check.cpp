@@ -183,7 +183,7 @@ MG_TEST_MAIN_ARGS(budget_uncertainty_check, int argc, char** argv) {
         auto budgets = rd.value()->sessionBudgets();
         if (!budgets.ok()) return kept;
         for (const auto& b : budgets.value())
-            if (b.label == "kept")
+            if (b.sessionLabel == "kept")
                 if (auto all = rd.value()->providerAttempts(b.id); all.ok())
                     for (const auto& a : all.value()) {
                         EXPECT(a.reservedInputTokens == own, "the request's own input tokens stay apart");

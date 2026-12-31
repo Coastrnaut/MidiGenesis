@@ -5559,7 +5559,7 @@ every withdrawal.
 
 ```text
 studio budget set --project DIR --session studio --max-requests 10 [--max-input-tokens N] [--max-output-tokens N] [--max-cost-usd X]
-studio budget check --project DIR --prompt TEXT [--calls N]
+studio budget check --project DIR --prompt TEXT [--calls N] [--retained-tokens N]
 studio budget show --project DIR
 studio budget set --project DIR --session studio [--max-call-cost-micros N] [--breaker-threshold K]
 studio budget uncertainty --project DIR [--session L]
@@ -5575,7 +5575,8 @@ cases nothing is sent. `budget check` gives its verdict (`admitted`, `refused` o
 reserves nothing. `budget set` on a session that already exists exits 7, and the old limits stay.
 
 MG-2529 adds three guards, all checked in the same step as the limits. A call's retained context (the input tokens the
-conversation already holds) counts against the input-token limit. A session may have a per-call cost ceiling
+conversation already holds) counts against the input-token limit; give its size with `--retained-tokens N` to `budget check`
+or `provider send`. The answer names it as `retained_context_tokens`. A session may have a per-call cost ceiling
 (`--max-call-cost-micros`): a call whose worst-case cost is above it is refused with `ws.budget.cost_policy`, and a call
 of unknown cost under a ceiling with `ws.budget.cost_unknown`. A session may have a call breaker
 (`--breaker-threshold K`): after K calls in a row that failed after sending or ended uncertain, every call is refused
@@ -5601,7 +5602,7 @@ version, scope hash); the previous route is never copied there. `results` lists 
 ### Sending
 
 ```text
-studio provider send --project DIR --provider mock:ok.mock.json --prompt "..." [--session L] [--model M] [--max-tokens N] [--out run.json]
+studio provider send --project DIR --provider mock:ok.mock.json --prompt "..." [--session L] [--model M] [--max-tokens N] [--retained-tokens N] [--out run.json]
 ```
 
 `provider send` runs these steps in order:
