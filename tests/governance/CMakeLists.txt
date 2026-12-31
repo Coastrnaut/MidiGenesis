@@ -30,6 +30,20 @@ set_tests_properties(governance.r6_corpus_census_planted PROPERTIES LABELS gover
 # Governance tooling tests (MG-006 ledger validator, MG-133 SBOM). Python is a development
 # tool here, never a product requirement; if absent these tests are reported as not run.
 find_package(Python3 3.10 COMPONENTS Interpreter)
+# MG-4111: the publishing check that a drop's programs name the folder's commit (cmake/drop_commit.cmake): its rule on
+# planted values, and planted drop folders with copies of this build's midigenesis and mg_evidence.
+add_test(NAME governance.drop_commit_selftest
+         COMMAND ${CMAKE_COMMAND} -DSELFTEST=ON -P "${PROJECT_SOURCE_DIR}/cmake/drop_commit.cmake")
+set_tests_properties(governance.drop_commit_selftest PROPERTIES LABELS governance TIMEOUT 60
+                     PASS_REGULAR_EXPRESSION "drop commit self-test: OK")
+if(TARGET mg_evidence)
+    add_test(NAME governance.drop_commit
+             COMMAND ${CMAKE_COMMAND} -DMIDIGENESIS=$<TARGET_FILE:midigenesis> -DMG_EVIDENCE=$<TARGET_FILE:mg_evidence>
+                     "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/drop_commit"
+                     -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/drop_commit_test.cmake")
+    set_tests_properties(governance.drop_commit PROPERTIES LABELS governance TIMEOUT 600
+                         PASS_REGULAR_EXPRESSION "drop commit test: OK")
+endif()
 if(Python3_FOUND)
     # MG-725 (R6-176): frozen theory definitions (sha256 pinned in tests/r6/theory/fixtures/manifest.json, sources and
     # worked examples per rule, key examples recomputed) and the constructed theory fixtures (dev split hashes and

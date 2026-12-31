@@ -3590,3 +3590,10 @@ endif()
 add_test(NAME cli.adherence.theme_return COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/adherence_theme_return" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/adherence_theme_return.cmake")
 set_tests_properties(cli.adherence.theme_return PROPERTIES TIMEOUT 120)
+# MG-4111: the commit a build names stays out of what it makes (only the export manifest's build object carries it);
+# planted faults: the commit appended to a copy of the exported MIDI file, of the MGL text and of the song file.
+add_test(NAME cli.commit_free_exports
+    COMMAND ${CMAKE_COMMAND} -DCLI=$<TARGET_FILE:midigenesis> "-DSOURCE=${PROJECT_SOURCE_DIR}"
+            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/commit_free_exports"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/commit_free_exports.cmake")
+set_tests_properties(cli.commit_free_exports PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "commit free exports: OK")
