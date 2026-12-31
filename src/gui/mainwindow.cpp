@@ -32,6 +32,7 @@
 #include "accessible_alerts.h"
 #include "pianoroll_accessible.h"  // MG-2522
 #include "pianoroll_raster.h"
+#include "promote_dialog.h"
 #include "promotion_notice.h"
 #include "button_space_guard.h"
 #include "shortcut_help.h"
@@ -4136,15 +4137,20 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
     }
     const auto chosen = entries.at(index);
     QString how = mode;
-    if (how.isEmpty()) {
-        const QStringList modes{tr("Keep as a named alternative"), tr("Stage into the active branch")};
-        bool okPressed = false;
-        const QString picked = QInputDialog::getItem(this, tr("Promote candidate"), tr("How to promote:"), modes, 0, false, &okPressed);
-        if (!okPressed) return false;
-        how = picked == modes.at(0) ? QStringLiteral("alternative") : QStringLiteral("stage");
-    }
+    ws::RevisionId listedFor;  // MG-5379: the version of the branch that the shown list of changes and conflicts was made for
+    const auto askHow = [&](bool branchChanged) {
+        const PromotionList list = promotionList(*doc_->workspaceService(), chosen.revision, chosen.hash,
+                                                 QString::fromStdString(doc_->bridge()->branchId().str()), doc_->activeBranch());
+        listedFor = list.branchVersion;
+        PromoteDialog dialog(chosen.text, list.text, branchChanged ? doc_->activeBranch() : QString(), this);
+        dialog.exec();
+        if (dialog.choice().isEmpty()) statusBar()->showMessage(tr("Not promoted. Nothing was changed."));
+        return dialog.choice();
+    };
+    if (how.isEmpty()) how = askHow(false);
+    if (how.isEmpty()) return false;
     QString why;
-    if (how == "alternative") {
+    const auto keepAsAlternative = [&] {
         QString name = alternative;
         if (name.isEmpty()) {
             bool okPressed = false;
@@ -4157,7 +4163,8 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
         }
         statusBar()->showMessage(tr("Kept as alternative \"%1\"; the song itself is unchanged.").arg(name.trimmed()));
         return true;
-    }
+    };
+    if (how == "alternative") return keepAsAlternative();
     const auto refused = [&] {
         statusBar()->showMessage(tr("Not accepted (%1): %2").arg(doc_->lastErrorCode(), why));
         return false;
@@ -4166,11 +4173,18 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
     // MG-5350: another writer's changes since the person saw the branch are named in the question. A yes counts for the version that
     // it was asked about only: when a newer one is there at the store, nothing is stored and the newer change is asked.
     SeenVersion seen = shownVersion(*doc_->bridge());
-    for (bool ask = mode.isEmpty();; ask = false) {
+    for (bool ask = mode.isEmpty();;) {
         auto staged = doc_->stagePromotion(chosen.revision, chosen.hash, &why);
         if (!staged) {
             statusBar()->showMessage(tr("Cannot stage (%1): %2").arg(doc_->lastErrorCode(), why));
             return false;
+        }
+        if (mode.isEmpty() && staged->merge.currentRevision != listedFor) {  // MG-5379: a newer version than the person's list is for
+            how = askHow(true);
+            if (how.isEmpty()) return false;
+            if (how == "alternative") return keepAsAlternative();
+            ask = true;
+            continue;
         }
         if (!staged->merge.clean()) {
             statusBar()->showMessage(tr("The candidate conflicts with the current song in %1 place(s); use Merge from branch to resolve them.")
@@ -4198,6 +4212,7 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
         seen = preparedVersion(staged->merge);
         if (doc_->acceptPromotion(*staged, tr("promote candidate"), &why)) break;
         if (doc_->lastErrorCode() != QLatin1String("ws.service.stale") || doc_->activeBranchIsAt(seen.id)) return refused();
+        ask = false;
     }
     QString done = tr("Candidate accepted as a new version; the candidate itself is kept unchanged.");
     if (const QString note = doc_->lastPromotionNote(); !note.isEmpty()) done += " " + note;  // MG-4112 (reader K)

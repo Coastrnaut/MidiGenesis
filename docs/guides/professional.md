@@ -1118,7 +1118,9 @@ Tested by `backlog.mg_2609.ac01_history_replayed` and `backlog.mg_2609.ac01_firs
 #### Promote a candidate
 
 **Edit > Promote candidate...** takes a stored candidate either as a named alternative (a new branch you name) or
-stages it into the active branch after a confirmation. The candidate itself is kept unchanged; a conflict points you
+stages it into the active branch after a confirmation. Before you choose, the window lists every note that the candidate changes,
+with bar, beat and length before and after, and every conflict with the active branch with its reason. Enter and Esc
+promote nothing. If the branch changes while the list is open, you get a new list first. The candidate itself is kept unchanged; a conflict points you
 to Merge from branch. If another program changed the active branch after the window last showed it, the confirmation names the changed places.
 **Accept the candidate...** on the A/B page and **Accept part** in the Candidate decisions window name them and ask in the same way.
 

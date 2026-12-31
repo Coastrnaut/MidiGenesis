@@ -34,6 +34,8 @@ struct ConflictRow {
 
 // Rows of every conflict, in the staged order. Never fails.
 std::vector<ConflictRow> conflictRows(const StagedMerge& staged);
+// The plain sentence for a reason code of a conflict (ConflictRow::reasonText).
+std::string mergeReasonText(const std::string& reason);
 // Plain one-line rendering of one side of an item.
 std::string describeMergeValue(MergeItemKind kind, const MergeValue& v);
 
