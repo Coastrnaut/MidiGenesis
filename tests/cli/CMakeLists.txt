@@ -3178,7 +3178,7 @@ set_tests_properties(cli.experiment_lifecycle PROPERTIES TIMEOUT 300 PASS_REGULA
 if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGET midigenesis)
     mg_test_program(mg_qt_tests factory_cli_route cli/factory/test_factory_cli_route.cpp)
     # MG-3719: the in-process cases call the invoker, the CLI provider and the factory transmit check (mg_qtsupport).
-    target_link_libraries(factory_cli_route PRIVATE mg_qtsupport Qt6::Core)
+    target_link_libraries(factory_cli_route PRIVATE mg_ws_cli mg_qtsupport Qt6::Core)  # MG-4816: the command line's own look for Claude Code
     target_compile_definitions(factory_cli_route PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>" MG_CLI_EXE="$<TARGET_FILE:midigenesis>"
         MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
     mg_apply_flags(factory_cli_route)

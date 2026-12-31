@@ -274,6 +274,12 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     binaryStdio();
     std::vector<std::string> args;
     for (int i = 1; i < argc; ++i) args.emplace_back(argv[i]);
+    // MG-4816: FAKE_CLAUDE_FOLDERS names a file that gets one line per start: what was asked and the working folder.
+    if (const std::string folders = envOr("FAKE_CLAUDE_FOLDERS"); !folders.empty()) {
+        const auto asked = [&](const char* a) { return std::find(args.begin(), args.end(), a) != args.end(); };
+        std::ofstream(folders, std::ios::binary | std::ios::app)
+            << (asked("--version") ? "version" : asked("--help") ? "help" : asked("/usage") ? "usage" : "send") << "\t" << currentDir() << "\n";
+    }
     // MG-4369: FAKE_CLAUDE_QUESTION_ENV names a file that gets one line per --version or --help start: the question, the
     // value of CLAUDE_CODE_MAX_RETRIES ("unset" when absent) and how many credential-named variables were set. These two
     // questions write no record (fakeHelpAndVersionWriteNoRecord), so this is how a test reads their environment.

@@ -125,6 +125,32 @@ private slots:
         QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.flags_missing"));
         QVERIFY(!QFile::exists(r.record()));
     }
+    // MG-4816: every start of Claude Code gets a private folder: --version, --help, the usage report and the send. Planted
+    // faults: 4816-question-in-own-folder, 4816-usage-in-own-folder.
+    void everyStartGetsAPrivateFolder() {
+        Rig r;
+        r.open();
+        CliProgram p = r.program();
+        const QString list = r.tmp.filePath("folders.txt");
+        p.extraEnv["FAKE_CLAUDE_FOLDERS"] = list.toStdString();
+        p.extraEnv["FAKE_CLAUDE_USAGE_FIXTURE"] = fixture("usage_ok.txt").toStdString();
+        p.helpProbed = true;
+        p.support.programSha256 = "another file";  // as after an update of Claude Code: version and help are asked again
+        QVERIFY(!CliStudioRoute::confirmProgram(p, false));
+        r.route->setProgram(p);
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const auto usage = r.route->readUsage();
+        QVERIFY2(usage.ok(), usage.ok() ? "" : usage.error().code.c_str());
+        const auto out = r.route->send(r.prepare(), r.reading(10, 20));
+        QVERIFY2(out.started, out.decision.code.c_str());
+        QStringList asked;
+        for (const QString& line : QString::fromUtf8(readAll(list)).split('\n', Qt::SkipEmptyParts)) {
+            asked << line.section('\t', 0, 0);
+            const QString problem = folderProblem(line.section('\t', 1));
+            QVERIFY2(problem.isEmpty(), qPrintable(asked.last() + ": " + problem));
+        }
+        for (const char* kind : {"version", "help", "usage", "send"}) QVERIFY2(asked.contains(kind), kind);
+    }
     // MG-4116 (lead ruling 2026-12-23): an unreadable help is read once more; a stored help of the same program file and
     // version confirms the flags; with neither, the send is refused naming the flags that could not be confirmed.
     void unreadableHelpIsReadAgainThenStoredHelpConfirms() {

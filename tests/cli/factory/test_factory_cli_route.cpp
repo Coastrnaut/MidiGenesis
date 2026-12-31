@@ -23,7 +23,9 @@
 #include "../../qt/claude_cli_test_util.h"
 #include "midigenesis/ai/call_identity.h"
 #include "midigenesis/ai/factory.h"
+#include "factory_host.h"
 #include "midigenesis/qt/factory_cli_route.h"
+#include "midigenesis/qt/private_work_folder.h"
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -1419,6 +1421,26 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
                   "the message names the run folder, not the song library: " + (stopped.ok() ? stopped.value().message : std::string()));
             if (!stopped.ok()) std::printf("FAIL runNoLog: %s: %s\n", stopped.error().code.c_str(), stopped.error().message.c_str());
         }
+    }
+
+    {  // MG-4816: `factory run` without a private folder: the reason, not "not found". Planted fault: 4816-command-says-not-found.
+        QTemporaryDir t;
+        const QString place = QFileInfo(t.path()).canonicalFilePath() + "/common", program = t.filePath("claude-planted.cmd");
+        QFile f(program);
+        check(QDir().mkpath(place + "/.claude") && f.open(QIODevice::WriteOnly) && f.write("@echo started> \"%~dp0started.txt\"\r\n") > 0, "planted script");
+        f.close();
+        const QByteArray before = qgetenv("MG_NO_LIVE_CALLS");
+        qunsetenv("MG_NO_LIVE_CALLS");  // the planted script only; never the real program
+        mg::qt::PrivateWorkFolder::setCommonPlaceForTest(place);
+        mg::ai::factory::Arm a;
+        a.route = "cli";
+        a.model = "claude-opus-5-5";
+        const auto r = mg::wscli::factoryHostRoutes()(a, {}, {{"--claude", program.toStdString()}});
+        mg::qt::PrivateWorkFolder::setCommonPlaceForTest({});
+        if (!before.isEmpty()) qputenv("MG_NO_LIVE_CALLS", before);
+        check(!r.ok() && r.error().code == "cli.private_folder" && r.error().message.find("found but not started") != std::string::npos,
+              "the missing folder is named: " + (r.ok() ? std::string("a route") : r.error().code + " " + r.error().message));
+        check(!QFileInfo::exists(t.filePath("started.txt")), "the program is not started");
     }
 
     if (failures == 0) std::printf("factory_cli_route: OK\n");
