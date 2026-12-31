@@ -31,6 +31,19 @@ Decided with documented defaults under the standing rule for autonomous work (no
   that were never attempted (`halt`), not parts of the offline engine (FR-002; test `backlog.mg_3020.ac01_declined_song_names_every_part`).
 - Q: Does an offline run name its source? → A: Always (FR-003).
 
+### Session 2026-12-31, second part (research ruling 454: what "shown" means)
+
+- Q: Is the run record of the test tool the place where the states are shown? → A: No. A person must see them in the product: in
+  the answer of `midigenesis_ws compose` and of the song tool, from the same function as the record (FR-007, FR-008).
+- Q: What can the source be there? → A: Only the offline engine: both compose without a provider. Request id and answer hash are
+  proven with a planted provider in the library test and in no product path. Any later product path that composes a full song with
+  a provider shows the same list.
+- Q: Does the studio's Compose with Claude have such windows? → A: No. It asks for a plan and then lets roles write; it never runs
+  the full-song workflow, which only the command and the song tool run (checked on 2026-12-31).
+- Q: What is a window of the offline engine whose turn never came? → A: Never attempted, with the reason, as any other (FR-002).
+- Q: And one for bars in which its track has nothing to play? → A: It stays in the list, marked `nothing_planned`; the text counts
+  it apart and gives it no line.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Know which windows were tried and what came back (Priority: P1)
@@ -86,10 +99,12 @@ number of windows.
 
 - **FR-001** (AC-1..AC-5): Every window of a run's records MUST have exactly one attempt state: accepted, attempted or never_attempted.
 - **FR-002** (AC-1..AC-5): A window is never_attempted only when no request of it reached the transport, whatever refused a later one; it is accepted only when its result was merged; otherwise attempted.
-- **FR-003** (AC-1..AC-5): An accepted or attempted provider window MUST name its source response: the request id, the SHA-256 of the answer text, the stop reason and the failure code (empty when none), taken from the run's own request records matched by window key; for an accepted window the response whose answer was merged, for an attempted one the last response. When the request record is missing, the response is "not recorded". A window composed by the offline engine names the source "offline engine" and no provider response; it is accepted when merged and attempted otherwise.
+- **FR-003** (AC-1..AC-5): An accepted or attempted provider window MUST name its source response: the request id, the SHA-256 of the answer text, the stop reason and the failure code (empty when none), taken from the run's own request records matched by window key; for an accepted window the response whose answer was merged, for an attempted one the last response. When the request record is missing, the response is "not recorded". A window composed by the offline engine names the source "offline engine" and no provider response; it is accepted when merged, never_attempted when the run ended before its turn, and attempted otherwise.
 - **FR-004**: A never_attempted window MUST give the reason it was not sent (`time_stop`, `budget`, `cancel`, `halt` or `before_sending`, the first that fits in that order) and no response.
 - **FR-005**: The batch summary MUST give per cell the count of each attempt state; for records without attempt states, or of a run that ended with an error and lists no window, it MUST keep the old counts and show the new ones as not recorded.
 - **FR-006**: Every existing field of the window outcomes and the summary MUST keep its value; the records stay byte-identical apart from the added fields; writing them contacts no provider.
+- **FR-007** (AC-1..AC-5): `midigenesis_ws compose --json` and the song tool MUST return the state, the source and, when not sent, the reason of every window, made by the function that writes the record.
+- **FR-008** (AC-1..AC-5): The plain text of the command MUST give the three counts and one line with the reason for each window that is not accepted; accepted windows only as a count.
 
 ### Key Entities
 
@@ -104,6 +119,8 @@ number of windows.
 - **SC-004**: A window whose first request was answered and whose second one the budget refused reads attempted with the first response; every stop code of a real run that refuses before sending gives `halt` (same test).
 - **SC-002**: A planted record showing the unsent window as attempted, or an accepted window without a response, is rejected by the oracle (test `backlog.mg_3020.ac02_planted_state_rejected`).
 - **SC-003**: The summary of a planted two-cell batch gives counts that sum to each cell's window count, and an old-format cell keeps its old counts (test `backlog.mg_3020.ac03_summary_counts`).
+- **SC-005**: In an offline compose stopped by its time limit, exactly the windows of the time stop's list are never attempted, in the list and in the lines (test `backlog.mg_3020.ac01_time_stop_names_unwritten_parts`).
+- **SC-006**: The real command and the song tool, stopped by the time limit, show this to a person; the test reads the text. An unsent window shown as attempted makes it fail.
 
 ## Assumptions
 

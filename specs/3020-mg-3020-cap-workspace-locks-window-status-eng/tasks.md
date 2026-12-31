@@ -34,6 +34,11 @@
 
 - [ ] T014 In src/orchestration/full_song_workflow.cpp a window knows from the start whether the AI service or the offline engine writes it, and that it was not asked for until its turn comes (FR-002); mode `workflow`, a compose whose first request is declined
 
+- [ ] T015 An engine window whose turn never came is never attempted (FR-002); `nothingPlanned`; `windowStateLines(report)` in src/orchestration/song_outcome.cpp with the words that a missing part already has (FR-008); mode `shown` (SC-005)
+- [ ] T016 `midigenesis_ws compose` (src/cli_ws/ws_cli.cpp, after group 3, together with phase 7 of MG-3028): `windows` in the JSON answer from `windowOutcomesJson`, `windowStateLines` in the text, without listing the parts of a time stop twice (FR-007, FR-008)
+- [ ] T017 The song tool (src/mcp/tools/song_workspace_tools.cpp, after feat/chart4): the same list (FR-007)
+- [ ] T018 User-path test through the real command and the song tool on a compose that its time limit stops, reading the shown text (SC-006); it must fail on the code before T015. The planted fault, an unsent window shown as attempted, is a patch that is not run
+
 ## Phase 5: Polish
 
 - [ ] T011 Add the three tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops them; add an honesty entry for the new driver in tests/r6/end_user_paths/honesty-reasons.json (PASS_REGULAR_EXPRESSION with a new program)
