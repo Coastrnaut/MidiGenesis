@@ -109,3 +109,14 @@ T005 (the core check) and T007 (the CLI) touch different files and can run toget
 ## Implementation strategy
 
 MVP is Phase 3, the classifier and its 10 cases. The CLI surface comes next. About 2.5 h in total, so there is no split.
+
+## Phase 6: research's sentences of 2026-12-25 (built 2026-12-31 on feat/night-group-4)
+
+Tests first; each planted pair fails on the code before.
+
+- [ ] T013 Tests in tests/core_standalone/smf_layers_check.cpp and tests/core/CMakeLists.txt: `order_in_tick` (bank and program
+  swapped; controller 7 with 0 and 100 swapped; a program moved behind the note; two channels swapped stays identical),
+  `order_unknown` (one channel in two tracks), `hanging_note`, `edge_ppq_fraction` (1920 at 480 against 3841 at 960, both ways),
+  `edge_marks_sysex` with every `mg:` text, `not_compared`.
+- [ ] T014 FR-001, FR-004b, FR-004c, FR-004d and FR-005 in src/midi/smf_layers.cpp and include/midigenesis/midi/smf_layers.h.
+- [ ] T015 Run the feature regex and `cli.r7_smf` in a build; record only after both are green in a gate.

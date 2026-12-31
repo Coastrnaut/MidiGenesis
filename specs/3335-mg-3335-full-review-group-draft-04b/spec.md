@@ -54,6 +54,17 @@ Answered with documented, reversible defaults (autonomous spec-ahead run).
 
 - Q: Which layer outcome wins when metadata and notation both change and nothing is heard? → A: (reader acac, requirements.md #6) structure_only when any notation change exists, metadata_only when only metadata changed.
 
+### Session 2026-12-31
+
+Research's outside read of 2026-12-25 (group ZBB); its sentences are taken over.
+
+- Q: Does the order of events within one tick matter? → A: yes, within one track and channel, when a value in force at a note or
+  after the tick differs (FR-004b).
+- Q: Is a note-on that never ends compared? → A: yes, with length null; it is heard (FR-004c).
+- Q: How are two tick resolutions compared? → A: as exact fractions, never cut to whole ticks (FR-004d).
+- Q: Which texts are notation? → A: every text that begins with `mg:` (FR-001).
+- Q: Does the reply say what it does not compare? → A: yes, as a list of codes (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A metadata or structure change shows no sound change (Priority: P1)
@@ -102,15 +113,25 @@ whole-file scope for names and order).
 
 **Acceptance Scenarios**:
 
-1. **Given** B re-encoded from A (format 0 against format 1, running status, the same events in another order at one tick),
-   **When** compared by layers, **Then** the outcome is `identical`, with `bytes_identical` false.
+1. **Given** B re-encoded from A (format 0 against format 1, running status, the same events, where the order within one tick
+   differs only between different channels or between seen events), **When** compared by layers, **Then** the outcome is
+   `identical`, with `bytes_identical` false.
 2. **Given** two byte-equal files with different file times, **When** compared, **Then** the outcome is `identical`, and the
    report records no file time.
+3. **Given** B with bank select and program change swapped at one tick before a note, or with two values of one controller swapped
+   at one tick, **When** compared, **Then** the outcome is `sounding` with one change in the programs or the controllers layer.
+4. **Given** B with one more note-on that never ends, **When** compared, **Then** the outcome is `sounding` and the notes layer
+   lists that note with length null.
+5. **Given** A at 480 ticks per quarter with a note at tick 1920 and B at 960 with the same note at tick 3841, **When** compared
+   as A against B and as B against A, **Then** both outcomes are `sounding`, with lost and added exchanged.
 
 ### Edge Cases
 
-- Different PPQ: B's ticks are scaled to A's, as MG-3334 does; a tick that does not scale exactly is marked `exact: false`.
-- MidiGenesis song marks (mg:chord, mg:role) count as notation, because they carry the plan and not sound.
+- Different PPQ: ticks are compared as exact fractions (FR-004d). The shown tick is B's position in A's ticks, rounded down; a
+  start or a length that does not scale exactly is marked `exact: false`.
+- MidiGenesis texts (`mg:chord`, `mg:role`, `mg:key`, `mg:section`, `mg:motif`, `mg:declare` and every other text that begins
+  with `mg:`) count as notation, because they carry the plan and not sound.
+- One channel used by two tracks at one tick: a file of format 1 doesn't define the order between them (FR-004b, `order_unknown`).
 - A SysEx message counts as heard, because it can change a synthesizer.
 - One file unreadable: the command fails as `smf diff` does today; no layer report is made.
 
@@ -121,7 +142,7 @@ whole-file scope for names and order).
 - **FR-001**: The command `studio smf diff --what layers` MUST compare two MIDI files in these layers:
   - metadata: track names, text, copyright, instrument names, track order, sequencer-specific events, and every other meta type (sequence number,
   channel prefix, port, SMPTE offset);
-  - notation: markers, cue points, lyrics, key signatures, time signatures, song marks;
+  - notation: markers, cue points, lyrics, key signatures, time signatures, every text that begins with `mg:`;
   - notes;
   - timing: tempo;
   - programs: program change, bank select;
@@ -135,7 +156,17 @@ whole-file scope for names and order).
 - **FR-004**: Notes MUST be compared by (channel, pitch, start, length, velocity) whatever track they are on, so that a track
   reorder alone is metadata. A note whose pitch or start changes is one `lost` plus one `added` change; only a change in length or
   velocity alone is `changed`.
-- **FR-005**: The report MUST give `bytes_identical` separately from the outcome, and record no file time.
+- **FR-004b**: Within one track, channel and tick, the order of bank, program, controller, bend, pressure and note-on events MUST
+  be compared. If it differs so that a value in force at a note, or after the tick, differs, it is one change in the programs or
+  controllers layer, with the events of that tick in both orders. It is compared where both files have the same such events at
+  the tick; a lost, added or changed event is listed as itself. The same channel in two tracks on one tick has no defined order; the
+  reply then lists the place under `order_unknown` when the two files differ in it.
+- **FR-004c**: A note-on without a note-off MUST be listed in the notes layer with length null, and is heard.
+- **FR-004d**: Ticks of files with different resolutions MUST be compared as exact fractions, so swapping A and B gives the same
+  outcome with lost and added exchanged.
+- **FR-005**: The report MUST give `bytes_identical` separately from the outcome, and record no file time. It MUST list what it
+  doesn't compare (`not_compared`): release velocity, end of track, the clock values of a time signature, a note-off that ends no
+  note, the order of note-offs within a tick and the order of SysEx within a tick.
 - **FR-006**: Every other `--what` value, and the output without `layers`, MUST stay byte-identical to today. The one exception is
   the `studio.usage.what` error message, which names the new value.
 - **FR-007**: No provider call, no file written, Qt-free core.
@@ -152,6 +183,9 @@ whole-file scope for names and order).
 - **SC-001**: For each of the 10 fixture pairs (one per source ask), the outcome and the per-layer counts equal the planted
   values in 10 of 10.
 - **SC-002**: The 0 sounding changes for the metadata-only and the marker-loss pairs hold in 2 of 2.
+- **SC-004**: Each of the planted pairs of FR-001 and FR-004b to FR-004d (bank and program swapped; controller 7 with 0 and 100 swapped;
+  a hanging note; tick 1920 at 480 against 3841 at 960, both ways; `mg:section` removed) gives its outcome, 5 of 5. The code before
+  this session calls the first four `identical` and the fifth `metadata_only`.
 - **SC-003**: Existing `smf diff` outputs are byte-identical, in 100% of the MG-917 and MG-3334 cases.
 
 ## Assumptions
