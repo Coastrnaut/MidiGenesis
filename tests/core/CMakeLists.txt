@@ -2016,6 +2016,12 @@ target_link_libraries(tool_answer_track_names_check PRIVATE mg_mcp)
 mg_apply_flags(tool_answer_track_names_check)
 add_test(NAME core.tool_answer_track_names COMMAND mg_core_tests tool_answer_track_names_check)
 set_tests_properties(core.tool_answer_track_names PROPERTIES PASS_REGULAR_EXPRESSION "tool_answer_track_names_check: OK" TIMEOUT 300)
+# MG-4315: roles, critique rounds and marked regions send no track name when names are withheld.
+mg_test_program(mg_core_tests withheld_names_routes_check ai/privacy/withheld_names_routes_check.cpp)
+target_link_libraries(withheld_names_routes_check PRIVATE mg_core)
+mg_apply_flags(withheld_names_routes_check)
+add_test(NAME core.withheld_names_routes COMMAND mg_core_tests withheld_names_routes_check)
+set_tests_properties(core.withheld_names_routes PROPERTIES PASS_REGULAR_EXPRESSION "withheld_names_routes_check: OK" TIMEOUT 300)
 set_tests_properties(core.mg4717_shared_name_cut PROPERTIES PASS_REGULAR_EXPRESSION "mg4717_shared_name_cut_check: OK" TIMEOUT 120)
 # MG-5320: private values inside JSON text, at the edges of an escape.
 mg_test_program(mg_core_tests mg5320_json_text_check ai/privacy/mg5320_json_text_check.cpp)
