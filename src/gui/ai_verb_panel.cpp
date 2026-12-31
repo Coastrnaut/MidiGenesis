@@ -13,6 +13,7 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QSpinBox>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
@@ -55,6 +56,16 @@ std::vector<v::Field> parseFields(const QString& text) {
     return out;
 }
 
+// MG-5284 (plan item 10): a brought-back answer's kept line goes to the record of its own key; no transport sent it now.
+void writeKeptLine(const ws::WorkspaceService& song, const std::string& key, bool off, const std::filesystem::path& folder,
+                   VerbTransport* answeredBy, const std::string& call, const std::string& way) {
+    if (!key.empty()) {  // N10: read-only writes nothing; finding 8a: nor does a file that doesn't match its line
+        if (!song.readOnly() && !off) (void)ai::apiroute::recordAnswer(folder, key, call, way);
+    } else if (answeredBy) {
+        answeredBy->answerKept(call, way);  // MG-4803
+    }
+}
+
 QString verbLabel(v::Verb verb) {
     switch (verb) {
     case v::Verb::Create: return QObject::tr("Create a song");
@@ -65,6 +76,24 @@ QString verbLabel(v::Verb verb) {
     return {};
 }
 }  // namespace
+
+struct AiVerbPanel::Aside {
+    std::string branch;  // name or id
+    QString name;        // as it was when the answer was laid aside
+    AiAnswerBox* box = nullptr;
+    QString status, preview, answerText, modelText, outbound;
+    std::string sentence, requestBranch, preparedToken, callRecordId, cliVersion, answerKey, modelAsked;
+    std::optional<v::VerbRequest> request;
+    std::optional<Composition> base;
+    std::optional<v::VerbCheck> check;
+    std::optional<std::string> candidate, modelServed;
+    std::optional<ai::apiroute::UnusedAnswer> waiting, brought;
+    std::filesystem::path keptFolder;
+    std::shared_ptr<VerbTransport> transport, answeredBy;
+    QString resultNote, claimed, repeatsNote;
+    QStringList links;
+    bool notKept = false, keptLinesOff = false, gotText = false;
+};
 
 AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget* parent)
     : QWidget(parent), song_(&song), branch_(std::move(branch)), requestBranch_(branch_) {
@@ -189,6 +218,15 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     root->addWidget(preview_);
     answerBox_ = new AiAnswerBox(this);
     root->addWidget(answerBox_);
+    waitingLine_ = new QLabel(this);
+    waitingLine_->setObjectName("aiVerbWaiting");
+    waitingLine_->setAccessibleDescription(tr("Answers for other branches"));
+    waitingLine_->setTextFormat(Qt::PlainText);
+    waitingLine_->setWordWrap(true);
+    waitingLine_->hide();
+    root->addWidget(waitingLine_);
+    asideBoxes_ = new QWidget(this);
+    asideBoxes_->hide();
     status_ = new QLabel(this);
     status_->setObjectName("aiVerbStatus");
     status_->setWordWrap(true);
@@ -229,6 +267,9 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
                           (outcomes_.back().kind == "refused" || (outcomes_.back().kind == "cancelled" && !outcomes_.back().code.empty()))) ||
                          (r.cancelled && r.unusedReply && r.replyFile.empty());
         announce(this, bad ? AlertLevel::Assertive : AlertLevel::Polite, statusText());
+        // MG-4958: the person switched while it ran, and the branch in front has an answer waiting. Without an answer now, what
+        // became of the request stays on the status line.
+        (void)takeBack(gotText_ ? QString() : statusText());
         updateHeader();
         requestEnded();
     });
@@ -239,12 +280,7 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     connect(answerLabel_, &QLabel::linkActivated, this, [this](const QString& l) { openBarLink(l); });
     connect(answerBox_, &AiAnswerBox::said, this, [this](const QString& t) { setStatus(t); });
     connect(answerBox_, &AiAnswerBox::kept, this, [this](const std::string& call, const std::string& way) {
-        // MG-5284 (plan item 10): a brought-back answer's kept line goes to the record of its own key; no transport sent it now.
-        if (!answerKey_.empty()) {  // N10: read-only writes nothing; finding 8a: nor does a file that doesn't match its line
-            if (!song_->readOnly() && !keptLinesOff_) (void)ai::apiroute::recordAnswer(keptFolder_, answerKey_, call, way);
-        } else if (answeredBy_) {
-            answeredBy_->answerKept(call, way);  // MG-4803
-        }
+        writeKeptLine(*song_, answerKey_, keptLinesOff_, keptFolder_, answeredBy_.get(), call, way);
     });
     connect(answerBox_, &AiAnswerBox::putAsideAsked, this, [this] { cancelResult(); });  // MG-5284 (FR-006): as Cancel of the result
     answerBox_->setReadOnly(song_->readOnly());
@@ -252,8 +288,8 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     connect(preview_, &AiVerbPreview::cancelRequested, this, [this] { cancelResult(); });
     connect(verbBox_, &QComboBox::currentIndexChanged, this, [this] {
         // MG-5284 (reader's M3): while an earlier answer that can be applied is offered, a change of kind leaves the offer, its
-        // Apply and its line as they are; Prepare lets it go as before
-        if (!brought_) resetRun();
+        // Apply and its line as they are; Prepare lets it go as before. MG-4958: so does one that waits for another branch.
+        if (!brought_ && !waitsElsewhere()) resetRun();
         updateHeader();
     });
     refreshSong();
@@ -267,14 +303,149 @@ void AiVerbPanel::setBranch(std::string branch) {
     branch_ = std::move(branch);
     refreshSong();  // the sections and bars of the next request
     selectionFromControls();
+    QString notSentText;
     if (!busy() && !check_ && (request_ || question_)) {  // MG-4958 (FR-003): a text of the branch before is not sent
         request_.reset();
         question_.reset();
         notSent(kSongChangedCode, {});
+        notSentText = statusText();
     }
-    offerResultHere();
-    offerWaitingAnswer();
+    if (!takeBack(notSentText)) {
+        offerResultHere();
+        offerWaitingAnswer();
+    }
     updateHeader();
+}
+
+bool AiVerbPanel::isInFront(const std::string& branch) const {
+    if (branch == branch_) return true;
+    if (const auto all = song_->branches(); all.ok())
+        for (const auto& b : all.value())
+            if (b.id.str() == branch || b.name == branch) return b.id.str() == branch_ || b.name == branch_;
+    return false;
+}
+
+bool AiVerbPanel::waitsElsewhere() const {
+    if (busy()) return false;
+    if (check_ && check_->canApply() && request_ && !notKept_) return !isInFront(requestBranch_);
+    return waiting_ && answerBox_->hasAnswer() && answerBox_->routeFile() == q(waiting_->file) && !isInFront(waiting_->facts.branch);
+}
+
+void AiVerbPanel::exchange(Aside& o) {
+    answerBox_->exchangeAnswer(*o.box);
+    std::swap(input_.sentence, o.sentence);  // names the version when the result is applied
+    std::swap(requestBranch_, o.requestBranch);
+    std::swap(preparedToken_, o.preparedToken);
+    std::swap(callRecordId_, o.callRecordId);
+    std::swap(cliVersion_, o.cliVersion);
+    std::swap(answerKey_, o.answerKey);
+    std::swap(modelAsked_, o.modelAsked);
+    std::swap(request_, o.request);
+    std::swap(base_, o.base);
+    std::swap(check_, o.check);
+    std::swap(candidate_, o.candidate);
+    std::swap(modelServed_, o.modelServed);
+    std::swap(waiting_, o.waiting);
+    std::swap(brought_, o.brought);
+    std::swap(keptFolder_, o.keptFolder);
+    std::swap(transport_, o.transport);  // its outcome goes to the record of the connection it came from
+    std::swap(answeredBy_, o.answeredBy);
+    std::swap(resultNote_, o.resultNote);
+    std::swap(claimed_, o.claimed);
+    std::swap(repeatsNote_, o.repeatsNote);
+    std::swap(links_, o.links);
+    std::swap(notKept_, o.notKept);
+    std::swap(keptLinesOff_, o.keptLinesOff);
+    std::swap(gotText_, o.gotText);
+    const auto swapText = [](QString now, QString& kept, const auto& show) {
+        std::swap(now, kept);
+        show(now);
+    };
+    swapText(answerLabel_->text(), o.answerText, [this](const QString& t) { answerLabel_->setText(t); });
+    swapText(modelNote_->text(), o.modelText, [this](const QString& t) {
+        modelNote_->setText(t);
+        modelNote_->setVisible(!t.isEmpty());
+    });
+    swapText(outbound_->toPlainText(), o.outbound, [this](const QString& t) { outbound_->setPlainText(t); });
+    swapText(status_->text(), o.status, [this](const QString& t) {
+        status_->setText(t);
+        openNetworkMode_->follow(t);
+    });
+    swapText(preview_->text(), o.preview, [this](const QString& t) {
+        if (t.isEmpty()) preview_->clear();
+        else preview_->showRefused(t);  // Apply off; offerResultHere shows a result that can be applied
+    });
+    copyNotice_->forget();
+}
+
+void AiVerbPanel::layAside() {
+    auto a = std::make_unique<Aside>();
+    const bool stored = waiting_ && !request_ && answerBox_->routeFile() == q(waiting_->file);
+    a->branch = stored ? waiting_->facts.branch : requestBranch_;
+    a->name = branchName(a->branch);
+    a->box = new AiAnswerBox(asideBoxes_);
+    a->box->askLike(*answerBox_);
+    connect(a->box, &AiAnswerBox::kept, this,
+            [this, held = a.get()](const std::string& call, const std::string& way) {
+                writeKeptLine(*song_, held->answerKey, held->keptLinesOff, held->keptFolder, held->answeredBy.get(), call, way);
+            });
+    a->requestBranch = branch_;
+    a->transport = transport_;  // stays the one of the next request too
+    exchange(*a);
+    aside_.push_back(std::move(a));
+    sayWhoWaits();
+}
+
+bool AiVerbPanel::takeBack(const QString& said) {
+    if (busy() || asking_ || aside_.empty()) return false;
+    auto it = std::find_if(aside_.begin(), aside_.end(), [this](const auto& a) { return isInFront(a->branch); });
+    const bool gone = it == aside_.end();
+    if (gone) {  // an answer whose branch the song no longer has comes when its place is free
+        if (answerBox_->hasAnswer() || check_ || request_ || question_) return false;
+        it = std::find_if(aside_.begin(), aside_.end(), [this](const auto& a) { return branchGone(a->branch); });
+        if (it == aside_.end()) return false;
+    } else if (answerBox_->hasAnswer() && isInFront(requestBranch_) && !waitsElsewhere()) {
+        return false;  // the one shown is of this branch as well
+    }
+    const std::unique_ptr<Aside> a = std::move(*it);
+    aside_.erase(it);
+    if (answerBox_->hasAnswer()) layAside();
+    releaseClaim();  // only when no answer was there to lay aside
+    question_.reset();
+    exchange(*a);
+    delete a->box;
+    if (check_ && check_->canApply() && request_ && !notKept_) {
+        if (gone) refuseForGoneBranch();
+        else offerResultHere();
+    } else if (gone && waiting_) {
+        setStatus(otherBranchText(waiting_->facts.branch));
+    } else {
+        offerWaitingAnswer();
+    }
+    if (!said.isEmpty()) setStatus(said + QLatin1Char(' ') + statusText());
+    sayWhoWaits();
+    return true;
+}
+
+void AiVerbPanel::sayWhoWaits() {
+    QStringList lines;
+    for (const auto& a : aside_) {
+        const QString now = branchName(a->branch);
+        lines << tr("An answer for the branch %1 is waiting in this tab. It is shown again when you go back to that branch.").arg(now.isEmpty() ? a->name : now);
+    }
+    waitingLine_->setText(lines.join(QLatin1Char('\n')));
+    waitingLine_->setVisible(!lines.isEmpty());
+}
+
+// FR-004: the paid answer stays here; it goes to no other branch.
+void AiVerbPanel::refuseForGoneBranch() {
+    const QString why = otherBranchText(requestBranch_);
+    record("refused", "ai.verb.branch_gone");
+    candidate_.reset();
+    request_.reset();
+    notKept_ = true;
+    preview_->show(*check_, why, false);
+    notUsed(why, false);
 }
 
 QString AiVerbPanel::branchName(const std::string& branch) const {
@@ -299,11 +470,11 @@ QString AiVerbPanel::otherBranchText(const std::string& branch) const {
                           : tr("This answer was made for another branch of the song (%1), so it can't be applied here. You can show, copy, save or delete it.").arg(name);
 }
 
-bool AiVerbPanel::requestBranchGone() const {
+bool AiVerbPanel::branchGone(const std::string& branch) const {
     const auto all = song_->branches();
     if (!all.ok()) return false;  // reading the song then gives its own error
     return std::none_of(all.value().begin(), all.value().end(),
-                        [this](const auto& b) { return b.id.str() == requestBranch_ || b.name == requestBranch_; });
+                        [&branch](const auto& b) { return b.id.str() == branch || b.name == branch; });
 }
 
 // MG-4958 (FR-004, FR-005): Apply is on only while the branch of the result is in front. Nothing is kept, written or sent here.
@@ -379,7 +550,6 @@ AiVerbPanel::~AiVerbPanel() {
         watcher_->waitForFinished();
     }
     answersLetGo();
-    releaseClaim();  // MG-5284 (T027)
 }
 
 namespace {
@@ -396,6 +566,12 @@ bool claimKeptAnswer(const QString& file) {
 }
 void releaseKeptAnswerClaims() { keptAnswerClaims().clear(); }
 void releaseKeptAnswerClaim(const QString& file) { keptAnswerClaims().removeAll(file); }
+
+void AiVerbPanel::releaseAllClaims() {
+    releaseClaim();
+    for (const auto& a : aside_)
+        if (!a->claimed.isEmpty()) releaseKeptAnswerClaim(std::exchange(a->claimed, QString()));
+}
 
 void AiVerbPanel::releaseClaim() {
     if (!claimed_.isEmpty()) releaseKeptAnswerClaim(std::exchange(claimed_, QString()));
@@ -713,8 +889,7 @@ bool AiVerbPanel::offerAnswers(const std::vector<ai::apiroute::UnusedAnswer>& al
 }
 
 void AiVerbPanel::setTransport(std::shared_ptr<VerbTransport> transport) {
-    transport_ = std::move(transport);
-    pinnedTransport_ = transport_ != nullptr;
+    transport_ = pinned_ = std::move(transport);
     proofE_->setTransport(transport_);
     updateHeader();
     offerKeptAnswer();
@@ -741,7 +916,7 @@ void AiVerbPanel::setSelection(const v::VerbScope& scope) {
     }
     filling_ = false;
     selection_ = scope;
-    if (!brought_) resetRun();  // MG-5284 (reader's M3): the same for a change of the selection
+    if (!brought_ && !waitsElsewhere()) resetRun();  // MG-5284 (reader's M3): the same for a change of the selection
     updateHeader();
 }
 
@@ -833,6 +1008,7 @@ QString AiVerbPanel::keptReplyPlace() const { return hasKeptReply() ? answerBox_
 
 void AiVerbPanel::setReplyQuestionRunner(ReplyQuestionRunner runner) {
     answerBox_->setQuestionRunner(runner);
+    for (const auto& a : aside_) a->box->setQuestionRunner(runner);
     proofE_->setReplyQuestionRunner(std::move(runner));
 }
 
@@ -860,11 +1036,11 @@ bool AiVerbPanel::mayLoseReply() {
 
 void AiVerbPanel::answersLetGo() {
     for (AiAnswerBox* box : findChildren<AiAnswerBox*>()) box->letGo();
-    releaseClaim();  // MG-5284 (T027): the window closes now, so its answer may be offered by the next panel
+    releaseAllClaims();  // MG-5284 (T027): the window closes now, so its answers may be offered by the next panel
 }
 
 void AiVerbPanel::closeEvent(QCloseEvent* event) {
-    releaseClaim();  // MG-5284 (T027): its deletion may wait in the event queue; a panel made meanwhile offers the answer
+    releaseAllClaims();  // MG-5284 (T027): its deletion may wait in the event queue; a panel made meanwhile offers the answer
     QWidget::closeEvent(event);
 }
 
@@ -931,6 +1107,10 @@ QStringList AiVerbPanel::questionChoices() const {
 }
 
 bool AiVerbPanel::releaseResult() {
+    if (waitsElsewhere()) {  // MG-4958 (FR-004): nobody declined it; its place is needed for a request on the branch in front
+        layAside();
+        return true;
+    }
     if (busy() || !check_ || !check_->canApply() || !request_) return true;  // a reply that was not used stays until Send
     if (!answerBox_->mayDrop(AiAnswerBox::Leave::Cancel)) {
         setStatus(tr("Nothing was prepared: the last answer is still here."));
@@ -945,10 +1125,12 @@ bool AiVerbPanel::prepare() {
     // One outcome per call: a shown result that was neither applied nor cancelled is dropped by the new Prepare; it is
     // recorded as declined and its kept candidate discarded.
     if (check_ && check_->canApply() && request_) {
-        if (flow_ && candidate_) (void)flow_->discard(*candidate_);
+        if (candidate_ && openFlow().ok()) (void)flow_->discard(*candidate_);
         record("declined", "ai.verb.superseded");
     }
-    if (!pinnedTransport_) {
+    if (pinned_) {
+        transport_ = pinned_;
+    } else {
         probeVerbTransport();  // the person's click: the only time the program is looked for
         transport_ = currentVerbTransport();  // the backend chosen in the AI settings now
     }
@@ -1053,6 +1235,11 @@ std::string AiVerbPanel::lockInTheWay(v::Verb verb, const v::VerbScope& scope) c
 
 bool AiVerbPanel::stopBeforeSend() {
     if (!song_) return false;
+    if (!request_) {  // MG-4958: another branch came in front while a question was open
+        notSent(kSongChangedCode, {});
+        updateHeader();
+        return true;
+    }
     const bool changes = request_->verb != v::Verb::Ask;
     if (const QString why = beforeWrite_ && changes ? beforeWrite_() : QString(); !why.isEmpty()) {
         setStatus(tr("%1 Nothing was sent.").arg(why));
@@ -1075,6 +1262,11 @@ void AiVerbPanel::notSent(const std::string& code, const std::string& why) {
 
 bool AiVerbPanel::confirmSend() {
     if (!request_ || !transport_ || busy() || check_) return false;
+    asking_ = true;  // MG-4958: until the request runs or this returns
+    const auto asked = qScopeGuard([this] {
+        asking_ = false;
+        if (takeBack(statusText())) updateHeader();
+    });
     const auto nothingSent = [this](const QString& why) {  // MG-4866: a pressed Send that sends nothing is said
         setStatus(why);
         announce(this, AlertLevel::Assertive, statusText());
@@ -1091,6 +1283,11 @@ bool AiVerbPanel::confirmSend() {
     }
     if (!answerBox_->mayDrop(AiAnswerBox::Leave::Send))  // the new answer takes its place
         return nothingSent(tr("Nothing was sent. The earlier reply is kept above."));
+    if (!request_) {
+        (void)stopBeforeSend();
+        announce(this, AlertLevel::Assertive, statusText());
+        return false;
+    }
     auto t = transport_;
     v::VerbRequest req = *request_;
     if (req.material.imported()) {
@@ -1317,15 +1514,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         notUsed(tr("The result could not be kept (%1): %2. The song is unchanged; nothing is sent again.").arg(q(e.code), q(e.message)), false);
         updateHeader();
     };
-    if (c.canApply() && requestBranchGone()) {  // MG-4958 (FR-004): the paid answer stays here; it goes to no other branch
-        const QString why = otherBranchText(requestBranch_);
-        record("refused", "ai.verb.branch_gone");
-        candidate_.reset();
-        request_.reset();
-        notKept_ = true;
-        preview_->show(c, why, false);
-        return notUsed(why, false);
-    }
+    if (c.canApply() && branchGone(requestBranch_)) return refuseForGoneBranch();
     if (c.canApply() && req.verb != v::Verb::Create) {
         if (const Status st = openFlow(); !st.ok()) return notStored(st.error());  // MG-3939: without the store Apply could never write the result
         edit::CandidateDetails d;
@@ -1502,7 +1691,12 @@ bool AiVerbPanel::applyResult() {
             return false;
         }
         if (brought_ && !candidate_ && !keepBroughtBack()) return false;  // MG-5284 (T017): one press keeps it, then applies it
-        if (!flow_ || !candidate_) return false;
+        if (!candidate_) return false;
+        if (const Status st = openFlow(); !st.ok()) {  // MG-4958: a request on another branch may have opened that one's candidates
+            setStatus(tr("The song could not be read: %1").arg(q(st.error().message)));
+            announce(this, AlertLevel::Assertive, statusText());
+            return false;
+        }
         const std::string label = std::string("AI ") + v::verbName(req.verb) + ": " + (brought_ ? broughtBackLabel() : input_.sentence.substr(0, 60));
         auto r = flow_->apply(*candidate_, ws::Actor::user(), label);
         if (!r.ok()) {
@@ -1555,7 +1749,7 @@ void AiVerbPanel::cancelResult() {
         }
         answerBox_->clear();
     }
-    if (check_ && flow_ && candidate_) (void)flow_->discard(*candidate_);
+    if (check_ && candidate_ && openFlow().ok()) (void)flow_->discard(*candidate_);
     if (check_ && check_->canApply() && !notKept_ && !song_->readOnly()) record("cancelled", {});  // an unreadable or unkept reply was recorded as refused
     check_.reset();
     request_.reset();
@@ -1565,6 +1759,7 @@ void AiVerbPanel::cancelResult() {
     releaseClaim();  // T027: let go
     preview_->clear();
     if (!putAside) setStatus(tr("Result discarded. The song is unchanged."));
+    (void)takeBack({});
     updateHeader();
 }
 

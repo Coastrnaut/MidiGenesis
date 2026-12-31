@@ -263,7 +263,8 @@ private slots:
         QCOMPARE(questions, 0);
         QVERIFY(!panel.mayLoseReply());
         QCOMPARE(questions, 1);
-        panel.setBranch("idea");  // the person went back: it is all there
+        panel.setBranch("idea");  // the person went back: it is all there, and the text prepared for main wasn't sent
+        QVERIFY2(panel.statusText().startsWith(kPrepareAgain), qPrintable(panel.statusText()));
         QVERIFY2(panel.preview()->applyEnabled(), qPrintable(panel.statusText()));
         panel.setBranch("main");
         (void)prepareAsk(panel);

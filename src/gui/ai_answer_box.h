@@ -79,6 +79,9 @@ public:
     bool mayDrop(Leave how);
     // MG-4803: the answer that mayDrop let go is gone now. Until then it is still here, so the record doesn't call it dropped.
     void letGo();
+    // MG-4958: the two boxes change places in what they hold; nothing is asked, marked, written or dropped.
+    void exchangeAnswer(AiAnswerBox& other);
+    void askLike(const AiAnswerBox& other);  // the same runners, kind of song and access
 
     void setQuestionRunner(QuestionRunner runner) { questionRunner_ = std::move(runner); }
     void setDropRunner(DropRunner runner) { dropRunner_ = std::move(runner); }
