@@ -5,4 +5,4 @@
 3. `ctest -R "^governance\.r6_pin_manifest$"`: green; the three new answers and MANIFEST.json have rows (the two
    other new files hold no checksum).
 4. `git diff ede17c2281 -- tests/r6/e34/fixtures/recorded/real tools/evidence/entries/e34.cpp`: empty.
-5. `ctest --preset agent-ninja-release -R "^core\.short_track_names$"`: green, with "12 texts, 6 goals".
+5. `ctest --preset agent-ninja-release -V -R "^core\.short_track_names$"`: green, with "12 texts, 6 goals".

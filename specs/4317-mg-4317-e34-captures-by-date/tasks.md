@@ -41,9 +41,9 @@ e5a35ae78f. The code of T003 to T009 is written and read; the boxes wait for a g
 **Independent test**: `core.short_track_names` of the contract
 
 - [ ] T010 (reader: yes, third read; R5 has changed since) [US4] Write down by reading what the option needs (specs/4317-mg-4317-e34-captures-by-date/research.md, R5)
-- [ ] T011 [US4] Research answers the question of R5 (ruling 451, ebd2f29c1b on research/paper); the answer is in specs/4317-mg-4317-e34-captures-by-date/research.md, R5 and R6
+- [ ] T011 [US4] Research answers the question of R5 (ruling 451 of 2026-12-30, ebd2f29c1b on research/paper); the answer is in specs/4317-mg-4317-e34-captures-by-date/research.md, R5 and R6
 - [ ] T012 [US4] The short names with twins and planted faults in tests/cli/studio/toolsafety/short_track_names_check.cpp, registered as `core.short_track_names` in tests/cli/studio/toolsafety/toolsafety.cmake (FR-011, FR-013, SC-005)
-- [ ] T013 [US4] The note in docs/lab/engineering/rounds/round6/results/E-34/deviations.md, outside its generated part (FR-014)
+- [ ] T013 [US4] The note in docs/lab/engineering/rounds/round6/results/E-34/deviations.md, outside its generated part (FR-014, SC-007)
 
 ## Phase 7: Polish
 
@@ -53,4 +53,4 @@ e5a35ae78f. The code of T003 to T009 is written and read; the boxes wait for a g
 ## Dependencies
 
 T001 → T002 → T003 → T004 → T005; T003 → T006 → T007, T008; T009 after T008; T010 → T011 → T012; T013 after T011; T014 after T002; T015 last.
-Nothing runs in parallel: the checks are in one file. Smallest useful part: phases 1 to 5 with T014 and T015. Phase 6 needs none of the other phases.
+Nothing in phases 1 to 5 runs in parallel: their checks are in one file. Smallest useful part: phases 1 to 5 with T014 and T015. Phase 6 needs none of the other phases.
