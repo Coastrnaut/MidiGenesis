@@ -55,7 +55,7 @@ struct CliProgram {
     bool fake = false;
     mg::ai::EnvMap extraEnv;        // test seam (fake replay settings); never credential-named
     std::function<mg::ai::EnvMap()> environmentSource;  // test seam; default: this process
-    QString workRoot;               // parent of the cell folder; empty = the system temporary folder
+    QString workRoot;               // parent of the cell folder; empty = the private place of private_work_folder.h (MG-4816)
     mg::ai::CliOptionalSupport support;
     bool helpRead = false;          // MG-3915: `--help` answered (exit 0, some text); support.effort comes from it
     // MG-4116 (lead ruling 2026-12-23): where each help read in full is stored under the program file's SHA-256 and
@@ -175,10 +175,14 @@ public:
     Status choose(bool on);                                 // the person's own choice; saved
     Status setSettings(const mg::ai::CliRouteSettings& s);  // validated (cli.settings.*); cap changes are logged; saved
     QStringList settingsLog() const { return settingsLog_; }
-    void setProgram(std::optional<CliProgram> p);           // nullopt: not installed / not found; path saved
+    // nullopt: not installed / not found, or `whyNone` says why it could not be asked (MG-4816); path saved.
+    void setProgram(std::optional<CliProgram> p, std::string whyNone = {});
     // Looks for the program (the given path, else `claude` on the PATH) and asks it for its version only (`--version`:
     // no prompt, nothing sent to a model). nullopt when it is missing or does not answer.
     static std::optional<CliProgram> findProgram(const QString& givenPath);
+    // MG-4816: the same, with the reason. cli.private_folder: it was found, but not started, because no private working folder
+    // could be made; cli.not_connected: every other reason (kCliNotConnectedText).
+    static Result<CliProgram> lookForProgram(const QString& givenPath);
     // MG-3915: asks the program for its option listing (`--help`: a local listing, no prompt, nothing sent to a model),
     // under the same live-call refusal and time limits as the version probe, and fills support.effort and
     // support.effortLevels and helpRead. support.maxTurns is left as it is. Returns helpRead.
@@ -377,6 +381,7 @@ private:
     std::filesystem::path consentPlace_;
     CliRouteState state_;
     std::optional<CliProgram> program_;
+    std::string whyNoProgram_ = kCliNotConnectedText;  // shown while program_ is empty
     QStringList settingsLog_;
     std::optional<Error> problem_;  // MG-4793; set on the window's thread only
     mutable std::atomic<bool> seen_{false};  // MG-4833: this route has seen or written the settings file

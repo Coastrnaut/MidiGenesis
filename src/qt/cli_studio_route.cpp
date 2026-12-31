@@ -49,6 +49,7 @@
 #include "midigenesis/qt/offline_watch.h"
 #include "midigenesis/qt/paid_work_gate.h"
 #include "midigenesis/qt/payload.h"
+#include "midigenesis/qt/private_work_folder.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/studio_profile.h"
 #include "midigenesis/workspace/consent_store.h"
@@ -612,7 +613,8 @@ Status CliStudioRoute::setSettings(const CliRouteSettings& s) {
     return save();
 }
 
-void CliStudioRoute::setProgram(std::optional<CliProgram> p) {
+void CliStudioRoute::setProgram(std::optional<CliProgram> p, std::string whyNone) {
+    whyNoProgram_ = whyNone.empty() ? std::string(kCliNotConnectedText) : std::move(whyNone);
     program_ = std::move(p);  // MG-4116: nothing is started here; prepare and send ask the program (confirmProgram)
     if (program_ && !program_->fake && program_->program != state_.programPath && load().ok()) {  // MG-4793: the newest file, not an old copy
         {
@@ -626,13 +628,20 @@ void CliStudioRoute::setProgram(std::optional<CliProgram> p) {
 namespace {
 
 // Starts the program for one short question about itself (`--version` or `--help`: no prompt, nothing sent to a model) and
-// waits for its end. The answer, or empty with `problem` saying why there is none.
-std::string askProgram(const CliProgram& prog, const char* question, int limitMs, std::string& problem) {
+// waits for its end. The answer, or empty with `problem` saying why there is none (and `noFolder` set when it was not started
+// because no private folder could be made).
+std::string askProgram(const CliProgram& prog, const char* question, int limitMs, std::string& problem, bool* noFolder = nullptr) {
     if (platform::StopKey::endNow()) {
         problem = "was not asked, because you ended the run";
         return {};
     }
-    QProcess p;
+    const PrivateWorkFolder folder(prog.workRoot);  // MG-4816: never the studio's own folder, whose path can hold the user name
+    if (!folder.valid()) {
+        if (noFolder) *noFolder = true;
+        problem = "no private working folder could be made (" + folder.problem().toStdString() + ")";
+        return {};
+    }
+    QProcess p;  // after the folder, so the program ends first
     p.setProgram(prog.program);
     p.setArguments(QStringList(prog.prefixArgs) << QString::fromLatin1(question));
     // MG-4369: the same child environment as a send (CLAUDE_CODE_MAX_RETRIES=0 included), the test seam's extraEnv on top;
@@ -642,6 +651,7 @@ std::string askProgram(const CliProgram& prog, const char* question, int limitMs
     for (const auto& [k, v] : buildCliEnvironment(parent, prog.extraEnv, 0))
         env.insert(QString::fromStdString(k), QString::fromStdString(v));
     p.setProcessEnvironment(env);
+    p.setWorkingDirectory(folder.path());
     ChildTree tree(p);  // MG-4848: the first Ctrl+C lets the answer come, the second one ends the program with all it started
     p.start();
     tree.started();
@@ -671,8 +681,8 @@ std::string askProgram(const CliProgram& prog, const char* question, int limitMs
 }
 
 // Claude Code answers "2.1.332 (Claude Code)"; the arm and the records name the version token only. Empty: no answer.
-std::string askVersion(const CliProgram& prog, std::string& problem) {
-    const std::string text = askProgram(prog, "--version", prog.questionMs, problem);
+std::string askVersion(const CliProgram& prog, std::string& problem, bool& noFolder) {
+    const std::string text = askProgram(prog, "--version", prog.questionMs, problem, &noFolder);
     return ai::cliVersionToken(QString::fromStdString(text).trimmed().split(QLatin1Char('\n')).value(0).toStdString());
 }
 
@@ -688,17 +698,25 @@ bool startsAnotherFile(const QString& program) {
 }  // namespace
 
 std::optional<CliProgram> CliStudioRoute::findProgram(const QString& givenPath) {
+    auto found = lookForProgram(givenPath);
+    return found.ok() ? std::optional<CliProgram>(found.value()) : std::nullopt;
+}
+
+Result<CliProgram> CliStudioRoute::lookForProgram(const QString& givenPath) {
+    const auto none = [] { return Result<CliProgram>::fail("cli.not_connected", kCliNotConnectedText); };
     QString path = givenPath.trimmed();
     if (path.isEmpty()) path = QStandardPaths::findExecutable(QStringLiteral("claude"));
-    if (path.isEmpty() || !QFileInfo(path).isFile()) return std::nullopt;
+    if (path.isEmpty() || !QFileInfo(path).isFile()) return none();
     // MG-3774: the version probe starts the program too; with MG_NO_LIVE_CALLS=1 only a planted stand-in may start
     // (the refusal line is written to standard error).
-    if (cliLiveCallRefusal(path)) return std::nullopt;
+    if (cliLiveCallRefusal(path)) return none();
     CliProgram prog;
     prog.program = QFileInfo(path).absoluteFilePath();
     std::string problem;
-    prog.cliVersion = askVersion(prog, problem);
-    if (prog.cliVersion.empty()) return std::nullopt;
+    bool noFolder = false;
+    prog.cliVersion = askVersion(prog, problem, noFolder);
+    if (noFolder) return Result<CliProgram>::fail("cli.private_folder", "Claude Code was found but not started: " + problem + ". Nothing was sent.");
+    if (prog.cliVersion.empty()) return none();
     (void)probeHelp(prog);  // MG-3915: effort support only; an unreadable help leaves it off (the factory then refuses)
     return prog;
 }
@@ -787,8 +805,10 @@ std::optional<Error> CliStudioRoute::confirmProgram(CliProgram& prog, bool usesT
     bool changed = prog.helpProbed && prog.support.programSha256 != file;
     if (changed || (prog.helpProbed && startsAnotherFile(prog.program))) {
         std::string problem;
-        const std::string version = askVersion(prog, problem);
+        bool noFolder = false;
+        const std::string version = askVersion(prog, problem, noFolder);
         if (platform::StopKey::endNow()) return Error{"cli.ended_now", kCliEndedBeforeStart};  // MG-4848: not the program's fault
+        if (noFolder) return Error{"cli.private_folder", "Claude Code could not be asked for its version (" + problem + "); nothing was sent"};
         if (version.empty())
             return Error{"cli.version_unreadable", "Claude Code was updated or replaced and its --version gave no answer (" + problem +
                                                        "); nothing was sent"};
@@ -806,14 +826,18 @@ std::optional<Error> CliStudioRoute::confirmProgram(CliProgram& prog, bool usesT
 bool CliStudioRoute::ensureProgram() {
     if (!state_.chosen) return false;
     if (!program_ && networkHold()) return false;  // MG-4104, MG-4279: looking for the program starts it (--version, --help)
-    if (!program_) setProgram(findProgram(state_.programPath));
+    if (!program_) {
+        auto found = lookForProgram(state_.programPath);
+        if (found.ok()) setProgram(found.value());
+        else setProgram(std::nullopt, found.error().message);
+    }
     return program_.has_value();
 }
 
 QString CliStudioRoute::announcement() const {
     if (problem_) return QString::fromStdString(problem_->message);  // MG-4793
     if (!state_.chosen) return {};
-    if (!program_) return QString::fromUtf8(kCliNotConnectedText);
+    if (!program_) return QString::fromStdString(whyNoProgram_);
     return QStringLiteral("%1 %2").arg(QString::fromUtf8(kCliRouteLabel), QString::fromStdString(program_->cliVersion)).trimmed();
 }
 
@@ -876,7 +900,7 @@ bool CliStudioRoute::hasConsent(const std::string& projectId) const {
 }
 
 Status CliStudioRoute::recordConsent(const std::string& projectId) {
-    if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
+    if (!program_) return Error{"cli.not_connected", whyNoProgram_};
     if (auto r = load(); !r) return r;
     const auto note = withdrawals().noteForNewConsent(highestNote(stateNow()));  // MG-4365: directly before storing; closes a gap first
     if (!note.ok()) return note.error();
@@ -991,7 +1015,7 @@ Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, con
     if (auto off = offlineRefusal(offline_)) return *off;  // MG-4104: before the preview
     if (auto r = load(); !r) return r.error();  // MG-4793: the settings as the file has them now, repaired or changed
     if (!state_.chosen) return Error{"route.not_chosen", "Claude Code is not the chosen AI; nothing was prepared"};
-    if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
+    if (!program_) return Error{"cli.not_connected", whyNoProgram_};
     // MG-4116: before the preview (so before consent), a needed flag the help does not confirm refuses the send. A program
     // updated since the last look is asked again here, so the preview and the consent name the version that will run.
     if (auto f = confirmProgram(*program_, false)) return *f;
@@ -1092,7 +1116,7 @@ GuardDecision CliStudioRoute::check(const CliSendPreview& p, const std::optional
     if (!program_) {
         GuardDecision d;
         d.code = "cli.not_connected";
-        d.message = kCliNotConnectedText;
+        d.message = whyNoProgram_;
         return d;
     }
     // MG-3929 amendment 001: the login's stored extra-usage hold counts whatever the source of the figures.
@@ -1189,7 +1213,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     const CliRouteSettings settings = stored.state.settings;
     if (!stored.state.chosen || !program_) {
         out.decision.code = stored.state.chosen ? "cli.not_connected" : "route.not_chosen";
-        out.decision.message = stored.state.chosen ? kCliNotConnectedText : "Claude Code is not the chosen AI; nothing was started";
+        out.decision.message = stored.state.chosen ? whyNoProgram_ : "Claude Code is not the chosen AI; nothing was started";
         return out;
     }
     CliProgram prog = *program_;  // a copy: send runs beside the window, which reads program_
@@ -2475,7 +2499,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
     std::optional<int> exitCode;  // MG-3908: logged on the read's line
     lastUsageRawFile_.clear();
     nextUsageReadDue_ = 0;
-    Result<UsageReading> r = Error{"cli.usage.reader_failed", "Claude Code was not found"};
+    Result<UsageReading> r = Error{"cli.usage.reader_failed", whyNoProgram_ == kCliNotConnectedText ? "Claude Code was not found" : whyNoProgram_};
     std::optional<UsageReading> sharedUse;  // MG-3929
     bool folderStopSeen = false;            // MG-4108: paused by the folder stop, not by a read of this lane
     NetworkHold offlineStop;                // MG-4227: the mode that ended a reading that had started
@@ -2740,6 +2764,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             // MG-4227: the last look before the program starts (the start record was waited for).
             std::optional<Error> offlineNow = offlineRefusal(offline_);
             if (!offlineNow && stopped()) offlineNow = stoppedWaiting;
+            std::optional<PrivateWorkFolder> folder;  // MG-4816; declared before the program, so removed after its end
             QProcess p;
             ChildTree tree(p);  // MG-4848
             bool started = false;
@@ -2761,7 +2786,8 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 }
                 return true;
             };
-            if (!badArg && !live && !offlineNow) {
+            if (!badArg && !live && !offlineNow) folder.emplace(program_->workRoot);
+            if (folder && folder->valid()) {
                 QProcessEnvironment env;
                 for (const auto& [k, v] : buildCliEnvironment(parent, program_->extraEnv, 0))
                     env.insert(QString::fromStdString(k), QString::fromStdString(v));
@@ -2770,6 +2796,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 for (const auto& a : argv) args << QString::fromStdString(a);
                 p.setProgram(program_->program);
                 p.setArguments(args);
+                p.setWorkingDirectory(folder->path());
                 p.start();
                 tree.started();
                 started = p.waitForStarted(10000);
@@ -2781,6 +2808,9 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 r = *live;
             } else if (offlineNow) {
                 r = *offlineNow;
+            } else if (!folder->valid()) {
+                r = Error{"cli.usage.reader_failed", "no private working folder could be made for Claude Code (" + folder->problem().toStdString() +
+                                                         "); it was not started"};
             } else if (!started) {
                 r = Error{"cli.usage.reader_failed", "Claude Code could not be started"};
             } else if (!reportCame()) {

@@ -367,7 +367,9 @@ static bool refusedLimitCode(const std::string& code) { return code == "cli.usag
 
 // MG-4116: the codes of qt::factoryProgramRefusal, the check of the Claude Code program before every song.
 static bool claudeCheckRefused(const std::string& code) {
-    return code == "cli.flags_missing" || code == "cli.version_unreadable" || code == "cli.binary_unreadable" ||
+    return code == "cli.private_folder" ||  // MG-4816: the same for every song, so the run stops instead of failing each cell
+           code == "cli.cwd_in_repo" ||     // MG-4816: a code repository above the common place, the same for every song
+           code == "cli.flags_missing" || code == "cli.version_unreadable" || code == "cli.binary_unreadable" ||
            code == "factory.cli_version" || code == "factory.cli_effort_unavailable";
 }
 
