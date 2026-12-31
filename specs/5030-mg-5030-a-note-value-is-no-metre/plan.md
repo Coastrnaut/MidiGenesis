@@ -33,5 +33,9 @@ tests/core_standalone/mg4310_metre_words_check.cpp, tests/cli/metre_words.cmake 
 
 ## Results
 
-Not built yet. Planted fault: the question to the helper is left out; `core.metre_words_read` and `cli.metre_words` must turn red.
-The log is named here after the shared build.
+**Built and tested in gate 32**: run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4.
+`core.metre_words_read` no. 5751, `core.metre_words_named` 5752, `core.metre_words_write` 5753, `core.metre_words_stored` 5754 and `cli.metre_words` 5756
+Passed, and so did every other test that `metre_words|prompt_` names there (65 in all).
+
+**Planted fault, not run yet**: the question to the helper is left out; `core.metre_words_read` and `cli.metre_words` must turn red.
+`core.metre_words_planted` (5755) and `cli.metre_words_planted` (5757) Passed too, but they plant the older reading, not this fault.
