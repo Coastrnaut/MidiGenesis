@@ -16,6 +16,7 @@
 
 #include "midigenesis/core/text.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
+#include "midigenesis/orchestration/restore_difference.h"
 #include "midigenesis/workspace/decided_drafts.h"
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/proposal_change.h"
@@ -333,6 +334,7 @@ R cmdProposalsReject(Invocation& inv) {
     Json out = Json::object();
     out["proposal"] = proposalJson(p);
     out["state"] = inv.dryRun ? "staged" : "rejected";
+    out["note_difference"] = orch::noteDifferenceJson(orch::RestoreAction::Reject, orch::rejectDifference(inv.service, p.baseRevision, p.id));  // MG-5376
     return out;
 }
 
@@ -621,7 +623,8 @@ void addProposalCommands(Registry& r) {
                         R"J(, "reason": {"type": "string", "maxLength": 500, "description": "why the proposal is rejected (optional)"})J",
                     "\"args\""),
              std::string(R"J({"type": "object", "required": ["proposal", "state"], "properties": {"proposal": )J") + item +
-                 R"J(, "state": {"type": "string"}}})J",
+                 R"J(, "state": {"type": "string"},
+                 "note_difference": {"type": "object", "description": "MG-5376: what the proposal would have changed, against the version it was made on; applied is false: action, before, after, applied, and the ids of the added, removed and changed notes; when a version can't be read, action and an error with code and message"}}})J",
              "write",
              {{{"studio", "proposals", "reject", "rev_00000000-0000-0000-0000-000000000000", "--input", "{song}", "--json"}, 2,
                "an unknown proposal id is a usage error; nothing is recorded"}}));

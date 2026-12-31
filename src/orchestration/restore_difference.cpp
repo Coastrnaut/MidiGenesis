@@ -27,6 +27,18 @@ Status fill(RestoreDifference& d, const Composition& before, const Composition& 
     return okStatus();
 }
 
+Result<RestoreDifference> between(ws::WorkspaceService& service, RestoreAction action, std::string_view earlier, const ws::Snapshot& after) {
+    auto before = service.snapshotAt(earlier);
+    if (!before.ok()) return before.error();
+    RestoreDifference d;
+    d.action = action;
+    d.before = before->revision.id.str();
+    d.after = after.revision.id.str();
+    d.applied = action != RestoreAction::Reject;
+    if (auto s = fill(d, before->envelope.score, after.envelope.score); !s.ok()) return s.error();
+    return d;
+}
+
 }  // namespace
 
 std::string_view restoreActionName(RestoreAction a) {
@@ -43,15 +55,7 @@ Result<RestoreDifference> undoDifference(ws::WorkspaceService& service, std::str
     if (!after.ok()) return after.error();
     if (after->revision.parents.empty())
         return Error{"orch.restore_diff.parent", "this is the song's first version: there is no earlier version to compare it with"};
-    auto before = service.snapshotAt(after->revision.parents.front().str());
-    if (!before.ok()) return before.error();
-    RestoreDifference d;
-    d.action = action;
-    d.before = before->revision.id.str();
-    d.after = after->revision.id.str();
-    d.applied = true;
-    if (auto s = fill(d, before->envelope.score, after->envelope.score); !s.ok()) return s.error();
-    return d;
+    return between(service, action, after->revision.parents.front().str(), after.value());
 }
 
 Result<RestoreDifference> rejectDifference(const edit::ProposalSet& set, edit::ProposalId id) {
@@ -68,6 +72,34 @@ Result<RestoreDifference> rejectDifference(const edit::ProposalSet& set, edit::P
     d.applied = false;
     if (auto s = fill(d, p->base, p->result); !s.ok()) return s.error();
     return d;
+}
+
+Result<RestoreDifference> rejectDifference(ws::WorkspaceService& service, std::string_view baseRevision, std::string_view candidateRevision) {
+    auto candidate = service.snapshotAt(candidateRevision);
+    if (!candidate.ok()) return candidate.error();
+    return between(service, RestoreAction::Reject, baseRevision, candidate.value());
+}
+
+Json noteDifferenceJson(RestoreAction action, const Result<RestoreDifference>& difference) {
+    Json j = Json::object();
+    j["action"] = std::string(restoreActionName(action));
+    if (!difference.ok()) {
+        j["error"] = Json(JsonObject{{"code", Json(difference.error().code)}, {"message", Json(difference.error().message)}});
+        return j;
+    }
+    const RestoreDifference& d = difference.value();
+    j["before"] = d.before;
+    j["after"] = d.after;
+    j["applied"] = d.applied;
+    const auto ids = [](const std::vector<StableId>& notes) {
+        Json out = Json::array();
+        for (const StableId id : notes) out.push(Json(static_cast<std::int64_t>(id)));
+        return out;
+    };
+    j["added"] = ids(d.added);
+    j["removed"] = ids(d.removed);
+    j["changed"] = ids(d.changed);
+    return j;
 }
 
 }  // namespace mg::orch

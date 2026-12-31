@@ -16,6 +16,7 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/orchestration/restore_difference.h"
 #include "midigenesis/workspace/album_record.h"
 #include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/workspace/branch_switch.h"
@@ -459,6 +460,10 @@ Result<Json> cmdRevisionShow(Invocation& inv) {
     out["tracks"] = Json(static_cast<std::uint64_t>(snap->envelope.score.tracks.size()));
     out["notes"] = Json(notes);
     if (const auto album = shownAlbum(inv); album && album->trackOf(r.branch.str())) out["album"] = ws::albumOfBranch(*album, r.branch.str());
+    if (meta->operation == "undo" || meta->operation == "redo") {  // MG-5376
+        const auto action = meta->operation == "undo" ? orch::RestoreAction::Undo : orch::RestoreAction::Redo;
+        out["note_difference"] = orch::noteDifferenceJson(action, orch::undoDifference(inv.service, r.id.str(), action));
+    }
     return out;
 }
 
@@ -787,6 +792,7 @@ void addBranchCommands(Registry& r) {
                 "draft": {"type": "object", "description": "MG-4147: only for an approval naming its draft: revision, hash"},
                 "draft_role": {"type": "string"}, "draft_model": {"type": "string"}, "edited": {"type": "boolean"},
                 "created_at": {"type": "string"}, "tracks": {"type": "integer"}, "notes": {"type": "integer"},
+                "note_difference": {"type": "object", "description": "MG-5376: only for a version made by undo or redo: action, before, after, applied, and the ids of the added, removed and changed notes; when a version can't be read, action and an error with code and message"},
                 "album": {"type": "object", "description": "MG-3038: only for a track of the workspace's album: id, title, track, track_title, position"}}})",
              "read", {{{"studio", "revision", "show", "--input", "{song}", "--json"}, 0, "facts of the head of main"}}));
 

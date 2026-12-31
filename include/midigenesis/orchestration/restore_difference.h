@@ -9,6 +9,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/generators/edit.h"
@@ -35,5 +36,13 @@ Result<RestoreDifference> undoDifference(ws::WorkspaceService& service, std::str
 // The difference a rejected proposal would have made, from its base to its result; applied = false. Errors:
 // orch.restore_diff.unknown (no such proposal), orch.restore_diff.state (not rejected), pianoroll.proposal_*.
 Result<RestoreDifference> rejectDifference(const edit::ProposalSet& set, edit::ProposalId id);
+
+// The same for a proposal stored in the song (MG-5376): from the version it was made on to its candidate, whatever main is now;
+// before and after are these two versions. The caller has decided that it is rejected. Errors: ws.service.*, ws.blob.*, ws.envelope.*.
+Result<RestoreDifference> rejectDifference(ws::WorkspaceService& service, std::string_view baseRevision, std::string_view candidateRevision);
+
+// The field `note_difference` of the studio commands: {action, before, after, applied, added, removed, changed}, or {action, error:
+// {code, message}} when the versions could not be read.
+Json noteDifferenceJson(RestoreAction action, const Result<RestoreDifference>& difference);
 
 }  // namespace mg::orch
