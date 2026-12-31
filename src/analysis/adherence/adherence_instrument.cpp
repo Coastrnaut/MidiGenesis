@@ -128,6 +128,30 @@ Json sectionDetail(std::size_t index, const SectionTarget* req, const Section* a
 }
 
 // Plan vs brief: declared values on both sides.
+// MG-2724 (specs/2724-*/contracts/adherence-pickup.md): the pickup asked for, the one the compiled plan has, and whether the song's first
+// note comes before its first downbeat. Every tick in the song's PPQ; a verdict of nothing.
+Json pickupJson(const InstrumentPlan& plan, const Composition& song) {
+    const auto ticks = [&](const Rational& quarters) {
+        const Rational t = quarters * Rational(song.timeMap.ppq());
+        return t.den == 1 ? Json(static_cast<std::int64_t>(t.num)) : Json();
+    };
+    // A song has a pickup bar when its first bar is shorter than its second one; else its first downbeat is its start.
+    const Tick firstBar = song.timeMap.barToTick(1);
+    const Tick downbeat = firstBar < song.timeMap.barToTick(2) - firstBar ? firstBar : 0;
+    std::optional<Tick> first;
+    for (const Track& t : song.tracks)
+        for (const Note& n : t.notes)
+            if (!first || n.start < *first) first = n.start;
+    Json out = Json::object();
+    out["requested"] = Json(JsonObject{{"length", Json(plan.pickup->length)}, {"ticks", ticks(plan.pickup->quarters)}});
+    out["realised_ticks"] = ticks(plan.realised.timeMap.tickToQuarters(plan.realised.timeMap.barToTick(1)));
+    out["downbeat_tick"] = Json(static_cast<std::int64_t>(downbeat));
+    out["first_note_tick"] = first ? Json(static_cast<std::int64_t>(*first)) : Json();
+    out["margin_ticks"] = first ? Json(static_cast<std::int64_t>(downbeat - *first)) : Json();
+    out["sounds_before_downbeat"] = Json(first && *first < downbeat);
+    return out;
+}
+
 Json planVsBrief(const AdherenceTargets& b, const InstrumentPlan& plan) {
     const AdherenceTargets& p = plan.targets;
     Json out = Json::object();
@@ -351,6 +375,7 @@ Result<InstrumentPlan> instrumentPlanFromMgl(std::string_view text) {
         auto k = keyFromText(doc.key->tonic + " " + doc.key->mode, "KEY");
         if (k.ok()) p.targets.key = k.value();
     }
+    if (doc.pickup) p.pickup = PickupTarget{doc.pickup->toString(), doc.pickup->value() * Rational(4)};
     if (!doc.tempos.empty()) p.targets.tempo = doc.tempos.front().bpm;
     if (!doc.meters.empty()) p.targets.metre = std::pair<int, int>{doc.meters.front().numerator, doc.meters.front().denominator};
     if (!doc.sections.empty()) {
@@ -589,6 +614,7 @@ Result<Json> adherenceInstrumentJson(const AdherenceTargets* brief, const Instru
                                                           "(time-weighted); no pass line until research calibrates one. chord_tone_time "
                                                           "judges the whole note by the chord at its onset (the frozen E29 reading, 0.5 line)")}});
 
+    if (plan.pickup) out["pickup"] = pickupJson(plan, score);
     std::sort(failed.begin(), failed.end());
     JsonArray fl;
     for (const auto& f : failed) fl.emplace_back(f);
