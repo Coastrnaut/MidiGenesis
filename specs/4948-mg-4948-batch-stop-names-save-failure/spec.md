@@ -29,6 +29,10 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 - Q: What if the song folder itself is gone? → A: It isn't made again. The record stays unsaved and is named.
 - Q: Is a record included that couldn't be updated just after sending? → A: Yes. It holds the provider's name for the batch. Without it, the results can't be read after a restart.
 
+### Session 2026-12-31
+
+- Q: Can a "submitted" that is written late replace the "finished" of another window (the lead's question)? → A: It could: writing can report a failure although the file was replaced; another window then reads the results, and the late try would open the batch again. FR-010 forbids it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person learns that the record is missing (Priority: P1)
@@ -86,6 +90,7 @@ The folder can be written again. The record is saved without any action for the 
 - **FR-007**: A record MUST be written only in the folder of the song that it belongs to. A record file that is gone MUST be written as a new file when the song folder is there. A missing song folder MUST NOT be made.
 - **FR-008**: The bytes of a record that is saved later MUST be the same as if it had been saved at once. When every record can be written, texts and records MUST be as before.
 - **FR-009**: The privacy guide MUST say what happens when a batch record can't be saved.
+- **FR-010**: A state written late MUST NOT replace a closed record (finished, cancelled or refused) with an open one (saved, submitted or uncertain). The closed record stays and counts as the newest state.
 
 ### Key Entities
 
@@ -105,5 +110,5 @@ The folder can be written again. The record is saved without any action for the 
 
 - Only the provider window sends batches through this route. A song batch of the command line has its own records and isn't changed.
 - The record says nothing about the answer's text. An answer that was shown but not stored is outside this feature.
-- Two windows that close the same batch at once are outside this feature.
+- Two windows that close the same batch at once are outside this feature: both write a closed state, and the later one stays.
 - Tests use a stand-in for the provider and temporary folders.

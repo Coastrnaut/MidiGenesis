@@ -33,6 +33,8 @@
 - [ ] T008 [US2] `songFolderThere` in `include/midigenesis/workspace/batch_store.h` and `src/workspace/batch_store.cpp`; a deleted file is written as a new one in `src/gui/provider_studio.cpp` (FR-007)
 - [ ] T009 [US2] Test `recordFileOfAStoppedBatch` with real files: a write that fails and later works, a deleted file, a missing song folder, a restart before the record was saved, in `tests/gui/test_batch_resume.cpp` (FR-003, FR-005, FR-007, FR-008, SC-002, SC-003)
 
+- [ ] T014 [US2] A late open state never replaces a closed record: `BatchStore::update` in `src/workspace/batch_store.cpp`, test `aLateStateDoesNotReopenAClosedBatch` in `tests/gui/test_batch_resume.cpp` (FR-010; added 2026-12-31)
+
 ## Phase 5: Polish
 
 - [ ] T010 [P] The sentences in `docs/guides/privacy-security.md` (FR-009)
