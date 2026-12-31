@@ -3,7 +3,7 @@
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/captures.md, quickstart.md
 **Tests**: this feature is a test; its planted cases are changed copies of the stored data. Boxes are ticked from a test log or an
 independent reader's report, named beside them.
-**Reader's report**: closeout/reads-4317.md, sha256 33c2dbbd014109a54da945c53058f7b781228951ac78daf242334a8a86ce45d7: second read at bec18147dc, third read at
+**Reader's report**: closeout/reads-4317.md, sha256 f9f2e275a6d79b99ead6c9a99cb4768c0c9a71b285bb28b2f7912ffd9f3b3bb2: second read at bec18147dc, third read at
 e5a35ae78f. The code of T003 to T009 is written and read; the boxes wait for a green run.
 
 ## Phase 1: Setup

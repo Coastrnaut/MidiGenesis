@@ -16,10 +16,10 @@
 - [x] CHK008 Is it stated what must not be changed? [Completeness, Spec §FR-001, §FR-010]
 - [x] CHK009 Is it stated how a capture is renewed later, and what its commit must say? [Completeness, Spec §Edge Cases, contract]
 - [x] CHK010 Is the part with track names shared clearly marked as open, with what it needs and the question it raises? [Scope, Spec §US4, research R5]
-- [ ] CHK011 Is it stated where and when the test runs? [Dependency, Spec §FR-012, §Assumptions]
+- [x] CHK011 Is it stated where and when the test runs? [Dependency, Spec §FR-012, §Assumptions]
 
 ## Notes
 
 - Ticked only from a reader's written report, named with its sha256 (TICK-RULE).
-- Source of the ticks: closeout/reads-4317.md, sha256 33c2dbbd014109a54da945c53058f7b781228951ac78daf242334a8a86ce45d7: CHK010 third read at e5a35ae78f, the others
+- Source of the ticks: closeout/reads-4317.md, sha256 f9f2e275a6d79b99ead6c9a99cb4768c0c9a71b285bb28b2f7912ffd9f3b3bb2: CHK010 third read at e5a35ae78f, CHK011 fifth read at 7945c8378b, the others
   second read at bec18147dc.
