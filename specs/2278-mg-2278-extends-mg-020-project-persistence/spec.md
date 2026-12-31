@@ -39,9 +39,9 @@ was and is offered again at the next start. Only an explicit Discard that the pe
 **Why this priority**: Declining is not deleting; the MG-020 behaviour as passed removed the journal on decline.
 
 **Independent Test**: Leave a journal behind (simulated crash), start the studio, decline with each of No, Escape and
-the close button; the journal's bytes are unchanged and a new start offers it again. Planted: the decline behaviour of
-MG-020 as passed (declining deletes the journal) is put back through the test's answer hook, and the oracle must reject
-it.
+the close button; the journal's bytes are unchanged and a new start offers it again. The check itself is tried on an answer
+given by code that removes the journal: it must see the loss. The behaviour of MG-020 as passed (declining deletes the journal)
+is kept as a planted patch outside the repository; it is not run without the owner's yes (decision 484).
 
 **Acceptance Scenarios**:
 
@@ -52,13 +52,16 @@ it.
    the next open.
 3. **Given** either screen, **When** the person chooses Discard and then confirms, **Then** the journal is removed (the
    only way it goes).
-4. **Given** the planted case (decline deletes the journal), **When** the test runs it, **Then** the test reports it
-   rejected.
+4. **Given** an answer by code that removes the journal without a question, **When** the same check looks, **Then** it reports
+   the journal as gone.
 
 ### Edge Cases
 
 - Discard followed by Escape, Enter (default Keep) or close on the confirmation: kept.
-- A confirmed Discard whose delete fails: the journal is kept and the status line says so (MG-1632 wording).
+- A confirmed Discard whose delete fails: the journal keeps its bytes, and the status line says 'The recovery journal could not
+  be deleted; it is kept.'; that text is made to stay by MG-4662. Until MG-4662 is built, "Kept the recovery journal for
+  later; …" replaces it at once; the test here requires that it was shown, not that it stays.
+- This feature covers the journal that was declined. Journals of later windows (recovery-2.mgj and so on) are MG-4355.
 - The kept journal cannot be overwritten by the new window's autosave (it writes beside it under another name).
 - A decision made by code (no person, for example the smoke test) keeps its MG-1632 meaning and is not the recovery
   screen; it is out of scope.
@@ -74,8 +77,8 @@ it.
 - **FR-003**: A declined journal or workspace MUST be offered again at the next start or open.
 - **FR-004**: At the recovery screen, only a confirmed Discard MUST remove the journal. (A decision made by code, with
   no screen, keeps its MG-1632 meaning and is out of scope.)
-- **FR-005**: The acceptance test MUST include the planted MG-020 behaviour and reject it; it runs offscreen, in scratch
-  folders, with no provider contact.
+- **FR-005**: The acceptance test MUST show that its check sees a removed journal; it runs offscreen, in scratch folders, with
+  no provider contact.
 
 ### Key Entities
 
@@ -90,7 +93,7 @@ it.
 
 - **SC-001**: 100% of decline paths (3 classic, 3 workspace) leave the journal or workspace bytes unchanged.
 - **SC-002**: 100% of declined journals are offered again at the next start.
-- **SC-003**: The planted case is rejected in every run.
+- **SC-003**: The check reports a removed journal as gone in every run.
 
 ## Assumptions
 

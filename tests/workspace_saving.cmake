@@ -295,6 +295,14 @@ if(TARGET test_recovery_journal_kept)
     set_tests_properties(backlog.cap_0228.ac03_recovery_journal_kept_until_confirmed PROPERTIES
         ENVIRONMENT "${_mg1632_env}" TIMEOUT 300)
 endif()
+# MG-2278 (R8-005): every decline of recovery keeps the journal or the song workspace byte for byte, and only a confirmed
+# Discard removes the journal (tests/gui/test_recovery_decline_keeps.cpp, offscreen).
+if(TARGET test_recovery_decline_keeps)
+    set_tests_properties(test_recovery_decline_keeps PROPERTIES TIMEOUT 300)
+    get_test_property(test_recovery_decline_keeps ENVIRONMENT _mg2278_env)
+    add_test(NAME backlog.r8_005.ac01 COMMAND mg_studio_tests test_recovery_decline_keeps)
+    set_tests_properties(backlog.r8_005.ac01 PROPERTIES ENVIRONMENT "${_mg2278_env}" TIMEOUT 300)
+endif()
 # MG-3913: a failed classic autosave is shown once per failure streak (tests/gui/test_autosave_failure_notice.cpp, offscreen).
 if(TARGET test_autosave_failure_notice)
     set_tests_properties(test_autosave_failure_notice PROPERTIES TIMEOUT 300)
