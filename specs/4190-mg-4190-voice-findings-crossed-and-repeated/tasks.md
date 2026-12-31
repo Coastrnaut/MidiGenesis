@@ -45,7 +45,7 @@ C:/GIT/MidiGenesis-tmp/spec-handover/planted-4190-<name>.patch, applied to a cle
 ## Phase 6: Polish
 
 - [x] T014 docs/cli/README.md: the theory check row names the `counted` list (the text output prints the result document); src/cli/studio/studio_theory.cpp drops counted places of rules not selected by --rules, as it drops findings (gate 4c review 2026-12-25: docs/cli/README.md:4045 names the counted list; src/cli/studio/studio_theory.cpp:291-293 drops counted places of unselected rules; backlog.mg_4190.ac01_theory_check passed in gate 4c)
-- [ ] T015 Build only the targets (mg_core_tests mg_qt_tests midigenesis_ws), run `^backlog\.mg_4190\.` and the plan table's tests; apply each patch once (planted-4190-cross, -held, -repeat, -drop) and record the failing tests
+- [x] T015 (gate 32, run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4: backlog.mg_4190.* no. 153 to 156 and 4461 to 4465 and cli.r6_theory_check no. 4171 Passed; the four patches red in C:/GIT/MidiGenesis-tmp/spec-handover/g6-plants-run-2026-12-24, cross round1-test.log, held round 3, repeat round 4, drop round 9; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB4.md, block 4, kept as reads-nightB4-fixed-1230b.md, sha256 b6de9111fb) Build only the targets (mg_core_tests mg_qt_tests midigenesis_ws), run `^backlog\.mg_4190\.` and the plan table's tests; apply each patch once (planted-4190-cross, -held, -repeat, -drop) and record the failing tests
 
 ## Phase 7: Reader II (2026-12-23)
 
