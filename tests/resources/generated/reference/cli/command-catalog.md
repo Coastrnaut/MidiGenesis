@@ -18682,6 +18682,10 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "authors": {
+      "description": "MG-1628: who produced the phrase, from the listed steps only: roles (every assistant role once, in first-touch order), person, import, system",
+      "type": "object"
+    },
     "history": {
       "description": "walked (versions read), status (closed: every one could be read; open), open_at, problem",
       "type": "object"
