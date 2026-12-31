@@ -20,7 +20,7 @@ A box is ticked only from a build or test log that is named beside it. Plants ar
 
 ## Phase 3: User Story 2 - The other texts over their limit (P2)
 
-- [ ] T006 [US2] Test: a title and a mood of 128 three-byte characters, a folder, an instrument line and a constraint line over their limits come back in the wizard, in tests/gui/test_quick_start_wizard.cpp. Plant `planted-mg4932-title-refused.patch` turns it red
+- [ ] T006 [US2] Test: a title and a mood of 128 three-byte characters, a folder, an instrument line and a constraint line over their limits come back in the wizard, in tests/gui/test_quick_start_wizard.cpp. Plants `planted-mg4932-title-refused.patch` and `planted-mg4932-text-cut.patch` (the kept text is cut at its limit) turn it red
 - [ ] T007 [US2] `wizardKeptDraft` in tests/gui/test_recovery_messages.cpp: the two limit codes are shown with the catalogue's words over a restored draft
 
 ## Phase 4: User Story 3 - A draft that can't be read isn't overwritten (P2)
@@ -31,7 +31,7 @@ A box is ticked only from a build or test log that is named beside it. Plants ar
 ## Phase 5: Polish
 
 - [ ] T010 The strict readers' own tests and `core.composer_brief` stay green (FR-006)
-- [ ] T011 Quickstart step 1 run; quickstart step 2 run for the three plants
+- [ ] T011 Quickstart step 1 run; quickstart step 2 run for the four plants
 
 ## Dependencies
 
