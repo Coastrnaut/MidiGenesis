@@ -7,12 +7,17 @@
 //   shortHoldSavesAll           the song is let go after 2 s: saved, no question
 //   freeBetweenWrites           let go after the first write gave up: the later ones are stored; Retry save has its own 5000 ms
 //   automaticSavesTryBriefly    250 ms while the question is open, 5000 ms after Go back; then the answer is stored
-//   automaticSaveComesLater     a draft and an edit that are due beside the question: no "not saved" is told; once the song is
-//                               free they are stored without the person's help
+//   automaticSaveComesLater     a draft and an edit that are due beside the question: the edit isn't handed to the background
+//                               thread, no "not saved" is told, and the edit lies in the file of the kept edits; once the
+//                               song is free both are stored without the person's help, and the file goes
+//   automaticSaveComesLaterOnTheWindowsThread   the same with the edit stored on the window's thread
+//   waitingEditIsKeptAtOnce     an edit that isn't due yet when a question opens is in that file from the first moment
 //   arrivingAnswerKeepsItsWait  an answer that arrives while a question is open waits 5000 ms as always
 #include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
+#include <QDir>
+#include <QFile>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
@@ -39,6 +44,7 @@
 #include "mainwindow.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/kept_edits.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -141,12 +147,13 @@ struct Studio {
     std::vector<Write> writes;
     std::function<void()> onBusy;  // after a write that gave up
     std::unique_ptr<MainWindow> window;
-    explicit Studio(const QString& song, int checkpointMs = 60000) {
+    explicit Studio(const QString& song, int checkpointMs = 60000, int debounceMs = 500) {
         MainWindow::Options o;
         o.settingsFile = files.filePath("settings.ini");
         o.journalPath = files.filePath("recovery.mgj");
         o.libraryPath = files.filePath("library.sqlite");
         o.autosaveMs = 0;
+        o.autosaveDebounceMs = debounceMs;
         o.checkpointIntervalMs = checkpointMs;
         o.audioDevice = false;
         o.workspaceDir = song;
@@ -299,6 +306,15 @@ bool personEdits(Studio& st) {
         return okStatus();
     });
 }
+// The edits that lie in the song folder in case the program is ended: the text of the one file, or how many there are.
+QString keptEdits(const QString& song) {
+    const QDir folder(QDir(song).filePath(QString::fromUtf8(ws::kKeptEditsFolder)));
+    const QStringList files = folder.entryList({QStringLiteral("*.json")}, QDir::Files);
+    if (files.size() != 1) return QStringLiteral("%1 files").arg(files.size());
+    QFile f(folder.filePath(files.front()));
+    return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QStringLiteral("not readable");
+}
+const QString kNoFile = QStringLiteral("0 files");
 const QString kNotSaved = QStringLiteral("Your latest changes could not be saved");
 }  // namespace
 
@@ -311,7 +327,12 @@ private slots:
     void freeBetweenWrites();
     void automaticSavesTryBriefly();
     void automaticSaveComesLater();
+    void automaticSaveComesLaterOnTheWindowsThread();
+    void waitingEditIsKeptAtOnce();
     void arrivingAnswerKeepsItsWait();
+
+private:
+    void saveComesLater(bool inTheBackground);
 };
 
 void TestMg5402CloseHeldSong::firstQuestionComesSoon() {
@@ -346,26 +367,20 @@ void TestMg5402CloseHeldSong::editOnItsWayCounts() {
     QTemporaryDir dir;
     const QString song = dir.filePath("song.mgworkspace");
     Studio st(song);
-    std::unique_ptr<Hold> hold;
-    std::shared_ptr<StandIn> model;
-    answerNotSaved(st, song, hold, model);
-    if (QTest::currentTestFailed()) return;
+    Hold hold(song);
+    QVERIFY(hold.held());
     QVERIFY(personEdits(st));
+    QVERIFY2(QTest::qWaitFor([&] { return st.doc().storeInFlight(); }, 10000), "the edit was not handed to the background thread");
     st.writes.clear();
-    Answers answers(st, {QStringLiteral("Discard the answer"), QStringLiteral("Cancel")});
-    bool onItsWay = false;
-    answers.beforePress = [&] {
-        if (answers.questions.size() == 1) onItsWay = QTest::qWaitFor([&] { return st.doc().storeInFlight(); }, 10000);
-    };
+    Answers answers(st, {QStringLiteral("Cancel")});
     QVERIFY(!st.window->close());
-    QVERIFY2(onItsWay, "the edit was not handed to the writer while the question was open");
-    QCOMPARE(answers.questions.size(), std::size_t(2));
-    const auto second = answers.waitsBefore(1);
-    qInfo().noquote() << "after a save on its way," << waitsText(second);
-    QCOMPARE(second.size(), std::size_t(1));  // the edit once more
-    QVERIFY2(second.front() < 3000, qPrintable(waitsText(second)));
+    QCOMPARE(answers.questions.size(), std::size_t(1));
+    const auto waits = answers.waitsBefore(0);
+    qInfo().noquote() << "after a save on its way," << waitsText(waits);
+    QCOMPARE(waits.size(), std::size_t(1));  // the edit once more
+    QVERIFY2(waits.front() < 3000, qPrintable(waitsText(waits)));
     QCOMPARE(QString::fromStdString(st.doc().comp().title), QStringLiteral("Edited by the person"));
-    hold->release();
+    hold.release();
 }
 
 void TestMg5402CloseHeldSong::shortHoldSavesAll() {
@@ -453,23 +468,30 @@ void TestMg5402CloseHeldSong::automaticSavesTryBriefly() {
     QCOMPARE(waiting(st.session()), open);
 }
 
-void TestMg5402CloseHeldSong::automaticSaveComesLater() {
+void TestMg5402CloseHeldSong::automaticSaveComesLater() { saveComesLater(true); }
+void TestMg5402CloseHeldSong::automaticSaveComesLaterOnTheWindowsThread() { saveComesLater(false); }
+
+void TestMg5402CloseHeldSong::saveComesLater(bool inTheBackground) {
     QTemporaryDir dir;
     const QString song = dir.filePath("song.mgworkspace");
     Studio st(song, 2000);
-    st.doc().setOffThreadStoreAllowed(false);  // the edit is stored on the window's thread
+    if (!inTheBackground) st.doc().setOffThreadStoreAllowed(false);
+    QCOMPARE(st.doc().storesOffUiThread(), inTheBackground);
     auto model = std::make_shared<StandIn>();
     model->stepwise = true;
     model->paid = true;
     QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(st.shown()));
     QVERIFY2(answerArrived(st, *model, [&] { return st.session().statusText().contains(QStringLiteral("stored so far")); }), "no answer was stored");
     QVERIFY(st.doc().saveView().state != ws::SaveState::Failed);
-    bool toldFailed = false;
-    QObject::connect(&st.doc(), &StudioDocument::saveStateChanged, st.window.get(),
-                     [&] { toldFailed = toldFailed || st.doc().saveView().state == ws::SaveState::Failed; });
+    bool toldFailed = false, handedOver = false;
+    QObject::connect(&st.doc(), &StudioDocument::saveStateChanged, st.window.get(), [&] {
+        toldFailed = toldFailed || st.doc().saveView().state == ws::SaveState::Failed;
+        handedOver = handedOver || st.doc().storeInFlight();
+    });
     Answers answers(st, {QStringLiteral("Keep the window open")});
     std::vector<int> beside;
-    bool held = false, edited = false, failed = true, stored = false;
+    bool held = false, edited = false, failed = true, handedOverWhileHeld = true, stored = false;
+    QString keptWhileHeld, keptAfterwards;
     answers.beforePress = [&] {
         {
             const Hold hold(song);
@@ -479,16 +501,49 @@ void TestMg5402CloseHeldSong::automaticSaveComesLater() {
             (void)QTest::qWaitFor([&] { return st.writes.size() >= 2; }, 20000);
             for (const auto& w : st.writes) beside.push_back(w.allowedMs);
             failed = st.doc().saveView().state == ws::SaveState::Failed;
+            handedOverWhileHeld = handedOver;
+            keptWhileHeld = keptEdits(song);
         }
         stored = QTest::qWaitFor([&] { return st.doc().saveView().state == ws::SaveState::Saved; }, 20000);
+        keptAfterwards = keptEdits(song);
     };
     QVERIFY(!st.window->close());
     qInfo().noquote() << "beside the question," << waitsText(beside);
     QVERIFY(held && edited);
     QVERIFY2(beside.size() >= 2, "no automatic save was due while the question was open");
     QVERIFY2(std::all_of(beside.begin(), beside.end(), [](int w) { return w <= 250; }), qPrintable(waitsText(beside)));
+    QVERIFY2(!handedOverWhileHeld, "the edit was handed to the background thread while the song was held");
+    QVERIFY2(keptWhileHeld.contains(QStringLiteral("Edited by the person")), qPrintable(keptWhileHeld.left(300)));
     QVERIFY2(!failed && !toldFailed, qPrintable(QString::fromStdString(st.doc().saveBadge().text)));
     QVERIFY2(stored, "the edit was not stored after the song was free");
+    QCOMPARE(keptAfterwards, kNoFile);
+    model->allowed = 1000;
+    waitIdle(st.session());
+}
+
+void TestMg5402CloseHeldSong::waitingEditIsKeptAtOnce() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    Studio st(song, 60000, 2000);
+    auto model = std::make_shared<StandIn>();
+    model->stepwise = true;
+    model->paid = true;
+    QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(st.shown()));
+    QVERIFY2(answerArrived(st, *model, [&] { return st.session().statusText().contains(QStringLiteral("stored so far")); }), "no answer was stored");
+    Answers answers(st, {QStringLiteral("Keep the window open")});
+    QString kept;
+    Hold hold(song);  // so the edit waits on a slow machine too
+    QVERIFY(hold.held());
+    answers.beforePress = [&] {
+        kept = keptEdits(song);
+        hold.release();
+    };
+    QVERIFY(personEdits(st));  // due in 2 s
+    QVERIFY(!st.window->close());
+    QCOMPARE(answers.questions.size(), std::size_t(1));
+    QVERIFY2(kept.contains(QStringLiteral("Edited by the person")), qPrintable(kept.left(300)));
+    QTRY_VERIFY_WITH_TIMEOUT(st.doc().saveView().state == ws::SaveState::Saved, 20000);
+    QCOMPARE(keptEdits(song), kNoFile);
     model->allowed = 1000;
     waitIdle(st.session());
 }

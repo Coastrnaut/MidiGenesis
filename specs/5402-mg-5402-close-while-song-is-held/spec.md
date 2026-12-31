@@ -52,9 +52,11 @@ While a question of the close is open, automatic saves try only briefly, so the 
 
 **Acceptance Scenarios**:
 
-1. **Given** a question of the close is open and the song is held, **When** an automatic save is due, **Then** it waits 0.25 s at most, comes later, and no failed save is shown beside the question.
+1. **Given** a question of the close is open and the song is held, **When** an automatic save is due, **Then** it waits 0.25 s at most, comes later, and no failed save is shown beside the question. This holds for a save in the background too, as the studio does it by default.
 2. **Given** the person pressed "Go back", **When** the next automatic save is due, **Then** it has its usual 5 s again, and an answer that waited is stored once the song is free.
 3. **Given** "Changes not saved" and the song free again, **When** the person presses "Retry save", **Then** the save has its own 5 s, and the window closes.
+4. **Given** a question of the close is open and an edit waits for its save, **When** the program is ended there, **Then** the edit is offered when the song is opened again.
+5. **Given** an edit's save was put off, **When** the person stays in the song, **Then** the save runs at once.
 
 ---
 
@@ -62,7 +64,9 @@ While a question of the close is open, automatic saves try only briefly, so the 
 
 - The song is held for longer than 5 s but not for good. Today a later write of the same close may still catch the moment, because it waits another 5 s. Now the question comes instead, and "Retry save" stores everything. Nothing is lost; the person is asked once more often.
 - A save was already on its way when the person closed. The close waits for it as today; that time counts as part of the 5 s.
-- An answer of a paid request arrives while a question is open. It keeps the full 5 s, because it is stored only here and now, and a failed store ends the run. This is the only wait of more than 0.25 s while a question is open.
+- The save on its way began before the first question of the close and fails while that question is open. It has had its full 5 s, and the failure is shown as today.
+- Another program takes the song in the moment between the short look and the save. That save waits its 5 s and can fail, as today.
+- An answer of a paid request arrives while a question is open. It keeps the full 5 s, because it is stored only here and now, and a failed store ends the run. Apart from the two cases above, this is the only wait of more than 0.25 s while a question is open.
 - An AI session is open but has nothing to record. It is not written, so it can't keep the close record from being written.
 - The song is not held: the close writes the same things in the same order as today.
 - A song without a folder, or a folder open for reading only: unchanged.
@@ -77,11 +81,12 @@ While a question of the close is open, automatic saves try only briefly, so the 
 - **FR-002**: When the shared waiting time is used up, each later write of the same close MUST still be tried once, without waiting.
 - **FR-003**: No write MAY be left out, moved or split because of the shared waiting time. The order of a close stays: answers of AI action windows, the session's answers and rejections, the view, the save on its way, the waiting edits, the open sessions, the close record.
 - **FR-004**: The shared waiting time MUST start fresh with each close, after each question of the close, and with each "Retry save". Saves outside a close MUST have their usual waiting time.
-- **FR-005**: While a question of the close is open, the automatic saves of the session draft, the view and waiting edits that run on the window's thread MUST wait 0.25 s at most each while another program holds the song. Such a save has not failed: it MUST come later by itself, and no failed save is shown. Afterwards they MUST have their usual waiting time again.
+- **FR-005**: While a question of the close is open, every automatic save that becomes due (the session draft, the view, the waiting edits, on the window's thread or in the background) MUST wait 0.25 s at most while another program holds the song. No such save is handed to the background then. It has not failed: it MUST come later by itself, and no failed save is shown. As soon as the person stays in the song, a save of edits that was put off MUST run, with its usual waiting time.
 - **FR-006**: An answer of a request that arrives while a question is open MUST keep the usual waiting time.
 - **FR-007**: An open AI session without a running or queued step that a close has to mark MUST NOT be written at closing. One that has such a step MUST be marked as interrupted, as today.
 - **FR-008**: The questions, their buttons, their words and what they list MUST stay as they are. No new text is shown.
-- **FR-009**: The close MUST send nothing to a provider and MUST write nothing to a log or file that it does not write today.
+- **FR-009**: The close MUST send nothing to a provider and MUST write nothing to a log or file that it does not write today, except for FR-010.
+- **FR-010**: Edits that wait for their save while a question of the close is open MUST lie in the file of the kept edits (MG-4370) from the moment the question opens, or from the moment their save is put off. The file MUST go when the edits are stored or the person gives them up. When the program is ended meanwhile, the edits are offered at the next opening, with MG-4370's words.
 
 ### Key Entities
 
@@ -94,14 +99,15 @@ While a question of the close is open, automatic saves try only briefly, so the 
 - **SC-001**: With the song held, the waits that the writes were allowed before each question add up to 5 s at most, with an unsaved answer, a waiting edit and three open sessions (today 10 to 30 s).
 - **SC-002**: With a hold of 2 s, 100 % of what waits is saved by the same close, without a question.
 - **SC-003**: When the song becomes free between two writes of one close, every later write is stored.
-- **SC-004**: While a question is open, no automatic save waits longer than 0.25 s.
+- **SC-004**: While a question is open, no automatic save that becomes due waits longer than 0.25 s, and none is handed to the background while the song is held.
+- **SC-006**: While a question is open, 100 % of the edits that wait for a due save are in the file of the kept edits; after they are stored, no such file is left.
 - **SC-005**: The texts of the questions are the same, character for character, as before.
 
 ## Assumptions
 
 - 5 s is today's waiting time of one write; it stays the measure, so that a short hold behaves as today.
 - 0.25 s is the short try that the studio already uses before a start (MG-2900).
-- The automatic save of the view asks for the song in the same way as the draft and a waiting edit. It has no test case of its own; the draft and the edit have one.
+- The automatic save of the view asks for the song in the same way as the draft and a waiting edit. It has no test case of its own; the draft and the edit have one, the edit both in the background and on the window's thread.
 - "Up to 7 s" in the ledger's AC-1 and AC-2 is the shared 5 s plus the work itself. The tests count the allowed waits; a wall-clock limit is only an addition.
 - On a machine where the engine's pauses last longer than asked for, the real wait can be longer than the counted one.
 - Follows MG-4399 and MG-2900, which say what is asked and tried again; they stay unchanged.
@@ -117,4 +123,6 @@ Decided without a question (reversible defaults; the lead's five points of 2026-
 - Q: Does the waiting time go on after a question? → A: No. It starts fresh with every question and every Retry save (FR-004).
 - Q: What happens to an answer that arrives while a question is open? → A: It keeps the full 5 s, as today; losing a paid answer is worse than a question that stands still once (FR-006).
 - Q: Does the time of a save that was already on its way count? → A: Yes, as far as the close waited for it (FR-001).
+- Q: Is a save in the background put off too? → A: Yes (lead, 2026-12-31): otherwise "save failed" could still show beside the question (FR-005).
+- Q: Where are edits whose save is put off, if the program is ended? → A: In the file of the kept edits. MG-4370 writes it only after a failed save, so the close writes it itself (FR-010).
 - Q: Is a session without anything to record still written, so that its write can fail? → A: No. It is only read (FR-007).

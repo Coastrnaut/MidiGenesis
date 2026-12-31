@@ -4689,15 +4689,18 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     });
     // MG-5402: while another program holds the song, the writes of this close wait for it together, not each for itself. After
     // every question they have the whole time again: a question blocks this window, and its end is told by WindowUnblocked.
+    // Edits that still wait for their save when a question opens go into the file of the kept edits, in case the program is ended there.
     closeWait_.renew();
     struct Answered final : QObject {
-        explicit Answered(ws::WriteWait& w) : wait(w) {}
+        Answered(ws::WriteWait& w, StudioDocument& d) : wait(w), doc(d) {}
         bool eventFilter(QObject*, QEvent* event) override {
             if (event->type() == QEvent::WindowUnblocked) wait.renew();
+            if (event->type() == QEvent::WindowBlocked) doc.keepWaitingEdits();
             return false;
         }
         ws::WriteWait& wait;
-    } answered(closeWait_);
+        StudioDocument& doc;
+    } answered(closeWait_, *doc_);
     installEventFilter(&answered);
     if (QWindow* native = windowHandle()) native->installEventFilter(&answered);  // it is told first; a second renew changes nothing
     const auto openAgain = qScopeGuard([this, before = doc_->setClosing(true)] { (void)doc_->setClosing(before); });

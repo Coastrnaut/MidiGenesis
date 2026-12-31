@@ -326,7 +326,7 @@ bool StudioDocument::flushPending(QString* error) {
 // ---- MG-547 asynchronous store (fix of the MG-545 drag-release measurement) ----
 
 void StudioDocument::pumpStore() {
-    if (!ws_ || !ws_->writer || ws_->inflight || !ws_->autosave->asyncStore()) return;
+    if (!ws_ || !ws_->writer || ws_->inflight || !ws_->autosave->asyncStore() || putOffDueSave()) return;
     if (auto job = ws_->autosave->takeDue(clock_.elapsed())) startStore(std::move(*job));
 }
 
@@ -373,7 +373,8 @@ void StudioDocument::armSaveTimer() {
         saveTimer_->stop();
         return;
     }
-    const qint64 wait = std::max<qint64>(0, *d - clock_.elapsed());
+    const bool putOff = closing_ && clock_.elapsed() < askHeldAgainAt_;  // MG-5402: a due save looks again after a second
+    const qint64 wait = std::max<qint64>(putOff ? 1000 : 0, *d - clock_.elapsed());
     saveTimer_->start(static_cast<int>(std::min<qint64>(wait, ws::kMaxAutosaveMaxDelayMs)));
 }
 
@@ -385,10 +386,7 @@ void StudioDocument::onSaveTimer() {
         if (!ws_->inflight) armSaveTimer();
         return;
     }
-    if (heldWhileClosing()) {  // MG-5402
-        saveTimer_->start(1000);
-        return;
-    }
+    if (putOffDueSave()) return armSaveTimer();  // MG-5402
     auto r = ws_->autosave->tick(clock_.elapsed());
     if (r.outcome == ws::FlushOutcome::Nothing) {
         armSaveTimer();
@@ -1279,6 +1277,26 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
         return e;
     }
     return Status::fail("ws.shutdown.incomplete", "the close could not be recorded");
+}
+
+bool StudioDocument::setClosing(bool closing) {
+    askHeldAgainAt_ = 0;
+    const bool before = std::exchange(closing_, closing);
+    if (before && !closing && givenUpSeq_ != displaySeq_) armSaveTimer();  // not for edits that the person has just given up
+    return before;
+}
+
+void StudioDocument::keepWaitingEdits() {
+    if (!ws_ || !ws_->autosave->hasPending()) return;
+    waitingOn_ = ws_->bridge->head().revision.id.str();
+    (void)keepUnsavedEdits();  // without a place for the file the edits wait in the window alone, as before
+}
+
+bool StudioDocument::putOffDueSave() {
+    const auto due = ws_->autosave->deadline();
+    if (!due || clock_.elapsed() < *due || !heldWhileClosing()) return false;
+    keepWaitingEdits();
+    return true;
 }
 
 bool StudioDocument::heldWhileClosing() {
@@ -2347,7 +2365,12 @@ Status StudioDocument::saveRecoveryCopy(const QString& folder, QString* writtenP
 
 void StudioDocument::followUnsavedEdits() {
     if (!ws_) return;
-    if (!ws_->autosave->kept()) return removeUnsavedEditsFile();  // stored, or taken out by the person
+    if (!ws_->autosave->kept()) {
+        // MG-5402: edits that wait beside a question of the close stay in the file until a save has moved the stored version on.
+        if (waitingOn_ && ws_->autosave->hasPending() && *waitingOn_ == ws_->bridge->head().revision.id.str()) return;
+        waitingOn_.reset();
+        return removeUnsavedEditsFile();  // stored, or taken out by the person
+    }
     if (!keepTimer_->isActive()) keepTimer_->start();
 }
 

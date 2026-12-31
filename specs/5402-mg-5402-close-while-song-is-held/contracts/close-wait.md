@@ -19,8 +19,10 @@
 1. A close starts with a fresh `WriteWait` of 5000 ms.
 2. These steps use it: an unsaved answer of an AI action window, the unsaved answers and rejections of the composer session, the view, `StudioDocument::shutdown`.
 3. It is renewed when a question has been answered, and before each Retry save.
-4. While the window closes, an automatic save that is due (checkpoint timer, waiting edits stored on the window's thread, view timer) first asks `StudioDocument::heldWhileClosing`. It takes the write lock for 250 ms at most and gives it back. With the song held, the save is put off without a failure (the save state stays as it was), and the lock is asked for again after 5 s at the earliest. Otherwise the save runs as usual.
-5. Everything else that writes while a question is open waits as usual.
+4. While the window closes, an automatic save that is due (checkpoint timer, waiting edits on the window's thread or in the background, view timer) first asks `StudioDocument::heldWhileClosing`. It takes the write lock for 250 ms at most and gives it back. With the song held, the save is put off without a failure (the save state stays as it was), and the lock is asked for again after 5 s at the earliest. Otherwise the save runs as usual. The writer thread gets no edits while the song is held.
+5. When a question blocks the window, and when a save of edits is put off, `StudioDocument::keepWaitingEdits` writes the waiting edits into the file of the kept edits (MG-4370, state "not_stored_yet", reason `ws.autosave.flush`). The file stays while they wait on the same stored version and goes with the save that moves it on.
+6. `StudioDocument::setClosing(false)` with the window still open starts a save that was put off at once. Edits that the person has just given up are not started.
+7. Everything else that writes while a question is open waits as usual.
 
 ## `SessionService::recoverAfterRestart`
 

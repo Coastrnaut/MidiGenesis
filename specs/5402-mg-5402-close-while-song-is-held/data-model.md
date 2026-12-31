@@ -1,6 +1,8 @@
 # Data model: MG-5402
 
-Nothing is stored. One object in memory:
+No new record. Edits that wait beside a question of the close use the file of the kept edits as it is (MG-4370). The document remembers which stored version they follow, so that the file goes once that version has moved on.
+
+One object in memory:
 
 | Field | Meaning |
 |---|---|

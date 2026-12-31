@@ -11,7 +11,7 @@ Expected: all pass. The first window test prints the allowed waits of each part 
 
 Red run on the older code (after the gate): put these files back to integ/g38 (1710715a7c) and keep the rest of the feature, so that the tests still compile:
 
-- `src/gui/mainwindow.cpp`: red are firstQuestionComesSoon, editOnItsWayCounts, freeBetweenWrites (Retry save), automaticSavesTryBriefly and automaticSaveComesLater. shortHoldSavesAll and arrivingAnswerKeepsItsWait stay green: they guard what must not change.
+- `src/gui/mainwindow.cpp`: red are firstQuestionComesSoon, editOnItsWayCounts, freeBetweenWrites (Retry save), automaticSavesTryBriefly, automaticSaveComesLater, automaticSaveComesLaterOnTheWindowsThread and waitingEditIsKeptAtOnce. shortHoldSavesAll and arrivingAnswerKeepsItsWait stay green: they guard what must not change.
 - `src/orchestration/session_service.cpp`: red is `core.mg5402_close_wait` ("sessions with nothing to record").
 
 Planted faults (written, not run):
@@ -21,8 +21,11 @@ Planted faults (written, not run):
 | `mainwindow.cpp`: no `closeWait_.renew()` in the event filter | firstQuestionComesSoon (the second question's first write is allowed about 0 ms) |
 | `mainwindow.cpp`: no `closeWait_.renew()` before the Retry's `shutdown`, and none in the filter | freeBetweenWrites |
 | `document.cpp`: the wait for a save on its way isn't charged | editOnItsWayCounts |
-| `document.cpp`: `heldWhileClosing` always answers false | automaticSavesTryBriefly, automaticSaveComesLater |
-| `document.cpp`: `heldWhileClosing` answers false after its own busy answer, so the save runs and fails | automaticSaveComesLater |
+| `document.cpp`: `heldWhileClosing` always answers false | automaticSavesTryBriefly, automaticSaveComesLater, automaticSaveComesLaterOnTheWindowsThread |
+| `document.cpp`: due edits go to the writer thread without the look at the song (`planted/background-save-not-put-off.patch`) | automaticSaveComesLater; the case on the window's thread stays green |
+| `mainwindow.cpp`: no `keepWaitingEdits()` when a question opens | waitingEditIsKeptAtOnce |
+| `document.cpp`: `followUnsavedEdits` without the MG-5402 lines | automaticSaveComesLater only when something tells a new save state meanwhile; not relied on |
+| `document.cpp`: `heldWhileClosing` answers false after its own busy answer, so the save runs and fails | automaticSaveComesLater, automaticSaveComesLaterOnTheWindowsThread |
 | `write_wait.h`: nothing is charged in `withWriteWait` | core.mg5402_close_wait, firstQuestionComesSoon |
 | `store.h`: `~SharedWriteWait` doesn't put the wait back | core.mg5402_close_wait |
 | `session_service.cpp`: the read before the write is left out | core.mg5402_close_wait |

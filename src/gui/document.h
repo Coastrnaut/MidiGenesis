@@ -411,10 +411,11 @@ public:
     Status shutdown(const std::function<void()>& stopDispatch = {}, QString* summary = nullptr, bool stayOpenWhenTakenBack = false,
                     ws::WriteWait* wait = nullptr);
     // MG-5402: true while the window closes. An automatic save runs then only beside an open question. Returns the value before.
-    bool setClosing(bool closing) {
-        askHeldAgainAt_ = 0;
-        return std::exchange(closing_, closing);
-    }
+    // When the window stays, a save that was put off runs at once.
+    bool setClosing(bool closing);
+    // MG-5402: writes the edits that wait for their save into the file of the MG-4370 kept edits, before they have failed. The
+    // window calls it when a question of the close opens. The file goes when the edits are stored.
+    void keepWaitingEdits();
     // Asked by an automatic save that is due. True: the window closes and another program holds the song, so the save comes later;
     // it has not failed and nothing is told. Waits a quarter of a second at most, once in 5 s, so that the question answers.
     bool heldWhileClosing();
@@ -634,6 +635,7 @@ private:
     void armSaveTimer();
     void onSaveTimer();
     void pumpStore();                              // MG-547: hands a due copy to the writer thread
+    bool putOffDueSave();  // MG-5402: heldWhileClosing() for edits that are due; they are then in the file of the kept edits
     void startStore(ws::AsyncStoreJob job);
     void onStoreFinished(std::uint64_t ticket);    // queued from the writer thread
     ws::FlushResult settleStore(bool fromFlush);   // waits for the store in flight and applies its answer
@@ -711,6 +713,7 @@ private:
     std::optional<KeptFile> unsavedFile_;  // of this session, without the song
     std::uint64_t unsavedFileSeq_ = 0;     // displaySeq_ when it was written
     std::optional<std::uint64_t> givenUpSeq_;
+    std::optional<std::string> waitingOn_;  // MG-5402: the stored version that the edits of keepWaitingEdits() follow
     bool keptAtSessionEnd_ = false;
     QString keptSecondFolder_;
     QTimer* keepTimer_ = nullptr;
