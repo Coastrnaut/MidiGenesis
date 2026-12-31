@@ -67,6 +67,12 @@ double speed), transformed (timing shifted), and counts exact 2, transformed 4.
 3. **Given** a place whose onsets differ from the reference place within the tolerance, **Then** it is a transformed recall with "timing shifted", never exact.
 4. **Given** a planted report (an exact place labelled transformed, a transposed place labelled exact, a change missing, a wrong count), **Then** the check rejects it.
 5. **Given** no label request, **Then** the report is byte-identical to today's.
+6. **Given** a theme recorded in eighths, first played in quarters and later in sixteenths, **When** the report is made with labels,
+   **Then** the later place has exactly one change, four times speed. **Given** the two places the other way round, **Then** the one change
+   is quarter speed (backlog.mg_3047.ac01_exact_and_transformed_apart).
+7. **Given** a return with the notes, lengths and speed of the reference place and a rest of an eighth added inside, **Then** its one change
+   is timing shifted. **Given** rests that make every second gap twice as long, so that the same speed and half speed fit equally well,
+   **Then** the speed counts as the same and the one change is timing shifted (backlog.mg_3047.ac01_exact_and_transformed_apart).
 
 ### Edge Cases
 

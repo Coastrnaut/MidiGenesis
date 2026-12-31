@@ -365,6 +365,19 @@ int recallLabels() {
         CHECK(validateRecallLabels(far, f).ok());
     }
 
+    // A rest added inside a return shifts its timing and nothing else. In bar 5 one rest; in bar 9 a rest after the second and the
+    // fourth note, so that the same speed and half speed fit equally well: the same speed counts.
+    Composition rests = emptySong();
+    recordTheme(rests, "THEME", {0, 2, 1, 4, 3});
+    for (const int bar : {0, 4, 8}) play(rests, 0, bar, kTheme);
+    auto& rested = rests.tracks[0].notes;
+    for (const std::size_t i : {8, 9, 12, 13, 14, 14}) rested[i].start += kEighth;
+    const Json q = hookRecurrenceJson(rests, hookRecurrence(rests), true);
+    const Json& qp = q["themes"].asArray().at(0)["places"];
+    CHECK(qp.size() == 3 && qp.asArray()[0]["reference"].asBool());
+    for (const std::size_t i : {1, 2}) CHECK(qp.asArray()[i]["recall"].asString() == "transformed" && changesOf(qp.asArray()[i]) == V{"timing_shifted"});
+    CHECK(validateRecallLabels(rests, q).ok());
+
     // Moved along the scale (from E): the change has no number.
     Composition scale = emptySong();
     recordTheme(scale, "THEME", {0, 2, 1, 4, 3});
