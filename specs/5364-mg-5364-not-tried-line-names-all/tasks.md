@@ -18,29 +18,29 @@ None.
 
 **Goal**: 32 names. **Independent test**: core.value_ranges_register_nottried.
 
-- [ ] T001 [P] [US1] tests/core_standalone/value_ranges_register_check.cpp: read the settings from the page's rules, name nine of them that the reader must find, and compare
-- [ ] T002 [P] [US1] tests/cli/value_ranges_register.cmake: the last line of contracts/output.md
-- [ ] T003 [US1] src/mgl/value_ranges.cpp and include/midigenesis/mgl/value_ranges.h: the 32 names ("sorted, no word twice, the same for every plan")
+- [x] T001 [P] [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.value_ranges_register_* nos. 287-290 Passed) tests/core_standalone/value_ranges_register_check.cpp: read the settings from the page's rules, name nine of them that the reader must find, and compare
+- [x] T002 [P] [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: cli.value_ranges_register nos. 4117, 4118 Passed) tests/cli/value_ranges_register.cmake: the last line of contracts/output.md
+- [x] T003 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.value_ranges_register_* nos. 287-290, cli.value_ranges_register nos. 4117, 4118, mgl.identical_output_ranges no. 5207 Passed) src/mgl/value_ranges.cpp and include/midigenesis/mgl/value_ranges.h: the 32 names ("sorted, no word twice, the same for every plan")
 
 ## Phase 4: User Story 2 - A PARAM that isn't tried is named (P2)
 
 **Goal**: `PARAM name` for its plan. **Independent test**: the same two programs.
 
-- [ ] T004 [US2] tests/core_standalone/value_ranges_register_check.cpp: `energy_entry` on a track, `density_mode` in an IN block, in a plan that compiles; nothing else added
-- [ ] T005 [US2] tests/cli/value_ranges_register.cmake: a second plan whose last line has `MUTE, PARAM density_mode, PICKUP`
-- [ ] T006 [US2] src/mgl/value_ranges.cpp and include/midigenesis/mgl/value_ranges.h: the list for a plan ("sorted, no entry twice"); src/cli/mgl_cli.cpp prints it
+- [x] T004 [US2] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.value_ranges_register_* nos. 287-290 Passed) tests/core_standalone/value_ranges_register_check.cpp: `energy_entry` on a track, `density_mode` in an IN block, in a plan that compiles; nothing else added
+- [x] T005 [US2] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: cli.value_ranges_register nos. 4117, 4118 Passed) tests/cli/value_ranges_register.cmake: a second plan whose last line has `MUTE, PARAM density_mode, PICKUP`
+- [x] T006 [US2] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.value_ranges_register_* nos. 287-290, cli.value_ranges_register nos. 4117, 4118, mgl.identical_output_ranges no. 5207 Passed) src/mgl/value_ranges.cpp and include/midigenesis/mgl/value_ranges.h: the list for a plan ("sorted, no entry twice"); src/cli/mgl_cli.cpp prints it
 
 ## Phase 5: User Story 3 - The end of an energy ramp is tried (P2)
 
 **Goal**: two numbers for a ramp. **Independent test**: core.value_ranges_register_nottried.
 
-- [ ] T007 [US3] tests/core_standalone/value_ranges_register_check.cpp: a section with one note, two numbers, the exact line for the end
-- [ ] T008 [US3] src/mgl/value_ranges.cpp: the end as a number of its own (range 0 to 1)
+- [x] T007 [US3] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.value_ranges_register_* nos. 287-290 Passed) tests/core_standalone/value_ranges_register_check.cpp: a section with one note, two numbers, the exact line for the end
+- [x] T008 [US3] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.value_ranges_register_* nos. 287-290, mgl.identical_output_ranges no. 5207 Passed) src/mgl/value_ranges.cpp: the end as a number of its own (range 0 to 1)
 
 ## Phase 6: Polish
 
-- [ ] T009 The owner's answer on the text W6
-- [ ] T010 Build, and run the tests that quickstart.md names
+- [x] T009 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: W6 approved 12-30, about 21:15) The owner's answer on the text W6
+- [x] T010 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.value_ranges_register_* nos. 287-290, cli.value_ranges_register nos. 4117, 4118, mgl.identical_output_ranges no. 5207 Passed) Build, and run the tests that quickstart.md names
 
 ## Dependencies & Execution Order
 
