@@ -33,7 +33,7 @@ status per track in an order of precedence, notes per beat) is replaced by the t
 
 - [ ] T002 In src/mgl/plan_response.cpp: the refusals before any compile (value, same_value, section, no_line); the lines in
   which the two plans differ and `only_this_control`; both songs through the LoadFn, `unavailable` with the value that failed;
-  `arrangement_same` apart from E03_SWING and E03_DRUMS.
+  `arrangement_same` (sections with name, first bar and length; track names), without an exception for the test part of `--probe`.
 - [ ] T003 Create tests/core_standalone/plan_response_check.cpp, whose plan text is written in the file, and register it in
   tests/core/CMakeLists.txt, one CTest test `backlog.mg3331.<case>` per case. The plan has drums (`energy` and `velocity`, with
   `IN CHORUS { PARAM energy = 0.5 }`), a bass, a pad whose engine has neither `energy` nor `swing`, and a lead that writes

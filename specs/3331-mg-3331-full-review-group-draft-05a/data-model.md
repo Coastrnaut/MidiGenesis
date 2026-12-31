@@ -20,7 +20,7 @@
 - BarResponse:
   - bar (from 1), in_section;
   - added, removed, length_changed, velocity_changed, articulation_changed: counts of notes. A pair (same start and pitch) can
-    count in more than one of the last three;
+    count in more than one of the last three; articulation_changed means that the articulation written on the note differs;
   - paired_velocity_change: the mean of B - A over the paired notes, or null when there is no pair;
   - velocity_a, velocity_b: the mean, or null when the bar has no notes;
   - notes_per_quarter_a, notes_per_quarter_b: notes starting in the bar per quarter note;

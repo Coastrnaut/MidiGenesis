@@ -6,8 +6,8 @@
 
 `studio plan response` edits one control of a plan to two values with `rewrite::planSet`, compiles both at one seed through the
 same path as `studio plan diff` (`orch::wb::loadPlan`), and compares the two songs track by track and bar by bar. It gives each
-track a result and, apart from it, its causes. The causes come from the plan's arrangement cells and the engine registry. It writes nothing. About 4 h, so
-three splits are proposed (spec Assumptions).
+track a result and, apart from it, its causes. The causes come from the plan's arrangement cells and the engine registry. It writes nothing. About 4 h.
+One split is left, the studio window view MG-3331c (spec Assumptions).
 
 ## Technical Context
 

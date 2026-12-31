@@ -348,7 +348,7 @@ Result<ResponseReport> controlResponse(const ResponseInput& in, const LoadFn& lo
         t.role = roleName(any.role);
         t.engine = any.engine;
         t.present = x && y ? "both" : x ? "only_a" : "only_b";
-        if (t.present != "both" && n != "E03_SWING" && n != "E03_DRUMS") r.arrangementSame = false;
+        if (t.present != "both") r.arrangementSame = false;
         compareTrack(a, b, in.section, t);
         if (planA && planB) explain(in, *planA, *planB, engineParam, t);
         r.tracks.push_back(std::move(t));

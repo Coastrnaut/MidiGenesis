@@ -25,7 +25,7 @@
 ## Feature Readiness
 
 - [ ] All functional requirements have clear acceptance criteria -- FR-001/006 to US1 and AC-8/12, FR-002 to US2, FR-003/004 to US1, FR-005 to US3. -- **text changed 12-31, to be read again**
-- [x] User scenarios cover primary flows -- Primary flow US1, reasons US2, failures US3.
+- [ ] **text changed 12-31, to be read again** User scenarios cover primary flows -- Primary flow US1, reasons US2, failures US3.
 - [ ] Feature meets measurable outcomes defined in Success Criteria -- The SCs are traced through the AC table and the draft-row list. -- **text changed 12-31, to be read again**
 - [ ] No implementation details leak into specification -- Same as the first item. -- **text changed 12-31, to be read again**
 

@@ -69,8 +69,9 @@ Answered with documented, reversible defaults (autonomous spec-ahead run).
 
 Read for the program:
 
-- A note is paired with the other song's note of the same start and pitch. A pair can count as length_changed and as
-  velocity_changed. A note at another start or pitch is one removed and one added.
+- A note is paired with the other song's note of the same start and pitch. A pair counts as length_changed when its two lengths differ,
+  as velocity_changed when its velocities differ, and as articulation_changed when the articulation written on the note (normal, staccato,
+  legato, accent, tenuto or marcato) differs; one pair can count in all three. A note at another start or pitch is one removed and one added.
 - "Changes no line": the two plans have the same text. A value that the plan already holds at A is no reason to refuse.
 - `studio plan set` sets swing only on the test part of its `--probe`, and velocity only on drum parts. So swing without
   `--probe`, and velocity on a plan without a drum part, are refused by sentence 3; `--probe` is offered here too.
@@ -117,16 +118,18 @@ overrides.
 1. **Given** a track whose engine has no parameter of that name (swing on an engine without swing), **When** swing is
    compared (with `--probe`, so that the plan holds a swing), **Then** the track's result is `same` and its cause `inactive`, with
    the engine's id. No change of 0 is listed for it.
-2. **Given** a track whose IN block sets the same engine parameter explicitly (for example `PARAM energy 0.5`), **When** the
-   section energy is compared at 0 and at 1, **Then** the cause `overridden` names the section, the value and whether the track or
-   its IN block writes it, and is distinct from `inactive`. The result stands apart: section energy also scales the velocity of
-   every engine's notes (MG-894), so such a track is `changed` in velocity, with no note added or removed in that section, and
-   `overridden` stands beside it. A track that plays only where its own DENSITY holds is `same` and `overridden`.
+2. **Given** a track whose IN block for the chorus writes `PARAM energy = 0.5`, **When** the section energy is compared at 0 and at 1,
+   **Then** its cause is `overridden`, with the section (chorus), the value (0.5) and the source (`in_block`; `track` when the track
+   itself writes it). Its result is `changed`: section energy also scales the velocity of every engine's notes (MG-894). In the chorus
+   its notes change in velocity only, with none added or removed.
+   **Given** a track that writes its own DENSITY for every section it plays in, **When** the plan's DENSITY is compared, **Then** its
+   result is `same` and its cause `overridden`.
 3. **Given** any compared track, **When** the report is shown, **Then** it gives, for both values, the requested value and the
-   effective value that the track's cells hold in the edited sections (section energy start and end, density, or the explicit
-   parameter). Where they differ, it names the step (`override`, `clamped` or `truncated`). The cause is `rounded` only when an
-   engine whose parameter of that name is limited to a range, whole-number or truncated makes both values effectively equal. None of today's
-   engines takes the five plan-set controls as whole numbers, so this case is checked with a planted engine description.
+   effective value, that is, the value that holds for the track in each edited section. Where the two differ, it names the step:
+   `override` (the track or its IN block writes its own value), `clamped` (the engine limits the value to its range) or `truncated`
+   (the engine cuts it to a whole number). The cause is `rounded` only when such a limit or cut makes both requested values the same
+   effective value. None of today's engines takes one of the five controls as a whole number, so this case is checked with a planted
+   engine description.
 4. **Given** a track whose engine reads the control, but whose notes are identical at this seed, **When** compared, **Then**
    the result is `same` and the cause `unchanged_at_seed`. It differs from `inactive`, because the engine did read the value.
 5. **Given** a plan in which the control changes no line, or a section that the plan does not have, **When** compared, **Then**
@@ -166,7 +169,8 @@ A value the plan cannot hold, or a plan that does not compile, gives an explicit
 
 ### Functional Requirements
 
-- **FR-001**: `studio plan response --mgl PLAN --param P --from A --to B [--section S] [--probe] [--seed N]` MUST compile the plan twice
+- **FR-001**: `studio plan response --mgl PLAN --param P --from A --to B [--section S] [--probe] [--seed N] [--input SONG | --project P
+  --branch B] [--json]` MUST compile the plan twice
   at the same seed: once with the control at A and once at B. It changes the plan exactly as `studio plan set` does. P is one of
   density, energy, tension, velocity or swing.
 - **FR-002**: For each track, the reply MUST give its name, its role, its engine, a result (`changed` or `same`) and, apart from
@@ -191,7 +195,9 @@ A value the plan cannot hold, or a plan that does not compile, gives an explicit
   the failing value. It exits 0, because it is a result, not a usage error. A control that changes no line of the plan, an unknown
   section, and a section given with density, velocity or swing MUST be refused before any compile, and never reported as `same`.
 - **FR-006**: The reply MUST name the one control and its two values. It MUST confirm that the two plans differ only in that
-  control's lines, and that both compiled songs have the same sections and the same tracks (apart from the swing probe track).
+  control's lines, and that both compiled songs have the same sections and the same tracks: the same number of sections in the same
+  order, each with the same name, first bar and length, and every track name in both songs. There is no exception for the test part of
+  `--probe`: it is added to both plans, so it is in both songs.
 - **FR-007**: Nothing is written. There is no provider call and no spend, and the core part stays Qt-free.
 
 ### Key Entities
