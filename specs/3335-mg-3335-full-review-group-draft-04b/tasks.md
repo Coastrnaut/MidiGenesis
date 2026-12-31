@@ -117,10 +117,13 @@ Tests first; each planted pair fails on the code before.
 - [ ] T013 Tests in tests/core_standalone/smf_layers_check.cpp and tests/core/CMakeLists.txt: `order_in_tick` (bank and program
   swapped; controller 7 with 0 and 100 swapped; a program moved behind the note; two channels swapped stays identical),
   `order_unknown` (one channel in two tracks), `hanging_note`, `edge_ppq_fraction` (1920 at 480 against 3841 at 960, both ways),
-  `edge_marks_sysex` with every `mg:` text, `not_compared`; two pairs that differ only in the order of note-offs or of
-  SysEx are called identical and the same answer names the limit, in the check and through the command (cli.r7_smf L1).
+  `edge_marks_sysex` with every `mg:` text, `not_compared`; a pair that differs only in the order of a note-off and a
+  note-on of another key is called identical and the same answer names the limit, in the check and through the command (cli.r7_smf
+  L1). Ruling 452: `note_off_order` (the same key ends and starts on one tick, both ways; the pedal before or after the note-off) and
+  `sysex_order` (two SysEx swapped; SysEx and a program swapped).
   Wrong programs they catch: order ignored; order compared as raw text (a program and a volume swapped, two channels swapped); `identical`
   without its limits; ticks rounded in one direction only; a hanging note dropped, or listed with an invented length.
-- [ ] T014 FR-001, FR-004b, FR-004c, FR-004d and FR-005 in src/midi/smf_layers.cpp and include/midigenesis/midi/smf_layers.h.
+- [ ] T014 FR-001, FR-002, FR-004b to FR-004e and FR-005 in src/midi/smf_layers.cpp and include/midigenesis/midi/smf_layers.h.
 - [ ] T015 Run the feature regex and `cli.r7_smf` in a build; record only after both are green in a gate.
-  Generated lists to renew: none (no new command, option, schema name or catalogue text).
+  Generated list to renew: tests/resources/generated/reference/cli/command-catalog.md
+  (the description of `layers` in `smf diff` names the outcome `order_unknown`).

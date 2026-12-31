@@ -65,6 +65,14 @@ Research's outside read of 2026-12-25 (group ZBB); its sentences are taken over.
 - Q: Which texts are notation? → A: every text that begins with `mg:` (FR-001).
 - Q: Does the reply say what it does not compare? → A: yes, as a list of codes (FR-005).
 
+Research ruling 452 (2026-12-31):
+
+- Q: Does the order of a note-off within a tick matter? → A: against a note-on of the same key and against controllers 64 and 66, yes
+  (FR-004b). Against another key, and among note-offs, it is not compared (FR-005).
+- Q: And SysEx? → A: a different order within a tick is noticed, not judged: the place goes into `order_unknown`, and the files
+  aren't identical (FR-004e). Judging it gets an id of its own.
+- Q: Does an entry in `order_unknown` prevent `identical`? → A: yes, with an outcome of its own (FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A metadata or structure change shows no sound change (Priority: P1)
@@ -147,8 +155,8 @@ whole-file scope for names and order).
   - timing: tempo;
   - programs: program change, bank select;
   - controllers: other controllers, pitch bend, pressure, SysEx.
-- **FR-002**: The layer outcome (`layer_outcome`) MUST be `identical`, `metadata_only`, `structure_only` or `sounding`. Any heard
-  change makes it `sounding`. Otherwise it is `structure_only` when any notation change exists, and `metadata_only` when only
+- **FR-002**: The layer outcome (`layer_outcome`) MUST be `identical`, `metadata_only`, `structure_only`, `order_unknown` or `sounding`. Any
+  heard change makes it `sounding`. Otherwise it is `order_unknown` when a place is listed there, `structure_only` when any notation change exists, and `metadata_only` when only
   metadata changed. The existing `outcome` field keeps its two values: `identical` exactly when the layer outcome is
   `identical`, otherwise `different`.
 - **FR-003**: Each layer MUST give its count and all its changes in a stable order (tick, track, channel, kind), each with its bar and beat in A's metre. Names and track order use
@@ -158,16 +166,20 @@ whole-file scope for names and order).
   velocity alone is `changed`.
 - **FR-004b**: Within one track, channel and tick, the order of bank, program, controller, bend, pressure and note-on events MUST
   be compared. If it differs so that a value in force at a note, or after the tick, differs, it is one change in the programs or
-  controllers layer, with the events of that tick in both orders. It is compared where both files have the same such events at
-  the tick; a lost, added or changed event is listed as itself. The same channel in two tracks on one tick has no defined order; the
-  reply then lists the place under `order_unknown` when the two files differ in it.
+  controllers layer, with the events of that tick in both orders. The order of a note-off against a note-on of the same
+  channel and pitch, and against controllers 64 and 66 of the same channel, is compared too. A difference is one change in the notes
+  layer or the controllers layer. The events that both files have at the tick are compared; a lost, added or changed event is listed as
+  itself. The same channel in two tracks on one tick has no defined order, unless every order of the two gives the same values; the
+  reply lists the place under `order_unknown` when the two files differ in it and may sound the same.
 - **FR-004c**: A note-on without a note-off MUST be listed in the notes layer with length null, and is heard.
 - **FR-004d**: Ticks of files with different resolutions MUST be compared as exact fractions, so swapping A and B gives the same
   outcome with lost and added exchanged.
+- **FR-004e**: If the order of SysEx messages within a tick of one track differs, among themselves or against channel events of that
+  track, the place goes into `order_unknown`, with channel -1.
 - **FR-005**: The report MUST give `bytes_identical` separately from the outcome, and record no file time. It MUST list what it
   doesn't compare (`not_compared`): release velocity, end of track, the clock values of a time signature, a note-off that ends no
-  note, the order of note-offs within a tick and the order of SysEx within a tick. The last two can be heard, so every answer that
-  says `identical` MUST name them.
+  note, the order of note-offs within a tick among themselves and against a note-on of another pitch, and the order of SysEx between
+  two tracks. A note-off after a note-on of another pitch can be heard on a sound that plays one voice (mono).
 - **FR-006**: Every other `--what` value, and the output without `layers`, MUST stay byte-identical to today. The one exception is
   the `studio.usage.what` error message, which names the new value.
 - **FR-007**: No provider call, no file written, Qt-free core.

@@ -69,17 +69,22 @@ a layer outcome. Other `--what` values are not touched. About 2.5 h, no split.
      track, channel, kind.
    - **Layer outcome**:
      - `sounding` if any heard layer count is above 0;
+     - otherwise `order_unknown` if a place is listed there;
      - otherwise `structure_only` if the notation count is above 0;
      - otherwise `metadata_only` if the metadata count is above 0;
      - otherwise `identical`.
    - `bytes_identical` is computed by the CLI from the two input byte strings, which it already reads (`readDoc` returns the bytes
      in `ba` and `bb`).
 
-   - **Order within a tick** (FR-004b): per channel and tick, each track's bank, program, controller, bend, pressure and note-on
-     events in file order. Two tracks with the same state events are replayed from an unknown start: the values in force at each
-     note that both have, and the values after the tick (with the pending bank and the selected RPN/NRPN), are compared. Data entry is
-     kept per selected parameter; Reset All Controllers sets the controllers it resets. More than one track on the channel and
-     tick, with different content in the two files, goes to `order_unknown`.
+   - **Order within a tick** (FR-004b): per channel and tick, each track's bank, program, controller, bend, pressure, note-on
+     and note-off events in file order, without the events that only one file has. They are replayed from an unknown start: the
+     values in force at each note-on, controllers 64 and 66 at each note-off, the order of the note-ons and note-offs of one key,
+     and the values after the tick (with the pending bank and the selected RPN/NRPN) are compared. Data entry is kept per selected
+     parameter; Reset All Controllers sets the controllers it resets. Several tracks on the channel are replayed in every order of
+     the tracks (up to five): no result in common is a change; more than one possible result, one in common and different
+     content goes to `order_unknown`.
+   - **SysEx within a tick** (FR-004e): two events of one track, one of them SysEx, that stand the other way round in one track of
+     the other file.
    - **Hanging notes**: the note-ons left after the pairing of `doc::notes` (first in, first out, per track, channel and pitch).
 
 3. **CLI** (cmdSmfDiff):

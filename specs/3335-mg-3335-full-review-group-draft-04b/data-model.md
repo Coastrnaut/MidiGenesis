@@ -14,7 +14,7 @@
   - changes (LayerChange list, ordered by tick, track, channel, kind).
 - LayerReport:
   - schema `mg.smf.layers/1`;
-  - layer_outcome: identical, metadata_only, structure_only or sounding;
+  - layer_outcome: identical, metadata_only, structure_only, order_unknown or sounding;
   - bytes_identical (bool);
   - layers: metadata, notation, notes, timing, programs and controllers, each a LayerSummary.
 - LayerReport also has:

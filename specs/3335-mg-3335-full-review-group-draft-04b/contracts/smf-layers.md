@@ -14,9 +14,11 @@ Rules:
 - Unreadable files: exit 3, as today.
 - Every other `what` reply: byte-identical to today.
 - `layers.order_unknown`: a list of `{channel, tick, bar, beat, offset}`, usually empty: places where one channel is used by two
-  tracks at one tick and the two files differ in it, so no order is defined (FR-004b). It doesn't change the outcome.
+  tracks at one tick and the two files differ in it, so no order is defined (FR-004b), and places where SysEx stands in another
+  order (FR-004e, channel -1). One entry is enough that the outcome isn't `identical`: without a heard change it is `order_unknown`.
 - `layers.not_compared`: always `["release_velocity", "end_of_track", "time_signature_clocks", "unmatched_note_off",
-  "note_off_order", "sysex_order"]`. `identical` holds apart from these.
+  "note_off_order", "sysex_order_between_tracks"]`. `identical` holds apart from these. `note_off_order` is the order of note-offs
+  among themselves and against a note-on of another pitch; the second can be heard on a sound that plays one voice (mono).
 - A note that never ends has the value `[channel, pitch, start, null, velocity]`.
-- A changed order within a tick is one `changed` entry of the programs layer (when a program or bank in force differs) or the
-  controllers layer (every other value); `a` and `b` are the events of that track, channel and tick in file order.
+- A changed order within a tick is one `changed` entry of the programs layer (when a program or bank in force differs), the notes
+  layer (a note-off and a note-on of one key changed places) or the controllers layer (every other value); `a` and `b` are the events of that track, channel and tick in file order.
