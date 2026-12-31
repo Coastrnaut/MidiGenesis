@@ -31,6 +31,13 @@ cli_studio_route.cpp's askProgram, factoryProgramRefusal and usage lines; none o
 - [ ] T010 Shared build: mg_qt_tests, mg_studio_tests (test_cli_send_preview), mg_core_tests (fake_claude_cli); run `^(backlog\.mg4999\.|backlog\.mg4067\.|test_claude_cli_invoker)` (Stop as today, FR-005: backlog.mg4067.ac02 and cancelStopsChild) and the targeted Qt suites; each plant red
 - [ ] T011 Renew the generated lists (test-audit.tsv) in a separate last commit
 
+## Taken over onto today's main (2026-12-31; not built, not run)
+
+- T001: main has the 120,000 ms in include/midigenesis/qt/cli_studio_route.h.
+- T002, T003: the notice goes with the send (`CliSendPreview::onSilence`), not with the route, so nothing of a closed window stays behind. `ClaudeCliConfig::everySilence` counts from the last output; the factory leaves it off.
+- T006 to T008: the slots are `eachLongSilenceIsSaid` (three silences: three times), `noSilenceNoSentence` and `silenceAfterTheEndIsDropped`; ctest names backlog.mg4999.ac02_each_silence_said, ac02_no_silence_no_sentence, ac02_silence_after_end.
+- T009: the plant notice-each-call is dropped; first-silence-only (`everySilence` false) turns ac02_each_silence_said red.
+
 ## Dependencies
 
 T001 → T002 → T003 → T004/T005; T006 after T002; T007/T008 after T006; T009-T011 last.

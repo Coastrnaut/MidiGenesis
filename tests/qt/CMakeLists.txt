@@ -1995,6 +1995,22 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_kr_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4999 (ruling 359): the studio's Claude Code idle limit equals its wall limit; a silent healthy call is not stopped,
+    # and the send window says each long silence (the fake claude only, never the real program).
+    foreach(_iw "backlog.mg4999.ac01_limits_equal;mg_qt_tests;test_claude_cli_mg4999_idle_wall;limitsEqual"
+                "backlog.mg4999.ac01_silent_reply_kept;mg_qt_tests;test_claude_cli_mg4999_idle_wall;silentReplyKept"
+                "backlog.mg4999.ac01_wall_stop_once;mg_qt_tests;test_claude_cli_mg4999_idle_wall;wallStopOnce"
+                "backlog.mg4999.ac02_each_silence_said;mg_studio_tests;test_cli_send_preview;eachLongSilenceIsSaid"
+                "backlog.mg4999.ac02_no_silence_no_sentence;mg_studio_tests;test_cli_send_preview;noSilenceNoSentence"
+                "backlog.mg4999.ac02_silence_after_end;mg_studio_tests;test_cli_send_preview;silenceAfterTheEndIsDropped")
+        list(GET _iw 0 _iw_name)
+        list(GET _iw 1 _iw_runner)
+        list(GET _iw 2 _iw_test)
+        list(GET _iw 3 _iw_slot)
+        add_test(NAME ${_iw_name} COMMAND ${_iw_runner} ${_iw_test} ${_iw_slot})
+        set_tests_properties(${_iw_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4151: the Develop idea panel answers a motif as a pending proposal with its relation report, and refuses empty
     # source bars and locked answer bars with the reason (tests/gui/test_mg4151_motif_answer_window.cpp, offscreen).
     set_tests_properties(test_mg4151_motif_answer_window PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)

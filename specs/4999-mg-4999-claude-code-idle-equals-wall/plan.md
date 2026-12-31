@@ -36,9 +36,9 @@ Post-design: unchanged.
 ```text
 include/midigenesis/qt/cli_studio_route.h   # CliProgram: idleTimeoutMs = 600000, noOutputMs = 300000; route setter
 src/qt/cli_studio_route.cpp                 # send(): passes noOutputMs and the window's notice to the run
-src/gui/cli_send_preview.{h,cpp}            # the waiting sentence, shown once, never after the end
+src/gui/cli_send_preview.{h,cpp}            # the waiting sentence, once per long silence, never after Stop or the end
 tests/qt/test_claude_cli_mg4999_idle_wall.cpp   # route: silent longer than the old idle limit, one start; defaults equal; wall stop
-tests/gui/test_cli_send_preview.cpp         # window: the sentence once after the scaled silence; not with early output
+tests/gui/test_cli_send_preview.cpp         # window: the sentence after each scaled silence; not with early output
 tests/qt/CMakeLists.txt, tests/gui/CMakeLists.txt  # add_test backlog.mg4999.*
 ```
 

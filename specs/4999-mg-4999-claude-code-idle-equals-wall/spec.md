@@ -33,7 +33,14 @@ Outside judge's four points (judge-fourth/4999.md), recommended answers, reversi
   minutes. The shipped 300 s always gives "5 min"; "N s" appears only with a test's shorter limit.
 - Q: Does waiting longer cost anything? → A: It adds no request; the call that goes on may use more of the allowance, up
   to its answer limit, than one stopped at 120 s would have.
-- Q: Which plants cover US2? → A: notice-not-passed, notice-after-end and notice-each-call (FR-008, T009).
+- Q: Which plants cover US2? → A: notice-not-passed, notice-after-end and first-silence-only (FR-008, T009).
+
+### Session 2026-12-31 (taken over onto today's main; replaces the answers above where they differ)
+
+- Q: From when do the 300 s count? → A: From the last output, not only from the start. Claude Code writes its first line at once and may then be silent until its whole answer is there; counted from the start, the sentence would not come in the very case it is
+  for. The sentence is therefore without "since its start", and each such silence is said. When output comes, the window says again that it is sending. The factory's own count (MG-4200) is unchanged.
+- Q: What if the person has pressed Stop, or the call has ended? → A: Then a silence is no longer said.
+- Q: Who reads it aloud? → A: A screen reader hears it once per silence, politely.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -62,12 +69,12 @@ reply; with the limits scaled down, the studio returns that reply, and the stand
 **Why this priority**: with no idle stop, a long silence must not look like a hang.
 
 **Independent Test**: with the notice time scaled down, a silent stand-in makes the send window show the waiting
-sentence once; the call goes on, and the window's final sentence is as today.
+sentence; the call goes on, and the window's final sentence is as today.
 
 **Acceptance Scenarios**:
 
-1. **Given** a call that has written nothing for 300 s since its start, **When** that time passes, **Then** the send
-   window says once that Claude Code has written nothing for that long since its start, that the request may have gone
+1. **Given** a call that has written nothing for 300 s, at its start or after its first lines, **When** that time passes, **Then** the send
+   window says that Claude Code has written nothing for that long, that the request may have gone
    out and that nothing is sent again by itself; the call goes on and Stop still works.
 2. **Given** output that comes before 300 s, **When** the call ends, **Then** no waiting sentence was shown.
 
@@ -89,11 +96,8 @@ sentence once; the call goes on, and the window's final sentence is as today.
 
 - **FR-001**: The studio's Claude Code route MUST use an idle limit equal to its wall limit (shipped: 600 s for both).
 - **FR-002**: A call that writes its whole reply before the wall limit MUST give that reply, whatever its silences.
-- **FR-003**: After 300 s with no output since the start, the send window MUST say so once, with the time since the
-  start, in exactly this sentence: "Claude Code has written nothing for N min since its start. The request may have gone
-  out; nothing is sent again by itself. It goes on; press Stop to stop it." (the factory's existing two sentences plus
-  the third). N is whole minutes; under a minute (test limits only) the time reads "N s". It stops nothing and starts
-  nothing.
+- **FR-003**: After 300 s without any output the send window MUST say so, in exactly this sentence: "Claude Code has written nothing for N min. The request may have gone out; nothing is sent again by itself. It goes on; press Stop to stop it." N is whole
+  minutes; under a minute (test limits only) it reads "N s". It is said once for each such silence, stops nothing and starts nothing.
 - **FR-004**: A call stopped at the wall limit MUST be recorded as today, with its raw output kept, and MUST NOT be sent
   again by itself.
 - **FR-005**: Stop (cancel) MUST work as today.
@@ -101,18 +105,18 @@ sentence once; the call goes on, and the window's final sentence is as today.
 - **FR-007**: No route may send a request again by itself because of this change.
 - **FR-008**: Each acceptance scenario MUST have a test and a plant. US1: an idle limit below the wall limit
   (idle-below-wall). US2: the limit not passed to the call (notice-not-passed), the sentence shown after the send has
-  ended (notice-after-end), and the sentence shown more than once (notice-each-call).
+  ended (notice-after-end), and the time counted from the start only (first-silence-only).
 
 ### Key Entities
 
 - **Wall limit**: the longest a call may run (600 s).
 - **Idle limit**: the longest a call may write nothing before it is stopped; now equal to the wall limit.
-- **Waiting notice**: one sentence shown once after 300 s of silence since the start.
+- **Waiting notice**: one sentence after each 300 s of silence.
 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 100% of tested calls that finish before the wall limit give their reply, with one start each.
-- **SC-002**: The waiting sentence appears exactly once in a silent call and never in a call with early output.
+- **SC-002**: The waiting sentence appears once in each long silence and never in a call without one.
 - **SC-003**: No test shows a second start of the program for one send.
 
 ## Assumptions

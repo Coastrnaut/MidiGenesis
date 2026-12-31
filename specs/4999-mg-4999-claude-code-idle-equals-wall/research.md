@@ -20,3 +20,7 @@
 ## R4. Thread
 - Decision: the run calls the notice on the send's worker thread; the window posts it to its own thread and drops it
   once the send has ended.
+
+## R5. From the last output (2026-12-31)
+- The stream begins with an init line right after the start (tests/fixtures/claude_cli/success.jsonl, first line), so "nothing since the start" is almost never true for 300 s.
+- Decision: count from the last output (`everySilence`), in the studio's route only. R3's sentence loses "since its start".
