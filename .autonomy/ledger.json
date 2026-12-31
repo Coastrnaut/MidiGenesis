@@ -149846,11 +149846,11 @@
       "spec_path": "specs/2119-mg-2119-exported-midi-or-package-system-persist-part-2-of-2",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor system; artifact exported MIDI or package; class product; drafted by joint. Source CAP-0502; source units: R-IDEA-41323; R-IDEA-12017; R-IDEA-30349; R-IDEA-30422; R-IDEA-30578; R-IDEA-30755; R-IDEA-30911; R-IDEA-31008; P-E-0032; codex-wave-009:320; R-IDEA-11504; R-IDEA-11636:res1; R-IDEA-11723. Nearest: MG-830; MG-894; MG-653. Start: owner-start",
       "acceptance": "AC-1: The MusicXML export keeps every tempo change, key change, duplicate note and duration, or lists each one it drops in the export report. Test backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports [fail: A second key change is dropped with nothing reported.] | AC-3: The MIDI export writes bank select MSB, then LSB, then the program change, and a round trip keeps that order and the detected role. Test backlog.cap_0502.ac03_bank_select_before_program [fail: The program change is written before the bank select.] | AC-4: An export that is interrupted leaves either the old file or the complete new file, never a partial one. Test backlog.cap_0502.ac04_atomic_export [fail: An interrupted export leaves a truncated file.] | AC-5: The MIDI export stores the plan fields (chord map, energy curve, tension, motifs and roles), and re-importing the file restores all of them. Test backlog.cap_0502.ac05_plan_fields_round_trip_midi [fail: Only the chord map is restored and the energy curve is dropped silently.] | AC-6: A write fault during a replace, beside a folder with a similar name, leaves the bytes of that folder unchanged. Two section names that become the same safe folder name are refused or kept apart",
-      "state": "pending",
+      "state": "pass",
       "attempts": 1,
       "source_revision": "38b1bf46ddff2bbbb46f9f69f68a166c98ece330",
       "started_utc": null,
-      "updated_utc": "2026-12-31T23:45:00+00:00",
+      "updated_utc": "2026-12-31T23:53:11+00:00",
       "checks": [
         {
           "name": "configure",
@@ -149897,7 +149897,16 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "wording_note": {
+        "note": "Lead note 12-31: tasks.md ticked after the gated revision from reads-g39-a.md; no FR or SC changed",
+        "source_revision": "38b1bf46ddff2bbbb46f9f69f68a166c98ece330",
+        "blobs": {
+          "spec.md": "83e4811e0900ea3b3c907b277ebe66dfc985b102",
+          "plan.md": "5225c42cbc2a0082ad1ea4d634842e4fc34c5691"
+        },
+        "utc": "2026-12-31T23:53:08+00:00"
+      }
     },
     {
       "id": "MG-2120",
@@ -225651,11 +225660,11 @@
       "spec_path": "specs/3920-mg-3920-score-key-report",
       "scope": "Part a of MG-2119 (CAP-0502, plan specs/2119-mg-2119-exported-midi-or-package-system-persist-part-2-of-2): toMusicXml (src/export/package.cpp) adds key_change report items for a change replaced by a later one in the same bar (dropped) and a change with the same signature as the bar before (changed); score bytes unchanged",
       "acceptance": "AC-1: the MusicXML export keeps every tempo change, key change, duplicate note and duration, or lists each one it drops in the export report; test backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports",
-      "state": "pending",
+      "state": "pass",
       "attempts": 1,
       "source_revision": "38b1bf46ddff2bbbb46f9f69f68a166c98ece330",
       "started_utc": null,
-      "updated_utc": "2026-12-31T23:45:34+00:00",
+      "updated_utc": "2026-12-31T23:55:05+00:00",
       "checks": [
         {
           "name": "configure",
@@ -225714,11 +225723,11 @@
       "spec_path": "specs/3921-mg-3921-bank-before-program",
       "scope": "Part b of MG-2119: test first; src/midi/smf.cpp only on a gap",
       "acceptance": "AC-3: the MIDI export writes bank select MSB, then LSB, then the program change, and a round trip keeps that order and the detected role; test backlog.cap_0502.ac03_bank_select_before_program",
-      "state": "pending",
+      "state": "pass",
       "attempts": 1,
       "source_revision": "38b1bf46ddff2bbbb46f9f69f68a166c98ece330",
       "started_utc": null,
-      "updated_utc": "2026-12-31T23:46:06+00:00",
+      "updated_utc": "2026-12-31T23:55:52+00:00",
       "checks": [
         {
           "name": "configure",
@@ -225777,11 +225786,11 @@
       "spec_path": "specs/3922-mg-3922-atomic-export",
       "scope": "Part c of MG-2119: test only, through the studio fault switches; code only on a gap",
       "acceptance": "AC-4: an interrupted export leaves either the old file or the complete new file, never a partial one; test backlog.cap_0502.ac04_atomic_export",
-      "state": "pending",
+      "state": "pass",
       "attempts": 1,
       "source_revision": "38b1bf46ddff2bbbb46f9f69f68a166c98ece330",
       "started_utc": null,
-      "updated_utc": "2026-12-31T23:47:12+00:00",
+      "updated_utc": "2026-12-31T23:57:30+00:00",
       "checks": [
         {
           "name": "configure",
@@ -225841,11 +225850,11 @@
       "spec_path": "specs/3923-mg-3923-plan-marks",
       "scope": "Part d of MG-2119: src/midi/song_marks.cpp and include/midigenesis/midi/song_marks.h; opt-in --song-marks / song_marks; default exports keep their bytes",
       "acceptance": "AC-5: the MIDI export stores the plan fields (chord map, energy curve, tension, motifs and roles), and re-importing the file restores all of them; test backlog.cap_0502.ac05_plan_fields_round_trip_midi",
-      "state": "pending",
+      "state": "pass",
       "attempts": 1,
       "source_revision": "38b1bf46ddff2bbbb46f9f69f68a166c98ece330",
       "started_utc": null,
-      "updated_utc": "2026-12-31T23:46:43+00:00",
+      "updated_utc": "2026-12-31T23:56:47+00:00",
       "checks": [
         {
           "name": "configure",
@@ -225904,11 +225913,11 @@
       "spec_path": "specs/3924-mg-3924-bundle-neighbours",
       "scope": "Part e of MG-2119: test first; src/export/bundle_recovery.cpp only on a gap",
       "acceptance": "AC-6: a write fault during a replace, beside a folder with a similar name, leaves the bytes of that folder unchanged, and two section names that become the same safe folder name are refused or kept apart; provisional test backlog.cap_0502.ac06_replace_keeps_similar_folder (lead to confirm)",
-      "state": "pending",
+      "state": "pass",
       "attempts": 1,
       "source_revision": "38b1bf46ddff2bbbb46f9f69f68a166c98ece330",
       "started_utc": null,
-      "updated_utc": "2026-12-31T23:47:48+00:00",
+      "updated_utc": "2026-12-31T23:58:18+00:00",
       "checks": [
         {
           "name": "configure",
@@ -276737,7 +276746,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T23:49:13+00:00",
+  "updated_utc": "2026-12-31T23:59:06+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
