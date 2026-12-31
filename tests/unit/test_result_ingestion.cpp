@@ -6,6 +6,7 @@
 #include "mg_test_main.h"
 #include <QtTest>
 
+#include <functional>
 #include <optional>
 #include <set>
 #include <string>
@@ -370,6 +371,26 @@ private slots:
         QVERIFY2(own.outcome == IngestOutcome::Accepted, all(own.issues).c_str());
         const auto other = without(next);  // bar 10's early first note
         QVERIFY(other.outcome == IngestOutcome::Quarantined && hasCode(other.issues, "ingest.scope"));
+        // A note of bar 8 that doesn't start early stays bar 8's: a change that the patch doesn't carry is refused too.
+        const StableId before = noteAt(base.envelope.score, "Bass", 8);
+        QVERIFY(before != 0);
+        const std::vector<std::pair<const char*, std::function<void(Note&)>>> changes = {
+            {"articulation", [](Note& n) { n.articulation = Articulation::Staccato; }},
+            {"release velocity", [](Note& n) { n.releaseVelocity = 100; }},
+            {"motif", [](Note& n) { n.motifId = "m1"; }},
+        };
+        for (const auto& [what, change] : changes) {
+            Composition c = base.envelope.score;
+            for (auto& n : c.tracks[0].notes)
+                if (n.id == before) change(n);
+            QVERIFY2(patchBetween(base.envelope.score, c).empty(), what);
+            const auto r = ingestToolRun(*w.svc, base, ingestScopeOf(a), {readTool()}, {}, {w.stage(c)});
+            QVERIFY2(r.outcome == IngestOutcome::Quarantined && hasCode(r.issues, "ingest.scope"), what);
+            // Also beside a change that is allowed: the early first note of bar 9 goes.
+            std::erase_if(c.tracks[0].notes, [&](const Note& n) { return n.id == first; });
+            const auto both = ingestToolRun(*w.svc, base, ingestScopeOf(a), {readTool()}, {}, {w.stage(c)});
+            QVERIFY2(both.outcome == IngestOutcome::Quarantined && hasCode(both.issues, "ingest.scope"), what);
+        }
     }
 
     void toolRunStagesOnlyValidCandidates() {
