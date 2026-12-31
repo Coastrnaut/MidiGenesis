@@ -50,8 +50,9 @@ Research's outside read of 2026-12-25 (group QUW); its sentences are taken over.
 
 The person asks for the recurrence report with labels. Every place of every theme, of the hook and of every repeated
 figure carries a label: exact recurrence or transformed recall. A transformed recall lists its changes: transposed (by
-how many semitones), moved along the scale, quarter speed, half speed, double speed, four times speed, timing shifted (an onset
-moved within the matching tolerance, or an added rest) or durations changed. Each theme, the hook and each figure also gives the two counts, exact and transformed.
+how many semitones), moved along the scale, quarter speed, half speed, double speed, four times speed, timing shifted (any gap that
+differs from the scaled reference gap: a moved onset or an added rest) or durations changed. Each theme, the hook and each figure
+also gives the two counts, exact and transformed.
 
 **Why this priority**: the whole of AC-1 (CX012-0079).
 
