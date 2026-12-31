@@ -81,12 +81,12 @@ MG_TEST_MAIN(take_filter_check) {
     CHECK(step(6, [](Composition& c) { addNote(c, 2 * kBar, 6 * kBar, 55); }));                // control: ends exactly at bar 8
     auto idx = HistoryIndex::build(svc);
     CHECK(idx.ok());
-    const auto chorus = found(*idx, "Chorus", base);
+    const auto chorus = found(idx.value(), "Chorus", base);
     for (auto s : chorus) std::printf("chorus: version %llu\n", static_cast<unsigned long long>(s));
     CHECK((chorus == std::set<std::uint64_t>{seq[1], seq[2], seq[3], seq[4], seq[5]}));
-    const auto intro = found(*idx, "Intro", base);
+    const auto intro = found(idx.value(), "Intro", base);
     CHECK((intro == std::set<std::uint64_t>{seq[1], seq[4], seq[6]}));
-    CHECK((found(*idx, "bar:8", base) == chorus));
+    CHECK((found(idx.value(), "bar:8", base) == chorus));
     std::printf("take_filter_check: OK\n");
     return 0;
 }
