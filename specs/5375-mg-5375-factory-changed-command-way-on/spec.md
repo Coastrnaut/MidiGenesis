@@ -121,6 +121,7 @@ Before approving, a person reads whether the check sum of the plan covers the co
 - More unsent songs than fit in a line: ranges ("2-4, 7"), never a cut list, because a missing number would be a missing song and an extra one could be paid twice.
 - A run with several folders in a fixed order (interleave): the message is about the folder of the refused song; the other folders stay as they are.
 - A study: its plan is fixed by a protocol. The message says that a new plan of a study needs its own protocol record, as today for every new study plan.
+- A new folder whose songs are refused for the same reason again (the command line has changed once more): its own message lists the songs that are unsent in it, and the next plan is made from that folder in the same way.
 - Songs refused before the start for another sure reason (offline, stopped by the person, a usage hold): they never started either, so they count 0 too. Their texts don't change.
 - Two jobs at once: the list is made when the run's other songs have ended. A song that then still has no end is uncertain, not unsent.
 - Two processes on one folder: the list is made under the lock that every run takes before it sends. If another one holds it, or it can't be read, the message says that the folder is in use and gives no list.

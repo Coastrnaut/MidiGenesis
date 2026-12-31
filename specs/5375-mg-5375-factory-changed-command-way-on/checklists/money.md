@@ -15,7 +15,7 @@
 ## Clarity
 
 - [ ] CHK004 Is "surely never started" defined so that a doubtful case falls to the uncertain side? [Clarity, Clarifications, research.md]
-- [ ] CHK005 Can a person follow the way on without knowing anything else? [Clarity, contracts/texts.md]
+- [ ] CHK005 Can a person follow the way on with the message and the guide alone (the message names `factory plan --unsent-from`, the guide gives the whole command)? [Clarity, contracts/texts.md]
 
 ## Consistency
 
