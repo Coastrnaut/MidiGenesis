@@ -136,7 +136,8 @@ Tests first; each planted pair fails on the code before.
   `sysex_order` (SysEx in one track and a program in another) in tests/core_standalone/smf_layers_check.cpp. Wrong programs they catch: the
   permutations of the tracks (the bank example `identical`, six tracks `order_unknown`); every shared tick unknown (split drums).
 - [ ] T017 The conflict test in src/midi/smf_layers.cpp. Plant, as a patch outside the repository
-  (C:/GIT/MidiGenesis-tmp/spec-handover/planted-3335-permutations.patch): the permutations of 662145894b; T016 must be red with it.
+  (C:/GIT/MidiGenesis-tmp/spec-handover/planted-3335-permutations.patch): the permutations of 662145894b; T016 must be red with it. The
+  red run uses the approved patch planted-group4-part1-old-code.patch instead, which holds the same older smf_layers.cpp (662145894b).
 
 - [ ] T018 The six points that the outside read of 2026-12-31 found without a test, in case `order_rules` of
   tests/core_standalone/smf_layers_check.cpp (one printed line per rule), and one `order_unknown` answer through the program (cli.r7_smf
