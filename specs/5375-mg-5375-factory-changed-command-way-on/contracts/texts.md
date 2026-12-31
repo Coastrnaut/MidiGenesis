@@ -1,5 +1,7 @@
 # Contract: the texts of MG-5375 (they need the owner's yes)
 
+MG-5386 joins together with this feature. It replaces the way on (a song list made by hand) with `factory plan --unsent-from`; its texts in `specs/5386-mg-5386-factory-plan-unsent-songs/contracts/command.md` are the ones that a person sees.
+
 Numbers of songs are written as ranges: `2-4, 7`.
 
 ## The way on (one text, used at the pause and in the old folder)

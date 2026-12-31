@@ -28,6 +28,12 @@ not taken, because it isn't known whether they were sent: {numbers}. Look at you
 | at the approval: taken by another folder | `songs {numbers} of {old} are in the plan {other} already; this plan is not approved` |
 | at the approval: the note can't be written | `{file} could not be written ({why}), so the plan is not approved; nothing was sent` |
 
+| at the approval: another folder is at that place | `{old} isn't the run folder that these songs were taken from, or it is gone; this plan is not approved` |
+
+An approval that takes songs over ends with `{old} doesn't send songs {numbers} any more`.
+
+Without the approval, the new folder refuses to send on every route, the mock included (`consent.required`).
+
 ## Refusal in the old folder
 
 `factory.songs_taken_over`:
@@ -42,7 +48,7 @@ songs {numbers} are in the plan {new} now, so this folder doesn't send them any 
 {file} can't be read, so it isn't known which songs of this folder are in another plan; nothing was sent. Put back a copy of the file
 ```
 
-`factory status` ends with `songs {numbers} are in the plan {new} now; this folder doesn't send them any more`.
+`factory status` ends with this line, and `--json` has `taken_over` (a list of `run` and `songs`): `songs {numbers} are in the plan {new} now; this folder doesn't send them any more`.
 
 ## The way on of MG-5375 (replaces its second and third sentence)
 

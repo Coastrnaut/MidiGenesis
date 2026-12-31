@@ -25,9 +25,9 @@
 
 ## What the old folder refuses
 
-- Decision: a start is refused as a whole when a song that it would send is taken. A rerun is refused when its song is taken. `factory interleave` starts each song through the same code, so it stops there.
+- Decision: a start is refused as a whole when a song that it would send is taken. A rerun is refused when its song is taken. `factory interleave` looks at every run before its first start, so that no song of another run is sent first.
 - When the command lines have changed too, the earlier refusal of MG-5375 comes first; its text names the taken songs.
 
 ## Stopping between the steps, in the test
 
-- Decision: a test-only function that is called before the note, between the two steps and after the approval. A child process of the test ends itself there without any clean-up. The product never sets it.
+- Decision: the test switch that exists already (`platform::setBeforeSaveForTest`, called right before a file of a given name is saved). A child process of the test ends itself right before `taken-over.json` is saved, right before `consent.json` is saved, and after the approval, without any clean-up. The product gets no new switch.

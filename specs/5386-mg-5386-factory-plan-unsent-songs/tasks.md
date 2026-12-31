@@ -35,7 +35,7 @@
 **Goal**: run, rerun and interleave refuse. **Independent test**: count the starts after the approval.
 
 - [ ] T011 [US2] Test run, rerun, interleave and a note that appears during a run, in tests/core_standalone/factory_take_over_check.cpp
-- [ ] T012 [US2] Refuse before the first start and in the last look before each start in src/ai/factory/factory_run.cpp
+- [ ] T012 [US2] Refuse before the first start and in the last look before each start in src/ai/factory/factory_run.cpp; look at every run before the first start of an interleave in src/ai/factory/factory_interleave.cpp
 - [ ] T013 [US2] Name the taken songs in `factory status` in src/cli/factory_batch_cli.cpp
 
 ## Phase 6: Polish

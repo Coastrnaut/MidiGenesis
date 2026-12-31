@@ -25,7 +25,7 @@ The approval first writes a note into OLD (`taken-over.json`), under the claim t
 
 **Constraints**: no path that sends is added; no check sum of an existing plan changes; plain error texts
 
-**Scale/Scope**: five source files, one guide section, two test programs
+**Scale/Scope**: six source files, one guide section, two test programs
 
 ## Constitution Check
 
@@ -47,6 +47,7 @@ include/midigenesis/ai/factory.h        TakenOver, takenOver, takeOver, onlyPlan
 src/ai/factory/factory_guards.cpp       reading the note; groups and texts of MG-5375
 src/ai/factory/factory_watch.cpp        writing the note under the claim
 src/ai/factory/factory_run.cpp          the pin, the approval, the refusal, the last look
+src/ai/factory/factory_interleave.cpp   every run is asked before the first start
 src/cli/factory_batch_cli.cpp           --unsent-from, output of plan and status
 docs/cli/README.md                      the guide
 tests/core_standalone/factory_unsent_check.cpp      groups and texts with a note
