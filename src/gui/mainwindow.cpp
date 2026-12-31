@@ -61,6 +61,7 @@
 #include "midigenesis/ai/audit.h"                    // MG-4207
 #include "midigenesis/qt/transcript_cipher.h"        // MG-4207
 #include "midigenesis/workspace/provider_audit.h"    // MG-4207
+#include "midigenesis/workspace/draft_reopen.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/orchestration/role_configuration.h"  // MG-611
 #include "theme_palette.h"
@@ -119,6 +120,7 @@
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/provider_profiles.h"
+#include "midigenesis/workspace/archive_estimate.h"
 #include "midigenesis/workspace/archive_import.h"
 #include "midigenesis/workspace/lineage_check.h"
 #include "midigenesis/composer/quickstart.h"
@@ -300,6 +302,8 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
 
 namespace {
 constexpr const char* kComposeRole = "generate_compose";
+constexpr const char* kReopenedDraftNotice = "draft:reopened";  // MG-1638
+constexpr const char* kUnreadableDraftNotice = "draft:unreadable";
 // MG-4650 (FR-001): the person's limits of this chain against what the song used in all its studio windows.
 ws::SongSpan songSpanFor(const qt::ProviderChainOptions& o, const ai::BudgetLimits& l, const std::string& currency) {
     ws::SongSpan sp;
@@ -1066,6 +1070,7 @@ void MainWindow::build() {
                                      .arg(bytes / (1024 * 1024)));
     });
     connect(doc_, &StudioDocument::changed, this, &MainWindow::updateSaveBadge);
+    for (auto signal : {&StudioDocument::changed, &StudioDocument::saveStateChanged}) connect(doc_, signal, this, &MainWindow::endReopenedDraftNotice);
     for (auto signal : {&StudioDocument::changed, &StudioDocument::projectOpened, &StudioDocument::songLoaded})  // MG-4650 (finding 12)
         connect(doc_, signal, this, [this] { songReadOnlyNow_->store(doc_->workspaceReadOnly()); });
     connect(doc_, &StudioDocument::changed, this, &MainWindow::sayNewPrivatePlaces);
@@ -1271,7 +1276,11 @@ void MainWindow::buildMenus() {
             QMessageBox::information(this, tr("Export portable archive"), tr("Portable archives are made from a song workspace."));
             return;
         }
-        const QString target = QFileDialog::getSaveFileName(this, tr("Export portable archive"), QString(),
+        // MG-1629: the size and what takes the most room, before anything is written. Without a size the export goes on.
+        QString title = tr("Export portable archive");
+        if (const auto size = doc_->archiveSizeText(); size.ok()) title += QStringLiteral(" - ") + size.value();
+        else statusBar()->showMessage(QString::fromStdString(ws::archiveEstimateFailedText(size.error())));
+        const QString target = QFileDialog::getSaveFileName(this, title, QString(),
                                                             tr("MidiGenesis archive (*.mgarchive)"), nullptr, QFileDialog::DontConfirmOverwrite);
         if (target.isEmpty()) return;
         QMessageBox::information(this, tr("Export portable archive"), exportArchive(target));
@@ -2493,6 +2502,7 @@ void MainWindow::afterSongAttached() {
         statusBar()->showMessage(now.isEmpty() ? note : now + QLatin1Char(' ') + note);
     }
     announceExportFailure();
+    announceReopenedDraft();
     updateSaveBadge();
     startBackups();  // MG-348
     offerKeptEdits();
@@ -2685,9 +2695,14 @@ void MainWindow::offerKeptEdits() {
     updateSaveBadge();
 }
 
-// MG-4350: Export in the recovery question wrote nothing. The song is open read-only; said in the status bar at once and
+// MG-4350: Export in the recovery question wrote its file or nothing. The song is open read-only; said in the status bar at once and
 // again once the window is built, and as a warning in the list of notices.
 void MainWindow::announceExportFailure() {
+    if (const QString left = doc_->recoveryExportNote(); !left.isEmpty()) {  // MG-1624: the file was written; what stays only in the song folder
+        const QString text = tr("The song was exported. %1").arg(left);
+        statusBar()->showMessage(text);
+        QTimer::singleShot(0, this, [this, text] { statusBar()->showMessage(text); });
+    }
     if (doc_->recoveryExportFailure().isEmpty()) return;
     const QString text = tr("The song was not exported: %1. It is open read-only and unchanged; close it and open it again to "
                             "choose another file.").arg(doc_->recoveryExportFailure());
@@ -2740,6 +2755,7 @@ void MainWindow::showUnreadableDrafts(bool opening) {
     if (opening) {
         warnedDrafts_.clear();
         warnedUnchecked_.clear();
+        unreadableDraftsOf_.clear();
     }
     if (const QString unchecked = doc_->uncheckedDraftsText(); !unchecked.isEmpty()) {
         const bool first = warnedUnchecked_.insert(doc_->activeBranchId().toStdString()).second;
@@ -2753,20 +2769,38 @@ void MainWindow::showUnreadableDrafts(bool opening) {
         });
     }
     const auto drafts = doc_->unreadableDrafts();
-    if (drafts.empty()) return;
+    const QString shown = doc_->activeBranchId();
+    // MG-1638: a warning only about the branch in front goes with it and comes back with it, until the person dismisses it.
     std::vector<ws::UnreadableDraftNote> fresh;
+    if (auto left = unreadableDraftsOf_.extract(shown)) fresh = std::move(left.mapped());
+    if (drafts.empty() && fresh.empty()) return;
     for (const auto& d : drafts)
         if (!warnedDrafts_.count(d.record.id.str())) fresh.push_back(d);
+    const bool ownOnly = std::all_of(fresh.begin(), fresh.end(), [&](const auto& d) { return d.record.branch.str() == shown.toStdString(); });
     for (std::size_t i = 0; i < fresh.size() && i < ws::kUnreadableDraftsNamed; ++i) warnedDrafts_.insert(fresh[i].record.id.str());
     const QString warning = fresh.empty() ? QString() : doc_->unreadableDraftsText(fresh);
     const QString words = QString::fromStdString(ws::unreadableDraftsStatus(drafts));
-    QTimer::singleShot(0, this, [this, warning, words] {
-        if (auto* hub = findChild<NotificationHub*>(); hub && !warning.isEmpty()) {
+    QTimer::singleShot(0, this, [this, warning, words, fresh, ownOnly, shown] {
+        auto* hub = findChild<NotificationHub*>();
+        if (hub && ownOnly && !warning.isEmpty()) {
+            if (doc_->activeBranchId() != shown) {  // left meanwhile
+                unreadableDraftsOf_[shown] = fresh;
+                return;
+            }
+            unreadableDraft_ = fresh;
+            mg::shell::Notice n;
+            n.key = kUnreadableDraftNotice;
+            n.severity = mg::shell::Severity::Warning;
+            n.source = mg::shell::NoticeSource::Save;
+            n.title = tr("Saved draft not restored").toStdString();
+            n.happened = warning.toStdString();
+            (void)hub->center().replace(std::move(n));
+        } else if (hub && !warning.isEmpty()) {
             auto notice = mg::shell::statusNotice(warning.toStdString());
             notice.severity = mg::shell::Severity::Warning;
             hub->center().post(std::move(notice));
         }
-        addToStatus(words);
+        if (!words.isEmpty()) addToStatus(words);
     });
 }
 
@@ -2777,6 +2811,56 @@ void MainWindow::announceOpenRefused(const QString& status) {
         if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(status.toStdString()));
         statusBar()->showMessage(status);
     });
+}
+
+// MG-1638: a saved song text that is not the accepted song is said once, in the notice area; a window without one adds the
+// sentence to its status line. A notice of an earlier branch ends here.
+void MainWindow::announceReopenedDraft(bool typedTextStays) {
+    QTimer::singleShot(0, this, [this, typedTextStays] {
+        endReopenedDraftNotice();
+        auto* hub = findChild<NotificationHub*>();
+        const auto* draft = doc_->reopenedDraft();
+        if (!draft || draft->state == ws::DraftReopenState::None) return;
+        // MG-4743 (showUnreadableDrafts) has named a draft that can't be read, and a look at the drafts that failed.
+        if (draft->state == ws::DraftReopenState::Unreadable && (!draft->unchecked || !doc_->uncheckedDraftsText().isEmpty())) return;
+        std::string sentence = draft->sentence;
+        if (typedTextStays && draft->state != ws::DraftReopenState::Unreadable)
+            sentence = tr("This branch has an unsaved song-text draft. The editor keeps the text you typed instead, because nothing is "
+                          "stored in a song that is open read-only.").toStdString() + draft->songHeard;
+        if (!hub) {
+            const QString now = statusBar()->currentMessage(), said = QString::fromStdString(sentence);
+            statusBar()->showMessage(now.isEmpty() ? said : now + QLatin1Char(' ') + said);
+            return;
+        }
+        if (draft->state == ws::DraftReopenState::Unreadable) {
+            auto notice = mg::shell::statusNotice(sentence);
+            notice.severity = mg::shell::Severity::Warning;
+            hub->center().post(std::move(notice));
+            return;
+        }
+        mg::shell::Notice n;
+        n.key = kReopenedDraftNotice;
+        n.severity = draft->state == ws::DraftReopenState::Compiles ? mg::shell::Severity::Info : mg::shell::Severity::Warning;
+        n.source = mg::shell::NoticeSource::Save;
+        n.title = tr("Unsaved song text").toStdString();
+        n.happened = sentence;
+        draftNotice_ = true;
+        (void)hub->center().replace(std::move(n));
+    });
+}
+
+// The notice names the version that was shown; with a newer one it is no longer true. An unreadable draft stays named.
+void MainWindow::endReopenedDraftNotice() {
+    if (!draftNotice_) return;
+    const auto* draft = doc_->reopenedDraft();
+    if (draft && (draft->state == ws::DraftReopenState::Compiles || draft->state == ws::DraftReopenState::Broken)) return;
+    draftNotice_ = false;
+    if (auto* hub = findChild<NotificationHub*>()) (void)hub->center().resolve(kReopenedDraftNotice);
+}
+
+void MainWindow::leaveUnreadableDraft(const QString& branchId) {
+    auto* hub = findChild<NotificationHub*>();
+    if (hub && hub->center().resolve(kUnreadableDraftNotice)) unreadableDraftsOf_[branchId] = unreadableDraft_;
 }
 
 int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks, PadBassRepairs repairs) {
@@ -3334,7 +3418,9 @@ QString MainWindow::notSavedText(const Error& why, const QString& then) const {
 
 Status MainWindow::saveProjectAs(const QString& path) {
     auto st = doc_->save(path);
-    statusBar()->showMessage(st ? tr("Saved %1").arg(path) : QString::fromStdString(st.error().message));
+    QString said = st ? tr("Saved %1").arg(path) : QString::fromStdString(st.error().message);
+    if (const QString left = st ? doc_->rescueNoteText() : QString(); !left.isEmpty()) said += QStringLiteral(". ") + left;  // MG-1624
+    statusBar()->showMessage(said);
     if (st) indexInLibrary(QDir::cleanPath(path), "saved");
     return st;
 }
@@ -4177,13 +4263,22 @@ void MainWindow::updateSaveBadge() {
     const QString text = QString::fromStdString(b.text);
     saveBadge_->setText(text);
     saveBadge_->setAccessibleName(tr("Save status: %1").arg(text));
+    // MG-1835: when the branch shown was last saved, for the eye (tooltip) and for a screen reader; the label itself stays
+    // short. Nothing is said when only another branch was saved: neither sentence would be true.
+    QString saved;
+    if (doc_->attached()) {
+        const auto at = doc_->lastSavedAtMs();
+        if (at) saved = tr("Last saved at %1.").arg(QLocale().toString(QDateTime::fromMSecsSinceEpoch(*at), QLocale::ShortFormat));
+        else if (!doc_->savedSinceOpening()) saved = tr("Nothing has been saved since this song was opened.");
+    }
+    saveBadge_->setAccessibleDescription(saved);
     if (b.retryOffered) {  // MG-350: the reason, what to do, and both actions
         const auto fault = doc_->saveFault();
         const QString reason = fault ? QString::fromStdString(fault->message + " " + fault->action) : QString();
         saveBadge_->setToolTip(tr("%1. %2 Choose Edit > Retry save, or Edit > Save Recovery Copy to keep the music elsewhere.")
-                                   .arg(text, reason));
+                                   .arg(text, reason) + (saved.isEmpty() ? QString() : QLatin1Char(' ') + saved));
     } else {
-        saveBadge_->setToolTip(text);
+        saveBadge_->setToolTip(saved.isEmpty() ? text : text + (text.endsWith(QLatin1Char('.')) ? QStringLiteral(" ") : QStringLiteral(". ")) + saved);
     }
     if (retrySave_) retrySave_->setEnabled(b.retryOffered);
     if (branchBadge_) {
@@ -4392,7 +4487,7 @@ bool MainWindow::switchBranchInteractive(const QString& chosen) {
     // The editor text is a draft of the branch shown: what isn't in that draft yet goes there first, then the editor shows the
     // other branch's own draft, so that typing never stores one branch's text over another's. A read-only song keeps nothing,
     // so a text typed there stays in the editor.
-    const QString key = QStringLiteral("mgl.source");
+    const QString key = QString::fromLatin1(ws::kSongTextDraftKey);
     const auto stored = [&] { return doc_->draft(key).value_or(QString()).replace(QLatin1String("\r\n"), QLatin1String("\n")); };
     const bool notStored = mgl_ && mgl_->planText() != stored();
     Status kept = okStatus();
@@ -4411,12 +4506,16 @@ bool MainWindow::switchBranchInteractive(const QString& chosen) {
         return false;
     }
     if (shell_) (void)shell_->restoreViewSession(true);
-    if (mgl_ && !(notStored && doc_->workspaceReadOnly()) && mgl_->planText() != stored()) mgl_->setPlanText(stored());
+    const bool typedTextStays = mgl_ && notStored && doc_->workspaceReadOnly();
+    if (mgl_ && !typedTextStays && mgl_->planText() != stored()) mgl_->setPlanText(stored());
     // Also when both branches hold the same text; not when the branch chosen was in front already.
-    if (mgl_ && doc_->activeBranchId() != before) mgl_->forgetTextUndo();
-    if (doc_->activeBranchId() != before) {
-        showRestoredTexts();  // MG-5220
+    const bool switched = doc_->activeBranchId() != before;
+    if (mgl_ && switched) mgl_->forgetTextUndo();
+    if (switched) {  // MG-1638: this branch's own draft
+        leaveUnreadableDraft(before);
+        showRestoredTexts();          // MG-5220
         showUnreadableDrafts(false);  // MG-4743
+        announceReopenedDraft(typedTextStays);
     }
     statusBar()->showMessage(tr("Active branch: %1. Work prepared for other branches stays with them.").arg(doc_->activeBranch()));
     updateSaveBadge();
@@ -4465,9 +4564,14 @@ bool MainWindow::saveRecoveryCopyInteractive(QString* writtenOut, const QString&
     if (folder.isEmpty()) return false;
     QString written;
     const Status st = keptEditId.isEmpty() ? doc_->saveRecoveryCopy(folder, &written) : doc_->saveKeptEditCopy(keptEditId, folder, &written);
-    statusBar()->showMessage(st ? tr("Recovery copy written: %1").arg(QFileInfo(written).fileName()) + privateFileLine()
-                                : tr("Recovery copy not written: %1").arg(QString::fromStdString(st.error().message)));
-    if (!st) return false;
+    if (!st) {
+        statusBar()->showMessage(tr("Recovery copy not written: %1").arg(QString::fromStdString(st.error().message)));
+        return false;
+    }
+    QString said = tr("Recovery copy written: %1").arg(QFileInfo(written).fileName());
+    // MG-1624. Not for a kept edit: the note counts the versions beside the one shown, and that file holds another song.
+    if (const QString left = keptEditId.isEmpty() ? doc_->rescueNoteText() : QString(); !left.isEmpty()) said += QStringLiteral(". ") + left;
+    statusBar()->showMessage(said + privateFileLine());
     if (writtenOut) *writtenOut = written;
     return true;
 }

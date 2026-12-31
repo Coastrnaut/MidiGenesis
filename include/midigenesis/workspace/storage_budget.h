@@ -66,6 +66,8 @@ struct StorageReport {
     std::uint64_t candidateOnlyBytes = 0;  // component bytes used by no version other than candidates
     std::uint64_t draftBytes = 0;          // checkpoint draft blobs
 };
+// Totals per blob kind. The hashes in `leaveOut` are neither counted nor read. Errors: ws.store.*, ws.blob.*.
+Result<std::map<std::string, KindTotal>> storedKinds(StoreReader& reader, const std::set<std::string>& leaveOut = {});
 // One snapshot; reads only. Errors: ws.store.*.
 Result<StorageReport> measureStorage(StoreReader& reader);
 

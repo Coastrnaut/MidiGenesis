@@ -167,6 +167,9 @@ Manual edits are saved on their own, half a second after the last edit. An edit 
 is saved next. If another version was stored meanwhile, it stays in the window unsaved, and the save status says why. If a save fails (disk full, permission), the song is not marked saved, paid work pauses, and
 **Edit > Retry save** tries again. Your edits stay in the window meanwhile.
 
+Rest the pointer on the save status at the bottom of the window to see when this window last saved the branch you see. After a failed save
+it's still the time of the last good one, and a version that another program stored doesn't change it. A screen reader reads the same words.
+
 A save can also be refused, for example because another window, an AI session or a command has stored a version of the song under
 your edit. The other version is never overwritten. What happens to your edit depends on what started the save:
 
@@ -193,7 +196,7 @@ failure and when the next backup is due. Manual and named backups are never remo
 Name the folder for new songs in **Settings > Advanced > Folder for new songs**. When it is in a synced folder such as OneDrive, the page suggests
 one that isn't. Songs made before stay where they are.
 **File > Export Portable Archive...** writes one `.mgarchive` file to move a song; keep the song folder itself on a local drive, not a network
-share or cloud-sync folder.
+share or cloud-sync folder. The title of its save dialog says how large the file will be and what takes the most room.
 
 To see whether an archive is the whole song on this computer, run `midigenesis_ws check-archive FILE.mgarchive`. It reads every take's
 MIDI file and note list, compares them with the kept music, restores a temporary copy, compares every version and makes the

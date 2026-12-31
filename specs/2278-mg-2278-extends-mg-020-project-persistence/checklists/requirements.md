@@ -17,7 +17,7 @@
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
-- [x] All acceptance scenarios are defined
+- [ ] All acceptance scenarios are defined (opened 2026-12-31: scenario 3 promised Discard at both screens, but the song workspace question has none; scenario 3 is corrected, a reader decides; closeout/converge-group-3-outside.md, finding 8)
 - [x] Edge cases are identified
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria (opened 2026-12-31: nothing was built or run yet; closeout/converge-group-3-outside.md)
 - [x] No implementation details leak into specification
 
 ## Notes

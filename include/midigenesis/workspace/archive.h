@@ -64,6 +64,8 @@ struct ArchiveAsset {
 // Asset rules shared by export and import (MG-354).
 bool validArchiveAssetName(const std::string& name);  // [A-Za-z0-9._-]{1,100}, no leading dot
 bool validArchiveLicence(const std::string& text);    // 1..300 bytes, no control characters
+// Why the export refuses these attached files (ws.archive.asset), before anything is written. The estimate gives the same reason (MG-1629).
+Status checkArchiveAssets(const std::vector<ArchiveAsset>& assets);
 
 struct ArchiveEntryRecord {
     std::string name, sha256;

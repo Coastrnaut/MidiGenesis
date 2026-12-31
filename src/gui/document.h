@@ -65,6 +65,7 @@ struct MaintenanceReport;
 struct RecoveryScan;
 enum class RecoveryAction;
 class WorkspaceService;
+struct DraftReopenReport;
 class WorkspaceStore;  // MG-611
 struct WorkbenchPreview;
 }
@@ -373,6 +374,8 @@ public:
     QString lastPromotionNote() const { return promotionNote_; }
     // Test seam: the next accepted records fail to be written while set.
     static void setAcceptedRecordFailsForTest(bool fails);
+    // Test seam (MG-1835): the wall clock (Unix milliseconds) that notes when a save was confirmed; empty = the real one.
+    static void setWallClockForTest(std::function<qint64()> now);
 
     // ---- MG-328 plan semantics ----
     struct PlanStatus {
@@ -474,6 +477,12 @@ public:
     using UpgradeDecider = std::function<bool(const QString& copyFolder)>;
     void setUpgradeDecider(UpgradeDecider d) { upgradeDecider_ = std::move(d); }
     const ws::RecoveryScan* recoveryScan() const;  // the scan of this attach (null in legacy mode or when not scanned)
+    // MG-1638: the saved song text as it was before this session (or this switch of branch) wrote anything; null once another
+    // version than the one it names is shown, and without a song folder.
+    const ws::DraftReopenReport* reopenedDraft() const;
+    // MG-1624: what stays only in the song folder when the version shown is written to one file; empty without a song folder.
+    QString rescueNoteText() const;
+    const QString& recoveryExportNote() const { return recoveryExportNote_; }  // the same for the file Export in the recovery question wrote
     QString recoverySummary() const;               // plain sentences: condition, last approved take, next task, pending proposals
     // MG-3816: the last approved take and what changed since, and one line per changed note. Set before the decider is
     // asked; empty when no recovery question was due.
@@ -531,6 +540,12 @@ public:
     // Save status badge: attached = the MG-337 tracker view (saved names the stored head); legacy = unsaved/no unsaved
     // changes, never a version.
     ws::SaveBadge saveBadge() const;
+    // MG-1835: when this window last stored a version on the branch shown (Unix milliseconds, wall clock): the moment at which
+    // the automatic save was confirmed, or the time of a version stored past it (Undo, accept, restore, merge). A failed or
+    // running save changes nothing here, nor does another program's version (ruling 584). Empty: nothing on this branch since
+    // the opening, or a classic song.
+    std::optional<qint64> lastSavedAtMs() const;
+    bool savedSinceOpening() const;  // on any branch
     // MG-397: the MG-337 tracker view (attached); legacy: a default (clean) view - legacy mode has no tracker.
     ws::SaveView saveView() const;
 
@@ -551,6 +566,8 @@ public:
     // MG-353: stores pending edits, then writes one verified portable archive of the song to the new file `target`
     // (never over an existing file; transcripts excluded). Errors: doc.ws.no_workspace, ws.archive.*, ws.backup.*.
     Result<ws::ArchiveReport> exportArchive(const QString& target);
+    // MG-1629: how large that archive would be and what takes the most room, for people; nothing is written.
+    Result<QString> archiveSizeText() const;
 
     // ---- MG-350 disk failures ----
     // The unresolved save failure of the attached workspace, classified (kind, plain message, action); nullopt otherwise.
@@ -714,11 +731,13 @@ private:
     struct ShowsSong;
     std::map<int, std::shared_ptr<const midi::ImportReport>> importReports_;  // MG-3794: by song number
     std::unique_ptr<WorkspaceLink> ws_;
+    std::function<std::int64_t()> saveClock(WorkspaceLink& link);  // MG-1835
     SongDamage damage_;  // MG-4049: the integrity report of the attached song
     RecoveryDecider recoveryDecider_;                 // MG-346
     UpgradeDecider upgradeDecider_;                   // MG-5235
     QString recoveryTake_, recoveryTakeNotes_;        // MG-3816
     QString recoveryExportFailure_;                   // MG-4350
+    QString recoveryExportNote_;                      // MG-1624
     std::shared_ptr<const ws::RecoveryScan> scan_;    // MG-346: the last startup scan
     std::shared_ptr<const mg::tl::CarriedSelection> lastCarry_;  // MG-382: selection carried by the last switch
     QElapsedTimer clock_;           // MG-342: monotonic milliseconds for the autosave deadline

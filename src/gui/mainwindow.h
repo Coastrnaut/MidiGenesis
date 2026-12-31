@@ -6,6 +6,7 @@
 #include <QPointer>
 #include <atomic>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <set>
@@ -506,6 +507,12 @@ private:
     std::set<std::string> warnedDrafts_;      // the records that a warning of this opening has named
     std::set<std::string> warnedUnchecked_;   // the branches whose drafts a warning of this opening has called not checked
     void announceExportFailure();  // MG-4350
+    void announceReopenedDraft(bool typedTextStays = false);  // MG-1638; true: the editor kept a typed text instead of the draft
+    void endReopenedDraftNotice();
+    void leaveUnreadableDraft(const QString& branchId);  // the notice goes with its branch
+    bool draftNotice_ = false;  // one that names the version shown is in the notice area
+    std::vector<mg::ws::UnreadableDraftNote> unreadableDraft_;                        // the drafts it names
+    std::map<QString, std::vector<mg::ws::UnreadableDraftNote>> unreadableDraftsOf_;  // of branches that were left before the person dismissed it, by id
     bool mayLoseSessionAnswer();   // MG-4399
     bool mayStopSessionRequest();
     bool askToStopRequests();      // MG-4443: that question alone; true: stop them and close

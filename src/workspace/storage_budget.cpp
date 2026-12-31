@@ -40,11 +40,12 @@ struct BlobInfo {
     std::uint64_t size = 0;
     std::string kind;
 };
-Result<std::map<std::string, BlobInfo>> blobInfos(StoreReader& rd) {
+Result<std::map<std::string, BlobInfo>> blobInfos(StoreReader& rd, const std::set<std::string>& leaveOut = {}) {
     auto inv = rd.inventory();
     if (!inv.ok()) return inv.error();
     std::map<std::string, BlobInfo> out;
     for (const auto& h : inv.value().blobHashes) {
+        if (leaveOut.count(h)) continue;
         auto bytes = rd.blobs().get(h);
         if (!bytes.ok()) return bytes.error();
         BlobInfo info{bytes.value().size(), "unknown"};
@@ -219,6 +220,17 @@ std::vector<CleanupCandidate> evaluate(StoreReader& rd, const Facts& f, bool com
 }
 
 }  // namespace
+
+Result<std::map<std::string, KindTotal>> storedKinds(StoreReader& rd, const std::set<std::string>& leaveOut) {
+    auto infos = blobInfos(rd, leaveOut);
+    if (!infos.ok()) return infos.error();
+    std::map<std::string, KindTotal> out;
+    for (const auto& [h, info] : infos.value()) {
+        ++out[info.kind].count;
+        out[info.kind].bytes += info.size;
+    }
+    return out;
+}
 
 Result<StorageReport> measureStorage(StoreReader& rd) {
     auto infos = blobInfos(rd);

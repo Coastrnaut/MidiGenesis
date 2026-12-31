@@ -244,6 +244,50 @@ int run(const QString& tmp, const QString& guide, const std::string& plant) {
     for (const auto& v : expected) CHECK_MSG(now.scoreHash.count(v) == 1, "the restored history misses " + v);
     CHECK(!now.order.empty() && now.order.front() == backedUp.order.front());
     CHECK(now.scoreHash.at(now.order.front()) == backedUp.scoreHash.at(backedUp.order.front()));
+    // MG-1624: each one-version copy says what stays only in the song folder; the whole-song archive carries no such note.
+    {
+        const auto others = static_cast<std::int64_t>(now.order.size()) - 1;
+        const std::string counted = std::to_string(others) + " other versions stay only in the song workspace";
+        auto notKept = [&](const mg::Json& n) {
+            return n.isObject() && n["other_versions"].asInt() == others && n["other_branches"].asInt() == 0 && n["pending_proposals"].asInt() == 0 &&
+                   n["complete"].asBool() && n["text"].asString().find(counted) != std::string::npos;
+        };
+        for (const char* name : {"copy.mgproj", "copy.mid", "copy.json"}) {
+            const QString file = QDir(tmp).filePath(QString::fromLatin1(name));
+            const Out one = runCli({"export", u8(restored), "--out", u8(file), "--json"});
+            CHECK_MSG(one.code == 0 && notKept(one.json()["not_kept"]), one.all());
+            CHECK_MSG(one.err.find("not_kept: This file holds only this version's music. " + counted) != std::string::npos, one.err);
+        }
+        CHECK(mg::ws::contentHash(mg::ws::BlobKind::Score, bytesOf(QDir(tmp).filePath("copy.json")).toStdString()) == now.scoreHash.at(now.order.front()));
+        const Out studio = runCli({"studio", "snapshot", "--project", u8(restored), "--out", u8(QDir(tmp).filePath("studio.mid")), "--json"});
+        CHECK_MSG(studio.code == 0 && notKept(studio.json()["result"]["output"]["not_kept"]), studio.all());
+        const Out fromFile = runCli({"studio", "snapshot", "--input", u8(QDir(tmp).filePath("copy.mgproj")), "--out", u8(QDir(tmp).filePath("file.mid")), "--json"});
+        CHECK_MSG(fromFile.code == 0 && fromFile.json()["result"]["output"]["not_kept"].isNull(), fromFile.all());
+        // `studio export` writes the same project file, so it says it too, once the file is there; its MIDI and score files are for other
+        // programs and say nothing, nor does the written manifest.
+        const QString outDir = QDir(tmp).filePath("studio-export");
+        CHECK(QDir().mkpath(outDir));
+        auto studioExport = [&](const char* format, bool dryRun) {
+            std::vector<std::string> args = {"studio", "export", "--project", u8(restored), "--format", format, "--out", u8(outDir), "--json"};
+            if (dryRun) args.push_back("--dry-run");
+            return runCli(args);
+        };
+        const Out dry = studioExport("mgproj", true);
+        CHECK_MSG(dry.code == 0 && dry.json()["result"]["not_kept"].isNull(), dry.all());
+        const Out project = studioExport("mgproj", false);
+        CHECK_MSG(project.code == 0 && notKept(project.json()["result"]["not_kept"]), project.all());
+        CHECK_MSG(project.json()["result"]["not_kept"]["text"].asString() == studio.json()["result"]["output"]["not_kept"]["text"].asString(), project.all());
+        const std::string manifest = project.json()["result"]["manifest"]["name"].asString();
+        CHECK(!manifest.empty() && !bytesOf(QDir(outDir).filePath(QString::fromStdString(manifest))).contains("not_kept"));
+        for (const char* format : {"mid", "musicxml"}) {
+            const Out other = studioExport(format, false);
+            CHECK_MSG(other.code == 0 && other.json()["result"]["not_kept"].isNull(), other.all());
+        }
+        const Out whole = runCli({"export", u8(restored), "--out", u8(QDir(tmp).filePath("whole.mgarchive")), "--json"});
+        CHECK_MSG(whole.code == 0 && whole.all().find("not_kept") == std::string::npos, whole.all());
+        const Out refused = runCli({"export", u8(restored), "--out", u8(QDir(tmp).filePath("copy.mid")), "--json"});  // exists already
+        CHECK_MSG(refused.code != 0 && refused.all().find("not_kept") == std::string::npos, refused.all());
+    }
     const auto restoredHashes = folderHashes(restored);
     CHECK_MSG(kept(), "the damaged folder changed");
 

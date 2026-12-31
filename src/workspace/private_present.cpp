@@ -465,6 +465,7 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
     }
     PrivateMarksChanged out;
     std::vector<std::string> lists;
+    std::vector<CommitResult> stored;
     for (auto& o : open) {
         const PrivateMarks now_ = privateMarksOf(o.envelope.score);
         if (change.settle && now_.state == PrivateState::Unreadable) lists.push_back(sha256Hex(o.envelope.score.metadata.at(kPrivateMarksKey)));
@@ -505,6 +506,7 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
             return c.error();
         }
         if (&o == chosen) out.version = c.value();
+        stored.push_back(c.value());
     }
     if (adds && chosen->agent) {
         // The person marks what they see in an assistant's draft. The draft keeps its version, so the mark can only be held by the
@@ -530,6 +532,7 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
         if (auto s = w.appendEvent(EventRecord{evtId.value(), kPrivateMarksRemovedEvent, info_.id.str(), j.dump(), t}); !s.ok()) return s.error();
     }
     if (auto s = w.commit(); !s.ok()) return s.error();
+    for (const auto& c : stored) noteStored(c);  // MG-1835
     out.mark = mark.id;
     out.present = presentPrivateMarks().marks;
     return out;

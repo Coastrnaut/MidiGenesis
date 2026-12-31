@@ -128,6 +128,7 @@ void RoleViewsHost::buildViews() {
     if (auto factory = doc_->workerStoreFactory()) {
         auto* loop = new AlbumLoopPanel(song, factory, tabs_);
         loop->setPadBassGuard([this] { return doc_->newSongGuard(); });  // MG-1544
+        connect(loop, &AlbumLoopPanel::finished, doc_, &StudioDocument::saveStateChanged);  // MG-1835: the run stored versions
         add(loop, "album_loop", tr("Album loop"));
     }
     const QString sid = session_->currentData().toString();

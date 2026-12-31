@@ -145,8 +145,10 @@ QStringList warnings(MainWindow& w) {
     QStringList out;
     if (auto* hub = w.findChild<NotificationHub*>())
         for (const auto& n : hub->center().notices())
-            if (n.severity == shell::Severity::Warning && n.title.find("could not be read and was not restored") != std::string::npos)
-                out << QString::fromStdString(n.title);
+            // A warning only about the branch in front has a short title and its own key (MG-1638); the text is the same.
+            if (const std::string& text = n.key == "draft:unreadable" ? n.happened : n.title;
+                n.severity == shell::Severity::Warning && text.find("could not be read and was not restored") != std::string::npos)
+                out << QString::fromStdString(text);
     return out;
 }
 // The warnings that the saved text could not be checked.

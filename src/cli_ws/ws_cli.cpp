@@ -67,6 +67,7 @@
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/midi_reimport.h"
 #include "midigenesis/workspace/reference_licence.h"
+#include "midigenesis/workspace/rescue_note.h"
 #include "midigenesis/workspace/restore.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/selective_merge.h"
@@ -990,9 +991,13 @@ int cmdExport(Ctx& c, const Args& a) {
     if (!note.empty()) c.err << "private_parts: " << note << "\n";
     // MG-4292: each muted part written into the .mid file (this command has no --exclude-muted).
     const std::vector<std::string> muted = format == "mid" ? exporter::mutedPartLines(score, false, false) : std::vector<std::string>{};
+    // MG-1624: what stays only in the workspace (on the error stream, so standard output is unchanged).
+    const auto rescue = rescueNote(svc.value(), snap->revision.id);
+    c.err << "not_kept: " << (rescue.ok() ? rescue->text : rescueNoteFailedText(rescue.error())) << "\n";
     if (c.json) {
         Json j = Json::object();
         j["ok"] = true;
+        j["not_kept"] = rescueNoteResultJson(rescue);
         j["revision"] = snap->revision.id.str();
         j["scoreHash"] = snap->revision.scoreHash;
         j["format"] = format;

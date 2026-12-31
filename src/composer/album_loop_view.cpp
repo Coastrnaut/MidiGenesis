@@ -78,12 +78,14 @@ Json albumLoopView(const std::vector<orch::DecisionRecord>& records) {
     return v;
 }
 
-Result<AlbumRun> runAlbumOnStore(ws::WorkspaceStore& store, const AlbumRunOptions& options) {
+Result<AlbumRun> runAlbumOnStore(ws::WorkspaceStore& store, const AlbumRunOptions& options,
+                                 std::shared_ptr<ws::WorkspaceService::StoredHereNotes> notes) {
     if (auto v = validateAlbumRunOptions(options); !v.ok()) return v.error();
     if (auto v = checkTrackPlans(options); !v.ok()) return v.error();  // MG-4262
     auto song = ws::WorkspaceService::open(store);
     if (!song.ok()) return song.error();
     ws::WorkspaceService& s = song.value();
+    s.noteStoredIn(std::move(notes));
     orch::SessionService sessions(store);
     ws::RequestJournal journal(store);
     orch::AutonomousMode autonomy(s, sessions, journal, ws::processIdGenerator());

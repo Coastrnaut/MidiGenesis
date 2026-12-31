@@ -28,10 +28,12 @@
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/recovery_take.h"
 #include "midigenesis/timeline/selection_carry.h"
+#include "midigenesis/workspace/archive_estimate.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/rescue_note.h"
 #include "midigenesis/workspace/revision_restore.h"
 #include "midigenesis/workspace/utc_time.h"
 #include "midigenesis/workspace/migration_safety.h"
@@ -43,6 +45,7 @@
 #include "midigenesis/workspace/storage_budget.h"
 #include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/draft_reopen.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -93,6 +96,14 @@ struct StudioDocument::WorkspaceLink {
     std::optional<ws::WorkspaceService> service;
     std::optional<ws::DocumentBridge> bridge;
     std::optional<ws::RevisionId> mainSeen;    // MG-5308: while another branch is shown
+    ws::DraftReopenReport reopenedDraft;       // MG-1638
+    // MG-1835, by branch id: when the automatic save was last confirmed, and what the service itself had stored by then (the
+    // writer thread stores through a service of its own). See lastSavedAtMs().
+    struct ConfirmedSave {
+        qint64 atMs = 0;
+        std::optional<ws::RevisionId> serviceStored;
+    };
+    std::map<std::string, ConfirmedSave> confirmedSaves;
     ws::SaveTracker tracker;                   // MG-337/MG-342 save status of this document
     std::optional<ws::EditAutosave> autosave;  // MG-342: refers to bridge and tracker
     std::optional<ws::CheckpointScheduler> checkpoints;  // MG-343: refers to service and tracker
@@ -420,6 +431,7 @@ Status StudioDocument::setAutosaveOptions(const ws::AutosaveOptions& options) {
     ws_->autosave.reset();
     ws_->autosave.emplace(std::move(a).take());
     ws_->autosave->setAsyncStore(offThreadAllowed_ && ws_->writer && options.debounceMs > 0);  // MG-547
+    ws_->autosave->setClock(saveClock(*ws_));  // MG-1835
     return okStatus();
 }
 
@@ -475,6 +487,39 @@ ws::SaveBadge StudioDocument::saveBadge() const {
     b.text = dirty_ ? "Unsaved changes" : "No unsaved changes";
     return b;
 }
+
+namespace {
+std::function<qint64()>& wallClockForTest() {
+    static std::function<qint64()> now;
+    return now;
+}
+}  // namespace
+void StudioDocument::setWallClockForTest(std::function<qint64()> now) { wallClockForTest() = std::move(now); }
+
+// Read by the autosave at each confirmed save and at no other time (EditAutosave::setClock). The wall clock is noted here:
+// taken later from the monotonic clock it would be wrong after the computer slept.
+std::function<std::int64_t()> StudioDocument::saveClock(WorkspaceLink& link) {
+    return [this, &link] {
+        const auto& test = wallClockForTest();
+        const ws::BranchId& branch = link.bridge->branchId();
+        const auto stored = link.service->lastStoredHere(branch);
+        WorkspaceLink::ConfirmedSave save{test ? test() : QDateTime::currentMSecsSinceEpoch(), {}};
+        if (stored) save.serviceStored = stored->revision;
+        link.confirmedSaves.insert_or_assign(branch.str(), save);
+        return std::int64_t(clock_.elapsed());
+    };
+}
+
+std::optional<qint64> StudioDocument::lastSavedAtMs() const {
+    if (!ws_) return std::nullopt;
+    const ws::BranchId& branch = ws_->bridge->branchId();
+    const auto stored = ws_->service->lastStoredHere(branch);
+    if (const auto it = ws_->confirmedSaves.find(branch.str()); it != ws_->confirmedSaves.end())
+        if (!stored || it->second.serviceStored == stored->revision) return it->second.atMs;  // nothing past the automatic save since
+    return stored ? std::optional<qint64>(stored->at.ms) : std::nullopt;
+}
+
+bool StudioDocument::savedSinceOpening() const { return ws_ && (!ws_->confirmedSaves.empty() || ws_->service->storedAnythingHere()); }
 
 ws::SaveView StudioDocument::saveView() const { return ws_ ? ws_->tracker.view() : ws::SaveView{}; }
 
@@ -1972,6 +2017,8 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
                                                clock_.elapsed());
     if (!cps.ok()) return fail(qs(cps.error().code), qs(cps.error().message), error);
     TypedText typed = lookAtTypedText(*ws_->service, target->branch.id.str(), cps.value());
+    auto draft = typed.unchecked ? Result<ws::DraftReopenReport>(*typed.unchecked)  // MG-1638: before the start mark below
+                                 : ws::restoredDraftReport(*ws_->service, target->branch.id.str(), &bridge->head());
     const ws::AutosaveOptions autosaveOptions = ws_->autosave->options();
     const bool asyncStore = ws_->autosave->asyncStore();
     saveTimer_->stop();
@@ -1982,10 +2029,12 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     ws_->bridge->setListeningAids(ws::ListeningAids::Allowed);
     ws_->autosave.emplace(ws::EditAutosave::create(*ws_->bridge, ws_->tracker, autosaveOptions).take());
     ws_->autosave->setAsyncStore(asyncStore);
+    ws_->autosave->setClock(saveClock(*ws_));  // MG-1835
     ws_->checkpoints.emplace(std::move(cps).take());
     ws_->restored = std::move(typed.restored);
     ws_->unreadable = std::move(typed.unreadable);
     ws_->unchecked = std::move(typed.unchecked);
+    ws_->reopenedDraft = draft.ok() ? std::move(draft).take() : ws::draftReopenFailure(ws_->bridge->head(), draft.error());
     lastCarry_.reset();
     if (selection) {
         auto carried = std::make_shared<tl::CarriedSelection>(tl::carrySelection(tl::selectionStateOf(*selection), ws_->bridge->score()));
@@ -2007,6 +2056,22 @@ Result<std::optional<ws::SalvageReport>> StudioDocument::salvageReport() const {
 }
 
 const ws::RecoveryScan* StudioDocument::recoveryScan() const { return scan_.get(); }
+
+static QString rescueText(ws::WorkspaceService& service, const std::optional<ws::RevisionId>& exported) {
+    const auto note = ws::rescueNote(service, exported);
+    return note.ok() ? qs(note->text) : QObject::tr("What stays only in the song folder could not be counted: %1").arg(qs(note.error().message));
+}
+
+QString StudioDocument::rescueNoteText() const {
+    if (!ws_) return {};
+    // A change that could not be stored is in the file, but in no version: then the last stored version is another one too.
+    const bool stored = !ws_->autosave->hasPending();
+    return rescueText(*ws_->service, stored ? std::optional(ws_->bridge->head().revision.id) : std::nullopt);
+}
+
+const ws::DraftReopenReport* StudioDocument::reopenedDraft() const {
+    return ws_ && ws_->reopenedDraft.acceptedRevision == ws_->bridge->head().revision.id ? &ws_->reopenedDraft : nullptr;
+}
 
 QString StudioDocument::recoverySummary() const {
     if (!scan_) return {};
@@ -2088,6 +2153,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     auto autosave = ws::EditAutosave::create(*link->bridge, link->tracker, ws::AutosaveOptions{0, 0});  // MG-342: at once
     if (!autosave.ok()) return autosave.error();
     link->autosave.emplace(std::move(autosave).take());
+    link->autosave->setClock(saveClock(*link));  // MG-1835
     // MG-343: periodic checkpoint of drafts and session data; the stage checkpoint marks the start of this session.
     auto cps = ws::CheckpointScheduler::create(*link->service, link->bridge->branch(), &link->tracker, {}, clock_.elapsed());
     if (!cps.ok()) return cps.error();
@@ -2103,6 +2169,11 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     }
     std::stable_sort(link->unreadable.begin(), link->unreadable.end(),
                      [](const auto& a, const auto& b) { return a.record.createdAt.ms > b.record.createdAt.ms; });
+    // MG-1638: what the draft in the editor is, before this session writes its own start mark (which is the newest record then). A
+    // failure to read it never blocks the open, and it is said.
+    auto draft = link->unchecked ? Result<ws::DraftReopenReport>(*link->unchecked)
+                                 : ws::restoredDraftReport(*link->service, link->bridge->branchId().str(), &link->bridge->head());
+    link->reopenedDraft = draft.ok() ? std::move(draft).take() : ws::draftReopenFailure(link->bridge->head(), draft.error());
     // MG-346: judge the previous session before this session writes its own start marker. Read-only, no provider.
     if (!proceed(ws::OpenPhase::RecoveryScan)) return cancelled;
     scan_.reset();
@@ -2110,6 +2181,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         recoveryTake_.clear();
         recoveryTakeNotes_.clear();
         recoveryExportFailure_.clear();
+        recoveryExportNote_.clear();
     }
     readKeptEdits(*link, QDir(dir).absolutePath());  // MG-4370
     // MG-551 follow-up: the head the bridge just read and verified is reused (one head read per open, not two).
@@ -2134,6 +2206,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
                                                ? Status::fail("ws.recovery.exists", "export needs a new file; an existing file is never overwritten")
                                                : saveProject(choice.exportPath.toStdString(), withMarksForFile(scan_->head.envelope.score, link->service->presentPrivateMarks().marks));
                     if (!written.ok()) recoveryExportFailure_ = qs(written.error().message);
+                    else recoveryExportNote_ = rescueText(*link->service, scan_->head.revision.id);  // MG-1624
                 }
                 auto keep = scan_;
                 link.reset();  // nothing was written; the lock is released before the read-only open
@@ -2196,6 +2269,8 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     const ShowsSong shows(*this);
     saveNote_->follow(nullptr, false);  // MG-4707: before the earlier song's tracker goes
     ws_ = std::move(link);
+    ws_->service->forgetStoredHere();  // MG-1835: what the opening itself stored is no save of the person
+    ws_->confirmedSaves.clear();
     saveNote_->follow(&ws_->tracker, ws_->bridge->readOnly());
     removeStoredKeptEdits();
     if (observer) (void)observer(ws::OpenPhase::Done);
@@ -2431,6 +2506,15 @@ Result<ws::ArchiveReport> StudioDocument::exportArchive(const QString& target) {
     ws::ArchiveRequest request;
     request.target = target.toUtf8().toStdString();
     return ws::exportArchive(*ws_->store, request, ws::sqliteStoreOpener());
+}
+
+Result<QString> StudioDocument::archiveSizeText() const {
+    if (!ws_ || !ws_->store) return Error{"doc.ws.no_workspace", "portable archives are made from a song workspace"};
+    auto reader = ws_->store->read();
+    if (!reader.ok()) return reader.error();
+    const auto size = ws::estimateArchive(*reader.value(), ws::ArchiveRequest{});  // the choices of exportArchive
+    if (!size.ok()) return size.error();
+    return qs(ws::archiveEstimateText(size.value()));
 }
 
 QString StudioDocument::workspaceFolder() const { return ws_ ? ws_->dir : QString(); }

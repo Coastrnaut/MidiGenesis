@@ -40,6 +40,7 @@ DurabilityReport assessDurability(const EffectiveModes& modes, const DurabilityR
     DurabilityReport r;
     r.modes = modes;
     if (request.networkPath) r.warnings.emplace_back(kNetworkLocationWarning);
+    if (request.syncFolder) r.warnings.emplace_back(kSyncFolderWarning);
     if (request.readOnly || modes.readOnly) {
         r.cls = DurabilityClass::ReadOnly;  // never writes: report only
         return r;
@@ -131,6 +132,13 @@ void SaveTracker::confirmedFromReadBack(RevisionToken token) {
     view_.token = std::move(token);
     view_.confirmedByReadBack = true;
     ++view_.commits;
+}
+
+void SaveTracker::confirmedAt(std::int64_t atMs, std::int64_t oldestEditMs) {
+    std::lock_guard g(mutex_);
+    if (view_.state != SaveState::Saved) return;
+    view_.confirmedAtMs = atMs;
+    view_.confirmDelayMs = atMs > oldestEditMs ? atMs - oldestEditMs : 0;
 }
 
 void SaveTracker::failed(const Error& error) {

@@ -37,6 +37,21 @@ mg_apply_flags(workspace_envelope_core_check)
 add_test(NAME core.workspace_envelope_standalone COMMAND mg_core_tests workspace_envelope_core_check)
 set_tests_properties(core.workspace_envelope_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_check: OK")
 
+# MG-1638 (CAP-0229 AC-3): a broken draft reopens as a labelled draft; the song heard is the accepted version (Qt-free, every preset).
+mg_test_program(mg_core_tests broken_draft_reopen_check core_standalone/broken_draft_reopen_check.cpp)
+target_link_libraries(broken_draft_reopen_check PRIVATE mg_core)
+mg_apply_flags(broken_draft_reopen_check)
+add_test(NAME backlog.cap_0229.ac03_broken_draft_reopens_as_draft COMMAND mg_core_tests broken_draft_reopen_check)
+set_tests_properties(backlog.cap_0229.ac03_broken_draft_reopens_as_draft PROPERTIES PASS_REGULAR_EXPRESSION "broken_draft_reopen_check: OK" TIMEOUT 300)
+
+# MG-1624 (CAP-0225 AC-6): a one-version export says what stays only in the song workspace (Qt-free, every preset). The command
+# lines are checked by workspace.rescue_procedure, the studio window by the gui test mg1624_window_note.
+mg_test_program(mg_core_tests rescue_note_check core_standalone/rescue_note_check.cpp)
+target_link_libraries(rescue_note_check PRIVATE mg_core)
+mg_apply_flags(rescue_note_check)
+add_test(NAME backlog.cap_0225.ac06_rescue_warns_what_is_lost COMMAND mg_core_tests rescue_note_check)
+set_tests_properties(backlog.cap_0225.ac06_rescue_warns_what_is_lost PROPERTIES PASS_REGULAR_EXPRESSION "rescue_note_check: OK" TIMEOUT 300)
+
 # MG-4053: every way of applying music follows the studio edit's plan rule (Qt-free, every preset).
 mg_test_program(mg_core_tests mg4053_apply_rule_check core_standalone/mg4053_apply_rule_check.cpp)
 target_link_libraries(mg4053_apply_rule_check PRIVATE mg_core)
@@ -243,6 +258,14 @@ mg_apply_flags(workspace_durability_core_check)
 add_test(NAME core.workspace_durability_standalone COMMAND mg_core_tests workspace_durability_core_check)
 set_tests_properties(core.workspace_durability_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_durability_check: OK")
 
+# MG-1309 (CAP-0023 AC-1): a song in a synced cloud folder has the warning sync_folder in its durability record (Qt-free, every
+# preset; on real files: backlog.cap_0023.ac01_record in tests/qt/CMakeLists.txt).
+mg_test_program(mg_core_tests sync_folder_record_check core_standalone/sync_folder_record_check.cpp)
+target_link_libraries(sync_folder_record_check PRIVATE mg_core)
+mg_apply_flags(sync_folder_record_check)
+add_test(NAME backlog.cap_0023.ac01_warn_project_synced_cloud_folder COMMAND mg_core_tests sync_folder_record_check)
+set_tests_properties(backlog.cap_0023.ac01_warn_project_synced_cloud_folder PROPERTIES PASS_REGULAR_EXPRESSION "sync_folder_record_check: OK" TIMEOUT 300)
+
 # MG-338: Qt-free atomic revision commit check (decision trail, proposal rules, refusals store nothing), every preset.
 mg_test_program(mg_core_tests workspace_atomic_core_check core_standalone/workspace_atomic_check.cpp)
 target_link_libraries(workspace_atomic_core_check PRIVATE mg_core)
@@ -255,6 +278,14 @@ target_link_libraries(mg2447_lost_save_check PRIVATE mg_core)
 mg_apply_flags(mg2447_lost_save_check)
 add_test(NAME core.mg2447_lost_save COMMAND mg_core_tests mg2447_lost_save_check)
 set_tests_properties(core.mg2447_lost_save PROPERTIES PASS_REGULAR_EXPRESSION "mg2447_lost_save_check: OK" TIMEOUT 300)
+
+# MG-1835 (CAP-0330 AC-1): each confirmed save has its time and its delay, also while a candidate is heard (Qt-free, every preset;
+# the studio's own clock: the gui test mg1835_save_time).
+mg_test_program(mg_core_tests save_confirm_time_check core_standalone/save_confirm_time_check.cpp)
+target_link_libraries(save_confirm_time_check PRIVATE mg_core)
+mg_apply_flags(save_confirm_time_check)
+add_test(NAME backlog.cap_0330.ac01_measure_confirmed_save_time_during_a COMMAND mg_core_tests save_confirm_time_check)
+set_tests_properties(backlog.cap_0330.ac01_measure_confirmed_save_time_during_a PROPERTIES PASS_REGULAR_EXPRESSION "save_confirm_time_check: OK" TIMEOUT 300)
 
 # MG-339: Qt-free durable proposal receipt check (atomic receipt, exact restore, refusals, recovery), every preset.
 mg_test_program(mg_core_tests workspace_receipt_core_check core_standalone/workspace_receipt_check.cpp)
