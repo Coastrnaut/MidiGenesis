@@ -31,9 +31,18 @@ uncertainty) (src/analysis/originality_error_rates.cpp, wilsonIntervalJson).
 PATH   command: midigenesis_ws studio screen --references refs.json --score song.mgproj --tracks lead --bars 9-12 --json
 INPUT  a 32-bar song with lead and bass; the reference phrase only in lead bars 9-12
 SEES   exit 0; outcome hit; scope {tracks [lead], bars [9, 12]}; "bars 1-8" and "bass" clear; --bars 12-9 exit 2 studio.usage.bars;
-       --bars 40-50 exit 3 naming [screen.scope]
+       --bars 40-50 exit 5 naming [screen.scope]
 STORED nothing (read-only)
 KILL   not applicable
 NOT    without --bars no scope key; without --uncertainty no interval fields
 TEST   backlog.r8_361.ac02_selected_scope and ac05_error_uncertainty (gate tier), run `studio screen` in process through studio::run
 ```
+
+## Correction (2026-12-30)
+
+From C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md (sha256 fd8a6bc80f), findings at MG-2634, read at cd0451833d. Checked at
+89f9d3d959: `--bars 40-50` ends with exit 5, `studio.validation.source` naming `[screen.scope]`
+(tests/core_standalone/screen_part2_check.cpp:162-164; kExitValidation is 5, src/cli/param_parse.h:22), as
+contracts say. The walk above said exit 3 and is corrected; T016 in tasks.md says 3 as well and is wrong in the same way.
+The rows FR-001 and FR-003 above ("not built") are out of date: both are built and tested by
+backlog.r8_361.ac01_conflict_observable and ac03_surface_terminology (tests/originality_screen.cmake:22).
