@@ -105,7 +105,7 @@ The computer stops while the approval is being stored. Whatever was written by t
 - The old folder can only be read: an approval that has nothing to change there goes through.
 - The disk of the old folder can't rename without replacing: its approval is copied, the copy is compared, and then the old one is removed.
 - The old folder started a taken song all the same: the song is shown as sent with its answer, or as uncertain, and the new plan isn't approved again.
-- Another run folder lies in the place of the old one: the plan's check sum or the run id differs, so the approval is refused. Limit: two old folders that an older program planned in the same second from the same arm and song list have the same check sum and run id and can't be told apart.
+- Another run folder lies in the place of the old one: the plan's check sum or the run id differs, so the approval is refused. Limit: two old folders with the same check sum (same arm, song list, cap and options) can't be told apart when an older program planned them in the same second. When they have no readable run id, they can never be told apart, whenever they were planned. Then only one of them is closed, and the other can send the same songs again, so they are paid twice.
 - A plan with mock answers takes nothing from a plan that really sends.
 - The old folder's runner is taken for dead but still lives: it looks for the note right before each start. A start in the moment between the last reading of its records and the writing of the note isn't covered.
 

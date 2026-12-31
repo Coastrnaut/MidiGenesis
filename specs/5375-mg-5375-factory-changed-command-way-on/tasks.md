@@ -37,7 +37,7 @@
 
 **Independent test**: follow the text and count the starts of the stand-in program.
 
-- [ ] T007 [US2] Write mode `advice` (`backlog.mg_5375.advice_followed`) in `tests/cli/factory/test_factory_way_on.cpp`: take the numbers from the printed message, make the pool, plan, see that nothing is sent before the approval, approve and run; one start for each song in all (SC-002, SC-005)
+- [ ] T007 [US2] Write mode `advice` (`backlog.mg_5375.advice_followed`) in `tests/cli/factory/test_factory_way_on.cpp`: follow the printed message (plan the unsent songs with `factory plan --unsent-from` from the same pool), see that nothing is sent before the approval, approve and run; one start for each song in all (SC-002, SC-005)
 
 ## Phase 5: User Story 3 - The old folder names the true reason (P1)
 
