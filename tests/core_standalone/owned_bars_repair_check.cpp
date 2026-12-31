@@ -1,6 +1,6 @@
 // MG-5404: the program's own repairs of bars whose first note starts a little early. Such a note belongs to the bars that are written
 // again: when it goes, that is no change outside them. The early first note of the bar after them is not theirs: changing it is refused.
-// Cases: revision, transition, form, return, loop, arms, side, variant (first argument); the second argument is the fixture
+// Cases: revision, transition, form, return, loop, arms, side, bass, variant (first argument); the second argument is the fixture
 // folder. Offline, no Qt, nothing sent, no model.
 #include "mg_test_main.h"
 
@@ -21,6 +21,7 @@
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/autonomous_mode.h"
 #include "midigenesis/orchestration/autonomy_loop.h"
+#include "midigenesis/orchestration/bass_specialist.h"
 #include "midigenesis/orchestration/critique_iteration.h"
 #include "midigenesis/orchestration/form_specialist.h"
 #include "midigenesis/orchestration/independent_critic.h"
@@ -172,6 +173,24 @@ int form() {
     tx.baseRevision = mgl::revisionOf(p);
     CHECK(mgl::applyTransaction(p, tx).ok);
     CHECK(!holds(p.score, "LEAD", own) && holds(p.score, "LEAD", next));
+    return 0;
+}
+
+// The next section's early first note is out of the bass register. A line for this section is not measured by it.
+int bass() {
+    const auto plain = compiled(fixtureText());
+    CHECK(plain);
+    orch::BassRequest q;
+    q.section = "A";
+    const auto was = orch::proposeBassLines(orch::buildSnapshot(*plain, {}, 1, 0), q);
+    CHECK(was.ok() && !was.candidates.empty());
+    mgl::Project early = *plain;
+    const Note next = plant(early.score, "BASS", 3, 90);
+    const auto res = orch::proposeBassLines(orch::buildSnapshot(early, {}, 1, 0), q);
+    CHECK(!says(res.dropped, "notes outside the register"));
+    CHECK(res.ok() && !res.candidates.empty());
+    for (const auto& c : res.candidates)
+        for (const auto& n : c.notes) CHECK(n.id != next.id);
     return 0;
 }
 
@@ -364,7 +383,7 @@ MG_TEST_MAIN_ARGS(owned_bars_repair_check, int argc, char** argv) {
     fixtures = argc > 2 ? argv[2] : "";
     const std::vector<std::pair<std::string, int (*)()>> cases{{"revision", revision}, {"transition", transition}, {"form", form},
                                                                {"return", formReturn}, {"loop", loop},             {"arms", arms},
-                                                               {"side", side},         {"variant", variant}};
+                                                               {"side", side},         {"bass", bass},             {"variant", variant}};
     for (const auto& [id, run] : cases) {
         if (id != name) continue;
         if (run()) return 1;

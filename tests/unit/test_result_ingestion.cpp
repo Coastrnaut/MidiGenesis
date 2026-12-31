@@ -347,6 +347,31 @@ private slots:
         QVERIFY(notePatchFromJson(notePatchToJson(p)).value() == p);
     }
 
+    // MG-5404: bars 9-16 made again take their early first note with them; the run's proposal is not outside its scope.
+    void toolRunTakesAnEarlyFirstNote() {
+        Workspace w;
+        Composition s = w.svc->snapshot("main").take().envelope.score;
+        const StableId first = noteAt(s, "Bass", 9), next = noteAt(s, "Bass", 10);
+        for (auto& n : s.tracks[0].notes)
+            if (n.id == first || n.id == next) n.start -= 2;
+        QVERIFY(w.person->edit(s, "a little early").ok());
+        const auto base = w.svc->snapshot("main").take();
+        TaskAssignment a;
+        a.role = "bass_specialist";
+        a.scope.region.song = false;
+        a.scope.region.fromBar = a.scope.region.toBar = 9;
+        a.scope.tracks = {"Bass"};
+        const auto without = [&](StableId id) {
+            Composition c = base.envelope.score;
+            std::erase_if(c.tracks[0].notes, [&](const Note& n) { return n.id == id; });
+            return ingestToolRun(*w.svc, base, ingestScopeOf(a), {readTool()}, {}, {w.stage(c)});
+        };
+        const auto own = without(first);
+        QVERIFY2(own.outcome == IngestOutcome::Accepted, all(own.issues).c_str());
+        const auto other = without(next);  // bar 10's early first note
+        QVERIFY(other.outcome == IngestOutcome::Quarantined && hasCode(other.issues, "ingest.scope"));
+    }
+
     void toolRunStagesOnlyValidCandidates() {
         Workspace w;
         const std::string headsBefore = w.headsDigest();

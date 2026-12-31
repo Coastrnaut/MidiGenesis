@@ -120,6 +120,10 @@ RoleJob reviewJob(const std::string& key, std::function<int()> delayMs = {}) {
     return j;
 }
 
+// MG-5404: the first bass note of bar 5 starts 2 ticks early. It counts in bar 4 for a task of bars 3-6 and in bar 5 for one of bars 5-8;
+// a change by both is still a conflict, and the first change is kept.
+int checkOneEarlyNoteTwoTasks();
+
 const JobReport* job(const BatchReport& r, const std::string& key) {
     for (const auto& j : r.jobs)
         if (j.key == key) return &j;
@@ -648,9 +652,43 @@ int checkRoleShares() {
 
 }  // namespace
 
+namespace {
+int checkOneEarlyNoteTwoTasks() {
+    World w;
+    w.svc.emplace(ws::WorkspaceService::create(w.store, "parallel").take());
+    auto person = ws::DocumentBridge::attach(*w.svc).take();
+    Composition c = song();
+    Note& early = c.tracks[0].notes[4];
+    early.start -= 2;
+    const StableId id = early.id;
+    CHECK(person.edit(c, "seed").ok());
+    w.base = w.svc->snapshot("main").take();
+    addPlan(w.plan, "bass", TaskKind::Bass, 3, 6);
+    const auto with = [](RoleJob j, IngestScope scope, NotePatch p) {
+        j.scope = std::move(scope);
+        j.work = [p](const ws::Snapshot&, SharedBudget&) -> Result<Json> { return roleResultDocument("one note", {}, p); };
+        return j;
+    };
+    NotePatch louder, gone;
+    louder.modify.push_back(NoteModify{id, std::nullopt, std::nullopt, std::nullopt, 111});
+    gone.remove.push_back(id);
+    SharedBudget budget;
+    auto r = runParallelBatch(*w.svc, ws::processIdGenerator(), w.plan, w.base,
+                              {with(addJob("bass", "bass_specialist", "Bass", 3, 3, 6), IngestScope::ownedBars("bass_specialist", 3, 6, {"Bass"}), louder),
+                               with(addJob("bass2", "bass_specialist", "Bass", 5, 5, 8), IngestScope::ownedBars("bass_specialist", 5, 8, {"Bass"}), gone)},
+                              budget, ParallelOptions{1});
+    CHECK(r.ok());
+    CHECK(job(r.value(), "bass")->outcome == JobOutcome::Merged);
+    const JobReport* second = job(r.value(), "bass2");
+    CHECK(second->outcome == JobOutcome::Conflict && second->conflictWith == "bass" && second->conflictKind == "overlap");
+    CHECK(second->overlapCells == std::vector<std::string>{"Bass@4"});
+    return 0;
+}
+}  // namespace
+
 MG_TEST_MAIN(parallel_roles_core_check) {
     try {
-        if (checkMergeAndDeterminism() || checkConflictMatrixAndRefusals() || checkSharedBudget() || checkToolLoopTurns() || checkRoleShares()) return 1;
+        if (checkMergeAndDeterminism() || checkConflictMatrixAndRefusals() || checkSharedBudget() || checkToolLoopTurns() || checkRoleShares() || checkOneEarlyNoteTwoTasks()) return 1;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
         return 1;

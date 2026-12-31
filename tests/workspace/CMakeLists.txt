@@ -325,6 +325,8 @@ set_tests_properties(backlog.r8_028.ac01_refusals PROPERTIES TIMEOUT 300
 add_test(NAME backlog.r8_028.ac01_planted COMMAND mg_core_tests critique_exception_check planted)
 set_tests_properties(backlog.r8_028.ac01_planted PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "critique_exception_check: OK planted \\(passed behaviour caught\\)")
+add_test(NAME core.owned_bars_repair.exception COMMAND mg_core_tests critique_exception_check early)
+set_tests_properties(core.owned_bars_repair.exception PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "critique_exception_check: OK early")
 # MG-375: Qt-free full song workflow check (staged five-minute seven-track study offline, plan-only and tool-use variants
 # with scripted mocks and their comparison, shared budget, real-run gate label), every preset.
 mg_test_program(mg_core_tests full_song_core_check core_standalone/full_song_check.cpp)
@@ -356,7 +358,7 @@ endforeach()
 mg_test_program(mg_core_tests owned_bars_repair_check core_standalone/owned_bars_repair_check.cpp)
 target_link_libraries(owned_bars_repair_check PRIVATE mg_core)
 mg_apply_flags(owned_bars_repair_check)
-foreach(_case revision transition form return loop arms side variant)
+foreach(_case revision transition form return loop arms side bass variant)
     add_test(NAME core.owned_bars_repair.${_case} COMMAND mg_core_tests owned_bars_repair_check ${_case} "${MG_FIXTURE_DIR}")
     set_tests_properties(core.owned_bars_repair.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "owned_bars_repair_check ${_case}: OK" TIMEOUT 300)
 endforeach()
