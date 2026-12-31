@@ -11,12 +11,14 @@
 //     proof_race   20 races of 6 programs for the last proof send: exactly one row (MG-4775 SC-001)
 //     faults       every injected fault gives its code; a refused check and an empty text write nothing
 //     locked       a held lock refuses with io.lock_timeout; a stopped holder's lock is free
+//     turn         Windows: a program that takes the log again at once does not keep a waiting one out
 //     unreadable   the end of the log cannot be read: refused, nothing written
 //   shared_log_check bench <work folder>      microseconds per line, plain and through the shared step (SC-004)
 //   shared_log_check child <mode> <log> ...   the other programs
 #include "mg_test_main.h"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -168,11 +170,17 @@ int childMain(const std::vector<std::string>& a) {
         return bad == 0 ? 0 : 7;
     }
     for (int i = 0; i < count; ++i) {
-        bool ok = false;
-        if (mode == "plain") ok = platform::appendDurable(log, lineText(who, i) + "\n").ok();
-        else if (mode == "step") ok = appendRecordLine(log, lineText(who, i)).ok();
-        else ok = ai::sendrights::appendSongRecord(dir, song(who, i), "test route", i).ok();
-        if (!ok) ++bad;
+        std::string why;
+        if (mode == "plain") {
+            if (const auto s = platform::appendDurable(log, lineText(who, i) + "\n"); !s.ok()) why = s.error().code;
+        } else if (mode == "step") {
+            if (const auto s = appendRecordLine(log, lineText(who, i)); !s.ok()) why = s.error().code;
+        } else if (const auto s = ai::sendrights::appendSongRecord(dir, song(who, i), "test route", i); !s.ok()) {
+            why = s.error().message;
+        }
+        if (why.empty()) continue;
+        ++bad;
+        std::printf(" [%s, line %d: %s]", who.c_str(), i, why.c_str());  // the parent shows it: which append failed, and why
     }
     return bad == 0 ? 0 : 7;
 }
@@ -216,13 +224,13 @@ void races(const fs::path& work) {
     const std::vector<std::string> names{"a", "b", "c", "d", "e", "f", "g", "h"};
     {
         const fs::path log = fresh(work, "race_plain") / "log.jsonl";
-        for (const auto& r : race("plain", log, names, 200)) check(r.exitCode == 0, "race_plain: every append reported success");
+        for (const auto& r : race("plain", log, names, 200)) check(r.exitCode == 0, "race_plain: every append reported success" + r.out);
         everyLineOnce("race_plain", linesOf(log), names, 200);
     }
     {
         const fs::path log = fresh(work, "race_step") / "log.jsonl";
         put(log, "{\"cut\":");
-        for (const auto& r : race("step", log, names, 200)) check(r.exitCode == 0, "race_step: every append reported success");
+        for (const auto& r : race("step", log, names, 200)) check(r.exitCode == 0, "race_step: every append reported success" + r.out);
         auto lines = linesOf(log);
         check(!lines.empty() && lines.front() == "{\"cut\":", "race_step: the cut-off line is unchanged");
         if (!lines.empty()) lines.erase(lines.begin());
@@ -231,7 +239,7 @@ void races(const fs::path& work) {
     {
         const fs::path dir = fresh(work, "consent");
         const fs::path log = dir / ai::sendrights::kFileName;
-        for (const auto& r : race("consent", log, {"a", "b"}, 100)) check(r.exitCode == 0, "consent: every confirmation reported as saved");
+        for (const auto& r : race("consent", log, {"a", "b"}, 100)) check(r.exitCode == 0, "consent: every confirmation reported as saved" + r.out);
         std::map<std::string, int> keys;
         for (const auto& l : linesOf(log))
             if (auto j = Json::parse(l); j.ok()) ++keys[j.value()["song_key"].asString()];
@@ -369,6 +377,34 @@ void locked(const fs::path& work) {
     check(appendRecordLine(log, "second").ok() && slurp(log) == "first\nsecond\n", "locked: a stopped program does not block the log");
 }
 
+// One user of the log gives the lock back and takes it again at once, over and over. A waiting append must still get its turn:
+// under load, programs that only looked now and then found the lock taken for 10 s and their line was refused.
+void turn(const fs::path& work) {
+#if defined(_WIN32)
+    const fs::path log = fresh(work, "turn") / "log.jsonl";
+    std::atomic<bool> started{false}, stop{false};
+    std::thread busy([&] {
+        while (!stop) {
+            platform::NamedProcessLock lock(recordLockName(log));
+            if (!lock.acquire(true)) return;
+            started = true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        }
+    });
+    while (!started) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    RecordAppendOptions o;
+    o.lockWait = std::chrono::seconds(3);
+    int written = 0;
+    for (int i = 0; i < 4; ++i) written += appendRecordLine(log, lineText("w", i), o).ok();
+    stop = true;
+    busy.join();
+    check(written == 4, "turn: a waiting append gets the lock between two uses (" + std::to_string(written) + " of 4)");
+    check(linesOf(log).size() == static_cast<std::size_t>(written), "turn: a line for each append that reported success, and no other");
+#else
+    (void)work;  // POSIX has no wait for a file lock with a limit; there the step still looks every 5 ms
+#endif
+}
+
 void unreadable(const fs::path& work) {
     const fs::path dir = fresh(work, "unreadable");
     const fs::path log = dir / "log.jsonl";
@@ -426,6 +462,7 @@ MG_TEST_MAIN_ARGS(shared_log_check, int argc, char** argv) {
         halfLine(work);
         faults(work);
         locked(work);
+        turn(work);
         unreadable(work);
         races(work);
     } else {
