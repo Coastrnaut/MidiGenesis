@@ -12,20 +12,20 @@ description: "Task list for MG-5341: a repeated pinned run gets new ids however 
 
 ## Phase 1: Foundation
 
-- [ ] T001 Move the class that passes every question on from `tests/core_standalone/damage_context_check.cpp` to `tests/core_standalone/pass_through_reader.h`; `HidingReader` keeps only what it hides
+- [x] T001 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.ws_event_ids_per_run no. 540, core.damage_context no. 698 Passed) Move the class that passes every question on from `tests/core_standalone/damage_context_check.cpp` to `tests/core_standalone/pass_through_reader.h`; `HidingReader` keeps only what it hides
 
 ## Phase 2: User Story 1 - the second run works on a very long history (P1)
 
 **Goal**: FR-001. **Independent test**: `core.ws_event_ids_per_run`
 
-- [ ] T002 [US1] Test first, in `tests/core_standalone/ws_event_ids_per_run_check.cpp`: a stand-in for 1,000,002 events with the two oldest at the pinned time gives the count 2, and 1,000 ids made for it share none with the ids of the first two runs (SC-001, SC-002)
-- [ ] T003 [US1] In `src/workspace/store.cpp`, `pinnedRunOrdinal` asks for all events; the comment in `include/midigenesis/workspace/store.h` says so
+- [x] T002 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.ws_event_ids_per_run no. 540 Passed) Test first, in `tests/core_standalone/ws_event_ids_per_run_check.cpp`: a stand-in for 1,000,002 events with the two oldest at the pinned time gives the count 2, and 1,000 ids made for it share none with the ids of the first two runs (SC-001, SC-002)
+- [x] T003 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.ws_event_ids_per_run no. 540 Passed) In `src/workspace/store.cpp`, `pinnedRunOrdinal` asks for all events; the comment in `include/midigenesis/workspace/store.h` says so
 
 ## Phase 3: User Story 2 - everyday songs are unchanged (P1)
 
 **Goal**: FR-002, FR-003. **Independent test**: the same
 
-- [ ] T004 [US2] In `tests/core_standalone/ws_event_ids_per_run_check.cpp`: the older checks stay as they are (SC-003); an error of the reader is passed on
+- [x] T004 [US2] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.ws_event_ids_per_run no. 540 Passed) In `tests/core_standalone/ws_event_ids_per_run_check.cpp`: the older checks stay as they are (SC-003); an error of the reader is passed on
 
 ## Phase 4: Polish
 
