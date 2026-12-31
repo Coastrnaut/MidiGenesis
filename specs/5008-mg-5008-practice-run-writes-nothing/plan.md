@@ -1,113 +1,68 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: A practice run writes nothing, and an option without effect is refused
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-4868-4870-files-true` | **Date**: 2026-12-26 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/5008-mg-5008-practice-run-writes-nothing/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+One table gives every `mgl` command its own options, so that any other option is refused before a file is opened. The six `studio` commands that write by themselves
+ask for the practice run like the shared writer does. The `factory` commands without a practice run refuse the option. One test runs a practice run of every command and
+compares the folder before and after.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: the option reader of `mgl` (`parseArgs`), `Invocation::dryRun` of the `studio` commands
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files of the commands only; no stored format changes
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest: `cli.practice_run` (CMake script), `cli.practice_run_studio` (every example of the catalogue), and steps in `cli.range`, `cli.proof_d_record`, `cli.listen_*`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux x64, macOS arm64
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: command lines
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: none
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: options that the usage names, outputs and files of real runs stay as they are
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 22 `mgl` commands, 216 `studio` commands, 20 `factory` commands
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- II, offline and local: no provider is contacted; the test uses the mock route. Pass.
+- III, the person decides: a stored approval can't come from a practice run. Pass.
+- V, proportionate verification: one catalogue test and a plant for each fault. Pass.
+- Qt-free core: untouched. Pass.
 
-[Gates determined based on constitution file]
+Checked again after the design: no change.
+
+## Design
+
+1. `src/cli/mgl_cli.cpp`: `verbs()` lists name, options with a value, flags and function. `runMglCommand` looks the command up and reads the line with its options. The message of an unknown
+   option gets "for mgl NAME; nothing was written".
+2. `src/cli/studio/{studio_listen,studio_listen_sheet,studio_metric_cards,studio_range,studio_stats_validate,studio_proof_d}.cpp`: the writes stand behind `inv.dryRun`; all checks stay in front.
+   `studio proof-d record` makes its own folder, so its practice run doesn't call a missing folder a fault.
+3. `src/cli/factory_batch_cli.cpp`: `--dry-run` is refused for each command but `plan`, `run` and `interleave`; one line in the help says that those write the plan.
+4. Guide: `docs/cli/README.md`, `docs/mgl/README.md`.
+
+## Order
+
+MG-4635 (branch of the neighbour) also changes `mgl_cli.cpp`; it adds no option. MG-5012 changes `studio listen unblind` and the same test file. The second to join resolves.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/cli/{mgl_cli,factory_batch_cli}.cpp
+src/cli/studio/studio_{listen,listen_sheet,metric_cards,range,stats_validate,proof_d}.cpp
+tests/cli/{practice_run,folder_state}.cmake                    # new
+tests/cli/{range_cli,proof_d_record}.cmake  tests/cli/studio/listen/listen_cli.cmake
+tests/cli/studio/catalog/{catalog_check.cpp,catalog.cmake}  tests/cli/CMakeLists.txt
+docs/{cli,mgl}/README.md
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
