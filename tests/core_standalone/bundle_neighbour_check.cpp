@@ -237,7 +237,7 @@ void checkClips() {
 void checkHeldFolders(const fs::path& scratch) {
     using namespace std::chrono_literals;
     const Composition a = song(3924), b = song(3925);
-    // step: when the file is taken; old: whether a bundle is replaced; held: the beginning of the name of the folder it is in.
+    // step: when the file is taken; old: whether a bundle is replaced; held: the folder it is in (a name that ends in "-": what it begins with).
     struct Case { const char* name; const char* step; bool old; const char* held; const char* refusal; };
     for (const Case& c : {Case{"new bundle", "between_moves", false, "song.partial-", "cannot move new bundle into place"},
                           Case{"new bundle in place of the old one", "between_moves", true, "song.partial-", "cannot move new bundle into place; previous bundle restored"},
@@ -255,7 +255,7 @@ void checkHeldFolders(const fs::path& scratch) {
             opt.onSwapStep = [&](const char* step) {
                 if (std::string(step) != c.step) return;
                 for (const auto& e : fs::directory_iterator(parent))
-                    if (pathToUtf8(e.path().filename()).rfind(c.held, 0) == 0) other = std::make_unique<test::HeldFile>(e.path() / "manifest.json", test::Shares::Everything, hold);
+                    if (const std::string n = pathToUtf8(e.path().filename()), h = c.held; h.back() == '-' ? n.rfind(h, 0) == 0 : n == h) other = std::make_unique<test::HeldFile>(e.path() / "manifest.json", test::Shares::Everything, hold);
             };
             const auto r = exporter::exportBundle(b, nullptr, pathToUtf8(parent), "song", opt);
             expect(other && other->held(), name + ": the test could not hold it");
@@ -275,7 +275,7 @@ void checkHeldFolders(const fs::path& scratch) {
         }
     for (const auto hold : {700ms, 6000ms}) {  // the copy that an interrupted export left is put back first
         const std::string name = "a file of the copy that is put back is open for " + std::to_string(hold.count()) + " ms";
-        const fs::path parent = scratch / "held", kept = parent / "song.previous-1-2-3";
+        const fs::path parent = scratch / "held", kept = parent / "song.previous-1a2-3b4c5d6e7f-1";
         fs::remove_all(parent);
         fs::create_directories(parent);
         expect(exporter::exportBundle(a, nullptr, pathToUtf8(parent), "song", quick()).ok(), name + ": the first export");
