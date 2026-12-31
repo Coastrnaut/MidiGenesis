@@ -61,6 +61,12 @@
 - [ ] T026 Write only what changes, and move the approval on a disk without exclusive rename, in src/ai/factory/factory_watch.cpp
 - [ ] T027 `factory status` reads the note once; the next step says "not known" when the route doesn't know; the texts of the table in section 19
 
+## Phase 9: Mends after the third look (closeout/reads-night-2.md, section 38)
+
+- [ ] T028 `factory status` takes the text about a damaged note from the note that it read, in src/cli/factory_batch_cli.cpp and src/ai/factory/factory_guards.cpp
+- [ ] T029 Test the copy's refusal, the approval in the moment of a take-over, a taken song that was started all the same, a song refused right before its start, and the place of an approval, in tests/core_standalone/factory_take_over_check.cpp
+- [ ] T030 The missing texts in contracts/command.md and in the list for the owner
+
 ## Dependencies
 
 T001 to T003 come first. US1 before US3 (a plan is needed to approve), US3 before US2 (a note is needed to refuse). T014 needs all three. T015 and T016 can go beside each other.
