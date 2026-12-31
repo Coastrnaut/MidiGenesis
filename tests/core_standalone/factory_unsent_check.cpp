@@ -274,9 +274,11 @@ void takenSongs(const fs::path& root) {
         const fs::path dir = with(("bad" + std::to_string(++n)).c_str(), bad);
         expect("a note that can't be read (" + bad + ")", groups(dir), "unsent ; uncertain 2-4; sent 1");
         const auto s = checkTakenOver(dir, {4});
-        check(!s.ok() && s.error().code == "factory.taken_over_unreadable", "with it nothing is sent (" + bad + ")");
+        check(!s.ok() && s.error().code == "factory.taken_over_unreadable" && s.error().message == unreadableNoteText(dir, "; nothing was sent"), "with it nothing is sent (" + bad + ")");
         check(wayOnText(songGroups(dir, kNow, kDead), false).find("taken-over.json can't be read") != std::string::npos, "the text says why (" + bad + ")");
     }
+    // `factory status` reads the note once and takes the text from here, also when the note is whole again by then.
+    check(unreadableNoteText(two, "; nothing is sent from it").find("are in another plan; nothing is sent from it. Put back its copy, ") != std::string::npos, "the text needs no damaged note");
     std::error_code ec;
     const fs::path gone = with("gone", "");
     fs::rename(gone / kTakenOverFile, gone / kTakenOverCopy, ec);

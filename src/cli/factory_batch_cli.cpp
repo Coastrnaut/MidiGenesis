@@ -630,7 +630,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                     out << "the runner that waited for the usage reset is gone; run the same command to go on\n";
             }
             if (!taken.plans.empty()) out << fac::takenText(taken) << "; this folder doesn't send them any more" << fac::songGroupsNow(run, false).takenStarted << "\n";
-            if (taken.unreadable) out << fac::checkTakenOver(run, {1}, "; nothing is sent from it").error().message << "\n";
+            if (taken.unreadable) out << fac::unreadableNoteText(run, "; nothing is sent from it") << "\n";
         }
         return 0;
     }

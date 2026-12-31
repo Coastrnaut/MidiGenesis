@@ -578,6 +578,7 @@ struct TakenOver {
 };
 TakenOver takenOver(const std::filesystem::path& runDir);
 std::string takenText(const TakenOver& note);  // "songs 2-3 are in the plan ... now"; "" without a note
+std::string unreadableNoteText(const std::filesystem::path& runDir, const std::string& ending);  // for a note that was unreadable; reads nothing
 // Is this the plan in that folder? The run id and the place; the place doesn't count when nothing lies there any more (it was moved).
 bool isPlanOf(const TakenOver::Plan& plan, const std::filesystem::path& runDir);
 // "" or a sentence: the plan's folder is gone, or the plan was never approved.

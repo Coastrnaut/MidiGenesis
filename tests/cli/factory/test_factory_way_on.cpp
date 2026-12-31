@@ -171,6 +171,10 @@ void modeAdvice(const QString& d) {
     const Out done = rest.send("run");
     check(starts(b.run) == 1 && starts(rest.run) == 2 && QFile::exists(rest.attempt(2, 1) + "/stream.jsonl") && QFile::exists(rest.attempt(3, 1) + "/stream.jsonl"),
           "each song was started once in all:\n" + done.out.toStdString());
+    write(b.run + "/taken-over.json", "{");
+    const Out bad = run({"factory", "status", "--run", b.run});
+    check(bad.code == 0 && bad.out.contains("taken-over.json can't be read, so it isn't known which songs of this folder are in another plan; nothing is sent from it. Put back its copy, "),
+          "its status with a damaged note: exit " + std::to_string(bad.code) + "\n" + bad.out.toStdString());
     const Out wrong = run(b.args("run", {"--unsent-from", rest.run}));
     check(wrong.code == 2 && wrong.out.contains("--unsent-from belongs to factory plan"), "only plan takes the option:\n" + wrong.out.toStdString());
 }

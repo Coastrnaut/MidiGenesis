@@ -64,7 +64,7 @@ std::map<std::string, std::string> snapshot(const fs::path& dir) {
     return out;
 }
 
-enum class Answer { Song, Broken };
+enum class Answer { Song, Broken, NotStarted, Unknown };  // the last two: refused at the look right before the start; Unknown doesn't say that
 struct PlantedRoute : Route {
     fs::path starts;
     std::string folder;
@@ -82,6 +82,12 @@ struct PlantedRoute : Route {
                 std::ofstream(r.starts, std::ios::app) << r.folder << " " << song << "\n";
                 if (onSend) onSend(song);
                 SendOutcome o;
+                if (r.answer == Answer::NotStarted || r.answer == Answer::Unknown) {
+                    check(lastLook && lastLook(), "the look right before the start refuses song " + std::to_string(song));
+                    o.response.failure = makeFailure(FailureKind::PolicyRefused, "cli.planted", "planted");
+                    if (r.answer == Answer::NotStarted) o.reachedModel = false;
+                    return o;
+                }
                 if (r.answer == Answer::Broken) {
                     o.response.failure = makeFailure(FailureKind::Network, "cli.network", "planted");
                 } else {
@@ -368,6 +374,30 @@ void oldFolderIsClosed(const fs::path& root) {
     check(fs::exists(attemptFolder(l.old(), 3, 1)) && l.starts().size() == 2 && codeOf(last) == "factory.songs_taken_over",
           "a note that comes after song 3 was booked: it isn't started: " + codeOf(last) + " " + textOf(last));
 
+    // The route's own look refuses song 3. Only when the route says that nothing started does the song count as not sent.
+    for (const bool known : {true, false}) {
+        const Place h = place(root / (known ? "held" : "unknown"));
+        onSend = [&](int) { writeFile(h.old() / kTakenOverFile, note); };
+        const auto held = h.go(h.old(), {}, known ? Answer::NotStarted : Answer::Unknown);
+        onSend = nullptr;
+        const Json rec = readJson(attemptFolder(h.old(), 3, 1) / "record.json");
+        const SongGroups now = songGroups(h.old(), nowIs());
+        const int counted = known ? 0 : 1;
+        check(held.ok() && held.value().sends == counted && held.value().songsSent == counted && (rec["sent"].isBool() && !rec["sent"].asBool()) == known &&
+                  has(textOf(held), "Song 3 was not sent") == known && songRanges(now.taken) == (known ? "3-4" : "4") && songRanges(now.uncertain) == (known ? "2" : "2-3") && h.startsOf(4) == 0,
+              std::string(known ? "it says that song 3 never started" : "nobody says whether song 3 started") + ": " + codeOf(held) + " " + textOf(held) + "; uncertain " + songRanges(now.uncertain) + "; " + rec.dump());
+    }
+
+    // The old folder is approved again in the very moment in which its songs are taken over.
+    const Place m = place(root / "moment");
+    platform::setBeforeSaveForTest("consent.json", [&] { writeFile(m.old() / kTakenOverFile, note); });
+    const Status moment = m.approve(m.old());
+    platform::setBeforeSaveForTest({}, nullptr);
+    check(!moment.ok() && moment.error().code == "consent.mismatch" && has(moment.error().message, "another plan took songs of this folder over in this moment") &&
+              !fs::exists(m.old() / "consent.json") && !fs::exists(m.old() / kApprovalAfterTakeOver),
+          "no approval stays that an older program could send with: " + (moment.ok() ? std::string("approved") : moment.error().code + " " + moment.error().message));
+    check(m.approve(m.old()).ok() && !fs::exists(m.old() / "consent.json") && fs::exists(m.old() / kApprovalAfterTakeOver), "the next approval has the new name");
+
     const Place k = place(root / "locked");  // song 4 is only free again, and taken, when the run has its lock
     const fs::path four = attemptFolder(k.old(), 4, 1);
     std::error_code ec;
@@ -432,11 +462,18 @@ void newFolderAsks(const fs::path& root) {
         const Place p = approved(root / "copied");
         fs::copy(p.fresh(), p.fresh("copy"), fs::copy_options::recursive, ec);
         lost(p, p.fresh("copy"), "a copy of the new folder beside it", 2);
-        check(!p.approve(p.fresh("copy")).ok(), "the copy can't be approved while the first one is there");
+        const auto isCopy = [&](const std::string& what) {
+            const auto untouched = snapshot(p.root);
+            const Status s = p.approve(p.fresh("copy"));
+            check(!s.ok() && s.error().code == "factory.unsent_from" && has(s.error().message, "this plan was approved in " + fullPlace(p.fresh()) + " already, and that folder is still there, so this one is a copy") &&
+                      snapshot(p.root) == untouched,
+                  what + ": " + (s.ok() ? std::string("approved") : s.error().message));
+        };
+        isCopy("the copy can't be approved while the first one is there");
         fs::rename(p.old(), p.root / "away", ec);
         lost(p, p.fresh("copy"), "a copy when the old folder isn't there any more", 2);
         lost(p, p.fresh(), "the old folder isn't where the approval says", 2);
-        check(!p.approve(p.fresh("copy")).ok(), "nor can the copy be approved then");
+        isCopy("nor can the copy be approved then");
         check(!ec && p.approve(p.fresh()).ok(), "NOT: approved again when the old folder isn't there any more");
         (void)p.go(p.fresh());
         check(p.startsIn("new") == 2, "NOT: a run when the old folder isn't there any more");
@@ -452,19 +489,24 @@ void newFolderAsks(const fs::path& root) {
         (void)p.go(p.fresh("elsewhere"));
         check(p.startsIn("elsewhere") == 2 && p.startsOf(3) == 1, "then it sends");
     }
-    {   // the old folder sent a taken song all the same (an older MidiGenesis)
-        const Place p = approved(root / "older");
+    for (const bool answered : {true, false}) {   // the old folder started a taken song all the same (an older MidiGenesis)
+        const Place p = approved(root / (answered ? "older" : "older-uncertain"));
         const std::string note = readFile(p.old() / kTakenOverFile);
         fs::remove(p.old() / kTakenOverFile, ec);
         fs::remove(p.old() / kTakenOverCopy, ec);
         RunOptions one;
         one.capCells = 1;
         check(p.approve(p.old()).ok(), "the old folder is approved again");
-        (void)p.go(p.old(), one);
+        (void)p.go(p.old(), one, answered ? Answer::Song : Answer::Broken);
         writeFile(p.old() / kTakenOverFile, note);
         const SongGroups g = songGroups(p.old(), nowIs());
-        check(songRanges(g.sent) == "1, 3" && songRanges(g.taken) == "4" && has(g.takenStarted, "song 3 was sent from this folder all the same; its answer is in ") && has(g.takenStarted, "reply.txt"),
-              "song 3 is shown as sent, with its answer: sent " + songRanges(g.sent) + ", " + g.takenStarted);
+        if (answered)
+            check(songRanges(g.sent) == "1, 3" && songRanges(g.taken) == "4" && has(g.takenStarted, "song 3 was sent from this folder all the same; its answer is in ") && has(g.takenStarted, "reply.txt"),
+                  "song 3 is shown as sent, with its answer: sent " + songRanges(g.sent) + ", " + g.takenStarted);
+        else
+            check(songRanges(g.sent) == "1" && songRanges(g.uncertain) == "2-3" && songRanges(g.taken) == "4" &&
+                      g.takenStarted == "; song 3 was started from this folder all the same, and it isn't known whether it was sent",
+                  "song 3 is shown as uncertain: sent " + songRanges(g.sent) + ", uncertain " + songRanges(g.uncertain) + g.takenStarted);
         const Status s = p.approve(p.fresh());
         check(!s.ok() && has(s.error().message, "song 3 of "), "the new plan isn't approved again: " + (s.ok() ? std::string("approved") : s.error().message));
         const auto r = p.go(p.fresh());
@@ -543,6 +585,15 @@ void interleavedNew(const fs::path& root) {
     check(readFile(p.fresh() / "run.json") == before && !fs::exists(root / "other"), "the refused interleave writes nothing");
 }
 
+// The place that an approval or a note names, and the folder that asks.
+void places(const fs::path& root) {
+    const fs::path here = root / "here", none = root / "none";
+    fs::create_directories(here / "in");
+    check(isPlace(fullPlace(here), here) && isPlace(fullPlace(here), here / "in" / "..") && isPlace(pathToUtf8(here / "in" / ".."), here), "one folder, written in two ways");
+    check(!isPlace(fullPlace(here), here / "in") && !isPlace("", here) && !isPlace("", none), "NOT: another folder, or no name");
+    check(isPlace(fullPlace(none), none) && !isPlace(fullPlace(none), here), "a folder that can't be looked up is compared by its full name");
+}
+
 int endedProgram(const fs::path& root, const std::string& point) {
     const auto end = [] { std::_Exit(7); };
     if (point != "after") platform::setBeforeSaveForTest(point == "before" ? kTakenOverFile : point == "copy" ? kTakenOverCopy : "consent.json", end);
@@ -608,7 +659,7 @@ MG_TEST_MAIN_ARGS(factory_take_over_check, int argc, char** argv) {
     const fs::path root = fs::temp_directory_path() / ("mg_take_over_" + mode + "_" + std::to_string(platform::currentProcessId()));
     std::error_code ec;
     fs::remove_all(root, ec);
-    if (mode == "plan") planTakesThem(root), planRefused(root / "refused");
+    if (mode == "plan") planTakesThem(root), planRefused(root / "refused"), places(root / "places");
     else if (mode == "approval") approvalRefused(root);
     else if (mode == "old_folder") oldFolderIsClosed(root), interleaved(root / "interleave");
     else if (mode == "new_folder") newFolderAsks(root), interleavedNew(root / "interleave");

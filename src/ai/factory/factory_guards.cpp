@@ -455,12 +455,14 @@ std::string takenText(const TakenOver& note) {
     return out;
 }
 
+std::string unreadableNoteText(const fs::path& runDir, const std::string& ending) {
+    return shownPath(runDir / kTakenOverFile) + " can't be read, so it isn't known which songs of this folder are in another plan" + ending + putBack(runDir);
+}
+
 Status checkTakenOver(const fs::path& runDir, const std::vector<int>& songs, const std::string& ending) {
     if (songs.empty()) return okStatus();
     const TakenOver note = takenOver(runDir);
-    if (note.unreadable)
-        return Status::fail("factory.taken_over_unreadable", shownPath(runDir / kTakenOverFile) +
-                                                                 " can't be read, so it isn't known which songs of this folder are in another plan" + ending + putBack(runDir));
+    if (note.unreadable) return Status::fail("factory.taken_over_unreadable", unreadableNoteText(runDir, ending));
     for (const auto& p : note.plans) {
         std::vector<int> gone;
         for (const int s : songs)
