@@ -6,7 +6,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm on the current commit that the example chart gives no range message, that neither command has `--keymap` or `--kit`, and that `parseKeymap` accepts a map with `sources.kit_file.sha256`, and look for readers that take the prefix `chart.range.` for an error, and for readers and tests of the output of the two commands (FR-013); note it in specs/4576-mg-4576-instrument-range-check-before-render/research.md
+- [x] T001 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-low-3-fixed-1231.md, part 4, section MG-4576, sha256 70e3f89516, read at 7e9c60c9c7; the two corrections it checks were asked for in reads-low-2-fixed-1231.md, section MG-4576, sha256 77b62974d6) Confirm on the current commit that the example chart gives no range message, that neither command has `--keymap` or `--kit`, and that `parseKeymap` accepts a map with `sources.kit_file.sha256`, and look for readers that take the prefix `chart.range.` for an error, and for readers and tests of the output of the two commands (FR-013); note it in specs/4576-mg-4576-instrument-range-check-before-render/research.md
+  The note is research.md R6, with the part for main 8bac560fe5 added on 2026-12-31.
 
 ## Phase 2: Foundational
 

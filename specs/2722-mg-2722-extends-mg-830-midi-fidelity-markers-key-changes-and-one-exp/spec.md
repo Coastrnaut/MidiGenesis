@@ -130,6 +130,17 @@ with a C major signature; a file with a doubled note; a file with a zero-length 
 
 ## Notes: proposed split (part 2 of 2, new ids for the lead to allocate)
 
+The ids, allocated on 2026-12-31 (lead ruling 582):
+
+- Lock guard by event identity (old AC1, test ac01): **MG-5380**.
+- Unresolved note matches in the reimport report (old AC2, test ac02): **MG-5381**.
+- Every MIDI export route compared (old AC-2): **MG-5382**.
+- AI mark on the production export: **MG-5405**. The
+  command refuses `--ai-provenance` with `--format production` (src/cli/studio/studio_album_export.cpp:294-295), and File > "Export production
+  MIDI..." has no such choice. `--format mid`, `musicxml` and `package` write the mark already (MG-1225).
+
+The proposal as it was written:
+
 - **Lock guard by event identity on DAW reimport** (ledger AC1, test ac01): today MG-1392 refuses any locked song
   (ws.reimport.locked); part 2 would let a reimport through when every locked note comes back as the same event (track,
   onset, pitch, length) and list each changed locked note in a lock check report.
