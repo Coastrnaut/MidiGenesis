@@ -98,6 +98,8 @@ Another program changes the active branch while the person reads.
 - A note that lies in a locked section of the branch is left out by the promotion, as today, and doesn't stop it. The list names it as a change of the
   candidate, not as a conflict. Saying that it is left out isn't part of this id.
 - `midigenesis_ws promote` isn't changed; its text belongs to MG-3025.
+- Known limit: when another program made the branch newer while the list was open, the list is made again for that version. After Cancel on
+  this second list nothing is promoted, but the window still shows the older version of the branch, as it did before the promotion.
 
 ## Clarifications
 
