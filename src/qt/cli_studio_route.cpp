@@ -931,13 +931,18 @@ Status CliStudioRoute::moveConsent(const std::string& from, const std::string& t
     if (old == state.consents.end()) return okStatus();
     {
         const std::lock_guard lock(stateMutex_);
-        if (moves) state_.consents[to] = old->second;
-        state_.consents.erase(from);
+        if (moves) {
+            state_.consents[to] = old->second;
+            state_.consents.erase(from);
+        } else {
+            state_.consents[from].withdrawn = true;  // kept: its number shows when the record of withdrawals was lost (highestNote)
+        }
     }
     const auto saved = save();
     if (!saved.ok() && moves) {
         const std::lock_guard lock(stateMutex_);
         state_.consents.erase(to);  // not stored, so not given
+        (state_.consents[from] = old->second).withdrawn = true;
     }
     return saved;
 }

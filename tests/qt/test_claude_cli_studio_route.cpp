@@ -394,6 +394,27 @@ private slots:
             QVERIFY(r.route->hasConsent("window") && !asks());
         }
     }
+    // MG-4440: a consent that isn't moved leaves its withdrawal number. Song A's yes was taken back by the command, which doesn't touch the
+    // settings file; the window's later yes knows that withdrawal. Then the record of withdrawals is lost, and the window's song is stored:
+    // A still asks, also after a restart. Planted fault: the window's entry is erased.
+    void unmovedConsentKeepsItsNumber() {
+        Rig r;
+        r.open();
+        const QString file = r.tmp.filePath("settings/cli-route.json");
+        QVERIFY(r.route->recordConsent("song-a").ok());
+        QVERIFY(ws::ConsentStoreFile(r.route->consentPlace()).withdraw(ws::Withdrawal::all("cli")).stored.ok());
+        QVERIFY(r.route->recordConsent("window").ok());
+        QCOMPARE(readJson(file)["consents"]["window"]["after"].asInt(0), std::int64_t{1});
+        QVERIFY(QDir(r.tmp.filePath("settings/consent-withdrawals")).removeRecursively());
+        QVERIFY(r.route->moveConsent("window", "stored").ok());
+        QCOMPARE(readJson(file)["consents"]["window"]["after"].asInt(0), std::int64_t{1});
+        QVERIFY(readJson(file)["consents"]["window"]["withdrawn"].asBool(false) && !readJson(file)["consents"].contains("stored"));
+        CliStudioRoute restarted(file, r.tmp.filePath("data"));
+        restarted.setClock([&r] { return r.t; });
+        QVERIFY(restarted.load().ok());
+        restarted.setProgram(r.program());
+        for (const char* song : {"song-a", "window", "stored"}) QVERIFY2(!r.route->hasConsent(song) && !restarted.hasConsent(song), song);
+    }
     // MG-4365 US1: two windows with the same settings file. What the second one withdraws holds in the first one, which has the
     // old consent in its memory and writes it back; a new yes in one window counts in both. Nothing is started.
     void openWindowObeysAWithdrawalMadeElsewhere() {
