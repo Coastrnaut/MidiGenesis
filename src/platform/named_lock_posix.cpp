@@ -5,10 +5,12 @@
 #include "named_lock_posix.h"
 
 #include <cerrno>
+#include <chrono>
 #include <climits>
 #include <filesystem>
 #include <string>
 #include <system_error>
+#include <thread>
 #include <utility>
 
 #include <fcntl.h>
@@ -157,6 +159,15 @@ bool NamedProcessLock::acquire(bool wait) {
     createFailed_ = old == LockFile::Take::Failed;
     impl_->own.release();
     return false;
+}
+
+bool NamedProcessLock::acquireWithin(std::chrono::milliseconds limit) {
+    const auto end = std::chrono::steady_clock::now() + limit;
+    while (!acquire(false)) {
+        if (createFailed() || std::chrono::steady_clock::now() >= end) return false;
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    return true;
 }
 
 bool NamedProcessLock::held() const {

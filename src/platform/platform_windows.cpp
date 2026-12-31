@@ -437,20 +437,31 @@ NamedProcessLock::~NamedProcessLock() {
     }
 }
 
-bool NamedProcessLock::acquire(bool wait) {
+namespace {
+// Takes the named mutex, or waits for it at most `ms`. Null: not taken; `createFailed` says whether it could be made.
+HANDLE takeMutex(const std::string& name, DWORD ms, bool& createFailed) {
     // Moved from tests/tools/real_validation.cpp (SpendLock, RingRunLock): a Local\ named mutex; an abandoned mutex
     // (its holder died) counts as acquired.
-    if (impl_->mutex) return true;
-    HANDLE h = ::CreateMutexW(nullptr, FALSE, widen("Local\\" + name_).c_str());
-    createFailed_ = h == nullptr;
-    if (!h) return false;
-    const DWORD w = ::WaitForSingleObject(h, wait ? INFINITE : 0);
-    if (w == WAIT_OBJECT_0 || w == WAIT_ABANDONED) {
-        impl_->mutex = h;
-        return true;
-    }
+    HANDLE h = ::CreateMutexW(nullptr, FALSE, widen("Local\\" + name).c_str());
+    createFailed = h == nullptr;
+    if (!h) return nullptr;
+    const DWORD w = ::WaitForSingleObject(h, ms);
+    if (w == WAIT_OBJECT_0 || w == WAIT_ABANDONED) return h;
     ::CloseHandle(h);
-    return false;
+    return nullptr;
+}
+}  // namespace
+
+bool NamedProcessLock::acquire(bool wait) {
+    if (!impl_->mutex) impl_->mutex = takeMutex(name_, wait ? INFINITE : 0, createFailed_);
+    return held();
+}
+
+bool NamedProcessLock::acquireWithin(std::chrono::milliseconds limit) {
+    constexpr long long kMost = 0x7FFFFFFF;  // INFINITE is above it
+    const long long ms = std::clamp<long long>(limit.count(), 0, kMost);
+    if (!impl_->mutex) impl_->mutex = takeMutex(name_, static_cast<DWORD>(ms), createFailed_);
+    return held();
 }
 
 bool NamedProcessLock::held() const {
