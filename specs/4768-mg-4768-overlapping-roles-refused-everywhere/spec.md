@@ -1,0 +1,106 @@
+# Feature Specification: Overlapping role tasks are refused before any paid call, on every route (MG-4768)
+
+**Feature Branch**: `feat/mg-4766-4768-unwired`
+
+**Created**: 2026-12-25
+
+**Status**: Draft
+
+**Input**: User description: "Two role tasks that may write the same bars of the same part are refused before any paid call, on every route that
+runs roles side by side: the shared parallel batch, the full-song workflow (all stages checked before the first call of the song) and the
+concurrent realisation. Today the check runs only on the scheduled route. No overlapping pair is known in shipped plans; shipped plans must not
+start being refused, and a window whose only overlap is a ringing tail runs later instead of being refused."
+
+## Background
+
+When several roles write a song side by side, each task says which part and which bars it may write. If two tasks may write the same bars of
+the same part, one of the two answers is thrown away or held back as a conflict, after both were paid for. MG-1259 (passed) promises that such
+a pair is refused before any call. Its check runs only on a route that nothing in the product uses; composing a whole song goes round it.
+
+No plan of the product is known to have such a pair, so this is a missing guard and not a proven double charge.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A whole song with overlapping tasks costs nothing (Priority: P1)
+
+A person starts a composition with an AI service. If the plan of the song gives the same bars of a part to two tasks, the composition ends
+before the first request, and the answer names both tasks, the part and the bars.
+
+**Why this priority**: This route is the one a person pays for.
+
+**Independent Test**: Plant an overlapping pair in the last stage of a song's plan and count the requests.
+
+**Acceptance Scenarios**:
+
+1. **Given** a plan whose last stage has two tasks for bars 5-8 of the same part, **When** the composition starts with a counting stand-in for
+   the service, **Then** it is refused with `orch.schedule.overlap`, the message names both tasks, the part and the bars, 0 requests were made
+   and no draft was stored.
+2. **Given** an ordinary song, **When** the composition runs, **Then** its result is the same as before this feature.
+
+### User Story 2 - No route goes round the check (Priority: P1)
+
+Every way of running role tasks side by side checks them first, also one that is added later.
+
+**Independent Test**: Plant an overlapping pair on each route and count the calls of the task functions.
+
+**Acceptance Scenarios**:
+
+1. **Given** two tasks that may write the same bars of the same part, **When** they are run side by side without a schedule, **Then** the run is
+   refused with `orch.schedule.overlap` before any task starts.
+2. **Given** a plan text with two parts of the same name, **When** its parts are realised side by side, **Then** the run is refused the same way
+   with 0 calls.
+3. **Given** a task that only reads and one that writes the same bars, **When** they run side by side, **Then** they are not refused.
+
+### User Story 3 - Songs that work today keep working (Priority: P1)
+
+**Independent Test**: Compose songs of many styles, forms and seeds without a service, and compare them with the check switched off.
+
+**Acceptance Scenarios**:
+
+1. **Given** the shipped styles and example plans, **When** each is composed offline, **Then** none is refused for an overlap.
+2. **Given** two windows of the same part whose own bars differ, where the last note of the first rings into the second, **When** the song is
+   composed, **Then** the second window runs after the first instead of beside it, and the song is not refused.
+
+### Edge Cases
+
+- A task without a part, or for the whole song, counts as every part or every bar.
+- Two tasks for different parts in the same bars, or for the same part in different bars, are not an overlap.
+- The same key twice, an unknown key or a dependent pair keep today's refusals, which come first.
+- A single task never overlaps.
+- A result that writes outside its declared bars is still held back as today.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: Every run of role tasks side by side MUST refuse, before any task starts, two writing tasks whose parts and bars intersect, with
+  `orch.schedule.overlap` and a message that names both roles and tasks, the shared parts and the bars. The check MUST sit in the one place that
+  every such run passes.
+- **FR-002**: The whole-song composition MUST check the bars of all its tasks, over all stages, before it stores a draft or makes a request.
+- **FR-003**: Tasks that only read MUST NOT count.
+- **FR-004**: Two windows of one part whose own bars differ and whose declared bars meet only because a note rings on MUST run one after the
+  other and MUST NOT be refused. A song without such windows MUST be composed exactly as before.
+- **FR-005**: The refusals that exist today MUST keep their codes and their order before the new one.
+- **FR-006**: No option of the command line, the window or an assistant tool MAY switch the check off. A switch inside the program, used only by
+  tests of the later conflict rule, MUST be off by default.
+
+### Key Entities
+
+- **Role task**: a role, the parts and bars it may write, and whether it writes or only reads.
+- **Window**: a role task of the whole-song composition: one part, a range of bars of its own, and the bar its last note rings into.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: On each of the 3 routes (tasks side by side, whole song, realisation of a plan) a planted overlapping pair gives the refusal and 0
+  calls.
+- **SC-002**: 0 of the shipped styles and example plans is refused for an overlap.
+- **SC-003**: The recorded results of the existing whole-song checks stay the same.
+- **SC-004**: With the check removed, the test of each route fails.
+
+## Assumptions
+
+- The guard is not evidence of an earlier double charge; none is known.
+- MG-1259's folder stays as it is; its scheduled route keeps its own check and its order of refusals.
+- The realisation of a plan has no command or window today. It runs offline only and is covered because it is one of the routes.
