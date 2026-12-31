@@ -10,13 +10,12 @@
 
 #include "midigenesis/analysis/v4_target.h"
 #include "midigenesis/core/project.h"
+#include "command_usage.h"
 
 namespace tg = mg::analysis::target;
 
-namespace {
-
-int targetUsage() {
-    std::cerr << "usage:\n"
+void writeTargetUsage(std::ostream& os) {
+    os << "usage:\n"
                  "  midigenesis target check V1 V4 --rules RULES.json [--genre G] [--dialect funk|industrial] [--plan PLAN.json]\n"
                  "      [--hook-check LOCKCHECK.json | --hook-lock LOCK.json] [--note-count-floor N] [--json] [--out FILE.json]\n"
                  "  midigenesis target score FILE --rules RULES.json [--genre G] [--dialect D] [--plan PLAN.json] [--json] [--out FILE.json]\n"
@@ -29,6 +28,12 @@ int targetUsage() {
                  "  not_measured on both sides (gate_terms_all_unmeasured when none is measured); one V1 measures and V4 cannot\n"
                  "  refuses with gate_term_not_measured (also in the edit gates).\n"
                  "--note-count-floor N: notes a lane-section may always change by (default: the rules file's, else 1; 0 = literal 15%).\n";
+}
+
+namespace {
+
+int targetUsage() {
+    writeTargetUsage(std::cerr);
     return 2;
 }
 

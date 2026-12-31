@@ -12,6 +12,7 @@
 
 #include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/option_number.h"
 #include "midigenesis/generators/math.h"
 
 namespace mg::cli {
@@ -24,8 +25,7 @@ constexpr int kExitValidation = 5;
 static_assert(mg::exitcode::agrees(kExitUsage, "usage") && mg::exitcode::agrees(kExitIo, "io") &&
               mg::exitcode::agrees(kExitValidation, "validation"));
 
-// A complete finite decimal number (optional sign, digits, fraction, exponent); nothing before or after it.
-std::optional<double> parseNumber(const std::string& text);
+using mg::parseNumber;  // MG-4870: one reader for every program (core/option_number.h)
 
 struct ParamItem { std::string name, text; double value = 0.0; };
 struct ParseFailure { int exitCode = kExitUsage; std::string message; };

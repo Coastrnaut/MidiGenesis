@@ -4,7 +4,11 @@
 #include "secret.h"
 
 #include "canonjson.h"
+<<<<<<< HEAD
 #include "midigenesis/core/build_provenance.h"
+=======
+#include "midigenesis/core/help_request.h"
+>>>>>>> ac2caed2c5
 
 #include <algorithm>
 
@@ -36,6 +40,10 @@ std::string usageText(const std::vector<Command>& cmds) {
     for (const auto& c : cmds) s += "  " + c.name + (c.usage.empty() ? "" : " " + c.usage) + "\n      " + c.summary + "\n";
     s += "\nexit codes: 0 done, 1 internal, 2 usage, 3 io, 5 validation, 7 refused\n";
     return s;
+}
+
+std::string commandUsage(const Command& c) {
+    return "usage: mg_evidence " + c.name + (c.usage.empty() ? "" : " " + c.usage) + "\n  " + c.summary + "\n";
 }
 
 mg::Json helpResult(const std::vector<Command>& cmds) {
@@ -117,6 +125,20 @@ Args parseArgs(const Command& c, const std::vector<std::string>& words) {
 int runCli(const std::vector<std::string>& argvIn, std::string& out, std::string& err) {
     std::vector<Command> cmds = builtinCommands();
     std::sort(cmds.begin(), cmds.end(), [](const Command& a, const Command& b) { return a.name < b.name; });
+    // MG-4144: help never runs a command. `op`, and the words after `--` or --cell-command, belong to another program's
+    // line. An unknown command stays a wrong call.
+    std::vector<std::string> own(argvIn.begin(), std::find_if(argvIn.begin(), argvIn.end(), [](const std::string& w) { return w == "--" || w == "--cell-command"; }));
+    if (mg::takeHelp(own, 0) && (own.empty() || own[0] != "op") && !secretLike(argvIn)) {
+        const bool asJson = std::find(own.begin(), own.end(), "--json") != own.end();
+        own.erase(std::remove(own.begin(), own.end(), "--json"), own.end());
+        const Command* named = nullptr;
+        for (const auto& c : cmds)
+            if (!own.empty() && (c.name == own[0] || (own.size() > 1 && c.name == own[0] + " " + own[1]))) named = &c;  // two words sort last
+        if (own.empty() || named) {
+            out = asJson ? envelope("help", true, helpResult(cmds)) : named ? commandUsage(*named) : usageText(cmds);
+            return kExitOk;
+        }
+    }
     if (!argvIn.empty())  // MG-956: raw commands (`op`) parse, check and print for themselves
         for (const auto& c : cmds)
             if (c.raw && c.name == argvIn[0])
@@ -137,10 +159,9 @@ int runCli(const std::vector<std::string>& argvIn, std::string& out, std::string
         return fail("rejected", kExitValidation, "evidence.validation.secret_like",  // never echo a word: it may be the secret
                     "argument " + std::to_string(*pos + 1) +
                         " looks like a credential; it was not used, recorded or echoed (pass secrets only through the provider's own settings)");
-    if (argv.empty() || argv[0] == "--help" || argv[0] == "-h") {
-        if (argv.size() > 1) return fail("help", kExitUsage, "evidence.usage.argument", "--help takes no argument");
+    if (argv.empty()) {
         out = json ? envelope("help", true, helpResult(cmds)) : usageText(cmds);
-        return argv.empty() && !json ? kExitUsage : kExitOk;
+        return json ? kExitOk : kExitUsage;
     }
     if (argv[0] == "--version") {
         if (argv.size() > 1) return fail("version", kExitUsage, "evidence.usage.argument", "--version takes no argument");

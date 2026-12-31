@@ -21,6 +21,7 @@
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/help_request.h"
 #include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
@@ -393,9 +394,6 @@ std::string Invocation::branch() const {
 
 namespace {
 
-// MG-1025: the shared containment rule (component prefix after weakly_canonical(absolute), exact case).
-bool insideDir(const fs::path& target, const fs::path& dir) { return mg::isInsideDir(target, dir, mg::CaseRule::Exact); }
-
 }  // namespace
 
 void Invocation::warnFolderNotFlushed(const std::string& reason) {
@@ -408,10 +406,27 @@ void Invocation::warnFolderNotFlushed(const std::string& reason) {
 
 Status Invocation::keepInputs(const std::vector<std::string>& outputs) const {
     std::error_code ec;
+    if (outputs.size() > 1 && outputs.size() <= 16) {  // MG-4870: two outputs of one name, also when neither exists yet. A longer list is a set with names of its own
+        std::vector<NamedFile> named;
+        std::set<std::string> taken;
+        for (const auto& output : outputs) {
+            std::string what = "an output";
+            for (const auto& [key, value] : params.asObject())
+                if (outputOptions.count(key) && value.isString() && value.asString() == output && taken.insert(key).second) {
+                    what = "--" + key;
+                    std::replace(what.begin(), what.end(), '_', '-');
+                    break;
+                }
+            named.push_back({what, output});
+        }
+        if (const std::string why = outputClash(named, {}); !why.empty()) return Status::fail("studio.usage.output_is_input", why);
+    }
     for (const auto& output : outputs) {
         if (output.empty() || !fs::exists(pathFromUtf8(output), ec)) continue;  // a new file replaces nothing
         std::vector<NamedFile> inputs;
-        const auto add = [&](const std::string& what, const std::string& text) {
+        const auto add = [&](const std::string& what, std::string text) {
+            for (const std::string kind : {"mock:", "replay:"})  // MG-4870: --provider replay:FILE reads FILE
+                if (startsWith(text, kind)) text.erase(0, kind.size());
             if (!text.empty() && text.size() <= 4096 && text.find('\n') == std::string::npos && fs::is_regular_file(pathFromUtf8(text), ec))
                 inputs.push_back({what, text});
         };
@@ -441,7 +456,7 @@ Status Invocation::keepInputs(const std::vector<std::string>& outputs) const {
         }
         for (const auto& file : alsoReads) add("a file that this command reads", file);
         if (const std::string why = outputClash({{"the output", output}}, inputs); !why.empty())
-            return Status::fail("studio.usage.output_is_input", why + "; choose another name");
+            return Status::fail("studio.usage.output_is_input", why.find("choose another") == std::string::npos ? why + "; choose another name" : why);
     }
     return okStatus();
 }
@@ -449,9 +464,10 @@ Status Invocation::keepInputs(const std::vector<std::string>& outputs) const {
 Status Invocation::checkOutputPlace(const std::string& path, bool probe, const OutputSave* save) const {
     const fs::path target = pathFromUtf8(path);
     std::error_code ec;
-    if (!projectDir.empty() && insideDir(target, pathFromUtf8(projectDir)))
+    if (const fs::path project = pathFromUtf8(projectDir); !projectDir.empty() && isInsideDir(target, project, CaseRule::Exact))  // MG-1025, MG-4870
         return Status::fail("studio.output.inside_project",
-                            "outputs are copies and are never written inside the project directory; choose a path outside it");
+                            placeText(compareInside(target, project, CaseRule::Exact), target,
+                                      "outputs are copies and are never written inside the project directory; choose a path outside it"));
     if (auto kept = keepInputs({path}); !kept.ok()) return kept;
     if (fs::exists(target, ec) && !params["overwrite"].asBool())
         return Status::fail("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it");
@@ -859,8 +875,20 @@ void fillHead(WorkspaceService& svc, const std::string& branch, Outcome& o) {
 
 }  // namespace
 
-int run(const std::vector<std::string>& args, const Host& host, std::ostream& out, std::ostream& err, std::istream& in,
+int run(const std::vector<std::string>& line, const Host& host, std::ostream& out, std::ostream& err, std::istream& in,
         const Registry& registry) {
+    // MG-4144: asked first, so help never runs a command, wherever it stands. -h after an option that takes a value is
+    // that value.
+    std::vector<std::string> args = line;
+    const bool help = takeHelp(args, 0, [&](const std::string& option) {
+        const CommandRow* named = registry.match(parse(line).words);
+        if (kFlags.count(option)) return false;
+        if (!named) return true;
+        const auto yesNo = yesNoOptions(*named);
+        return std::find(named->flags.begin(), named->flags.end(), option) == named->flags.end() &&
+               std::find(yesNo.begin(), yesNo.end(), option) == yesNo.end();
+    });
+    if (help && args.empty()) args.push_back("studio");
     Outcome o;
     ArrivedReplies arrived;  // MG-4363: outside the try, so no way the command ends loses a reply
     o.arrived = &arrived;
@@ -894,7 +922,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 return emit(o, json || std::find(args.begin(), args.end(), std::string("--json")) != args.end(), out, err);
             }
         if (auto v = registry.validate(); !v.ok()) return fail(v.error().code, v.error().message);
-        if (p.has("help")) {
+        if (help) {
             if (!json) {
                 const CommandRow* named = registry.match(p.words);
                 if (named && !named->details.empty()) out << host.program << " studio " << named->name << "\n" << named->summary << "\n\n" << named->details;

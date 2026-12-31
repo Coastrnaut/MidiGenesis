@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 
@@ -249,6 +250,7 @@ struct ImportReport {
     // only; same order). A drum role is valid on channel 10 only (validateComposition), so such a part keeps the role of
     // ProgramV1 and is told to the person; its notes and its channel stay.
     std::vector<StableId> drumNamesOffChannel10;
+    std::optional<FileSounds> sounds;  // MG-4868: only with ImportOptions::keepFileSounds
     bool hasWarning(const std::string& code) const;
 };
 Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& report);
@@ -279,6 +281,9 @@ struct ImportOptions {
     bool keepReleaseVelocity = false;
     // MG-4177: the role reading; ProgramV1 for every reader but the studio window's own import.
     RoleReading roleReading = RoleReading::ProgramV1;
+    // MG-4868: fill ImportReport::sounds, which theory::completeOpenedSong gives to the parts. The song is the same either
+    // way. Off for every reader but the person's own imports and exports.
+    bool keepFileSounds = false;
 };
 Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& report, const ImportOptions& options);
 

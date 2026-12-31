@@ -34,6 +34,7 @@
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/help_request.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/mcp/line_input.h"
 #include "midigenesis/mcp/protocol.h"
@@ -56,8 +57,8 @@ void logLine(mg::mcp::LogLevel level, const std::string& text) {
     std::fflush(stderr);
 }
 
-void usage() {
-    std::fprintf(stderr,
+void usage(std::FILE* to = stderr) {
+    std::fprintf(to,
                  "usage: midigenesis_ws_mcp --workspace DIR [--grant-propose] [--grant-merge BRANCH] [--send-rights-confirmed]\n"
                  "                          [--verbose|--quiet]\n"
                  "       midigenesis_ws_mcp --version [--json]\n"
@@ -123,6 +124,11 @@ int main(int argc, char** cargv) {
 #endif
     namespace mcp = mg::mcp;
     namespace ws = mg::ws;
+    std::vector<std::string> words = argv;
+    if (mg::takeHelp(words, 1)) {  // MG-4144: before a song, a permission or the input is looked at
+        usage(stdout);
+        return 0;
+    }
     int qargc = 1;
     char qname[] = "midigenesis_ws_mcp";
     char* qargv[] = {qname, nullptr};
@@ -148,9 +154,6 @@ int main(int argc, char** cargv) {
             }
             std::printf("midigenesis_ws_mcp %s (MCP %s, %s) %s\n", mcp::serverVersion().c_str(), mcp::kModernRevision, mcp::kLegacyRevision,
                         mg::thisBuild().commitText().c_str());  // MG-4111
-            return 0;
-        } else if (a == "--help" || a == "-h") {
-            usage();
             return 0;
         } else if ((a == "--workspace" || a == "--grant-merge") &&
                    (i + 1 >= argc || argv[static_cast<std::size_t>(i + 1)].empty() ||

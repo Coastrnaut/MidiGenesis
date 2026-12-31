@@ -372,6 +372,35 @@ add_test(NAME cli.help_output
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/help_output" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/help_output.cmake")
 set_tests_properties(cli.help_output PROPERTIES PASS_REGULAR_EXPRESSION "help_output: OK" TIMEOUT 300)
+# MG-4144: --help or -h anywhere in a line prints the help and does nothing else, in every program.
+add_test(NAME cli.help_does_nothing COMMAND ${CMAKE_COMMAND} -DPART=mg "-DEXE=$<TARGET_FILE:midigenesis>"
+    "-DSOURCE=${PROJECT_SOURCE_DIR}/src/cli/main.cpp" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/help_does_nothing"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/help_does_nothing.cmake")
+set_tests_properties(cli.help_does_nothing PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "help_does_nothing mg: OK")
+set(_mg4144 "")
+foreach(_program midigenesis_mcp midigenesis_ws_mcp midigenesis_visualhost midigenesis_studio midigenesis_studio_core mg_ledger mg_evidence mg_repo_check)
+    if(TARGET ${_program})
+        string(APPEND _mg4144 "${_program}=$<TARGET_FILE:${_program}>,")
+    endif()
+endforeach()
+add_test(NAME cli.help_does_nothing_programs COMMAND ${CMAKE_COMMAND} -DPART=programs "-DPROGRAMS=${_mg4144}"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/help_does_nothing_programs" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/help_does_nothing.cmake")
+set_tests_properties(cli.help_does_nothing_programs PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "help_does_nothing programs: OK")
+if(TARGET midigenesis_ws)
+    foreach(_part ws studio)
+        add_test(NAME cli.help_does_nothing_${_part} COMMAND ${CMAKE_COMMAND} -DPART=${_part} "-DEXE=$<TARGET_FILE:midigenesis_ws>"
+            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/help_does_nothing_${_part}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/help_does_nothing.cmake")
+        set_tests_properties(cli.help_does_nothing_${_part} PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "help_does_nothing ${_part}: OK")
+    endforeach()
+    set_tests_properties(cli.help_does_nothing_programs cli.help_does_nothing_ws cli.help_does_nothing_studio PROPERTIES
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+# MG-4144: JSON on standard output has no line above 4096 bytes, and the value of the file written with --out.
+add_test(NAME cli.short_json_lines COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+    "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart" "-DIDENTITY=${MG_FIXTURE_DIR}/chart/identity"
+    "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/short_json_lines"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/short_json_lines.cmake")
+set_tests_properties(cli.short_json_lines PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "short_json_lines: OK")
 # MG-3751: chart-replace refusals name the field or note and its request line; the --help example runs.
 add_test(NAME cli.replace_errors
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
@@ -2753,6 +2782,10 @@ add_test(NAME cli.r6_campaign_guard_flag COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGE
          "-DCAMPAIGN=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/r6_campaign_guard.json"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_campaign_guard_flag" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_campaign_guard_flag.cmake")
 set_tests_properties(cli.r6_campaign_guard_flag PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_campaign_guard_flag: OK" TIMEOUT 600)
+# MG-4674: the plan limits of the mgl commands; tests/cli/plan_limits.cmake.
+add_test(NAME cli.plan_limits COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4674_plan_limits"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/plan_limits.cmake")
+set_tests_properties(cli.plan_limits PROPERTIES PASS_REGULAR_EXPRESSION "plan_limits: OK" TIMEOUT 600)
 # MG-4180: one rejected job does not end a whole campaign (run, write faults, a job with no candidate, resume);
 # tests/cli/mg4180_rejected_job.cmake.
 foreach(_mode run fault rejectfault nocandidate allrejected resume)
@@ -3297,6 +3330,38 @@ set_tests_properties(cli.output_never_input PROPERTIES TIMEOUT 600 PASS_REGULAR_
 add_test(NAME cli.midi_over_song COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> "-DFIXTURES=${MG_FIXTURE_DIR}"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_over_song" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/midi_over_song.cmake")
 set_tests_properties(cli.midi_over_song PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "midi_over_song: OK")
+# MG-5008: a line with --dry-run writes nothing; an option without effect is refused.
+add_test(NAME cli.practice_run COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DCORE=$<$<TARGET_EXISTS:midigenesis_studio_core>:$<TARGET_FILE:midigenesis_studio_core>>" "-DSOURCE=${PROJECT_SOURCE_DIR}"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/practice_run" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/practice_run.cmake")
+set_tests_properties(cli.practice_run PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "practice_run: OK")
+# MG-4870: a number typed as an option is read whole or refused; a song's folder is known under every spelling of its name.
+add_test(NAME cli.option_numbers_mg COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DPART=mg
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/option_numbers_mg" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/option_numbers.cmake")
+set_tests_properties(cli.option_numbers_mg PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "option_numbers mg: OK")
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.option_numbers_ws COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_ws> -DPART=ws
+        "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/option_numbers_ws" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/option_numbers.cmake")
+    add_test(NAME cli.song_folder_spellings COMMAND ${CMAKE_COMMAND} -DWS=$<TARGET_FILE:midigenesis_ws>
+        "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/song_folder_spellings" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/song_folder_spellings.cmake")
+    # MG-4868: instruments, banks and MIDI ports of a file through import and export.
+    add_test(NAME cli.midi_instruments_kept COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DWS=$<TARGET_FILE:midigenesis_ws>
+        -DCORE=$<TARGET_FILE:mg_core_tests> "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_instruments_kept"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/midi_instruments_kept.cmake")
+    set_tests_properties(cli.midi_instruments_kept PROPERTIES PASS_REGULAR_EXPRESSION "midi_instruments_kept: OK")
+    # MG-4869: small losses named by an import; a folder name that the system changes is refused before anything is made.
+    add_test(NAME cli.small_losses_ws COMMAND ${CMAKE_COMMAND} -DCORE=$<TARGET_FILE:mg_core_tests> -DEXE=$<TARGET_FILE:midigenesis>
+        -DWS=$<TARGET_FILE:midigenesis_ws> "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/small_losses_ws" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/small_losses.cmake")
+    set_tests_properties(cli.small_losses_ws PROPERTIES PASS_REGULAR_EXPRESSION "small_losses: OK")
+    set_tests_properties(cli.option_numbers_ws PROPERTIES PASS_REGULAR_EXPRESSION "option_numbers ws: OK")
+    set_tests_properties(cli.song_folder_spellings PROPERTIES PASS_REGULAR_EXPRESSION "song_folder_spellings: OK")
+    set_tests_properties(cli.option_numbers_ws cli.song_folder_spellings cli.midi_instruments_kept cli.small_losses_ws PROPERTIES TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+# MG-4869: small losses named by `midigenesis export` and `chart-import`.
+add_test(NAME cli.small_losses COMMAND ${CMAKE_COMMAND} -DCORE=$<TARGET_FILE:mg_core_tests> -DEXE=$<TARGET_FILE:midigenesis>
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/small_losses" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/small_losses.cmake")
+set_tests_properties(cli.small_losses PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "small_losses: OK")
 # MG-4759: `mgl patch` and `mgl fill` replace the plan and the project together or not at all.
 add_test(NAME cli.mgl_pair_together COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mgl_pair_together" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_pair_together.cmake")
@@ -3501,6 +3566,15 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_dependencies(factory_model_alias midigenesis_ws midigenesis)
     add_test(NAME cli.factory_model_alias COMMAND mg_qt_tests factory_model_alias)
     set_tests_properties(cli.factory_model_alias PROPERTIES PASS_REGULAR_EXPRESSION "factory_model_alias: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4674 cli.campaign_stop: a real Ctrl+C for the real program, the resume, and a second Ctrl+C.
+    mg_test_program(mg_qt_tests campaign_stop cli/campaign/test_campaign_stop.cpp)
+    target_link_libraries(campaign_stop PRIVATE Qt6::Core)
+    target_compile_definitions(campaign_stop PRIVATE MG_CLI_EXE="$<TARGET_FILE:midigenesis>" MG_CORE_TESTS="$<TARGET_FILE:mg_core_tests>")
+    mg_apply_flags(campaign_stop)
+    add_dependencies(campaign_stop midigenesis mg_core_tests)
+    add_test(NAME cli.campaign_stop COMMAND mg_qt_tests campaign_stop)
+    set_tests_properties(cli.campaign_stop PROPERTIES PASS_REGULAR_EXPRESSION "campaign_stop: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3907 factory.parallel_processes: N = 5 (and 20 when cheap) concurrent `factory run --auto-usage` processes over
     # the fake Claude program, each with its own run folder; every run completes its own cells, nothing is shared or

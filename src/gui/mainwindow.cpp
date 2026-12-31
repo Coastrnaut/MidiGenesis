@@ -3559,6 +3559,7 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
 Status MainWindow::importMidiFileCommand(midi::OpenOptions options) {
     options.keepReleaseVelocity = true;  // MG-3556: the person's import keeps release velocity
     options.roleReading = midi::RoleReading::NamesV2;  // MG-4177: and reads the roles its track names say
+    options.keepFileSounds = true;  // MG-4868: and the instruments that other tracks of the file set
     QString path;
     if (importPathProvider_) {
         path = importPathProvider_();
@@ -3823,7 +3824,7 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
     if (const Status asked = askAboutPrivateParts(tr("Import MIDI"), name, song); !asked.ok()) return asked;
     const int tracks = static_cast<int>(song.tracks.size());
     QStringList remarks;  // MG-3549, MG-3552
-    for (const std::string& remark : theory::completeOpenedSong(song, report.tracksWithoutProgram)) remarks += QString::fromStdString(remark);
+    for (const std::string& remark : theory::completeOpenedSong(song, report.tracksWithoutProgram, report.sounds ? &*report.sounds : nullptr)) remarks += QString::fromStdString(remark);
     if (const Status st = replaceSong(song, tr("Import MIDI"), std::make_shared<const midi::ImportReport>(report)); !st.ok())  // MG-3794
         return st;
     // MG-4163: only warnings are counted; real losses come first (damage, then what was read past or not kept); the tempo

@@ -13,17 +13,22 @@
 #include "midigenesis/analysis/tension_rank.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
+#include "command_usage.h"
 
 using namespace mg;
+
+void writeTensionRankUsage(std::ostream& os) {
+    os << "usage: midigenesis tension-rank --curve V1,V2,...,Vn FILE.mid|FILE.mgproj [FILE...]\n"
+                 "  One curve value 0..1 per bar (bar 1 first, at most 512); 1 to 32 candidates. Ranks the candidates\n"
+                 "  by the mean absolute distance between their per-bar tonal tension and the curve, closest first, and\n"
+                 "  prints midigenesis.tension_rank/1 JSON. Offline and read-only.\n";
+}
 
 namespace {
 
 int tensionRankUsage(const std::string& why) {
     if (!why.empty()) std::cerr << "error: " << why << "\n";
-    std::cerr << "usage: midigenesis tension-rank --curve V1,V2,...,Vn FILE.mid|FILE.mgproj [FILE...]\n"
-                 "  One curve value 0..1 per bar (bar 1 first, at most 512); 1 to 32 candidates. Ranks the candidates\n"
-                 "  by the mean absolute distance between their per-bar tonal tension and the curve, closest first, and\n"
-                 "  prints midigenesis.tension_rank/1 JSON. Offline and read-only.\n";
+    writeTensionRankUsage(std::cerr);
     return 2;
 }
 

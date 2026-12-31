@@ -761,6 +761,27 @@ foreach(_mg_case ac01_rename ac02_key_metre ac02_pitch ac03_markers_lost ac03_pr
     add_test(NAME backlog.mg3335.${_mg_case} COMMAND mg_core_tests smf_layers_check ${_mg_case})
     set_tests_properties(backlog.mg3335.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "smf_layers_check: OK ${_mg_case}" TIMEOUT 120)
 endforeach()
+# MG-4868: instruments, banks and ports of a MIDI file through import and export; the tracked files keep their bytes.
+mg_test_program(mg_core_tests file_sounds_check core_standalone/file_sounds_check.cpp)
+target_link_libraries(file_sounds_check PRIVATE mg_core)
+mg_apply_flags(file_sounds_check)
+foreach(_mg_case setup off late order)
+    add_test(NAME core.file_sounds_${_mg_case} COMMAND mg_core_tests file_sounds_check ${_mg_case})
+endforeach()
+add_test(NAME core.file_sounds_tracked COMMAND mg_core_tests file_sounds_check tracked "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev"
+    "${PROJECT_SOURCE_DIR}/tests/oracles/fileformat/contract/mid" "${PROJECT_SOURCE_DIR}/tests/oracles/fileformat/planted"
+    "${PROJECT_SOURCE_DIR}/tests/oracles/lock/contract/mid" "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf")
+foreach(_mg_case setup off late order tracked)
+    set_tests_properties(core.file_sounds_${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "file_sounds_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-4869: what an import, a chart and a restore could not keep is kept or named.
+mg_test_program(mg_core_tests small_losses_check core_standalone/small_losses_check.cpp)
+target_link_libraries(small_losses_check PRIVATE mg_core)
+mg_apply_flags(small_losses_check)
+foreach(_mg_case text import quiet chart_names xml folder gap numbers)
+    add_test(NAME core.small_losses_${_mg_case} COMMAND mg_core_tests small_losses_check ${_mg_case})
+    set_tests_properties(core.small_losses_${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "small_losses_check ${_mg_case}: OK" TIMEOUT 120)
+endforeach()
 # MG-1269: MusicXML percussion part for drum tracks (unpitched notes, drum staff places, instruments; Qt-free).
 mg_test_program(mg_core_tests musicxml_chord_symbols_check core_standalone/musicxml_chord_symbols_check.cpp)
 target_link_libraries(musicxml_chord_symbols_check PRIVATE mg_core)
@@ -2635,6 +2656,18 @@ target_link_libraries(output_files_check PRIVATE mg_core)
 mg_apply_flags(output_files_check)
 add_test(NAME core.output_files COMMAND mg_core_tests output_files_check "${CMAKE_CURRENT_BINARY_DIR}/output_files")
 set_tests_properties(core.output_files PROPERTIES PASS_REGULAR_EXPRESSION "output_files_check: OK")
+# MG-4870: a number typed as an option is read whole or refused.
+mg_test_program(mg_core_tests option_number_check "${CMAKE_CURRENT_LIST_DIR}/util/option_number_check.cpp")
+target_link_libraries(option_number_check PRIVATE mg_core)
+mg_apply_flags(option_number_check)
+add_test(NAME core.option_number COMMAND mg_core_tests option_number_check)
+set_tests_properties(core.option_number PROPERTIES PASS_REGULAR_EXPRESSION "option_number_check: OK")
+# MG-4144: does a command line ask for help?
+mg_test_program(mg_core_tests help_request_check core_standalone/help_request_check.cpp)
+target_link_libraries(help_request_check PRIVATE mg_core)
+mg_apply_flags(help_request_check)
+add_test(NAME core.help_request COMMAND mg_core_tests help_request_check)
+set_tests_properties(core.help_request PROPERTIES PASS_REGULAR_EXPRESSION "help_request_check: OK")
 # MG-3838: the macOS full flush (with the planted fsync-only save rejected) and a write stopped by a file size limit;
 # Windows prints that each is skipped, Linux checks plain fsync only. The macOS proof needs a Mac run.
 add_test(NAME core.util_save_full_flush COMMAND mg_core_tests util_file_io_check full_flush "${MG_UTIL_FILE_IO_WORK}/full_flush")

@@ -62,11 +62,14 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/composer/song_text.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/help_request.h"
 #include "midigenesis/core/loop_region.h"
+#include "midigenesis/core/option_number.h"
 #include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/core/stop_request.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/orchestration/lock_check.h"
@@ -114,11 +117,13 @@
 #include "midigenesis/theory/opened_song.h"
 #include "midigenesis/workspace/experiment_monitor.h"
 #include "brief_options.h"
+#include "command_usage.h"
 #include "envelope_cli.h"
 namespace mg::cli {
 int runReviewStdioCommand(const std::vector<std::string>& args);  // MG-3698, review_stdio_cli.cpp
 }
 #include "factory_batch_cli.h"
+#include "json_lines.h"
 #include "option_table.h"
 #include "param_parse.h"
 
@@ -131,7 +136,6 @@ int readKitInput(const std::map<std::string, std::string>&, mg::analysis::ranges
 int runMglCommand(int argc, char** argv);  // src/cli/mgl_cli.cpp (MG-161)
 int runJudgeCommand(int argc, char** argv);  // src/cli/judge_cli.cpp (MG-631)
 int runFactoryCommand(int argc, char** argv);  // src/cli/factory_cli.cpp (MG-3653)
-void writeFactoryToolUsage(std::ostream& os);  // src/cli/factory_cli.cpp: the usage of brief, pool, record, ...
 int runNollmCommand(int argc, char** argv);    // src/cli/nollm_cli.cpp (MG-3674)
 int runListenCommand(int argc, char** argv);  // src/cli/listen_cli.cpp (MG-632)
 int runTargetCommand(int argc, char** argv);  // src/cli/target_cli.cpp (MG-3715)
@@ -361,6 +365,8 @@ const char* usageText() {
                  "      MIDI track names and programs; lines FILE<TAB>SHA256[<TAB>TRACKS[<TAB>PROGRAMS]]; writes nothing; exit 5 on findings)\n"
                  "  midigenesis factory post|state|takes|deliver|binding-check|parity ...   (song factory post-step, state, take history, delivery, binding check; run: midigenesis factory)\n"
                  "  midigenesis memory check|open|complete|close|original|step|revoke|show|rebuild|import-steps ...   (per-title controller memory and 9A rotation; run: midigenesis memory)\n"
+                 "  midigenesis recipes list|show|validate|compose|status ...   (ready-made combinations of strategies; run: midigenesis recipes)\n"
+                 "  midigenesis nollm generate|run ...   (songs made without a model, for comparisons; run: midigenesis nollm)\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]\n"
                  "  midigenesis campaign --resume DIR [--max-jobs N]\n"
@@ -416,12 +422,14 @@ std::string& usageCommand() {
     return cmd;
 }
 
+std::string generalHelp();  // MG-4144: usageText() and every command that has no line there
+
 int usage() {
     if (!usageCommand().empty()) {
         std::cerr << "error: wrong or missing arguments for " << usageCommand() << "\n" << commandUsage(usageCommand());
         return 2;
     }
-    std::cout << usageText();
+    std::cout << generalHelp();
     return 2;
 }
 
@@ -455,6 +463,8 @@ void printByKind(std::ostream& out, const std::string& what, const std::vector<e
 
 // MG-3703: the loader lives in core so `studio metrics batch` loads every file exactly as analyze does.
 Result<Composition> loadAny(const std::string& path) { return analysis::openSongForAnalysis(path, std::cerr, &std::cerr); }  // MG-2742: import warnings too
+// MG-4868: `export` keeps the instruments that other tracks of a MIDI file set; analysis reads as before.
+Result<Composition> loadToWrite(const std::string& path) { return analysis::openSongForAnalysis(path, std::cerr, &std::cerr, midi::RoleReading::ProgramV1, true); }
 
 // "3/4" -> {3, 4}; nullopt when the text is not N/D with whole numbers of 1 to 4 digits.
 std::optional<std::pair<int, int>> parseMeter(const std::string& text) {
@@ -1272,8 +1282,6 @@ int cmdAnalyze(const Args& a) {
 }
 
 // MG-1387: the shared rule for two names as typed (UTF-8).
-bool sameFile(const std::string& x, const std::string& y) { return isSameFile(pathFromUtf8(x), pathFromUtf8(y)); }
-
 // MG-1387: "-18.21", "none" without a value; a value that rounds to zero has no sign.
 std::string twoDecimals(const std::optional<double>& v) {
     if (!v) return "none";
@@ -1288,10 +1296,10 @@ int cmdRenderAb(const Args& a) {
     const std::string inA = a.positional[0], inB = a.get("ab"), outA = a.get("out"), outB = a.get("out-b");
     for (const auto& out : {outA, outB})
         for (const auto& in : {inA, inB})
-            if (sameFile(out, in)) return fail(2, "an output names an input file: " + out);
-    auto first = loadAny(inA);
+            if (const auto why = fileClash(out, {in}, "an output names an input file: " + out); !why.empty()) return fail(2, why);  // MG-4870
+    auto first = loadToWrite(inA);
     if (!first) return fail(4, "side A: " + first.error().message);
-    auto second = loadAny(inB);
+    auto second = loadToWrite(inB);
     if (!second) return fail(4, "side B: " + second.error().message);
     auto r = exporter::renderAbPair(first.value(), second.value(), outA, outB, a.has("match-loudness"));
     if (!r) return fail(r.error().code == "audio.ab_same_file" ? 2 : 6, "[" + r.error().code + "] " + r.error().message);
@@ -1327,7 +1335,7 @@ int cmdRenderLoop(const Args& a) {
         if (!v) return fail(2, "--" + name + " needs a whole number, got '" + a.get(name) + "'");
         value = *v;
     }
-    auto c = loadAny(a.positional[0]);
+    auto c = loadToWrite(a.positional[0]);
     if (!c) return fail(4, c.error().message);
     auto region = transport::planLoopRegion(c.value(), *from, *to, n["lead-in"], n["lead-out"]);
     if (!region) return fail(5, "[" + region.error().code + "] " + region.error().message);
@@ -1351,7 +1359,7 @@ int cmdRender(const Args& a) {
     for (const char* name : {"loop-bars", "lead-in", "lead-out", "passes", "transpose"})
         if (a.has(name)) return cmdRenderLoop(a);
     if (a.has("ab") || a.has("out-b") || a.has("match-loudness")) return cmdRenderAb(a);
-    auto c = loadAny(a.positional[0]);
+    auto c = loadToWrite(a.positional[0]);
     if (!c) return fail(4, c.error().message);
     auto r = exporter::renderWav(c.value(), a.get("out"));
     if (!r) return fail(6, r.error().message);
@@ -1461,7 +1469,7 @@ int cmdExportPlanned(const Args& a) {
         po.ports = std::stoi(v);
     }
     if (a.has("no-source-routes")) po.keepSourceRoutes = false;
-    auto c = loadAny(a.positional[0]);
+    auto c = loadToWrite(a.positional[0]);
     if (!c) return fail(c.error().code.rfind("io.", 0) == 0 ? 3 : 4, c.error().message);
     // MG-2205: --routing R.json maps each role to an instrument, channel and program. A missing file is written from the
     // song (after every check passed); an existing one is only read. Without the option nothing below changes the song.
@@ -1471,7 +1479,7 @@ int cmdExportPlanned(const Args& a) {
     if (a.has("routing")) {
         const std::string rp = a.get("routing");
         if (rp.empty()) return fail(2, "--routing needs a file name");
-        if (sameFile(rp, a.positional[0]) || sameFile(rp, a.get("out"))) return fail(2, "--routing is the input or output file: " + rp);
+        if (const auto why = fileClash(rp, {a.positional[0], a.get("out")}, "--routing is the input or output file: " + rp); !why.empty()) return fail(2, why);
         exporter::RoutingDictionary dict;
         std::error_code ec;
         if (std::filesystem::exists(pathFromUtf8(rp), ec)) {
@@ -1539,7 +1547,7 @@ int cmdExport(const Args& a) {
     if (a.has("ports") || a.has("no-source-routes") || a.has("routing"))
         return fail(2, "--ports, --no-source-routes and --routing go with --out (MIDI export), not with --dir");
     if (a.positional.size() != 1 || !a.has("dir")) return usage();
-    auto c = loadAny(a.positional[0]);
+    auto c = loadToWrite(a.positional[0]);
     if (!c) return fail(4, c.error().message);
     exporter::BundleOptions bo;
     bo.renderAudio = !a.has("no-audio");
@@ -1588,7 +1596,7 @@ int cmdAv(const Args& a) {
         fps = std::stoi(v);
         if (fps < exporter::kFeedMinFps || fps > exporter::kFeedMaxFps) return fail(2, "--fps must be an integer in 1..240");
     }
-    auto c = loadAny(a.positional[0]);
+    auto c = loadToWrite(a.positional[0]);
     if (!c) return fail(4, c.error().message);
     std::error_code ec;
     std::filesystem::create_directories(pathFromUtf8(a.get("dir")), ec);
@@ -1653,7 +1661,14 @@ int campaignExit(const Error& e) {
 
 int cmdCampaign(const Args& a) {
     evo::CampaignOptions opt;
-    if (a.has("max-jobs")) opt.maxJobs = std::stoi(a.get("max-jobs"));
+    opt.cancel = &platform::stopOnCtrlC();  // MG-4674
+    if (a.has("max-jobs")) {  // MG-4870: a number is read whole
+        const auto n = readWhole("--max-jobs", a.get("max-jobs"), 0, static_cast<std::uint64_t>(std::numeric_limits<int>::max()));
+        const auto any = readNumber("--max-jobs", a.get("max-jobs"));
+        const bool all = any.ok() && any.value() == -1;  // every job that remains (campaign.h)
+        if (!n && !all) return fail(2, n.error().message + "; -1 runs all that remain");
+        opt.maxJobs = all ? -1 : static_cast<int>(n.value());
+    }
     const auto joined = [](const std::vector<std::string>& codes) {
         std::string t;
         for (const auto& c : codes) t += (t.empty() ? "" : ",") + c;
@@ -1706,6 +1721,11 @@ int cmdCampaign(const Args& a) {
               << " total_wall_s=" << r.totalWallSeconds << " sessions=" << r.sessions.size()
               << (r.jobsRejected > 0 ? " rejected=" + std::to_string(r.jobsRejected) : std::string()) << " guard=" << guardState << "\n";
     for (const auto& x : r.rejected) std::cerr << "campaign: job '" << x.id << "' rejected: " << joined(x.codes) << "\n";
+    if (r.stopReason == "cancelled") {  // MG-4674
+        std::cerr << "stopped after " << r.jobsCompleted + r.jobsRejected << " of " << r.jobsTotal << " jobs; continue with --resume "
+                  << (a.has("resume") ? a.get("resume") : a.get("dir")) << "\n";
+        return 130;  // as a shell says for Ctrl+C
+    }
     return r.jobsRejected > 0 ? 6 : 0;  // MG-4180: 6, the code of a failed job (campaignExit), when a job was rejected
 }
 
@@ -1988,7 +2008,7 @@ int cmdShape(const Args& a) {
         if (std::get<long long>(s) < 0) return fail(2, "--seed needs a whole number >= 0");
         seed = static_cast<std::uint64_t>(std::get<long long>(s));
     }
-    auto loaded = loadAny(a.positional[0]);
+    auto loaded = loadToWrite(a.positional[0]);
     if (!loaded) return fail(4, loaded.error().message);
     Composition comp = std::move(loaded).value();
     const Composition before = comp;
@@ -2114,7 +2134,7 @@ int cmdBeatFeel(const Args& a) {
     if (a.has("delay-ms") && !parseReal(a.get("delay-ms"), spec.delayMs)) return fail(2, "--delay-ms needs a number, not '" + a.get("delay-ms") + "'");
     if (a.has("swing") && !parseReal(a.get("swing"), spec.swingRatio)) return fail(2, "--swing needs a number, not '" + a.get("swing") + "'");
     if (spec.delayBeats.empty() != !a.has("delay-ms")) return fail(2, "--delay-beats and --delay-ms go together");
-    auto loaded = loadAny(a.positional[0]);
+    auto loaded = loadToWrite(a.positional[0]);
     if (!loaded) return fail(4, loaded.error().message);
     Composition comp = std::move(loaded).value();
     auto track = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("track"); });
@@ -2236,7 +2256,7 @@ int cmdPartClip(const Args& a) {
     if (a.has("tail") && !parseReal(a.get("tail"), q.tailSeconds)) return fail(2, "--tail needs a number of seconds, not '" + a.get("tail") + "'");
     std::error_code ec;
     if (!std::filesystem::is_directory(pathFromUtf8(a.get("dir")), ec)) return fail(3, "--dir '" + a.get("dir") + "' is not an existing folder");
-    auto loaded = loadAny(a.positional[0]);
+    auto loaded = loadToWrite(a.positional[0]);
     if (!loaded) return fail(4, loaded.error().message);
     auto clip = exporter::makePartClip(loaded.value(), q);
     if (!clip) return fail(5, "[" + clip.error().code + "] " + clip.error().message + "; nothing was written");
@@ -2317,7 +2337,7 @@ int cmdKickLock(const Args& a) {
         if (!c) return fail(4, c.error().message);
         comp = std::move(c.value());
     } else {
-        auto loaded = loadAny(in);
+        auto loaded = loadToWrite(in);
         if (!loaded) return fail(4, loaded.error().message);
         comp = std::move(loaded.value());
     }
@@ -2392,7 +2412,7 @@ std::string assumedKeyText(const KeySignature& k) {
 
 int cmdHarmonize(const Args& a) {
     if (a.positional.size() != 1 || !a.has("melody") || !a.has("out")) return usage();
-    auto loaded = loadAny(a.positional[0]);
+    auto loaded = loadToWrite(a.positional[0]);
     if (!loaded) return fail(4, loaded.error().message);
     Composition comp = std::move(loaded).value();
     const Composition before = comp;
@@ -2456,7 +2476,7 @@ int cmdRestyle(const Args& a) {
         if (!parseReal(a.get(opt), *target)) return fail(2, std::string("--") + opt + " needs a number, not '" + a.get(opt) + "'");
         if (*target < 0.0 || *target > 1.0) return fail(5, std::string("[restyle.bad_amount] --") + opt + " must lie in 0..1");
     }
-    auto loaded = loadAny(a.positional[0]);
+    auto loaded = loadToWrite(a.positional[0]);
     if (!loaded) return fail(4, loaded.error().message);
     Composition comp = std::move(loaded).value();
     const Composition before = comp;
@@ -2504,7 +2524,7 @@ int cmdRestyle(const Args& a) {
 // other note (MG-1418 AC-2). Writes a project (.mgproj) or a MIDI file and prints the build report.
 int cmdSongFromSource(const Args& a) {
     if (a.positional.size() != 1 || !a.has("plan") || !a.has("out")) return usage();
-    auto source = loadAny(a.positional[0]);
+    auto source = loadToWrite(a.positional[0]);
     if (!source) return fail(4, source.error().message);
     auto text = readText(a.get("plan"), 1u << 20);
     if (!text) return fail(4, text.error().message);
@@ -2638,7 +2658,7 @@ int cmdChartExtract(const Args& a) {
     if (!result) return chartRefusal(result.error(), a.get("dialect"));
     if (a.has("out")) {
         const auto path = a.get("out");
-        if (path.empty() || sameFile(input, path)) return fail(2, "choose a separate request path");
+        if (const auto why = fileClash(path, {input}, "choose a separate request path"); !why.empty()) return fail(2, why);
         const auto text = result.value()["request"].dump(2) + "\n";
         if (auto st = midi::writeFileAtomic(path, {text.begin(), text.end()}); !st) return fail(3, st.error().message);
     }
@@ -2742,7 +2762,7 @@ int cmdChartReplace(const Args& a) {
     }
     if (a.has("out")) {
         const auto path = a.get("out");
-        if (path.empty() || sameFile(input, path) || sameFile(a.get("base"), path)) return fail(2, "choose a separate output path");
+        if (const auto why = fileClash(path, {input, a.get("base")}, "choose a separate output path"); !why.empty()) return fail(2, why);
         const auto text = result.value()["source"].asString();
         if (auto st = midi::writeFileAtomic(path, {text.begin(), text.end()}); !st) return fail(3, st.error().message);
     }
@@ -2871,9 +2891,7 @@ int cmdChartWrite(const Args& a, bool morph = false) {
     }
     if (a.has("out")) {
         const auto path = a.get("out");
-        if (path.empty() || sameFile(input, path) || (a.has("base") && sameFile(a.get("base"), path)) ||
-            (a.has("notes-from-midi") && sameFile(a.get("notes-from-midi"), path)))
-            return fail(2, "choose a separate proposal path");
+        if (const auto why = fileClash(path, {input, a.get("base"), a.get("notes-from-midi")}, "choose a separate proposal path"); !why.empty()) return fail(2, why);
         const auto text = result.value()["source"].asString();
         if (auto st = midi::writeFileAtomic(path, {text.begin(), text.end()}); !st) return fail(3, st.error().message);
     }
@@ -2891,9 +2909,9 @@ int cmdChartImport(const Args& a) {
         if (!d) return fail(2, "--dialect is funk or industrial");
         options.dialect = *d;
     }
-    if (sameFile(path, a.get("out")) || (a.has("report") && (a.get("report").empty() || sameFile(path, a.get("report")) ||
-                                                              sameFile(a.get("out"), a.get("report")))))
-        return fail(2, "--out and --report need their own files");
+    std::string clash = fileClash(a.get("out"), {path}, "--out and --report need their own files");
+    if (clash.empty() && a.has("report")) clash = fileClash(a.get("report"), {path, a.get("out")}, "--out and --report need their own files");
+    if (!clash.empty()) return fail(2, clash);
     const auto bytes = midi::readMidiFile(path);
     if (!bytes) return fail(3, bytes.error().message);
     const auto result = chart::importMidi(bytes.value(), options);
@@ -2908,6 +2926,11 @@ int cmdChartImport(const Args& a) {
         if (d["code"].asString() == "chart.import.lane_by_order")
             std::cerr << "warning: chart.import.lane_by_order: " << d["count"].asInt()
                       << " part(s) took a lane by order (no lane name, no fitting program)\n";
+        else if (d["code"].asString() == "chart.import.names_changed")  // MG-4869
+            std::cerr << "warning: chart.import.names_changed: " << d["count"].asInt() << " name(s) changed to fit a chart; the report lists them\n";
+        else if (d["code"].asString() == "chart.import.text_unreadable")  // MG-4869
+            std::cerr << "warning: chart.import.text_unreadable: " << d["count"].asInt()
+                      << " name(s) seem to be in the Japanese encoding Shift JIS, which is not read\n";
     if (!result.leftOutTracks.empty()) std::cerr << "warning: chart.import.tracks_left_out: " << result.leftOutTracks << "\n";  // MG-4264
     std::vector<FileToWrite> files{{a.get("out"), result.chart}};  // MG-4846: written together or not at all
     if (a.has("report")) files.push_back({a.get("report"), report});
@@ -3018,8 +3041,7 @@ int cmdChartMidiExport(const Args& a) {
     // MG-3677: the occurrence sidecar is built before anything is written, so a refused lineage writes nothing.
     std::string sidecar;
     if (a.has("occurrences")) {
-        if (a.get("occurrences").empty() || sameFile(a.get("occurrences"), a.get("out")) || sameFile(a.get("occurrences"), path))
-            return fail(2, "--occurrences needs its own file");
+        if (const auto why = fileClash(a.get("occurrences"), {a.get("out"), path}, "--occurrences needs its own file"); !why.empty()) return fail(2, why);
         std::optional<chart::Lineage> lineage;
         if (a.has("lineage-sidecar")) {
             chart::Lineage l;
@@ -3080,7 +3102,7 @@ std::vector<std::string> commaList(const std::string& v) {
 
 int writeOrPrint(const Args& a, const Json& j) {
     if (!a.has("out")) {
-        std::cout << j.dump() << "\n";
+        std::cout << cli::jsonLines(j);  // MG-4144
         return 0;
     }
     if (std::filesystem::exists(pathFromUtf8(a.get("out")))) return fail(3, "--out exists: " + a.get("out"));
@@ -3251,7 +3273,7 @@ int cmdOccurrences(const Args& a) {
     auto joined = chart::joinTrace(traces.value(), text[0], json[1], text[1], json[2], text[2]);
     if (!joined) return fail(5, "[" + joined.error().code + "] " + joined.error().message);
     if (!a.has("out")) {
-        std::cout << joined.value().dump() << "\n";
+        std::cout << cli::jsonLines(joined.value());  // MG-4144
         return 0;
     }
     if (auto st = writeTextAtomic(a.get("out"), joined.value().dump() + "\n", false); !st) return fail(6, st.error().message);
@@ -3262,7 +3284,7 @@ int cmdOccurrences(const Args& a) {
 // exporter::assistantQuestions() (the dialog's check boxes, in order); the answers come from standard input only.
 int cmdExportGuided(const Args& a) {
     if (a.positional.size() != 1 || a.get("dir").empty()) return usage();
-    auto loaded = loadAny(a.positional[0]);
+    auto loaded = loadToWrite(a.positional[0]);
     if (!loaded) return fail(loaded.error().code.rfind("io.", 0) == 0 ? 3 : 4, loaded.error().message);
     const Composition& c = loaded.value();
     // One answer: y/yes/n/no (any case) or empty for the default; end of input is the default. 0 no, 1 yes, -1 refused 3 times.
@@ -3335,7 +3357,7 @@ int cmdMidiExport(const Args& a) {
     if (a.has("preview") && (a.has("dir") || a.has("name"))) return fail(2, "--preview writes nothing, so it goes without --dir and --name");
     for (const char* k : {"name", "articulations", "lanes", "clips"})
         if (a.has(k) && a.get(k).empty()) return usage();
-    auto c = loadAny(a.positional[0]);
+    auto c = loadToWrite(a.positional[0]);
     // MG-878: a file that cannot be read is I/O (3), as in analyze; a file that is read but is no song stays 4.
     if (!c) return fail(c.error().code.rfind("io.", 0) == 0 ? 3 : 4, c.error().message);
     exporter::ProductionOptions o;
@@ -3713,11 +3735,17 @@ int cmdPreview(const Args& a) {
 // project file itself is never overwritten). Exit 4 parse, 5 validation, 6 run/apply failure.
 int cmdPipeline(const Args& a) {
     if (a.positional.size() != 1) return usage();
+    std::optional<std::uint64_t> seed;
+    if (a.has("seed")) {  // MG-4870: a number is read whole
+        const auto n = readWhole("--seed", a.get("seed"));
+        if (!n) return fail(2, n.error().message);
+        seed = n.value();
+    }
     auto text = readText(a.positional[0], 1024 * 1024);
     if (!text) return fail(3, text.error().message);
     auto p = gen::parsePipelineText(text.value());
     if (!p) return fail(4, "[" + p.error().code + "] " + p.error().message);
-    if (a.has("seed")) p.value().seed = std::stoull(a.get("seed"));
+    if (seed) p.value().seed = *seed;
     // MG-1544: the document's key or the switch; a new song (no --project) has the guard, a project keeps its own setting.
     bool guard = p.value().guardPadBass.value_or(!a.has("project"));
     if (auto st = readPadBassGuard(a, guard, p.value().oneNoteRiff); !st) return fail(2, "[" + st.error().code + "] " + st.error().message);
@@ -3889,10 +3917,157 @@ void sayPrivateParts(int argc, char** argv) {
         return;
     }
 }
+
+int runSuggestCommand(const Args& a) {
+    if (a.has("batch")) return a.positional.empty() ? runSuggest("", a.opts) : usage();
+    if (a.has("score-batch")) return runSuggest(a.positional.empty() ? "" : a.positional[0], a.opts);  // MG-3641
+    return a.positional.size() == 1 ? runSuggest(a.positional[0], a.opts) : usage();
+}
+
+// brief | pool | check-pool | record ... (MG-3653), post | state | deliver ... (MG-3657) and the batch runner (MG-3656: the
+// mock route here, Claude Code in midigenesis_ws).
+int runAnyFactoryCommand(int argc, char** argv) {
+    static const std::set<std::string> post{"post", "state", "takes", "deliver", "binding-check", "parity", "reprove", "provenance"};
+    const std::string sub = argc > 2 ? argv[2] : "";
+    if (argc > 2 && mg::cli::isFactoryBatchCommand(argv[2])) {
+        mg::cli::setFactoryProgram(mg::pathFromUtf8(argv[0]));  // MG-3679: hashed into the run envelope
+        return mg::cli::runFactoryCommand(std::vector<std::string>(argv + 2, argv + argc), std::cout, std::cerr, mg::cli::mockOnlyRoutes());
+    }
+    return post.count(sub) ? runFactoryPostCommand(argc, argv) : runFactoryCommand(argc, argv);
+}
+
+void writeFactoryUsage(std::ostream& os) {
+    mg::cli::runFactoryCommand(std::vector<std::string>{"--help"}, os, os, mg::cli::mockOnlyRoutes());
+    writeFactoryToolUsage(os);
+    writeFactoryPostUsage(os);
+}
+
+int runReplies(int argc, char** argv) {  // MG-4907
+    try {
+        return runRepliesCommand(argc, argv);
+    } catch (const std::exception& e) {
+        return fail(3, std::string("the run folder can't be read: ") + e.what());
+    }
+}
+int runReviewStdio(int argc, char** argv) { return mg::cli::runReviewStdioCommand(std::vector<std::string>(argv + 2, argv + argc)); }
+int runEnvelope(int argc, char** argv) {
+    return mg::cli::runEnvelopeCommand(std::vector<std::string>(argv + 2, argv + argc), std::cout, std::cerr);
+}
+
+// MG-4144: every command of this program. A command that is not here does not run, and `midigenesis --help` names each one.
+struct CliCommand {
+    const char* name;
+    int (*run)(int argc, char** argv);     // reads its own options; or null, and then
+    int (*runOptions)(const Args&);        // gets the options that commandOptions() lists for it
+    void (*writeUsage)(std::ostream& os);  // null: its lines of usageText()
+};
+
+const std::vector<CliCommand>& cliCommands() {
+    static const std::vector<CliCommand> all = {
+        // reads its own options
+        {"adherence", runAdherenceCommand, nullptr, writeAdherenceUsage},
+        {"envelope", runEnvelope, nullptr, mg::cli::writeEnvelopeUsage},  // MG-3679
+        {"experiment", runExperiment, nullptr, nullptr},
+        {"factory", runAnyFactoryCommand, nullptr, writeFactoryUsage},
+        {"judge", runJudgeCommand, nullptr, writeJudgeUsage},
+        {"lanes", runLanesCommand, nullptr, writeLanesUsage},
+        {"lifecycle", runLifecycleCommand, nullptr, writeLifecycleUsage},
+        {"listen", runListenCommand, nullptr, writeListenUsage},
+        {"memory", runMemoryCommand, nullptr, writeMemoryUsage},
+        {"mgl", runMglCommand, nullptr, writeMglUsage},
+        {"nollm", runNollmCommand, nullptr, writeNollmUsage},  // MG-3674
+        {"recipes", runRecipesCommand, nullptr, writeRecipesUsage},
+        {"replies", runReplies, nullptr, nullptr},  // MG-4907
+        {"review-stdio", runReviewStdio, nullptr, mg::cli::writeReviewStdioUsage},  // MG-3698
+        {"revisions", runRevisionsCommand, nullptr, writeRevisionsUsage},
+        {"seam-preview", runSeamPreviewCommand, nullptr, writeSeamPreviewUsage},
+        {"target", runTargetCommand, nullptr, writeTargetUsage},
+        {"tension-rank", runTensionRankCommand, nullptr, writeTensionRankUsage},
+        // options in commandOptions()
+        {"generate", nullptr, cmdGenerate, nullptr},
+        {"validate", nullptr, cmdValidate, nullptr},
+        {"analyze", nullptr, cmdAnalyze, nullptr},
+        {"render", nullptr, cmdRender, nullptr},
+        {"export", nullptr, cmdExport, nullptr},
+        {"score-check", nullptr, cmdScoreCheck, nullptr},
+        {"av", nullptr, cmdAv, nullptr},
+        {"midi-export", nullptr, cmdMidiExport, nullptr},
+        {"export-guided", nullptr, cmdExportGuided, nullptr},
+        {"occurrences", nullptr, cmdOccurrences, nullptr},
+        {"suggest", nullptr, runSuggestCommand, nullptr},
+        {"events", nullptr, [](const Args& a) { return mg::cli::runEvents(a.positional, a.opts); }, nullptr},
+        {"chart-morph", nullptr, [](const Args& a) { return cmdChartWrite(a, true); }, nullptr},
+        {"chart-write", nullptr, [](const Args& a) { return cmdChartWrite(a); }, nullptr},
+        {"chart-extract", nullptr, cmdChartExtract, nullptr},
+        {"chart-replace", nullptr, cmdChartReplace, nullptr},
+        {"chart-import", nullptr, cmdChartImport, nullptr},
+        {"delivery-audit", nullptr, cmdDeliveryAudit, nullptr},
+        {"chart", nullptr, [](const Args& a) { return runChartCommand(a.positional, a.opts); }, nullptr},
+        {"chart-patch-profile", nullptr, cmdChartPatchProfile, nullptr},
+        {"shape", nullptr, cmdShape, nullptr},
+        {"beat-feel", nullptr, cmdBeatFeel, nullptr},
+        {"bass-lag", nullptr, cmdBassLag, nullptr},
+        {"part-clip", nullptr, cmdPartClip, nullptr},
+        {"kick-lock", nullptr, cmdKickLock, nullptr},
+        {"harmonize", nullptr, cmdHarmonize, nullptr},
+        {"restyle", nullptr, cmdRestyle, nullptr},
+        {"song-from-source", nullptr, cmdSongFromSource, nullptr},
+        {"batch", nullptr, cmdBatch, nullptr},
+        {"campaign", nullptr, cmdCampaign, nullptr},
+        {"reproduce", nullptr, cmdReproduce, nullptr},
+        {"catalog", nullptr, cmdCatalog, nullptr},
+        {"presets", nullptr, cmdPresets, nullptr},
+        {"aliases", nullptr, cmdAliases, nullptr},
+        {"pipeline", nullptr, cmdPipeline, nullptr},
+        {"strategies", nullptr, cmdStrategies, nullptr},
+        {"preview", nullptr, cmdPreview, nullptr},
+        {"additive-compare", nullptr, cmdAdditiveCompare, nullptr},
+    };
+    return all;
+}
+
+const CliCommand* findCliCommand(const std::string& name) {
+    for (const auto& c : cliCommands())
+        if (name == c.name) return &c;
+    return nullptr;
+}
+
+std::string generalHelp() {
+    std::string text = usageText();
+    for (const auto& c : cliCommands()) {
+        const std::string line = std::string("  midigenesis ") + c.name + " ";
+        if (text.find("\n" + line) == std::string::npos) text += line + "...   (run: midigenesis " + c.name + " --help)\n";
+    }
+    return text;
+}
+
+// MG-4144: asked before anything else, so help never does what the rest of the line says. True: the help was printed.
+// An unknown command stays a wrong call.
+bool printedHelp(int argc, char** argv) {
+    std::vector<std::string> words(argv + 1, argv + argc);
+    const auto first = std::find_if(words.begin(), words.end(), [](const std::string& w) { return w != "--help" && w != "-h"; });
+    const std::string name = first == words.end() ? "" : *first;
+    const auto table = commandOptions().find(name);
+    const bool asked = takeHelp(words, 0, [&](const std::string& option) {
+        return table != commandOptions().end() && table->second.valued.count(option) > 0;
+    });
+    if (!asked) return false;
+    if (name.empty() || name == "--version") {
+        std::cout << generalHelp();
+        return true;
+    }
+    const CliCommand* command = findCliCommand(name);
+    if (!command) return false;
+    if (command->writeUsage) command->writeUsage(std::cout);
+    else std::cout << commandUsage(name);
+    return true;
+}
+
 int runMain(int argc, char** argv);
 }  // namespace
 
 int main(int argc, char** argv) {
+    if (printedHelp(argc, argv)) return 0;
     const int rc = runMain(argc, argv);
     if (rc == 0) sayPrivateParts(argc, argv);
     return rc;
@@ -3914,203 +4089,23 @@ int runMain(int argc, char** argv) {
         if (const std::string twice = cli::firstRepeatedOption(words, 2, repeatable); !twice.empty())
             return fail(2, cli::repeatedOptionMessage(twice, command) + " (run midigenesis without arguments for the usage)");
     }
-    if (cmd == "experiment") return runExperiment(argc, argv);
-    if (cmd == "factory" && argc == 3 && (std::string(argv[2]) == "--help" || std::string(argv[2]) == "-h")) {
-        // Asking for help is no error: the batch runner's usage (with the text about a restart, MG-4397) and the usage of
-        // brief, pool, record, ... (MG-3653), both on stdout, exit 0. `factory` alone is still a usage error (exit 2).
-        const int rc = mg::cli::runFactoryCommand(std::vector<std::string>{"--help"}, std::cout, std::cerr, mg::cli::mockOnlyRoutes());
-        writeFactoryToolUsage(std::cout);
-        return rc;
-    }
-    if (cmd == "factory" && argc >= 3 && mg::cli::isFactoryBatchCommand(argv[2])) {
-        // MG-3656: the song factory batch runner (mock route here; cli in midigenesis_ws). Other factory commands
-        // (brief, pool, record, ...) go to MG-3653's runFactoryCommand below.
-        std::vector<std::string> rest(argv + 2, argv + argc);
-        mg::cli::setFactoryProgram(mg::pathFromUtf8(argv[0]));  // MG-3679: hashed into the run envelope
-        return mg::cli::runFactoryCommand(rest, std::cout, std::cerr, mg::cli::mockOnlyRoutes());
-    }
-    if (cmd == "review-stdio") {  // MG-3698: the review stdio adapter's listing and argument checks
-        return mg::cli::runReviewStdioCommand(std::vector<std::string>(argv + 2, argv + argc));
-    }
-    if (cmd == "envelope") {  // MG-3679: envelope write | check | pool
-        std::vector<std::string> rest(argv + 2, argv + argc);
-        return mg::cli::runEnvelopeCommand(rest, std::cout, std::cerr);
-    }
     if (cmd == "--version") return runVersionCommand(argc, argv);
-    if (cmd == "mgl") {
-        try {
-            return runMglCommand(argc, argv);
-        } catch (const std::exception& e) {
-            return fail(2, std::string("invalid argument: ") + e.what());
-        }
-    }
-    if (cmd == "nollm") {  // MG-3674: nollm generate | run
-        try {
-            return runNollmCommand(argc, argv);
-        } catch (const std::exception& e) {
-            return fail(2, std::string("invalid argument: ") + e.what());
-        }
-    }
-    if (cmd == "factory") {  // MG-3653: factory brief | pool | check-pool | record ...; MG-3657: post | state | deliver | binding-check
-        try {
-            const std::string sub = argc > 2 ? argv[2] : "";
-            if (sub == "post" || sub == "state" || sub == "takes" || sub == "deliver" || sub == "binding-check" || sub == "parity" || sub == "reprove" || sub == "provenance")
-                return runFactoryPostCommand(argc, argv);
-            return runFactoryCommand(argc, argv);
-        } catch (const std::exception& e) {
-            return fail(2, std::string("invalid argument: ") + e.what());
-        }
-    }
-    if (cmd == "judge") {
-        try {
-            return runJudgeCommand(argc, argv);
-        } catch (const std::exception& e) {
-            return fail(2, std::string("invalid argument: ") + e.what());
-        }
-    }
-    if (cmd == "seam-preview") {
-        try {
-            return runSeamPreviewCommand(argc, argv);
-        } catch (const std::exception& e) {
-            return fail(2, std::string("invalid argument: ") + e.what());
-        }
-    }
-    if (cmd == "replies") {
-        try {
-            return runRepliesCommand(argc, argv);
-        } catch (const std::exception& e) {
-            return fail(3, std::string("the run folder can't be read: ") + e.what());
-        }
-    }
-    if (cmd == "tension-rank") {
-        try {
-            return runTensionRankCommand(argc, argv);
-        } catch (const std::exception& e) {
-            return fail(2, std::string("invalid argument: ") + e.what());
-        }
-    }
-    if (cmd == "adherence") {
-        try {
-            return runAdherenceCommand(argc, argv);
-        } catch (const std::exception& e) {
-            return fail(2, std::string("invalid argument: ") + e.what());
-        }
-    }
-    if (cmd == "recipes") {
-        try {
-            return runRecipesCommand(argc, argv);
-        } catch (const std::exception& e) {
-            return fail(2, std::string("invalid argument: ") + e.what());
-        }
-    }
-    if (cmd == "lanes") {
-        try {
-            return runLanesCommand(argc, argv);
-        } catch (const std::exception& e) {
-            return fail(2, std::string("invalid argument: ") + e.what());
-        }
-    }
-    if (cmd == "lifecycle") {
-        try {
-            return runLifecycleCommand(argc, argv);
-        } catch (const std::exception& e) {
-            return fail(2, std::string("invalid argument: ") + e.what());
-        }
-    }
-    if (cmd == "revisions") {
-        try {
-            return runRevisionsCommand(argc, argv);
-        } catch (const std::exception& e) {
-            return fail(2, std::string("invalid argument: ") + e.what());
-        }
-    }
-    if (cmd == "memory") {
-        try {
-            return runMemoryCommand(argc, argv);
-        } catch (const std::exception& e) {
-            return fail(2, std::string("invalid argument: ") + e.what());
-        }
-    }
-    if (cmd == "listen") {
-        try {
-            return runListenCommand(argc, argv);
-        } catch (const std::exception& e) {
-            return fail(2, std::string("invalid argument: ") + e.what());
-        }
-    }
-    if (cmd == "target") {
-        try {
-            return runTargetCommand(argc, argv);
-        } catch (const std::exception& e) {
-            return fail(2, std::string("invalid argument: ") + e.what());
-        }
-    }
-    if (cmd == "--help" || cmd == "-h") {  // MG-3750: asked-for help is not an error
-        std::cout << usageText();
-        return 0;
-    }
-    const auto& tables = commandOptions();
-    const auto table = tables.find(cmd);
-    if (table == tables.end()) return usage();
-    const auto parsed = cli::parseOptions(std::vector<std::string>(argv, argv + argc), 2, table->second, cmd);
-    if (!parsed.error.empty()) return fail(2, parsed.error + " (run midigenesis " + cmd + " --help for the usage)");
-    if (parsed.help) {  // MG-3750: this command's block only
-        std::cout << commandUsage(cmd);
-        return 0;
-    }
-    static const std::set<std::string> listed{"chart-extract", "chart-write", "chart-morph", "chart-replace", "chart",
-                                              "occurrences", "midi-export", "analyze"};
-    if (listed.count(cmd)) usageCommand() = cmd;
-    if (cmd == "generate" && !parsed.positional.empty()) return fail(2, "generate takes no file argument (got '" + parsed.positional[0] + "'); options are written --name VALUE");
-    Args a = toArgs(parsed);
-    if (const auto clash = commandClash(cmd, a); !clash.empty()) return fail(2, clash);  // MG-4755
-    if (const auto why = midiOverSongFile(cmd, a); !why.empty()) return fail(2, why);    // MG-5327
+    const CliCommand* command = findCliCommand(cmd);
+    if (!command) return usage();
     try {
-        if (cmd == "generate") return cmdGenerate(a);
-        if (cmd == "validate") return cmdValidate(a);
-        if (cmd == "analyze") return cmdAnalyze(a);
-        if (cmd == "render") return cmdRender(a);
-        if (cmd == "export") return cmdExport(a);
-        if (cmd == "score-check") return cmdScoreCheck(a);
-        if (cmd == "av") return cmdAv(a);
-        if (cmd == "midi-export") return cmdMidiExport(a);
-        if (cmd == "export-guided") return cmdExportGuided(a);
-        if (cmd == "occurrences") return cmdOccurrences(a);
-        if (cmd == "suggest") {
-            if (a.has("batch")) return a.positional.empty() ? runSuggest("", a.opts) : usage();
-            if (a.has("score-batch")) return runSuggest(a.positional.empty() ? "" : a.positional[0], a.opts);  // MG-3641
-            return a.positional.size() == 1 ? runSuggest(a.positional[0], a.opts) : usage();
-        }
-        if (cmd == "events") return mg::cli::runEvents(a.positional, a.opts);  // stable note ids (F15/F16 follow-up)
-        if (cmd == "chart-morph") return cmdChartWrite(a, true);
-        if (cmd == "chart-write") return cmdChartWrite(a);
-        if (cmd == "chart-extract") return cmdChartExtract(a);
-        if (cmd == "chart-replace") return cmdChartReplace(a);
-        if (cmd == "chart-import") return cmdChartImport(a);
-        if (cmd == "delivery-audit") return cmdDeliveryAudit(a);
-        if (cmd == "chart") return runChartCommand(a.positional, a.opts);
-        if (cmd == "chart-patch-profile") return cmdChartPatchProfile(a);
-        if (cmd == "shape") return cmdShape(a);
-        if (cmd == "beat-feel") return cmdBeatFeel(a);
-        if (cmd == "bass-lag") return cmdBassLag(a);
-        if (cmd == "part-clip") return cmdPartClip(a);
-        if (cmd == "kick-lock") return cmdKickLock(a);
-        if (cmd == "harmonize") return cmdHarmonize(a);
-        if (cmd == "restyle") return cmdRestyle(a);
-        if (cmd == "song-from-source") return cmdSongFromSource(a);
-        if (cmd == "batch") return cmdBatch(a);
-        if (cmd == "campaign") return cmdCampaign(a);
-        if (cmd == "reproduce") return cmdReproduce(a);
-        if (cmd == "catalog") return cmdCatalog(a);
-        if (cmd == "presets") return cmdPresets(a);
-        if (cmd == "aliases") return cmdAliases(a);
-        if (cmd == "pipeline") return cmdPipeline(a);
-        if (cmd == "strategies") return cmdStrategies(a);
-        if (cmd == "preview") return cmdPreview(a);
-        if (cmd == "additive-compare") return cmdAdditiveCompare(a);
+        if (command->run) return command->run(argc, argv);
+        const auto parsed = cli::parseOptions(std::vector<std::string>(argv, argv + argc), 2, commandOptions().at(cmd), cmd);
+        if (!parsed.error.empty()) return fail(2, parsed.error + " (run midigenesis " + cmd + " --help for the usage)");
+        static const std::set<std::string> listed{"chart-extract", "chart-write", "chart-morph", "chart-replace", "chart",
+                                                  "occurrences", "midi-export", "analyze"};
+        if (listed.count(cmd)) usageCommand() = cmd;
+        if (cmd == "generate" && !parsed.positional.empty()) return fail(2, "generate takes no file argument (got '" + parsed.positional[0] + "'); options are written --name VALUE");
+        const Args a = toArgs(parsed);
+        if (const auto clash = commandClash(cmd, a); !clash.empty()) return fail(2, clash);  // MG-4755
+        if (const auto why = midiOverSongFile(cmd, a); !why.empty()) return fail(2, why);    // MG-5327
+        return command->runOptions(a);
     } catch (const std::exception& e) {
         return fail(2, std::string("invalid argument: ") + e.what());
     }
-    return usage();
 }
 }  // namespace

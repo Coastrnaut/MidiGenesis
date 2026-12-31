@@ -33,11 +33,15 @@
 #include "write_guard.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/help_request.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/option_number.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/written_folder.h"
+#include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/composer/album.h"
@@ -108,6 +112,14 @@ struct Args {
     }
 };
 
+// MG-4870: a whole-number option, its whole text or a usage refusal.
+Result<std::uint64_t> wholeOption(const Args& a, const std::string& name, std::uint64_t lowest = 0,
+                                  std::uint64_t highest = std::numeric_limits<std::uint64_t>::max()) {
+    auto n = readWhole("--" + name, a.get(name), lowest, highest);
+    if (!n.ok()) return Error{"ws.cli.usage", n.error().message};
+    return n;
+}
+
 // RP-178 F6-01/F6-02 (+F2-03): one option table per command (the usage lines name them). An unknown option, or a
 // value option without a value ("--out" at the end, "--title --json"), is refused with exit 2 before anything is
 // opened or written, naming the option and the near match when there is one.
@@ -121,7 +133,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"candidate", {{"id", "from", "branch", "note", "out"}, {"overwrite", "json"}}},  // MG-4145
         {"take-history", {{"task"}, {"json"}}},  // MG-2470
         {"validate", {{}, {"json"}}},
-        {"export", {{"out", "branch", "revision", "format"}, {"overwrite", "json", "compact"}}},
+        {"export", {{"out", "branch", "revision", "format", "ports"}, {"overwrite", "json", "compact"}}},
         {"create", {{"title"}, {"json"}}},
         {"backup", {{"label", "into"}, {"json"}}},
         {"restore", {{"into"}, {"json"}}},
@@ -222,8 +234,9 @@ int usage(std::ostream& o) {
          "      score as a child of a kept candidate; scope and locks are checked against it; the song is not changed)\n"
          "  midigenesis_ws take-history DIR [--task ID] [--json]   (every request of one AI task and its retries; without --task: the tasks)\n"
          "  midigenesis_ws validate DIR [--json]\n"
-         "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]\n"
-         "                 (with --format the file name must end with that format's extension: .mid or .midi, .mgproj, .json)\n"
+         "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--ports N] [--overwrite] [--json]\n"
+         "                 (with --format the file name must end with that format's extension: .mid or .midi, .mgproj, .json;\n"
+         "                 --ports: a song from several MIDI ports as FILE-port1.mid, FILE-port2.mid and so on)\n"
          "  midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--compact] [--overwrite] [--json]   (the whole song in one file; --compact: DEFLATE entries, MG-3851)\n"
          "  midigenesis_ws backup DIR [--label TEXT] [--into FOLDER] [--json]   (a checked copy in DIR/backups, or in FOLDER)\n"
          "  midigenesis_ws restore BACKUP_FOLDER|FILE.mgarchive --into NEWDIR [--json]   (makes a new song; never replaces one)\n"
@@ -453,11 +466,9 @@ int cmdHistory(Ctx& c, const Args& a) {
     if (a.positional.size() != 1) return usage(c.err);
     std::size_t limit = 20;
     if (a.has("limit")) {
-        try {
-            limit = static_cast<std::size_t>(std::stoull(a.get("limit")));
-        } catch (...) {
-            return refuse(c, {"ws.cli.usage", "--limit must be a number from 1 to 1000"}, kExitUsage);
-        }
+        const auto n = wholeOption(a, "limit", 1, 1000);
+        if (!n.ok()) return refuse(c, n.error(), kExitUsage);
+        limit = static_cast<std::size_t>(n.value());
     }
     auto store = openReadOnly(a.positional[0]);
     if (!store.ok()) return refuse(c, store.error());
@@ -764,7 +775,12 @@ int cmdValidate(Ctx& c, const Args& a) {
 // One way: `target` is `dir` or lies inside it (import and restore, which never replace a folder, and the first export
 // check). MG-4721: the shared mg::isInsideDir with the case rule of mg::overlapsDir (links resolved, case ignored on
 // Windows and wherever the drive ignores it or cannot tell).
-bool insideDir(const fs::path& target, const fs::path& dir) { return mg::isInsideDir(target, dir, mg::overlapCaseRule(target, dir)); }
+// MG-4870: names that differ are asked by the folders themselves (a network path, a mapped drive); a place that cannot be examined counts as inside.
+SameFile placeIn(const fs::path& target, const fs::path& dir) { return mg::compareInside(target, dir, mg::overlapCaseRule(target, dir)); }
+bool insideDir(const fs::path& target, const fs::path& dir) { return placeIn(target, dir) != SameFile::No; }
+Error insideError(const std::string& target, const std::string& dir, const std::string& inside) {
+    return {"ws.cli.inside_workspace", placeText(placeIn(pathFromUtf8(target), pathFromUtf8(dir)), pathFromUtf8(target), inside)};
+}
 
 // MG-4721: an export target that holds the workspace (DIR lies inside it) is refused like one inside it.
 bool holdsDir(const fs::path& target, const fs::path& dir) { return mg::overlapsDir(target, dir) && !insideDir(target, dir); }
@@ -941,6 +957,13 @@ int cmdExport(Ctx& c, const Args& a) {
         return refuse(c, {"ws.cli.usage", "an archive holds the whole song with every version; leave out --branch and --revision"}, kExitUsage);
     if (a.has("compact") && format != "archive")  // MG-3851
         return refuse(c, {"ws.cli.usage", "--compact applies only to a whole-song archive (.mgarchive)"}, kExitUsage);
+    std::uint64_t ports = 1;  // MG-4868
+    if (a.has("ports")) {
+        if (format != "mid") return refuse(c, {"ws.cli.usage", "--ports is for a MIDI file (--format mid)"}, kExitUsage);
+        auto n = wholeOption(a, "ports", 1, 32);
+        if (!n.ok()) return refuse(c, n.error(), kExitUsage);
+        ports = n.value();
+    }
     if (format == "archive" && lowerExt(target) != kArchiveExtension)
         return refuse(c, {"ws.cli.usage", "the name of an archive must end with .mgarchive"}, kExitUsage);
     if (a.has("format")) {  // MG-1787: the name must end with one of the format's own extensions; checked before any disk access
@@ -957,15 +980,14 @@ int cmdExport(Ctx& c, const Args& a) {
     }
     std::error_code ec;
     if (insideDir(target, pathFromUtf8(dir)))
-        return refuse(c, {"ws.cli.inside_workspace",
-                          "exports are copies and are never written inside the workspace directory; choose a path outside it"});
+        return refuse(c, insideError(pathToUtf8(target), dir, "exports are copies and are never written inside the workspace directory; choose a path outside it"));
     if (insideById(target, pathFromUtf8(dir)))  // MG-4721 FR-006: inside through another path
         return refuse(c, {"ws.cli.inside_workspace",
                           "exports are copies and are never written inside the workspace directory; choose a path outside it"});
     if (holdsDir(target, pathFromUtf8(dir)) || holdsById(target, pathFromUtf8(dir)))  // MG-4721 FR-006 (owner wording)
         return refuse(c, {"ws.cli.inside_workspace", "the target holds the workspace; choose a path outside it. Nothing was written"});
-    if (fs::exists(target, ec) && !a.has("overwrite"))
-        return refuse(c, {"ws.cli.exists", "the target file already exists and was not changed; pass --overwrite to replace it"});
+    const auto exists = [&] { return refuse(c, {"ws.cli.exists", "the target file already exists and was not changed; pass --overwrite to replace it"}); };
+    if (ports == 1 && fs::exists(target, ec) && !a.has("overwrite")) return exists();  // with more ports the names are known below
     const fs::path parent = fs::absolute(target, ec).parent_path();
     if (!fs::is_directory(parent, ec)) return refuse(c, {"ws.cli.io", "the target folder does not exist; create it first"});
     if (format == "archive") return exportWholeSong(c, dir, target, a.has("overwrite"), a.has("compact"));
@@ -988,22 +1010,65 @@ int cmdExport(Ctx& c, const Args& a) {
     snap->envelope.score = withPresentPrivateMarks(std::move(snap->envelope.score), marks);
     const Composition& score = snap->envelope.score;
 
+    // MG-4868: in one file, parts from different MIDI ports of the source file would share a channel, so such a song goes through
+    // the channel plan of `midigenesis export`: one file per port, or a refusal. Parts that all come from one port need no plan.
+    std::set<int> sourcePorts;
+    for (const Track& t : score.tracks) sourcePorts.insert(t.sourcePort > 0 && t.channel == t.sourceChannel ? t.sourcePort : 0);
+    std::vector<exporter::PlannedFile> portFiles;
+    if (format == "mid" && sourcePorts.size() > 1) {
+        exporter::PlannedExportOptions po;
+        po.ports = static_cast<int>(ports);
+        auto planned = exporter::exportMidiPlanned(score, pathToUtf8(target), po);
+        if (!planned.ok()) {
+            Error e = planned.error();
+            po.ports = 32;
+            if (const auto wide = exporter::exportMidiPlanned(score, pathToUtf8(target), po); wide.ok())
+                e.message += "; --ports " + std::to_string(wide->plan.ports) + " writes one file for each port";
+            return refuse(c, e, kExitExport);
+        }
+        portFiles = std::move(planned->files);
+        std::vector<std::string> names;
+        for (const auto& f : portFiles) {
+            if (insideDir(pathFromUtf8(f.name), pathFromUtf8(dir)))
+                return refuse(c, insideError(f.name, dir, "exports are copies and are never written inside the workspace directory; choose a path outside it"));
+            names.push_back(f.name);
+        }
+        if (const auto there = existingFiles(names); !there.empty() && !a.has("overwrite")) {
+            std::string list;
+            for (const auto& n : there) list += (list.empty() ? "" : ", ") + pathToUtf8(pathFromUtf8(n).filename());
+            return refuse(c, {"ws.cli.exists", "already there: " + list + "; nothing was written; pass --overwrite to replace"});
+        }
+    }
+    if (portFiles.empty() && ports > 1 && fs::exists(target, ec) && !a.has("overwrite")) return exists();
+
     std::string bytes;
+    std::uint64_t written = 0;  // bytes of all files
     midi::SmfExportReport midiReport;  // MG-830: rewrites and approximated keys of a .mid export (stderr and --json)
     if (format == "mgproj") {
         bytes = projectText(score);
         if (auto st = checkProjectText(bytes); !st.ok()) return refuse(c, st.error(), kExitExport);  // MG-4922
     } else if (format == "json") {
         bytes = toJson(score).dump();  // the canonical score bytes of the version (hash = its score hash)
-    } else {
+    } else if (portFiles.empty()) {
         const auto smf = midi::writeSmf(midi::compositionToSmf(score, midi::SmfExportVersion::V3, &midiReport));
         bytes.assign(smf.begin(), smf.end());
     }
-    if (bytes.empty()) return refuse(c, {"ws.cli.export", "the export produced no data; nothing was written"}, kExitExport);
+    if (bytes.empty() && portFiles.empty()) return refuse(c, {"ws.cli.export", "the export produced no data; nothing was written"}, kExitExport);
     // Temporary sibling + rename: an interrupted export never leaves a partial target (no .bak copy).
-    if (auto s = writeTextAtomic(pathToUtf8(target), bytes, false); !s.ok())
-        return refuse(c, {"ws.cli.io", s.error().message + "; the workspace was not changed"}, kExitIo);
-    exporter::printMidiExportReport(c.err, pathToUtf8(target.filename()), midiReport);  // MG-830 (nothing when empty)
+    if (portFiles.empty()) {
+        if (auto s = writeTextAtomic(pathToUtf8(target), bytes, false); !s.ok())
+            return refuse(c, {"ws.cli.io", s.error().message + "; the workspace was not changed"}, kExitIo);
+        written = bytes.size();
+        exporter::printMidiExportReport(c.err, pathToUtf8(target.filename()), midiReport);  // MG-830 (nothing when empty)
+    } else {
+        std::vector<FileToWrite> set;
+        for (const auto& f : portFiles) {
+            set.push_back({f.name, std::string(f.bytes.begin(), f.bytes.end())});
+            written += f.bytes.size();
+        }
+        if (auto s = writeFilesTogether(set); !s.ok()) return refuse(c, {"ws.cli.io", s.error().message + "; the workspace was not changed"}, kExitIo);
+        for (const auto& f : portFiles) exporter::printMidiExportReport(c.err, pathToUtf8(pathFromUtf8(f.name).filename()), f.midiReport);
+    }
     const std::string note = privateFileNote(marks);
     if (!note.empty()) c.err << "private_parts: " << note << "\n";
     // MG-4292: each muted part written into the .mid file (this command has no --exclude-muted).
@@ -1018,8 +1083,19 @@ int cmdExport(Ctx& c, const Args& a) {
         j["revision"] = snap->revision.id.str();
         j["scoreHash"] = snap->revision.scoreHash;
         j["format"] = format;
-        j["bytes"] = Json(static_cast<std::uint64_t>(bytes.size()));
-        if (format == "mid") j["export_report"] = exporter::midiExportReportJson(midiReport);  // MG-830
+        j["bytes"] = Json(written);
+        if (!portFiles.empty()) {  // MG-4868: one entry per port, each with its own report
+            Json files = Json::array();
+            for (const auto& f : portFiles) {
+                Json one = Json::object();
+                one["file"] = f.name;
+                one["port"] = Json(static_cast<std::int64_t>(f.port + 1));
+                one["bytes"] = Json(static_cast<std::uint64_t>(f.bytes.size()));
+                one["export_report"] = exporter::midiExportReportJson(f.midiReport);
+                files.push(std::move(one));
+            }
+            j["files"] = std::move(files);
+        } else if (format == "mid") j["export_report"] = exporter::midiExportReportJson(midiReport);  // MG-830
         if (!note.empty()) j["private_parts"] = note;
         if (!muted.empty()) {
             Json m = Json::array();
@@ -1030,7 +1106,9 @@ int cmdExport(Ctx& c, const Args& a) {
     } else {
         for (const auto& line : muted) c.out << "muted_part: " << line << "\n";
         c.out << "exported version #" << snap->revision.sequence << " " << snap->revision.id.str() << " as " << format << " ("
-              << bytes.size() << " bytes)\n";
+              << written << " bytes)\n";
+        for (const auto& f : portFiles)
+            c.out << "port " << f.port + 1 << ": " << pathToUtf8(pathFromUtf8(f.name).filename()) << " (" << f.bytes.size() << " bytes)\n";
     }
     return kExitOk;
 }
@@ -1173,7 +1251,7 @@ int cmdRestore(Ctx& c, const Args& a) {
                                           "folders inside its backups folder. Nothing was created"},
                       kExitUsage);
     if (folder && insideDir(pathFromUtf8(into), from))
-        return refuse(c, {"ws.cli.inside_workspace", "a song is never restored into its backup folder; choose a path outside it"}, kExitRefused);
+        return refuse(c, insideError(into, source, "a song is never restored into its backup folder; choose a path outside it"), kExitRefused);
 
     if (!fs::exists(pathFromUtf8(into), ec) && insideAnySong(pathFromUtf8(into)))
         return refuse(c, {"ws.cli.inside_workspace", "a song is never restored inside the folder of a song; choose a path outside it"}, kExitRefused);
@@ -1292,6 +1370,7 @@ int cmdCreate(Ctx& c, const Args& a) {
     if (a.positional.size() != 1 || !a.has("title")) return usage(c.err);
     const std::string dir = a.positional[0];
     const fs::path p = pathFromUtf8(dir);
+    if (const std::string changed = nameTheSystemChanges(p); !changed.empty()) return refuse(c, {"ws.cli.name", changedNameText(changed)});  // MG-4869
     std::error_code ec;
     if (fs::exists(p, ec)) {
         if (!fs::is_directory(p, ec)) return refuse(c, {"ws.cli.exists", "the path exists and is not a directory; nothing was changed"});
@@ -1326,13 +1405,9 @@ std::optional<std::uint64_t> freeBytesAt(const std::string& dir) {
 
 Result<std::uint64_t> minFreeFrom(const Args& a) {
     if (!a.has("min-free-mb")) return kDefaultMinFreeBytes;
-    try {
-        const auto mb = std::stoull(a.get("min-free-mb"));
-        if (mb > (1ull << 30)) throw std::out_of_range("too large");
-        return static_cast<std::uint64_t>(mb) * 1024ull * 1024ull;
-    } catch (...) {
-        return Result<std::uint64_t>::fail("ws.cli.usage", "--min-free-mb must be a number of MiB");
-    }
+    const auto mb = wholeOption(a, "min-free-mb", 0, 1ull << 30);
+    if (!mb.ok()) return mb.error();
+    return mb.value() * 1024ull * 1024ull;
 }
 
 // MG-4050: the write guard's facts and recheck (integrity plus the full history check; a refusal for damage names the
@@ -1481,13 +1556,13 @@ int cmdImport(Ctx& c, const Args& a) {
     if (a.positional.size() > 1 || !a.has("into") || (a.positional.empty() && !a.has("journal"))) return usage(c.err);
     const std::string dir = a.get("into");
     const fs::path target = pathFromUtf8(dir);
+    if (const std::string changed = nameTheSystemChanges(target); !changed.empty())
+        return refuse(c, {"ws.cli.name", changedNameText(changed)});  // MG-4869
     std::uint64_t seed = 1;
     if (a.has("seed")) {
-        try {
-            seed = std::stoull(a.get("seed"));
-        } catch (...) {
-            return refuse(c, {"ws.cli.usage", "--seed must be a non-negative integer"}, kExitUsage);
-        }
+        const auto n = wholeOption(a, "seed");
+        if (!n.ok()) return refuse(c, n.error(), kExitUsage);
+        seed = n.value();
     }
     std::optional<LegacyFormat> format;
     if (!a.positional.empty()) {
@@ -1505,6 +1580,7 @@ int cmdImport(Ctx& c, const Args& a) {
                           kExitUsage);
     }
     midi::OpenOptions open{a.has("lenient"), a.has("estimate"), true, true, true};  // MG-3556 release velocity; MG-2742 missing EOT kept, defaults named
+    open.keepFileSounds = true;  // MG-4868
     if (a.has("role-reading")) {  // MG-4724: refused before the target is touched
         const auto reading = midi::parseRoleReading(a.get("role-reading"));
         if (!reading) return refuse(c, {"ws.cli.usage", "--role-reading must be program_v1 or program_v2"}, kExitUsage);
@@ -1516,7 +1592,7 @@ int cmdImport(Ctx& c, const Args& a) {
     if (a.has("journal")) sources.push_back(a.get("journal"));
     for (const auto& s : sources)
         if (sameOrInside(pathFromUtf8(s), target))
-            return refuse(c, {"ws.cli.inside_workspace", "a source lies inside the target directory; import into a new directory elsewhere"});
+            return refuse(c, insideError(s, pathToUtf8(target), "a source lies inside the target directory; import into a new directory elsewhere"));
     std::error_code ec;
     const bool existed = fs::exists(target, ec);
     if (existed && (!fs::is_directory(target, ec) || !fs::is_empty(target, ec)))
@@ -1664,7 +1740,7 @@ int cmdCandidateExport(Ctx& c, const Args& a) {
     const fs::path target = pathFromUtf8(a.get("out"));
     std::error_code ec;
     if (insideDir(target, pathFromUtf8(dir)))
-        return refuse(c, {"ws.cli.inside_workspace", "exports are copies and are never written inside the workspace directory; choose a path outside it"});
+        return refuse(c, insideError(pathToUtf8(target), dir, "exports are copies and are never written inside the workspace directory; choose a path outside it"));
     if (insideById(target, pathFromUtf8(dir)))  // MG-4721 FR-006: inside through another path
         return refuse(c, {"ws.cli.inside_workspace",
                           "exports are copies and are never written inside the workspace directory; choose a path outside it"});
@@ -1761,7 +1837,7 @@ int cmdReimport(Ctx& c, const Args& a) {
     if (a.positional.size() != 2 || (a.has("branch") && a.get("branch").empty())) return usage(c.err);
     const std::string dir = a.positional[0], file = a.positional[1];
     if (sameOrInside(pathFromUtf8(file), pathFromUtf8(dir)))
-        return refuse(c, {"ws.cli.inside_workspace", "the MIDI file lies inside the song's folder; save it elsewhere. Nothing was changed"});
+        return refuse(c, insideError(file, dir, "the MIDI file lies inside the song's folder; save it elsewhere. Nothing was changed"));
     auto opened = openExistingForWrite(dir, c.err);
     if (!opened.ok()) return refuse(c, opened.error());
     auto g = guardedStore(*opened->store, dir, a);
@@ -2022,12 +2098,9 @@ int cmdLibrary(Ctx& c, const std::vector<std::string>& args) {
     };
     int depth = 4;
     if (a.has("depth")) {
-        try {
-            depth = std::stoi(a.get("depth"));
-        } catch (...) {
-            depth = 0;
-        }
-        if (depth < 1 || depth > 8) return refuse(c, {"ws.cli.usage", "--depth must be 1..8"}, kExitUsage);
+        const auto n = wholeOption(a, "depth", 1, 8);
+        if (!n.ok()) return refuse(c, n.error(), kExitUsage);
+        depth = static_cast<int>(n.value());
     }
 
     if (verb == "rebuild") {
@@ -2116,13 +2189,9 @@ int cmdLibrary(Ctx& c, const std::vector<std::string>& args) {
     if (verb == "list") {
         std::vector<LibraryEntry> shown = idx.entries;
         if (a.has("recent")) {
-            std::size_t n = 10;
-            try {
-                n = static_cast<std::size_t>(std::stoul(a.get("recent")));
-            } catch (...) {
-                return refuse(c, {"ws.cli.usage", "--recent must be a number"}, kExitUsage);
-            }
-            shown = recentEntries(idx, n);
+            const auto n = wholeOption(a, "recent");
+            if (!n.ok()) return refuse(c, n.error(), kExitUsage);
+            shown = recentEntries(idx, static_cast<std::size_t>(n.value()));
         }
         if (c.json) {
             Json j = Json::object();
@@ -2294,6 +2363,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     }
     if (!error.empty()) return refuse(c, {"ws.cli.usage", error}, kExitUsage);
     if (a.positional.size() != 1) return albumUsage(c.err);
+    if (auto minFree = minFreeFrom(a); !minFree.ok()) return refuse(c, minFree.error(), kExitUsage);  // MG-4870
     const std::string dir = a.positional[0];
     c.dir = dir;  // MG-4114: a damage refusal names the version
     const bool write = verb == "set" || verb == "add-track" || (verb == "sequence" && a.has("apply"));
@@ -2303,6 +2373,12 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     std::unique_ptr<platform::NamedProcessLock> exportLock;  // MG-4458: held to the end of the command
     std::vector<fs::path> leftovers;                         // MG-4458 FR-001
     std::string restored;                                    // MG-4458 FR-002
+    std::uint64_t seed = 1;  // add-track; a bad number is refused before anything is opened (MG-4870)
+    if (a.has("seed")) {
+        const auto n = wholeOption(a, "seed");
+        if (!n.ok()) return refuse(c, n.error(), kExitUsage);
+        seed = n.value();
+    }
     if (verb == "export") {  // refuse a bad target before opening anything
         if (!a.has("out")) return albumUsage(c.err);
         const fs::path target = albumTarget(a.get("out"));
@@ -2310,7 +2386,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         if (target.empty())  // MG-4721 FR-002 (owner wording)
             return refuse(c, {"ws.cli.usage", "the target must name a folder, not the root of a drive; nothing was changed"}, kExitUsage);
         if (insideDir(target, pathFromUtf8(dir)) || insideById(target, pathFromUtf8(dir)))
-            return refuse(c, {"ws.cli.inside_workspace", "exports are copies and are never written inside the workspace directory; choose a folder outside it"});
+            return refuse(c, insideError(pathToUtf8(target), dir, "exports are copies and are never written inside the workspace directory; choose a folder outside it"));
         if (holdsDir(target, pathFromUtf8(dir)) || holdsById(target, pathFromUtf8(dir)))  // MG-4721 FR-001 (owner wording)
             return refuse(c, {"ws.cli.inside_workspace", "the target folder holds the workspace; an export never replaces the folder of the song it "
                                                          "exports, so choose a folder outside it. Nothing was changed"});
@@ -2453,14 +2529,6 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     if (verb == "add-track") {
         if (auto x = needAlbum()) return *x;
         if (!a.has("mgl") || !a.has("id") || !a.has("base")) return albumUsage(c.err);
-        std::uint64_t seed = 1;
-        if (a.has("seed")) {
-            try {
-                seed = std::stoull(a.get("seed"));
-            } catch (...) {
-                return refuse(c, {"ws.cli.usage", "--seed must be a number"}, kExitUsage);
-            }
-        }
         auto read = readLegacy(a.get("mgl"), LegacyFormat::Mgl, seed, gen::EngineMode::Default, gen::EngineFamily::Declared, {}, !a.has("no-guard-pad-bass"));  // MG-1544
         if (!read.ok()) return refuse(c, read.error());
         const RevisionEnvelope& env = read->envelope;
@@ -2809,6 +2877,25 @@ int cmdCompose(Ctx& c, const Args& a) {
             return refuse(c, {"ws.cli.usage", "--time-limit takes whole seconds from 1 to 604800; nothing was written"}, kExitUsage);
         o.budget.maxWallMs = static_cast<std::int64_t>(seconds) * 1000;
     }
+    // MG-4870: every number is read whole before the brief, the song or any file is opened.
+    std::optional<std::uint64_t> seed;
+    std::optional<double> tempo;
+    if (a.has("seed")) {
+        const auto n = wholeOption(a, "seed");
+        if (!n.ok()) return refuse(c, n.error(), kExitUsage);
+        seed = n.value();
+    }
+    if (a.has("tempo")) {
+        const auto t = readNumber("--tempo", a.get("tempo"));
+        if (!t.ok()) return refuse(c, {"ws.cli.usage", t.error().message}, kExitUsage);
+        if (!(t.value() >= 40 && t.value() <= 200)) return refuse(c, {"ws.cli.usage", "--tempo must lie in 40..200 BPM (got '" + a.get("tempo") + "')"}, kExitUsage);  // the composer's limits
+        tempo = t.value();
+    }
+    if (a.has("rounds")) {
+        const auto n = wholeOption(a, "rounds", 0, static_cast<std::uint64_t>(orch::kMaxWorkflowCritiqueRounds));
+        if (!n.ok()) return refuse(c, n.error(), kExitUsage);
+        o.critiqueRounds = static_cast<int>(n.value());
+    }
     gen::ComposeRequest req = orch::referenceStudyRequest();
     const bool custom = a.has("preset") || a.has("seed") || a.has("tempo") || a.has("key") || a.has("form") || a.has("title") || a.has("brief");
     // MG-1399: a song written from a brief has its own title; only the reference study itself keeps the reference title.
@@ -2823,8 +2910,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         auto brief = briefOption(a.get("brief"));
         if (!brief.ok()) return refuse(c, brief.error(), kExitUsage);
         // --preset and --tempo win over the brief, but keep what else it states; the tempo also sets how many bars its length takes.
-        if (a.has("tempo"))
-            if (const double t = std::strtod(a.get("tempo").c_str(), nullptr); t >= 40 && t <= 200) brief.value().tempo = t;
+        if (tempo) brief.value().tempo = *tempo;
         auto request = composer::requestFromBrief(brief.value(), req.seed, a.has("preset") ? a.get("preset") : std::string(), &tempoNote);
         if (!request.ok()) return refuse(c, request.error(), kExitUsage);
         req = std::move(request).take();
@@ -2836,46 +2922,35 @@ int cmdCompose(Ctx& c, const Args& a) {
     } else if (custom) {
         if (auto p = gen::findPreset(a.has("preset") ? a.get("preset") : req.preset); p.ok()) title = p.value().name + " song";
     }
-    try {
-        if (a.has("preset") && !a.has("brief")) {
-            req.preset = a.get("preset");
-            req.roles.clear();
-            req.strategyOverride.clear();
-            req.tempo.reset();
-            req.key.reset();
-            if (auto gp = gen::findGenreProfile(req.preset)) {
-                const auto pr = gen::profileRequest(gp.value(), req.seed);
-                req.meterNumerator = pr.meterNumerator;
-                req.meterDenominator = pr.meterDenominator;
-            } else {
-                req.meterNumerator = 4;
-                req.meterDenominator = 4;
-            }
+    if (a.has("preset") && !a.has("brief")) {
+        req.preset = a.get("preset");
+        req.roles.clear();
+        req.strategyOverride.clear();
+        req.tempo.reset();
+        req.key.reset();
+        if (auto gp = gen::findGenreProfile(req.preset)) {
+            const auto pr = gen::profileRequest(gp.value(), req.seed);
+            req.meterNumerator = pr.meterNumerator;
+            req.meterDenominator = pr.meterDenominator;
+        } else {
+            req.meterNumerator = 4;
+            req.meterDenominator = 4;
         }
-        if (a.has("seed")) req.seed = std::stoull(a.get("seed"));
-        if (a.has("tempo")) {
-            const double t = std::stod(a.get("tempo"));
-            if (!(t >= 40 && t <= 200)) return refuse(c, {"ws.cli.usage", "--tempo must lie in 40..200 BPM"}, kExitUsage);  // the composer's limits
-            req.tempo = t;
-        }
-        if (a.has("key")) {
-            const std::string k = a.get("key");
-            const auto colon = k.find(':');
-            auto tonic = theory::pitchClassFromName(k.substr(0, colon));
-            if (!tonic.ok()) return refuse(c, {"ws.cli.usage", "--key must be NOTE[:scale], e.g. D:minor"}, kExitUsage);
-            req.key = KeySignature{tonic.value(), colon == std::string::npos ? "major" : k.substr(colon + 1)};
-        }
-        if (a.has("form")) {
-            req.form = a.get("form");
-            req.sections.clear();
-        }
-        req.title = a.has("title") ? a.get("title") : title;
-        if (a.has("rounds")) o.critiqueRounds = std::stoi(a.get("rounds"));
-    } catch (const std::exception&) {
-        return refuse(c, {"ws.cli.usage", "--seed, --tempo and --rounds take numbers"}, kExitUsage);
     }
-    if (o.critiqueRounds < 0 || o.critiqueRounds > orch::kMaxWorkflowCritiqueRounds)
-        return refuse(c, {"ws.cli.usage", "--rounds must lie in 0..3"}, kExitUsage);
+    if (seed) req.seed = *seed;
+    if (tempo) req.tempo = *tempo;
+    if (a.has("key")) {
+        const std::string k = a.get("key");
+        const auto colon = k.find(':');
+        auto tonic = theory::pitchClassFromName(k.substr(0, colon));
+        if (!tonic.ok()) return refuse(c, {"ws.cli.usage", "--key must be NOTE[:scale], e.g. D:minor"}, kExitUsage);
+        req.key = KeySignature{tonic.value(), colon == std::string::npos ? "major" : k.substr(colon + 1)};
+    }
+    if (a.has("form")) {
+        req.form = a.get("form");
+        req.sections.clear();
+    }
+    req.title = a.has("title") ? a.get("title") : title;
     if (custom) o.request = req;
     const std::string dir = a.positional[0];
     auto opened = openExistingForWrite(dir, c.err);
@@ -3197,9 +3272,37 @@ std::function<void(ws::SqliteOptions&)>& readOnlyOpenHookForTest() {
     return hook;
 }
 
+namespace {
+// MG-4144: asked before anything else, so help never does what the rest of the line says. True: the help was printed. An
+// unknown command stays a wrong call. `studio` asks the same question for its own pages.
+bool printedHelp(const std::vector<std::string>& args, std::ostream& out) {
+    std::vector<std::string> names;  // the command and, for library and album, its verb
+    for (const auto& w : args)
+        if (w != "--help" && w != "-h" && names.size() < 2) names.push_back(w);
+    names.resize(2);
+    const OptionTable* table = optionTableFor(names[0], names[1]);
+    std::vector<std::string> words = args;
+    if (!mg::takeHelp(words, 0, [&](const std::string& option) { return table && table->valued.count(option) > 0; })) return false;
+    if (names[0] == "factory") {
+        (void)mg::cli::runFactoryCommand({"--help"}, out, out, factoryHostRoutes(), factoryDetacher(), factoryUsageReader());
+        return true;
+    }
+    if (names[0] == "album") {
+        albumUsage(out);
+        return true;
+    }
+    if (!table && !names[0].empty() && names[0] != "library" && names[0] != "help" && names[0] != "--version") return false;
+    usage(out);
+    return true;
+}
+}  // namespace
+
 int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err, std::istream& in) {
     if (args.empty()) return usage(err);
-    const std::string& sub = args[0];
+    const auto command = std::find_if(args.begin(), args.end(), [](const std::string& w) { return w != "--help" && w != "-h"; });
+    if (command != args.end() && *command == "studio") return studio::run(args, studioHost(), out, err, in);  // MG-662: Qt-free command family
+    if (printedHelp(args, out)) return kExitOk;
+    const std::string& sub = args.front();
     if (sub == "--version") {  // MG-645: --version --json prints the shared build provenance object
         if (args.size() == 1) {
             out << "midigenesis_ws " MIDIGENESIS_VERSION " " << mg::thisBuild().commitText() << "\n";  // MG-4111
@@ -3212,11 +3315,10 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         err << "usage: midigenesis_ws --version [--json]\n";
         return kExitUsage;
     }
-    if (sub == "--help" || sub == "help") {
+    if (sub == "help") {
         usage(out);
         return kExitOk;
     }
-    if (sub == "studio") return studio::run(args, studioHost(), out, err, in);  // MG-662: Qt-free command family
     // MG-4108: the clearing command needs the studio route, so the host handles it before the batch runner.
     if (sub == "factory" && args.size() >= 3 && args[1] == "usage" &&
         std::find(args.begin(), args.end(), std::string("--clear-suspected")) != args.end())
@@ -3247,6 +3349,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
     }
     if (!error.empty()) return refuse(c, {"ws.cli.usage", error}, kExitUsage);
     if (!a.positional.empty()) c.dir = a.positional[0];  // MG-4114
+    if (auto minFree = minFreeFrom(a); !minFree.ok()) return refuse(c, minFree.error(), kExitUsage);  // MG-4870: before a song is opened for writing
     try {
         if (sub == "info") return cmdInfo(c, a);
         if (sub == "history") return cmdHistory(c, a);

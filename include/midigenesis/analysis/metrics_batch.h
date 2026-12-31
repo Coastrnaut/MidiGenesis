@@ -29,8 +29,9 @@ inline constexpr int kMetricsBatchMaxJobs = 16;
 // remarks go to `notes`, one line each; MG-2742: with `warnings`, every other import warning of a MIDI file goes there, one
 // `warning ...` line each, as `midigenesis validate` prints it. Errors keep the loaders' codes (io.* when the file cannot be read).
 // MG-4724: `reading` is the role reading of a MIDI file (program_v1 unless the caller names program_v2).
+// MG-4868: `keepFileSounds` is for `midigenesis export` only; every analysis reads without it.
 Result<Composition> openSongForAnalysis(const std::string& path, std::ostream& notes, std::ostream* warnings = nullptr,
-                                        midi::RoleReading reading = midi::RoleReading::ProgramV1);
+                                        midi::RoleReading reading = midi::RoleReading::ProgramV1, bool keepFileSounds = false);
 
 // The --melody-track rule of `analyze`: the one sounding pitched (not drums/percussion) track named `name`; nullopt with
 // `why` set when the name is empty, absent, ambiguous or names an empty or unpitched track.

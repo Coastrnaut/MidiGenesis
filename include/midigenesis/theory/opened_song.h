@@ -6,6 +6,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/score.h"
 
 namespace mg::theory {
@@ -20,6 +21,8 @@ std::optional<NamedSound> soundOfName(std::string_view name, bool drums);
 
 // Chooses sounds and roles for the tracks whose file names no program (`withoutProgram`, MG-3552), then gives the song the
 // tuning that its lowest notes need (MG-3549). Notes stay as they are. Returns the remarks for the person.
-std::vector<std::string> completeOpenedSong(Composition& song, const std::vector<StableId>& withoutProgram);
+// MG-4868: `file` (ImportReport::sounds) gives such a part the sound that another track of the file sets for its channel; a part
+// whose first program comes later keeps no invented one. Roles are the same with and without it.
+std::vector<std::string> completeOpenedSong(Composition& song, const std::vector<StableId>& withoutProgram, const FileSounds* file = nullptr);
 
 }  // namespace mg::theory

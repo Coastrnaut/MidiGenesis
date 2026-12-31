@@ -1,7 +1,6 @@
 // MG-653 (R6-015) shared CLI parameter parser (see param_parse.h). Original implementation.
 #include "param_parse.h"
 
-#include <cerrno>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -9,18 +8,6 @@
 #include <set>
 
 namespace mg::cli {
-
-std::optional<double> parseNumber(const std::string& text) {
-    if (text.empty()) return std::nullopt;
-    // Only plain decimal syntax: sign, digits, point, exponent (no spaces, hex, inf or nan words).
-    for (char c : text)
-        if (!((c >= '0' && c <= '9') || c == '.' || c == '-' || c == '+' || c == 'e' || c == 'E')) return std::nullopt;
-    errno = 0;
-    char* end = nullptr;
-    const double v = std::strtod(text.c_str(), &end);
-    if (end != text.c_str() + text.size() || errno == ERANGE || !std::isfinite(v)) return std::nullopt;
-    return v;
-}
 
 std::variant<std::vector<ParamItem>, ParseFailure> parseParamItems(const std::string& list) {
     std::vector<ParamItem> out;

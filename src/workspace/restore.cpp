@@ -122,6 +122,8 @@ Status checkRestoreTarget(const std::string& sourceDirectory, const std::string&
     std::error_code ec;
     if (fs::exists(target, ec) || fs::is_symlink(target, ec))
         return Status::fail("ws.restore.exists", "the target folder already exists; a restore never overwrites anything");
+    if (const std::string changed = nameTheSystemChanges(pathFromUtf8(targetDirectory)); !changed.empty())
+        return Status::fail("ws.restore.target", changedNameText(changed));  // MG-4869
     const std::string name = pathToUtf8(target.filename());
     if (name.empty() || name.front() == '.') return Status::fail("ws.restore.target", "the target folder name is not valid");
     // By name, and by the identity of each parent folder: a network share of this computer names the same folder differently.

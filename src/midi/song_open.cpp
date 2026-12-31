@@ -4,7 +4,9 @@
 #include <algorithm>
 #include <array>
 #include <filesystem>
+#include <map>
 #include <ostream>
+#include <set>
 #include <system_error>
 #include <utility>
 
@@ -65,16 +67,86 @@ std::string titleText(const std::string& raw) {
     return text::asciiLower(out) == "untitled" ? std::string() : out;
 }
 
+std::string_view textOf(const RawEvent& e) { return {reinterpret_cast<const char*>(e.data.data()), e.data.size()}; }
+bool isNamingText(const RawEvent& e) { return e.isMeta() && (e.metaType == 0x02 || e.metaType == 0x03 || e.metaType == 0x06); }
+
+// MG-4869: the names, markers and copyright lines of the file as valid UTF-8. Returns how many seem to be Shift JIS.
+int decodeTexts(SmfFile& file) {
+    int unreadable = 0;
+    for (RawTrack& t : file.tracks)
+        for (RawEvent& e : t.events) {
+            if (!isNamingText(e) || e.data.empty()) continue;
+            const std::string raw(textOf(e));
+            if (!text::utf16Text(raw) && text::looksShiftJis(raw)) ++unreadable;
+            const std::string s = text::fileText(raw);
+            e.data.assign(s.begin(), s.end());
+        }
+    return unreadable;
+}
+
+// MG-4869: how often a pedal goes down at the tick at which a note of its channel ended before it. A file is written with the pedal
+// first, so there it holds the note.
+int pedalsAtNoteEnds(const SmfFile& file) {
+    int places = 0;
+    for (const RawTrack& t : file.tracks) {
+        struct Channel {
+            std::map<int, int> open;  // pitch -> notes that sound
+            Tick lastEnd = -1;
+            bool down = false;
+        };
+        std::map<int, Channel> channels;
+        for (const RawEvent& e : t.events) {
+            if (e.isMeta() || e.isSysEx() || e.data.size() < 2) continue;
+            Channel& c = channels[e.channel()];
+            if (e.kind() == 0x90 && e.data[1] > 0) {
+                ++c.open[e.data[0]];
+            } else if (e.kind() == 0x80 || e.kind() == 0x90) {
+                int& sounding = c.open[e.data[0]];
+                if (sounding > 0) --sounding, c.lastEnd = e.tick;
+            } else if (e.kind() == 0xB0 && e.data[0] == 64) {
+                const bool down = e.data[1] >= 64;
+                if (down && !c.down && c.lastEnd == e.tick) ++places;
+                c.down = down;
+            }
+        }
+    }
+    return places;
+}
+
+// MG-4869: the whole bars after the last event that the song keeps; 0 for a song without notes.
+int silentBarsAtEnd(const Composition& song, const SmfFile& file) {
+    if (std::all_of(song.tracks.begin(), song.tracks.end(), [](const Track& t) { return t.notes.empty(); })) return 0;
+    Tick kept = song.endTick(), end = 0;
+    for (const RawTrack& t : file.tracks)
+        for (const RawEvent& e : t.events) {
+            end = std::max(end, e.tick);
+            const bool keptMeta = e.isMeta() && (e.metaType == 0x06 || e.metaType == 0x51 || e.metaType == 0x58 || e.metaType == 0x59);
+            if (keptMeta || (!e.isMeta() && !e.isSysEx())) kept = std::max(kept, e.tick);
+        }
+    if (end <= kept) return 0;
+    const BarPosition last = song.timeMap.tickToBar(kept);
+    return std::max(0, song.timeMap.tickToBar(end).bar - last.bar - (last.tickInBar > 0 ? 1 : 0));
+}
+
+std::string signsText(int sf) {
+    const int n = sf < 0 ? -sf : sf;
+    return std::to_string(n) + (sf < 0 ? " flat" : " sharp") + (n == 1 ? "" : "s");
+}
+
 }  // namespace
 
 bool isOpenNote(const std::string& code) {
     for (const char* note : {kBassFromRegister, kSectionsEstimated, kChordsEstimated, kNotEstimated, kTracksLeftOut, kBytesLeftOut, kReleaseVelocity,
-                             kDefaultsAssumed, kTrackSplitByChannel, kTempoInsideBar})
+                             kDefaultsAssumed, kTrackSplitByChannel, kTempoInsideBar, kProgramUnused,
+                             kPedalAtNoteEnd, kSilenceAtEnd, kTextUnreadable, kCopyrightKeptHere, kKeyRespelled})
         if (code == note) return true;
     return false;
 }
 
-bool isImportLoss(const std::string& code) { return code == kTracksLeftOut || code == kBytesLeftOut || code == kReleaseVelocity; }
+bool isImportLoss(const std::string& code) {
+    return code == kTracksLeftOut || code == kBytesLeftOut || code == kReleaseVelocity || code == kPedalAtNoteEnd || code == kSilenceAtEnd ||
+           code == kTextUnreadable;
+}
 
 bool isNothingLostNote(const std::string& code) { return code == kTrackSplitByChannel || code == kTempoInsideBar; }
 
@@ -181,9 +253,11 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::s
     }
     if (!file) return file.error();
     opened.format = file->format;
+    const int unreadable = options.keepFileSounds ? decodeTexts(file.value()) : 0;  // MG-4869
     ImportOptions importOptions;
     importOptions.keepReleaseVelocity = options.keepReleaseVelocity;  // MG-3556
     importOptions.roleReading = options.roleReading;                  // MG-4177
+    importOptions.keepFileSounds = options.keepFileSounds;            // MG-4868
     auto song = smfToComposition(file.value(), opened.report, importOptions);
     if (!song) return song.error();
     opened.song = std::move(song).take();
@@ -203,6 +277,36 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::s
         note(kBytesLeftOut, std::to_string(n) + (n == 1 ? " byte" : " bytes") + " after the end mark of a track not read");
     if (const int n = opened.report.releaseVelocities; n > 0)
         note(kReleaseVelocity, "release velocity (how fast a key is let go) of " + std::to_string(n) + (n == 1 ? " note" : " notes") + " not kept");
+    if (options.keepFileSounds) {  // MG-4869
+        if (const int n = pedalsAtNoteEnds(file.value()); n > 0)
+            note(kPedalAtNoteEnd, "at " + std::to_string(n) + (n == 1 ? " place" : " places") +
+                                      " the pedal goes down just as a note ends; an exported file has the pedal first, so " +
+                                      (n == 1 ? "this note sounds on" : "these notes sound on"));
+        if (const int n = silentBarsAtEnd(opened.song, file.value()); n > 0)
+            note(kSilenceAtEnd, std::to_string(n) + (n == 1 ? " bar" : " bars") + " of silence at the end of the file " + (n == 1 ? "is" : "are") + " not kept");
+        if (unreadable > 0)
+            note(kTextUnreadable, std::to_string(unreadable) + (unreadable == 1 ? " text" : " texts") + " (names, markers or the copyright line) " +
+                                      (unreadable == 1 ? "seems" : "seem") + " to be in the Japanese encoding Shift JIS, which is not read; " +
+                                      (unreadable == 1 ? "its" : "their") + " letters are wrong");
+        bool copyright = false;
+        std::set<std::pair<Tick, int>> keys;
+        for (const RawTrack& t : file->tracks)
+            for (const RawEvent& e : t.events) {
+                if (!e.isMeta()) continue;
+                if (e.metaType == 0x02 && !copyright) {
+                    const std::string line = text::cutBetweenLetters(text::oneLine(textOf(e)), 100);
+                    copyright = !line.empty();
+                    if (copyright) note(kCopyrightKeptHere, "the copyright line \"" + line + "\" is not written into an exported MIDI file");
+                } else if (e.metaType == 0x59 && e.data.size() == 2 && e.data[1] <= 1) {
+                    // the writer knows one signature for each root: up to 5 flats and up to 6 sharps
+                    const int sf = static_cast<std::int8_t>(e.data[0]);
+                    const int written = sf < -5 ? sf + 12 : sf > 6 ? sf - 12 : sf;
+                    if (written == sf || sf < -7 || sf > 7 || !keys.insert({e.tick, sf}).second) continue;
+                    opened.report.warnings.push_back({kKeyRespelled, "the key signature with " + signsText(sf) + " is written with " + signsText(written) +
+                                                                         " in an exported file; it sounds the same", -1, e.tick, {}});
+                }
+            }
+    }
     if (options.noteDefaults) {  // MG-2742: what the file does not set at tick 0, in a fixed order
         bool tempo = false, meter = false, key = false;
         for (const RawTrack& t : file->tracks)

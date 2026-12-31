@@ -395,7 +395,7 @@ R cmdUnblind(Invocation& inv) {
                                                           "results-NAME.csv and counts-NAME.json).");
         changed.push_back(f);
     }
-    if (!changed.empty())
+    if (!changed.empty() && !inv.dryRun)  // MG-5008
         if (auto w = writeFilesTogether(changed, [](const std::string& path, bool puttingBack) {
                 const auto& fails = unblindWriteFault();
                 return !puttingBack && fails && fails(pathToUtf8(pathFromUtf8(path).filename())) ? platform::SaveStep::Replace
