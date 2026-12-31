@@ -19,6 +19,7 @@ approvals.
 - Q: What does a score look like in the result? → A: Two whole numbers, satisfied album checks and located faults, as `score_before`, `score_after` and `score_difference` (after minus before for each number); absent when there is no candidate.
 - Q: Which readers show the new fields? → A: The album run result (`studio auto album` output). The decision log's `album_repair` steps are not changed (they already hold `satisfied_before` and `satisfied_after`), so record chains and hashes stay the same.
 - Q: How is the kept score shown? → A: `kept` is "after" for an accepted repair and "before" for every rejected one with a candidate; absent without a candidate.
+- Q: Where is it proved that a person gets the fields? → A: In the answer of the real command: `cli.r6_auto_album` reads the name, the kept score and a better album from `studio auto album` (added 2026-12-31).
 - Q: Does the output schema of the album command need updating? → A: Yes: the `repairs` item description in the command's output schema names the new keys; the schema id stays `mg.auto.album_run/1` because keys are only added.
 
 ## Background
