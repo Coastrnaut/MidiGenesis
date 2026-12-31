@@ -49,6 +49,7 @@ struct Studio {
     ws::SavedCandidate candidate;
     QStringList lists, heads, asked;
     std::function<void(QDialog&)> onList;
+    int debounceMs = 0;
     bool answering = false;  // the timer goes on when an answer lets events run
     QTimer boxes;
 
@@ -59,7 +60,7 @@ struct Studio {
         o.libraryPath = d.filePath("library.sqlite");
         o.extensionDir = d.filePath("extensions");
         o.autosaveMs = 0;
-        o.autosaveDebounceMs = 0;
+        o.autosaveDebounceMs = debounceMs;
         o.audioDevice = false;
         o.shell = QStringLiteral("studio2");
         o.workspaceDir = d.filePath("song.mgworkspace");
@@ -342,6 +343,40 @@ private slots:
             if (!stage) QCOMPARE(s.head(), before);
             QCOMPARE(s.stored(4) == 51, stage);
             QCOMPARE(s.stored(6) == 52, stage);
+        }
+    }
+
+    // The person's own unsaved change is stored after the choice, so the list is made again. The new list says why, and after Cancel the
+    // status says what was stored. A change by another writer is still named as one, and then nothing of the person's was stored.
+    void ownEditsAreSaid() {
+        for (const bool own : {true, false}) {
+            Studio s;
+            s.debounceMs = 2000;  // the change is still unsaved while the first list is open
+            QVERIFY(s.start());
+            QVERIFY(s.save(pitch(2, 50)));
+            if (own) {
+                Composition c = s.w->document()->comp();
+                pitch(7, 47)(c);
+                s.w->document()->setComposition(c, QStringLiteral("own change"));
+                QVERIFY(s.stored(7) != 47);
+            }
+            const std::size_t versions = s.versions();
+            s.onList = [&](QDialog& dialog) {
+                if (s.lists.size() > 1) return;  // the second list is closed without a choice
+                if (!own) QVERIFY(s.anotherWriter(pitch(7, 47)));
+                press(dialog, "promoteIntoBranch");
+            };
+            QVERIFY(!s.promote());
+            QCOMPARE(s.lists.size(), 2);
+            QCOMPARE(s.stored(7), 47);
+            QCOMPARE(s.stored(2) == 50, false);
+            QCOMPARE(s.versions(), versions + 1);
+            QVERIFY2(s.heads[1].endsWith(own ? "\n\nYour own unsaved changes were saved first, so branch main has a new version. This is the new list."
+                                             : "\n\nBranch main changed since this list was made. This is the new list."),
+                     qPrintable(s.heads[1]));
+            QCOMPARE(s.w->statusBar()->currentMessage(),
+                     own ? QStringLiteral("Not promoted. Your own unsaved changes were saved as a new version; nothing else was changed.")
+                         : QStringLiteral("Not promoted. Nothing was changed."));
         }
     }
 
