@@ -7,7 +7,10 @@
 **Status**: Draft
 
 **Input**: MG-4818; sweep Q-1; lead ruling 290 (2026-12-25): with locked pitched music a tuning change is refused like any
-other lock violation and the message names the tuning; a plan without TUNING keeps the song's tuning and says so.
+other lock violation and the message names the tuning; a plan without TUNING keeps the song's tuning and says so. Lead ruling
+295 (2026-12-25, extends 290): what counts is the sound; in a tuned song a change of KEY retunes too, because the tuning is
+built on the tonic, so it is refused as well and the message names both the key and the tuning. Reproduced by research run R284
+(80 of 148 runs changed how locked notes sound or lie, none named the lock).
 
 ## Background
 
@@ -16,6 +19,17 @@ exported MIDI bends every pitched note to it. When a plan is compiled over an ex
 of the plan, or none when the plan has no `TUNING`. The lock check compares notes, controllers, chords, sections, tempo,
 metre and key, but not the tuning. So a locked lead keeps its note numbers and still sounds at another pitch, and nobody is
 told. A merge takes the other version's tuning in the same way.
+
+## Clarifications
+
+### Session 2026-12-25 (decided by documented default; the lead ruled 290 and 295)
+
+- Q: Which locks protect the tuning? → A: every lock that protects the pitch of a sounding note (Edge Cases); a lock on a chord
+  name alone or on the time alone does not.
+- Q: Does a tuning change that happens to leave the locked pitch classes alone pass? → A: no. Ruling 290 refuses any tuning
+  change under a lock; one rule is easier to understand than a list of pitch classes.
+- Q: Is a plan with another KEY refused in a song without a tuning? → A: no, a key change alone moves no note (MG-4819 names it).
+- Q: What does a route do that compiles without the song under it because nothing is locked? → A: as today (Assumptions).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -31,13 +45,15 @@ its exported MIDI before and after.
 **Acceptance Scenarios**:
 
 1. **Given** a song in tuning A with a locked pitched track, **When** a plan with tuning B is applied in the plan editor, loaded
-   in the composer workbench, applied by `studio plan apply`, compiled by `mgl compile --base` or compiled through MCP over the
-   song, **Then** it is refused, the message names the lock and both tunings, nothing is written, and the song stays as it was.
-2. **Given** the same song, **When** the same plan with tuning A is applied, **Then** it is accepted, and the locked track's part
+   in the composer workbench, applied by `studio plan apply`, compiled by `mgl compile --base`, compiled through MCP over the
+   song, stored as a whole song by `studio do change.commit` or approved as a change of an AI, **Then** it is refused, the message names the lock and both tunings, nothing is written, and the song stays as it was.
+2. **Given** the same song, **When** the same plan with tuning A is applied, **Then** it is accepted, and the locked track's
    of the exported MIDI is byte for byte the same, pitch bends included.
 3. **Given** a song in which only drums are locked, **When** a plan with tuning B is applied, **Then** it is accepted.
 4. **Given** a song without a tuning and a locked lead, **When** a plan with tuning B is applied, **Then** it is refused, and the
    message names the present tuning as "12 equal semitones".
+5. **Given** a song in tuning A and a locked lead, **When** a plan with the same `TUNING` line but another `KEY` is applied, **Then**
+   it is refused, and the message names both keys and the tuning.
 
 ---
 
@@ -52,8 +68,7 @@ A person applies a plan that says nothing about the tuning to a song that has on
 **Acceptance Scenarios**:
 
 1. **Given** a song in tuning A with a locked lead, **When** a plan without `TUNING` is applied by any route of story 1, **Then** it
-   is accepted, the song is still in tuning A, the locked lead's part of the exported MIDI is unchanged, pitch bends included,
-   and the answer says that the plan has no `TUNING` and that the song keeps tuning A.
+   is accepted, the song is still in tuning A, the locked lead sounds at the same pitches in the exported MIDI, and the answer says that the plan has no `TUNING` and that the song keeps tuning A.
 2. **Given** a song without a tuning, **When** a plan without `TUNING` is applied, **Then** the song's bytes and the answer are what
    they are today.
 
@@ -89,7 +104,8 @@ A person applies a plan that says nothing about the tuning to a song that has on
 
 - **FR-001**: The shared lock rule MUST count a changed tuning as a violation when the earlier version has locked pitched music
   as defined under Edge Cases, and MUST NOT count it otherwise.
-- **FR-002**: The refusal MUST name the locked music, the tuning before and the tuning after.
+- **FR-002**: The refusal MUST name the locked music, the tuning before and the tuning after, and also both keys when the key
+  changes with it.
 - **FR-003**: Every route of story 1 MUST refuse before anything is written; the song, its versions and its files stay as they were.
 - **FR-004**: A plan without `TUNING` compiled over a song MUST keep the tuning of that song, exactly as stored.
 - **FR-005**: Every route of story 1 MUST say that the tuning was kept, by name, when FR-004 applies.
