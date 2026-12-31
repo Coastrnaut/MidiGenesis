@@ -96,6 +96,7 @@ private:
     bool candidatesStored_ = false;  // MG-4866
     bool answersKept_ = true;        // no answer of the last action is missing in the song
     int asked_ = 0;                  // requests this action has started
+    std::int64_t sent_ = 0;          // MG-4998: of these, the ones that left this computer; known when the action has ended
     std::function<void()> stopRequest_;
     std::function<std::int64_t()> waitMs_;    // MG-4822: how long the request is still held back
     std::unique_ptr<WaitNotice> waitNotice_;
@@ -123,6 +124,7 @@ private:
     void showUnfinished();
     void openApprovals();
     void showAnswers();  // MG-4448: the box with the unstored answers, or none; Create and Preview again are off meanwhile
+    QString sentText(const QString& end) const;
     QString waitingText(int n) const;
     QString refusedText() const;
     void saveAnswerToFile();
