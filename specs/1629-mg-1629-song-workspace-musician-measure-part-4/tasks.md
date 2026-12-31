@@ -28,8 +28,8 @@ same request: within 25%, parts sum to the estimate, the asset is dominant first
 - [ ] T003 [US1] src/workspace/archive_estimate.cpp (new): `measureStorage` + `storageConsumers`; every stored draft counts (kind "draft"),
   except those that are only on this computer (`localOnlyDrafts`), which are left out unless
   `request.localDrafts == ArchiveLocalDrafts::Included`; `renderHeads(reader).bytes()` when `request.renders` (kind
-  "renders", text "Listening copies of each branch"); per asset `validArchiveAssetName`, regular file, `fs::file_size`
-  (kind "asset:<name>", text the name), else `ws.archive.asset` "an attached file cannot be read"; part "records"
+  "renders", text "Listening copies of each branch"); the attached files pass `checkArchiveAssets`, the export's own
+  check, which gives the reason when one doesn't; per asset `fs::file_size` (kind "asset:<name>", text the name); part "records"
   ("Archive records") = base + content/16; `compact = request.compact`; JSON and text as in contracts/archive-estimate.md
 - [ ] T004 [US1] src/cli/studio/studio_album_export.cpp archive branch (436-458): build `request` before the dry-run
   branch; `inv.store->read()` then `ws::estimateArchive`; refusal returned; keep the estimate; after `j` is built (483+)

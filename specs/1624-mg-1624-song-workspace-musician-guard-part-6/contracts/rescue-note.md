@@ -4,6 +4,8 @@
   `"not_kept": {"other_versions": a, "other_branches": b, "pending_proposals": c, "saved_drafts": d, "unreadable_drafts": e,
   "complete": true, "text": "..."}`. Archive: unchanged.
 - `studio snapshot --project DIR --out F`: `output.not_kept` as above. With `--input` there is no such field.
+- `studio export --project DIR --format mgproj --out F`: `not_kept` as above in the answer, not in the written manifest and not in a dry
+  run. The formats mid, musicxml, package, production, wav and archive have no such field.
 - When the note can't be made: `not_kept: could not be built: <message>`, and `"not_kept": {"error": code, "text": "could not be built: ..."}`.
   The export's exit code stays 0: the file was written.
 - Exported bytes and the stdout text line are unchanged.

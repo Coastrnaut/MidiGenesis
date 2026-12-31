@@ -36,6 +36,8 @@ says that nothing was found; archive carries no note.
 - [ ] T007 [US1] src/cli_ws/ws_cli.cpp `cmdExport`: the line on the error stream and `not_kept` in the JSON; `exportWholeSong` unchanged
 - [ ] T008 [US1] src/cli/studio/studio_commands.cpp `cmdSnapshot`: `output.not_kept` for a project, and the field in the output schema
 - [ ] T009 [US1] src/gui/document.h, src/gui/document.cpp, src/gui/mainwindow.cpp: FR-007
+- [ ] T013 [US1] Test in tests/workspace_qt/mg3070_rescue_procedure.cpp, then src/cli/studio/studio_album_export.cpp `cmdExport`: `not_kept`
+  for the format mgproj after the file was written, and the field in the output schema
 
 ## Phase 3: Polish
 
@@ -45,4 +47,4 @@ says that nothing was found; archive carries no note.
 
 ## Dependencies
 
-T001-T004 -> T005 -> T006 -> T007, T008, T009 -> T010, T011. MG-1638 (draftReopenReport) comes first.
+T001-T004 -> T005 -> T006 -> T007, T008, T009, T013 -> T010, T011. MG-1638 (draftReopenReport) comes first.
