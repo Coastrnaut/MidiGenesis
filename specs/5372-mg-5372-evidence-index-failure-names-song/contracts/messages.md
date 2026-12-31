@@ -18,5 +18,10 @@
 | the row of a file beside the song can't be written | real.record_write: index.csv: could not be written ({code}); the file {file} is kept but not listed |
 | the run folder can't be made | real.record_write: {folder}: the songs folder could not be made; the song {song} is not kept |
 
-The last line of the run, as before, with the song behind the file:
-`real.record_write: not written: index.csv (song {song}); no further request was sent after that; free disk space ...`
+The last line of the run, as before, with the song or the file behind what wasn't written:
+
+| Case | Last line |
+|---|---|
+| the rows can't be written | real.record_write: not written: index.csv (song {song}); no further request was sent after that; free disk space ... |
+| the row of a file beside the song can't be written | real.record_write: not written: index.csv (file {file}); no further request was sent after that; free disk space ... |
+| the run folder can't be made | real.record_write: not written: {folder} (song {song}); no further request was sent after that; free disk space ... |

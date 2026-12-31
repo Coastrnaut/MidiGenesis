@@ -17,7 +17,7 @@ None: the two programs share no code of this feature.
 
 Independent test: backlog.mg_5372.ac01_evidence_names_song.
 
-- [ ] T002 [US1] Case index_failure in tests/r6/r7/run_harness.cpp: a song kept by the analysis, a song kept from a studio call, a song that can't be copied; exit 5, reason, song file, count, attempts line
+- [ ] T002 [US1] Case index_failure in tests/r6/r7/run_harness.cpp: a song kept by the analysis, a song kept from a studio call, a song that can't be copied, a file beside the song that can't be copied; exit 5, reason, song file, count, attempts line
 - [ ] T003 [US1] keepSong in tools/evidence/run_steps.cpp: checked append, checked copy, the technical failure (contracts/messages.md), the count only after the rows are written
 
 ## Phase 4: User Story 2, a real-model run names the song too (P1)
@@ -31,8 +31,8 @@ Independent test: backlog.mg_5372.ac02_real_names_song.
 
 Independent test: backlog.mg_5372.ac03_same_second_folders.
 
-- [ ] T006 [US3] Slot sameSecondFolders in tests/qt/fs/fsc_records.cpp and the test entry songsRunFolder in tests/tools/real_validation.h: 50 rounds, 8 starts each; a folder that is there; a parent that can't be made
-- [ ] T007 [US3] The run folder in one step in tests/tools/real_validation.cpp
+- [ ] T006 [US3] Slot sameSecondFolders in tests/qt/fs/fsc_records.cpp and the test entry songsRunFolder in tests/tools/real_validation.h: 50 rounds, 8 starts each; 200 rounds of two starts without the folders above; a folder that is there; a parent that can't be made
+- [ ] T007 [US3] The run folder in one step in tests/tools/real_validation.cpp; the folders above it also when another run is making them
 
 ## Phase 6: Finish
 

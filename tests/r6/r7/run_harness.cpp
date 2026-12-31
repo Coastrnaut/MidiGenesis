@@ -507,29 +507,36 @@ void caseKeptSongs() {
 // MG-5372: a song that can't be entered in songs/index.csv, or can't be copied, ends the run and is named. New runner only: the
 // old one ends such a run with a system error.
 void caseIndexFailure() {
-    struct Fault { const char *name, *start, *keep, *song, *code, *source, *text; int listed; };
+    struct Fault { const char* name; std::string start; const char *keep, *song, *code, *source, *text; int listed; };
     const char* const byAnalysis = "ctx.keep_song(src, 'A', 'u1', 7)";
     const char* const byStudio =
         "ctx.studio('release', 'midigenesis_studio_core', ['snapshot', '--input', str(ctx.root / 'song.json'), '--out', "
         "str(ctx.root / 'plan.mid'), '--clock', '2026-01-01T00:00:00Z', '--seed', '7'])";
     const char* const folder = "(songs / 'index.csv').mkdir()";
+    // A plan that is there but can't be read, for an administrator too: locked by the analysis on Windows, a pipe elsewhere.
+    const char* const besideHeld =
+        "import os\n    beside = ctx.root / 'beside.mgl'\n    if os.name == 'nt':\n        import msvcrt\n"
+        "        held = open(beside, 'wb+')\n        held.write(b'x' * 64)\n        held.flush()\n        held.seek(0)\n"
+        "        msvcrt.locking(held.fileno(), msvcrt.LK_NBLCK, 64)\n    else:\n        os.mkfifo(beside)";
     for (const Fault& f : std::vector<Fault>{
              {"kept by the analysis", folder, byAnalysis, "A/u1_s7.mid", "io.open", "songs_index",
               "songs/index.csv could not be written (io.open); the song A/u1_s7.mid is kept but not listed", 0},
              {"kept from a studio call", folder, byStudio, "release/plan_s7.mid", "io.open", "songs_index",
               "songs/index.csv could not be written (io.open); the song release/plan_s7.mid is kept but not listed", 0},
-             {"the second song", "ctx.keep_song(src, 'A', 'u0', 7)\n        (songs / 'index.csv').chmod(0o444)", byAnalysis, "A/u1_s7.mid",
+             {"the second song", "ctx.keep_song(src, 'A', 'u0', 7)\n    (songs / 'index.csv').rename(ctx.root / 'index-before.csv')\n    " + std::string(folder), byAnalysis, "A/u1_s7.mid",
               "io.open", "songs_index", "songs/index.csv could not be written (io.open); the song A/u1_s7.mid is kept but not listed", 1},
              {"not copied", "(songs / 'B').write_bytes(b'in the way')", "ctx.keep_song(src, 'B', 'u1', 7)", "B/u1_s7.mid", "copy_failed",
-              "song_copy", "the song B/u1_s7.mid could not be copied into the songs folder", 0}}) {
+              "song_copy", "the song B/u1_s7.mid could not be copied into the songs folder", 0},
+             {"a file beside the song not copied", besideHeld, "ctx.keep_song(src, 'A', 'u1', 7, sources=(beside,))", "A/u1_s7.mgl", "copy_failed",
+              "song_copy", "the file A/u1_s7.mgl could not be copied into the songs folder", 1}}) {
         Planted pl(plantEnv, PlantOpts{});
         const std::string label = std::string("index failure, ") + f.name + ": ";
         // the analysis goes on after an ordinary error, as a careless one would
         writeText(pl.root / "scripts/experiments/e93/analysis.py",
                   std::string("import _common\n\n\ndef analyze(ctx):\n    src = ctx.root / 'one.mid'\n    src.write_bytes(b'MThd planted')\n"
-                              "    songs = ctx.song_path('A', 'none', 1).parent.parent\n    index = songs / 'index.csv'\n    try:\n        ") +
-                      f.start + "\n        try:\n            " + f.keep +
-                      "\n        except Exception as e:\n            (ctx.root / 'swallowed.txt').write_text(repr(e), encoding='utf-8')\n    finally:\n        if index.is_file():\n            index.chmod(0o644)\n"
+                              "    songs = ctx.song_path('A', 'none', 1).parent.parent\n    ") +
+                      f.start + "\n    try:\n        " + f.keep +
+                      "\n    except Exception as e:\n        (ctx.root / 'swallowed.txt').write_text(repr(e), encoding='utf-8')\n"
                       "    return _common.contrast([0.4, 0.6, 0.3, 0.8, 0.5, 0.7, 0.2, 0.9, 0.45, 0.55, 0.35, 0.65], mde=0.83)\n");
         const auto r = runNew(pl.root, cat({"E93"}, dev()), pl.tmp);
         const auto res = parseOrEmpty(readOr(pl.dryDir("E93") / "result.json"));
