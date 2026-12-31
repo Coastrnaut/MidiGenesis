@@ -490,10 +490,12 @@ public:
     std::string name() const override { return inner_.name(); }
     bool isMock() const override { return inner_.isMock(); }
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    void countIn(WindowAttempt& attempt) { attempt_ = &attempt; }  // MG-3020
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         if (stop_.stopped())
             return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, kSongStoppedCode, "the song stopped; nothing was sent"));
         ai::StructuredResponse r = inner_.send(req);
+        count(r);
         if (isRefusal(r)) stop_.declined(key_, r.ok ? std::string("refusal") : r.failure.code);
         return r;
     }
@@ -502,8 +504,16 @@ public:
 
 private:
     ai::ModelProvider& inner_;
+    void count(const ai::StructuredResponse& r) {
+        if (!attempt_) return;
+        const std::string& code = r.failure.code;
+        if (r.ok || r.usage.reported || !ai::failedBeforeSending(r.failure)) attempt_->requestsSent = attempt_->requestsSent.value_or(0) + 1;
+        // These can come before or after the sending, so a count of 0 would claim too much.
+        else if (attempt_->requestsSent.value_or(0) == 0 && (code.rfind("cli.", 0) == 0 || code.rfind("response.", 0) == 0)) attempt_->requestsSent.reset();
+    }
     SongStop& stop_;
     std::string key_;
+    WindowAttempt* attempt_ = nullptr;
 };
 
 struct WindowEnd {
@@ -893,6 +903,8 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                 std::string text;
                                 std::optional<DraftCheck> checked;  // P+ checks its drafts inside the attempt
                                 WindowAttempt& att = record->attempts.emplace_back();
+                                if (!options.toolLoopRunner) att.requestsSent = 0;
+                                guarded.countIn(att);
                                 const auto failed = [&att](const ai::ProviderFailure& f) {
                                     att.failureCode = f.code;
                                     att.failureKind = f.kind;

@@ -249,7 +249,13 @@ Result<std::vector<Json>> readToolResultRows(const fs::path& log) {
 
 bool windowAccepted(const WindowReport& w) { return w.outcome == JobOutcome::Merged; }
 
-std::string windowClass(const WindowReport& w) {
+std::string windowClass(const WindowReport& w, const std::vector<RequestRecord>& requests) {
+    // The offline engine sends nothing, so its part is never more than not sent.
+    const auto notSent = [&]() -> std::string {
+        if (!w.provider) return "not_sent";
+        const WindowAttemptState s = windowAttemptState(w, requests).state;
+        return s == WindowAttemptState::Attempted ? "stopped_after_sending" : s == WindowAttemptState::Unknown ? "unknown" : "not_sent";
+    };
     if (windowAccepted(w)) return "accepted";
     if (w.outcome == JobOutcome::Conflict) return "conflict";
     const std::string& code = w.errorCode;
@@ -261,8 +267,8 @@ std::string windowClass(const WindowReport& w) {
     if (code == "response.truncated" || code == "tool.truncated" || code == "tool.arguments_truncated") return "truncated";  // MG-1954
     if (kind == ai::FailureKind::Refusal) return "refused";
     if (code == "tool.loop_limit" || code == "tool.final_turn_invalid") return "loop_limit";
-    if (w.outcome == JobOutcome::BudgetExhausted || w.outcome == JobOutcome::Cancelled) return "not_sent";
-    if (kind != ai::FailureKind::None) return w.attempts.back().beforeSending ? "not_sent" : "provider_error";
+    if (w.outcome == JobOutcome::BudgetExhausted || w.outcome == JobOutcome::Cancelled) return notSent();
+    if (kind != ai::FailureKind::None) return w.attempts.back().beforeSending ? notSent() : "provider_error";
     return anyText ? "rejected_answer" : "provider_error";
 }
 
@@ -271,6 +277,7 @@ std::string_view windowAttemptStateName(WindowAttemptState s) {
         case WindowAttemptState::Accepted: return "accepted";
         case WindowAttemptState::Attempted: return "attempted";
         case WindowAttemptState::NeverAttempted: return "never_attempted";
+        case WindowAttemptState::Unknown: return "unknown";
     }
     return "attempted";
 }
@@ -291,11 +298,17 @@ WindowState windowAttemptState(const WindowReport& w, const std::vector<RequestR
     // or a request that an earlier process sent and never got an answer to.
     const auto sent = [](const WindowAttempt& a) {
         if (a.failureCode == "real.uncertain" || !a.text.empty() || !a.checkedReply.empty() || a.toolCalls > 0) return true;
+        if (a.requestsSent) return *a.requestsSent > 0;
         return !a.beforeSending && a.failureCode != kSongStoppedCode;
     };
     if (w.errorCode == "real.uncertain" || std::any_of(w.attempts.begin(), w.attempts.end(), sent) ||
         std::any_of(requests.begin(), requests.end(), [&w](const RequestRecord& r) { return r.window == w.window.key; }))
         return s;
+    // Every attempt here ended in a refusal before sending. An earlier request of the same attempt may still have left.
+    if (&requests == &kNoRequestLog && std::any_of(w.attempts.begin(), w.attempts.end(), [](const WindowAttempt& a) { return !a.requestsSent; })) {
+        s.state = WindowAttemptState::Unknown;
+        return s;
+    }
     s.state = WindowAttemptState::NeverAttempted;
     const std::string& code = w.attempts.empty() || w.attempts.back().failureCode.empty() ? w.errorCode : w.attempts.back().failureCode;
     const auto starts = [&code](const char* p) { return code.rfind(p, 0) == 0; };
@@ -319,7 +332,7 @@ Json windowOutcomesJson(const std::vector<WindowReport>& windows, const std::vec
         j["index"] = ++index;
         j["route"] = w.provider ? "provider" : "offline";
         j["status"] = windowAccepted(w) ? "complete" : "missing";
-        j["class"] = windowClass(w);
+        j["class"] = windowClass(w, requests);
         j["attempts"] = static_cast<std::int64_t>(w.attempts.size());
         std::int64_t calls = 0;
         for (const auto& a : w.attempts) calls += a.toolCalls;
@@ -334,7 +347,7 @@ Json windowOutcomesJson(const std::vector<WindowReport>& windows, const std::vec
         j["attempt_state"] = std::string(windowAttemptStateName(st.state));
         if (st.state == WindowAttemptState::NeverAttempted) {
             j["not_sent_reason"] = st.notSentReason;
-        } else {
+        } else if (st.state != WindowAttemptState::Unknown) {
             Json src = Json::object();
             if (!w.provider) {
                 src["source"] = "offline_engine";

@@ -210,6 +210,8 @@ struct WindowAttempt {
     // checkedReply is the text the model sent beside that call, by which its request is found.
     int fromCheck = -1;
     std::string checkedReply;
+    // MG-3020: the requests of this attempt that left this program. Empty: not known (a loop runner that sends by itself).
+    std::optional<int> requestsSent;
 };
 struct WindowReport {
     StudyWindow window;

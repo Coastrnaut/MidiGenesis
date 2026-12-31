@@ -196,7 +196,7 @@ std::vector<std::string> windowStateLines(const FullSongReport& report, const st
             ++nothing;
             continue;
         }
-        const WindowState s = windowAttemptState(w, {}, report.timeStop ? &*report.timeStop : nullptr);
+        const WindowState s = windowAttemptState(w, kNoRequestLog, report.timeStop ? &*report.timeStop : nullptr);
         if (s.state == WindowAttemptState::Accepted) {
             ++accepted;
             continue;
@@ -230,7 +230,7 @@ bool composeCancelled(const FullSongReport& report) {
 }
 
 void addComposeStop(Json& out, const FullSongReport& report) {
-    out["windows"] = windowOutcomesJson(report.windows, {}, report.timeStop ? &*report.timeStop : nullptr);
+    out["windows"] = windowOutcomesJson(report.windows, kNoRequestLog, report.timeStop ? &*report.timeStop : nullptr);
     if (composeCancelled(report)) out["cancelled"] = true;
     if (report.timeStop) out["time_stop"] = true;  // MG-1631: the record itself is report.time_stop
 }
