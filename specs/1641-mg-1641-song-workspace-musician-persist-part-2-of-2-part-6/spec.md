@@ -91,7 +91,9 @@ song with 6 readable versions whose music equals the source's, and lists the 2 d
 - A merge version: kept with its first parent only when intact; the report says its other parents were dropped.
 - Locks and region locks in kept versions are carried with the music (they are part of each version), also when the
   version that set or cleared them is lost.
-- The target lies inside the source's folder, also by a relative path or through a link: refused, as for strict restore.
+- The target lies inside the source's folder, also by a relative path or through a link: refused, as for strict restore. Known limit, by
+  reading only: the same folder named through a network share of this computer (`\\localhost\C$\...`) resolves to another path and isn't refused.
+  The new song's folder then lies in the backup's folder; the backup's own files are still only read.
 - Song kinds: workspace songs only; a classic `.mgproj` file has its own text recovery.
 
 ## Requirements *(mandatory)*
