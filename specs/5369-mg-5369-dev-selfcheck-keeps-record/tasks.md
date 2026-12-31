@@ -37,7 +37,7 @@
 - [x] T008 (Red log, green log) Red run on the tests' commit and green run on the tip: quickstart.md steps 1 and 2, logs named here; each shows the test's name
 - [x] T009 (Unchanged logs) The tests that must not change pass: quickstart.md step 3 (FR-006, SC-003), log named here
 - [ ] T010 The owner approves the two notes of contracts/selfcheck-keeps-record.md
-- [ ] T011 A row for the test in tests/test-audit.tsv and tests/governance/gate_core_step/core-step-dropped-tests.tsv, in a last commit of their own
+- [x] T011 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: the row stands there; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 3355 Passed) A row for the test in tests/test-audit.tsv and tests/governance/gate_core_step/core-step-dropped-tests.tsv, in a last commit of their own
 
 ## Dependencies
 
