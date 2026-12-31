@@ -22,21 +22,21 @@ the event. These are patches of the product; they run only on the owner's approv
 
 ## Phase 2: Foundational
 
-- [ ] T002 Create `include/midigenesis/workspace/salvage_restore.h` with `LostVersion`, `Refork`, `SalvageReport` and
+- [x] T002 (log: closeout/logs-group-2/group2-green-1af310c7ef.log, backlog.cap_0229.ac06_salvage_lists_damaged_versions, 1af310c7ef; read: reads-night-2.md section 28) Create `include/midigenesis/workspace/salvage_restore.h` with `LostVersion`, `Refork`, `SalvageReport` and
   `salvageAsNewWorkspace(...)` exactly as data-model.md, `kSalvagedEventKind = "workspace.salvaged"`, and the error codes
   `ws.salvage.open`, `ws.salvage.nothing`; document "`saved + lost == total` always" and "On any error nothing is left
   at the target".
 
 ## Phase 3: User Story 1 - strict restore still refuses (P1)
 
-- [ ] T003 [US1] Write `tests/workspace_qt/test_salvage_restore.cpp` slot `strictRefusesDamage`: build a real SQLite song
+- [x] T003 (log: closeout/logs-group-2/group2-green-1af310c7ef.log, backlog.cap_0229.ac06_salvage_lists_damaged_versions, 1af310c7ef; read: reads-night-2.md section 28) [US1] Write `tests/workspace_qt/test_salvage_restore.cpp` slot `strictRefusesDamage`: build a real SQLite song
   (8 versions: main 1-6, an alternative forked at 4 with 2 versions), back it up (`createBackup`), damage the blob of
   main version 4 and of the alternative's second version in the backup database (the `UPDATE blobs` pattern), then
   `restoreBackupAsNewWorkspace` → error `ws.restore.content`, target folder absent; an undamaged backup still restores.
 
 ## Phase 4: User Story 2 - salvage (P1)
 
-- [ ] T004 [US2] Implement `src/workspace/salvage_restore.cpp` (module glob, no CMake edit): open the source with
+- [x] T004 (log: closeout/logs-group-2/group2-green-1af310c7ef.log, backlog.cap_0229.ac06_salvage_lists_damaged_versions, 1af310c7ef; read: reads-night-2.md section 28) [US2] Implement `src/workspace/salvage_restore.cpp` (module glob, no CMake edit): open the source with
   `open(path, true)` (else `ws.salvage.open`); when the database's folder holds `kBackupManifestFile`, compare its
   recorded SHA-256 with the file (`sha256File`) and set `fingerprintMismatch`; `checkTarget`-equivalent refusals (`ws.restore.exists`,
   `ws.restore.target`); classify every version (research R2: `snapshotAt` ok and no `verifyGraph(true)` finding with it
@@ -45,7 +45,7 @@ the event. These are patches of the product; they run only on the owner's approv
   copy of the nearest intact first-parent ancestor, recorded as a `Refork`; merges keep the first parent), kind
   restore by the person, reason "Salvaged version #N (<source id>)"; write one `workspace.salvaged` event (ids, numbers,
   codes and branch names, no paths, no music); rename staging to the target; on any failure remove staging and made folders.
-- [ ] T005 [US2] Add slot `salvageKeepsIntactAndListsLost`: on the T003 damaged backup → saved 6, lost 2, total 8;
+- [x] T005 (log: closeout/logs-group-2/group2-green-1af310c7ef.log, backlog.cap_0229.ac06_salvage_lists_damaged_versions, 1af310c7ef; read: reads-night-2.md section 28) [US2] Add slot `salvageKeepsIntactAndListsLost`: on the T003 damaged backup → saved 6, lost 2, total 8;
   `lostVersions` names main #4 and the alternative's #2 with their branch and a `ws.*` code; main of the new song holds
   versions equal (canonical score hash) to source 1, 2, 3, 5, 6 in that order; the alternative is re-forked from the copy
   of #3 and `reforks` says so; `notCarried` lists sessions, proposals, named versions, checkpoints; the alternative's damaged head
@@ -56,16 +56,16 @@ the event. These are patches of the product; they run only on the owner's approv
   file → `ws.salvage.open`, no folder; existing target → `ws.restore.exists`, the existing folder unchanged; a kept
   version with a track lock keeps the lock; a song with an intact merge version keeps it with its first parent only and
   the report says its other parent was dropped.
-- [ ] T007 [US2] Register in `tests/fault_storage.cmake` after the MG-2112 lines: `mg_add_qtest(mg_qt_tests
+- [x] T007 (log: closeout/logs-group-2/group2-green-1af310c7ef.log, backlog.cap_0229.ac06_salvage_lists_damaged_versions, 1af310c7ef; read: reads-night-2.md section 28) [US2] Register in `tests/fault_storage.cmake` after the MG-2112 lines: `mg_add_qtest(mg_qt_tests
   test_salvage_restore workspace_qt/test_salvage_restore.cpp)`, link `mg_workspace_qt Qt6::Sql`, and
   `add_test(NAME backlog.cap_0229.ac06_salvage_lists_damaged_versions COMMAND mg_qt_tests test_salvage_restore)` with
   TIMEOUT 600 and the same ENVIRONMENT as the neighbouring `backlog.cap_0497.ac02_*` test.
 
-- [ ] T009 [US2] Slots of the same program: `lostUnlock` (the version that cleared a lock is lost, the next has other notes), `restoreThatClearsAndChanges`
+- [x] T009 (log: closeout/logs-group-2/group2-green-1af310c7ef.log, backlog.cap_0229.ac06_salvage_lists_damaged_versions, 1af310c7ef; read: reads-night-2.md section 28) [US2] Slots of the same program: `lostUnlock` (the version that cleared a lock is lost, the next has other notes), `restoreThatClearsAndChanges`
   (a restore by the command line's override), `equalVersionsAreNamed` (the version between two equal ones is lost; versions that differ only in
   constraints or a region lock are kept), `branchWithoutIntactAncestor`, `changedBackupFile` (strict refuses, salvage says that the fingerprint
   differs), `mergeKeepsFirstParent`, `targetInsideTheBackupIsRefused` (absolute, relative, through a link), `reportIsReadBack` (the stored report equals the returned one, also with 150 lost versions)
-- [ ] T010 [US2] The stored copy in the workspace service: a private step that only salvage can make, without the lock rule, the AI-notes rule and
+- [x] T010 (log: closeout/logs-group-2/group2-green-1af310c7ef.log, backlog.cap_0229.ac06_salvage_lists_damaged_versions, 1af310c7ef; read: reads-night-2.md section 28) [US2] The stored copy in the workspace service: a private step that only salvage can make, without the lock rule, the AI-notes rule and
   the private-marks rule; the content is validated and the base version checked as for every version
 
 ## Phase 5: Polish
