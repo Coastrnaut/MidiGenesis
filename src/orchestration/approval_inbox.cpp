@@ -463,7 +463,7 @@ Result<ReplacementPreview> ApprovalInboxActions::previewReplacement(const InboxI
     if (!list.ok()) return list.error();
     const auto stored = std::find_if(list.value().begin(), list.value().end(), [&](const StoredCandidate& c) { return c.recordHash == item.candidate; });
     if (stored == list.value().end()) return fail("orch.inbox.gone", "the candidate is no longer stored for its task");
-    IngestScope scope{waiting->role, waiting->wholeSong, waiting->fromBar, waiting->toBar, waiting->tracks};
+    IngestScope scope{waiting->role, waiting->wholeSong, waiting->fromBar, waiting->toBar, waiting->tracks, waiting->wholeSong ? 0 : kMaxEarlyTicks};
     auto out = rebaseCandidate(*song_, *ids_, *waiting->task, ReadSet{}, scope, *stored, head.value(), now());
     if (!out.ok()) return out.error();
     ReplacementPreview p;

@@ -98,7 +98,7 @@ TaskKind kindFor(const Composition& c, const ContextActionRequest& r, const Cont
 
 IngestScope scopeFor(const ContextTarget& t, const std::string& role) {
     if (t.kind == ContextTargetKind::Track) return IngestScope::song(role);
-    return IngestScope::bars(role, t.fromBar, t.toBar);
+    return IngestScope::ownedBars(role, t.fromBar, t.toBar);
 }
 
 // The instruction when the person wrote none (MG-3551): the action, the bars and the roles. Names come from the file and

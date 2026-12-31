@@ -172,6 +172,19 @@ void checkRanges(Issues& is, const std::string& path, std::optional<int> pitch, 
     if (duration && (*duration < 1 || *duration > kMaxPatchTick)) is.add("ingest.range", path + "/duration", "duration must be >= 1 tick");
 }
 
+// MG-5403: a footprint names the bar a note starts in. After every operation of a patch passed the scope check, only notes that belong to
+// the scope's first bar start in the bar before it; they are counted in the first bar.
+void countEarlyInFirstBar(const IngestScope& scope, Footprint& fp) {
+    if (scope.wholeSong || scope.earlyTicks <= 0) return;
+    std::set<std::string> tracks;
+    for (const auto& [track, bar] : fp.cells)
+        if (bar == scope.fromBar - 1) tracks.insert(track);
+    for (const auto& track : tracks) {
+        fp.cells.erase(std::pair<std::string, int>(track, scope.fromBar - 1));
+        fp.cells.emplace(track, scope.fromBar);
+    }
+}
+
 Footprint footprintOfScores(const Composition& before, const Composition& after) {
     mgl::Project a, b;
     a.score = before;
@@ -227,6 +240,7 @@ IngestScope ingestScopeOf(const TaskAssignment& a) {
     s.fromBar = a.scope.region.fromBar;
     s.toBar = a.scope.region.toBar;
     s.tracks = a.scope.tracks;
+    if (!s.wholeSong) s.earlyTicks = kMaxEarlyTicks;  // MG-5404
     return s;
 }
 
@@ -670,17 +684,7 @@ IngestResult checkNotePatch(const Composition& base, const IngestScope& scope, c
 
     IngestResult r;
     r.footprint = footprintOfScores(base, cand);
-    // MG-5403: a footprint names the bar a note starts in. Every operation was checked above, so in the bar before the scope only notes
-    // start that belong to its first bar; they are counted there.
-    if (!scope.wholeSong && scope.earlyTicks > 0) {
-        std::set<std::string> tracks;
-        for (const auto& [track, bar] : r.footprint.cells)
-            if (bar == scope.fromBar - 1) tracks.insert(track);
-        for (const auto& track : tracks) {
-            r.footprint.cells.erase(std::pair<std::string, int>(track, scope.fromBar - 1));
-            r.footprint.cells.emplace(track, scope.fromBar);
-        }
-    }
+    countEarlyInFirstBar(scope, r.footprint);
     sc.footprint(is, r.footprint);
     for (const auto& v : lockViolations(base, cand)) is.add("ingest.lock", "lock:" + v, "the change alters locked material");
     if (!is.empty()) {
@@ -919,6 +923,7 @@ ToolRunVerdict ingestToolRun(ws::WorkspaceService& song, const ws::Snapshot& bas
         Issues local;
         IngestResult pr = checkNotePatch(base.envelope.score, scope, c.patch);
         for (auto& i : pr.issues) local.add(i.code, path + i.path, i.message);
+        if (pr.issues.empty()) countEarlyInFirstBar(scope, c.footprint);  // MG-5404: the same change, already checked note by note
         ScopeCheck(base.envelope.score, scope).footprint(local, c.footprint);
         for (const auto& lv : lockViolations(base.envelope.score, cand)) local.add("ingest.lock", path + "/lock:" + lv, "the change alters locked material");
         for (const auto& lv : heardOtherwiseKeys(base.envelope.score, cand))  // MG-3561
