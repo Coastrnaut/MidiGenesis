@@ -2917,7 +2917,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         else if (!complete && listed.empty()) c.out << orch::songOutcomeSentence(rep) << "\n";
         for (const auto& line : orch::composeDetailLines(rep, listed))  // MG-3020
             if (listed.empty() || line.rfind("section: ", 0) != 0) c.out << "  " << line << "\n";
-        c.out << (complete ? "composed \"" : "NOT COMPLETE, only the written parts of \"") << rep.title << "\" offline: " << rep.tracks << " tracks, " << rep.bars << " bars, " << rep.notes << " notes in "
+        c.out << (complete && cancelled ? "whole song, review cancelled: \"" : complete ? "composed \"" : "NOT COMPLETE, only the written parts of \"") << rep.title << "\" offline: " << rep.tracks << " tracks, " << rep.bars << " bars, " << rep.notes << " notes in "
               << rep.stages.size() << " stages (critique stop: " << (rep.critiqueStop.empty() ? std::string("none") : rep.critiqueStop);
         if (!rep.critiqueStop.empty())  // MG-834 (RP-178 F5-09): how many rounds ran and why they stopped
             c.out << "; " << rep.roundsRun << " of " << o.critiqueRounds << " rounds ran; " << rep.critiqueDetail;
