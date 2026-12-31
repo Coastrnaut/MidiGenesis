@@ -34,7 +34,7 @@
 **Goal**: the same fields everywhere. **Independent test**: command line against MCP.
 
 - [x] T007 (independent reader, by reading, no fault was run: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 878 Passed. Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.) [US3] Test `mgl.validate.place_same_in_cli_and_mcp` beside the MCP tests in tests/mcp for plain, `--lint` and `--brief` output and for `mgl.validate`, `mgl.lint` and `mgl.format`, each answer checked against its published schema (FR-001, FR-005) [planted: the MCP tool leaves the place out; the schema of `mgl.lint` lacks it; `--brief` or `--lint --json` lacks it]; then write the fields once and use them in src/cli/mgl_cli.cpp, src/mgl/lint.cpp and src/mcp/tools/mgl_tools.cpp with both schemas
-- [ ] T008 [US3] Print the place after the message in src/cli/mgl_cli.cpp with the owner-approved wording; count and update the tests that compare whole printed lines; check that exit codes, order and codes are unchanged (FR-007) [planted: a warning is dropped]
+- [x] T008 (independent reader, by reading: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 801 to 804 and 878 Passed. The wording goes in directly by decision 494, rule 3 (owner, 2026-12-31), and is on the owner's list closeout/texts-direct.md; the owner can still object.) [US3] Print the place after the message in src/cli/mgl_cli.cpp with the owner-approved wording; count and update the tests that compare whole printed lines; check that exit codes, order and codes are unchanged (FR-007) [planted: a warning is dropped]
 
 ## Phase 6: Polish
 
