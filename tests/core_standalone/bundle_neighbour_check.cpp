@@ -1,6 +1,7 @@
 // MG-3924 (part e of MG-2119, CAP-0502 AC-6): a bundle replace that fails part-way, or succeeds, leaves the folders
 // beside it that have similar names unchanged; section clips whose names give the same folder get two folders, and an
-// explicit clip list with both names is refused as duplicate name. Offline; writes only under its scratch folder.
+// explicit clip list with both names is refused as duplicate name. A file that another program has open while the folders are
+// moved is waited for; one that stays open leaves the old bundle, and no unfinished folder. Offline; writes only under its scratch folder.
 // Usage: mg_core_tests bundle_neighbour_check <scratch dir>
 #include "mg_test_main.h"
 #include <algorithm>
@@ -9,12 +10,14 @@
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <memory>
 #include <set>
 #include <sstream>
 #include <string>
 #include <system_error>
 #include <vector>
 
+#include "../support/held_file.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
@@ -229,6 +232,66 @@ void checkClips() {
     }
 }
 
+// Another program has a file of a bundle open while its folder is moved. Windows refuses the move for that time; elsewhere nothing is held.
+// Red on the code before 2026-12-31, which tried each move once.
+void checkHeldFolders(const fs::path& scratch) {
+    using namespace std::chrono_literals;
+    const Composition a = song(3924), b = song(3925);
+    // step: when the file is taken; old: whether a bundle is replaced; held: the beginning of the name of the folder it is in.
+    struct Case { const char* name; const char* step; bool old; const char* held; const char* refusal; };
+    for (const Case& c : {Case{"new bundle", "between_moves", false, "song.partial-", "cannot move new bundle into place"},
+                          Case{"new bundle in place of the old one", "between_moves", true, "song.partial-", "cannot move new bundle into place; previous bundle restored"},
+                          Case{"old bundle", "before_moves", true, "song", "cannot move existing bundle aside; it was not changed"}})
+        for (const auto hold : {700ms, 6000ms}) {
+            const std::string name = std::string("a file of the ") + c.name + " is open for " + std::to_string(hold.count()) + " ms";
+            const fs::path parent = scratch / "held";
+            fs::remove_all(parent);
+            fs::create_directories(parent);
+            if (c.old) expect(exporter::exportBundle(a, nullptr, pathToUtf8(parent), "song", quick()).ok(), name + ": the first export");
+            const Snapshot before = snapshot(parent / "song");
+            std::unique_ptr<test::HeldFile> other;
+            auto opt = quick();
+            opt.replace = true;
+            opt.onSwapStep = [&](const char* step) {
+                if (std::string(step) != c.step) return;
+                for (const auto& e : fs::directory_iterator(parent))
+                    if (pathToUtf8(e.path().filename()).rfind(c.held, 0) == 0) other = std::make_unique<test::HeldFile>(e.path() / "manifest.json", test::Shares::Everything, hold);
+            };
+            const auto r = exporter::exportBundle(b, nullptr, pathToUtf8(parent), "song", opt);
+            expect(other && other->held(), name + ": the test could not hold it");
+            const std::string said = r.ok() ? "exported" : r.error().code + " " + r.error().message;
+            if (hold == 700ms || !test::kHoldsBlock) {
+                expect(r.ok() && firstDifference(before, snapshot(parent / "song")) != "", name + ": the new bundle is there: " + said);
+                if constexpr (test::kHoldsBlock) expect(std::chrono::steady_clock::now() >= other->until(), name + ": the hold really was in the way");
+            } else {
+                expect(!r.ok() && said == std::string("bundle.swap ") + c.refusal, name + ": refused as before: " + said);
+                expect(firstDifference(before, snapshot(parent / "song")).empty(), name + ": the old bundle is as it was");
+            }
+            std::string left;
+            for (const auto& e : fs::directory_iterator(parent))
+                if (e.path().filename() != "song") left += " " + pathToUtf8(e.path().filename());
+            expect(left.empty(), name + ": nothing else is left:" + left);
+            if (other) other->wait();
+        }
+    for (const auto hold : {700ms, 6000ms}) {  // the copy that an interrupted export left is put back first
+        const std::string name = "a file of the copy that is put back is open for " + std::to_string(hold.count()) + " ms";
+        const fs::path parent = scratch / "held", kept = parent / "song.previous-1-2-3";
+        fs::remove_all(parent);
+        fs::create_directories(parent);
+        expect(exporter::exportBundle(a, nullptr, pathToUtf8(parent), "song", quick()).ok(), name + ": the first export");
+        fs::rename(parent / "song", kept);
+        const Snapshot before = snapshot(kept);
+        test::HeldFile other(kept / "manifest.json", test::Shares::Everything, hold);
+        const auto r = exporter::exportBundle(b, nullptr, pathToUtf8(parent), "song", quick());  // without replace: only the copy comes back
+        const std::string said = r.ok() ? "exported" : r.error().code + " " + r.error().message;
+        const bool back = hold == 700ms || !test::kHoldsBlock;
+        expect(!r.ok() && r.error().code == (back ? "bundle.exists" : "bundle.swap"), name + ": " + said);
+        expect(firstDifference(before, snapshot(back ? parent / "song" : kept)).empty() && fs::exists(back ? kept : parent / "song") == false, name + ": one whole copy: " + said);
+        other.wait();
+    }
+    std::cout << "held folders: checked\n";
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(bundle_neighbour_check, int argc, char** argv) {
@@ -242,6 +305,7 @@ MG_TEST_MAIN_ARGS(bundle_neighbour_check, int argc, char** argv) {
     try {
         checkNeighbours(scratch);
         checkClips();
+        checkHeldFolders(scratch);
     } catch (const std::exception& e) {
         std::cerr << "FAIL: " << e.what() << "\n";
         return 1;
