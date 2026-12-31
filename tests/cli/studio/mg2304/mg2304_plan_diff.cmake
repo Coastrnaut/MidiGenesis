@@ -4,8 +4,10 @@
 #  - leaps.mgl with seed 7: melody.stepwise_ratio after < before;
 #  - the rows are exactly the registry's melody-category metrics in registry order (the fixed list below, copied from
 #    docs/metrics/metric-registry.json; a registry change that alters it fails here on purpose, PF-2);
-#  - without the flag the result has no melody_metrics and equals the flagged result with that block removed.
-# Inputs: -DWS=<midigenesis_ws> -DFIXTURES=<tests/fixtures/mg2304> -DWORK=<dir>
+#  - without the flag the result has no melody_metrics and equals the flagged result with that block removed;
+#  - without the flag the diff of leaps.mgl equals golden_plan_diff.json, recorded with a build from before the flag (c3c9a59fe9).
+#    from_hash and to_hash are the hashes of the whole stored song, so they only have to be SHA-256 values; music_hash is compared.
+# Inputs: -DWS=<midigenesis_ws> -DFIXTURES=<tests/fixtures/mg2304> -DWORK=<dir> [-DUPDATE=1: write the golden again]
 cmake_minimum_required(VERSION 3.25)
 foreach(_v WS FIXTURES WORK)
     if(NOT ${_v})
@@ -106,6 +108,30 @@ string(JSON _rf REMOVE "${_rf}" melody_metrics)
 string(JSON _eq EQUAL "${_rp}" "${_rf}")
 if(NOT _eq)
     fail("without --melody-metrics the result differs from the flagged one beyond the block")
+endif()
+
+# ---- without the flag: the stored golden ----
+run(_leaps_plain studio plan diff --project song --mgl "${FIXTURES}/leaps.mgl" --seed 7)
+string(JSON _now ERROR_VARIABLE _e GET "${_leaps_plain}" result)
+foreach(_h from_hash to_hash)
+    string(JSON _v ERROR_VARIABLE _e GET "${_now}" ${_h})
+    string(LENGTH "${_v}" _len)
+    if(NOT _v MATCHES "^[0-9a-f]+$" OR NOT _len EQUAL 64)
+        fail("${_h} is no SHA-256: '${_v}'")
+    endif()
+    string(JSON _now ERROR_VARIABLE _e SET "${_now}" ${_h} "\"(the stored song)\"")
+endforeach()
+set(_golden_file "${FIXTURES}/golden_plan_diff.json")
+if(UPDATE)
+    file(WRITE "${_golden_file}" "${_now}\n")
+elseif(NOT EXISTS "${_golden_file}")
+    fail("the golden ${_golden_file} is missing")
+else()
+    file(READ "${_golden_file}" _golden)
+    string(JSON _eq ERROR_VARIABLE _e EQUAL "${_golden}" "${_now}")
+    if(NOT _eq)
+        fail("without --melody-metrics the diff of leaps.mgl is not the stored one: ${_now}")
+    endif()
 endif()
 
 if(_failures GREATER 0)
