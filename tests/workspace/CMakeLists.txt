@@ -544,6 +544,18 @@ foreach(_m playable:ac01_cancel_keeps_last_playable_section missing:ac01_cancel_
   add_test(NAME backlog.mg_3028.${_name} COMMAND mg_core_tests cancel_stop_check ${_mode})
   set_tests_properties(backlog.mg_3028.${_name} PROPERTIES PASS_REGULAR_EXPRESSION "cancel_stop_check: OK ${_mode}" TIMEOUT 600)
 endforeach()
+# MG-3020: each window outcome says accepted, attempted or never attempted, why an unsent window was not sent and which
+# recorded response a provider window came from; the batch summary counts the three states.
+mg_test_program(mg_core_tests window_state_check core_standalone/window_state_check.cpp)
+target_link_libraries(window_state_check PRIVATE mg_core)
+mg_apply_flags(window_state_check)
+foreach(_m states:ac01_window_states_with_response planted:ac02_planted_state_rejected summary:ac03_summary_counts)
+  string(REPLACE ":" ";" _p "${_m}")
+  list(GET _p 0 _mode)
+  list(GET _p 1 _name)
+  add_test(NAME backlog.mg_3020.${_name} COMMAND mg_core_tests window_state_check ${_mode})
+  set_tests_properties(backlog.mg_3020.${_name} PROPERTIES PASS_REGULAR_EXPRESSION "window_state_check: OK ${_mode}" TIMEOUT 300)
+endforeach()
 
 # MG-1637 (CAP-0229 AC-2): a reference licence declaration is saved with the song (workspace version, .mgproj, song
 # text, later edits) and exported with it (bundle manifest); every refusal stores nothing.
