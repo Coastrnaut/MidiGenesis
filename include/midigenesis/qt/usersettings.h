@@ -25,6 +25,7 @@ inline constexpr const char* kModeChosenKey = "network/modeChosen";    // the pe
 inline constexpr const char* kModeLostKey = "network/modeLost";        // after damage, until a mode is chosen
 inline constexpr const char* kUnconfirmedKey = "studio/unconfirmed";   // names (see studioprefs.h) the person must confirm
 inline constexpr const char* kUntoldCopyKey = "damage/copy";           // a copy of a damaged file the person was not told of yet
+inline constexpr const char* kSessionKeyBatches = "sessionKeyBatches";  // MG-1302: a group; the open batches sent with a key of one session
 inline constexpr const char* kStoredRecordKey = "protectionStored";    // the record in the registry or a property list
 // The names in the record.
 inline constexpr const char* kStoredMode = "mode";

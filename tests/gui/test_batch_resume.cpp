@@ -47,28 +47,33 @@ struct Session {
     std::unique_ptr<MainWindow> window;
     ProviderStudio* studio = nullptr;
 
-    Session(MockHttpServer& s, const QString& song) : server(s) {
+    // With `store`: a later start of the same computer, with its settings file and its key store.
+    Session(MockHttpServer& s, const QString& song, std::shared_ptr<MemoryStore> store = {}, const QString& settingsFile = {}) : server(s) {
         MainWindow::Options o;
-        o.settingsFile = settings.filePath("settings.ini");
+        o.settingsFile = store ? settingsFile : settings.filePath("settings.ini");
         o.journalPath = settings.filePath("recovery.mgj");
         o.libraryPath = settings.filePath("library.sqlite");
         o.workspaceDir = song;
         o.autosaveMs = 0;
         o.audioDevice = false;
-        o.credentialStore = std::make_shared<MemoryStore>();
-        o.credentialTarget = "MidiGenesis/test-mg3802-memory";
+        o.credentialStore = store ? store : std::make_shared<MemoryStore>();
+        o.credentialTarget = store ? qt::kClaudeCredentialTarget : "MidiGenesis/test-mg3802-memory";
         window = std::make_unique<MainWindow>(o);
         studio = window->providerStudio();
         studio->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
     }
     // Claude at the stand-in with consent from one status check (1000 + 100 tokens at the given input price and 15 USD).
-    void ready(const QString& inputPrice = "3") {
+    void choose() {
         auto* m = window->models();
         m->setProvider(qt::ProviderChoice::Claude);
         QVERIFY(m->setProviderModel("test-model"));
         m->setProviderEndpoint(QString("http://127.0.0.1:%1").arg(server.port()));
         m->setNetworkMode(qt::NetworkMode::LocalOnly);
-        QVERIFY(m->saveApiKey(kKey));
+    }
+    void ready(const QString& inputPrice = "3", bool enterKey = true) {
+        auto* m = window->models();
+        choose();
+        if (enterKey) QVERIFY(m->saveApiKey(kKey));
         QVERIFY(studio->setPrices("test-model", inputPrice, "15", "USD"));
         server.script.clear();
         server.body = kReply;
@@ -336,6 +341,136 @@ private slots:
         QVERIFY2(said.contains(stop ? "Answered: status-check" : "Claude answered \"OK\""), qPrintable(said));
         QVERIFY(onlyRecord(song).contains(stateText(stop ? "cancelled" : "finished")));
         QCOMPARE(posts(server), stop ? 1 : 0);  // only the stop itself
+    }
+
+    // MG-1302 amendment 001: a batch that was sent with a key kept for one session only. After a restart no other key is used for it by
+    // itself, be it stored, in a key file or kept for the new session: the window says so and asks. The keys are planted, the store is memory.
+    void sessionKeyBatchAsksForItsAccount_data() {
+        QTest::addColumn<bool>("stop");
+        QTest::newRow("stop") << true;
+        QTest::newRow("collect") << false;
+    }
+    void sessionKeyBatchAsksForItsAccount() {
+        QFETCH(bool, stop);
+        const char* own = "test-key-not-real-0000-session-account";
+        const char* other = "test-key-not-real-0000-other-account";
+        const char* button = stop ? "studioBatchStop" : "studioBatchCollect";
+        QTemporaryDir dir;
+        const QString song = dir.filePath("song.mgworkspace"), settings = dir.filePath("settings.ini");
+        MockHttpServer server;
+        const auto uses = [&server](const char* key) {
+            return std::count_if(server.requests.begin(), server.requests.end(), [key](const QByteArray& r) { return r.contains(key); });
+        };
+        const auto store = std::make_shared<MemoryStore>();
+        store->items[qt::kClaudeCredentialTarget] = other;
+        int asked = 0;
+        bool answer = false;
+        QString question;
+        const auto ask = [&](const QString& text) {
+            ++asked;
+            question = text;
+            return answer;
+        };
+        {
+            Session first(server, song, store, settings);
+            first.studio->setSameAccountQuestion(ask);
+            QVERIFY(store->sessionKey() && store->sessionKey()->setRecord(true).ok() && store->sessionKey()->keep(own).ok());  // as the connect window does it
+            first.ready("3", false);
+            QVERIFY2(first.send().contains("Sent once"), qPrintable(first.note()));
+            QCOMPARE(uses(own), 1);
+            QVERIFY2(first.press("studioBatchCollect").contains("still open"), qPrintable(first.note()));
+            QCOMPARE(asked, 0);  // the same key: nothing to ask
+            QCOMPARE(uses(own), 2);
+            // Another key for this session is another key, in the same window too.
+            QVERIFY(store->sessionKey()->keep("test-key-not-real-0000-second-session").ok());
+            const qsizetype before = server.requests.size();
+            QVERIFY2(first.press(button).contains("kept for one session only"), qPrintable(first.note()));
+            QVERIFY(asked == 1 && server.requests.size() == before);
+        }
+        for (const char* key : {own, other}) QVERIFY(!bytesOf(settings).contains(key));  // the note holds no part of a key
+        QVERIFY(!onlyRecord(song).contains("session"));
+
+        server.requests.clear();
+        asked = 0;
+        Session second(server, song, store, settings);
+        second.studio->setSameAccountQuestion(ask);
+        second.choose();
+        // The stored key waits for the person's yes: nothing can be asked, and the reason names what this batch needs.
+        const QString locked = second.press(button);
+        QVERIFY2(locked.contains("kept for one session only") && locked.contains("Enter the key of the account that sent it"), qPrintable(locked));
+        QVERIFY(asked == 0 && server.requests.isEmpty());
+        // The person uses the stored key again. That yes says nothing about the account of this batch.
+        QVERIFY(store->sessionKey()->confirmStoredKey().ok());
+        const QString no = second.press(button);
+        QCOMPARE(asked, 1);
+        QVERIFY2(question.contains("msgbatch_R1") && question.contains("kept for one session only") && question.contains("the stored key"), qPrintable(question));
+        QVERIFY2(no.contains("Enter the key of the account that sent it") && no.contains("stays open"), qPrintable(no));
+        QVERIFY(server.requests.isEmpty() && second.canCollect() && onlyRecord(song).contains(stateText("submitted")));
+        // A yes to the wrong account: the provider doesn't know the batch, no stop is sent and it stays open.
+        answer = true;
+        server.script = {{404, "Not Found", R"({"type":"error","error":{"type":"not_found_error","message":"no such batch"}})", {}}};
+        second.press(button);
+        QCOMPARE(posts(server), 0);
+        QVERIFY2(second.canCollect() && onlyRecord(song).contains(stateText("submitted")), qPrintable(second.note()));
+        // The key of its own account, entered again.
+        server.requests.clear();
+        QVERIFY(second.window->models()->saveApiKey(own));
+        endBatch(server);
+        if (stop) {
+            const auto state = server.script.front();
+            server.script.insert(server.script.begin(), 2, state);  // asked first, then the stop, then the state
+            server.script.front().body = kAccepted;
+        }
+        const QString done = second.press(button);
+        QVERIFY2(done.contains(stop ? "was stopped" : "finished"), qPrintable(done));
+        QCOMPARE(asked, 3);
+        QCOMPARE(uses(other), 0);
+        QCOMPARE(uses(own), server.requests.size());
+        QVERIFY(onlyRecord(song).contains(stateText(stop ? "cancelled" : "finished")));
+        QVERIFY(!bytesOf(settings).contains("sessionKeyBatches"));  // the note goes with the batch
+    }
+
+    // The other way round: a batch sent with the stored key is not asked about with a key that is kept for this session only.
+    void storedKeyBatchIsNotAskedWithASessionKey() {
+        QTemporaryDir dir;
+        const QString song = dir.filePath("song.mgworkspace");
+        MockHttpServer server;
+        const auto store = std::make_shared<MemoryStore>();
+        Session s(server, song, store, dir.filePath("settings.ini"));
+        QString question;
+        s.studio->setSameAccountQuestion([&question](const QString& text) {
+            question = text;
+            return false;
+        });
+        s.ready();
+        QVERIFY2(s.send().contains("Sent once"), qPrintable(s.note()));
+        s.press("studioBatchCollect");
+        QVERIFY(question.isEmpty());
+        server.requests.clear();
+        QVERIFY(store->sessionKey()->keep("test-key-not-real-0000-session-account").ok());
+        for (const char* button : {"studioBatchStop", "studioBatchCollect"}) {
+            question.clear();
+            const QString said = s.press(button);
+            QVERIFY2(question.contains("the key kept for this session") && said.contains("Enter the key of the account that sent it"), qPrintable(question + said));
+        }
+        QVERIFY(server.requests.isEmpty() && s.canCollect());
+    }
+
+    // The note can't be written: the batch does not leave.
+    void sessionKeyBatchWithoutANoteIsNotSent() {
+        QTemporaryDir dir;
+        const auto store = std::make_shared<MemoryStore>();
+        const QString settings = dir.filePath("settings.ini");
+        MockHttpServer server;
+        Session s(server, dir.filePath("song.mgworkspace"), store, settings);
+        QVERIFY(store->sessionKey()->keep("test-key-not-real-0000-session-account").ok());
+        s.ready("3", false);
+        s.press("studioBatchOffer");
+        QVERIFY(QFile::setPermissions(settings, QFileDevice::ReadOwner));
+        const QString said = s.press("studioBatchSend");
+        QVERIFY(QFile::setPermissions(settings, QFileDevice::ReadOwner | QFileDevice::WriteOwner));
+        QVERIFY2(said.contains("the batch record could not be saved; nothing was sent"), qPrintable(said));
+        QCOMPARE(posts(server), 0);
     }
 
     // FR-011.

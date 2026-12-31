@@ -6,6 +6,7 @@
 #include <QByteArray>
 #include <QString>
 #include <QStringList>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -46,11 +47,18 @@ public:
     Result<bool> confirmStoredKey();        // clears the record and forgets a held key
     // The record alone: while it is on, a stored key waits for the person's yes. Connecting writes it before anything else.
     Result<bool> setRecord(bool on) const;
+    // Which key of this window is held: 1, 2, ... in the order they were kept; 0: none.
+    std::uint64_t number() const;
+    // Amendment 001: a provider batch (by the name of its record) was sent with such a key. The note lies in the settings, never in the
+    // song, and holds no part of the key. Settings that can't be read count as a note.
+    Result<bool> noteBatch(const QString& recordKey, bool on) const;
+    bool sentBatch(const QString& recordKey) const;
 
 private:
     QString settingsFile_;
     mutable std::mutex m_;
     QString key_;
+    std::uint64_t kept_ = 0;
 };
 
 class CredentialStore {
