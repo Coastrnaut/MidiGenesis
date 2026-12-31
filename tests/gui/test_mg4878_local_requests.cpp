@@ -15,9 +15,14 @@
 #include <QTimer>
 #include <QtTest>
 
+#include <algorithm>
+#include <atomic>
 #include <memory>
+#include <thread>
 
+#include "../support/protected_folder.h"
 #include "../support/studio_accounts.h"
+#include "compose_record.h"
 #include "midigenesis/workspace/private_present.h"
 
 using namespace mg;
@@ -90,6 +95,65 @@ private:
     }
     QTimer timer_;
 };
+// ---- ruling 596: the record of someone who never used Compose with Claude, and of someone who did ----
+const char* kPlan = R"({"title":"Night Drive","genre":"synthwave","tempo":100,"key":{"tonic":4,"scale":"minor"},"meter":[4,4],"sections":[{"label":"intro","bars":4,"energy":0.3},{"label":"chorus","bars":8,"energy":0.8}],"tracks":[{"role":"drums","engine":"drums_rock"},{"role":"bass","engine":"bass_octave"},{"role":"lead","engine":"contour_wave"}]})";
+Start withClaude(const QString& install, int maxRequests = 0) {
+    Start how;
+    how.workspace = false;
+    how.paidAddress = true;  // never reached, the MOCK answers
+    how.maxRequests = maxRequests;
+    how.install = install;
+    return how;
+}
+// Generate > Compose; what the person reads afterwards.
+QString press(MainWindow& w) {
+    const int job = w.composeWithProvider("synthwave at 100 bpm in E minor", 3, "Night Drive");
+    if (job <= 0) return w.statusBar()->currentMessage();
+    if (!w.jobs()->waitFor(job, 60000)) return QStringLiteral("the job did not end");
+    QTest::qWait(100);
+    const auto& m = w.document()->comp().metadata;
+    const auto note = m.find("planNote");
+    return note == m.end() ? QStringLiteral("no plan: ") + w.statusBar()->currentMessage() : QString::fromStdString(note->second);
+}
+QString signOf(const QString& install) { return QDir(install).filePath("compose-calls-begun.txt"); }
+bool removeRecord(const QString& install) { return QDir(QDir(install).filePath("compose-calls")).removeRecursively(); }
+int paidRows(const QString& install) {
+    const auto rows = rowsOf(install);
+    return int(std::count_if(rows.begin(), rows.end(), [](const auto& a) { return a.role != ComposeRecord::kLocalRole; }));
+}
+ws::ReservationRequest oneRequest(const std::string& period, bool free) {
+    ws::ReservationRequest r;
+    r.sessionLabel = period;
+    r.role = free ? ComposeRecord::kLocalRole : "generate_compose";
+    r.providerProfile = free ? "local" : "claude";
+    r.model = free ? "free-model" : "paid-model";
+    return r;
+}
+// A window that has ended: one paid request with its end, and with `free` one free request without an end.
+void leavePaid(const QString& install, bool free) {
+    QVERIFY(QDir().mkpath(QDir(install).filePath("compose-calls/running/0123456789ab")));
+    auto store = ws::SqliteWorkspaceStore::open(recordOf(install).toStdString(), {});
+    QVERIFY(store.ok());
+    ws::ProviderBudgetLedger l(*store.value());
+    QVERIFY(l.openSession(kOldPeriod, {}).ok());
+    auto paid = l.reserve(oneRequest(kOldPeriod, false));
+    QVERIFY(paid.ok() && l.markDispatched(paid->id).ok() && l.settle(paid->id, {}).ok());
+    if (!free) return;
+    auto other = l.reserve(oneRequest(kOldPeriod, true));
+    QVERIFY(other.ok() && l.markDispatched(other->id).ok());
+}
+// What a start shows: the boxes, and every text of the status bar.
+QStringList startShows(const Start& how) {
+    Person person;
+    QStringList said;  // outlives the window
+    StudioWindow s;
+    s.open(started(how));
+    said << (s.w ? s.w->statusBar()->currentMessage() : QString());
+    if (s.w) QObject::connect(s.w->statusBar(), &QStatusBar::messageChanged, s.w.get(), [&said](const QString& text) { said << text; });
+    letItStart();
+    return said + person.texts;
+}
+
 const QString kLost = QStringLiteral("may have been lost");
 
 int waiting(StudioWindow& s) { return s.w->composerSession()->service()->unsavedAnswers(); }
@@ -201,7 +265,6 @@ private slots:
         StudioWindow s;
         const QString app = s.d.path();
         QVERIFY(QDir().mkpath(QDir(app).filePath("compose-calls/running/0123456789ab")));
-        put(QDir(app).filePath("compose-calls-begun.txt"), "begun\n");
         {
             auto store = ws::SqliteWorkspaceStore::open(recordOf(app).toStdString(), {});
             QVERIFY(store.ok());
@@ -328,6 +391,184 @@ private slots:
         if (QTest::currentTestFailed()) return;
         letItStart();
         QCOMPARE(person.about(kLost), QStringList());
+    }
+
+    // ---- ruling 596 ----
+
+    // Free rows, one of them cut off, beside paid ones: the count of the paid way and the state of the paid row stay as they are.
+    void freeRowsCountNowhere() {
+        QTemporaryDir t;
+        leavePaid(t.path(), true);
+        if (QTest::currentTestFailed()) return;
+        {
+            StudioWindow s;
+            s.open(localModel(t.path()));
+            if (QTest::currentTestFailed()) return;
+            s.runSession();
+            if (QTest::currentTestFailed()) return;
+        }
+        const QStringList said = startShows(withClaude(t.path()));
+        if (QTest::currentTestFailed()) return;
+        QVERIFY2(said.filter("billed").isEmpty(), qPrintable(said.join('\n')));
+        int paid = 0, free = 0;
+        for (const auto& a : rowsOf(t.path())) {
+            if (a.role == ComposeRecord::kLocalRole) {
+                ++free;
+                continue;
+            }
+            ++paid;
+            QCOMPARE(a.state, ws::AttemptState::Completed);
+        }
+        QCOMPARE(paid, 1);
+        QCOMPARE(free, 2);
+        StudioWindow s;
+        s.requests.answer = kPlan;
+        s.open(withClaude(t.path(), 2));  // room for one more beside the paid one
+        if (QTest::currentTestFailed()) return;
+        const QString first = press(*s.w);
+        QVERIFY2(s.requests.count() == 1, qPrintable(first));
+        const QString second = press(*s.w);
+        QCOMPARE(s.requests.count(), 1);
+        QVERIFY2(second.contains("your request limit of 2 (your songs without a song folder used 2 in the studio since "), qPrintable(second));
+    }
+    // Someone who never used Compose with Claude deletes the folder: no word about paid requests, and the first paid one goes.
+    void deletedFolderWithoutAPaidRequest() {
+        QTemporaryDir t;
+        {
+            StudioWindow s;
+            s.open(localModel(t.path()));
+            if (QTest::currentTestFailed()) return;
+            s.runSession();
+            if (QTest::currentTestFailed()) return;
+        }
+        QCOMPARE(rowsOf(t.path()).size(), std::size_t(1));
+        QVERIFY(!QFileInfo::exists(signOf(t.path())));
+        QVERIFY(removeRecord(t.path()));
+        const QStringList said = startShows(localModel(t.path()));
+        if (QTest::currentTestFailed()) return;
+        for (const char* word : {"billed", "Compose with Claude", "cost record", "may have been lost"})
+            QVERIFY2(said.filter(word).isEmpty(), qPrintable(said.join('\n')));
+        StudioWindow s;
+        s.requests.answer = kPlan;
+        s.open(withClaude(t.path()));
+        if (QTest::currentTestFailed()) return;
+        const QString note = press(*s.w);
+        QVERIFY2(s.requests.count() == 1, qPrintable(note));
+        QVERIFY(QFileInfo::exists(signOf(t.path())));
+    }
+    // The folder is there because of free rows: the sign stands before the first paid request leaves.
+    void firstPaidRequestWritesTheSign() {
+        QTemporaryDir t;
+        {
+            StudioWindow s;
+            s.open(localModel(t.path()));
+            if (QTest::currentTestFailed()) return;
+            s.runSession();
+            if (QTest::currentTestFailed()) return;
+        }
+        QVERIFY(!QFileInfo::exists(signOf(t.path())));
+        StudioWindow s;
+        s.requests.answer = kPlan;
+        bool signThere = false;
+        s.requests.onSend = [&] { signThere = QFileInfo::exists(signOf(t.path())); };
+        s.open(withClaude(t.path()));
+        if (QTest::currentTestFailed()) return;
+        const QString note = press(*s.w);
+        QVERIFY2(s.requests.count() == 1, qPrintable(note));
+        QVERIFY(signThere);
+        QCOMPARE(paidRows(t.path()), 1);
+    }
+    // And when the sign can't be written, the paid request has no row and doesn't leave.
+    void noSignNoPaidRequest() {
+        QTemporaryDir t;
+        {
+            StudioWindow s;
+            s.open(localModel(t.path()));
+            if (QTest::currentTestFailed()) return;
+            s.runSession();
+            if (QTest::currentTestFailed()) return;
+        }
+        StudioWindow s;
+        s.requests.answer = kPlan;
+        s.open(withClaude(t.path()));
+        if (QTest::currentTestFailed()) return;
+        {
+            const mg_test::ProtectedFolder closed(t.path());
+            if (!closed.applied()) QSKIP("a folder without the right to make files can't be produced here");
+            const QString said = press(*s.w);
+            QVERIFY2(said.contains(QDir::toNativeSeparators(t.path()) + " cannot be written"), qPrintable(said));
+            QCOMPARE(s.requests.count(), 0);
+            QCOMPARE(paidRows(t.path()), 0);
+        }
+        const QString note = press(*s.w);
+        QVERIFY2(s.requests.count() == 1, qPrintable(note));
+        QVERIFY(QFileInfo::exists(signOf(t.path())));
+    }
+    // Paid rows without the sign: the next start, or the next request of either kind, writes it again; then a deleted folder is no first time.
+    void paidRowsBringTheSignBack_data() {
+        QTest::addColumn<QString>("by");
+        for (const char* by : {"start", "free request", "paid request"}) QTest::newRow(by) << by;
+    }
+    void paidRowsBringTheSignBack() {
+        QFETCH(QString, by);
+        QTemporaryDir t;
+        leavePaid(t.path(), false);
+        if (QTest::currentTestFailed()) return;
+        QVERIFY(!QFileInfo::exists(signOf(t.path())));
+        if (by == "start") {
+            (void)startShows(localModel(t.path()));
+        } else {
+            StudioWindow s;
+            s.requests.answer = kPlan;
+            s.open(by == "free request" ? localModel(t.path()) : withClaude(t.path(), 1));
+            if (QTest::currentTestFailed()) return;
+            if (by == "free request") {
+                s.runSession();
+            } else {
+                const QString said = press(*s.w);  // no first time: the row counts, and the limit of 1 is used
+                QVERIFY2(said.contains("your request limit of 1"), qPrintable(said));
+                QCOMPARE(s.requests.count(), 0);
+            }
+        }
+        if (QTest::currentTestFailed()) return;
+        QVERIFY(QFileInfo::exists(signOf(t.path())));
+        QVERIFY(removeRecord(t.path()));
+        StudioWindow s;
+        s.requests.answer = kPlan;
+        s.open(withClaude(t.path()));
+        if (QTest::currentTestFailed()) return;
+        const QString said = press(*s.w);
+        QVERIFY2(said.contains("is missing, so it is not known how much of your limits is used"), qPrintable(said));
+        QCOMPARE(s.requests.count(), 0);
+    }
+    // Two windows at the same moment, one with the first free and one with the first paid request: both rows and the sign are there.
+    void twoWindowsAtOnce() {
+        for (int round = 0; round < 20; ++round) {
+            QTemporaryDir t;
+            const QString library = QDir(t.path()).filePath("library.sqlite");
+            const QString periods[] = {"studio 2026-12-31 10:00:00.000Z 00000000000a", "studio 2026-12-31 10:00:00.000Z 00000000000b"};
+            std::atomic<int> ready{0};
+            std::string errors[2];
+            const auto window = [&](int i) {
+                auto record = std::make_shared<ComposeRecord>(library, periods[i]);
+                auto port = i == 0 ? record->localPort({}, [&errors](const QString& place) { errors[0] = "not noted: " + place.toStdString(); }) : record->port({});
+                ++ready;
+                while (ready < 2) std::this_thread::yield();
+                auto row = port->reserve(oneRequest(periods[i], i == 0));
+                if (!row.ok()) errors[i] = row.error().message;
+                else if (auto sent = port->markDispatched(row->id); !sent.ok()) errors[i] = sent.error().message;
+            };
+            std::thread free(window, 0), paid(window, 1);
+            free.join();
+            paid.join();
+            QCOMPARE(QString::fromStdString(errors[0]), QString());
+            QCOMPARE(QString::fromStdString(errors[1]), QString());
+            QCOMPARE(rowsOf(t.path()).size(), std::size_t(2));
+            QCOMPARE(paidRows(t.path()), 1);
+            QVERIFY(QFileInfo::exists(signOf(t.path())));
+            QVERIFY(removeRecord(t.path()));
+            QVERIFY(ComposeRecord(library, "studio 2026-12-31 11:00:00.000Z 00000000000c").look().state == ComposeRecord::State::Missing);
+        }
     }
 
     // ---- the second processes; each skips unless MG_4878_CHILD_DIR is set ----

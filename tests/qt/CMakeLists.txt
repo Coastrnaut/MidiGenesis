@@ -2408,7 +2408,9 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-4878: requests to a model on this computer from a song without a song folder (tests/gui/test_mg4878_local_requests.cpp).
     foreach(_slot "endedWithAnUndecidedAnswer" "endedDuringTheRequest" "decidedAnswersAreNotNamed" "noNoticeAfterANormalEnd" "claudeHasItsOwnNotice"
-                "oneRowPerRequest" "goesOnWithoutARecord" "aFolderKeepsItsOwnRecord" "privatePartsNameTheLastOne" "closingAsks")
+                "oneRowPerRequest" "goesOnWithoutARecord" "aFolderKeepsItsOwnRecord" "privatePartsNameTheLastOne" "closingAsks"
+                "freeRowsCountNowhere" "deletedFolderWithoutAPaidRequest" "firstPaidRequestWritesTheSign" "noSignNoPaidRequest"
+                "paidRowsBringTheSignBack" "twoWindowsAtOnce")
         string(TOLOWER ${_slot} _name)
         add_test(NAME backlog.mg_4878.${_name} COMMAND mg_studio_tests test_mg4878_local_requests ${_slot})
         set_tests_properties(backlog.mg_4878.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
