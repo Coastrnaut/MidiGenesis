@@ -90,7 +90,6 @@ private:
     QLineEdit* filter_ = nullptr;
     QPushButton* compare_ = nullptr;
     QTableWidget* table_ = nullptr;
-    QLabel* sampleNote_ = nullptr;  // MG-2630 FR-005
     QLabel* sectionNote_ = nullptr;
     QTableWidget* sections_ = nullptr;
     SectionLinesView* drawing_ = nullptr;
