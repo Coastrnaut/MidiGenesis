@@ -14,17 +14,17 @@
 ## Requirement Completeness
 
 - [ ] No [NEEDS CLARIFICATION] markers remain (reader T1R, 2026-12-24: right, none found)
-- [ ] Requirements are testable and unambiguous (reader T1R, 2026-12-24: right, after the fixes: the digest is named, FR-006 is per route, FR-008 names every task path)
-- [ ] Success criteria are measurable (reader T1R, 2026-12-24: right; SC-003 now names each plant's red test and its log)
+- [ ] Requirements are testable and unambiguous (writer's note, 2026-12-31: FR-019, FR-021 and FR-022 are left; the others moved, see the table at the top of the spec)
+- [ ] Success criteria are measurable (writer's note, 2026-12-31: SC-004 is left: 100%, 0, and one start per send)
 - [ ] Success criteria are technology-agnostic (no implementation details) (reader T1R, 2026-12-24: right; test and log names are product-facing evidence)
 - [ ] All acceptance scenarios are defined (reader T1R, 2026-12-24: right; Given/When/Then for both stories)
 - [ ] Edge cases are identified (reader T1R, 2026-12-24: right)
-- [ ] Scope is clearly bounded (reader T1R, 2026-12-24: right; FR-009 adds that nothing sent, resent or switched changes and no text is stored)
+- [ ] Scope is clearly bounded (writer's note, 2026-12-31: the table "Before / Now" names what moved to MG-4789, MG-5228, MG-4774 and MG-4707; FR-021 says what must not change)
 - [ ] Dependencies and assumptions identified (reader T1R, 2026-12-24: right)
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria (reader T1R, 2026-12-24: right; FR-008 has the T014 path tests)
+- [ ] All functional requirements have clear acceptance criteria (writer's note, 2026-12-31: FR-019 → US3 scenarios 1 to 4; FR-021 → US4 scenario 3 and SC-004 for the starts, but its words on refusals, limits and the counting of calls have no scenario; FR-022 → US4 scenarios 1 and 2)
 - [ ] User scenarios cover primary flows (reader T1R, 2026-12-24: right)
 - [ ] Feature meets measurable outcomes defined in Success Criteria (reader T1R, 2026-12-24: right, as written; the code is not built yet)
 - [ ] No implementation details leak into specification (reader T1R, 2026-12-24: right)
