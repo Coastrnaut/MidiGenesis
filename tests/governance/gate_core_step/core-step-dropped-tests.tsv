@@ -565,6 +565,7 @@ backlog.mg3335.hanging_note	same test, same sources, runs in test-release	yes
 backlog.mg3335.note_length_velocity	same test, same sources, runs in test-release	yes
 backlog.mg3335.note_off_order	same test, same sources, runs in test-release	yes
 backlog.mg3335.order_in_tick	same test, same sources, runs in test-release	yes
+backlog.mg3335.order_no_conflict	same test, same sources, runs in test-release	yes
 backlog.mg3335.order_unknown	same test, same sources, runs in test-release	yes
 backlog.mg3335.sysex_order	same test, same sources, runs in test-release	yes
 backlog.mg3350.ac01_pitch_request_met	same test, same sources, runs in test-release	yes

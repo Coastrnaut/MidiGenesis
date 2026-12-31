@@ -190,7 +190,7 @@ if(MODE STREQUAL "smf")
         endif()
         # The answer that calls two files identical names in itself what it did not compare (MG-3335 FR-005).
         get(_nc "${_o}" layers not_compared)
-        foreach(_code note_off_order sysex_order_between_tracks release_velocity end_of_track time_signature_clocks unmatched_note_off)
+        foreach(_code note_off_order release_velocity end_of_track time_signature_clocks unmatched_note_off)
             if(NOT _nc MATCHES "\"${_code}\"")
                 fail("L1 ${_hn} identical without naming ${_code} as not compared: ${_nc}")
             endif()
