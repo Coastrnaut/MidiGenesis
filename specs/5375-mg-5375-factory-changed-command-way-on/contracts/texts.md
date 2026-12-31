@@ -45,7 +45,7 @@ The word "now" matters: an earlier attempt of the same song may have been sent.
 ## Next step of that song in the state of the run
 
 ```text
-nothing was sent now; approving this plan again does not help; plan the unsent songs in a new run folder and approve that plan (the run's message lists them)
+nothing was sent now; approving this plan again does not help; plan the unsent songs with factory plan --unsent-from and approve that plan (the run's message lists them)
 ```
 
 ## Run, rerun or plan in a folder where only the command lines differ (`factory.argv_mismatch`)
@@ -68,11 +68,12 @@ Without a plan version:
 the plan sha256 does not cover the command lines; each one is compared with the plan right before its song is sent
 ```
 
-## Guide (docs/cli/README.md; the first part is text W1 of the list of 2026-12-30)
+## Guide (docs/cli/README.md)
+
+The paragraph "The plan shows the command-line hash of every call (MG-4574)" says what `factory plan` prints, which plans the approval covers, that a send with another command line is refused with `factory.argv_mismatch` (exit 4) before Claude Code starts, and that approving again does not help. It then gives the command:
 
 ```text
-... one argument per line. Both are pinned in `run.json`. For a pool that names `"plan_version": 2`, as `factory import` writes it, the plan hash that `factory consent` approves covers them too. For a pool without
-`plan_version` the plan hash leaves them out, so that earlier approvals stay valid; there the check before each send protects them. A send with another command line is refused with `factory.argv_mismatch` (exit 4) before Claude Code
-starts. Approving again does not help: make a pool with only the unsent songs, plan it in a new run folder, approve that plan and leave the old folder alone. The message lists those songs, as this run folder knows them; it can't see songs that were sent from another one. After an update of MidiGenesis that builds other command lines, `factory run`, `rerun` and
-`plan` refuse the old folder with the same code.
+factory plan --arm ARM.json --pool POOL.json --run NEW_DIR --unsent-from OLD_DIR
 ```
+
+with the limits of MG-5386 in the words of its contract. After an update of MidiGenesis that builds other command lines, `factory run`, `rerun` and `plan` refuse the old folder with the same code.

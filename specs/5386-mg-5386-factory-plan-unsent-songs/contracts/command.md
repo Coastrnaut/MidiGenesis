@@ -59,7 +59,27 @@ the old folder {old} isn't there any more, so it isn't known whether it sends th
 {old} can't be looked at ({why}), so it isn't known whether it sends the same songs{ending}
 ```
 
-Without the approval, the new folder refuses to send on every route, the mock included (`consent.required`).
+Without the approval, the new folder refuses to send on every route, the mock included (`consent.required`):
+
+```text
+this plan took songs over from {old}, so it needs your approval first: `factory consent --run DIR --plan-sha256 SHA`; nothing was sent
+```
+
+With a song list that holds none of the plan's songs (`factory.mixed`):
+
+```text
+this run folder's plan holds no song of this song list; nothing was sent
+```
+
+An interleave with the new folder is refused as every folder that was planned outside it (`factory.mixed`, the text of MG-3690).
+
+## Other refusals
+
+`--unsent-from` with another command than `plan` (`cli.usage`): `--unsent-from belongs to factory plan`
+
+The old folder is approved in the moment in which its songs are taken over (`consent.mismatch`): `another plan took songs of this folder over in this moment, so it is not approved; approve it again`
+
+`{why}`, when the old approval can't be moved, is the reason of the system or one of these: `its copy {file} is not whole`, `it can't be removed now`, `too many are kept there already`.
 
 ## Refusal in the old folder
 
@@ -75,7 +95,7 @@ songs {numbers} are in the plan {new} now, so this folder doesn't send them any 
 {file} can't be read, so it isn't known which songs of this folder are in another plan; nothing was sent. Put back its copy, {copy}, under the name taken-over.json
 ```
 
-`factory status` ends with this line, and `--json` has `taken_over` (a list of `run` and `songs`): `songs {numbers} are in the plan {new} now; this folder doesn't send them any more`, and for a taken song that was started here all the same `; song {number} was sent from this folder all the same; its answer is in {file}` or `; song {number} was started from this folder all the same, and it isn't known whether it was sent`. With a damaged note `--json` has `taken_over_unreadable: true`.
+`factory status` ends with this line, and `--json` has `taken_over` (a list of `run` and `songs`): `songs {numbers} are in the plan {new} now; this folder doesn't send them any more`, and for a taken song that was started here all the same `; song {number} was sent from this folder all the same; its answer is in {file}` or `; song {number} was started from this folder all the same, and it isn't known whether it was sent`. With a damaged note `--json` has `taken_over_unreadable: true`, and the line is the text of `factory.taken_over_unreadable` with `; nothing is sent from it` in place of `; nothing was sent`.
 
 ## The way on of MG-5375 (replaces its second and third sentence)
 
