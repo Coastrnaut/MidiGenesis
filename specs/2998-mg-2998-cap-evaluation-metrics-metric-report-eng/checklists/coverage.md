@@ -11,7 +11,7 @@
 ## Requirement Completeness
 
 - [x] CHK001 - Are eligible, missing and not-scored each defined against a row's status, with no overlap between them? [Completeness, Spec §Clarifications, data-model]
-- [X] CHK002 - Is the invariant (the three counts sum to the row count) stated as a requirement? [Completeness, Spec §US1 scenario 1] (reader acac, 2026-12-23: wrong; repaired in FR-003, Clarifications 2026-12-23, open for the next reader) (gate 4c review 2026-12-25: met on second look: FR-003 states eligible + missing + not scored MUST equal the row count (Clarifications 2026-12-23))
+- [ ] **text changed 12-31, to be read again** CHK002 - Is the invariant (the three counts sum to the row count) stated as a requirement? [Completeness, Spec §US1 scenario 1] (reader acac, 2026-12-23: wrong; repaired in FR-003, Clarifications 2026-12-23, open for the next reader) (gate 4c review 2026-12-25: met on second look: FR-003 states eligible + missing + not scored MUST equal the row count (Clarifications 2026-12-23))
 - [ ] **text changed 12-31, to be read again** CHK003 - Is the source of the failure condition named and required verbatim? [Completeness, Spec §FR-002, Assumptions]
 - [ ] **text changed 12-31, to be read again** CHK004 - Is the top reason defined for ties and for a metric with no missing rows? [Completeness, Spec §FR-002, Edge Cases]
 
@@ -35,6 +35,6 @@
 
 ## Boundaries
 
-- [x] CHK014 - Are table and summary byte identity without the request, and no value, registry row, CHART input or stored song change, stated? [Coverage, Spec §FR-005, US1 scenario 3]
+- [ ] **text changed 12-31, to be read again** CHK014 - Are table and summary byte identity without the request, and no value, registry row, CHART input or stored song change, stated? [Coverage, Spec §FR-005, US1 scenario 3]
 - [x] CHK015 - Is the GUI part named as a separate studio window split? [Scope, Spec §Notes]
 \n## Notes\n\n- Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied\n- Leave items unchecked when they still require clarification, correction, or reviewer evaluation\n
