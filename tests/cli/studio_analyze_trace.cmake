@@ -6,7 +6,7 @@
 #                melody.looping finding; without the trace 1 finding and no traced field; the same bar written out 8 times
 #                (8 patterns) keeps 1 finding with its trace. Refusals (studio.usage.trace, exit 2): --trace without --all,
 #                a trace of another file, a file that is not a sidecar.
-#   MODE=loop    64 bars: an 8-bar block written out 8 times is loop_filled (distinct 8 of 64); the same block with every
+#   MODE=loop    64 bars: an 8-bar block written out 8 times is loop_filled (8 different bars, 56 written out again); the same block with every
 #                return transposed, and the block played 8 times as written repeats, are not.
 # Inputs: -DMG=midigenesis -DWS=midigenesis_ws -DWORK=<folder> -DMODE=marked|loop. Prints "studio_analyze_trace: OK <mode>".
 cmake_minimum_required(VERSION 3.25)
@@ -91,6 +91,12 @@ if(MODE STREQUAL "marked")
     count_findings(_loops "${_with}" melody.looping)
     lead_field(_marked "${_with}" marked_bar_copies)
     lead_field(_traced "${_with}" traced)
+    lead_field(_distinct "${_with}" distinct_bars)
+    lead_field(_unmarked "${_with}" unmarked_copies)
+    count_findings(_filled "${_with}" melody.loop_filled)
+    if(NOT "${_distinct} ${_unmarked} ${_filled}" STREQUAL "1 0 0")
+        fail("one bar placed 8 times: different bars, written out again and loop_filled findings '${_distinct} ${_unmarked} ${_filled}', want '1 0 0'")
+    endif()
     if(NOT _rc EQUAL 0 OR NOT _loops EQUAL 0 OR NOT _marked STREQUAL "7" OR NOT _traced STREQUAL "ON")
         fail("marked with trace: exit ${_rc}, ${_loops} looping findings, marked '${_marked}', traced '${_traced}'")
     endif()
@@ -149,15 +155,13 @@ elseif(MODE STREQUAL "loop")
         analyze(_out _rc ${_kind} --all --trace "${WORK}/${_kind}.json")
         count_findings(_filled "${_out}" melody.loop_filled)
         lead_field(_distinct "${_out}" distinct_bars)
-        if(_kind STREQUAL "written")
-            set(_want_filled 1)
-            set(_want_distinct 8)
-        else()
-            set(_want_filled 0)
-            set(_want_distinct 64)
-        endif()
-        if(NOT _rc EQUAL 0 OR NOT _filled EQUAL _want_filled OR NOT _distinct STREQUAL "${_want_distinct}")
-            fail("${_kind}: exit ${_rc}, ${_filled} loop_filled findings (want ${_want_filled}), distinct '${_distinct}' (want ${_want_distinct})")
+        lead_field(_unmarked "${_out}" unmarked_copies)
+        # different bars, bars written out again, findings
+        set(_want_written "8 56 1")
+        set(_want_transposed "64 0 0")
+        set(_want_marked "8 0 0")
+        if(NOT _rc EQUAL 0 OR NOT "${_distinct} ${_unmarked} ${_filled}" STREQUAL "${_want_${_kind}}")
+            fail("${_kind}: exit ${_rc}, different bars, written out again and loop_filled findings '${_distinct} ${_unmarked} ${_filled}', want '${_want_${_kind}}'")
         endif()
     endforeach()
 else()

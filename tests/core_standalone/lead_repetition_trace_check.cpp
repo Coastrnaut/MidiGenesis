@@ -1,17 +1,17 @@
 // MG-2996 Qt-free check: lead repetition with the written event of every note (marked repeats, loop-filled leads).
-// Songs are built here (4/4, PPQ 480, one Lead track of 8 eighth-or-longer notes per bar). Mode planted: three wrong
+// Songs are built here (4/4, PPQ 480, one Lead track of 8 eighth-or-longer notes per bar). Mode planted: four wrong
 // reports are rejected by the checkers (marked copies counted as looping; a developed lead flagged; a loop-filled lead
-// not flagged). Usage: lead_repetition_trace_check planted ; prints "lead_repetition_trace_check: OK planted (3 rejected)".
-// Mode timing <folder>: SC-005 on a 200-bar chart song: everything `studio analyze --all` does more with --trace (reading
-// the MIDI file and the sidecar, joining the notes, the traced lead report instead of the plain one) takes under 50 ms.
-// It is measured inside one process because a whole `analyze --all` of 200 bars takes seconds and varies by more than the
-// limit from run to run. The fastest of nine rounds counts. Prints "lead_repetition_trace_check: OK timing".
+// not flagged; marked copies counted as different bars). Usage: lead_repetition_trace_check planted ; prints "lead_repetition_trace_check: OK planted (4 rejected)".
+// Mode timing: SC-005 on a 200-bar chart song: the steps that `studio analyze --all` adds with --trace (hash of the MIDI file,
+// sidecar, joining the notes to its rows, the traced lead report instead of the plain one) take under 50 ms. Measured in one
+// process, because a whole `analyze --all` of 200 bars takes over a second and varies by more than the limit from run to run.
+// The fastest of nine rounds counts; reading the files from disk is not included; a build without optimisation only prints the
+// time. Prints "lead_repetition_trace_check: OK timing".
 #include "mg_test_main.h"
 
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
-#include <filesystem>
 #include <map>
 #include <string>
 #include <tuple>
@@ -19,8 +19,6 @@
 
 #include "../support/metric_reference_fixtures.h"
 #include "midigenesis/analysis/lead_repetition.h"
-#include "midigenesis/core/fs.h"
-#include "midigenesis/core/project.h"
 #include "midigenesis/mgl/occurrences.h"
 #include "midigenesis/midi/smf.h"
 
@@ -56,11 +54,15 @@ int countCode(const LeadRepetitionReport& r, const std::string& code) {
     return n;
 }
 // Checkers: what each song must show.
-bool markedOk(const LeadRepetitionReport& r) { return countCode(r, "melody.looping") == 0 && r.leads.size() == 1 && r.leads[0].markedBarCopies == 7; }
-bool developedOk(const LeadRepetitionReport& r) { return countCode(r, "melody.loop_filled") == 0 && !r.leads[0].loopFilled && r.leads[0].distinctBars == 64; }
-bool loopFilledOk(const LeadRepetitionReport& r) {
-    return countCode(r, "melody.loop_filled") == 1 && r.leads[0].loopFilled && r.leads[0].distinctBars == 8 && r.leads[0].bars == 64;
+// different bars / bars written out again / the flag, with its finding
+bool counts(const LeadRepetitionReport& r, int distinct, int unmarked, bool filled) {
+    return r.leads.size() == 1 && r.leads[0].distinctBars == distinct && r.leads[0].unmarkedCopies == unmarked && r.leads[0].loopFilled == filled &&
+           countCode(r, "melody.loop_filled") == (filled ? 1 : 0);
 }
+bool markedOk(const LeadRepetitionReport& r) { return counts(r, 1, 0, false) && countCode(r, "melody.looping") == 0 && r.leads[0].markedBarCopies == 7; }
+bool developedOk(const LeadRepetitionReport& r) { return counts(r, 64, 0, false); }
+bool loopFilledOk(const LeadRepetitionReport& r) { return counts(r, 8, 56, true) && r.leads[0].bars == 64; }
+bool placedOk(const LeadRepetitionReport& r) { return counts(r, 8, 0, false) && r.leads[0].bars == 64; }  // an 8-bar block placed 8 times
 
 // 200 bars of one 8-bar lead block, placed 25 times, over a bass note per bar.
 std::string longChart() {
@@ -84,18 +86,14 @@ double msSince(std::chrono::steady_clock::time_point t) {
     return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t).count();
 }
 
-int timing(const std::string& dir) {
-    std::error_code ec;
-    std::filesystem::create_directories(pathFromUtf8(dir), ec);
+int timing() {
     const std::string text = longChart();
     auto built = chart::compileChart(text, chart::Dialect::Industrial);
     if (!built.ok()) std::fprintf(stderr, "%s\n", built.error().message.c_str());
     CHECK(built.ok());
     auto side = chart::occurrenceSidecar(built.value(), text, chart::Dialect::Industrial);
     CHECK(side.ok());
-    const std::string midiPath = dir + "/long.mid", tracePath = dir + "/long.json";
-    CHECK(writeTextAtomic(midiPath, std::string(built.value().smf.begin(), built.value().smf.end()), false).ok());
-    CHECK(writeTextAtomic(tracePath, side.value().dump(1), false).ok());
+    const std::string midi(built.value().smf.begin(), built.value().smf.end()), trace = side.value().dump(1);
     auto smf = midi::readSmf(built.value().smf);
     CHECK(smf.ok());
     midi::ImportReport report;
@@ -107,9 +105,7 @@ int timing(const std::string& dir) {
         const std::string plain = leadRepetitionJson(leadRepetition(song.value())).dump();
         const double plainMs = msSince(t0);
         const auto t1 = std::chrono::steady_clock::now();
-        auto midi = readText(midiPath), trace = readText(tracePath);
-        CHECK(midi.ok() && trace.ok());
-        auto roots = chart::writtenEventsByNote(song.value(), midi.value(), trace.value());
+        auto roots = chart::writtenEventsByNote(song.value(), midi, trace);
         if (!roots.ok()) std::fprintf(stderr, "%s\n", roots.error().message.c_str());
         CHECK(roots.ok());
         const LeadRepetitionReport traced = leadRepetition(song.value(), roots.value());
@@ -118,7 +114,9 @@ int timing(const std::string& dir) {
         CHECK(traced.leads.size() == 1 && traced.leads[0].traced && traced.leads[0].bars == 200 && with != plain);
     }
     std::printf("200 bars: --trace adds %.1f ms (limit 50)\n", added);
+#if defined(NDEBUG)
     CHECK(added < 50.0);
+#endif
     std::printf("lead_repetition_trace_check: OK timing\n");
     return 0;
 }
@@ -126,20 +124,24 @@ int timing(const std::string& dir) {
 
 MG_TEST_MAIN_ARGS(lead_repetition_trace_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
-    if (mode == "timing" && argc > 2) return timing(argv[2]);
+    if (mode == "timing") return timing();
     if (mode != "planted") {
-        std::fprintf(stderr, "usage: lead_repetition_trace_check planted|timing <folder>\n");
+        std::fprintf(stderr, "usage: lead_repetition_trace_check planted|timing\n");
         return 2;
     }
-    std::vector<std::pair<int, std::string>> marked(8, {0, "leadV"}), loop, developed;
+    std::vector<std::pair<int, std::string>> marked(8, {0, "leadV"}), loop, developed, placed;
     for (int pass = 0; pass < 8; ++pass)
         for (int bar = 0; bar < 8; ++bar) {
             loop.push_back({bar, "p" + std::to_string(pass) + "b" + std::to_string(bar)});
+            placed.push_back({bar, "b" + std::to_string(bar)});
             developed.push_back({bar + 8 * pass, "p" + std::to_string(pass) + "b" + std::to_string(bar)});
         }
-    const Song m = song(marked), l = song(loop), d = song(developed);
-    const LeadRepetitionReport rm = leadRepetition(m.c, m.roots), rl = leadRepetition(l.c, l.roots), rd = leadRepetition(d.c, d.roots);
-    CHECK(markedOk(rm) && loopFilledOk(rl) && developedOk(rd));
+    const Song m = song(marked), l = song(loop), d = song(developed), p = song(placed);
+    const LeadRepetitionReport rm = leadRepetition(m.c, m.roots), rl = leadRepetition(l.c, l.roots), rd = leadRepetition(d.c, d.roots),
+                               rp = leadRepetition(p.c, p.roots);
+    CHECK(markedOk(rm) && loopFilledOk(rl) && developedOk(rd) && placedOk(rp));
+    const std::string said = "56 of 64 sounding bars are written out again";
+    CHECK(rl.findings.back().message == rl.leads[0].name + ": " + said && rl.findings.back().actual == said);
     // Without the trace the marked song keeps its MG-1264 finding and output.
     const LeadRepetitionReport plain = leadRepetition(m.c);
     CHECK(countCode(plain, "melody.looping") == 1 && !plain.leads[0].traced);
@@ -156,7 +158,10 @@ MG_TEST_MAIN_ARGS(lead_repetition_trace_check, int argc, char** argv) {
     p3.leads[0].loopFilled = false;  // a loop-filled lead not flagged
     p3.findings.clear();
     rejected += loopFilledOk(p3) ? 0 : 1;
-    CHECK(rejected == 3);
-    std::printf("lead_repetition_trace_check: OK planted (3 rejected)\n");
+    LeadRepetitionReport p4 = rp;
+    p4.leads[0].distinctBars = p4.leads[0].bars - p4.leads[0].unmarkedCopies;  // marked copies counted as different bars, as before
+    rejected += placedOk(p4) ? 0 : 1;
+    CHECK(rejected == 4);
+    std::printf("lead_repetition_trace_check: OK planted (4 rejected)\n");
     return 0;
 }

@@ -107,7 +107,8 @@ LeadRepetition measure(const Composition& c, const std::vector<Note>& notes, con
     if (roots) {  // MG-2996
         r.traced = true;
         const BarRoots written = barRoots(c, notes, *roots);
-        int unmarked = 0, unmarkedCopies = 0;
+        int unmarked = 0;
+        std::set<int> different;
         for (std::size_t b = 0; b < bars.code.size(); ++b) {
             const bool copy = b > 0 && bars.hasNotes[b] && bars.code[b] == bars.code[b - 1];
             const bool marked = copy && markedCopyOf(bars, written, b, b - 1);
@@ -118,16 +119,17 @@ LeadRepetition measure(const Composition& c, const std::vector<Note>& notes, con
                 r.unmarkedRunFirstBar = static_cast<int>(b) - unmarked;
             }
             if (!bars.hasNotes[b]) continue;
+            different.insert(bars.code[b]);
             bool equalsEarlier = false, explained = false;
             for (std::size_t e = 0; e < b; ++e)
                 if (bars.code[e] == bars.code[b]) {
                     equalsEarlier = true;
                     explained = explained || markedCopyOf(bars, written, b, e);
                 }
-            if (equalsEarlier && !explained) ++unmarkedCopies;
+            if (equalsEarlier && !explained) ++r.unmarkedCopies;
         }
-        r.distinctBars = r.bars - unmarkedCopies;
-        r.loopFilled = r.bars >= 16 && r.distinctBars * 2 < r.bars;
+        r.distinctBars = static_cast<int>(different.size());
+        r.loopFilled = r.bars >= 16 && (r.bars - r.unmarkedCopies) * 2 < r.bars;
     }
     return r;
 }
@@ -164,13 +166,14 @@ Finding loopFilledFinding(const Composition& c, const LeadRepetition& r, const s
     f.code = "melody.loop_filled";
     f.severity = FindingSeverity::Advisory;
     f.status = FindingStatus::Violated;
-    f.requested = "at least half of the sounding bars distinct (from 16 sounding bars)";
-    f.actual = std::to_string(r.distinctBars) + " distinct of " + std::to_string(r.bars) + " sounding bars";
+    const std::string again = std::to_string(r.unmarkedCopies) + " of " + std::to_string(r.bars) + " sounding bars are written out again";
+    f.requested = "at most half of the sounding bars written out again (from 16 sounding bars)";
+    f.actual = again;
     f.evidence = "notes";
     f.location = locateNotes(c, r.track, std::move(ids), 0, c.endTick());
-    f.message = r.name + " plays " + std::to_string(r.distinctBars) + " distinct bars in " + std::to_string(r.bars) +
-                " sounding bars; the rest are bars written out again, not marked repeats";
+    f.message = r.name + ": " + again;
     f.extra["distinct_bars"] = Json(r.distinctBars);
+    f.extra["unmarked_copies"] = Json(r.unmarkedCopies);
     f.extra["sounding_bars"] = Json(r.bars);
     return f;
 }
@@ -249,7 +252,10 @@ Json leadRepetitionJson(const LeadRepetitionReport& report) {
             l["traced"] = Json(true);
             l["marked_bar_copies"] = Json(r.markedBarCopies);
             l["distinct_bars"] = Json(r.distinctBars);
-            if (r.loopFilled) l["loop_filled"] = Json(JsonObject{{"distinct_bars", Json(r.distinctBars)}, {"sounding_bars", Json(r.bars)}});
+            l["unmarked_copies"] = Json(r.unmarkedCopies);
+            if (r.loopFilled)
+                l["loop_filled"] = Json(JsonObject{
+                    {"distinct_bars", Json(r.distinctBars)}, {"unmarked_copies", Json(r.unmarkedCopies)}, {"sounding_bars", Json(r.bars)}});
         }
         leads.push(l);
     }
