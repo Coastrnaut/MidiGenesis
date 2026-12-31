@@ -3,7 +3,7 @@
 ## `ws::WriteWait` (Qt-free)
 
 - `left()`: milliseconds that the next write may wait: what is left of the total, or a short wait (250 ms) if that is more. The short waits add up to 1000 ms at most; then it is 0. A test or a single short look can set both to 0.
-- `waited(ms)`: adds a wait. A negative value is ignored.
+- `waited(ms)`: adds a wait, at most `left()`: an overrun is not taken from later writes. A negative value is ignored.
 - `renew()`: nothing is spent any more.
 
 ## `ws::WorkspaceStore`

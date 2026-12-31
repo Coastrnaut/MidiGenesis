@@ -3,7 +3,8 @@
 // N, or to the moment the song is let go. No case depends on the speed of the machine.
 //   sharedWait          a waiting edit and three sessions with running steps, held: 5000 ms, then 250 ms for each later write,
 //                       and every write is tried
-//   shortWaitsEnd       six sessions: the short waits end after 1000 ms together, so the close waits 6000 ms at most
+//   shortWaitsEnd       six sessions: the short waits end after 1000 ms together, so the close waits 6000 ms at most; the same
+//                       when every wait ends 40 ms late: no later write gets less for it
 //   shortForeignWrite   let go after 4900 ms, then held for 200 ms by a short write: the next write still gets the song
 //   usualWaitOutside    without a shared wait each write has its own 5000 ms, also after the block that shared it
 //   shortHold           let go after 2 s: everything is stored and the close is normal
@@ -32,6 +33,7 @@ using mg::orch::TaskState;
 class HeldStore final : public WorkspaceStore {
 public:
     std::int64_t clock = 0, freeAt = 0;
+    int late = 0;              // a wait in vain ends so much later than allowed
     std::vector<int> allowed;  // of every write
     int failed = 0;
     MemoryWorkspaceStore inner;
@@ -42,7 +44,7 @@ public:
             allowed.push_back(ms);
             if (clock >= freeAt) return true;
             const bool inTime = freeAt <= clock + ms;
-            clock = inTime ? freeAt : clock + ms;
+            clock = inTime ? freeAt : clock + ms + late;
             return inTime;
         });
         if (begins) return inner.write();
@@ -138,14 +140,15 @@ int checkSharedWait() {
     return 0;
 }
 
-int checkShortWaitsEnd() {
+int checkShortWaitsEnd(int late) {
     Fixture f;
+    f.store.late = late;
     CHECK(f.init(6, true));
     f.autosave->completed(song(72), "waiting edit", 0);
     f.store.freeAt = kNeverFree;
     const auto r = f.close();
     CHECK(f.store.allowed == (std::vector<int>{5000, 250, 250, 250, 250, 0, 0}));  // every write is tried
-    CHECK(f.store.clock == 6000);
+    CHECK(f.store.clock == 6000 + 7 * late);
     CHECK(!r.clean && r.failures.size() == 7);
     return 0;
 }
@@ -254,7 +257,7 @@ int checkMemoryStore() {
 }  // namespace
 
 MG_TEST_MAIN(mg5402_close_wait_core_check) {
-    if (checkSharedWait() || checkShortWaitsEnd() || checkShortForeignWrite() || checkUsualWaitOutside() || checkShortHold() || checkFreeBetweenWrites() || checkNothingToRecord() || checkMemoryStore()) return 1;
+    if (checkSharedWait() || checkShortWaitsEnd(0) || checkShortWaitsEnd(40) || checkShortForeignWrite() || checkUsualWaitOutside() || checkShortHold() || checkFreeBetweenWrites() || checkNothingToRecord() || checkMemoryStore()) return 1;
     std::printf("mg5402_close_wait_check: OK\n");
     return 0;
 }

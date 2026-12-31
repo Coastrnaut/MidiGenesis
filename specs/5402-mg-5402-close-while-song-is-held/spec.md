@@ -64,7 +64,7 @@ While a question of the close is open, automatic saves try only briefly, so the 
 ### Edge Cases
 
 - The song is held for longer than 5 s but not for good. Today a later write of the same close may still catch the moment, because it waits another 5 s. Now the question can come instead, and "Retry save" stores everything. Nothing is lost; the person is asked once more often.
-- Another short write takes the song when the 5 s are nearly or fully used up. The later write of the close still has 0.25 s, so a short write does not lead to "Changes not saved" (FR-002). Only when more than four later writes had to wait their whole 0.25 s is one tried without waiting.
+- Another short write takes the song when the 5 s are nearly or fully used up. The later write of the close still has 0.25 s, so a short write does not lead to "Changes not saved" (FR-002). Four later writes always have their whole 0.25 s; a fifth one can have less, or be tried without waiting.
 - A save was already on its way when the person closed. The close waits for it as today; that time counts as part of the 5 s.
 - The save on its way began before the first question of the close and fails while that question is open. It has had its full 5 s, and the failure is shown as today.
 - Another program takes the song in the moment between the short look and the save. That save waits its 5 s and can fail, as today.
@@ -74,13 +74,23 @@ While a question of the close is open, automatic saves try only briefly, so the 
 - A song without a folder, or a folder open for reading only: unchanged.
 - Windows ends the session: unchanged. Nobody is asked and nothing new is skipped.
 - Work that is slow for another reason than a held song does not use up the waiting time.
+- Not in the 6 s: the work itself, the last try to store record lines of AI requests when the window does close (its own wait, as today), and the end of the Windows session, where each write keeps its own 5 s as today.
+
+### Limits
+
+Nothing that is stored can be lost or half written when the program is ended during a wait. An edit or answer that is still on its way can be lost by a forced end in these four cases, all of them there before this feature too:
+
+1. The program is ended during the first short look at the song (0.25 s at most), before the edit is in the file of the kept edits.
+2. The song is free at that look, and another program takes it right after it. The first write then waits up to 5 s while the edit is in no file.
+3. An AI answer that only this window holds is not an edit. It is not in the file of the kept edits, and FR-010 does not cover it.
+4. The file of the kept edits can't be written (no room, no right to write). Nobody is told, and the edit waits in the window alone.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: All writes to the song that a close makes before a question, or before the window closes, MUST share one waiting time of 5 s, with the short waits of FR-002 after it. Only time spent waiting for the song counts, not other work.
-- **FR-002**: When the shared waiting time is used up, each later write of the same close MUST still be tried, and it MUST be allowed to wait up to 0.25 s, or what is left of the 5 s if that is more. These short waits MUST add up to 1 s at most; from then on each write is tried once, without waiting. So the writes of a close wait 6 s together at most, whatever their number.
+- **FR-002**: When the shared waiting time is used up, each later write of the same close MUST still be tried, and it MUST be allowed to wait up to 0.25 s, or what is left of the 5 s if that is more. These short waits MUST add up to 1 s at most; from then on each write is tried once, without waiting. So the waits that the writes of a close are allowed add up to 6 s at most, whatever their number. A wait can end a little later than allowed (the system wakes the program late). That overrun MUST NOT be taken from later writes, so the real time can be longer than 6 s by the overruns: full short waits and an exact 6 s can't both be promised.
 - **FR-003**: No write MAY be left out, moved or split because of the shared waiting time. The order of a close stays: answers of AI action windows, the session's answers and rejections, the view, the save on its way, the waiting edits, the open sessions, the close record.
 - **FR-004**: The shared waiting time MUST start fresh with each close, after each question of the close, and with each "Retry save". Saves outside a close MUST have their usual waiting time.
 - **FR-005**: While a question of the close is open, every automatic save that becomes due (the session draft, the view, the waiting edits, on the window's thread or in the background) MUST wait 0.25 s at most while another program holds the song, apart from the edge cases above. No such save is handed to the background then. It has not failed: it MUST come later by itself, and no failed save is shown. As soon as the person stays in the song, a save of edits that was put off MUST start at once (SC-007), with its usual waiting time.
@@ -111,7 +121,7 @@ While a question of the close is open, automatic saves try only briefly, so the 
 - 5 s is today's waiting time of one write; it stays the measure, so that a short hold behaves as today.
 - 0.25 s is the short try that the studio already uses before a start (MG-2900).
 - The automatic save of the view asks for the song in the same way as the draft and a waiting edit. It has no test case of its own; the draft and the edit have one, the edit both in the background and on the window's thread.
-- "Up to 7 s" in the ledger's AC-1 and AC-2 is the shared 5 s, the short waits (1 s at most) and the work itself. The tests count the allowed waits; a wall-clock limit is only an addition.
+- "Up to 7 s" in the ledger's AC-1 and AC-2 is the shared 5 s, the short waits (1 s at most), their overruns and the work itself. The tests count the allowed waits; a wall-clock limit is only an addition.
 - On a machine where the engine's pauses last longer than asked for, the real wait can be longer than the counted one.
 - Follows MG-4399 and MG-2900, which say what is asked and tried again; they stay unchanged.
 - Out of scope: opening a held song (MG-4859), the consent store (MG-5285), a notice while the window waits.

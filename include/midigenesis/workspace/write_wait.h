@@ -18,7 +18,8 @@ public:
         : total_(std::max(0, totalMs)), later_(std::max(0, laterMs)), end_(total_ + std::max(0, laterTogetherMs)), clock_(std::move(clock)) {}
 
     int left() const { return static_cast<int>(std::max({std::int64_t{0}, total_ - spent_, std::min(later_, end_ - spent_)})); }
-    void waited(std::int64_t ms) { spent_ += std::max<std::int64_t>(0, ms); }
+    // A wait can end a little later than it was allowed to. That little is not taken from the writes after it.
+    void waited(std::int64_t ms) { spent_ += std::clamp<std::int64_t>(ms, 0, left()); }
     void renew() { spent_ = 0; }
     std::int64_t now() const {
         if (clock_) return clock_();

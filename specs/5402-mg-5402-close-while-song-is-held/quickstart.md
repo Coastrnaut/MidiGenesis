@@ -28,6 +28,7 @@ Planted faults (written, not run):
 | `mainwindow.cpp`: no `keepWaitingEdits()` when a question opens | waitingEditIsKeptAtOnce, normalCloseLeavesNoFile, keptEditIsOfferedAfterAnEnd |
 | `mainwindow.cpp`: no `keepWaitingEdits()` at the start of a close | endInTheFirstWait; editOnItsWayCounts and freeBetweenWrites (one write fewer) |
 | `write_wait.h`: later writes get no short wait (`laterMs` 0; `planted/later-writes-without-short-wait.patch`) | core.mg5402_close_wait |
+| `write_wait.h`: `waited` counts the overrun too (`std::max<std::int64_t>(0, ms)`) | core.mg5402_close_wait ("shortWaitsEnd" with late ends) |
 | `write_wait.h`: the short waits have no end | core.mg5402_close_wait ("shortWaitsEnd") |
 | `document.cpp`: `setClosing(false)` does not start the save (`planted/save-not-started-when-staying.patch`) | putOffSaveRunsAtOnce |
 | `mainwindow.cpp`: no `giveUpUnsavedEdits()` after "Close anyway (discard)" | discardedEditIsGone |

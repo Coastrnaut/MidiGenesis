@@ -18,7 +18,7 @@ By reading integ/g38 (1710715a7c) on 2026-12-31. Nothing was timed on its own.
 
 - Decision: the time from the start to the end of the attempt to take the lock, by a steady clock, and the time the close waits for a save that was on its way.
 - Rationale: slow work (a large song) must not use up the wait of the next write.
-- Limit: the engine adds up the pauses it asked for. Where a pause lasts longer than asked for, the real wait is longer than the 5 s it was allowed. The object counts the real time, so later writes then wait less.
+- Limit: the engine adds up the pauses it asked for. Where a pause lasts longer than asked for, the real wait is longer than the 5 s it was allowed. The object counts at most what the wait was allowed, so later writes keep their time and the close can last longer by the overruns.
 
 ## How a question is noticed
 
