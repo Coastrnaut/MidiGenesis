@@ -1,0 +1,404 @@
+// MG-4958: the AI verbs, the kept candidates and the plan editor work on the branch that the studio window shows, and an answer
+// waits for the branch it was asked on. Everything here goes through the window and its named controls, so the same file also builds
+// on the code before the repair and shows the fault there. Every AI is a stand-in; nothing is sent anywhere. A branch that is gone,
+// an open question and the edit window, with the panels alone: test_mg4958_answer_waits.
+#include "mg_test_main.h"
+#include <QDockWidget>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QTabWidget>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include <filesystem>
+#include <memory>
+
+#include "ai_answer_box.h"
+#include "ai_verb_panel.h"
+#include "ai_verb_preview.h"
+#include "api_verb_transport.h"
+#include "brief_editor.h"
+#include "candidate_flow_panel.h"
+#include "composer_tabs.h"
+#include "document.h"
+#include "mainwindow.h"
+#include "mg4958_song.h"
+#include "midigenesis/ai/api_verb_route.h"
+#include "plan_editor_panel.h"
+
+using namespace mg;
+using namespace mg::gui;
+using namespace mg4958;
+namespace ar = mg::ai::apiroute;
+
+namespace {
+// The studio window on a song folder with the branches "main" and "idea"; "idea" is in front.
+struct Studio {
+    QTemporaryDir d;
+    std::unique_ptr<MainWindow> w;
+
+    StudioDocument& doc() { return *w->document(); }
+    ws::WorkspaceService& svc() { return *w->document()->workspaceService(); }
+
+    bool show() {
+        MainWindow::Options o;
+        o.settingsFile = d.filePath("settings.ini");
+        o.journalPath = d.filePath("recovery.mgj");
+        o.libraryPath = d.filePath("library.sqlite");
+        o.extensionDir = d.filePath("extensions");
+        o.autosaveMs = 0;
+        o.autosaveDebounceMs = 0;
+        o.audioDevice = false;
+        o.workspaceRecoveryPrompt = false;
+        o.shell = QStringLiteral("studio2");
+        o.workspaceDir = d.filePath("song");
+        w = std::make_unique<MainWindow>(o);
+        return doc().workspaceService() != nullptr;
+    }
+    bool open(bool chart) {
+        if (!show()) return false;
+        const bool stored = chart ? twoChartBranches(svc()) : twoNoteBranches(svc());
+        return stored && doc().followCommittedHead() && doc().switchBranch("idea");
+    }
+    // The program ends and is started again on the same song.
+    bool reopen() {
+        w->close();
+        w.reset();
+        releaseKeptAnswerClaims();
+        return show();
+    }
+
+    template <class Panel>
+    Panel* tab(const char* id) {
+        auto* dock = w->findChild<QDockWidget*>("dockComposer");
+        auto* tabs = dock ? dock->findChild<QTabWidget*>("composerTabs") : nullptr;
+        for (int i = 0; tabs && i < tabs->count(); ++i) {
+            if (tabs->widget(i)->property("mgTab").toString() != QLatin1String(id)) continue;
+            auto* host = qobject_cast<WorkspacePanelHost*>(tabs->widget(i));
+            if (!host) host = tabs->widget(i)->findChild<WorkspacePanelHost*>();
+            QWidget* panel = host ? host->ensurePanel() : nullptr;
+            if (!panel) return nullptr;
+            if (auto* p = qobject_cast<Panel*>(panel)) return p;
+            return panel->findChild<Panel*>();
+        }
+        return nullptr;
+    }
+};
+
+void askForHalfTime(AiVerbPanel& panel, ws::WorkspaceService& svc, std::shared_ptr<VerbTransport> ai) {
+    panel.setTransport(std::move(ai));
+    panel.setVerb(v::Verb::SectionEdit);
+    panel.setSelection(drums(svc, "idea"));
+    panel.setSentence(kHalfTime);
+}
+
+bool resultShown(AiVerbPanel& panel) {
+    return QTest::qWaitFor([&] { return !panel.busy() && panel.preview()->applyEnabled(); }, 10000);
+}
+
+// Empty when `text` holds the music of `own` and none that only `other` has; else what is wrong.
+std::string wrongMusic(const std::string& text, const char* const (&own)[2], const char* const (&other)[2]) {
+    for (const char* m : own)
+        if (text.find(m) == std::string::npos) return std::string("not there: ") + m + "\n" + text;
+    for (const char* m : other)
+        if (text.find(m) != std::string::npos) return std::string("of the other branch: ") + m + "\n" + text;
+    return {};
+}
+
+// The Claude API route with a scripted provider that is reported as a real one, so its answers count as paid. Nothing real is called.
+class Paid : public ai::ScriptedModelProvider {
+public:
+    using ai::ScriptedModelProvider::ScriptedModelProvider;
+    bool isMock() const override { return false; }
+};
+std::shared_ptr<Paid> paid(std::vector<std::string> texts) {
+    std::vector<ai::StructuredResponse> script;
+    for (std::string& t : texts) {
+        ai::StructuredResponse r;
+        r.ok = true;
+        r.text = std::move(t);
+        r.stopReason = ai::StopReason::EndTurn;
+        r.requestId = "req-stand-in";
+        r.usage.reported = true;
+        r.usage.inputTokens = 1000;
+        r.usage.outputTokens = 2000;
+        script.push_back(std::move(r));
+    }
+    return std::make_shared<Paid>("api-stand-in", ai::localCompatibleCapabilities(false), std::move(script));
+}
+std::shared_ptr<ApiRouteVerbTransport> apiTransport(std::shared_ptr<ai::ModelProvider> p, const QString& folder) {
+    ar::Options o;
+    o.model = "claude-test-model";
+    o.keyLabel = "studio";
+    o.capMicros = 5'000'000;
+    o.maxOutputTokens = 2000;
+    o.folder = std::filesystem::path(folder.toStdWString());
+    ai::ModelPrice price;
+    price.model = o.model;
+    price.inputPerMTok = 1.0;
+    price.outputPerMTok = 5.0;
+    (void)o.prices.set(price);
+    return std::make_shared<ApiRouteVerbTransport>(ar::ApiVerbRoute::create(std::move(p), std::move(o)).value(),
+                                                   [](const ar::Preview&, const QString&) { return true; });
+}
+// The answer for "idea" is stored, and the program ends before any tab has it.
+bool answerLeftBehind(ws::WorkspaceService& svc, const QString& folder) {
+    const Composition base = score(svc, "idea");
+    auto t = apiTransport(paid({halfTimeReply(svc, "idea")}), folder);
+    t->setProject(svc.info().id.str());
+    t->setSongStored(true);
+    const VerbSendResult r = t->send(halfTimeRequest(svc, "idea", base));
+    return r.ok && r.replyFileComplete;
+}
+}  // namespace
+
+class TestMg4958ResultsFollowBranch : public QObject {
+    Q_OBJECT
+private slots:
+    void theAiGetsTheSongInTheWindow_data() {
+        QTest::addColumn<bool>("switched");
+        QTest::newRow("another branch from the start") << false;
+        QTest::newRow("a switch after the tab was built") << true;
+    }
+    void theAiGetsTheSongInTheWindow() {
+        QFETCH(bool, switched);
+        Studio s;
+        QVERIFY(s.open(true));
+        if (switched) QVERIFY(s.doc().switchBranch("main"));
+        auto* panel = s.tab<AiVerbPanel>("ai_verbs");
+        QVERIFY(panel);
+        auto ai = std::make_shared<StandIn>("It has 5 sections.");
+        panel->setTransport(ai);
+        panel->setVerb(v::Verb::Ask);
+        panel->setSentence("how many bars has the song");
+        if (switched) {  // the control: the main line is asked about while it is in front
+            QVERIFY2(panel->prepare(), qPrintable(panel->statusText()));
+            QCOMPARE(wrongMusic(panel->outboundText().toStdString(), kMainOnly, kIdeaOnly), std::string());
+            QVERIFY(s.doc().switchBranch("idea"));
+        }
+        QVERIFY2(panel->prepare(), qPrintable(panel->statusText()));
+        const std::string shown = panel->outboundText().toStdString();
+        QCOMPARE(wrongMusic(shown, kIdeaOnly, kMainOnly), std::string());
+        QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
+        QCOMPARE(ai->sends.load(), 1);
+        QCOMPARE(ai->asked, shown);
+    }
+
+    void sectionChangeGoesToTheBranchInFront() {
+        Studio s;
+        QVERIFY(s.open(true));
+        auto* panel = s.tab<AiVerbPanel>("ai_verbs");
+        QVERIFY(panel);
+        const std::string main = head(s.svc(), "main"), idea = head(s.svc(), "idea");
+        askForHalfTime(*panel, s.svc(), std::make_shared<StandIn>(halfTimeReply(s.svc(), "idea")));
+        QVERIFY2(panel->prepare() && panel->confirmSend(), qPrintable(panel->statusText()));
+        QVERIFY2(resultShown(*panel), qPrintable(panel->statusText()));
+        QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
+        QCOMPARE(head(s.svc(), "main"), main);
+        QVERIFY(head(s.svc(), "idea") != idea);
+        // the window shows the result
+        QCOMPARE(edit::canonicalEventHash(s.doc().comp()), edit::canonicalEventHash(score(s.svc(), "idea")));
+        // and the candidate list, to which the tab points for Undo, has it
+        auto* kept = s.tab<CandidateFlowPanel>("kept_candidates");
+        QVERIFY(kept && kept->refresh());
+        QCOMPARE(kept->rowCount(), 1);
+    }
+
+    void newSongGoesToTheBranchInFront() {
+        Studio s;
+        QVERIFY(s.open(true));
+        auto* panel = s.tab<AiVerbPanel>("ai_verbs");
+        QVERIFY(panel);
+        const std::string main = head(s.svc(), "main");
+        panel->setTransport(std::make_shared<StandIn>(fixture("replies/create_valid.txt")));
+        panel->setVerb(v::Verb::Create);
+        panel->setSentence("an industrial metal song at 140 BPM with a half-time bridge");
+        QVERIFY2(panel->prepare() && panel->confirmSend(), qPrintable(panel->statusText()));
+        QVERIFY2(resultShown(*panel), qPrintable(panel->statusText()));
+        QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
+        QCOMPARE(head(s.svc(), "main"), main);
+        QCOMPARE(score(s.svc(), "idea").sections.size(), std::size_t{2});
+    }
+
+    void aSwitchBeforeTheRequestLeavesSendsNothing_data() {
+        QTest::addColumn<bool>("pressed");
+        QTest::newRow("after Prepare") << false;
+        QTest::newRow("after Send, before the request leaves") << true;
+    }
+    void aSwitchBeforeTheRequestLeavesSendsNothing() {
+        QFETCH(bool, pressed);
+        Studio s;
+        QVERIFY(s.open(true));
+        auto* panel = s.tab<AiVerbPanel>("ai_verbs");
+        QVERIFY(panel);
+        const std::string main = head(s.svc(), "main"), idea = head(s.svc(), "idea");
+        auto ai = std::make_shared<StandIn>(halfTimeReply(s.svc(), "idea"));
+        askForHalfTime(*panel, s.svc(), ai);
+        QVERIFY2(panel->prepare(), qPrintable(panel->statusText()));
+        bool switched = false;
+        const auto toMain = [&] { switched = s.doc().switchBranch("main"); };
+        if (pressed) {
+            ai->beforeSend = [&] { QMetaObject::invokeMethod(panel, toMain, Qt::BlockingQueuedConnection); };
+            QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
+        } else {
+            toMain();
+            (void)panel->confirmSend();
+        }
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
+        QVERIFY(switched);
+        QCOMPARE(ai->sends.load(), 0);
+        QCOMPARE(panel->statusText(), kPrepareAgain);
+        QVERIFY2(panel->outboundText().isEmpty(), qPrintable(panel->outboundText()));
+        QCOMPARE(head(s.svc(), "main"), main);
+        QCOMPARE(head(s.svc(), "idea"), idea);
+    }
+
+    void anAnswerOnItsWayWaitsForItsBranch_data() {
+        QTest::addColumn<bool>("newSong");
+        QTest::newRow("a section change") << false;
+        QTest::newRow("a new song") << true;
+    }
+    void anAnswerOnItsWayWaitsForItsBranch() {
+        QFETCH(bool, newSong);
+        Studio s;
+        QVERIFY(s.open(true));
+        auto* panel = s.tab<AiVerbPanel>("ai_verbs");
+        QVERIFY(panel);
+        const std::string main = head(s.svc(), "main"), idea = head(s.svc(), "idea");
+        const std::string answer = newSong ? fixture("replies/create_valid.txt") : halfTimeReply(s.svc(), "idea");
+        auto ai = std::make_shared<StandIn>(answer);
+        ai->held = true;
+        if (newSong) {
+            panel->setTransport(ai);
+            panel->setVerb(v::Verb::Create);
+            panel->setSentence("an industrial metal song at 140 BPM with a half-time bridge");
+        } else {
+            askForHalfTime(*panel, s.svc(), ai);
+        }
+        QVERIFY2(panel->prepare() && panel->confirmSend(), qPrintable(panel->statusText()));
+        QTRY_COMPARE_WITH_TIMEOUT(ai->sends.load(), 1, 10000);
+        QVERIFY(s.doc().switchBranch("main"));
+        ai->held = false;
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
+        QCOMPARE(panel->statusText(), kOfIdea);
+        QVERIFY(!panel->preview()->applyEnabled());
+        QVERIFY(!panel->applyResult());
+        QCOMPARE(panel->answerBox()->bytes(), answer);
+        QCOMPARE(head(s.svc(), "main"), main);
+        QCOMPARE(head(s.svc(), "idea"), idea);
+
+        QVERIFY(s.doc().switchBranch("idea"));
+        QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        QVERIFY(s.doc().switchBranch("main"));  // and away once more, with the result on the screen
+        QCOMPARE(panel->statusText(), kOfIdea);
+        QVERIFY(!panel->applyResult());
+        QVERIFY(s.doc().switchBranch("idea"));
+        QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
+        QCOMPARE(ai->sends.load(), 1);
+        QCOMPARE(head(s.svc(), "main"), main);
+        QVERIFY(head(s.svc(), "idea") != idea);
+    }
+
+    void aStoredAnswerComesBackToItsBranch_data() {
+        QTest::addColumn<bool>("mainFirst");
+        QTest::newRow("its branch is in front") << false;
+        QTest::newRow("main is in front, then a switch") << true;
+    }
+    void aStoredAnswerComesBackToItsBranch() {
+        QFETCH(bool, mainFirst);
+        Studio s;
+        QVERIFY(s.open(true));
+        const QString folder = s.d.filePath("stand-in-answers");
+        QVERIFY(answerLeftBehind(s.svc(), folder));
+        const std::string main = head(s.svc(), "main"), idea = head(s.svc(), "idea");
+        QVERIFY(s.reopen());
+        QVERIFY(s.doc().switchBranch(mainFirst ? "main" : "idea"));
+        auto* panel = s.tab<AiVerbPanel>("ai_verbs");
+        QVERIFY(panel);
+        auto never = paid({});
+        panel->setTransport(apiTransport(never, folder));
+        QVERIFY(panel->answerBox()->hasAnswer());
+        if (mainFirst) {
+            QCOMPARE(panel->statusText(), kOfIdea);
+            QVERIFY(!panel->preview()->applyEnabled());
+            QVERIFY(s.doc().switchBranch("idea"));
+        }
+        QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
+        QCOMPARE(head(s.svc(), "main"), main);
+        QVERIFY(head(s.svc(), "idea") != idea);
+        QCOMPARE(never->calls(), 0);
+    }
+
+    void thePlanEditorStartsOnTheBranchInFront() {
+        Studio s;
+        QVERIFY(s.open(false));
+        auto* editor = s.tab<PlanEditorPanel>("plan_editor");
+        QVERIFY(editor);
+        auto* field = editor->findChild<QLineEdit*>("planEditorBranch");
+        auto* start = editor->findChild<QPushButton*>("planEditorStart");
+        QVERIFY(field && start);
+        QCOMPARE(field->text(), QStringLiteral("idea"));
+        QVERIFY2(editor->save(), qPrintable(editor->statusText()));
+        start->click();
+        const auto sessions = s.svc().store().read().value()->sessions().value();
+        QVERIFY2(sessions.size() == 1, qPrintable(editor->statusText()));
+        QCOMPARE(sessions.front().branch.str(), s.svc().snapshot("idea").value().branch.id.str());
+
+        QVERIFY(s.doc().switchBranch("main"));
+        QCOMPARE(field->text(), QStringLiteral("main"));
+        field->selectAll();
+        QTest::keyClicks(field, "other");  // the person's own choice stays
+        QVERIFY(s.doc().switchBranch("idea"));
+        QCOMPARE(field->text(), QStringLiteral("other"));
+    }
+
+    void keptCandidatesOfTheBranchInFront() {
+        Studio s;
+        QVERIFY(s.open(false));
+        const std::string onMain = keepRaised(s.svc(), "main", 2), onIdea = keepRaised(s.svc(), "idea", 3);
+        QVERIFY(!onMain.empty() && !onIdea.empty());
+        auto* panel = s.tab<CandidateFlowPanel>("kept_candidates");
+        QVERIFY(panel);
+        QVERIFY(panel->refresh());
+        const std::string main = head(s.svc(), "main"), idea = head(s.svc(), "idea");
+        QCOMPARE(panel->rowCount(), 1);
+        QCOMPARE(panel->idAt(0).toStdString(), onIdea);
+
+        // an Apply that nobody confirmed is closed by a switch
+        panel->selectRow(0);
+        QVERIFY2(panel->requestApply(), qPrintable(panel->statusText()));
+        QVERIFY(s.doc().switchBranch("main"));
+        QVERIFY(panel->previewText().isEmpty());
+        QVERIFY(!panel->confirmApply());
+        QCOMPARE(panel->rowCount(), 1);
+        QCOMPARE(panel->idAt(0).toStdString(), onMain);
+        QCOMPARE(head(s.svc(), "main"), main);
+        QCOMPARE(head(s.svc(), "idea"), idea);
+
+        QVERIFY(s.doc().switchBranch("idea"));
+        panel->selectRow(0);
+        QVERIFY2(panel->requestApply() && panel->confirmApply(), qPrintable(panel->statusText()));
+        QCOMPARE(head(s.svc(), "main"), main);
+        QVERIFY(head(s.svc(), "idea") != idea);
+    }
+
+    // MG-3603: the brief part of the AI tab writes the song itself, its main line, whatever branch is in front.
+    void theBriefPartWritesTheMainLine() {
+        Studio s;
+        QVERIFY(s.open(false));
+        auto* verbs = s.tab<AiVerbPanel>("ai_verbs");
+        QVERIFY(verbs);
+        const std::string main = head(s.svc(), "main"), idea = head(s.svc(), "idea");
+        ProofEPanel* brief = verbs->proofE();
+        brief->setSentence("a tight funk song at 104 BPM with slap bass");
+        QVERIFY2(brief->localBrief() && brief->write(), qPrintable(brief->statusText()));  // without an AI
+        QVERIFY2(brief->apply(), qPrintable(brief->statusText()));
+        QVERIFY(head(s.svc(), "main") != main);
+        QCOMPARE(head(s.svc(), "idea"), idea);
+    }
+};
+
+MG_QTEST_MAIN(test_mg4958_results_follow_branch, TestMg4958ResultsFollowBranch)
+#include "test_mg4958_results_follow_branch.moc"
