@@ -147,6 +147,11 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${testname} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endfunction()
+    # MG-1335 (CAP-0049 AC-2): the song factory stops at a spend refusal over HTTP (stand-in server on 127.0.0.1, a test key; no provider).
+    mg_add_backlog_qtest(backlog.cap_0049.ac02_stop_driver_after_consecutive_zero_t spend_stop_http_check qt/spend_stop_http_check.cpp)
+    target_link_libraries(spend_stop_http_check PRIVATE mg_qtsupport Qt6::Network)
+    set_property(TEST backlog.cap_0049.ac02_stop_driver_after_consecutive_zero_t APPEND PROPERTY ENVIRONMENT "MG_NO_LIVE_CALLS=1")
+    set_tests_properties(backlog.cap_0049.ac02_stop_driver_after_consecutive_zero_t PROPERTIES PASS_REGULAR_EXPRESSION "spend_stop_http_check: OK")
     # MG-2362: harmony.apply cadence rows (planned, ensemble, goal) and preview; ac01 runs ensembleCadence, ac02 previewAgainstGoal.
     mg_test_program(mg_qt_tests mg2362_harmony_cadence_check qt/mg2362_harmony_cadence_check.cpp)
     target_link_libraries(mg2362_harmony_cadence_check PRIVATE mg_mcp mg_core Qt6::Test Qt6::Core)

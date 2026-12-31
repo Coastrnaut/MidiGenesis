@@ -123,12 +123,13 @@ exactly two requests; rows 3 and 4 never start; row 2's record is refused with z
   refusal is recorded in the run's own records as today.
 - **FR-004**: The acceptance test for AC-1 MUST drive the run command itself (not only the preflight command) and count
   entry starts with the stand-in program.
-- **FR-005**: A driver row answered by an HTTP 400 spend reply MUST stop the run at that row: no later row is sent, the
-  result is the spend-refusal stop, and the stop is announced.
+- **FR-005**: A driver row answered by an HTTP 400 spend reply MUST stop the run: no row that had not started is started; rows
+  already on their way (at most jobs - 1) finish and are kept; the result is the spend-refusal stop, and the stop is announced. The
+  test adds jobs = 2 with 6 rows, where row 2 is refused: in events.log no "start" line comes after the line of the refusal.
 - **FR-006**: The refused row MUST be kept as attempt 1 with zero reported tokens and no automatic attempt 2; a rerun is
   only the same cell on a later approved key, started by the operator.
 - **FR-007**: A 429 rate limit MUST NOT be treated as a spend refusal and MUST NOT switch keys; a non-spend 400 keeps the
-  existing failure handling.
+  existing failure handling (since MG-5006: the run stops under its own name, `factory.unknown_failure`).
 - **FR-008**: The acceptance test for AC-2 MUST use the real HTTP provider against a loopback mock server and count the
   server's requests; zero outbound connections beyond loopback, and mock results never count as real model results.
 - **FR-009**: Reservation before send, no automatic resend and no silent switch of provider or key stay unchanged; the
@@ -160,7 +161,19 @@ exactly two requests; rows 3 and 4 never start; row 2's record is refused with z
 - AC-1 → User Story 1, FR-001..FR-004, SC-001. AC-2 → User Story 2, FR-005..FR-008, SC-002, SC-003. Safety → FR-009,
   FR-010, SC-004.
 
+## Clarifications
+
+### Session 2026-12-30
+
+The sentences of research's outside read of 2026-12-25 (ledger notes, group LL) are in FR-005, the tasks and the assumptions.
+
+- Q: Research's sentence for the case plain_400 says 4 requests, cells 1, 3 and 4 replied. Does it still hold? → A: No. MG-5006 (ruling 360) came after it: a failure that no rule names stops the batch, because the next row would
+  meet the same. The case expects 2 requests, row 2 failed, and the stop `factory.unknown_failure`, never a spend refusal. The product isn't changed: that would loosen a stop.
+- Q: How does the test count entry starts? → A: It plants its own runner script, passed with --runner and --python; its first act is one line in `starts.txt` in the case folder.
+
 ## Assumptions
+
+- MG-1335 covers the song factory; MG-1353 covers the lane recorder of mg_evidence. Neither repeats the other's test.
 
 - "The driver" is read as the in-repository driver that sends rows and can be tested: the song factory runner. The
   paid-run client `mg_real_run` already halts after any failure and is never run by a test (it has no mock-server seam and

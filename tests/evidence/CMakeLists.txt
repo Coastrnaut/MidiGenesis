@@ -126,7 +126,7 @@ endforeach()
 add_test(NAME evidence.run_preflight_selftest
          COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
                  "-DSRC=${CMAKE_CURRENT_LIST_DIR}/run_preflight" "-DPLANT=${CMAKE_CURRENT_LIST_DIR}/runner/plant"
-                 "-DGIT=${GIT_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/run_preflight_selftest"
+                 "-DGIT=${GIT_EXECUTABLE}" "-DPYTHON=${Python3_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/run_preflight_selftest"
                  -P "${CMAKE_CURRENT_LIST_DIR}/run_preflight/run_preflight.cmake")
 # passes on its exit code: the script ends with FATAL_ERROR (exit 1) when any case fails
 set_tests_properties(evidence.run_preflight_selftest PROPERTIES LABELS evidence TIMEOUT 900)
@@ -139,6 +139,14 @@ add_test(NAME backlog.cap_0272.ac03_run_from_freeze_record
                  -P "${CMAKE_CURRENT_LIST_DIR}/run_preflight/run_preflight.cmake")
 # passes on its exit code (FATAL_ERROR when any case fails), like evidence.run_preflight_selftest
 set_tests_properties(backlog.cap_0272.ac03_run_from_freeze_record PROPERTIES LABELS evidence TIMEOUT 900)
+# MG-1335 (CAP-0049 AC-1): the run command refuses a paid run on a wrong or dirty build before an entry starts; the same script's
+# paid_run_build cases only (stand-in CLI, planted profile, journal and runner; nothing is sent).
+add_test(NAME backlog.cap_0049.ac01_refuse_paid_run_wrong_dirty_build
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
+                 "-DSRC=${CMAKE_CURRENT_LIST_DIR}/run_preflight" "-DPLANT=${CMAKE_CURRENT_LIST_DIR}/runner/plant"
+                 "-DGIT=${GIT_EXECUTABLE}" "-DPYTHON=${Python3_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap0049_paid_run_build"
+                 -DCASES=paid_run_build -P "${CMAKE_CURRENT_LIST_DIR}/run_preflight/run_preflight.cmake")
+set_tests_properties(backlog.cap_0049.ac01_refuse_paid_run_wrong_dirty_build PROPERTIES LABELS evidence TIMEOUT 900)
 # MG-963 T015: the old Python runner for the parity tests is run_experiment.py of the oracle export (scripts/experiments at the revision in
 # tests/r6/runner/slim/old_rev.txt, main before MG-963); the repository's run_experiment.py forwards to
 # mg_evidence and is only the new side's analysis-step host.

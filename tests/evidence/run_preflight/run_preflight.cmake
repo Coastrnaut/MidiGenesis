@@ -9,7 +9,7 @@
 # The case names are the ones tests/evidence/run_preflight/kept-checks.tsv maps the kept run checks to.
 #
 # cmake -DEXE=<mg_evidence> -DSTANDIN=<stand-in CLI> -DSRC=<tests/evidence/run_preflight> -DPLANT=<runner plant>
-#       -DWORK=<dir> [-DGIT=<git>] -P run_preflight.cmake
+#       -DWORK=<dir> [-DGIT=<git>] [-DPYTHON=<python>] [-DCASES=freeze_record|paid_run_build] -P run_preflight.cmake
 # Prints `run_preflight_selftest: OK (<n> cases)`; a failing case names itself, the expected and the observed result.
 cmake_minimum_required(VERSION 3.25)
 foreach(v EXE STANDIN SRC PLANT WORK)
@@ -187,8 +187,8 @@ function(journal_line out event seq stage)
 endfunction()
 
 # MG-1743: -DCASES=freeze_record runs only the freeze-record cases below (the acceptance test
-# backlog.cap_0272.ac03_run_from_freeze_record); without it every case runs.
-if(NOT CASES STREQUAL "freeze_record")
+# backlog.cap_0272.ac03_run_from_freeze_record), and paid_run_build only those of MG-1335; without it every case runs.
+if(NOT CASES)
 # ---- registered start: the "Both" row ----
 plant(start_pass)
 expect(start_pass 0 - --entry E03 --bin-root "${B}" --revision "${HEAD}")
@@ -447,6 +447,79 @@ endif()
 
 endif()
 
+# ---- MG-1335 (CAP-0049 AC-1): a paid `mg_evidence run` on a wrong or dirty build starts no entry ----
+if(NOT CASES OR CASES STREQUAL "paid_run_build")
+if(NOT PYTHON)
+    find_program(PYTHON NAMES python3 python REQUIRED)
+endif()
+# run_paid(<case> <want code>): the run command itself, with a paid profile (kind jan1), a planted spend journal and a planted runner
+# script whose first act is one line in WORK/<case>/starts.txt. An empty code is the control: exactly one entry starts.
+function(run_paid case want)
+    set(D "${WORK}/${case}")
+    file(WRITE "${D}/starts.py" "import sys\nwith open(r'${D}/starts.txt', 'a') as f:\n    f.write(' '.join(sys.argv[1:]) + '\\n')\n")
+    file(WRITE "${D}/paid.json" "{\"schema\": \"mg.evidence.run_profile/1\", \"kind\": \"jan1\", \"run_id\": \"run-1\", \"revision\": \"${HEAD}\", \"entries\": [\"E03\"], \"cap_usd\": 400, \"approval\": \"planted approval words\", \"lane\": \"P1\", \"key\": \"key4\", \"lane_keys\": {\"P1\": \"key4\"}, \"arm\": \"api\", \"methods\": [\"m_ok\"], \"allowance\": {\"run_id\": \"run-1\", \"cap_usd\": 56}}\n")
+    spend_journal("${D}/spend.jsonl" "${RESERVE}" "${DISPATCH}" "${CHARGED}")
+    sha_of("${D}/spend.jsonl" before)
+    execute_process(COMMAND "${B}/release/mg_evidence${EXT}" run --entry E03 --root "${R}" --bin-root "${B}" --profile "${D}/paid.json"
+                            --spend-journal "${D}/spend.jsonl" --out "${D}/out" --runner "${D}/starts.py" --python "${PYTHON}"
+                            --clock 2026-12-22T00:00:00Z
+                    RESULT_VARIABLE rc OUTPUT_VARIABLE so ERROR_VARIABLE se)
+    sha_of("${D}/spend.jsonl" after)
+    set(starts 0)
+    if(EXISTS "${D}/starts.txt")
+        file(STRINGS "${D}/starts.txt" lines)
+        list(LENGTH lines starts)
+    endif()
+    set(outcome "")
+    set(reason "")
+    if(EXISTS "${D}/out/result.json")
+        file(READ "${D}/out/result.json" t)
+        string(JSON outcome ERROR_VARIABLE none GET "${t}" outcome)
+        string(JSON reason ERROR_VARIABLE none GET "${t}" reason)
+    endif()
+    math(EXPR n "${n_cases} + 1")
+    set(n_cases ${n} PARENT_SCOPE)
+    set(bad "")
+    if(NOT before STREQUAL after)
+        string(APPEND bad " the spend journal changed;")
+    endif()
+    if(want STREQUAL "")
+        if(NOT starts EQUAL 1)
+            string(APPEND bad " ${starts} entry starts, not 1;")
+        endif()
+    else()
+        string(FIND "${reason}" "${want}" at)
+        if(NOT rc EQUAL 7 OR NOT outcome STREQUAL "not_run" OR NOT at EQUAL 0)
+            string(APPEND bad " want exit 7, not_run and ${want};")
+        endif()
+        if(NOT starts EQUAL 0)
+            string(APPEND bad " ${starts} entry starts, not 0;")
+        endif()
+    endif()
+    if(NOT bad STREQUAL "")
+        file(WRITE "${WORK}/${case}.out.txt" "exit=${rc}\noutcome=${outcome}\nreason=${reason}\nstarts=${starts}\n${so}${se}")
+        list(APPEND failures "${case}:${bad} got exit ${rc}, ${outcome}, ${reason} (see ${case}.out.txt)")
+        set(failures "${failures}" PARENT_SCOPE)
+        message(STATUS "FAIL: ${case}")
+    else()
+        message(STATUS "ok: ${case} (exit ${rc}, ${starts} entry starts)")
+    endif()
+endfunction()
+plant(paid_clean)
+run_paid(paid_clean "")
+plant(paid_version_mismatch)
+edit_replace("${B}/release/version.json" "MSVC 19.50 (planted)" "MSVC 19.44 (planted)")
+run_paid(paid_version_mismatch wrong_build)
+plant(paid_not_frozen_folder)
+file(COPY "${B}/" DESTINATION "${WORK}/paid_not_frozen_folder/other")
+set(B "${WORK}/paid_not_frozen_folder/other")
+run_paid(paid_not_frozen_folder wrong_build)
+plant(paid_dirty_tree)
+file(WRITE "${R}/untracked.txt" "planted\n")
+run_paid(paid_dirty_tree dirty_tree)
+endif()
+
+if(NOT CASES OR CASES STREQUAL "freeze_record")
 # ---- MG-1743 (CAP-0272 AC-3): a registered start from a future freeze's record kept outside the root ----
 # outside_record(<case>): after plant(), the record copy at WORK/<case>/record/evidence-build.json names ../bin (read
 # against the record's folder) and HEAD; the in-root record (skip-worktree, so the tree stays clean) is pointed at a
@@ -525,6 +598,8 @@ outside_record(freeze_record_later)
 set(OLD "${HEAD}")
 commit_more("${R}" "notes.md" "a plain note, no build input\n")
 expect(freeze_record_not_head 7 not_freeze_head --entry E03 --evidence-record "${ER}" --revision "${OLD}")
+
+endif()
 
 list(LENGTH failures nf)
 if(nf GREATER 0)
