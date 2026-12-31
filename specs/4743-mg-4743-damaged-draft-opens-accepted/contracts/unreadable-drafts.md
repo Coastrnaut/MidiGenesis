@@ -31,14 +31,16 @@ Both read only, hold no reader, and pass on every error that is not about the co
 | a newer one is damaged | the older one, for showing it | no draft | only what was typed |
 | couldn't be checked | nothing | no draft; the stored text when it can be read again | only what was typed; joined to the stored text when it can be read again |
 
-`create` fails only for wrong options. `heldBack()` says why the stored text isn't the base. `StudioDocument::saveDraftOn` refuses with that reason.
+`create` fails only for wrong options. `heldBack()` says why the stored text isn't the base. `StudioDocument::saveDraftOn` refuses with that code and one of two reasons: "the newest saved draft of that branch could not be read, and nothing is stored over it" or "the saved drafts of that branch could not be checked (REASON)". The composer's status says it as " (session not saved: REASON [CODE])" or " (resume record not saved: REASON [CODE])".
+
+The recovery check (`scanRecovery`) lists "the saved drafts could not be checked (REASON)" among its reasons when its look at the drafts fails for another cause than damage of a draft; it still succeeds. When the newest record itself can't be read, the check fails as before.
 
 ## Window
 
 | When | Warning | Status line |
 |---|---|---|
 | a song is opened | the damaged drafts of the whole song and the unreadable ones of the branch in front | the words for the status line, after what stands there |
-| the look at the text fails, at an opening or a switch | the sentence of `uncheckedDraftsText` | its few words |
+| the look at the text fails, at an opening or a switch | the sentence of `uncheckedDraftsText`, once for each branch since the opening | its few words, each time |
 | another branch is shown | only those that no warning has named since the opening | the words for the drafts of that branch |
 
 ## Damage report

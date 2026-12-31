@@ -4,6 +4,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/plan_bridge.h"
 
 // Startup recovery (MG-346). Contract: specs/346-mg-346-startup-recovery/contracts/startup-recovery.md.
@@ -79,8 +80,11 @@ Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view br
         if (!cp.ok()) return cp.error();
         if (cp.value()) s.checkpoint = CheckpointInfo{*cp.value(), std::nullopt};
     }
-    if (s.checkpoint && s.checkpoint->record.draftHash)  // drafts that can't be read never stop the scan (MG-4387)
+    std::optional<Error> unchecked;  // MG-4743: a failed look at the drafts is said with its reason; a draft that can't be read is named by the window
+    if (s.checkpoint && s.checkpoint->record.draftHash) {  // drafts that can't be read never stop the scan (MG-4387)
         if (auto draft = service.draftOf(s.checkpoint->record); draft.ok()) s.checkpoint->draft = std::move(draft).take();
+        else if (!isDamageCode(draft.error().code)) unchecked = draft.error();
+    }
     // MG-2454: the saved score's time apart from the draft's, and the draft items with the checkpoint they come from.
     s.headTime = s.head.revision.createdAt;
     if (s.checkpoint) {
@@ -88,7 +92,8 @@ Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view br
         const std::int64_t seconds = (at.ms - s.headTime.ms) / 1000;  // truncated toward zero
         s.draftAge = DraftAge{seconds > 0 ? DraftAgeClass::Newer : seconds < 0 ? DraftAgeClass::Older : DraftAgeClass::Same, seconds, at};
         // MG-4387: not always those of the newest checkpoint. MG-4743: when they can't be checked, none is listed and the scan goes on.
-        if (const auto stored = storedDrafts(service, branch); stored.ok())
+        if (const auto stored = storedDrafts(service, branch); !stored.ok()) unchecked = stored.error();
+        else
             for (const auto& [key, text] : stored.value().bundle.all()) {
                 if (s.restoredItems.size() == kRecoveryListLimit) break;
                 s.restoredItems.push_back(RestoredItem{key, stored.value().record->id, stored.value().record->createdAt});
@@ -167,6 +172,7 @@ Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view br
         s.reasons.push_back(std::to_string(s.interruptedTasks.size()) +
                             " task(s) were interrupted and wait for your Resume; nothing runs until you choose");
     }
+    if (unchecked) s.reasons.push_back("the saved drafts could not be checked (" + unchecked->message + ")");
     for (const auto& code : unreadable) s.reasons.push_back("an orchestration session could not be read (" + code + ")");
     if (!s.pendingDecisions.empty())
         s.reasons.push_back(std::to_string(s.pendingDecisions.size()) +

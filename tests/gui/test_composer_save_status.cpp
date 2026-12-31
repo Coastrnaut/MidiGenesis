@@ -4,6 +4,7 @@
 // decision says it is saved in the song. A cancel whose save fails keeps the not-saved note. No provider is contacted.
 #include "mg_test_main.h"
 #include <QDir>
+#include <QRegularExpression>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
@@ -118,7 +119,8 @@ void TestComposerSaveStatus::cancelKeepsNotSavedNote() {
     svc.cancel();
     const QString st = svc.statusText();
     QVERIFY2(st.startsWith(QStringLiteral("Cancelled")), qPrintable(st));
-    QVERIFY2(st.contains(QStringLiteral("(session not saved: ")), qPrintable(st));
+    // MG-4743: the reason in words, then the code.
+    QVERIFY2(QRegularExpression(QStringLiteral("\\(session not saved: [^\\[]*[a-z]+ [a-z]+[^\\[]* \\[ws\\.")).match(st).hasMatch(), qPrintable(st));
     QVERIFY2(!claimsSaved(st), qPrintable(st));
 }
 

@@ -496,6 +496,7 @@ private:
     void showRestoredTexts();  // MG-5220: applied text and older texts, after the editor holds the branch's draft
     void showUnreadableDrafts(bool opening);  // MG-4743: at the opening of a song, and when another branch is shown
     std::set<std::string> warnedDrafts_;      // the records that a warning of this opening has named
+    std::set<std::string> warnedUnchecked_;   // the branches whose drafts a warning of this opening has called not checked
     void announceExportFailure();  // MG-4350
     bool mayLoseSessionAnswer();   // MG-4399
     bool mayStopSessionRequest();

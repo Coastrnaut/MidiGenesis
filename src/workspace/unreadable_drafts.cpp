@@ -27,6 +27,12 @@ std::map<std::string, CheckpointRecord> firstOf(const std::vector<CheckpointReco
     return first;
 }
 
+// `known` itself when a second look at the branch no longer finds its draft.
+const CheckpointRecord& firstRecord(const std::map<std::string, CheckpointRecord>& first, const CheckpointRecord& known) {
+    const auto it = first.find(*known.draftHash);
+    return it == first.end() ? known : it->second;
+}
+
 UnreadableDraftNote noteOf(const CheckpointRecord& first, const BranchRecord& branch, bool damaged) {
     UnreadableDraftNote n;
     n.record = first;
@@ -52,7 +58,7 @@ Result<std::vector<UnreadableDraftNote>> unreadableDrafts(WorkspaceService& serv
     std::set<std::string> told;
     for (const auto& u : restored.unreadable) {
         if (!told.insert(*u.record.draftHash).second) continue;
-        out.push_back(noteOf(first.at(*u.record.draftHash), *at, isDamageCode(u.why.code)));
+        out.push_back(noteOf(firstRecord(first, u.record), *at, isDamageCode(u.why.code)));
         if (restored.older) out.back().older = restored.older->createdAt;
     }
     return out;
@@ -77,7 +83,7 @@ Result<std::vector<UnreadableDraftNote>> damagedDrafts(WorkspaceService& service
             auto text = service.draftOf(r);
             if (text.ok()) continue;
             if (!isDamageCode(text.error().code)) return text.error();
-            out.push_back(noteOf(first.at(*r.draftHash), b, true));
+            out.push_back(noteOf(firstRecord(first, r), b, true));
             if (newer.count(*r.draftHash)) out.back().older = offered->first->createdAt;
         }
     }

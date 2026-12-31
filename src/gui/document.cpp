@@ -1456,7 +1456,10 @@ Status StudioDocument::saveDraftOn(const QString& branchId, const QString& key, 
     if (!ws_ || branchId == activeBranchId()) return saveDraft(key, text, true);
     auto other = ws::CheckpointScheduler::create(*ws_->service, branchId.toStdString(), nullptr, {}, clock_.elapsed());
     if (!other.ok()) return other.error();
-    if (other->heldBack()) return *other->heldBack();  // MG-4743: nobody sees that an older text would stand for a damaged one
+    if (const auto& held = other->heldBack())  // MG-4743: nobody sees that an older text would stand for a damaged one
+        return Status::fail(held->code, ws::isDamageCode(held->code)
+                                            ? std::string("the newest saved draft of that branch could not be read, and nothing is stored over it")
+                                            : "the saved drafts of that branch could not be checked (" + held->message + ")");
     if (auto st = other->setDraft(key.toStdString(), text.toStdString()); !st) return st;
     auto r = other->stage(clock_.elapsed());
     return r.ok() ? okStatus() : Status(r.error());

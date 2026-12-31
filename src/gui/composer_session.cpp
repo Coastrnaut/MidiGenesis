@@ -2567,7 +2567,7 @@ Status ComposerSessionService::persistRunning() {
 
 bool ComposerSessionService::noteSaveOutcome(const Status& st) {
     if (st.ok()) return true;
-    setStatus(status_ + tr(" (session not saved: %1)").arg(q(st.error().code)));
+    setStatus(status_ + tr(" (session not saved: %1 [%2])").arg(q(st.error().message), q(st.error().code)));
     return false;
 }
 
@@ -2722,7 +2722,7 @@ std::string ComposerSessionService::resumeRecordText(const ResumeRecord& record)
 Status ComposerSessionService::saveResumeRecord() {
     if (!resume_ || !doc_->workspaceService()) return okStatus();
     auto st = doc_->saveDraftOn(recordBranch_, QString::fromUtf8(kResumeDraftKey), q(resumeRecordText(*resume_)));
-    if (!st.ok()) setStatus(status_ + tr(" (resume record not saved: %1)").arg(q(st.error().code)));
+    if (!st.ok()) setStatus(status_ + tr(" (resume record not saved: %1 [%2])").arg(q(st.error().message), q(st.error().code)));
     else recordUnreadable_ = false;  // replaced by a whole one
     return st;
 }
