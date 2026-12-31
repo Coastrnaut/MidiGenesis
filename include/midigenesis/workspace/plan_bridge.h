@@ -84,6 +84,7 @@ struct CompileRequest {
         Actor creator = Actor::user();
     };
     std::optional<NewDraft> newDraft;
+    std::string* tuningKept = nullptr;  // MG-4818: receives mgl::tuningKeptText of the compile
 };
 // Parses, checks and compiles `source` with the existing compiler over the bridge head (locks kept or refused by the
 // compiler), then commits kind mgl_compile prepared against `baseToken`. Errors: ws.plan.too_large, ws.plan.invalid

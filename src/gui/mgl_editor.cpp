@@ -51,6 +51,9 @@ QString swapNotice(const std::vector<gen::EngineSwap>& swaps) {
     return swaps.empty() ? QString() : QLatin1Char(' ') + QString::fromStdString(gen::engineSwapNotice(swaps));
 }
 
+// MG-4818: a sentence when the plan has no TUNING and the song kept its own, else "".
+QString tuningNotice(const std::string& kept) { return kept.empty() ? QString() : QLatin1Char(' ') + QString::fromStdString(kept) + QLatin1Char('.'); }
+
 // MG-3546 amendment 001: a sentence when instruments share a channel of the MIDI file, else "".
 QString sharedChannels(const Composition& song) {
     const std::string text = exporter::channelConflictText(song);
@@ -601,7 +604,7 @@ bool MglEditorPanel::applyPlan() {
         for (const auto& t : doc_->comp().tracks) notes += t.notes.size();
         setStatus(tr("Applied (seed %1): %2 track(s), %3 note(s); the plan is attached. Edit > Undo reverts.")
                       .arg(seed()).arg(doc_->comp().tracks.size()).arg(notes) + sharedChannels(doc_->comp()) +
-                  repairedLines(doc_->padBassRepairs()) + swapNotice(doc_->engineSwaps()));
+                  repairedLines(doc_->padBassRepairs()) + swapNotice(doc_->engineSwaps()) + tuningNotice(doc_->tuningKept()));
         emit applied();
         return true;
     }
@@ -616,7 +619,7 @@ bool MglEditorPanel::applyPlan() {
     for (const auto& t : next.tracks) notes += t.notes.size();
     setStatus(tr("Applied (seed %1): %2 track(s), %3 note(s). Edit > Undo reverts.").arg(seed()).arg(next.tracks.size()).arg(notes) +
               (droppedWords.empty() ? QString() : QLatin1Char(' ') + QString::fromStdString(droppedWords)) + sharedChannels(next) +
-              repairedLines(made.padBassRepairs) + swapNotice(mgl::engineSwaps(made)));
+              repairedLines(made.padBassRepairs) + swapNotice(mgl::engineSwaps(made)) + tuningNotice(mgl::tuningKeptText(made.diagnostics)));
     emit applied();
     return true;
 }

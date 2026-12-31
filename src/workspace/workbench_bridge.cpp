@@ -70,7 +70,7 @@ Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& 
     if (orch::lockSummaryToJson(head.envelope.locks).dump() != orch::lockSummaryToJson(candidate.locks).dump())
         return Result<SavedCandidate>::fail("ws.service.not_permitted", "only the person can lock or unlock material");
     if (auto v = orch::lockViolations(head.envelope.score, candidate.score); !v.empty())
-        return Result<SavedCandidate>::fail("ws.service.locked", "change alters locked material: " + v.front());
+        return Result<SavedCandidate>::fail("ws.service.locked", "change alters locked material: " + orch::lockKeyInWords(head.envelope.score, candidate.score, v.front()));
     if (auto st = orch::checkHeardAsBefore(head.envelope.score, candidate.score); !st.ok())  // MG-3561
         return Result<SavedCandidate>::fail("ws.service.locked", st.error().message);
     // MG-560 (finding F3): a process that stopped between creating the draft branch and committing the candidate left an

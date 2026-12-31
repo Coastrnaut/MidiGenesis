@@ -363,6 +363,23 @@ bool recordTuning(const Document& doc, Composition& c, std::vector<Diagnostic>& 
     return true;
 }
 
+// MG-4818: a plan without TUNING keeps the tuning of the song under it, exactly as stored, and says so. The stored shifts belong to
+// pitch classes, so a new KEY in the plan leaves every kept note where it sounds.
+bool keepTuning(const Document& doc, const Composition& base, Composition& c, std::vector<Diagnostic>& ds) {
+    const auto stored = base.metadata.find(midi::kTuningMetadata);
+    if (stored == base.metadata.end()) return true;
+    c.metadata[midi::kTuningMetadata] = stored->second;
+    const std::string name = midi::tuningName(base);
+    if (const int needed = midi::tunedChannelsNeeded(c); needed > midi::kMelodicChannels) {
+        error(ds, "mgl.compile.tuning_channels", "the song's TUNING " + name + " needs " + std::to_string(needed) + " melodic channels, but a MIDI file has " +
+              std::to_string(midi::kMelodicChannels), "/tuning", doc.loc, "use fewer melodic tracks, or fewer different notes at the same time");
+        return false;
+    }
+    note(ds, kTuningKeptCode, "the plan has no TUNING, so the song keeps its tuning " + name, "/tuning", doc.loc,
+         "for the usual semitones write TUNING EQUAL 0 100 200 300 400 500 600 700 800 900 1000 1100");
+    return true;
+}
+
 // Research mismatch item 10 (C08): the song key map from the realized harmony. Walking the chord spans in time order,
 // a key change is written at the score bar of each span whose key in force (latest MODULATE of its harmony, else the
 // plan KEY; a span without a key counts as the song key) differs from the key in force before it, so a progression that
@@ -589,6 +606,12 @@ std::vector<gen::EngineSwap> engineSwaps(const CompileResult& compiled) {  // MG
     for (const FamilyFallback& f : compiled.familyCounts.fallbacks)
         out.push_back({f.track, f.section, f.fromBar, f.toBar, f.requested, f.used, f.code, f.reason});
     return out;
+}
+
+std::string tuningKeptText(const std::vector<Diagnostic>& found) {
+    for (const auto& d : found)
+        if (d.code == kTuningKeptCode) return d.message;
+    return {};
 }
 
 // MG-166: every compile result carries bounded, sanitized diagnostics.
@@ -1564,6 +1587,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     if (doc.style) c.metadata["mgl.style"] = *doc.style;  // MG-1959: `mgl validate --brief` compares it with the brief
     c.metadata["mgl.seed"] = std::to_string(options.seed);
     if (doc.tuning && !recordTuning(doc, c, ds)) return fail();  // MG-1424
+    if (!doc.tuning && base && !keepTuning(doc, *base, c, ds)) return fail();  // MG-4818
     if (base) {  // MG-3558: the region locks stay with the song; MG-4036: so does its origin
         if (const auto locks = base->metadata.find(kRegionLocksKey); locks != base->metadata.end()) c.metadata[kRegionLocksKey] = locks->second;
         keepImportOrigin(c, *base);

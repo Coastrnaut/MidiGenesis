@@ -1060,7 +1060,7 @@ Result<StagedMerge> mergeWith(const RevisionEnvelope* common, const RevisionEnve
         out.proposed = std::move(env).take();
     }
     if (auto v = orch::lockViolations(current.score, out.proposed.score); !v.empty())
-        return Error{"ws.merge.locked", "the merge would change locked material: " + v.front()};
+        return Error{"ws.merge.locked", "the merge would change locked material: " + orch::lockKeyInWords(current.score, out.proposed.score, v.front())};
     if (auto st = orch::checkHeardAsBefore(current.score, out.proposed.score); !st.ok())  // MG-3561: what an item can't keep out
         return Error{"ws.merge.locked", st.error().message};
     // MG-655: the merge scope is the merge's declared scope (shared check); notes of tracks the merge removed are a

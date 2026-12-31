@@ -16,6 +16,7 @@
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/mgl/decompiler.h"
 #include "midigenesis/orchestration/durable_critique.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -567,6 +568,7 @@ std::string describeComposeLock(const Composition& head, const Composition& refe
         if (it == reference.chords.end()) return out + " (the new song has no chord there)";
         return out + " (the new song puts " + it->symbol + " there)";
     }
+    if (key == kTuningLockKey) return tuningChangeText(head, reference);  // MG-4818
     if (key.rfind("track:", 0) == 0) return "the locked track " + rest("track:");
     if (key.rfind("note:", 0) == 0) {
         for (const auto& t : head.tracks)

@@ -495,6 +495,7 @@ public:
     std::optional<bool> stepGuard() const;
     // One line for every repair of the last plan this document compiled (empty without the guard).
     const std::vector<gen::PadBassRepair>& padBassRepairs() const { return padBassRepairs_; }
+    const std::string& tuningKept() const { return tuningKept_; }  // MG-4818: said by the last commitPlan; empty when no tuning was kept
     // MG-4278: the parts of the last plan this document compiled that another engine wrote, or that are silent.
     const std::vector<gen::EngineSwap>& engineSwaps() const { return engineSwaps_; }
     bool retrySave(QString* error = nullptr);
@@ -584,6 +585,7 @@ private:
     std::optional<bool> padBassGuard_;  // MG-1544
     bool guardNewSongs_ = true;
     std::vector<gen::PadBassRepair> padBassRepairs_;
+    std::string tuningKept_;
     OpenWait openWait_;  // MG-4049
     bool opening_ = false;         // MG-4049: an open runs (a second one is refused, doc.open.busy)
     bool upgradedInOpen_ = false;  // MG-4049: this open upgraded the song file; Cancel is no longer offered

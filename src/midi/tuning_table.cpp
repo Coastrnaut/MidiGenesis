@@ -373,6 +373,24 @@ std::optional<SongTuning> tuningOfSong(const Composition& song) {
     return it == song.metadata.end() ? std::nullopt : tuningFromText(it->second);
 }
 
+bool sameTuning(const Composition& a, const Composition& b) {
+    const auto textOf = [](const Composition& c) {
+        const auto it = c.metadata.find(kTuningMetadata);
+        return it == c.metadata.end() ? std::string() : it->second;
+    };
+    const std::string first = textOf(a), second = textOf(b);
+    if (first == second) return true;
+    const auto one = first.empty() ? std::optional<SongTuning>(SongTuning{}) : tuningFromText(first);
+    const auto two = second.empty() ? std::optional<SongTuning>(SongTuning{}) : tuningFromText(second);
+    return one && two && one->shift == two->shift;
+}
+
+std::string tuningName(const Composition& song) {
+    if (!song.metadata.count(kTuningMetadata)) return "12 equal semitones";
+    const auto tuning = tuningOfSong(song);
+    return tuning ? tuning->name : "a tuning that cannot be read";
+}
+
 int tunedChannelsNeeded(const Composition& song) {
     const auto tuning = tuningOfSong(song);
     if (!tuning) return 0;

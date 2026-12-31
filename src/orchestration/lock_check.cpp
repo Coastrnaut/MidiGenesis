@@ -14,7 +14,9 @@
 
 #include "midigenesis/core/lanes.h"
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/midi/tuning_table.h"
 #include "midigenesis/orchestration/state.h"
+#include "midigenesis/theory/theory.h"
 
 namespace mg::orch {
 
@@ -370,7 +372,38 @@ std::string regionName(const Composition& before, const RegionLock& l) {
     return "region lock " + l.id + " (" + barsOf(before.timeMap, l.start, l.end) + ", reason: " + l.reason + ")";
 }
 
+std::string songKeyText(const Composition& c) {
+    return theory::spellPitchClass(c.key.tonic, theory::keyPrefersFlats(c.key.tonic, c.key.scale)) + " " + c.key.scale;
+}
+
+// The music that keeps its pitch, for the refusal of another tuning: "track 'Lead' and section 'B' are locked".
+std::string pitchLocksText(const Composition& song) {
+    std::vector<std::string> names;
+    for (const auto& key : pitchLocks(song)) {
+        std::string name;
+        if (key.rfind("track:", 0) == 0) {
+            for (std::size_t i = 0; i < song.tracks.size(); ++i)
+                if (trackLockKey(song, i) == key) name = "track " + laneLabel(song, i);
+        } else if (key.rfind("note:", 0) == 0) {
+            for (std::size_t i = 0; i < song.tracks.size(); ++i)
+                for (const auto& n : song.tracks[i].notes)
+                    if (n.locked && "note:" + std::to_string(n.id) == key) name = "a note of track " + laneLabel(song, i);
+        } else if (key.rfind("section:", 0) == 0) {
+            name = "section '" + key.substr(8) + "'";
+        } else {
+            name = key == "region:malformed" ? "the whole song (its region locks cannot be read)" : "region lock " + key.substr(7);
+        }
+        if (std::find(names.begin(), names.end(), name) == names.end()) names.push_back(std::move(name));
+    }
+    std::string out;
+    const std::size_t shown = std::min<std::size_t>(names.size(), 3), left = names.size() - shown;
+    for (std::size_t i = 0; i < shown; ++i) out += (i == 0 ? "" : i + 1 == shown && left == 0 ? " and " : ", ") + names[i];
+    if (left > 0) out += " and " + std::to_string(left) + " more";
+    return out + (names.size() == 1 ? " is locked" : " are locked");
+}
+
 std::string partOf(const Composition& before, const Composition& after, const std::string& key) {
+    if (key == kTuningLockKey) return tuningChangeText(before, after);
     if (key.rfind("track:", 0) == 0) return trackPart(before, after, key);
     if (key.rfind("note:", 0) == 0) return notePart(before, key);
     if (key.rfind("chord:", 0) == 0) return chordPart(before, key);
@@ -452,6 +485,21 @@ std::vector<std::string> lockedMusic(const Composition& c) {
 }
 
 }  // namespace
+
+std::string tuningChangeText(const Composition& before, const Composition& after) {
+    if (midi::sameTuning(before, after)) return {};
+    const std::string was = midi::tuningName(before), now = midi::tuningName(after);
+    const bool otherKey = before.key != after.key;
+    std::string out = otherKey ? "the key would change from " + songKeyText(before) + " to " + songKeyText(after) + " and " : std::string();
+    if (was != now) out += "the song's tuning" + std::string(otherKey ? "" : " would change") + " from " + was + " to " + now;
+    else out += otherKey ? "with it the pitches of the song's tuning " + was : "the song's tuning " + was + " would get other pitches";
+    const std::string locked = pitchLocks(before).empty() ? std::string() : ", and " + pitchLocksText(before);
+    return out + locked;
+}
+
+std::string lockKeyInWords(const Composition& before, const Composition& after, const std::string& key) {
+    return key == kTuningLockKey ? tuningChangeText(before, after) : key;
+}
 
 std::string lockedMusicText(const Composition& song, std::size_t maxChars) {
     const auto parts = lockedMusic(song);

@@ -8,6 +8,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/name_rules.h"
@@ -134,6 +135,7 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
     const Composition& current = bridge.score();
     auto loaded = orch::wb::loadPlan(req.source, req.seed, &current, req.guardPadBass);  // existing compiler; locks kept or refused
     if (req.padBassRepairs) *req.padBassRepairs = loaded.padBassRepairs;
+    if (req.tuningKept) *req.tuningKept = mgl::tuningKeptText(loaded.diagnostics);
     if (!loaded.ok()) {
         std::string msg = "the plan was not compiled";
         for (const auto& d : loaded.diagnostics)

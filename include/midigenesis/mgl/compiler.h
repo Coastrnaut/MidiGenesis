@@ -208,6 +208,10 @@ CompileResult compile(const Document& doc, const CompileOptions& options = {});
 // MG-4274: every part and section of the compiled song that another engine wrote, or that is silent, in compile order. Every caller that
 // answers with this song passes it on (gen::addEngineSwaps, gen::engineSwapText).
 std::vector<gen::EngineSwap> engineSwaps(const CompileResult& compiled);
+// MG-4818: the note of a compile over a song in a tuning, from a plan without TUNING: "the plan has no TUNING, so the song keeps its
+// tuning edo19". Empty when nothing was kept. Every route that compiles over a song shows it.
+inline constexpr const char* kTuningKeptCode = "mgl.compile.tuning_kept";
+std::string tuningKeptText(const std::vector<Diagnostic>& found);
 
 // MG-4262: the warnings of a compile that depend on the notes (a CADENCE that is not realised, a VOICING without effect, notes between the
 // degrees of a TUNING), worked out from the song alone. An edit that writes some bars again changes these and no other warning. The list has
