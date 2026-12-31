@@ -4247,11 +4247,23 @@ bool MainWindow::switchBranchInteractive(const QString& chosen) {
                                        names, std::max(0, static_cast<int>(names.indexOf(doc_->activeBranch()))), false, &okPressed);
         if (!okPressed || target.isEmpty()) return false;
     }
+    // The editor text is a draft of the branch shown: what isn't in that draft yet goes there first, then the editor shows the
+    // other branch's own draft, so that typing never stores one branch's text over another's. A read-only song keeps nothing,
+    // so a text typed there stays in the editor.
+    const QString key = QStringLiteral("mgl.source");
+    const auto stored = [&] { return doc_->draft(key).value_or(QString()).replace(QLatin1String("\r\n"), QLatin1String("\n")); };
+    const bool notStored = mgl_ && mgl_->planText() != stored();
+    if (notStored && !doc_->workspaceReadOnly())
+        if (auto st = doc_->setDraftDirty(key, mgl_->planText()); !st) {
+            statusBar()->showMessage(tr("Branch not switched (%1): %2").arg(QString::fromStdString(st.error().code), QString::fromStdString(st.error().message)));
+            return false;
+        }
     QString why;
     if (!doc_->switchBranch(target, nullptr, &why)) {
         statusBar()->showMessage(tr("Branch not switched (%1): %2").arg(doc_->lastErrorCode(), why));
         return false;
     }
+    if (mgl_ && !(notStored && doc_->workspaceReadOnly()) && mgl_->planText() != stored()) mgl_->setPlanText(stored());
     statusBar()->showMessage(tr("Active branch: %1. Work prepared for other branches stays with them.").arg(doc_->activeBranch()));
     updateSaveBadge();
     return true;
