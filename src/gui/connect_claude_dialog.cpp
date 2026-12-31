@@ -69,9 +69,8 @@ ConnectClaudeDialog::ConnectClaudeDialog(std::shared_ptr<mg::ai::ClaudeModelsPor
     question->setObjectName("connectClaudeCustodyQuestion");
     question->setWordWrap(true);
     choices->addWidget(question);
-    const auto choice = [&](const char* name, const QString& text, const QString& description) {
+    const auto choice = [&](const QString& text, const QString& description) {
         auto* b = new QPushButton(text, custody_);
-        b->setObjectName(name);
         b->setAccessibleName(QString(text).remove(QLatin1Char('&')));
         b->setAccessibleDescription(description);
         b->setToolTip(description);
@@ -79,9 +78,12 @@ ConnectClaudeDialog::ConnectClaudeDialog(std::shared_ptr<mg::ai::ClaudeModelsPor
         choices->addWidget(b);
         return b;
     };
-    sessionOnly_ = choice("connectClaudeSessionOnly", tr("&Keep it for this session only"), tr(mg::ai::kSessionOnlyKeyText));
-    workOffline_ = choice("connectClaudeWorkOffline", tr("&Work offline"), tr("Keeps no key and contacts no AI provider."));
-    useLocal_ = choice("connectClaudeUseLocal", tr("Use a &local model"), tr("Keeps no key and opens the AI settings, where a model on this computer is set up."));
+    sessionOnly_ = choice(tr("&Keep it for this session only"), tr(mg::ai::kSessionOnlyKeyText));
+    sessionOnly_->setObjectName("connectClaudeSessionOnly");
+    workOffline_ = choice(tr("&Work offline"), tr("Keeps no key and contacts no AI provider."));
+    workOffline_->setObjectName("connectClaudeWorkOffline");
+    useLocal_ = choice(tr("Use a &local model"), tr("Keeps no key and opens the AI settings, where a model on this computer is set up."));
+    useLocal_->setObjectName("connectClaudeUseLocal");
     custody_->setVisible(false);
     lay->addWidget(custody_);
     // MG-828 (R6-252): shown only after a not-ready local detection (showLocalDetection); never the default button.
