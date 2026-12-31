@@ -17,6 +17,7 @@
 #include "midigenesis/mgl/decompiler.h"
 #include "midigenesis/orchestration/durable_critique.h"
 #include "midigenesis/orchestration/lock_check.h"
+#include "midigenesis/orchestration/role_schedule.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -394,7 +395,32 @@ struct Stage {
 // The windows of one parallel batch: even or odd windows of the given kinds. MG-4432: a harmony batch holds one track,
 // because two harmony tracks over the same bars would hold each other back (MG-1237); the second is written after the
 // first is merged.
-std::vector<std::vector<const StudyWindow*>> stageBatches(const std::vector<StudyWindow>& windows, const Stage& stage, int parity) {
+bool scopesMeet(const IngestScope& a, const IngestScope& b) {
+    return a.tracks == b.tracks && a.fromBar <= b.toBar && b.fromBar <= a.toBar;
+}
+
+// MG-4768: a window whose declared bars meet an earlier one of the batch, because a note rings into it, moves to a later batch.
+std::vector<std::vector<const StudyWindow*>> apart(const std::vector<const StudyWindow*>& batch, const std::map<std::string, IngestScope>& scopes) {
+    std::vector<std::vector<const StudyWindow*>> out;
+    for (const StudyWindow* w : batch) {
+        std::size_t at = 0;  // after the last batch with a window it meets, so that windows of one part keep their order
+        for (std::size_t i = 0; i < out.size(); ++i)
+            if (std::any_of(out[i].begin(), out[i].end(), [&](const StudyWindow* o) { return scopesMeet(scopes.at(o->key), scopes.at(w->key)); })) at = i + 1;
+        if (at == out.size()) out.emplace_back();
+        out[at].push_back(w);
+    }
+    return out;
+}
+
+// MG-4768: no two windows of the song may have the same bars of a part as their own. Before the first draft and the first request.
+Status refuseOverlappingWindows(const std::vector<StudyWindow>& windows) {
+    RoleSchedule s;
+    for (const auto& w : windows) s.entries.push_back({w.key, w.role, {w.track}, w.fromBar, w.toBar, static_cast<int>(s.entries.size()) + 1});
+    return validateRoleSchedule(s);
+}
+
+std::vector<std::vector<const StudyWindow*>> stageBatches(const std::vector<StudyWindow>& windows, const Stage& stage, int parity,
+                                                          const std::map<std::string, IngestScope>& scopes) {
     std::vector<std::vector<const StudyWindow*>> out;
     for (const auto& kinds : stage.batches) {
         std::vector<const StudyWindow*> batch;
@@ -408,7 +434,10 @@ std::vector<std::vector<const StudyWindow*>> stageBatches(const std::vector<Stud
         }
         if (!batch.empty()) out.push_back(std::move(batch));
     }
-    return out;
+    std::vector<std::vector<const StudyWindow*>> separate;
+    for (const auto& batch : out)
+        for (auto& part : apart(batch, scopes)) separate.push_back(std::move(part));
+    return separate;
 }
 
 // MG-1370: a refusal is known only by the answer's stop reason or the failure kind, never by its text.
@@ -681,9 +710,12 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     auto ref = gen::composeSong(options.request ? *options.request : referenceStudyRequest(), &made);
     if (!ref.ok()) return R::fail("orch.fullsong.reference", ref.error().message);
     const Composition reference = std::move(ref).take();
-    const std::vector<StudyWindow> windows = studyWindows(reference);
+    const std::vector<StudyWindow> windows = options.planWindows ? options.planWindows(reference) : studyWindows(reference);
     auto plan = studyPlan(windows);
     if (!plan.ok()) return plan.error();
+    if (auto apartFromEachOther = refuseOverlappingWindows(windows); !apartFromEachOther.ok()) return apartFromEachOther.error();
+    std::map<std::string, IngestScope> scopes;
+    for (const auto& w : windows) scopes.emplace(w.key, windowScope(reference, w));
     ws::IdGenerator& ids = ws::processIdGenerator();
 
     FullSongReport report;
@@ -737,7 +769,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                               [&w](const auto& kinds) { return std::find(kinds.begin(), kinds.end(), w.kind) != kinds.end(); });
                        })));
         for (int parity = 0; parity < 2; ++parity)
-            for (const auto& batch : stageBatches(windows, stage, parity)) {
+            for (const auto& batch : stageBatches(windows, stage, parity, scopes)) {
                 if (ended()) break;
                 std::vector<RoleJob> jobs;
                 for (const StudyWindow* window : batch) {
@@ -747,7 +779,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                     job.task = ids.next<ws::IdKind::Task>().take();
                     job.role = w.role;
                     job.kind = JobKind::Generation;
-                    job.scope = windowScope(reference, w);
+                    job.scope = scopes.at(w.key);
                     job.mock = report.mock;
                     WindowReport* record = &records[w.key];
                     if (options.variant == WorkflowVariant::Offline || (options.providerWindows && !options.providerWindows(w))) {
