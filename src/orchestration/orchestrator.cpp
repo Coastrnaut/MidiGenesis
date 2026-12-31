@@ -543,7 +543,8 @@ OrcResult proposeOrchestration(const Snapshot& snapshot, const OrcRequest& reque
         for (const auto& t : rc.tracks) {
             if (t.name == tr->name || orchestraLayer(t) != OrcLayer::Foreground) continue;
             std::vector<int> fp;
-            for (const Note* n : startingIn(t, s0, s1)) fp.push_back(n->pitch);
+            for (const Note* n : startingIn(t, std::max<Tick>(0, s0 - kMaxEarlyTicks), s1))
+                if (own.contains(*n)) fp.push_back(n->pitch);  // MG-5404
             if (fp.empty()) continue;
             const double d = std::abs(cand.median - medianOf(fp));
             nearest = nearest < 0 ? d : std::min(nearest, d);
