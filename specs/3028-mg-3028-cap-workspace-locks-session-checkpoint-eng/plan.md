@@ -13,7 +13,7 @@ part is refused the same way (`CancelCheck` asks one thread at a time and keeps 
 that a part already sent can finish with its repairs. After the stages, beside the time-stop block
 (~line 738), a `CancelStop` (same shape as `TimeStop`) is built when any window is Cancelled: complete sections, last playable
 section, and the cancelled windows as `RemainingWindow`s in plan order. The review stage is skipped with
-`critiqueStop = "skipped_cancel"` unless a time stop already set `skipped_time_stop`. `cancelRequested` is also asked once before the review stage (DurableCritiqueLoop, local and offline) and, through `CritiqueLoopConfig::cancelRequested`, before each of its rounds; on true the review is skipped with `skipped_cancel` and no cancel stop record is made when every part was written. `toJson` writes `cancel_stop` only when
+`critiqueStop = "skipped_cancel"` unless a time stop already set `skipped_time_stop`. `cancelRequested` is also asked once before the review stage (DurableCritiqueLoop, local and offline) and, through `CritiqueLoopConfig::cancelRequested`, before each of its rounds. A yes before the review skips it with `skipped_cancel`; a yes during or after a round ends it with `cancelled`, and the rounds that ran are named. When every part was written, no cancel stop record is made. `toJson` writes `cancel_stop` only when
 set, so other reports keep their bytes.
 
 ## Technical Context

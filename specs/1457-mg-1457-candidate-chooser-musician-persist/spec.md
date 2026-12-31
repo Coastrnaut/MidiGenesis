@@ -9,7 +9,7 @@
 
 This feature delivers AC-3 in the core first (one test, `core.candidate.salvage_plan_on_arrangement_failure`). The other three acceptance tests are studio-window tests (`gui.*`) and stay open parts of this feature (ruling 580; tasks T011 to T013). It is recorded only when all four are met. **Today AC-1, AC-2 and AC-4 are open, so the feature stays pending, also when AC-3 is built and green.** The open parts:
 
-- **MG-1457 part B (studio window slot)**: AC-1 `gui.candidate_browser.keep_after_failure`. Core support already exists: stored candidates are durable and a failed run deletes none; the split adds the browser behaviour and test.
+- **MG-1457 part B (studio window slot)**: AC-1 `gui.candidate_browser.keep_after_failure`. Core support already exists: stored candidates are durable and a failed run deletes none; this part adds the browser behaviour and the test.
 - **MG-1457 part C (studio window slot)**: AC-2 `gui.approval_inbox.disjoint_stays_approvable`. Depends on the core rebase of a candidate whose base moved by an unrelated edit (MG-2013 AC-1, `orchestration.candidate_rebase_unrelated`, in this group).
 - **MG-1457 part D (core + studio window slot)**: AC-4 `gui.variation_palette.reuse_region`. Needs a core "apply a stored variation to one region" service that does not exist yet; estimated over 3 hours on its own.
 

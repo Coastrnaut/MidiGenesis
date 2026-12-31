@@ -38,7 +38,9 @@ Decided with documented defaults under the standing rule for autonomous work (no
 - Q: Parts are written on several threads: who asks the cancel check? → A: One at a time, and never again once it has answered
   yes (FR-001).
 - Q: What does a second Ctrl+C do? → A: It ends the program at once (at the latest after 8 seconds), as in a factory batch. The parts that are
-  finished are stored already and stay in the drafts; the list of the missing parts isn't printed then (FR-006, FR-008).
+  finished are stored already and stay in the drafts; the list of the missing parts isn't printed then (FR-006, FR-008). Two presses within a second count as one. This command composes offline
+  and nearly always answers within that second, so its second press has no test of its own; the key is the one of the factory batch, whose
+  test presses it twice (`cli.factory_stop_key`), and what a program ended at work leaves behind is tested by `cli.compose_stop_kill`.
 - Q: Can a person cancel with this? → A: With Ctrl+C in `midigenesis_ws compose` and with the cancel of the compose tool. Both are
   built in this feature (ruling 580; FR-006, FR-007). The studio window has no compose of this kind.
 
@@ -60,6 +62,9 @@ the last playable one. A planted report naming another section is rejected.
 
 1. **Given** a compose in progress, **When** the person cancels, **Then** no part starts after the cancel, the parts already written stay on the draft, and the report gives the complete sections and the last playable section.
 2. **Given** a cancel before any section is complete, **When** the report is read, **Then** it says no section is playable yet and still lists what was written.
+3. **Given** every part is written and the review has begun, **When** the person cancels, **Then** no further round starts, the whole song and the kept rounds stay, and the answer says that the compose was cancelled during the review and how many rounds ran.
+4. **Given** a compose of the command, **When** the person presses Ctrl+C, **Then** the answer begins with the cancel, names the draft, the last complete section and every missing part, and the exit code is 5.
+5. **Given** a compose of the tool, **When** the client cancels that request, **Then** the answer says the same, and the client's other messages are answered after it in the order in which they came; a cancel for another request changes nothing.
 
 ---
 
@@ -84,6 +89,7 @@ a planted report that leaves one out or lists a written part is rejected.
 - A cancel and a time limit both reached: before each part the cancel is asked first, then the time limit; each part not written is listed once, under the stop that refused it, and both stop records appear when both refused parts (the review note names the time limit when a time stop exists, as now).
 - The last playable section is the highest complete one. Parts are written stage by stage, so an earlier section may still have a missing part; the list of complete sections and the missing parts show it.
 - A part already in flight when the cancel arrives finishes, with its repairs, and is kept or refused by the usual checks; an uncertain request is not resent.
+- A cancel and a failed stage: when the cancel kept a part from being asked for, both are named. When a stage failed and no part was refused by the cancel, the answer names the failure only, not the cancel; the exit code isn't 0 either way, and the finished parts are kept.
 - Reports of composes that were not cancelled, including time stops, keep their exact bytes.
 - The main version never changes; only the drafts hold the kept parts, and the person approves as now.
 
@@ -115,6 +121,8 @@ a planted report that leaves one out or lists a written part is rejected.
 - **SC-005**: The user path through the real program: compose, cancel in the middle, kill, reopen: the finished parts are there with their notes (FR-006, FR-008). The command and the tool compose offline and send nothing, so that no part is asked twice is proven in the library with a counting provider (SC-004). A planted answer that calls the song complete is rejected.
 - **SC-003**: Planted false reports (a wrong last playable section, a missing part left out, a written part listed as missing) are rejected in 3 of 3, and the time-stop test still passes unchanged (test `backlog.mg_3028.ac01_planted_cancel_record_rejected`).
 - **SC-006**: A cancel at each question of the review ends as cancelled, with the whole song, no missing part and the number of rounds that ran (tests `backlog.mg_3028.ac01_cancel_during_the_review`, and `backlog.mg_3028.ac01_command_cancel` for the exit code and the text).
+- **SC-007**: When a later stage fails, the command and the tool keep every finished draft, name the stage, the error and each draft, and the exit code isn't 0 (tests `core.candidate.salvage_plan_on_arrangement_failure` and `backlog.mg_1457.compose_names_kept_drafts`) (FR-007).
+- **SC-008**: Of the messages that a client sends during a compose of the tool, every one is answered once, after the compose and in the order in which they came, and a cancel for another request leaves the compose whole (tests `backlog.mg_3028.tool_input`, `backlog.mg_3028.tool_cancel` and `cli.compose_stop_tool`) (FR-006).
 
 ## Assumptions
 
