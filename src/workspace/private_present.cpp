@@ -497,7 +497,9 @@ Result<bool> WorkspaceService::takePrivateMarksOf(WorkspaceStore& original, cons
     if (!info.value() || info.value()->id != info_.id) return R(false);
     const PresentPrivateMarks theirs = ws::presentPrivateMarks(*from.value(), info_.id);
     if (theirs.fault) return *theirs.fault;
-    if (!theirs.marks.any()) return R(true);
+    // Another copy has the same identity, but not the marks that the original got later: its marks are taken, and it is no proof.
+    const bool isOriginal = removalsOf(*from.value(), info_.id).newestCopy.empty();
+    if (!theirs.marks.any()) return R(isOriginal);
     auto tx = store_->write();
     if (!tx.ok()) return tx.error();
     auto& w = *tx.value();
@@ -530,7 +532,7 @@ Result<bool> WorkspaceService::takePrivateMarksOf(WorkspaceStore& original, cons
     if (!any || (theirs.marks.state == PrivateState::Unreadable && !unread))
         return R::fail("private.unreadable", "the private marks of the original song can't be read");
     if (auto s = w.commit(); !s.ok()) return s.error();
-    return R(true);
+    return R(isOriginal);
 }
 
 Status WorkspaceService::openRestoredCopy() {

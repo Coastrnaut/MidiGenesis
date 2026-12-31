@@ -194,6 +194,41 @@ private slots:
         }
     }
 
+    // Another copy has the same identity, but it isn't the original: its marks are taken, and the new copy stays closed.
+    void other_copy() {
+        for (const bool byOlderProgram : {false, true}) {
+            Yard y;
+            QVERIFY(y.make() && QDir().mkpath(y.d.filePath("downloads/a/b/c")));
+            const QString away = y.d.filePath("downloads/a/b/c/early.mgarchive");
+            QVERIFY(QFile::copy(y.archive, away));
+            const auto import = [&](const QString& name) {
+                return importArchiveAsNewWorkspace(away.toStdString(), y.d.filePath(name).toStdString(), kDatabaseFileName, sqliteStoreOpener()).ok();
+            };
+            QVERIFY(import("first") && openedByThePerson(y.d.filePath("first")));
+            auto first = SqliteWorkspaceStore::open(databaseIn(y.d.filePath("first")));
+            QVERIFY(first.ok());
+            if (byOlderProgram) QVERIFY(pc::closeAsRestoredCopy(*first.value(), R"({"actor":"system"})"));
+            const auto taken = [&](const QString& name, WorkspaceStore* open) {
+                return takeMarksOfOriginal(databaseIn(y.d.filePath(name)), away.toStdString(), open, sqliteStoreOpener());
+            };
+            QVERIFY(import("second"));
+            const auto second = taken("second", first.value().get());  // the opened copy is the open song
+            QVERIFY(second.ok() && second.value() == OriginalMarks::NotFound && closed(marksIn(y.d.filePath("second"))));
+            {  // a mark on the other copy is taken over, and the new copy still stays closed
+                auto s = WorkspaceService::open(*first.value());
+                PrivateMarksChange mark;
+                mark.branch = "main";
+                mark.add = pc::trackMark(pc::song(), 2, "");
+                QVERIFY(s.ok() && s->changePrivateMarks(mark, Actor::user()).ok());
+            }
+            QVERIFY(import("third"));
+            const auto third = taken("third", first.value().get());
+            QVERIFY(third.ok() && third.value() == OriginalMarks::NotFound && closed(marksIn(y.d.filePath("third"))));
+            QVERIFY(!openedByThePerson(y.d.filePath("third")));
+            QVERIFY(mg::trackHasPrivatePart(marksIn(y.d.filePath("third")), pc::song().tracks[2].id) && !marksIn(y.d.filePath("third")).uncheckedCopy);
+        }
+    }
+
     void command() {
         for (const char* session : {"MIDIGENESIS_AGENT_SESSION", "CLAUDECODE", "CODEX_SANDBOX"}) qputenv(session, "0");  // the person's own terminal
         Yard y;
