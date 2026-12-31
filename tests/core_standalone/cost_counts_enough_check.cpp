@@ -25,6 +25,7 @@
 #include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/ai/key_ring.h"
+#include "midigenesis/ai/outcome_tally.h"
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/ai/spend_record.h"
 #include "midigenesis/ai/stream.h"
@@ -316,7 +317,11 @@ void batchEndings() {
         check(got.ok, "the batch is collected");
         if (ai::sentButNotProcessed(f.code)) {  // MG-2354 FR-008: the tally says "not processed" and changes nothing of what is booked
             const double before = ledger.totals().knownCost;
-            const auto tally = ai::tallyBatch(got, {"a"}, {});
+            ai::UnitOutcome unit;
+            unit.name = "a";
+            unit.response = got.items.at(0).response;
+            unit.sent = true;
+            const auto tally = ai::tallyOutcomes({"a"}, {unit});
             check(tally.ok() && tally->heldFailures.empty() && tally->notProcessed.size() == 1 && tally->notProcessed[0].code == f.code, f.code + " is named as sent and not processed");
             check(ledger.totals().knownCost == before && sender.openWorst().outputTokens == 0, f.code + ": the booking is the same after the tally");
         }
