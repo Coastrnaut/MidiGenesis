@@ -219,7 +219,10 @@ class TestClaudeCliUsageReader : public QObject {
         std::thread other([&] {
             std::this_thread::sleep_for(std::chrono::milliseconds(800));
             clock = start + 63;
-            wrote = noteMeanwhile(path, start + 63, extra);
+            // On a slow machine the reading lane's own start record may not be there yet, or be written at this moment: tried again
+            // while the read goes on (it takes 2.5 s).
+            for (int i = 0; i < 28 && !(wrote = noteMeanwhile(path, start + 63, extra)); ++i)
+                std::this_thread::sleep_for(std::chrono::milliseconds(50));
             clock = start + 66;
         });
         auto mine = a.route->readUsage();
