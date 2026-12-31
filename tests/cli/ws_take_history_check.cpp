@@ -114,8 +114,10 @@ MG_TEST_MAIN_ARGS(ws_take_history_check, int argc, char** argv) {
         check(store.ok(), "open the song's database again");
         if (!store.ok()) return 1;
         const std::size_t events = ts::eventCount(*store.value());
-        auto tx = std::move(store.value()->write()).take();
-        check(tx->setTaskStatus(m.task.task, TaskStatus::Failed, "planted", utcNow()).ok() && tx->commit().ok(), "planted task change");
+        {  // the store reads again only when this write is gone
+            auto tx = std::move(store.value()->write()).take();
+            check(tx->setTaskStatus(m.task.task, TaskStatus::Failed, "planted", utcNow()).ok() && tx->commit().ok(), "planted task change");
+        }
         check(ts::eventCount(*store.value()) == events, "that change is in no event");
     }
     check(fingerprint() != before, "planted change of a task is caught");
