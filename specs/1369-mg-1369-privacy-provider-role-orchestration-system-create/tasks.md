@@ -36,7 +36,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T012 Build through the build token; run the regex through the test token.
+- [x] T012 Build through the build token; run the regex through the test token. (test log closeout/group-1-logs/t12-named-tests.log, 2026-12-31: green)
 - [ ] T013 Confirm a stored budget limit set without the field reads off and that `core.r6_cap_hits` and `core.budget_deadline` are unchanged; mg_core links no Qt; no metric rows.
 
 ## Phase 6: Research's sentences and the way in (2026-12-31)

@@ -28,7 +28,7 @@ No new CLI command or MCP tool; one new output field (`reason_code`) on an exist
 ## Phase 4: Polish
 
 - [ ] T008 Leave tests/resources/generated/reference/cli/command-catalog.md for the lead to regenerate on main (cmake/regen_generated.cmake); note it in RESUME.md and the hand-back; add rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops the new test (answered 2026-12-30: the catalogue is regenerated in the last commit of the branch)
-- [ ] T009 Run the targeted regex through the test token (`-LE generated-staleness`), record results in RESUME.md, then remove specs/1379-mg-1379-privacy-provider-studio-song-cli-system-present/RESUME.md before hand-back
+- [x] T009 Run the targeted regex through the test token (`-LE generated-staleness`), record results in RESUME.md, then remove specs/1379-mg-1379-privacy-provider-studio-song-cli-system-present/RESUME.md before hand-back (test log closeout/group-1-logs/t12-named-tests.log, 2026-12-31: green; there is no RESUME.md)
 
 ## Dependencies
 

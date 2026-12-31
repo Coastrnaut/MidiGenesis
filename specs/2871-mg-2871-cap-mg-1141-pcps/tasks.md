@@ -36,7 +36,7 @@
 - [ ] T011 [US1] Red cases in tests/core_standalone/mg2871_truncation_diagnosis_check.cpp: ended normally with 0 characters (with and without a tool call, and with candidate count 0), refusal, context window, provider error; planted: 0 characters reported as delivered, a refusal as an answer, an error without its cause
 - [ ] T012 [US2] Pass the wrong lineage counter through the same check function as the right one, in the same file
 - [ ] T013 [US1] `toolCall`, `ContextExhausted`, `Refusal` and `ProviderError` in include/midigenesis/orchestration/truncation_diagnosis.h and src/orchestration/truncation_diagnosis.cpp
-- [ ] T014 Run `ctest --preset agent-ninja-release -R "backlog\.mg2871" -j 8` and name the log here
+- [x] T014 Run `ctest --preset agent-ninja-release -R "backlog\.mg2871" -j 8` and name the log here (test log closeout/group-1-logs/t12-named-tests.log, 2026-12-31: 3 of 3 green)
 
 ## Dependencies
 
