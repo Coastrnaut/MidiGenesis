@@ -554,7 +554,7 @@ private slots:
                 auto port = i == 0 ? record->localPort({}, [&errors](const QString& place) { errors[0] = "not noted: " + place.toStdString(); }) : record->port({});
                 ++ready;
                 while (ready < 2) std::this_thread::yield();
-                auto row = port->reserve(oneRequest(periods[i], i == 0));
+                auto row = port->reserve(oneRequest(periods[i].toStdString(), i == 0));
                 if (!row.ok()) errors[i] = row.error().message;
                 else if (auto sent = port->markDispatched(row->id); !sent.ok()) errors[i] = sent.error().message;
             };
