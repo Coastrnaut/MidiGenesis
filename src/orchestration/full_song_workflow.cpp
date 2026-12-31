@@ -782,6 +782,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     std::atomic<std::int64_t> toolCalls{0}, repairs{0};
     // MG-1134: one record per window; each job writes only its own entry, so the workers need no lock.
     std::map<std::string, WindowReport> records;
+    std::set<std::string> nothingToWrite;  // MG-3020: windows of the engine for bars in which the track rests; no stop makes them missing
     int clipped = 0;
     for (const auto& w : windows) {
         const bool nothingPlanned = windowPatch(reference, w, &clipped).add.empty();
@@ -791,6 +792,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         r.provider = options.variant != WorkflowVariant::Offline && (!options.providerWindows || options.providerWindows(w));
         r.outcome = !r.provider && nothingPlanned ? JobOutcome::Analysis : JobOutcome::Cancelled;
         if (r.outcome == JobOutcome::Cancelled) r.errorCode = kSongStoppedCode;
+        else nothingToWrite.insert(w.key);
     }
     report.clippedNotes = static_cast<std::size_t>(clipped);
 
@@ -993,8 +995,9 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                 if (jobs.empty()) continue;
                 // MG-1631: every window checks the time limit before it starts; a refused window writes nothing.
                 for (auto& job : jobs)
-                    job.work = [inner = std::move(job.work), limit = options.budget.maxWallMs](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
-                        if (shared.timeUp())
+                    job.work = [inner = std::move(job.work), limit = options.budget.maxWallMs, free = nothingToWrite.count(job.key) > 0](
+                                   const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
+                        if (shared.timeUp() && !free)
                             return Error{"orch.parallel.budget_time", "the time limit of " + std::to_string(limit) + " ms was reached before this part started"};
                         return inner(b, shared);
                     };
@@ -1002,8 +1005,8 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                 // already sent finishes with its repairs: the shared budget itself is not cancelled.
                 if (options.cancelRequested)
                     for (auto& job : jobs)
-                        job.work = [inner = std::move(job.work), cancel](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
-                            if (cancel->ask()) {
+                        job.work = [inner = std::move(job.work), cancel, free = nothingToWrite.count(job.key) > 0](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
+                            if (cancel->ask() && !free) {
                                 return Error{"orch.parallel.cancelled", "the compose was cancelled before this part started"};
                             }
                             return inner(b, shared);
