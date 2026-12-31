@@ -117239,7 +117239,7 @@
       "slug": "mg-1302-privacy-provider-provider-keys-and-connection-musician-persi",
       "spec_path": "specs/1302-mg-1302-privacy-provider-provider-keys-and-connection-musician-persi",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor musician; artifact provider keys and connection; class privacy-provider-consent-spend; drafted by eng. Source CAP-0016; source units: RR21-0008. Nearest: MG-590; MG-488; MG-485. Start: owner-start",
-      "acceptance": "AC-1: keep key session only without keyring: three choices; session-only key gone after restart and never on disk. Test backlog.cap_0016.ac01_keep_key_session_only_without_keyrin [fail: planted: connect-claude-screen where the keep key session only without keyring step is skipped, so \"three choices; session-only key gone after restart and never on disk\" does not hold]",
+      "acceptance": "AC-1: keep key session only without keyring: three choices; session-only key gone after restart and never on disk. Test backlog.cap_0016.ac01_keep_key_session_only_without_keyrin [fail: planted: connect-claude-screen where the keep key session only without keyring step is skipped, so \"three choices; session-only key gone after restart and never on disk\" does not hold] | AC-2: the connect window shows the three choices when the key can't be stored, and Enter and Esc choose none of them; a request of the same window uses the key kept for this session, and after a restart none does; a key that the store gives later is used only after the person has confirmed it. Test backlog.cap_0016.ac01_session_key_in_the_window [planted: the stored key used without the question]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -117258,7 +117258,8 @@
         "Research 2026-12-25 (outside read, group POO, SPLIT): FR-001: The three choices appear only when writing the key to the secure store failed. When the consent or the settings can't be written, the message names that file, and this choice is not offered.",
         "Research 2026-12-25 (outside read, group POO, SPLIT): FR-003: If the person accepted another model than Opus before the key failed to be stored, 'this session only' connects with that same model.",
         "Research 2026-12-25 (outside read, group POO, SPLIT): FR-005: Wherever the state of the key is shown, it says: 'This Claude key is kept until the studio closes. Other windows and the command line can't use it.'",
-        "Research 2026-12-25 (outside read, group POO, SPLIT): FR-004: The program forgets the key on closing, disconnecting, removing or replacing it. It can't promise that no copy stays in the computer's memory."
+        "Research 2026-12-25 (outside read, group POO, SPLIT): FR-004: The program forgets the key on closing, disconnecting, removing or replacing it. It can't promise that no copy stays in the computer's memory.",
+        "Source: research 2026-12-25 (group POO, FR-008 and the sentence on the connect window, in the notes of this entry) and closeout/reads-night-2.md section 35. Research asked for an id of its own for the window; it is built here, because the library alone could be reached by nobody. The command line and the MCP server: 'session-key-record-on-the-command-line'"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -118533,7 +118534,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-31T13:35:37+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -118547,7 +118548,8 @@
         "Research 2026-12-25 (outside read, group LL, READY AFTER THESE SENTENCES): T011 adds: Case all_good: four 200 replies give 4 requests and 4 replied cells. Case plain_400: 4 requests; cell 2 is failed, cells 1, 3 and 4 replied.",
         "Research 2026-12-25 (outside read, group LL, READY AFTER THESE SENTENCES): T010 adds: Case credit_400: reply 2 is a 400 invalid_request_error \"Your credit balance is too low to access the Anthropic API.\"; same expectations as spend_400.",
         "Research 2026-12-25 (outside read, group LL, READY AFTER THESE SENTENCES): FR-005: A driver row answered by an HTTP 400 spend reply MUST stop the run: no row that had not started is started; rows already on their way (at most jobs - 1) finish and are kept; the result is the spend-refusal stop, and the stop is announced. The test adds jobs = 2 with 6 rows, where row 2 is refused: in events.log no \"start\" line comes after the line of the refusal.",
-        "Research 2026-12-25 (outside read, group LL, READY AFTER THESE SENTENCES): Assumptions add: MG-1335 covers the song factory; MG-1353 covers the lane recorder of mg_evidence. Neither repeats the other's test."
+        "Research 2026-12-25 (outside read, group LL, READY AFTER THESE SENTENCES): Assumptions add: MG-1335 covers the song factory; MG-1353 covers the lane recorder of mg_evidence. Neither repeats the other's test.",
+        "Note 2026-12-31: Recording waits for MG-5006. The ledger takes no predecessor with a later number, so it stands here. The case plain_400 of T011 expects 2 requests, not 4: cell 1 is replied, cell 2 failed, cells 3 and 4 are not sent, and the halt doesn't name a spend refusal. That replaces research's sentence of 2026-12-25 and follows MG-5006 FR-003 (a failed song stops the batch before the next send). The product isn't changed by it."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -119530,7 +119532,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:44:23+00:00",
+      "updated_utc": "2026-12-31T13:35:37+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -119542,7 +119544,8 @@
         "Research 2026-12-25 (outside read, group PKK, READY AFTER THESE SENTENCES): When a local model is found, it is offered first, and Enter takes it, except when the answer would end or switch off Claude Code (MG-4279): then Enter gives no answer. In no case does Enter or Esc choose Claude.",
         "Research 2026-12-25 (outside read, group PKK, READY AFTER THESE SENTENCES): Let the local stand-in answer HTTP 500 to the second plan request; the song page announces the fallback (`fallbackAnnounced()`), no offline song is made before the person asks for it, the stored provider is still the local model, and Claude has 0 contacts. The session's offer mode is not checked.",
         "Research 2026-12-25 (outside read, group PKK, READY AFTER THESE SENTENCES): If the test fails without a planted fault, first check the test against MG-4279 and MG-1291; product code changes only if text reached Claude without a choice.",
-        "Research 2026-12-25 (outside read, group PKK, READY AFTER THESE SENTENCES): AC-1: replace \"free-text requests\" with \"the song description sent from the song page\"."
+        "Research 2026-12-25 (outside read, group PKK, READY AFTER THESE SENTENCES): AC-1: replace \"free-text requests\" with \"the song description sent from the song page\".",
+        "Note 2026-12-31: Research's sentence of 2026-12-25 that Enter takes the local model no longer holds: by ruling 299 (MG-4864) Enter in that question chooses nothing. The local model is still offered first, and Enter and Esc never choose Claude. For research to confirm."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -120018,7 +120021,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:44:23+00:00",
+      "updated_utc": "2026-12-31T13:35:37+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -120032,7 +120035,8 @@
         "Research 2026-12-25 (outside read, group PKK, READY AFTER THESE SENTENCES): The role's record names this as the person's limit (fallback code budget), with role, sum and limit, and it is announced as MG-4735 says. Answers already paid for stay in the record.",
         "Research 2026-12-25 (outside read, group PKK, READY AFTER THESE SENTENCES): Reserved input means reserved tokens plus retained context, here and in the ledger's overrun mark; old rows are not rewritten and the report is computed anew from them. (The mark needs a new id.)",
         "Research 2026-12-25 (outside read, group PKK, READY AFTER THESE SENTENCES): With two sizes the median is the lower one.",
-        "Lead 2026-12-26: not ready to record."
+        "Lead 2026-12-26: not ready to record.",
+        "Note 2026-12-31: A person can set the limit on a growing request only through the field 'Input limit' of MG-4017 (closeout/reads-night-2.md section 44). So it is recorded only from a gate that also holds MG-4017: first this one, then MG-4017. The ledger takes no predecessor with a later number, and MG-4017 names this one already. T020 is proved again with MG-4017's test."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -162779,7 +162783,7 @@
       "slug": "mg-2462-extends-mg-356-persistence-end-to-end",
       "spec_path": "specs/2462-mg-2462-extends-mg-356-persistence-end-to-end",
       "scope": "Rule-8 addition to the passed MG-356 (a change to a passed feature gets a new id). Class rule-8. Source R8-189; source units: CX015-0007. Start: owner-start",
-      "acceptance": "AC-1: deduplicate retried request idempotency key @ candidate-list [extension]. Test backlog.r8_189.ac01 [fail: planted: MG-356 behaviour reverted to its passed state, so this ask fails] | AC-2: Require head, note sequence and pending queues to match across both modes; graceful or crash recovery in isolation is inadequate.; shutdown-path vs process-death equivalence is not compared [covered codex-wave-009:236] | AC-3: Compare independent note-event sequence after reopen; head ID or manifest existence alone insufficient. [covered codex-wave-009:250]",
+      "acceptance": "AC-2: for each of the 8 stages one run ends with a graceful close and one is killed; after both files are opened the same way (scan, and the person's Recover where it is offered) the head, the note rows, undo and redo depth and the pending queues are equal, without ids and times (test backlog.r8_189.ac02) | AC-3: after reopening, the note rows (track id, start, duration, pitch, velocity, note id, locked) are compared as a list by a reader of its own that uses SQLite and JSON only; a head id or a manifest alone is not enough (test backlog.r8_189.ac03)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -162797,7 +162801,8 @@
         "Research 2026-12-25 (outside read, group PDD, SPLIT): AC-1: Withdrawn. The request journal stores at most one receipt per request: an attempt that was retried is no longer dispatched and its late answer is refused (ws.journal.state). After A is uncertain and retried as B, recordReceipt for A is refused and B's answer is the only new proposal. The native fallback and the provider's answer of one attempt (MG-2986) stay two entries. c391550f49 and 37a637e8f6 don't join.",
         "Research 2026-12-25 (outside read, group PDD, SPLIT): AC-2: For each of the 8 stages one run ends with a graceful close and one is killed. Both files are then opened the same way: scan, and the person's Recover wherever the scan offers it or a request is still marked dispatched. Compared are the head's sequence and content hash, the note rows, undo and redo depth, and per queue the count and the (role, scope, status) of each entry. Ids and times are never compared. A stage where the child gave no READY line fails. At stage dispatched both files end with exactly one uncertain request that offers Retry and Abandon, and the request log still has one line.",
         "Research 2026-12-25 (outside read, group PDD, SPLIT): AC-3: The row is (track id, start, duration, pitch, velocity, note id, locked), sorted by all seven fields, and rows are compared as a list with their count. The reader uses SQLite and JSON only.",
-        "Join 2026-12-26: don't join code c391550f49 or 37a637e8f6."
+        "Join 2026-12-26: don't join code c391550f49 or 37a637e8f6.",
+        "AC-1 is taken out: research withdrew it on 2026-12-25 (group PDD, in the notes of this entry), because the program stores at most one receipt per request and refuses the late answer of a repeated try, so there is no double to fold. Reading: closeout/reads-night-2.md (recording waits for this change). AC-2 and AC-3 keep their promise in research's words; their numbers stay"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -165599,7 +165604,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T05:06:05+00:00",
+      "updated_utc": "2026-12-31T13:35:37+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -165617,7 +165622,8 @@
         "Research 2026-12-25 (outside read, group S, BUILT, NOT READY TO RECORD): FR-003, added: A check that finds the stored answer of an uncertain call corrects that call; the breaker is then derived again and may close.",
         "Research 2026-12-25 (outside read, group S, BUILT, NOT READY TO RECORD): Tick T017-T020 from the logs named in converge.md; close T021 as above; converge again",
         "Research 2026-12-25 (outside read, group S, NEW ID): New id; renewal follows MG-4735",
-        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: T021 (or a ledger note), T017, ticks for T018-T020 from logs, spec repairs, reader re-read"
+        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: T021 (or a ledger note), T017, ticks for T018-T020 from logs, spec repairs, reader re-read",
+        "Note 2026-12-31: T021 is open again by ruling 581: nothing a person uses gives the context taken along from earlier. The smallest way in is an option --retained-tokens N for `studio budget check` and `studio provider send` (its converge.md)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -173380,7 +173386,7 @@
       "slug": "mg-2710-extends-mg-753-located-harmony-and-cadence-checkers",
       "spec_path": "specs/2710-mg-2710-extends-mg-753-located-harmony-and-cadence-checkers",
       "scope": "Rule-8 addition to the passed MG-753 (a change to a passed feature gets a new id). Class rule-8. Source R8-437; source units: CX007-0028; CX015-0186; R-IDEA-42320:res1. Start: owner-start",
-      "acceptance": "AC-1: AC1 normalisation and voice-separation versions and route to pre-quantised notes; AC2 two-mode audition with ambiguity source and coverage; AC3 half cadence not counted closed (contradicted by MG-756 rule) (residual after MG-753) | AC-2: MG-753 cadence invariance/ambiguity cannot certify independent critique statement-locator classification. [covered codex-wave-027:40] | AC-3: new_r8_needed: MG-753 explicitly uses one song key in the realised mode, so a per-section local key is out of scope and untested. [r8_covered R-IDEA-42307:res1] | AC-4: Realized span fixture exists; historical E17 grading version unresolved. [r8_covered R-IDEA-7175] | AC-5: Merged span assertion checks recognized boundary, not optional style-relative behavior. [r8_covered R-IDEA-7752] | No-key assertion does not establish map lookup for modulating passages. (full review NA-0922 on MG-753, Codex handoff-2 row realigned) | Dedicated checker assertion shows checker provenance, not routing of three individual metrics. (full review NA-0937 on MG-753, Codex handoff-2 row realigned)",
+      "acceptance": "AC-1 (US1): studio theory check without a new option gives the bytes of today; with --cadence-definitions 2 --preprocessing pre/1 a recorded song whose notes were moved by +10, -15 and +15 ticks at 480 PPQ names its versions, has off_grid_notes_after_pre1 0 (note starts only), a realised scope other than diagnostic_unquantised and the subtypes of the written song; one note 35 ticks after a beat stays diagnostic_unquantised; without pre/1 it is refused with theory.preprocessing_missing; a plan is read as a score [planted: note ends counted too] | AC-2 (US2): --audition gives one row per phrase end with both subtypes, agree, the ambiguity source in the order of the spec and the coverage; a phrase end that only one mode or neither found has agree null, and not_applicable is given only when no earlier cause holds [planted: two sources swapped] | AC-3 (US3): closure says whether the harmony ends on the tonic: closed for PAC, IAC and PC, open for HC and DC, with closure_rule tonic/1, and seam.cadence_at_boundary keeps its values; the chord-map reading takes the key in effect at the phrase end [planted: HC closed; the key of the first bar]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -173404,7 +173410,8 @@
         "Research 2026-12-25 (outside read, group QTC, READY AFTER THESE SENTENCES): FR-004: \"closure says whether the harmony ends on the tonic: closed for PAC, IAC and PC, open for HC and DC. The section-end panel uses closing for something else (a cadence is there); its wording is changed by a new id, and until then the audition row carries closure_rule: tonic/1.\" New id: \"The section-end panel names the cadence (perfect, imperfect, half, plagal, deceptive) and says ends on the tonic or ends open; a half cadence is never called closing [planted: today's rule].\"",
         "Research 2026-12-25 (outside read, group QTC, READY AFTER THESE SENTENCES): Edge case 1: \"A phrase end found by only one mode gives the other mode's subtype and closure null and agree null. ambiguity_source follows the order of US2 scenario 2 and is not_applicable only when none of the earlier causes holds. If both modes have no finding, agree is null, not true.\"",
         "Research 2026-12-25 (outside read, group QTC, READY AFTER THESE SENTENCES): Ledger: \"Acceptance is US1 to US3 of the spec. AC-3 is covered by MG-1985; AC-2, AC-4 and AC-5 are review remarks, not acceptance. The two readings of an ambiguous chord belong to MG-2042 AC-3.\"",
-        "Research 2026-12-26: count note starts only."
+        "Research 2026-12-26: count note starts only.",
+        "Source: research 2026-12-25 (group QTC, in the notes of this entry): the acceptance is US1 to US3 of the spec, the old AC-3 is covered by MG-1985, the old AC-2, AC-4 and AC-5 are review remarks; the two readings of an ambiguous chord belong to MG-2042 AC-3. Research 2026-12-26: count note starts only"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -179209,12 +179216,12 @@
       "slug": "mg-2871-cap-mg-1141-pcps",
       "spec_path": "specs/2871-mg-2871-cap-mg-1141-pcps",
       "scope": "Wrong-target asks grouped by capability MG-1141 (7 asks)",
-      "acceptance": "AC-1: Unify truncation diagnosis while stating whether interrupted material was a plan or role tool call; preserve brief/seed history and draft variants; consider planning by section or role with explicit user control, cap sep; oracle: pass when \"Unify truncation diagnosis while stating whether interrupted material was a plan or role tool call; preserve brief/seed history and draft variants; consider pla\" holds; planted run where it does not (test must reject) [b_id CX008-0131] | AC-2: A planted run where 7 of 30 briefs have no route-ok plan reports no_candidate for those briefs and a per-role stop reason only for reached assignments; oracle: pass when \"A planted run where 7 of 30 briefs have no route-ok plan reports no_candidate for those briefs and a per-role stop reason only for reached assignments\" holds; planted run where it does not (test must reject) [b_id codex-wave-009:7] | AC-3: A planted HTTP-200 max_tokens reply with usage marks the role delivered_partial with recoverable notes yes/no, and a resumed project counts each request lineage once; oracle: pass when \"A planted HTTP-200 max_tokens reply with usage marks the role delivered_partial with recoverable notes yes/no, and a resumed project counts each request lineage\" holds; planted run where it does not (test must reject) [b_id codex-wave-009:8] | AC-4: A planted empty-answer truncation for one role is reported no_answer for that role with zero recovered notes; an empty candidate array yields no_viable_candidate; oracle: pass when \"A planted empty-answer truncation for one role is reported no_answer for that role with zero recovered notes; an empty candidate array yields no_viable_candidat\" holds; planted run where it does not (test must reject) [b_id codex-wave-009:9] | AC-5: Check current routes before flagging persistence. Infer a visible distinction between reasoning exhaustion and invalid music for a clipped reply; compare valid completed edits and audible differences at fixed input room.; oracle: pass when \"Check current routes before flagging persistence. Infer a visible distinction between reasoning exhaustion and invalid music for a clipped reply; compare valid \" holds; planted run where it does not (test must reject) [b_id CX013-0084] | AC-6: Expose whether a fallback supplied the actual melody or just commentary; capture provider identity limits per replay and distinguish these from the pinned local build. Existing recovery tests do not demonstrate hosted de; oracle: pass when \"Expose whether a fallback supplied the actual melody or just commentary; capture provider identity limits per replay and distinguish these from the pinned local\" holds; planted run where it does not (test must reject) [b_id CX015-0468] | AC-7: Show user separate no-answer truncation, repair, model-accepted plan, offline fallback and stored/committed result with known model and actual use. Check observed reasoning-token share against reported context/limit; suc; oracle: pass when \"Show user separate no-answer truncation, repair, model-accepted plan, offline fallback and stored/committed result with known model and actual use. Check observ\" holds; planted run where it does not (test must reject) [b_id CX017-0006]",
+      "acceptance": "AC-1: each reply of a role gets one diagnosis: delivered, cut off or no answer, with its cause and whether notes can be recovered (FR-001 to FR-004; backlog.mg2871.ac01) | AC-2: a batch report counts these, and a song that is resumed counts each request once (FR-005, FR-006; backlog.mg2871.ac02)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-31T13:35:37+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -179227,7 +179234,9 @@
         "Research 2026-12-25 (outside read, group MM, READY AFTER THESE SENTENCES): FR-002, add: \"An HTTP 200 reply with an empty visible answer and no tool call is `no_answer` with 0 notes, whatever its stop reason. A refusal is `no_answer` with cause `refusal`. A reply cut by the context window is treated as cut off, with cause `context_exhausted`.\" Edge case, replace by: \"A reply that ended normally and has visible text or a tool call is `delivered`, whatever its length.\" Planted: end_turn with 0 characters reported as delivered.",
         "Research 2026-12-25 (outside read, group MM, READY AFTER THESE SENTENCES): Replace \"material `none` and cause `none`\" by \"material `none` and cause `provider_error`\"; add `provider_error`, `refusal` and `context_exhausted` to the causes of FR-001.",
         "Research 2026-12-25 (outside read, group MM, READY AFTER THESE SENTENCES): Order: this branch, then the sentences above, then one gate; MG-1366 uses the same words for an empty answer.",
-        "Research 2026-12-25 (outside read, group MM, READY AFTER THESE SENTENCES): Pass the wrong counter through the same check function as the right one."
+        "Research 2026-12-25 (outside read, group MM, READY AFTER THESE SENTENCES): Pass the wrong counter through the same check function as the right one.",
+        "Source: research 2026-12-25 (group MM): replace the seven old sentences and give an id each to the rest. Its AC-3 (fallback record and stages) has no caller and moves to 'run-stages-in-the-window' (closeout/reads-night-2.md section 35). The old sentences on brief, seed and drafts move to 'earlier-attempts-stay-readable', those on planning to 'plan-by-section-or-role', provider identity to MG-3866. Apply only after these three rows have their ids. Record only when MG-4907 is on main",
+        "Note 2026-12-31: Recording waits for MG-4907, which is the person's way in and also writes the diagnosis into the run records. The ledger takes no predecessor with a later number, so it stands here. The comparison by ear of whole and recovered replies at one fixed input size, the last of research's splits, belongs to research's own list."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -184518,7 +184527,7 @@
       "slug": "mg-3014-cap-workspace-locks-proposal-status-eng",
       "spec_path": "specs/3014-mg-3014-cap-workspace-locks-proposal-status-eng",
       "scope": "Wrong-target asks grouped by capability workspace-locks|proposal-status (7 asks)",
-      "acceptance": "AC-1: staged, accepted, note-changed and sound-changed states shown apart; oracle: pass when \"staged, accepted, note-changed and sound-changed states shown apart\" holds; planted run where it does not (test must reject) [pending_amend CX015-0091] | AC-2: staged, accepted, note-changed and sound-changed states shown apart; oracle: pass when \"staged, accepted, note-changed and sound-changed states shown apart\" holds; planted run where it does not (test must reject) [pending_amend CX015-0107] | AC-3: staged, accepted, note-changed and sound-changed states shown apart; oracle: pass when \"staged, accepted, note-changed and sound-changed states shown apart\" holds; planted run where it does not (test must reject) [pending_amend CX015-0112] | AC-4: staged, accepted, note-changed and sound-changed states shown apart; oracle: pass when \"staged, accepted, note-changed and sound-changed states shown apart\" holds; planted run where it does not (test must reject) [pending_amend CX016-0054] | AC-5: staged, accepted, note-changed and sound-changed states shown apart; oracle: pass when \"staged, accepted, note-changed and sound-changed states shown apart\" holds; planted run where it does not (test must reject) [pending_amend CX016-0099] | AC-6: staged, accepted, note-changed and sound-changed states shown apart; oracle: pass when \"staged, accepted, note-changed and sound-changed states shown apart\" holds; planted run where it does not (test must reject) [pending_amend CX016-0127] | AC-7: staged, accepted, note-changed and sound-changed states shown apart; oracle: pass when \"staged, accepted, note-changed and sound-changed states shown apart\" holds; planted run where it does not (test must reject) [pending_amend CX016-0148]",
+      "acceptance": "AC-1: studio proposals list and studio proposals show give each proposal's decision and its kind of change (notes, sound, both, other, nothing, not known) as two separate fields | AC-2: one and the same change that waits, was accepted and was rejected has the same kind of change and three decisions, also after a later version of main [planted: the decision or a later version let into the kind of change] | AC-3: list and show agree, and reading stores nothing",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -184532,7 +184541,8 @@
         "full review bundle: pending_amend CX015-0091; pending_amend CX015-0107; pending_amend CX015-0112; pending_amend CX016-0054; pending_amend CX016-0099; pending_amend CX016-0127; pending_amend CX016-0148",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G030 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-2 (fd7b3abed3), merged with integ/specs-only. The feature stays open: nothing is built.",
-        "Research 2026-12-26: don't record."
+        "Research 2026-12-26: don't record.",
+        "Seven times the same sentence becomes one set; the promise (decision and kind of change shown apart) stays. Way in: studio proposals list and show (closeout/reads-night-2.md, table of night group 2); the window part is MG-5378"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222957,7 +222967,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T05:52:47+00:00",
+      "updated_utc": "2026-12-31T13:35:37+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -222972,7 +222982,8 @@
         "Research 2026-12-25 (outside read, group YFF, SPLIT): The recorded time is named 'time of the whole send, waits and retries included'; the time of the last try stands beside it when known.",
         "Research 2026-12-25 (outside read, group YFF): Write each spec with the sentences in YFF.md.",
         "Research 2026-12-26: split (4).",
-        "Order 2026-12-26 (research): MG-1228, MG-3865, MG-3866"
+        "Order 2026-12-26 (research): MG-1228, MG-3865, MG-3866",
+        "Note 2026-12-31: Also for MG-2871: a replay reads the identity of the provider from these per-call records, so no id of its own is needed for that split."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -228785,13 +228796,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:13:05+00:00",
+      "updated_utc": "2026-12-31T13:35:37+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "split of MG-1375, specs/1375-mg-1375-privacy-provider-spend-ledger-system-guard (plan.md Splits)"
+        "split of MG-1375, specs/1375-mg-1375-privacy-provider-spend-ledger-system-guard (plan.md Splits)",
+        "Note 2026-12-31: It is the person's only way to MG-1375's limit: the field 'Input limit' of a role, and the report of `studio budget overruns` in the window. Record it from the same gate as MG-1375, after it."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -232604,7 +232616,7 @@
       "attempts": 2,
       "source_revision": "cd0451833da082ff362e33aa93fd1603e270d158",
       "started_utc": null,
-      "updated_utc": "2026-12-31T02:23:12+00:00",
+      "updated_utc": "2026-12-31T13:35:37+00:00",
       "checks": [
         {
           "name": "configure",
@@ -232682,7 +232694,8 @@
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "gate 4c: not recorded: its cited test research.r6_e06_dry_run (tasks.md T022) is not in the gate's product run (test-product.log).",
         "Addition 2026-12-25 (research R289): song.promote names no cause.",
-        "Widened 2026-12-26 (research): AC-3 by sweep AE-6."
+        "Widened 2026-12-26 (research): AC-3 by sweep AE-6.",
+        "Note 2026-12-31: What counts at recording, beside AC-1 and AC-2 (the tool refuses a changed acceptance, because this entry was recorded once): (AC-3, research 2026-12-26, sweep AE-6) a proposal is listed as accepted, not as staged, whichever way it was accepted: studio proposals accept, the studio window, studio branch promote, midigenesis_ws promote, song.promote. (AC-4, research R289, FR-011) when song.merge or song.promote is refused because of conflicts, the refusal itself names each cause once, in the words of the merge window [planted: the text keeps only the code and the message]. Both are in its spec; reading: closeout/reads-g36.md."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -238302,7 +238315,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-31T13:35:37+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -238315,7 +238328,8 @@
         "Research 2026-12-25 (outside read, group DDD, READY AFTER THESE SENTENCES): AC-3: Before Apply an edit that is not yet stored is stored first; the walk is then refused as out of date. The refusal says that the song changed since the draft, that nothing was saved, that the draft is kept, and that Accept part can still take tracks and bars of it.",
         "Research 2026-12-25 (outside read, group DDD, READY AFTER THESE SENTENCES): AC-1: The studio opens the walk from a stored draft in Candidate decisions. The command line has two forms: one lists the numbered steps and the base token and writes nothing; the other takes the draft, that token and the accepted step numbers and saves. A number that does not exist, or a missing token, is a usage error and saves nothing. Steps not named are left. No tool for an AI can apply a walk.",
         "Research 2026-12-25 (outside read, group DDD, READY AFTER THESE SENTENCES): Step numbers are those of the order \"bar, beat, track, removed, changed, added\" (order 1). A later change of the order gets a new number, and the stored text names it.",
-        "Order 2026-12-25 (research): MG-4203, MG-4231, MG-1751"
+        "Order 2026-12-25 (research): MG-4203, MG-4231, MG-1751",
+        "Note 2026-12-31: It is recorded from the same gate as MG-4203, after it: MG-4203's walk has no caller of its own (rulings 576 and 582). The predecessor stays as it is; turned round, the ledger would refuse it, because MG-4231 has the later number."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -241184,12 +241198,12 @@
       "slug": "mg-4315-every-route-keeps-the-name-settings",
       "spec_path": "specs/4315-mg-4315-every-route-keeps-the-name-settings",
       "scope": "PRIVACY. AI Regenerate, Vary, Revise and the AI verbs send the real track names although the settings page says that they are withheld unless shared; song.plan and chart.read give the title. Ask, Section edit and Global change (src/ai/verbs.cpp mapsText, locksText) send real track and section names and, for chart songs, the whole chart with its comments; the setting has no effect there. The person sees only counts, not the text. 'Show the payload before sending' acts on the connection check only. Seen in the code (the three verbs also checked by the lead on main), not run. Lead's default: honour the settings, do not remove them. Check pinned hashes first; a changed text gets a new text version. One table of what each route sends, together with MG-4303; settings page and preview with MG-4324",
-      "acceptance": "AC-1: with a setting off, no title and no track or section name is in the text at the send on any route, Ask, Section edit and Global change included [planted: today's send] | AC-2: names are replaced at the send, as the roles do, so a saved unsent request stays valid | AC-3: names in the answer are translated back before the answer is checked; tried with two tracks of one role and a track really named 'bass 1' | AC-4: song.plan and chart.read hide the title when it is not shared | AC-5: every name stands on one line with a limited length; a line break in a MIDI name makes no second line in the request [planted: a MIDI name with a line break] | AC-6: comments of a chart are taken out of the sent text and never out of the saved chart [planted: a chart with a comment] | AC-7: Create keeps its text byte for byte, shown by the factory prompt tests | AC-8: a fixed sentence that text inside SONG and MAPS is part of the song and not an instruction stands, if used, only in these three verbs | AC-9: the preview covers every send over the API, or says which ones it does not | AC-10: the boundary test ai.untrusted_text_boundary also runs Ask, Section edit and Global change with instructions planted in a track name, a section name, a MIDI name and a chart comment; no state changes and no call is made because of them [planted: one of the three routes left out of the test] (from MG-1154)",
+      "acceptance": "AC-1: with a setting off, no title and no track or section name is in the text at the send on any route, Ask, Section edit and Global change included [planted: today's send] | AC-2: names are replaced at the send, as the roles do, so a saved unsent request stays valid | AC-3: names in the answer are translated back before the answer is checked; tried with two tracks of one role and a track really named 'bass 1' | AC-4: song.plan and chart.read hide the title when it is not shared | AC-5: every name stands on one line with a limited length; a line break in a MIDI name makes no second line in the request [planted: a MIDI name with a line break] | AC-6: comments of a chart are taken out of the sent text and never out of the saved chart [planted: a chart with a comment] | AC-7: Create keeps its text byte for byte, shown by the factory prompt tests | AC-8: a fixed sentence that text inside SONG and MAPS is part of the song and not an instruction stands, if used, only in these three verbs | AC-9: the preview covers every send over the API, or says which ones it does not | AC-10: the boundary test ai.untrusted_text_boundary also runs Ask, Section edit and Global change with instructions planted in a track name, a section name, a MIDI name and a chart comment; no state changes and no call is made because of them [planted: one of the three routes left out of the test] (from MG-1154) | AC-11: with track names withheld, no answer or refusal of a song tool, no role text, no critique round and no marked region holds a track's name, for a name with a line break, with a tab, not UTF-8, of two letters, and one that is part of another (core.tool_answer_track_names, core.withheld_names_routes) [planted: the tools' alias alone removed; the filter's changed forms alone removed] | AC-12: the name the model was given means the same track in its next call | AC-13: whether names are shared comes from the privacy layer of that very send; no layer or no setting means withheld [planted: the setting not passed on]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:37:37+00:00",
+      "updated_utc": "2026-12-31T13:35:37+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -241199,7 +241213,9 @@
         "Regenerate, Vary and Revise (2d9e7d7162): the switch \"Share track names\" does not reach this route. The provider chain that StudioAiConnection::build() makes never gets the person's privacy settings, so track names stay withheld here even with the switch on.",
         "The privacy layer leaves a track name of 1 or 2 letters in running text (replaceTrackNames), and the payload of these three actions is text. Such a name is still sent, for the roles too.",
         "Widen before build (research 2026-12-26, from MG-3312); order MG-4323, MG-4315, MG-1305.",
-        "AC-10 taken over from MG-1154; closeout/alloc-next.md (reader a7b4), 2026-12-30, ruling 572"
+        "AC-10 taken over from MG-1154; closeout/alloc-next.md (reader a7b4), 2026-12-30, ruling 572",
+        "Only adds. Source: closeout/reads-night-2.md sections 20 and 21; the code is on main (fix/tool-answer-track-names), red runs in closeout/privacy-track-names-red.log and -red-2.log",
+        "Note 2026-12-31: Two places stay open after the repair of the tool answers, both by reading, not run. (1) A refusal because of a lock gives a section's label whole; a label can be long and hold an instruction (AC-1, AC-5). (2) buildRoleClientTools (src/orchestration/role_tools.cpp:448) and the tool-safety probe (studio_toolsafety_inject.cpp:312) don't tell the tools whether names are withheld, so only the filter protects there. Their callers use stand-ins only; before one of them gets a real provider it must pass the setting on."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -241457,7 +241473,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-31T13:35:37+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -241468,7 +241484,8 @@
         "Research 2026-12-25 (outside read, group FF, READY AFTER THESE SENTENCES): AC-1: \"The settings text, each of the five consent questions and the privacy guide take their words from the route table of MG-4315. For every route the table names title, track and section names, notes, chart comments, locks and tool answers as sent, replaced or not sent, for the switches as they are now. [planted: today's text] [planted: the switch ignored]\" AC-2: \"For every route a stand-in receives a song with a planted title, a planted track name of nine letters and one of two letters, a comment and a locked track. What the text calls not sent is not in the received bytes, and what it calls sent is there; with the switches off and on. A route without a row turns the test red. [planted: one route left out] [planted: the two-letter name called not sent]\"",
         "Research 2026-12-25 (outside read, group FF, READY AFTER THESE SENTENCES): AC-3: \"The API question of the AI verbs says that the whole song goes out, also when only a few bars change.\" AC-4: \"The composer roles' text names the list of locked music and, with tools on, that exact notes can be read.\"",
         "Research 2026-12-25 (outside read, group FF, READY AFTER THESE SENTENCES): AC-5: \"Each changed provider text gets a number that no text has had (today the next is 6). A yes given under an older text does not count: the person is asked once, before anything is sent; Enter and Esc send nothing. A test holds each text's fingerprint beside its number. [planted: one word changed, number kept]\" AC-6: \"The new wording joins only after the owner has read it.\"",
-        "Research 2026-12-25 (outside read, group FF, READY AFTER THESE SENTENCES): Track names are replaced by the role and a number; names of one or two letters are not replaced."
+        "Research 2026-12-25 (outside read, group FF, READY AFTER THESE SENTENCES): Track names are replaced by the role and a number; names of one or two letters are not replaced.",
+        "Note 2026-12-31: The exception for track names of one or two letters ends: since the repair of the tool answers they are replaced too. The guide still says that Regenerate, Vary and Revise send real track names, but the program withholds them there, also with the switch on. The corrected words need the owner's yes; what the switch should do is MG-5389."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -250521,7 +250538,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-24T15:18:34+00:00",
-      "updated_utc": "2026-12-26T01:34:57+00:00",
+      "updated_utc": "2026-12-31T13:35:37+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -250529,7 +250546,8 @@
       "notes": [
         "decision 446, dialogue B; research R155 result-c.tsv row 4 (src/workspace/provider_budget.cpp:847-874); alloc-after-q.md:821",
         "Narrowed 2026-12-25 (research, code points confirmed by the lead): keeps User Story 3 only (Claude Code verb sends) and the guide lines; a reply that could not be stored is recorded as reply_kept false and its call stays named until the text is stored. Also extended earlier: the Claude Code verb route (cli_studio_route.cpp ~734-743 saves only a counter before the start, record at ~842). US1 and FR-001..005, 008, 009 moved to MG-4789.",
-        "Owner wording 2026-12-25: the text table is in its spec.md."
+        "Owner wording 2026-12-25: the text table is in its spec.md.",
+        "Note 2026-12-31: The field of the call record for an answer whose file could not be written is reply_saved, not reply_kept as the note of 2026-12-25 says; reply_kept keeps its meaning from MG-4067. The changed acceptance waits for the owner (closeout/ledger-batch-1231/by-hand.md)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -255467,14 +255485,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-31T07:39:52+00:00",
+      "updated_utc": "2026-12-31T13:35:37+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research sweep E (by its reader), reserved 2026-12-25",
-        "Lead note 2026-12-31: it is the first feature that sends buildScopedContext to a provider; a test with a planted track name (Share track names off) is missing and is part of its acceptance."
+        "Lead note 2026-12-31: it is the first feature that sends buildScopedContext to a provider; a test with a planted track name (Share track names off) is missing and is part of its acceptance.",
+        "Note 2026-12-31: buildScopedContext gives a shared track name whole, up to 200 bytes. So when the product first sends that context, a second test is needed beside the one named above: a long track name that holds an instruction (ruling 451 point 6)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -259756,7 +259775,7 @@
       "slug": "mg-4907-mg2871-diagnosis-reachable",
       "spec_path": "specs/4907-mg-4907-mg2871-diagnosis-reachable",
       "scope": "MG-2871's diagnosis of cut-off replies can't be run by a person; run records feed it, with its six splits. Until then MG-2871 is not recorded",
-      "acceptance": "AC-1: a person runs the diagnosis on run records and sees its six splits",
+      "acceptance": "AC-1: a person runs the diagnosis of MG-2871 on the records of a run with a command and sees, for each reply, its status, cause and the notes that can be recovered, and the batch counts; a request whose arrival is uncertain counts as one without a known end, is named with its run, its song or role and its code, and is never shown as an error reply (backlog.mg4907.ac01, cli.mg4907_replies) | AC-2: the aisong and real_validation runs write the same diagnosis into their run records and result.json (backlog.mg4907.ac02) [planted: a reply cut at the output limit reported as delivered]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -259767,7 +259786,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "for MG-2871, reserved 2026-12-25; MG-2871 is not recorded before this"
+        "for MG-2871, reserved 2026-12-25; MG-2871 is not recorded before this",
+        "Replaces 'sees its six splits', which nobody could check; the splits are rows of their own. Source: ruling 589 (2026-12-31) for the uncertain request, closeout/reads-night-2.md sections 35 and 44 for the rest"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -261126,7 +261146,7 @@
       "slug": "mg-4958-result-to-asking-branch",
       "spec_path": "specs/4958-mg-4958-result-to-asking-branch",
       "scope": "A result of Region instruction, an AI verb or a kept candidate always goes to \"main\", not to the branch that was in front when the person asked (from MG-4942 research.md R7). To be shown by a test first",
-      "acceptance": "AC-1: a test shows the fault first | AC-2: the result goes to the asking branch and the window names it",
+      "acceptance": "AC-1: a test shows the fault first, with a second branch in front | AC-2: the result goes to the branch the person asked on, and the window names it; no other branch changes | AC-3: the text of an AI request holds the music of the branch the person sees, and none that only the main line has; after a switch of branch the text prepared before is not sent [planted: the panel stays on main] | AC-4: an answer that comes, or is offered after a restart, while another branch is in front is kept, can't be applied there, and is offered again on its own branch without a new request; when that branch is gone the answer stays readable [planted: applied to the branch in front] | AC-5: with two unused stored answers the next one is shown after the first was applied, put aside or deleted, and none is offered twice [planted: the check for an answer that waits already] | AC-6: the list of kept candidates shows, applies and undoes on the branch in front, and the plan editor starts there unless the person typed a branch",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -261139,7 +261159,8 @@
       "notes": [
         "from MG-4942, reserved 2026-12-25; work",
         "Join watch 2026-12-25 (research): MG-4929 (ce179c04b7) and MG-4958 (2221c1f037) edit the same importChart call; keep the version.",
-        "Order 2026-12-26: 3d3eaa0227 sits on top of MG-4942."
+        "Order 2026-12-26: 3d3eaa0227 sits on top of MG-4942.",
+        "AC-1 and AC-2 as before, the rest only adds. Source: spec of feat/mg-4958-paid-path (US1 to US4), read in closeout/reads-low-5.md section 1 and reads-low-7.md part 2. Region instruction is MG-4686; the overlay and the timeline comparison MG-5395; further parts MG-5396 to MG-5399. Replaces closeout/ledger-branch-target.tsv"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -266296,7 +266317,7 @@
       "slug": "mg-5150-section-end-panel-395",
       "spec_path": "specs/5150-mg-5150-section-end-panel-395",
       "scope": "The section-end panel of MG-1420 (ruling 395: half cadence = open, plagal = closing)",
-      "acceptance": "AC-1: a half cadence is shown as open and a plagal cadence as closing",
+      "acceptance": "AC-1: a half cadence is shown as open and a plagal cadence as closing | AC-2: the section-end panel names the cadence (perfect, imperfect, half, plagal, deceptive) and says 'ends on the tonic' or 'ends open'; a half cadence is never called closing [planted: today's rule]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -266307,7 +266328,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "ruling 395, reserved 2026-12-26; check MG-1420's tests first"
+        "ruling 395, reserved 2026-12-26; check MG-1420's tests first",
+        "Source: research 2026-12-25 on MG-2710 (group QTC), which asked for an id for this panel; MG-5150 is that id since ruling 395, and both say the same of the half and the plagal cadence. Instead of a new row 'section-end-panel-names-the-cadence'. New words: the owner's yes"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -266928,13 +266950,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:53:44+00:00",
+      "updated_utc": "2026-12-31T13:35:37+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-26; from MG-1641"
+        "reserved 2026-12-26; from MG-1641",
+        "Note 2026-12-31: The window for salvaging a damaged song is MG-5385. Everything MG-1641 AC-6 says can be seen in a window is there: the strict restore still refuses (AC-1), every lost version is listed (AC-2, AC-3), the readable ones are saved and the damaged file is unchanged (AC-2, AC-4). When MG-5385 is recorded, close this entry with this note and make no folder for it. Until then both stay open."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268121,7 +268144,7 @@
       "slug": "mg-5220-stage-save-points-keep-drafts",
       "spec_path": "specs/5220-mg-5220-stage-save-points-keep-drafts",
       "scope": "The save points written by stage (autonomy/autonomous_mode.cpp:263, autonomy/autonomy_loop.cpp:733) pass no drafts, so a draft kept on that branch, also a paid run's resume record, is lost if the program ends after them",
-      "acceptance": "AC-1: kill after a stage, reopen: the draft and the resume record are still there | AC-2: one shared helper keeps the drafts of the latest checkpoint, as MG-4749's settle does",
+      "acceptance": "AC-1: kill after a stage, reopen: the draft and the resume record are still there | AC-2: one shared helper keeps the drafts of the latest checkpoint, as MG-4749's settle does | AC-3: Save and close in Run controls keeps the draft of the branch's newest checkpoint also when the song has a newer version than that checkpoint [planted: today's comparison with the newest version] | AC-4: a step of the album loop and a staged result of an autonomous session keep the draft of their own branch, also when another branch is in front; after a crash and a reopening the draft is offered on its branch [planted: the checkpoint written without drafts] | AC-5: a draft that can't be read is carried along byte for byte, and one that was applied already isn't offered as unsaved",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -268132,7 +268155,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-26; after MG-4749; gate 9"
+        "reserved 2026-12-26; after MG-4749; gate 9",
+        "LOST WORK. What a person sees today: they typed a plan or song text that isn't applied yet, and after one of these three writers and a crash, or on a branch that isn't in front, it is no longer offered. The bytes stay in the older checkpoint, but the program looks only at the newest. Places: src/orchestration/session_controls.cpp:327-334, autonomy/autonomy_loop.cpp:733, autonomy/autonomous_mode.cpp:279. Source: closeout/converge-group-3-outside.md, finding 4 (by reading, not run). This entry held the last two already; so no new entry checkpoint-keeps-drafts. The first is near MG-4405"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -273026,13 +273050,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-31T04:04:31+00:00",
+      "updated_utc": "2026-12-31T13:35:37+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "drafted 2026-12-30: from MG-3154, research sentences of 2026-12-25 (group OO); FR-005 of its spec keeps the product unchanged, so they can't be met there. The same-second folder of mg_evidence belongs to MG-2110 AC-3; see closeout/alloc-next.md"
+        "drafted 2026-12-30: from MG-3154, research sentences of 2026-12-25 (group OO); FR-005 of its spec keeps the product unchanged, so they can't be met there. The same-second folder of mg_evidence belongs to MG-2110 AC-3; see closeout/alloc-next.md",
+        "Note 2026-12-31: When every song file of a run fails, no songs/index.csv is written at all today. Wanted: the file with its header line, so that an empty result can be told from a missing one. The other unchecked records of mg_evidence are the row 'evidence-records-checked-when-written'."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -273991,9 +274016,433 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5407",
+      "name": "Writing a chart with another time grid than 480 names the grid",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4143"
+      ],
+      "slug": "mg-5407-chart-write-names-wrong-ppq",
+      "spec_path": "specs/5407-mg-5407-chart-write-names-wrong-ppq",
+      "scope": "What a person does: they, or an AI through the tool chart_write, write a chart whose PPQ (ticks per beat) isn't 480. What they see today: it is refused with 'MIDI readback lost the conductor or a lane', which sends them looking for a missing part (src/mgl/chart_writer.cpp:1261 checks the parts and the 480 in one condition). Wanted: the refusal names the PPQ of the chart and the 480 it needs, before anything is written. By reading, not run",
+      "acceptance": "AC-1: a chart with PPQ 96 is refused before anything is written, and the refusal names 96 and 480 [planted: today's message about a lost lane] | AC-2: a chart that really loses a part keeps today's message [planted: one message for both] | AC-3: a chart with PPQ 480 is written byte for byte as today",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T13:34:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found 2026-12-31 by reading. Looked for in the ledger: MG-4143 is about the exit codes of the same commands, none covers the message. The new sentence needs the owner's yes"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5408",
+      "name": "Merging only some bars of a draft takes the early first note along with its bar",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5404"
+      ],
+      "slug": "mg-5408-bar-merge-early-first-note",
+      "spec_path": "specs/5408-mg-5408-bar-merge-early-first-note",
+      "scope": "MUSIC FAULT. What a person does: a draft wrote bar 2 again, and they merge only bar 2 of it. What they hear today: humanizing can move the first note of a bar up to 20 ticks before the bar line, and the merge counts it as part of bar 1. So the old first note stays, the new one comes in, and both sound (src/workspace/selective_merge.cpp:257, :771, :820, :1069 decide by the start tick alone). Wanted: the merge asks the shared function of MG-5403 which bar a note belongs to. MG-5404 covers writing a bar again, not merging",
+      "acceptance": "AC-1: after merging only bar 2 of a draft that wrote bar 2 again, bar 2 has the draft's first note only, and bar 1 is as before [planted: today's comparison by the start tick] | AC-2: merging only bar 1 leaves the early first note of bar 2 as it is [planted: the note taken as part of bar 1] | AC-3: a locked note, or a note that sounds in a locked bar, is never removed, and the report names a note that stays for this reason [planted: the lock not asked] | AC-4: a merge of the whole draft, and versions already stored, stay byte for byte as they are",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T13:34:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from closeout/reads-low-4.md, 2026-12-31. By reading, not run. Looked for in the ledger: MG-5403 and MG-5404 name their places, and the merge isn't among them; MG-4346 is the paid section edit only"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5409",
+      "name": "A repeated section keeps its own early first note",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5403",
+        "MG-5404"
+      ],
+      "slug": "mg-5409-repeated-section-early-first-note",
+      "spec_path": "specs/5409-mg-5409-repeated-section-early-first-note",
+      "scope": "MUSIC FAULT. What a person does: they make a new song in which a section comes back. What they hear today: the copy of the section lacks its first note when humanizing moved that note a few ticks before the bar line, and ends with the early first note of the section that followed the original (src/generators/song.cpp:1274 and :1280 copy by the start tick). Wanted: copy by the bar a note belongs to, with the shared function of MG-5403",
+      "acceptance": "AC-1: in a song whose section repeats, the copy starts with the same early first note as the first time and holds no note of the section after the original [planted: copy by the start tick] | AC-2: a song without a repeated section keeps its bytes [planted: the rule used where nothing is copied] | AC-3: songs already stored keep their bytes, and the golden values that change are named before the join",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T13:34:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found 2026-12-31 while building MG-5404; no code written. MG-5404's text names the two lines, its build leaves them out. New songs with a repeated section sound different, so the owner's yes comes first"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5410",
+      "name": "The offline check watches every process that the program starts, and no other",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-857"
+      ],
+      "slug": "mg-5410-offline-probe-watches-by-job",
+      "spec_path": "specs/5410-mg-5410-offline-probe-watches-by-job",
+      "scope": "What a person relies on: the release is checked with a probe that starts the program and watches whether it, or anything it started, opens a connection. What it does today: it guesses which processes belong to the program from parent numbers and start times. A process whose parent has ended is missed or stays undecided, and a foreign process can be taken in. Wanted, on Windows only: start the program held, put it into a job of Windows, let it run, and read the list of processes from the job at each sample. Children join the job by themselves. Linux and macOS keep today's way",
+      "acceptance": "AC-1: a child whose parent has already ended is still watched, and a connection it waits for is a violation [planted: today's walk by parent numbers misses it] | AC-2: a foreign process that gives the program as its parent is neither watched nor skipped, and pids_skipped is 0 in every record [planted: a foreign process taken in] | AC-3: when the job can't be made or read, the probe says 'observer unavailable' and exits 2, never clean [planted: a failed assignment reported as clean] | AC-4: the spec says what happens to a program that starts children outside the job, and to a probe that itself runs inside a job (CTest, CI), each with a case",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T13:34:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from closeout/reads-night-2.md section 46, 2026-12-31; no code written. After fix/offline-probe-foreign-tree. Known limit that stays: a process that starts and ends between two samples isn't seen (near MG-1361 AC-1, a short connection). The process start is shared with mg_evidence_poll, which must stay as it is. The lead may take it as a routine fix instead; then this row falls away"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5411",
+      "name": "spend-reconcile shows opening amounts and corrections by lane",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1336"
+      ],
+      "slug": "mg-5411-spend-reconcile-other-booked",
+      "spec_path": "specs/5411-mg-5411-spend-reconcile-other-booked",
+      "scope": "What a person does: after a paid run they compare the provider's bill with the spend journals, with mg_evidence spend-reconcile. What they see today: the booked total leaves out opening amounts and corrections that belong to no listed request, so a lane can look cheaper than its journal says. A request sent inside a block can't be told apart, and nothing says how amounts were rounded. journalRequestDetails gives the other amounts without a lane, so the reader of the journal must hand the lane over",
+      "acceptance": "AC-1: each lane shows its opening amounts and its corrections without a listed request as other_booked_micros, and the lanes together give the journal's total [planted: the amount left out] | AC-2: a request sent inside a block is listed by its record id [planted: listed without an id] | AC-3: the bill of a lane is summed exactly and rounded once, and the report names the rounding [planted: each line rounded] | AC-4: a lane whose journal has a damaged line is never called reconciled, and the line is named [planted: the line skipped silently]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T13:34:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split from MG-1336 FR-007 and research's sentences of 2026-12-25 (group POO, two of them marked 'New id'), 2026-12-31; its spec says that this isn't built. No code written. Looked for in the ledger: MG-4744 and MG-4018 reconcile the key ring, not this report. Reads files only, nothing is sent. New words in the report: the owner"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5412",
+      "name": "A research run stops when its own record can no longer be written",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5372"
+      ],
+      "slug": "mg-5412-evidence-records-checked-when-written",
+      "spec_path": "specs/5412-mg-5412-evidence-records-checked-when-written",
+      "scope": "What a person does: they start a research run with mg_evidence run and later rely on its record of what was tried and what was kept. What happens today: the line for each attempt (attempts.jsonl, tools/evidence/run_state.cpp:120-125) and the line for each kept recording (tools/evidence/run_steps.cpp:260) are written without looking whether it worked. With a full disk or a refused write the run goes on, says nothing, and its record has holes. By reading, not run",
+      "acceptance": "AC-1: when the line of an attempt or of a kept recording can't be written, the run ends with an error that names the file, and the attempt is not reported as recorded [planted: the result of the write ignored, as today] | AC-2: a half-written last line is found at the next start and named, and is never read as a record [planted: the half line skipped in silence] | AC-3: nothing already in the file is changed or removed | AC-4: runs without such a failure write the same files as before; tested with offline fixtures only, nothing is sent",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T13:34:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found by reading, 2026-12-31; no code written. songs/index.csv is written by the same small function and belongs to MG-5372, so build it with or after that. The kit runs (tools/evidence/kit/run/run.cpp:43-46 and :460-465) check their writes already. MG-4774 and MG-4775 are about other logs"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5413",
+      "name": "The window says before a promotion that a candidate was rejected",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2011"
+      ],
+      "slug": "mg-5413-rejected-candidate-window",
+      "spec_path": "specs/5413-mg-5413-rejected-candidate-window",
+      "scope": "What a person does: they reject a proposal and later promote it, or accept a part of it, in the studio window. What they see today: Edit > Promote candidate lists it like any other (document.cpp:1650-1660), asks how to promote it, and only then says 'Cannot stage (ws.promote.rejected)'. In Candidate decisions its row says 'rejected; music kept', but Accept part stays on after a preview (candidate_decisions_panel.cpp, updateButtons) and is refused when pressed. Nothing wrong is stored (MG-2011); the person learns it late",
+      "acceptance": "AC-1: Edit > Promote candidate marks a rejected candidate in the list, and for it offers only to keep it as a named alternative, with the sentence of ws.promote.rejected beside it [planted: the list without the mark] | AC-2: in Candidate decisions Accept part is off for a rejected candidate and the line below says why and names Restore; after Restore it is on again for a safe preview [planted: updateButtons ignores the rejection] | AC-3: Keep stays on for a rejected candidate and stores what it stores today; the rejection stays (MG-509, scenario 1 of MG-2011) [planted: Keep off] | AC-4: a rejection saved by another program while the panel is open is still refused with ws.promote.rejected, and nothing is stored [planted: the refusal dropped because the button is off]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T13:34:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "optional, 12-31: MG-2011 is passed and its T009 is closed without a change; this only makes the message come sooner. Keep stays allowed, so the row leaves it on. No code written. New words in the window: the owner. Looked for in the ledger: MG-4888 refuses a rejected proposal through every door, MG-5379 shows the changed notes before the choice; neither marks it in the list"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5414",
+      "name": "A question to the AI says when it leaves out edits that aren't stored yet",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4740"
+      ],
+      "slug": "mg-5414-ask-names-unstored-edits",
+      "spec_path": "specs/5414-mg-5414-ask-names-unstored-edits",
+      "scope": "What a person does: they change a note or a text and at once ask the AI a question about the song in the AI verbs tab. What they see today: Prepare and Send store the waiting edits first for Section edit, Global change and Create, but not for Ask (ai_verb_panel.cpp, prepare() and stopBeforeSend(), at feat/mg-4958-paid-path). Within the autosave delay, or while saving fails, the question goes with the stored song without the last edit, and the tab doesn't say so. The answer is paid and is about an older song",
+      "acceptance": "AC-1: with an edit that isn't stored yet, Prepare for Ask stores it first, and the text to be sent holds it [planted: Ask left out of the store step] | AC-2: when the edit can't be stored, the tab says before Send that the question leaves out the newest changes, and the person can still send it or stop [planted: the sentence left out] | AC-3: in a read-only window Ask works as today and stores nothing [planted: the store step also run there] | AC-4: the text shown is the text sent, byte for byte [planted: the edit stored after the text was shown]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T13:34:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from closeout/reads-low-5.md section 1, finding 4, 2026-12-31 (older than MG-4958, read in the code, not run). MG-4740 left Ask out on purpose because it changes nothing. The sentence of AC-2 is a new text and needs the owner's yes"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5415",
+      "name": "The command line and the MCP server ask before they use a stored Claude key after a session-only key",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1302"
+      ],
+      "slug": "mg-5415-session-key-record-on-the-command-line",
+      "spec_path": "specs/5415-mg-5415-session-key-record-on-the-command-line",
+      "scope": "PRIVACY. What a person does: they keep a new Claude key for one session only, while an older key is stored on the computer, and close the studio. The studio window doesn't use the older key until they say yes. The command line and the MCP server use it without asking: readClaudeKey (src/qt/credentials.cpp) reads the note only for a store that has a session key, and only the window's store has one. By reading, not run. Wanted: both read the same note and refuse, naming how to give the yes",
+      "acceptance": "AC-1: with the note written and a key stored, a command that would contact Claude refuses before anything is sent, exits as for a missing consent, and names both ways to say yes: Use the stored key in the AI settings, or entering a key again [planted: the note is not read] | AC-2: the same for a tool call of the MCP server | AC-3: after the yes, both use the stored key | AC-4: without the note, and with a key from the environment or a key file, nothing changes | AC-5: a note that cannot be read counts as written",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T13:34:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 while building MG-1302; looked for in the ledger and in plan.md by words: no entry for it. It only adds a refusal, no send. Tests against a stand-in on this computer and made-up keys only. The refusal has new words, so the owner says yes to them first"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5416",
+      "name": "The window shows what happened to a cut-off reply, stage by stage, and what the fallback supplied",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2871",
+        "MG-4907"
+      ],
+      "slug": "mg-5416-run-stages-in-the-window",
+      "spec_path": "specs/5416-mg-5416-run-stages-in-the-window",
+      "scope": "What a person does: they let an AI write a song, and one of its replies is cut off at the output limit. What they see today: a song, and nowhere what became of that reply. MG-2871 already builds the lines (cut-off reply, repair, accepted plan, offline fallback, reasoning) and a fallback record as text in the library, but nothing calls them (fallbackRecordToJson, stageLines, reasoningShareLine in src/orchestration/truncation_diagnosis.cpp). Wanted: the panel of the AI song run shows the stages, and the run's record says whether the fallback gave notes or only comments",
+      "acceptance": "AC-1: after a run with a cut-off reply the panel shows the stages that happened, in order, each with its model and tokens [planted: a stage that did not happen is shown] | AC-2: tokens that were not reported are shown as not reported, never as 0 | AC-3: a run without a cut-off reply shows nothing new | AC-4: the run's record holds the fallback record, and it says whether notes or only comments were taken [planted: comments counted as notes]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T13:34:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split of MG-2871: research 2026-12-25 (group MM) asks for an id for the window; also takes over its FR-007 and FR-008, which have a test and no caller (closeout/reads-night-2.md section 35). MG-4701 is about when the fallback counts as shown. New words for the window: the owner says yes first"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5417",
+      "name": "A repeated AI run keeps the brief, the seed and every draft of the attempts before",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2871"
+      ],
+      "slug": "mg-5417-earlier-attempts-stay-readable",
+      "spec_path": "specs/5417-mg-5417-earlier-attempts-stay-readable",
+      "scope": "What a person does: they let an AI write a song, don't like it, and run it again in the same song. What they need: the brief, the seed and every draft of the first run can still be opened. Research asks for this in MG-2871 ('preserve brief/seed history and draft variants'). What is kept today isn't known; the first step is to list it, and then to build only what is missing",
+      "acceptance": "AC-1: after a second run in the same song, the first one's brief, seed and drafts can still be opened, also after a restart [planted: the second run overwrites the first] | AC-2: each draft names the attempt it belongs to | AC-3: opening them sends nothing",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T13:34:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split of MG-2871: research 2026-12-25 (group MM) asks for an id for history and variants. MG-2092 keeps the attempts of research runs only; looked for in the ledger and in plan.md by words: no entry for it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5418",
+      "name": "The person can have a song planned by section or by role, with a cap for each",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2871",
+        "MG-1128"
+      ],
+      "slug": "mg-5418-plan-by-section-or-role",
+      "spec_path": "specs/5418-mg-5418-plan-by-section-or-role",
+      "scope": "PAID ROUTE: more requests than today. What a person does: they ask an AI to plan a long song. What can happen today: the plan is cut off at the output limit, and MG-1128 gives it one continuation. Wanted by research: the person can choose to have the plan made section by section or role by role, sees the number of requests before the send, and each has its own cap",
+      "acceptance": "AC-1: the person picks the split before the send and sees the number of requests and the cap of each; without a pick nothing changes [planted: a split without a pick] | AC-2: no request goes over its own cap, and all together stay in the limits of today [planted: one cap for all] | AC-3: consent, preview and spend guards hold for each request, and none is sent again by itself | AC-4: a part that fails is named, and the parts that came are kept",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T13:34:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split of MG-2871: research 2026-12-25 (group MM) asks for an id for planning by section; looked for in the ledger and in plan.md by words: no entry for it. Paid route: the owner decides whether it is wanted at all; allocating it starts nothing"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5419",
+      "name": "A request with retained context is not marked as over its reservation when it is within it",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-485",
+        "MG-2529"
+      ],
+      "slug": "mg-5419-overrun-mark-counts-retained-context",
+      "spec_path": "specs/5419-mg-5419-overrun-mark-counts-retained-context",
+      "scope": "What a person sees today: under Cost and tokens a request is counted as 'used more than reserved' although it stayed within what was reserved. Why: a reservation keeps the request's own input and the context taken along from earlier in two fields; the limits count both (src/workspace/provider_budget.cpp:65, :291, :397), but the mark compares the reported input, which holds both, with the first field alone (:631). `studio budget overruns` counts it rightly. No amount and no limit is wrong, only the mark. By reading, not run",
+      "acceptance": "AC-1: a request with 1000 reserved and 200 retained input tokens and 1150 reported is not marked, and one with 1250 is [planted: today's comparison] | AC-2: Cost and tokens and `studio budget overruns` give the same number for the input of one session | AC-3: amounts, limits and refusals stay the same; stored marks of old rows are not rewritten, and the spec says so",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T13:34:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found 2026-12-31 while building MG-1375; research 2026-12-25 (group PKK) says that reserved input means both together and that the mark needs a new id; looked for in the ledger and in plan.md by words: no entry for it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5420",
+      "name": "A factory run says before its first song how many songs fit under the cost cap",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3656"
+      ],
+      "slug": "mg-5420-factory-says-how-many-songs-fit-the-cap",
+      "spec_path": "specs/5420-mg-5420-factory-says-how-many-songs-fit-the-cap",
+      "scope": "SPENDING. A person plans a factory run with a cost cap (--cap-usd-eq) and the worst case of one song (--cell-worst-usd-eq). Before each song the run checks that the spend so far plus one song's worst case stays under the cap (factory_run.cpp:2083, 2032-2042). Nothing compares all the songs with the cap: only one song's worst case above the cap is refused (factory_run.cpp:888). So a run can pause at the cap after songs were paid for, and nobody was told beforehand. By reading, not run. Wanted: the plan and the start of the run say it before the first song. Without a cap they give the worst-case total. Today the two options only go together (factory_run.cpp:877), so without a cap no worst case in money is known; factory_batch_cli.cpp:169 already gives the number of songs times the most output tokens. The spec decides whether --cell-worst-usd-eq may stand alone. This informs; it refuses nothing and changes no cap",
+      "acceptance": "AC-1: 10 songs at a worst case of 2 with a cap of 12: the plan and the start of the run say, before the first send, that not all fit at their worst case, that 6 fit for certain, and that the run pauses at the cap [planted: the check looks at one song only, as today] | AC-2: with a cap of 20 they say that all 10 fit | AC-3: a run that goes on counts what is already spent, with unsettled songs at their worst case, and only the songs that are still to be made [planted: the spend so far is left out] | AC-4: without a cap they give the worst-case total: in money when the worst case of one song is known, else the number of songs times the most output tokens, and they say that the money is not known [planted: an unknown cost shown as 0] | AC-5: the stop before each song, the cap, the plan's hash and what is sent stay the same",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T13:34:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 on the lead's order; looked for in the ledger and in plan.md by words: no entry for it (MG-4068 is for the window's actions, MG-3469 for the experiment runs). It informs, refuses nothing and changes no cap. New words on the command line: the owner says yes first. The factory page of the window has no field for the cap; not part of this row"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5421",
+      "name": "A loose damaged song file can be salvaged into a new folder beside it",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1641"
+      ],
+      "slug": "mg-5421-salvage-loose-song-file-target",
+      "spec_path": "specs/5421-mg-5421-salvage-loose-song-file-target",
+      "scope": "What a person does: they have a damaged song.db directly in a folder such as Downloads and want to salvage what can be read into a new folder in Downloads. What they see today (salvage of MG-1641, not on main yet): it is refused, because the whole folder around the file counts as the protected copy. Wanted: only the folder of a backup made by the program (it has the program's backup manifest, or that of a copy made before a file upgrade) is protected as a whole. For a loose song file the file itself and its companions (the database's journal files) are protected: they are only read, and the new song never takes their names. The strict restore stays as it is, because its source is always a backup folder. No new sentence",
+      "acceptance": "AC-1: a damaged song.db that lies directly in a folder without a backup manifest is salvaged into a new folder in that same folder, and the file and its companions are byte for byte as before [planted: the refusal of today]; AC-2: a target inside a backup folder made by the program, or inside a copy made before a file upgrade, is still refused with ws.restore.target, also by a relative path, through a link and through this computer's network share, and nothing is made there [planted: the loose-file rule used for a backup folder]; AC-3: a target that names the file itself or one of its companions is refused and nothing is changed; AC-4: when it can't be told whether the folder is a backup (its manifest can't be read), the whole folder counts as protected",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T13:34:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 while building MG-1641; the refusal comes from the comparison of folders (insideFolder, src/workspace/restore.cpp:71, :91), as on main for the strict restore; looked for in the ledger: none covers it. Should be there before MG-5385 offers salvage to a person"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T13:19:31+00:00",
+  "updated_utc": "2026-12-31T13:35:50+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -274407,7 +274856,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4120,
+    "count": 4135,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
