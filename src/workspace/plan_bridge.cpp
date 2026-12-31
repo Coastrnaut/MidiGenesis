@@ -226,9 +226,17 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
 
 // ---------------- drafts ----------------
 
+static constexpr const char* kDraftKeyRule = "draft keys are 1..64 characters [a-z0-9._-]";
+static constexpr const char* kDraftTextRule = "a draft is limited to 1 MiB";
+
+// One entry of the bundle as dump() writes it: "<key>":"<text>".
+static std::size_t entryBytes(std::string_view key, std::string_view text) {
+    return Json(std::string(key)).dump().size() + 1 + Json(std::string(text)).dump().size();
+}
+
 Result<DraftBundle> DraftBundle::parse(std::string_view json) {
     using R = Result<DraftBundle>;
-    if (json.size() > kMaxDraftBundleBytes) return R::fail("ws.draft.limit", "the draft bundle exceeds 4 MiB");
+    if (json.size() > kMaxReadableDraftBundleBytes) return R::fail("ws.draft.limit", "the draft bundle exceeds 25 MiB");
     auto j = Json::parse(std::string(json));
     if (!j || !j.value().isObject()) return R::fail("ws.draft.schema", "the draft is not a draft bundle");
     const auto& o = j.value();
@@ -239,7 +247,10 @@ Result<DraftBundle> DraftBundle::parse(std::string_view json) {
         if (!o["drafts"].isObject()) return R::fail("ws.draft.schema", "drafts must be an object");
         for (const auto& [k, v] : o["drafts"].asObject()) {
             if (!v.isString()) return R::fail("ws.draft.schema", "draft values must be text");
-            if (auto s = b.set(k, v.asString()); !s.ok()) return s.error();
+            if (!validKey(k)) return R::fail("ws.draft.key", kDraftKeyRule);
+            if (v.asString().size() > kMaxDraftTextBytes) return R::fail("ws.draft.limit", kDraftTextRule);
+            b.entryBytes_ += entryBytes(k, v.asString());
+            b.drafts_[k] = v.asString();
         }
     }
     return b;
@@ -254,19 +265,32 @@ std::string DraftBundle::dump() const {
     return o.dump();
 }
 
+// The bundle around its entries: the names of the format, and a comma between two entries.
+static std::size_t bundleBytes(std::size_t entries, std::size_t count) {
+    static const std::size_t empty = DraftBundle{}.dump().size();
+    return empty + entries + (count > 1 ? count - 1 : 0);
+}
+
 Status DraftBundle::set(std::string key, std::string text) {
-    if (!validKey(key)) return Status::fail("ws.draft.key", "draft keys are 1..64 characters [a-z0-9._-]");
-    if (text.size() > kMaxDraftTextBytes) return Status::fail("ws.draft.limit", "a draft is limited to 1 MiB");
-    std::size_t total = text.size();
-    for (const auto& [k, v] : drafts_)
-        if (k != key) total += v.size();
-    if (total > kMaxDraftBundleBytes) return Status::fail("ws.draft.limit", "all drafts together are limited to 4 MiB");
+    if (!validKey(key)) return Status::fail("ws.draft.key", kDraftKeyRule);
+    if (text.size() > kMaxDraftTextBytes) return Status::fail("ws.draft.limit", kDraftTextRule);
+    const std::size_t before = drafts_.count(key) ? entryBytes(key, drafts_.find(key)->second) : 0;
+    const std::size_t entries = entryBytes_ - before + entryBytes(key, text);
+    const std::size_t after = bundleBytes(entries, drafts_.size() + (before ? 0 : 1));
+    if (after > kMaxDraftBundleBytes && after > storedBytes())
+        return Status::fail("ws.draft.limit", "the texts of this branch would need more than 4 MiB when stored; a quote or a line break counts twice");
+    entryBytes_ = entries;
     drafts_[std::move(key)] = std::move(text);
     return okStatus();
 }
 
+std::size_t DraftBundle::storedBytes() const { return bundleBytes(entryBytes_, drafts_.size()); }
+
 void DraftBundle::erase(std::string_view key) {
-    if (auto it = drafts_.find(key); it != drafts_.end()) drafts_.erase(it);
+    auto it = drafts_.find(key);
+    if (it == drafts_.end()) return;
+    entryBytes_ -= entryBytes(it->first, it->second);
+    drafts_.erase(it);
 }
 
 std::optional<std::string> DraftBundle::get(std::string_view key) const {
