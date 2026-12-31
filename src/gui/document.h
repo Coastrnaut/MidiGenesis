@@ -327,8 +327,13 @@ public:
     // pending edit is stored first; the staged target must be the active branch (ws.bridge.branch). Refusals:
     // ws.merge.*, ws.bridge.*, ws.service.{stale,locked,read_only}.
     // `newNumbers`: what got a new number in the stored version, for the person (MG-5351); empty when nothing did.
+    // MG-4773: `approvedFindings` holds the findings (ws::semanticFindings) that the person accepted; one of the stored song that is not
+    // among them with the same key and the same sentence is ws.merge.semantic (the key of a chord fit drop does not hold its amount).
+    struct ApprovedFinding {
+        std::string key, sentence;  // SemanticFinding::key, semanticFindingText
+    };
     bool commitMerge(const ws::StagedMerge& staged, const std::vector<ws::ConflictResolution>& resolutions, const QString& label,
-                     QString* error = nullptr, QString* newNumbers = nullptr);
+                     QString* error = nullptr, QString* newNumbers = nullptr, const std::vector<ApprovedFinding>& approvedFindings = {});
     QStringList versionNames() const;  // MG-380 named versions in naming order
 
     // ---- MG-386 restore ----

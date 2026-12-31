@@ -1572,7 +1572,7 @@ std::optional<ws::StagedMerge> StudioDocument::stageMerge(const QString& source,
 }
 
 bool StudioDocument::commitMerge(const ws::StagedMerge& staged, const std::vector<ws::ConflictResolution>& resolutions, const QString& label,
-                                 QString* error, QString* newNumbers) {
+                                 QString* error, QString* newNumbers, const std::vector<ApprovedFinding>& approvedFindings) {
     if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("Merging needs a song workspace."), error);
     if (auto g = ws::requireOrigin(ws_->bridge->head().branch, staged.target.id, staged.target.name); !g.ok())
         return fail(qs(g.error().code), qs(g.error().message), error);
@@ -1583,7 +1583,14 @@ bool StudioDocument::commitMerge(const ws::StagedMerge& staged, const std::vecto
         if (!r.ok()) return fail(qs(r.error().code), qs(r.error().message), error);
         ready = std::move(r).take();
     }
-    auto c = ws::commitMerge(*ws_->bridge, ready, label.toStdString());
+    const auto findings = ws::semanticFindings(ready);
+    ws::MergeCommitOptions options;  // MG-4773: approved only when the person saw and accepted every finding of this very song
+    options.acceptSemantic = std::all_of(findings.begin(), findings.end(), [&](const ws::SemanticFinding& f) {
+        const std::string sentence = ws::semanticFindingText(f);
+        return std::any_of(approvedFindings.begin(), approvedFindings.end(),
+                           [&](const ApprovedFinding& a) { return a.key == f.key && a.sentence == sentence; });
+    });
+    auto c = ws::commitMerge(*ws_->bridge, ready, label.toStdString(), options);
     if (!c.ok()) {
         if (c.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) tellChanged();
         return fail(qs(c.error().code), qs(c.error().message), error);
