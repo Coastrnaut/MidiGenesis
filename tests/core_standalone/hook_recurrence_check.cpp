@@ -8,6 +8,7 @@
 // MG-3047 (recall labels, opt-in):
 //   recall          six places of a theme: exact (reference), exact, transposed +7, half speed, transposed +7 and double
 //                   speed, timing shifted; counts exact 2, transformed 4; moved along the scale; default output unchanged;
+//                   four times and a quarter of the speed of the first place;
 //                   a hook marked on a later place: the marked place is the reference, not the earliest
 //   recall_planted  the label check rejects four planted reports
 // Qt-free, offline. Prints "hook_recurrence_check <case>: OK".
@@ -348,6 +349,21 @@ int recallLabels() {
     CHECK(plain == hookRecurrenceJson(c, report, false).dump());
     CHECK(plain.find("recall") == std::string::npos && plain.find("\"reference\"") == std::string::npos);
     CHECK(withoutRecall(j).dump() == plain);
+
+    // Recorded in eighths, first played in quarters and later in sixteenths: against the first place four times as fast, and that is
+    // the one change. The other way round it is a quarter of the speed. With only half and double speed both came out as a wrong
+    // speed with a shifted timing.
+    for (const bool slowFirst : {true, false}) {
+        Composition far = emptySong();
+        recordTheme(far, "THEME", {0, 2, 1, 4, 3});
+        play(far, 0, 0, kTheme, {}, slowFirst ? kQuarter : kEighth / 2);
+        play(far, 0, 8, kTheme, {}, slowFirst ? kEighth / 2 : kQuarter);
+        const Json f = hookRecurrenceJson(far, hookRecurrence(far), true);
+        const Json& fp = f["themes"].asArray().at(0)["places"];
+        CHECK(fp.size() == 2 && fp.asArray()[0]["reference"].asBool() && fp.asArray()[1]["recall"].asString() == "transformed");
+        CHECK(changesOf(fp.asArray()[1]) == V{slowFirst ? "four_times_speed" : "quarter_speed"});
+        CHECK(validateRecallLabels(far, f).ok());
+    }
 
     // Moved along the scale (from E): the change has no number.
     Composition scale = emptySong();
