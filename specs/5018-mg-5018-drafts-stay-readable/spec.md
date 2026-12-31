@@ -67,6 +67,19 @@ A person opens a song in which an earlier version stored drafts above the limit.
 - An earlier version of the program opens the song: it reads what this version stores, because the stored form stays within the old limit. Drafts
   from before that are longer stay unreadable for it.
 
+## Clarifications
+
+### Session 2026-12-26
+
+Nobody could be asked in this run. Each answer is the default that was taken; each can be changed later.
+
+- Q: Is the limit raised or is the stored form measured? → A: The stored form is measured against the old 4 MiB. An earlier version can then
+  read what this one stores.
+- Q: What may a person still change in a branch that is already above the limit? → A: Everything that doesn't make the stored form longer.
+  Otherwise such a branch could only be repaired by losing a text.
+- Q: Are drafts brought back that an earlier version has already covered with an empty bundle? → A: No. That needs a search over older saved
+  states and an offer to the person, which is another feature.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements

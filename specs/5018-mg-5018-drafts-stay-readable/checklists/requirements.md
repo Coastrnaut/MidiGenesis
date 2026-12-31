@@ -31,4 +31,4 @@
 
 ## Notes
 
-- FR-007 "never shown as if it were empty": the fields are empty and the panel says that a stored brief could not be read.
+- FR-007 names a reason code on purpose: scripts read it.
