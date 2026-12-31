@@ -4,6 +4,10 @@
 // draft/session data, plus stage transitions and close; no timer-only persistence for costly AI outcomes").
 // - Draft and session metadata (MGL source draft, composer session record, studio view) are held in a DraftBundle
 //   overlay on top of the latest stored bundle. Changing a key marks the scheduler dirty; nothing is written then.
+// - MG-4743: while a newer stored text is damaged or could not be checked, nothing is built on an older one. draft() still gives the
+//   older one of a damaged text, for showing it. A record then holds no draft until something new is set, and then only that, so the
+//   text that could not be read stays the newest one of the branch as long as possible. When the stored text can be read again,
+//   a record holds it together with what was set.
 // - tick(now) writes one checkpoint (reason timer) when dirty and at least `intervalMs` (default 10000, 2000..60000)
 //   passed since the last checkpoint attempt; a clean scheduler never writes. stage() and close() write at once
 //   (reasons stage and close), dirty or not, so the boundary is recorded. saveNow() writes a manual checkpoint.
@@ -49,7 +53,8 @@ struct CheckpointView {
 
 class CheckpointScheduler {
 public:
-    // Loads the latest stored bundle of `branch` as the overlay base. Errors: ws.checkpoint.options, service errors.
+    // Loads the latest stored bundle of `branch` as the overlay base. Errors: ws.checkpoint.options. A text that can't be read or
+    // checked is no error (heldBack()), so that it never stops an opening or a change of the branch.
     static Result<CheckpointScheduler> create(WorkspaceService& service, std::string branch, SaveTracker* tracker,
                                               CheckpointOptions options, std::int64_t nowMs);
 
@@ -57,7 +62,13 @@ public:
     Status setDraft(std::string key, std::string text);
     void eraseDraft(std::string_view key);
     std::optional<std::string> draft(std::string_view key) const;
-    const DraftBundle& bundle() const { return bundle_; }
+    const DraftBundle& bundle() const { return bundle_; }  // held back: only what was set here
+
+    // Why the stored text is not the base (ws.blob.* a newer one is damaged), or nothing. A caller that writes a new text for a
+    // branch that nobody sees refuses then.
+    const std::optional<Error>& heldBack() const { return heldBack_; }
+    // For a caller whose own look at the stored text failed: draft() gives nothing of it from now on, and no record loses it.
+    void holdBack(Error why);
 
     std::optional<std::int64_t> nextDue() const;  // empty while clean
     // Writes a timer checkpoint when dirty and due; returns the record written, nothing otherwise.
@@ -77,7 +88,12 @@ private:
     std::string branch_;
     SaveTracker* tracker_;
     CheckpointOptions options_;
+    // What the next record holds; nothing when it has no text to store.
+    Result<std::optional<std::string>> recordText();
+
     DraftBundle bundle_;
+    std::optional<Error> heldBack_;
+    DraftBundle older_;  // shown, never stored, while a newer text is damaged
     std::int64_t baseMs_ = 0;
     CheckpointView view_;
 };

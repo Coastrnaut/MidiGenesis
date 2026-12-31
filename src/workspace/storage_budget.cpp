@@ -366,17 +366,38 @@ std::optional<RevisionId> rejectedInInbox(StoreReader& rd, const Json& decision)
     return version.ok() ? std::optional<RevisionId>(version.value()) : std::nullopt;
 }
 
+// The newest typed text of a branch that can be read, as storedDrafts finds it (MG-4387 FR-012), from a reader that is open already.
+struct TypedTextAt {
+    DraftBundle bundle;
+    UtcTime at{};
+};
+Result<std::optional<TypedTextAt>> newestTypedText(StoreReader& rd, const BranchId& branch) {
+    std::set<std::string> looked;
+    std::size_t next = 0;
+    for (std::size_t limit = 64;; limit *= 8) {
+        auto records = rd.draftCheckpoints(branch, limit);
+        if (!records.ok()) return records.error();
+        for (; next < records->size(); ++next) {
+            const CheckpointRecord& r = records.value()[next];
+            if (!looked.insert(*r.draftHash).second) continue;
+            if (looked.size() > kTextRowLimit) return std::optional<TypedTextAt>{};
+            auto draft = rd.blobs().get(*r.draftHash, BlobKind::Draft);
+            auto bundle = draft.ok() ? DraftBundle::parse(draft.value()) : Result<DraftBundle>(draft.error());
+            if (bundle.ok() && typedText(bundle.value())) return std::optional<TypedTextAt>(TypedTextAt{std::move(bundle).take(), r.createdAt});
+        }
+        if (records->size() < limit) return std::optional<TypedTextAt>{};
+    }
+}
+
 // MG-2900: programs before MG-2900 kept a rejection in the composer session only in its saved state.
 Status addSavedSessionRejections(StoreReader& rd, std::map<RevisionId, std::vector<RejectionStep>>& steps) {
     auto branches = rd.branches();
     if (!branches.ok()) return branches.error();
     for (const auto& branch : branches.value()) {
-        auto saved = rd.latestCheckpoint(branch.id);
+        auto saved = newestTypedText(rd, branch.id);
         if (!saved.ok()) return saved.error();
-        if (!saved.value() || !saved.value()->draftHash) continue;
-        auto draft = rd.blobs().get(*saved.value()->draftHash, BlobKind::Draft);
-        auto bundle = draft.ok() ? DraftBundle::parse(draft.value()) : Result<DraftBundle>(DraftBundle{});
-        auto text = bundle.ok() ? bundle->get(kSessionDraftKey) : std::nullopt;
+        if (!saved.value()) continue;
+        const auto text = saved.value()->bundle.get(kSessionDraftKey);
         if (!text) continue;
         auto session = parseSessionRecord(*text);
         if (!session.ok()) continue;
@@ -384,7 +405,7 @@ Status addSavedSessionRejections(StoreReader& rd, std::map<RevisionId, std::vect
             if (p.status != "rejected" || !p.candidateRevision) continue;
             auto& list = steps[*p.candidateRevision];  // the saved state has no time of its own: it is the oldest step
             if (list.empty() || !list.front().rejected)
-                list.insert(list.begin(), RejectionStep{true, EventId{}, p.candidateHash, "user", {}, saved.value()->createdAt, 0});
+                list.insert(list.begin(), RejectionStep{true, EventId{}, p.candidateHash, "user", {}, saved.value()->at, 0});
         }
     }
     return okStatus();

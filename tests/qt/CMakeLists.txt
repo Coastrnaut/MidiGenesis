@@ -2888,11 +2888,39 @@ if(MIDIGENESIS_BUILD_QT)
     # (tests/gui/test_save_and_close_closes.cpp, offscreen; no model, no network).
     target_link_libraries(test_save_and_close_closes PRIVATE Qt6::Sql)  # the test is the other program that holds the song
     foreach(_sc "backlog.mg4405.ac01_closes_the_studio;closesTheStudio" "backlog.mg4405.ac02_stays_open;staysOpen"
-                "backlog.mg4405.ac03_not_saved;notSaved")
+                "backlog.mg4405.ac03_not_saved;notSaved"
+                # MG-4387: what was typed survives a stop after Pause or Save & close.
+                "backlog.mg_4387.ac01_pause_then_killed;pausedThenStopped"
+                "backlog.mg_4387.ac01_pause_other_branch_and_back;pausedOtherBranchAndBack"
+                "backlog.mg_4387.ac01_late_pause;pausedLate" "backlog.mg_4387.ac02_paused_then_save_close;pausedThenSaveClose"
+                "backlog.mg_4387.ac01_typed_just_before;typedJustBefore" "backlog.mg_4387.ac01_text_not_stored;typedNotStored"
+                "backlog.mg_4387.ac03_normal_close;pausedThenClosed" "backlog.mg_4387.ac01_nothing_sent;nothingSent")
         list(GET _sc 0 _sc_name)
         list(GET _sc 1 _sc_slot)
         add_test(NAME ${_sc_name} COMMAND mg_studio_tests test_save_and_close_closes ${_sc_slot})
         set_tests_properties(${_sc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-5220: the text of a session's branch after a stop, an applied text, an older text that comes back.
+    foreach(_sd "ac04_other_branch_in_front;stageWithAnotherBranchInFront" "ac05_applied_window;appliedPlanIsNoDraft"
+                "older_text_named;olderTextIsNamed")
+        list(GET _sd 0 _sd_name)
+        list(GET _sd 1 _sd_slot)
+        add_test(NAME backlog.mg_5220.${_sd_name} COMMAND mg_studio_tests test_branch_switch_song_text ${_sd_slot})
+        set_tests_properties(backlog.mg_5220.${_sd_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4743: a song with a draft that can't be read opens at its accepted version and names the draft (offscreen; real song files that
+    # the test damages in a temporary folder).
+    target_link_libraries(test_damaged_draft_opens PRIVATE mg_workspace_qt Qt6::Sql)
+    foreach(_dd "ac01_damaged_draft_opens;damagedNewestDraftOpens" "ac02_other_branch;damagedDraftOnAnotherBranch"
+                "many_under_newer_records;manyUnderNewerRecords" "no_draft_opens_writable;noDraftAtAllOpensWritable"
+                "whole_newest_draft;songWithoutDamageSaysNothing" "text_not_checked;opensWhenTextCannotBeChecked"
+                "text_not_checked_at_switch;switchesWhenTextCannotBeChecked" "nothing_on_an_older_text;nothingBuiltOnAnOlderText")
+        list(GET _dd 0 _dd_name)
+        list(GET _dd 1 _dd_slot)
+        add_test(NAME backlog.mg_4743.${_dd_name} COMMAND mg_studio_tests test_damaged_draft_opens ${_dd_slot})
+        set_tests_properties(backlog.mg_4743.${_dd_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-5308: Promote draft names a main that changed after the window last showed it, and asks first (offscreen; no model).
@@ -2955,6 +2983,10 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg4749.${_sc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4387: a text typed right before Pause or Save & close is stored by the press, also while the composer works (same file).
+    add_test(NAME backlog.mg_4387.ac01_typed_during_a_run COMMAND mg_studio_tests test_run_controls_stop_sends typedDuringARun)
+    set_tests_properties(backlog.mg_4387.ac01_typed_during_a_run PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-5022: a resumed run that ends early keeps the changes of the roles it had not reached (same file).
     foreach(_case "earlier_changes_stay;resumedRunKeepsEarlierChanges" "no_model_no_change;resumeWithoutItsModelChangesNothing"
             "lead_composer_not_offered;leadComposerRunIsNotOffered" "saved_before_resume;changesOnlyInMemoryAreSavedFirst"

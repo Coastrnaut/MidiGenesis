@@ -262,7 +262,7 @@ Json genreBlock(const BriefInput& in, const std::string& used) {
 std::string draftName(const std::string& briefHash) { return "song-" + briefHash.substr(0, 12); }
 
 Result<std::optional<Json>> loadFlow(ws::WorkspaceService& svc, const std::string& draft) {
-    auto bundle = ws::latestDrafts(svc, draft);
+    auto bundle = ws::draftsToExtend(svc, draft);  // never an older record in place of a damaged one: it may not know of a paid answer
     if (!bundle.ok()) return bundle.error();
     auto text = bundle->get(kFlowKey);
     if (!text) return std::optional<Json>();

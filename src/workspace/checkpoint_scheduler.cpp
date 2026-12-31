@@ -1,5 +1,7 @@
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 
+#include "midigenesis/workspace/damage_context.h"
+
 // Periodic checkpoint (MG-343). Contract: specs/343-mg-343-periodic-checkpoint/contracts/checkpoint-scheduler.md.
 namespace mg::ws {
 
@@ -18,18 +20,40 @@ bool isReservedOutcomeKey(std::string_view key) {
 Result<CheckpointScheduler> CheckpointScheduler::create(WorkspaceService& service, std::string branch, SaveTracker* tracker,
                                                         CheckpointOptions options, std::int64_t nowMs) {
     if (auto st = validateCheckpointOptions(options); !st) return st.error();
-    auto b = latestDrafts(service, branch);
-    if (!b.ok()) return b.error();
+    auto b = draftsToExtend(service, branch);
     CheckpointScheduler s(service, std::move(branch), tracker, options);
-    s.bundle_ = std::move(b).take();
     s.baseMs_ = nowMs;
+    if (b.ok()) {
+        s.bundle_ = std::move(b).take();
+        return s;
+    }
+    s.heldBack_ = b.error();
+    if (isDamageCode(b.error().code))
+        if (auto older = latestDrafts(service, s.branch_); older.ok()) s.older_ = std::move(older).take();
     return s;
+}
+
+void CheckpointScheduler::holdBack(Error why) {
+    heldBack_ = std::move(why);
+    bundle_ = DraftBundle{};
+    older_ = DraftBundle{};
+}
+
+Result<std::optional<std::string>> CheckpointScheduler::recordText() {
+    using R = Result<std::optional<std::string>>;
+    if (!heldBack_) return R(bundle_.dump());
+    if (auto stored = draftsToExtend(*service_, branch_); stored.ok()) {
+        for (const auto& [key, text] : bundle_.all())
+            if (auto s = stored->set(key, text); !s.ok()) return s.error();
+        return R(stored->dump());
+    }
+    return typedText(bundle_) ? R(bundle_.dump()) : R(std::optional<std::string>{});
 }
 
 Status CheckpointScheduler::setDraft(std::string key, std::string text) {
     if (isReservedOutcomeKey(key))
         return Status::fail("ws.checkpoint.kind", "AI results are saved when they arrive, never by the checkpoint timer");
-    if (auto cur = bundle_.get(key); cur && *cur == text) return okStatus();
+    if (auto cur = draft(key); cur && *cur == text) return okStatus();
     if (auto st = bundle_.set(std::move(key), std::move(text)); !st) return st;
     view_.dirty = true;
     return okStatus();
@@ -41,7 +65,10 @@ void CheckpointScheduler::eraseDraft(std::string_view key) {
     view_.dirty = true;
 }
 
-std::optional<std::string> CheckpointScheduler::draft(std::string_view key) const { return bundle_.get(key); }
+std::optional<std::string> CheckpointScheduler::draft(std::string_view key) const {
+    auto text = bundle_.get(key);
+    return text ? text : older_.get(key);
+}
 
 std::optional<std::int64_t> CheckpointScheduler::nextDue() const {
     if (!view_.dirty) return std::nullopt;
@@ -50,7 +77,9 @@ std::optional<std::int64_t> CheckpointScheduler::nextDue() const {
 
 Result<CheckpointRecord> CheckpointScheduler::write(CheckpointReason reason, std::int64_t nowMs) {
     view_.lastAttemptMs = nowMs;
-    auto r = service_->checkpoint(branch_, reason, bundle_.dump(), Actor::user(), options_.session);  // MG-2181
+    auto text = recordText();
+    auto r = text.ok() ? service_->checkpoint(branch_, reason, std::move(text).take(), Actor::user(), options_.session)  // MG-2181
+                       : Result<CheckpointRecord>(text.error());
     if (!r.ok()) {
         ++view_.failures;
         view_.error = r.error();

@@ -87,7 +87,7 @@ Result<PendingWork> pendingWork(WorkspaceService& service, std::string_view bran
         if (!cp.ok()) return cp.error();
         out.checkpoint = cp.value();
     }  // the read snapshot is released before the draft bundle is read (one open transaction per connection)
-    if (out.checkpoint && out.checkpoint->draftHash) {
+    if (out.checkpoint) {  // MG-4387: an older checkpoint may hold them
         auto drafts = latestDrafts(service, out.branch.id.str());
         if (!drafts.ok()) return drafts.error();
         for (const auto& [k, v] : drafts.value().all()) out.draftKeys.push_back(k);

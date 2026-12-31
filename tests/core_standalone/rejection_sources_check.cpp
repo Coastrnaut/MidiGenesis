@@ -3,6 +3,7 @@
 // inbox, Candidate decisions and the command line as written now, and the inbox, the composer session and the command line as
 // older programs wrote them. (The composer session as written now needs the window: test_mg2900_restore_every_rejection.)
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <functional>
 #include <string>
@@ -111,6 +112,31 @@ bool olderComposerSession(Song& s) {
     p.candidateHash = s.hash;
     r.proposals.push_back(p);
     return ws::saveDraft(s.service, "main", ws::kSessionDraftKey, ws::sessionRecordToJson(r).dump(), ws::CheckpointReason::Manual).ok();
+}
+
+// MG-4387 (FR-012): the start mark of an older program stands on the saved state; it is still found.
+bool olderComposerSessionUnderAStart(Song& s) {
+    return olderComposerSession(s) && s.service.checkpoint("main", ws::CheckpointReason::Stage, ws::DraftBundle{}.dump(), ws::Actor::user()).ok();
+}
+
+// MG-4387 (FR-012): the clean-up never takes a branch away on which something was typed, also when a start mark stands on that text.
+int cleanUpKeepsTypedText() {
+    Song s;
+    if (s.make() != 0) return 1;
+    const auto offered = [&]() -> const ws::CleanupCandidate* {
+        static std::vector<ws::CleanupCandidate> all;
+        auto now = ws::cleanupCandidates(*s.store.read().take());
+        all = now.ok() ? std::move(now).take() : std::vector<ws::CleanupCandidate>{};
+        return all.size() == 1 ? &all.front() : nullptr;
+    };
+    CHECK(offered());
+    const std::string branch = offered()->branch.str();
+    CHECK(ws::saveDraft(s.service, branch, "mgl.source", "typed").ok());
+    CHECK(s.service.checkpoint(branch, ws::CheckpointReason::Stage, ws::DraftBundle{}.dump(), ws::Actor::user()).ok());
+    const auto* c = offered();
+    CHECK(c && !c->eligible && std::count(c->reasons.begin(), c->reasons.end(), "checkpoint") == 1);
+    CHECK(ws::latestDrafts(s.service, branch)->get("mgl.source") == std::string("typed"));
+    return 0;
 }
 
 // AC-1, AC-2, AC-4, AC-5, AC-7: rejected, reopened, restored, promoted.
@@ -271,6 +297,8 @@ MG_TEST_MAIN(rejection_sources_check) {
     bad += takeBack("command line, older", olderCommandLine);
     bad += takeBack("approval inbox, older", olderInbox);
     bad += takeBack("composer session, older", olderComposerSession);
+    bad += takeBack("composer session, older, under a start mark", olderComposerSessionUnderAStart);
+    bad += cleanUpKeepsTypedText();
     bad += damagedRestoration();
     bad += inboxInOneStep();
     bad += readOnce();

@@ -1537,6 +1537,14 @@ void StudioShell::consolidateDocks() {
                             auto view = s.sessions.load(sid);
                             return view.ok() ? resumableItems(view.value()) : std::vector<ResumeItem>{};
                         });
+                        // MG-4387: the record of a pause holds what is stored, so what was typed last is stored first.
+                        b->setTypedTextKeeper([this]() -> QString {
+                            const auto kept = w_->document()->keepDraftsNow();
+                            if (kept.ok()) return {};
+                            return tr("What you typed is not kept yet (%1). The studio tries again every %2 seconds.")
+                                .arg(QString::fromStdString(kept.error().message))
+                                .arg(w_->document()->checkpointInterval() / 1000);
+                        });
                         // MG-4405: Save & close closes this window as its own close does; only that records a normal close.
                         connect(b, &SessionControlsBar::closeRequested, w_, [this, bar = QPointer<SessionControlsBar>(b)] {
                             if (w_->isVisible() && !w_->close() && bar && !w_->closesWhenRunEnds()) bar->closeRefused();  // not visible: a second press

@@ -40,6 +40,7 @@
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/private_present.h"
+#include "midigenesis/workspace/unreadable_drafts.h"
 #include "midigenesis/pianoroll/scoped_undo.h"
 
 class QTimer;
@@ -208,6 +209,7 @@ public:
         bool beforeUpgrade = false;
         int olderVersion = 0;  // MG-5235: the older version of a song file that needs the upgrade; 0: present version or no tables yet
         std::optional<Error> unreadable;  // MG-4909: busy or not readable now: not damaged, the open is refused
+        std::vector<ws::UnreadableDraftNote> drafts;  // MG-4743: every damaged draft of the song
         bool cancelRequested = false;  // Cancel was pressed while the check ran (the open then ends, nothing stored)
     };
     const SongDamage& songDamage() const { return damage_; }
@@ -385,11 +387,24 @@ public:
     Status saveDraft(const QString& key, const QString& text, bool stage = false);
     Status saveDraftOn(const QString& branchId, const QString& key, const QString& text);  // MG-4749: as a stage; also on a branch not shown
     std::optional<QString> draft(const QString& key) const;  // the current (possibly not yet checkpointed) draft
+    // MG-5220: what the song says about the drafts that were read when it was opened or the branch was changed.
+    bool restoredPlanApplied() const;      // a version of the branch was made from the restored song text
+    QString olderTextsBroughtBack() const;  // the sentence about texts that an earlier opening did not show; else empty
+    // MG-4743: the drafts that can't be read, newest first: at the opening every damaged one of the song and those of the branch
+    // shown; after a change of the branch those of that branch. The text for `drafts` names the version shown.
+    std::vector<ws::UnreadableDraftNote> unreadableDrafts() const;
+    QString unreadableDraftsText(const std::vector<ws::UnreadableDraftNote>& drafts) const;
+    // The saved text of the branch shown could not be checked: the sentence about it; else empty. draft() gives nothing of it then.
+    QString uncheckedDraftsText() const;
     // MG-343: marks a draft changed; the periodic checkpoint (default every 10 s) keeps it. Nothing is written now.
     Status setDraftDirty(const QString& key, const QString& text);
     Status setCheckpointInterval(qint64 intervalMs);  // 2000..60000 (ws.checkpoint.options)
+    qint64 checkpointInterval() const;                // MG-4387: ms between two attempts; 0 without a song folder
     Status checkpointStage();                         // writes a stage checkpoint now
     Status checkpointClose();                         // writes the close checkpoint now (MG-345 orders it after the flush)
+    // MG-4387: stores typed text that no checkpoint holds yet, before a run writes its own record. Nothing to store, a
+    // read-only song or no song folder: ok, nothing is written. After a failure the text stays marked and the timer tries again.
+    Status keepDraftsNow();
     const ws::CheckpointView* checkpointView() const;  // attached only, else null
 
     // ---- MG-344 journal maintenance (writable attached workspace only) ----

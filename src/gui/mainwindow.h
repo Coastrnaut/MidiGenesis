@@ -493,6 +493,9 @@ private:
     QString announcePlanFallback(const Composition& song);
     // MG-4049: a song opened read-only because its file is damaged: the status bar and one notice name it and the ways on.
     void announceSongDamage();
+    void showRestoredTexts();  // MG-5220: applied text and older texts, after the editor holds the branch's draft
+    void showUnreadableDrafts(bool opening);  // MG-4743: at the opening of a song, and when another branch is shown
+    std::set<std::string> warnedDrafts_;      // the records that a warning of this opening has named
     void announceExportFailure();  // MG-4350
     bool mayLoseSessionAnswer();   // MG-4399
     bool mayStopSessionRequest();

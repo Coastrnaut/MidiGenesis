@@ -264,7 +264,7 @@ private:
 Status fail(const char* code, std::string message) { return Status::fail(code, std::move(message)); }
 
 // Read queries shared by readers and transactions (no virtual inheritance: MSVC C4250 under /WX).
-#define MG_MEMORY_READ_METHODS                                                                                                Result<std::optional<WorkspaceRecord>> workspace() override { return st().workspace; }                                  Result<std::vector<BranchRecord>> branches() override { return st().branches; }                                         Result<std::optional<RevisionRecord>> revision(const RevisionId& id) override { return findRevision(st(), id); }        Result<std::optional<CheckpointRecord>> latestCheckpoint(const BranchId& branch) override {                                 return findCheckpoint(st(), branch);                                                                                }                                                                                                                       Result<std::uint64_t> maxSequence() override { return st().maxSequence; }                                               Result<std::vector<EventRecord>> events(std::size_t limit) override { return newestEvents(st(), limit); }
+#define MG_MEMORY_READ_METHODS                                                                                                Result<std::optional<WorkspaceRecord>> workspace() override { return st().workspace; }                                  Result<std::vector<BranchRecord>> branches() override { return st().branches; }                                         Result<std::optional<RevisionRecord>> revision(const RevisionId& id) override { return findRevision(st(), id); }        Result<std::vector<CheckpointRecord>> draftCheckpoints(const BranchId& branch, std::size_t limit) override { return findDraftCheckpoints(st(), branch, limit); } Result<std::optional<CheckpointRecord>> latestCheckpoint(const BranchId& branch) override {                                 return findCheckpoint(st(), branch);                                                                                }                                                                                                                       Result<std::uint64_t> maxSequence() override { return st().maxSequence; }                                               Result<std::vector<EventRecord>> events(std::size_t limit) override { return newestEvents(st(), limit); }
 
 // True when `ancestor` is `id` or reachable from it through parent links (MG-377 head-advance rule).
 bool descendsFrom(const State& s, const RevisionId& id, const RevisionId& ancestor) {
@@ -304,6 +304,12 @@ std::optional<CheckpointRecord> findCheckpoint(const State& s, const BranchId& b
     for (auto it = s.checkpoints.rbegin(); it != s.checkpoints.rend(); ++it)
         if (it->branch == branch) return *it;
     return std::nullopt;
+}
+std::vector<CheckpointRecord> findDraftCheckpoints(const State& s, const BranchId& branch, std::size_t limit) {
+    std::vector<CheckpointRecord> out;
+    for (auto it = s.checkpoints.rbegin(); it != s.checkpoints.rend() && out.size() < limit; ++it)
+        if (it->branch == branch && it->draftHash) out.push_back(*it);
+    return out;
 }
 std::vector<EventRecord> newestEvents(const State& s, std::size_t limit) {
     std::vector<EventRecord> out;
@@ -1186,6 +1192,13 @@ bool MemoryWorkspaceStore::corruptBlobForTest(std::string_view hash, std::string
     it->second.bytes = std::make_shared<const std::string>(std::move(bytes));
     published_->state = std::move(next);
     return true;
+}
+
+std::optional<std::string> MemoryWorkspaceStore::storedBlobBytesForTest(std::string_view hash) const {
+    const auto state = current();
+    const auto it = state->blobs.find(hash);
+    if (it == state->blobs.end()) return std::nullopt;
+    return *it->second.bytes;
 }
 
 Result<std::uint64_t> pinnedRunOrdinal(StoreReader& reader, UtcTime clock) {
