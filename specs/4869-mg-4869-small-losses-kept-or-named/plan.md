@@ -66,7 +66,7 @@ See [contracts/lines.md](contracts/lines.md).
 
 ```text
 include/midigenesis/core/{text,paths}.h  include/midigenesis/midi/{smf,song_open}.h
-src/midi/{smf,song_open}.cpp  src/mgl/{chart_import,chart_reader}.cpp  src/export/package.cpp  src/workspace/restore.cpp
+src/core/paths.cpp  src/midi/{smf,song_open}.cpp  src/mgl/{chart_import,chart_reader}.cpp  src/export/package.cpp  src/workspace/restore.cpp
 src/cli/main.cpp  src/cli_ws/ws_cli.cpp
 tests/core_standalone/small_losses_check.cpp  tests/cli/small_losses.cmake  # both new
 docs/cli/README.md
