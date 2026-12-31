@@ -2,7 +2,8 @@
 // code point in the title and a reserved entry name are warnings when a plan is read (mgl::checkPlan) and are refused by
 // the workspace plan commit (ws::compilePlan, ws.plan.name) before anything is written, unless the song's plan already
 // has them. Planted plans in tests/fixtures/mgl/mg1970; in-memory workspace only. Qt-free, offline.
-//   name_validation_check <tests/fixtures/mgl/mg1970>
+// The plans of the version corpus are read too: which of them have such a name (corpusCases).
+//   name_validation_check <tests/fixtures/mgl/mg1970> <tests/r6/mgl/versions-v3>
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -11,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/name_rules.h"
@@ -31,8 +33,8 @@ using namespace mg;
 
 std::string fx;
 
-std::string readText(const std::string& name) {
-    std::ifstream in(fx + "/" + name, std::ios::binary);
+std::string readText(const std::string& name, const std::string& folder = fx) {
+    std::ifstream in(folder + "/" + name, std::ios::binary);
     std::ostringstream s;
     s << in.rdbuf();
     return s.str();
@@ -169,16 +171,39 @@ void nameCases() {
     check(k.unchanged, "nothing changes (JSON)");
     check(commit("", readText("clean.mgl")).ok, "a clean plan commits");
 }
+
+// Every plan of the version corpus that loads (T011): no invisible code point in a title, and no reserved name but the section
+// THEME of one plan that the corpus holds in both forms. A new corpus plan with a finding is named here.
+void corpusCases(const std::string& corpus) {
+    const auto manifest = Json::parse(readText("manifest.json", corpus));
+    check(manifest.ok(), "the corpus manifest is read");
+    if (!manifest.ok()) return;
+    std::size_t loaded = 0;
+    std::vector<std::string> found;
+    for (const Json& e : manifest.value()["entries"].asArray()) {
+        if (e["expect"]["outcome"].asString() == "refused") continue;  // a later version's plan doesn't load
+        ++loaded;
+        for (const auto& f : mgl::nameFindings(parse(readText(e["file"].asString(), corpus)))) found.push_back(e["id"].asString() + ": " + f.message);
+    }
+    check(loaded >= 27, "plans of the corpus that load: " + std::to_string(loaded));
+    for (const auto& f : found) {
+        std::printf("corpus %s\n", f.c_str());
+        check(f == "r1-reference-plan-loose: section name THEME is a reserved MGL word" ||
+                  f == "r1-json-reference-plan: section name THEME is a reserved MGL word", "an expected finding: " + f);
+    }
+    check(found.size() == 2, "findings in the corpus: " + std::to_string(found.size()));
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(name_validation_check, int argc, char** argv) {
-    if (argc < 2) {
-        std::printf("usage: name_validation_check <tests/fixtures/mgl/mg1970>\n");
+    if (argc < 3) {
+        std::printf("usage: name_validation_check <tests/fixtures/mgl/mg1970> <tests/r6/mgl/versions-v3>\n");
         return 2;
     }
     fx = argv[1];
     titleCases();
     nameCases();
+    corpusCases(argv[2]);
     if (failures) return 1;
     std::printf("name_validation_check: OK\n");
     return 0;

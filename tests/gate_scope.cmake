@@ -216,7 +216,7 @@ set(MG_GATE_GOVERNANCE
     active_scope active_scope_negative)
 set(MG_GATE_DOCS
     ai_verbs_consent artwork audit_fields audit_fields_selftest bench_field_name build_guide_commands_exist check check_negative
-    mg_4554_budget_text mg_4558_ai_guide_text
+    mg_4554_budget_text mg_4558_ai_guide_text mg_4405_save_and_close_text
     cli_runbook cli_runbook_selftest command_line_batches plan_and_critique_texts documented_commands_run guide_ai_composer guide_audit_facts
     guide_audit_facts_negative guide_developer_architecture guide_facts_negative guide_privacy_security
     ia_catalogue_view jargon_check jargon_check_negative jargon_check_selftest mgl_grammar_complete
