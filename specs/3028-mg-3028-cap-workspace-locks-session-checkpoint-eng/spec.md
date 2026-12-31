@@ -32,6 +32,8 @@ Decided with documented defaults under the standing rule for autonomous work (no
   it could be lost. It finishes with the repairs it is allowed; nothing new starts (FR-001).
 - Q: Parts are written on several threads: who asks the cancel check? → A: One at a time, and never again once it has answered
   yes (FR-001).
+- Q: What does a second Ctrl+C do? → A: It ends the program at once (at the latest after 8 seconds), as in a factory batch. The parts that are
+  finished are stored already and stay in the drafts; the list of the missing parts isn't printed then (FR-006, FR-008).
 - Q: Can a person cancel with this? → A: With Ctrl+C in `midigenesis_ws compose` and with the cancel of the compose tool. Both are
   built in this feature (ruling 580; FR-006, FR-007). The studio window has no compose of this kind.
 
