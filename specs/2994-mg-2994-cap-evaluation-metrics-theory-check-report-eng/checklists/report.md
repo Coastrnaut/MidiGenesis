@@ -10,7 +10,7 @@
 
 ## Requirement Completeness
 
-- [x] CHK001 Are all per-finding fields listed, including the convention's document, version, section and title? [Completeness, Spec §FR-002]
+- [ ] **text changed 12-31, to be read again** CHK001 Are all per-finding fields listed, including the convention's document, version, section and title? [Completeness, Spec §FR-002]
 - [x] CHK002 Are the fields of a located note listed? [Completeness, Spec §FR-003]
 - [x] CHK003 Is every rule outcome a rule line can carry defined, consistent with the check's own rule outcomes? [Completeness, Spec §FR-004]
 - [x] CHK004 Is the version and hash rule for metric-reading findings stated? [Completeness, Spec §Clarifications]
@@ -25,7 +25,7 @@
 ## Acceptance Criteria Quality
 
 - [x] CHK009 Is it stated how the six identical acceptance items are covered? [Traceability, Spec §Assumptions]
-- [x] CHK010 Are the planted faults named one by one? [Measurability, Spec §SC-002]
+- [ ] **text changed 12-31, to be read again** CHK010 Are the planted faults named one by one? [Measurability, Spec §SC-002]
 - [x] CHK011 Is byte identity without the option measurable against named existing tests? [Measurability, Spec §SC-003]
 
 ## Scope and Non-Functional

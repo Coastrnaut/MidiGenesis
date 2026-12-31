@@ -12,19 +12,19 @@
 
 - [x] CHK001 - Are eligible, missing and not-scored each defined against a row's status, with no overlap between them? [Completeness, Spec §Clarifications, data-model]
 - [X] CHK002 - Is the invariant (the three counts sum to the row count) stated as a requirement? [Completeness, Spec §US1 scenario 1] (reader acac, 2026-12-23: wrong; repaired in FR-003, Clarifications 2026-12-23, open for the next reader) (gate 4c review 2026-12-25: met on second look: FR-003 states eligible + missing + not scored MUST equal the row count (Clarifications 2026-12-23))
-- [x] CHK003 - Is the source of the failure condition named and required verbatim? [Completeness, Spec §FR-002, Assumptions]
-- [x] CHK004 - Is the top reason defined for ties and for a metric with no missing rows? [Completeness, Spec §FR-002, Edge Cases]
+- [ ] **text changed 12-31, to be read again** CHK003 - Is the source of the failure condition named and required verbatim? [Completeness, Spec §FR-002, Assumptions]
+- [ ] **text changed 12-31, to be read again** CHK004 - Is the top reason defined for ties and for a metric with no missing rows? [Completeness, Spec §FR-002, Edge Cases]
 
 ## Requirement Clarity
 
-- [x] CHK005 - Is the way the report is requested and where it is written stated? [Clarity, Spec §Clarifications]
-- [x] CHK006 - Is the unit (songs or windows) of the counts stated for part mode? [Clarity, Spec §Clarifications, FR-004]
-- [x] CHK007 - Is it stated which summary fields appear only with the request? [Clarity, Spec §Clarifications, contract]
+- [ ] **text changed 12-31, to be read again** CHK005 - Is the way the report is requested and where it is written stated? [Clarity, Spec §Clarifications]
+- [ ] **text changed 12-31, to be read again** CHK006 - Is the unit (songs or windows) of the counts stated for part mode? [Clarity, Spec §Clarifications, FR-004]
+- [ ] **text changed 12-31, to be read again** CHK007 - Is it stated which summary fields appear only with the request? [Clarity, Spec §Clarifications, contract]
 
 ## Requirement Consistency
 
 - [x] CHK008 - Is it required that the counts come from the same rows as the table, so the two cannot disagree? [Consistency, Spec §FR-003]
-- [x] CHK009 - Is the existing-file refusal consistent with the table's existing refusal (code, exit, nothing written)? [Consistency, Spec §Edge Cases, contract]
+- [ ] **text changed 12-31, to be read again** CHK009 - Is the existing-file refusal consistent with the table's existing refusal (code, exit, nothing written)? [Consistency, Spec §Edge Cases, contract]
 
 ## Acceptance Criteria Quality
 

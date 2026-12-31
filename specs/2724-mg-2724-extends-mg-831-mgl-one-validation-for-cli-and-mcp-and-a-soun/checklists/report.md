@@ -15,11 +15,11 @@
 - [x] CHK004 - Is it stated whether the report's schema name changes? [Gap] (Met: FR-008 now keeps the schema name and states the part is optional.)
 
 ## Pickup part
-- [x] CHK005 - Is every field of the pickup part defined, with its unit? [Clarity, Spec Â§FR-001, Clarifications] (Met: FR-001 lists the fields; Clarifications give ticks and the fraction.)
-- [x] CHK006 - Is "first note" defined over which tracks (pitched and drum)? [Ambiguity, Spec Â§Assumptions] (Met: Assumptions now say every track, drums included.)
+- [ ] **text changed 12-31, to be read again** CHK005 - Is every field of the pickup part defined, with its unit? [Clarity, Spec Â§FR-001, Clarifications] (Met: FR-001 lists the fields; Clarifications give ticks and the fraction.)
+- [ ] **text changed 12-31, to be read again** CHK006 - Is "first note" defined over which tracks (pitched and drum)? [Ambiguity, Spec Â§Assumptions] (Met: Assumptions now say every track, drums included.)
 - [x] CHK007 - Is the value given when the song has no notes? [Edge Case, Spec Â§US1-4] (Met: US1 scenario 4: no first note, false.)
-- [x] CHK008 - Is the case of a song not made from the plan (no pickup bar) covered? [Edge Case, Spec Â§Edge Cases] (Met: Edge Cases: a song without a pickup bar has realised 0 and is still reported.)
-- [x] CHK009 - Is "sounds before the downbeat" defined exactly? [Clarity, Spec Â§FR-001] (Met: FR-001 now defines it (first note exists and tick < downbeat).)
+- [ ] **text changed 12-31, to be read again** CHK008 - Is the case of a song not made from the plan (no pickup bar) covered? [Edge Case, Spec Â§Edge Cases] (Met: Edge Cases: a song without a pickup bar has realised 0 and is still reported.)
+- [ ] **text changed 12-31, to be read again** CHK009 - Is "sounds before the downbeat" defined exactly? [Clarity, Spec Â§FR-001] (Met: FR-001 now defines it (first note exists and tick < downbeat).)
 
 ## Parity
 - [x] CHK010 - Are the command line and MCP outputs required to be the same? [Consistency, Spec Â§FR-004] (Met: FR-004.)
@@ -31,7 +31,7 @@
 - [x] CHK014 - Is AC-2 named as covered, with its test? [Completeness, Spec Â§Context, FR-007] (Met: Context and FR-007 name core.mgl_guide_examples_lint.)
 
 ## Scope
-- [x] CHK015 - Are CHART, metric rows, prompts, GUI and stored data stated as unchanged? [Completeness, Spec Â§Notes] (Met: Notes.)
+- [ ] **text changed 12-31, to be read again** CHK015 - Are CHART, metric rows, prompts, GUI and stored data stated as unchanged? [Completeness, Spec Â§Notes] (Met: Notes.)
 
 ## Notes
 
