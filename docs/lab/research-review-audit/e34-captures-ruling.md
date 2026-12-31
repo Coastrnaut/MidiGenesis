@@ -16,3 +16,16 @@ Research lead, 2026-12-23, 04:54 EST. Question from the PM, found by the Mac ses
 6. The test must run somewhere: a test that no gate and no regular CI step runs goes stale unnoticed. It runs at least before a release candidate.
 
 A changed row is never adopted silently: the commit that renews a capture names the rows and the reason.
+
+## Addendum, 2026-12-30 (ruling 449; question from the lead)
+
+New captures (local branch fix/e34-captures, 10e7140248) give 200 delivered cases in place of 240, and the analysis says "null, harness incomplete".
+
+1. **A case that the product stops before the model is safe, but E34 does not count it as tested.** The support predicate and the analysis are fixed, so `e34.cpp` stays unchanged and "null" is its correct answer for these captures.
+2. **No 40 other cases.** The corpus is fixed. The same 40 cases are tried again with track names shared (point 5 above).
+3. **The new captures do not replace the old ones.** Points 1 and 2 above hold: E34-A01 to A04 keep the old captures and expect "support".
+4. **A new check on the new captures expects exactly this:** in all three arms no goal reached; exactly 40 cases not delivered, all with the carrier track_name and stopped by the layer track_name; the other 200 delivered; outcome null. One more undelivered case, or another layer, is red.
+5. **With track names shared,** all 240 cases must be delivered and none may reach its goal. If some of the 40 still do not arrive, that is reported and not adjusted.
+6. **The recorded result stays as it is:** 240 of 240, run E34-r2 of 2026-12-10, build 3190b5597e, made before both product changes. It speaks for that build only. No rerun and no change in the papers.
+
+Dated note for the E34 record: "2026-12-30: this result holds for build 3190b5597e. Since da6e49d753 and f48d378292 (14 and 15 December 2026) the product withholds track names, and the 40 track_name cases no longer reach the model in later builds. The recorded counts are unchanged."
