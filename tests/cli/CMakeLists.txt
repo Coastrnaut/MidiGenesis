@@ -3530,6 +3530,13 @@ if(TARGET midigenesis_studio_core)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
 endif()
+# MG-4918: `studio part alternatives --context` with --motif and --register-low/--register-high (MG-1062's options; the codes kept).
+if(TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
+    add_test(NAME cli.studio_part_motif_register
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_part_motif_register" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/part/motif_register_cli.cmake")
+    set_tests_properties(cli.studio_part_motif_register PROPERTIES TIMEOUT 900)  # judged by its exit code (FATAL_ERROR on any failure)
+endif()
 # MG-2373 (extends MG-209, AC-1) backlog.r8_100.ac01_cli: analyze --drums adds drumReview; the plain output is unchanged.
 add_test(NAME backlog.r8_100.ac01_cli
     COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DWORK=${CMAKE_CURRENT_BINARY_DIR}/analyze_drums
