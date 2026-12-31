@@ -183,7 +183,9 @@ Result<Json> cmdRemove(Invocation& inv) {
 Result<Json> cmdSettle(Invocation& inv) {
     ws::PrivateMarksChange step;
     const bool opens = inv.params["open_to_ai"].asBool(false);
-    const auto driver = confirmedByPerson(inv, opens ? "This opens the restored copy to AI features and connected assistants; its own private marks stay."
+    const bool damaged = inv.service.presentPrivateMarks().marks.damagedHistory;
+    const auto driver = confirmedByPerson(inv, opens && damaged ? "This opens the song to AI features and connected assistants, although a history record is damaged. That record and the private marks stay."
+                                               : opens ? "This opens the restored copy to AI features and connected assistants; its own private marks stay."
                                                      : "This makes the whole song private under one new mark.");
     if (!driver.ok()) return Result<Json>(driver.error());
     if (opens) {
@@ -192,6 +194,12 @@ Result<Json> cmdSettle(Invocation& inv) {
     }
     step.settle = true;
     auto out = change(inv, step, "The whole song is private now, under one mark.", driver.value());
+    if (const auto now = inv.service.presentPrivateMarks().marks; out.ok() && now.state == PrivateState::Unreadable) {  // never "settled" while it stays closed
+        Json j = std::move(out).take();
+        j["notice"] = std::string(now.damagedHistory ? "The whole song has a private mark now. It is still closed to AI as well, because a history record is damaged."
+                                                     : "The whole song has a private mark now. It is still closed to AI as well, because some private marks can't be read.");
+        return j;
+    }
     if (out.ok() && out.value()["marks"].asArray().size() > 1) {  // a closed copy keeps its own marks
         Json j = std::move(out).take();
         j["notice"] = std::string("The whole song is private now. The marks it had stay.");

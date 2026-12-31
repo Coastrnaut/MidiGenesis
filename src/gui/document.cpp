@@ -1818,8 +1818,8 @@ std::string branchClosedBefore(ws::WorkspaceService& service) {
 // MG-4340: with the marks of the other branches, like every file made from one version. A song folder that fails right now
 // can't answer; the file then keeps its own marks, so that a song without marks doesn't come back as private.
 Composition withMarksForFile(const Composition& song, const PrivateMarks& present) {
-    // A closed copy is no failing folder: its file is closed too (MG-4303).
-    return present.state == PrivateState::Unreadable && !present.uncheckedCopy ? song : ws::withPresentPrivateMarks(song, present);
+    // A closed copy or a song with a damaged history record is no failing folder: its file is closed too (MG-4303).
+    return present.state == PrivateState::Unreadable && !present.personOpens() ? song : ws::withPresentPrivateMarks(song, present);
 }
 
 // The branch to open: the one the window last showed when it still exists and is not archived, else "main". Reads only;

@@ -237,6 +237,9 @@ Result<RestoreReport> createRestoredWorkspace(const std::string& sourceDirectory
                 EventRecord ev{evtId.value(), kWorkspaceRestoredEvent, subject.empty() ? std::optional<std::string>() : subject, payload.dump(),
                                now.value_or(utcNow())};
                 if (auto s = tx.value()->appendEvent(ev); !s.ok()) return s.error();
+                // The person opened the song this copy was made from although a history record is damaged; the copy is asked about anew.
+                if (const auto opened = tx.value()->viewPreference(kDamagedOpenScope, kDamagedOpenKey); !opened.ok() || (opened.value() && !opened.value()->empty()))
+                    if (auto s = tx.value()->putViewPreference(kDamagedOpenScope, kDamagedOpenKey, "", ev.createdAt); !s.ok()) return s.error();
                 if (auto s = tx.value()->commit(); !s.ok()) return s.error();
             }
             auto problems = store.value()->integrityProblems();

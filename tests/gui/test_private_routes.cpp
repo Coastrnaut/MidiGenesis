@@ -11,6 +11,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -29,6 +30,7 @@
 #include "../core_standalone/private_closed_copy.h"
 #include "../qt/claude_cli_test_util.h"
 #include "../support/mock_http_server.h"
+#include "../workspace_qt/damaged_history.h"
 #include "ai_connection.h"
 #include "ai_new_song_window.h"
 #include "brief_panel.h"
@@ -339,6 +341,7 @@ private slots:
     void rescued_window();
     void copied_window();
     void closed_copy_window();
+    void damaged_history_window();
     void speed();
 
 private:
@@ -719,6 +722,47 @@ void TestPrivateRoutes::closed_copy_window() {
     QVERIFY(roll->copySelection() && roll->clipboard().isPrivate);
     const auto plan = doc->planStatus().planText;
     QVERIFY(plan.isEmpty() || isPrivateText(plan.toStdString()));
+}
+
+// A song with a damaged history record: named, its files are closed too, "Settle" doesn't say that it is settled, and one press opens it.
+void TestPrivateRoutes::damaged_history_window() {
+    QTemporaryDir d;
+    StudioDocument doc;
+    const QString folder = d.filePath("song.mgworkspace");
+    QVERIFY(doc.attachWorkspace(folder).ok());
+    doc.setComposition(pc::song(), "work");
+    QVERIFY(!doc.presentPrivateMarks().any());
+    const std::string database = QDir(folder).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString();
+    QVERIFY(pc::damageHistory(database));
+    const QString record = pc::damagedRecord(database);
+    QVERIFY(doc.presentPrivateMarks().damagedHistory);
+    const auto written = [&](const char* name) {
+        QString path;
+        if (!QDir().mkpath(d.filePath(name)) || !doc.saveRecoveryCopy(d.filePath(name), &path).ok()) return PrivateState::Unsettled;
+        const auto song = loadProject(path.toStdString());
+        return song.ok() ? privateMarksOf(song.value()).state : PrivateState::Unsettled;
+    };
+    QCOMPARE(int(written("closed")), int(PrivateState::Unreadable));  // the written file carries the closing
+
+    PrivateMarksDialog parts(&doc, 0, 0, 0);
+    const auto line = [&] {
+        QStringList all;
+        for (const auto* label : parts.findChildren<QLabel*>()) all << label->text();
+        return all.join(QLatin1Char('\n'));
+    };
+    QVERIFY(parts.stateLabel()->text().contains(pc::kDamagedWords) && !parts.openCopyButton()->isHidden());
+    parts.settleButton()->click();
+    QVERIFY2(!line().contains("Settled") && line().contains("still closed to AI"), qPrintable(line()));
+    QVERIFY(!parts.openCopyButton()->isHidden());
+    parts.openCopyButton()->click();
+    QVERIFY2(line().contains("Opened, but this song has private marks"), qPrintable(line()));
+    QCOMPARE(int(doc.presentPrivateMarks().state), int(PrivateState::Whole));
+    ws::PrivateMarksChange change;
+    change.remove = {doc.presentPrivateMarks().marks.at(0).id};
+    QVERIFY(doc.changePrivateMarks(change) && !doc.presentPrivateMarks().any());
+    QCOMPARE(int(written("open")), int(PrivateState::None));
+    QCOMPARE(pc::damagedRecord(database), record);
+    QVERIFY(doc.shutdown().ok());
 }
 
 // SC-009: the question before a send, on a stored song of 10,000 notes with three branches.

@@ -38,6 +38,8 @@ struct PrivateMarks {
     PrivateState state = PrivateState::None;
     std::vector<PrivateMark> marks;  // empty when unreadable; of a copy that nobody compared yet, its own marks
     bool uncheckedCopy = false;      // only with Unreadable: a restored copy that nobody compared with its original yet
+    bool damagedHistory = false;     // only with Unreadable: a history record of the song can't be read, and the person didn't open the song yet
+    bool personOpens() const { return uncheckedCopy || damagedHistory; }  // "Open to AI" ends it
     bool any() const { return state != PrivateState::None; }
 };
 

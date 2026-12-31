@@ -3,6 +3,9 @@
 //   damaged, locked   the original is there but can't be read: the copy stays closed, and the person can open it
 //   stopped           a real second process ends between the steps: the copy it leaves is closed
 //   not_found         no original beside the source, or another song there: the copy stays closed, the caller is told, and one step of the person opens it
+//   history_opened    a song with a damaged history record is closed; settling leaves it closed; the person opens it, and the record stays as it is
+//   history_original  a damaged original proves nothing about a copy, also after the person opened it
+//   history_restored  a copy of a song that was opened like this isn't open itself
 //   command           midigenesis_ws restore says each of these on standard error
 #include "mg_test_main.h"
 #include <QCoreApplication>
@@ -16,6 +19,7 @@
 
 #include "../core_standalone/private_canary.h"
 #include "../core_standalone/private_closed_copy.h"
+#include "damaged_history.h"
 #include "held_file.h"
 #include "midigenesis/ai/private_gate.h"
 #include "midigenesis/core/fs.h"
@@ -227,6 +231,92 @@ private slots:
             QVERIFY(!openedByThePerson(y.d.filePath("third")));
             QVERIFY(mg::trackHasPrivatePart(marksIn(y.d.filePath("third")), pc::song().tracks[2].id) && !marksIn(y.d.filePath("third")).uncheckedCopy);
         }
+    }
+
+    void history_opened() {
+        Yard y;
+        QVERIFY(y.make() && y.restore("copy") && openedByThePerson(y.d.filePath("copy")));  // a song without marks
+        const QString folder = y.d.filePath("copy");
+        QVERIFY(pc::damageHistory(databaseIn(folder)));
+        const QString record = pc::damagedRecord(databaseIn(folder));
+        QVERIFY(!record.isEmpty());
+        const auto named = [&](const mg::PrivateMarks& m) {
+            const auto no = mg::ai::privateRefusal(m);
+            return m.damagedHistory && !m.uncheckedCopy && no && no->message.find(pc::kDamagedWords) != std::string::npos && no->message.find("Open to AI") != std::string::npos;
+        };
+        QVERIFY(named(marksIn(folder)));
+        std::string mark;
+        {
+            auto store = SqliteWorkspaceStore::open(databaseIn(folder));
+            QVERIFY(store.ok());
+            auto s = WorkspaceService::open(*store.value());
+            QVERIFY(s.ok());
+            PrivateMarksChange step;
+            step.openCopy = true;
+            for (const auto& other : {Actor::agent("bassist"), Actor::cli(false, CliDriver::Script), Actor::cli(false, CliDriver::AgentSession)})
+                QVERIFY(!s->changePrivateMarks(step, other).ok());
+            step = {};
+            step.settle = true;
+            const auto settled = s->changePrivateMarks(step, Actor::user());
+            QVERIFY2(settled.ok(), settled.ok() ? "" : settled.error().message.c_str());
+            mark = settled->mark;
+            QVERIFY(named(settled->present) && settled->present.marks.size() == 1);  // still closed, and the caller sees it
+        }
+        QVERIFY(named(marksIn(folder)));
+        QVERIFY(!openedByThePerson(folder));  // opened, but the mark on the whole song stays
+        QCOMPARE(int(marksIn(folder).state), int(mg::PrivateState::Whole));
+        {
+            auto store = SqliteWorkspaceStore::open(databaseIn(folder));
+            auto s = WorkspaceService::open(*store.value());
+            PrivateMarksChange step;
+            step.remove = {mark};
+            QVERIFY(s.ok() && s->changePrivateMarks(step, Actor::user()).ok());
+            step = {};
+            step.openCopy = true;
+            QVERIFY(!s->changePrivateMarks(step, Actor::user()).ok());  // nothing left to open
+        }
+        QVERIFY(!marksIn(folder).any());
+        QCOMPARE(pc::damagedRecord(databaseIn(folder)), record);
+    }
+
+    void history_original() {
+        for (const bool marked : {true, false}) {
+            Yard y;
+            QVERIFY(y.make() && y.restore("before") && y.restore("after"));
+            if (!marked) {
+                auto store = SqliteWorkspaceStore::open(databaseIn(y.song));
+                auto s = WorkspaceService::open(*store.value());
+                PrivateMarksChange step;
+                step.remove = {s->presentPrivateMarks().marks.marks.at(0).id};
+                QVERIFY(s->changePrivateMarks(step, Actor::user()).ok());
+            }
+            QVERIFY(pc::damageHistory(databaseIn(y.song)));
+            QVERIFY(!y.take("before", y.backup).ok() && closed(marksIn(y.d.filePath("before"))));
+            QCOMPARE(openedByThePerson(y.song), !marked);
+            QVERIFY(!marksIn(y.song).damagedHistory);
+            QVERIFY(!y.take("after", y.backup).ok());
+            const auto copy = marksIn(y.d.filePath("after"));
+            QVERIFY(closed(copy));
+            // What the opened original knows is taken over all the same, so it still holds when the person opens the copy.
+            QCOMPARE(copy.marks.size(), std::size_t(marked ? 1 : 0));
+        }
+    }
+
+    void history_restored() {
+        Yard y;
+        QVERIFY(y.make());
+        {
+            auto store = SqliteWorkspaceStore::open(databaseIn(y.song));
+            auto s = WorkspaceService::open(*store.value());
+            QVERIFY(s.ok() && s->setViewPreference(kDamagedOpenScope, kDamagedOpenKey, "2026-12-31T00:00:00.000Z").ok());
+            BackupRequest b;
+            b.root = QDir(y.song).filePath("backups").toStdString();
+            auto made = createBackup(*store.value(), b, sqliteStoreOpener());
+            QVERIFY(made.ok());
+            y.backup = QString::fromStdString(made->directory);
+        }
+        QVERIFY(y.restore("copy") && pc::damageHistory(databaseIn(y.d.filePath("copy"))));
+        QVERIFY(marksIn(y.d.filePath("copy")).damagedHistory);
     }
 
     void command() {

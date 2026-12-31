@@ -24,6 +24,12 @@ PrivateMarks unreadable() { return PrivateMarks{PrivateState::Unreadable, {}}; }
 // Closed as a whole; `own` are the marks that the copy has itself, for the person to see.
 PrivateMarks uncheckedCopy(std::vector<PrivateMark> own = {}) { return PrivateMarks{PrivateState::Unreadable, std::move(own), true}; }
 
+PrivateMarks damagedHistory(std::vector<PrivateMark> own = {}) {
+    PrivateMarks out{PrivateState::Unreadable, std::move(own)};
+    out.damagedHistory = true;
+    return out;
+}
+
 // What one stored score says. A score is stored under the hash of its bytes, so an answer stays right for ever.
 struct StoredMarks {
     PrivateMarks marks;
@@ -68,13 +74,20 @@ struct Removals {
     std::string newestCopy;                 // the last restore
     int highest = 0;
     bool readable = true;
+    bool damaged = false;                   // a record can't be read; with `readable` the person opened the song all the same
     std::optional<Error> fault;
 };
 
 Removals removalsOf(StoreReader& reader, const WorkspaceId& workspace) {
     Removals out;
     auto events = reader.eventsFor(workspace.str());
-    if (!events.ok()) return Removals{{}, {}, {}, {}, 0, false, ioFault(events.error())};
+    if (!events.ok()) {
+        out.fault = ioFault(events.error());
+        out.damaged = !out.fault;
+        const auto opened = out.damaged ? reader.viewPreference(kDamagedOpenScope, kDamagedOpenKey) : Result<std::optional<std::string>>(std::nullopt);
+        out.readable = opened.ok() && opened.value() && !opened.value()->empty();  // no removal is known then, so every mark holds
+        return out;
+    }
     std::set<std::string> followed;
     for (const auto& e : events.value()) {
         if (e.kind != kPrivateMarksRemovedEvent && e.kind != kPrivateMarksFollowedEvent && e.kind != kWorkspaceRestoredEvent) continue;
@@ -133,11 +146,11 @@ PresentPrivateMarks presentPrivateMarks(StoreReader& reader, const WorkspaceId& 
         out.highestNumber = removed.highest;
         out.fault = removed.fault;
         if (!removed.openCopies.empty()) out.marks = uncheckedCopy();
-        if (!removed.readable) out.marks = unreadable();
+        if (!removed.readable) out.marks = removed.damaged ? damagedHistory() : unreadable();
         return out;
     }
     const Removals removed = removalsOf(reader, workspace);
-    if (!removed.readable) return failed(removed.fault);
+    if (removed.fault) return failed(removed.fault);
     out.highestNumber = removed.highest;
     std::set<std::string> persons;
     for (const auto& h : heads) {
@@ -161,6 +174,7 @@ PresentPrivateMarks presentPrivateMarks(StoreReader& reader, const WorkspaceId& 
         out.marks = joinPrivateMarks(out.marks, m);
     }
     if (!removed.openCopies.empty() && out.marks.state != PrivateState::Unreadable) out.marks = uncheckedCopy(std::move(out.marks.marks));
+    if (!removed.readable) out.marks = damagedHistory(std::move(out.marks.marks));
     return out;
 }
 
@@ -499,8 +513,12 @@ Result<bool> WorkspaceService::takePrivateMarksOf(WorkspaceStore& original, cons
     const PresentPrivateMarks theirs = ws::presentPrivateMarks(*from.value(), info_.id);
     if (theirs.fault) return *theirs.fault;
     // Another copy has the same identity, but not the marks that the original got later: its marks are taken, and it is no proof.
-    const bool isOriginal = removalsOf(*from.value(), info_.id).newestCopy.empty();
-    if (!theirs.marks.any()) return R(isOriginal);
+    const Removals history = removalsOf(*from.value(), info_.id);
+    if (history.fault) return *history.fault;
+    const bool isOriginal = history.newestCopy.empty();
+    // A damaged history proves nothing, also when the person opened that song: a mark or a restore may be missing in it.
+    const Error damaged{"private.unreadable", "a history record of the original song is damaged"};
+    if (!theirs.marks.any()) return history.damaged ? R(damaged) : R(isOriginal);
     auto tx = store_->write();
     if (!tx.ok()) return tx.error();
     auto& w = *tx.value();
@@ -533,7 +551,7 @@ Result<bool> WorkspaceService::takePrivateMarksOf(WorkspaceStore& original, cons
     if (!any || (theirs.marks.state == PrivateState::Unreadable && !unread))
         return R::fail("private.unreadable", "the private marks of the original song can't be read");
     if (auto s = w.commit(); !s.ok()) return s.error();
-    return R(isOriginal);
+    return history.damaged ? R(damaged) : R(isOriginal);
 }
 
 Status WorkspaceService::openRestoredCopy() {
@@ -620,7 +638,17 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
     if (present.fault) return *present.fault;
     if (change.openCopy) {  // every restore of this copy, also one that was never opened before it was copied again
         const Removals known = removalsOf(w, info_.id);
-        if (!known.readable) return known.fault.value_or(Error{"private.unreadable", "the events of this song can't be read"});
+        if (known.fault) return *known.fault;
+        const auto opened = [&] {
+            PrivateMarksChanged now_;
+            now_.present = presentPrivateMarks().marks;
+            return now_;
+        };
+        if (!known.readable) {  // a damaged record: it stays, and the opening lies beside it
+            if (auto s = w.putViewPreference(kDamagedOpenScope, kDamagedOpenKey, formatUtc(now()), now()); !s.ok()) return s.error();
+            if (auto s = w.commit(); !s.ok()) return s.error();
+            return opened();
+        }
         if (known.openCopies.empty()) return R::fail("private.no_mark", "this song isn't a restored copy that is closed to AI; there is nothing to open");
         Json copies = Json::array();
         for (const auto& c : known.openCopies) copies.push(Json(c));
@@ -631,9 +659,7 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
         j["interactive"] = Json(!caller.nonInteractive);
         if (auto s = w.appendEvent(EventRecord{evtId.value(), kPrivateMarksFollowedEvent, info_.id.str(), j.dump(), now()}); !s.ok()) return s.error();
         if (auto s = w.commit(); !s.ok()) return s.error();
-        PrivateMarksChanged opened;
-        opened.present = presentPrivateMarks().marks;
-        return opened;
+        return opened();
     }
     if (!change.settle && present.marks.state == PrivateState::Unreadable)
         return R::fail("private.unreadable", "the private marks of this song can't be read; settle them first (the whole song then is private)");
@@ -685,7 +711,7 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
         if (auto s = setPrivateMarks(marked, {mark}); !s.ok()) return s.error();
     }
     // A closed copy keeps its own marks beside the new one, so that removing that one later doesn't open them. Only a mark that lost its place goes.
-    const bool keepsOwn = change.settle && present.marks.uncheckedCopy;
+    const bool keepsOwn = change.settle && present.marks.personOpens();
     PrivateMarksChanged out;
     std::vector<std::string> lists;
     for (auto& o : open) {

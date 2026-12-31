@@ -76,7 +76,7 @@ PrivateMarksDialog::PrivateMarksDialog(StudioDocument* doc, StableId track, int 
     remove_->setAutoDefault(false);
     settle_ = named(new QPushButton(tr("&Settle as private song"), this), tr("Settle marks that can't be read or lost their place: the whole song becomes private"));
     settle_->setAutoDefault(false);
-    openCopy_ = named(new QPushButton(tr("&Open to AI"), this), tr("Open this restored copy to AI; its own private marks stay"));
+    openCopy_ = named(new QPushButton(tr("&Open to AI"), this), tr("Open this song to AI; its own private marks stay"));
     openCopy_->setAutoDefault(false);
     close_ = named(new QPushButton(tr("&Close"), this), tr("Close"));
     close_->setAutoDefault(false);
@@ -156,7 +156,7 @@ void PrivateMarksDialog::refresh() {
     if (list_->count() > 0) list_->setCurrentRow(std::clamp(row, 0, list_->count() - 1));
     remove_->setEnabled(list_->count() > 0 && present.state != PrivateState::Unreadable);  // a closed copy shows its own marks; it is opened or settled first
     settle_->setEnabled(present.state == PrivateState::Unreadable || present.state == PrivateState::Unsettled);
-    openCopy_->setVisible(present.uncheckedCopy);
+    openCopy_->setVisible(present.personOpens());
     mark_->setEnabled(present.state != PrivateState::Unreadable);
     notice_->setText(QString::fromStdString(ws::privateMarkNotice(doc_->earlierSends())));
 }
@@ -231,21 +231,29 @@ void PrivateMarksDialog::settle() {
     QString why;
     const bool done = doc_->changePrivateMarks(std::move(change), &why);
     refresh();
-    // Owner wording (draft): words-private.md 906.
+    // Owner wording (draft): words-private.md 906, 915 and 916.
+    const auto present = doc_->presentPrivateMarks();
+    const bool closed = present.state == PrivateState::Unreadable;
     status_->setText(!done                 ? tr("Not settled: %1.").arg(why)
+                     : closed && present.damagedHistory
+                         ? tr("The whole song has a private mark now. It is still closed to AI as well, because a history record is damaged.")
+                     : closed ? tr("The whole song has a private mark now. It is still closed to AI as well, because some private marks can't be read.")
                      : list_->count() > 1 ? tr("Settled: the whole song is private now. The marks it had stay.")
                                           : tr("Settled: the whole song is private now, under one mark."));
 }
 
 void PrivateMarksDialog::openCopy() {
+    const bool damaged = doc_->presentPrivateMarks().damagedHistory;
     ws::PrivateMarksChange change;
     change.openCopy = true;
     QString why;
     const bool done = doc_->changePrivateMarks(std::move(change), &why);
     refresh();
-    // Owner wording (draft): words-private.md 905. The pressed button is hidden now, so Close takes the focus.
+    // Owner wording (draft): words-private.md 905, and 917 for a damaged history record. The pressed button is hidden now, so Close takes the focus.
     if (done) close_->setFocus();
     status_->setText(!done                              ? tr("Not opened: %1.").arg(why)
+                     : damaged && doc_->presentPrivateMarks().any() ? tr("Opened, but this song has private marks, so no AI gets it.")
+                     : damaged ? tr("This song is open to AI now. The damaged history record stays as it is.")
                      : doc_->presentPrivateMarks().any() ? tr("Opened, but this copy has private marks of its own, so no AI gets it.")
                                                          : tr("This copy is open to AI now."));
 }

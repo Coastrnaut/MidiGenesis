@@ -24,6 +24,12 @@ inline constexpr const char* kWorkspaceRestoredEvent = "workspace.restored";
 inline constexpr const char* kPrivateMarksOpenField = "privateMarksOpen";
 inline constexpr const char* kPrivateMarksFollowedEvent = "private.marks_followed";  // subject: workspace id; payload: {"restored": [event ids]}
 
+// A song with a history record that can't be read: whether marks or a closing are missing isn't known, so it is closed until the person opens it. The
+// record stays as it is, and no event can hold the opening, because the events can't be read. So this view preference does (the time of the opening;
+// empty: not opened). A restored copy never takes it over.
+inline constexpr const char* kDamagedOpenScope = "private";
+inline constexpr const char* kDamagedOpenKey = "damaged_history_opened";
+
 // Owner wording (draft): a restored copy couldn't take over the marks of its song, or its song wasn't found. In both cases it stays closed;
 // the window and the command line add kOpenCopyInWindow.
 inline constexpr const char* kMarksNotTaken = "The private marks of the original song could not be taken over, so the whole copy counts as private.";
