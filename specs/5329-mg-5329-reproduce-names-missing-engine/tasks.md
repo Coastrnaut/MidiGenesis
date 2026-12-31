@@ -18,29 +18,29 @@ None: both test programs exist.
 
 **Goal**: FR-001, FR-004, FR-005. **Independent test**: `core.export.request_keeps_fields`, `backlog.r8_049.ac02`
 
-- [ ] T001 [US1] Test first, in `tests/core_standalone/request_fields_check.cpp`: the answer word for word for one missing engine (marked at the export, and unknown only now), for two on three tracks, for seven, for a name with a line break and 200 letters, and for a track without a name; a file that lists an engine this program has is compared (SC-001)
-- [ ] T002 [P] [US1] Test first, in `tests/cli/reproduce_answers.cmake`: a copy of the exported song with one unknown engine name gives exit 5, the name, and no word "nondeterministic"
+- [x] T001 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.export.request_keeps_fields no. 1157, cli.reproduce no. 3868, backlog.r8_049.ac01 no. 6245, ac02 no. 3876 Passed) Test first, in `tests/core_standalone/request_fields_check.cpp`: the answer word for word for one missing engine (marked at the export, and unknown only now), for two on three tracks, for seven, for a name with a line break and 200 letters, and for a track without a name; a file that lists an engine this program has is compared (SC-001)
+- [x] T002 [P] [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.export.request_keeps_fields no. 1157, cli.reproduce no. 3868, backlog.r8_049.ac01 no. 6245, ac02 no. 3876 Passed) Test first, in `tests/cli/reproduce_answers.cmake`: a copy of the exported song with one unknown engine name gives exit 5, the name, and no word "nondeterministic"
 
 ## Phase 3: User Story 2 - an AI song keeps its answer (P1)
 
 **Goal**: FR-002. **Independent test**: the same two
 
-- [ ] T003 [US2] In `tests/core_standalone/request_fields_check.cpp`: `llm:`, `neural:` and mock names give the sentence of before, letter for letter, also beside a missing engine and without a request; so does a file with the mark and no reason (SC-002)
+- [x] T003 [US2] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.export.request_keeps_fields no. 1157, cli.reproduce no. 3868, backlog.r8_049.ac01 no. 6245, ac02 no. 3876 Passed) In `tests/core_standalone/request_fields_check.cpp`: `llm:`, `neural:` and mock names give the sentence of before, letter for letter, also beside a missing engine and without a request; so does a file with the mark and no reason (SC-002)
 
 ## Phase 4: User Story 3 - a song without a request says so (P2)
 
 **Goal**: FR-003. **Independent test**: the same two
 
-- [ ] T004 [US3] Test first, in both files: settings without a request give `no compose request recorded`, also when an engine is not in the catalogue
+- [x] T004 [US3] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.export.request_keeps_fields no. 1157, cli.reproduce no. 3868, backlog.r8_049.ac01 no. 6245, ac02 no. 3876 Passed) Test first, in both files: settings without a request give `no compose request recorded`, also when an engine is not in the catalogue
 
 ## Phase 5: The repair
 
-- [ ] T005 [US1] In `src/export/package.cpp`, change the order of the questions in `reproduce` and add the helper that makes the sentence; "at most five names, then `and N more`", "cut to 80 bytes at most"
-- [ ] T006 [P] [US1] In `docs/cli/README.md`, name the missing engine and the missing request among the reasons for exit 5 (FR-007)
+- [x] T005 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.export.request_keeps_fields no. 1157, cli.reproduce no. 3868, backlog.r8_049.ac01 no. 6245, ac02 no. 3876 Passed) In `src/export/package.cpp`, change the order of the questions in `reproduce` and add the helper that makes the sentence; "at most five names, then `and N more`", "cut to 80 bytes at most"
+- [x] T006 [P] [US1] (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: docs/cli/README.md:2946-2950) In `docs/cli/README.md`, name the missing engine and the missing request among the reasons for exit 5 (FR-007)
 
 ## Phase 6: Polish
 
-- [ ] T007 Read the diff: no export field, exit code, golden song or stored hash changes (FR-006, SC-003)
+- [x] T007 (a reading; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: his own reading of 94e0f7bd7b, only the reason and the list of missing engines change) Read the diff: no export field, exit code, golden song or stored hash changes (FR-006, SC-003)
 - [ ] T008 Build and run the tests of quickstart.md: red on the test commit, green at the tip (SC-004). Whoever builds the branch does this
 
 ## Dependencies
