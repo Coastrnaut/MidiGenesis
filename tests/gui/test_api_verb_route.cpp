@@ -14,6 +14,7 @@
 #include <QFile>
 #include <QMessageBox>
 #include <QProcess>
+#include <QProgressDialog>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSignalSpy>
@@ -637,7 +638,8 @@ private slots:
         QTimer watchdog;
         int modalClosed = 0;
         QObject::connect(&watchdog, &QTimer::timeout, [&modalClosed] {
-            if (QWidget* m = QApplication::activeModalWidget()) {
+            // "Opening song workspace" comes only when an opening takes longer than 500 ms. It asks nothing, and closing it cancels the opening.
+            if (QWidget* m = QApplication::activeModalWidget(); m && !qobject_cast<QProgressDialog*>(m)) {
                 ++modalClosed;
                 m->close();
             }

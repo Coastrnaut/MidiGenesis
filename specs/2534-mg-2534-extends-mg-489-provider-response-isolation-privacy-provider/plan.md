@@ -113,3 +113,7 @@ the interface index is unchanged (re-check with `governance.interface_index`).
 ## Complexity Tracking
 
 None.
+
+## Results
+
+T006: no change needed; backlog.r8_261.ac02 and ac04 found no partial write. T020: the build and the named tests passed in gate 32 (cd0451833d), backlog.r8_261.ac01 to ac06 nos. 6246 to 6251. (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log; boxes left open for a re-read)

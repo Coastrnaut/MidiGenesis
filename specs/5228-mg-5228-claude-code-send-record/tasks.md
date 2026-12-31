@@ -37,7 +37,7 @@ None: the two stories touch different routes.
 
 ## Phase 5: Polish
 
-- [ ] T011 [P] The new file and what a person sees in docs/guides/privacy-security.md and docs/guides/ai-composer.md
+- [x] T011 [P] (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g31.md, sha256 236ff62cc7, read at 786db0593f; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) The new file and what a person sees in docs/guides/privacy-security.md and docs/guides/ai-composer.md
 - [x] T012 Build, then `ctest -R "mg_5228|api_verb_route|claude_cli_studio_route|mg_4803|mg_5284|safe_questions"` and the area tests on the merged tree; the log is named here: the log of T001 (the whole product suite), all 89 of these names Passed
 
 ## Dependencies

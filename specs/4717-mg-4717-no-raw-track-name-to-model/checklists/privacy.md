@@ -18,7 +18,7 @@ the implementing agent's review before /speckit-analyze (CLAUDE.md, lesson 2026-
 ## Requirement Clarity
 
 - [x] CHK006 - Are the neutral-place words given verbatim, including the "counted from 0" wording? [Clarity, Spec §FR-002, contracts/window-place.md]
-- [x] CHK007 - Is "sent name" defined once and used the same way across spec, plan and contract? [Clarity, Spec §Key Entities] [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-b.md]
+- [x] CHK007 - Is "sent name" defined once and used the same way across spec, plan and contract? [Clarity, Spec §Key Entities] [Ticked 2026-12-30, independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34c.md, sha256 81016a0246, read at 68949b46b3; the sentence is unchanged since] [Reopened 2026-12-30: C:/GIT/MidiGenesis-tmp/closeout/reads-g34b.md, sha256 c6da4c15e4, read at db82fdb4f3: no (Key Entities gave a safe form to cut names only); spec mended, open until the reader reads it again] [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-b.md]
 - [x] CHK008 - Is "model-bound" defined (request text, tool results, tool inputs of earlier turns) so audit rows can be classified without judgment calls? [Ambiguity, Spec §FR-006]
 - [x] CHK009 - Are the allowed audit decisions a closed list with the reason each needs? [Clarity, Spec §FR-006]
 
@@ -60,7 +60,7 @@ the implementing agent's review before /speckit-analyze (CLAUDE.md, lesson 2026-
 - [x] CHK028 - Is the order "the person's policy, then the cut" stated for every place a sent name is cut? [Completeness, Spec §FR-011] [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-b.md]
 - [x] CHK029 - Is "fragment" defined measurably (prefixes of 3+ characters, case-insensitive)? [Measurability, Spec §SC-005] [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-b.md]
 - [x] CHK030 - Is the way back from an answer that names the safe form required? [Coverage, Spec §FR-011]
-- [x] CHK031 - Is the unchanged-bytes case (short names, no listed terms) required? [Consistency, Spec §FR-011, §SC-003]
+- [x] CHK031 - Is the unchanged-bytes case (short names, no listed terms) required? [Consistency, Spec §FR-011, §SC-003] [Ticked 2026-12-30, independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, block 1 (kept as reads-g34d-block1.md, sha256 e95547ca30), read at aeca7391c1; spec.md is unchanged since] [Reopened 2026-12-30: C:/GIT/MidiGenesis-tmp/closeout/reads-g34b.md, sha256 c6da4c15e4, read at db82fdb4f3: no (US4-3, FR-011 and FR-010 against US4-4 and FR-012); spec mended, open until the reader reads it again]
 
 ## Revision after outside judge J4717 (2026-12-25; open for research's re-check)
 

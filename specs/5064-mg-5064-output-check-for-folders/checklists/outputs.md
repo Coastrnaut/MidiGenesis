@@ -8,35 +8,37 @@
 **Review Ownership**: This checklist is a reviewer-owned requirements-quality review artifact. Mark an item `[x]` only when the reviewer determines the requirements-quality criterion is satisfied.
 **Marker Semantics**: `[x]` means the criterion has been reviewed and satisfied for requirements quality. It does not mean implementation work is complete.
 
+**"g34d" beside a tick**: independent reader, yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, block 2 (kept as reads-g34d-block2.md, sha256 577f85c8a9), read at cd0451833d. Ticked by hand from that report on 2026-12-30.
+
 ## Requirement Completeness
 
-- [ ] CHK001 Are all commands named to which the rules apply? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is every kind of file that counts as read listed (option, list, root folder)? [Completeness, Spec §FR-001]
-- [ ] CHK003 Are exit codes and message codes given for each refusal? [Completeness, Spec §FR-001, §FR-004]
+- [x] CHK001 (g34d) Are all commands named to which the rules apply? [Completeness, Spec §FR-001]
+- [x] CHK002 (g34d) Is every kind of file that counts as read listed (option, list, root folder)? [Completeness, Spec §FR-001]
+- [x] CHK003 (g34d) Are exit codes and message codes given for each refusal? [Completeness, Spec §FR-001, §FR-004]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is it stated what "nothing is written" covers, including folders? [Clarity, Spec §FR-003]
-- [ ] CHK005 Is the treatment of a file with the same content unambiguous, also for an input? [Clarity, Spec §FR-005, Edge Cases]
+- [x] CHK004 (g34d) Is it stated what "nothing is written" covers, including folders? [Clarity, Spec §FR-003]
+- [x] CHK005 (g34d) Is the treatment of a file with the same content unambiguous, also for an input? [Clarity, Spec §FR-005, Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK006 Do the rule for `--overwrite` and the rule for inputs agree in the clarifications, stories and requirements? [Consistency, Spec §Clarifications, §FR-001, §FR-006]
-- [ ] CHK007 Does the dry run's reported count agree between the clarification, story 1 and FR-003? [Consistency]
+- [x] CHK006 (g34d) Do the rule for `--overwrite` and the rule for inputs agree in the clarifications, stories and requirements? [Consistency, Spec §Clarifications, §FR-001, §FR-006]
+- [x] CHK007 (g34d) Does the dry run's reported count agree between the clarification, story 1 and FR-003? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 Can "no file has changed" be measured objectively? [Measurability, Spec §SC-002]
-- [ ] CHK009 Does each requirement have a scenario or criterion that would show its failure? [Traceability, Spec §SC-004]
+- [x] CHK008 (g34d) Can "no file has changed" be measured objectively? [Measurability, Spec §SC-002]
+- [x] CHK009 (g34d) Does each requirement have a scenario or criterion that would show its failure? [Traceability, Spec §SC-004]
 
 ## Edge Case Coverage
 
-- [ ] CHK010 Are links and other spellings of an input addressed? [Coverage, Spec §Edge Cases]
-- [ ] CHK011 Is the state after a failed write or a stop defined? [Recovery, Spec §Edge Cases, §FR-005]
+- [x] CHK010 (g34d) Are links and other spellings of an input addressed? [Coverage, Spec §Edge Cases]
+- [x] CHK011 (g34d) Is the state after a failed write or a stop defined? [Recovery, Spec §Edge Cases, §FR-005]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK012 Is the dependency on MG-4917 and the joining order stated? [Dependency, Spec §Assumptions]
+- [x] CHK012 (g34d) Is the dependency on MG-4917 and the joining order stated? [Dependency, Spec §Assumptions]
 
 ## Notes
 

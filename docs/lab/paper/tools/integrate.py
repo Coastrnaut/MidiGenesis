@@ -6,7 +6,7 @@ Writes (under docs/lab/paper/): evidence-register.json, claim-evidence-matrix.cs
 search-log.jsonl, screening.csv, counterarguments.md, validation-report.md, assertionoutline.md (regenerated),
 redteam-register.md and redteam-register.json (red-team side per claim: contrary entries, a/b/c/d answer tallies,
 unanswered findings, wording_log counts; report only, it never changes what counts).
-usage: python -I tools/integrate.py   (run from docs/lab/paper)
+usage: python -I tools/integrate.py [selftest]   (run from docs/lab/paper; selftest writes no files)
 """
 import csv
 import glob
@@ -542,5 +542,27 @@ def main():
         sys.exit("integrate: a music_domain value is not true or false, see validation-report.md")
 
 
+def selftest():
+    """One planted case per field fault of RP-735 (findings 4, 5a and 7); writes no files."""
+    good = {"music_domain": False, "version": "published"}
+    copy = {**good, "cache_source_url": "https://arxiv.org/pdf/1"}
+    label, unnamed_copy = "music_domain is not true or false", "read in an arXiv copy, but the version does not say so"
+    works = {"a": {"authors": "Ann Lee; Bo Li"}, "b": {"authors": "bo li; Cy Ma"}, "c": {"authors": "Di Wu"}}
+    links = [{"reason": "C99-R1", "work_key": k} for k in "abc"] + [{"reason": "C99-R2", "work_key": "b"}]
+    cases = [
+        ("good link", link_problems(good), []),
+        ("music label missing", link_problems({**good, "music_domain": None}), [label]),
+        ("music label is a word", link_problems({**good, "music_domain": "symbolic"}), [label]),
+        ("music label is a number", link_problems({**good, "music_domain": 1}), [label]),
+        ("no version", link_problems({**good, "version": " "}), ["no version stated"]),
+        ("arXiv copy not named", link_problems(copy), [unnamed_copy]),
+        ("arXiv copy named", link_problems({**copy, "version": "published (arXiv v1 read)"}), []),
+        ("two works of one reason share an author", shared_authors(links, works), [("C99-R1", "a", "b", ["bo li"])]),
+    ]
+    for name, got, want in cases:
+        print("PASS" if got == want else "FAIL", name, "->", got)
+    return 0 if all(got == want for _, got, want in cases) else 1
+
+
 if __name__ == "__main__":
-    main()
+    sys.exit(selftest() if sys.argv[1:] == ["selftest"] else main())

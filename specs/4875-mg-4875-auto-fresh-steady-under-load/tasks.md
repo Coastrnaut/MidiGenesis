@@ -10,7 +10,7 @@
 
 ## Phase 2: Polish
 
-- [ ] T004 (2026-12-30: speckit-converge run on b40115a3d4, no finding, no task added; see converge.md) (open under ruling 570 until the owner answers the question about text tasks; what supports it: independent reader: met, C:/GIT/MidiGenesis-tmp/closeout/reads-g22-c.md, sha256 e1ab6dd818, read at 4fe4030628; since then only the watcher in tests/cli/kill_at_write.cmake changed, and with it cli.group4.auto_fresh_end_to_end no. 4381 Passed at the first try in gate 32, run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4) Converge through the Skill tool after T002
+- [x] T004 (2026-12-30: speckit-converge run on b40115a3d4, no finding, no task added; see converge.md) (a text; ticked under the owner's answer of 12-30 21:08, C:/GIT/MidiGenesis-tmp/closeout/owner-answers-gate-17.txt; independent reader: met, C:/GIT/MidiGenesis-tmp/closeout/reads-g22-c.md, sha256 e1ab6dd818, read at 4fe4030628; since then only the watcher in tests/cli/kill_at_write.cmake changed, and with it cli.group4.auto_fresh_end_to_end no. 4381 Passed at the first try in gate 32, run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4) Converge through the Skill tool after T002
 
 ## Dependencies
 

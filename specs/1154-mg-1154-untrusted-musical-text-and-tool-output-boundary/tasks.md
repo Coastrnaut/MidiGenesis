@@ -69,7 +69,7 @@ mocks only, no key read, 0 USD; stop only processes you started.
 - [X] T014 Confirm no file under src/ai/privacy* or the MG-1080 redaction path changed (FR-007; `git diff --stat` in the
   evidence) and run targeted tests: `^ai\.untrusted_text_boundary$`, `toolsafety`, `^(governance|docs)\.`, the mcp and mgl
   suites; save logs in specs/1154-mg-1154-untrusted-musical-text-and-tool-output-boundary/evidence/
-- [ ] T015 At the recording gate: replace the stand-in spy with MG-1078's, delete the stand-in, rerun T014 Reworded by amendments/001.md (ruling 557): rerun T014 with the test's own spy.
+- [x] T015 (gate 32, run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4: ai.untrusted_text_boundary no. 4526, cli.r6_toolsafety_* no. 4504, 4506, 4507, 4510, 4613 and 4617 Passed; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, block 1, kept as reads-g34d-block1.md, sha256 e95547ca30, read at cd0451833d: by amendment 001 nothing is swapped, only T014 is run again with the test's own spy) At the recording gate: replace the stand-in spy with MG-1078's, delete the stand-in, rerun T014 Reworded by amendments/001.md (ruling 557): rerun T014 with the test's own spy.
   (open, run deferred to the final test run; not swapped, 2026-12-12). MG-1078's spy counts inside the real-run tool
   (`tests/tools/real_validation.cpp`), which links Qt, and only chains that tool builds. This test is a Qt-free
   `mg_core_tests` program whose probe session builds no such chain. Read from here, MG-1078's counters would always be

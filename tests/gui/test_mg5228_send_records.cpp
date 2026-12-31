@@ -152,7 +152,7 @@ struct Cli {
     QString fakeRecord() const { return home.filePath("fake-record.json"); }
     QString settingsFile() const { return home.filePath("cli-settings/cli-route.json"); }
 
-    bool open(const char* mode) {
+    bool open(const char* mode, const char* fixtureName = "success.jsonl") {
         route = std::make_unique<CliStudioRoute>(settingsFile(), data());
         route->setClock([this] { return t; });
         if (!route->load().ok() || !route->choose(true).ok()) return false;
@@ -166,7 +166,7 @@ struct Cli {
         p.fake = true;
         p.environmentSource = cleanEnvironment;
         p.extraEnv = {{"FAKE_CLAUDE_RECORD", fakeRecord().toStdString()},
-                      {"FAKE_CLAUDE_FIXTURE", fixture("success.jsonl").toStdString()},
+                      {"FAKE_CLAUDE_FIXTURE", fixture(fixtureName).toStdString()},
                       {"FAKE_CLAUDE_MODE", mode}};
         p.timeoutMs = 60000;
         p.idleTimeoutMs = 30000;
@@ -450,6 +450,33 @@ private slots:
         QVERIFY(QFile::remove(cli.file("calls.jsonl")) && QDir().mkpath(cli.file("calls.jsonl")));  // can't be read
         read = openCliCalls(cli.data(), cli.id);
         QVERIFY(read.calls.empty() && read.unreadable);
+    }
+
+    // SC-004: a call that ended with an error ended too: its end is written with the start's id, and it is not named.
+    void failedCallsAreNotNamed() {
+        struct Case {
+            const char* mode;
+            const char* fixture;
+        };
+        for (const Case& c : {Case{"replay", "error_unknown.jsonl"}, Case{"exit:1", "net_fault_text.jsonl"}, Case{"exit:1", "net_fault_nothing.jsonl"},
+                              Case{"exit_now:3", "success.jsonl"}}) {
+            QTemporaryDir tmp;
+            Cli cli(QDir(tmp.path()), "song-a");
+            QVERIFY(cli.open(c.mode, c.fixture));
+            const auto out = cli.send();
+            QVERIFY2(out && out->started, c.fixture);
+            QVERIFY2(!out->response.ok && !out->response.failure.code.empty(), c.fixture);
+            QVERIFY(!out->callRecordLost);
+            QCOMPARE(eventsOf(cli.file("started.jsonl")), std::vector<std::string>{"start"});
+            const auto start = Json::parse(readAll(cli.file("started.jsonl")).trimmed().toStdString());
+            const auto end = Json::parse(readAll(cli.file("calls.jsonl")).trimmed().toStdString());  // one line: the end as the file holds it
+            QVERIFY2(start.ok() && end.ok(), c.fixture);
+            QVERIFY(!start.value()["id"].asString().empty());
+            QCOMPARE(end.value()["start_id"].asString(), start.value()["id"].asString());
+            QCOMPARE(end.value()["failure_code"].asString(), out->response.failure.code);
+            const CliOpenCalls read = openCliCalls(cli.data(), cli.id);
+            QVERIFY2(read.calls.empty() && !read.unreadable, c.fixture);
+        }
     }
 
     // FR-006: the start was recorded, then the counter could not be saved: nothing started, and nothing is named.

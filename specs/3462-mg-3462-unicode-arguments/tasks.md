@@ -30,3 +30,9 @@ T001 -> T002 -> T003 -> T004 -> T005 (T003 and T004 touch the same file and shar
 ## Implementation Strategy
 
 MVP is US1 (T001-T003); US2 adds two lines. One build and one test run cover both.
+
+## After the gate (2026-12-31, branch fix/night-small-1)
+
+The acceptance addition of 2026-12-25 in the ledger (song.mid unchanged after `--out` with a name that differs only in an accented
+letter) is step 2b of tests/cli/unicode_paths.cmake, and step 5 now compares the visual host's message, not only its exit code.
+Run by hand with programs built at feb33725d3; not run in a build of this branch yet.

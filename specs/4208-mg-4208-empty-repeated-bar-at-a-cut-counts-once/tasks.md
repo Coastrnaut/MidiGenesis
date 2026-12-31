@@ -24,7 +24,7 @@
 **Goal**: AC-3, SC-003, SC-004. **Independent test**: core.factory_seam_damage table and a planted fault.
 
 - [X] T009 [US2] Build mg_core_tests in the slot (build token, -j 5, --target mg_core_tests) and run `ctest -R "^core\.factory_(run|seam_damage)$"`; log in C:/GIT/MidiGenesis-tmp/mg4182-logs **Result**: gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log: core.factory_run #554 and core.factory_seam_damage #557 passed (reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv))
-- [ ] T010 [US2] Compare the damage table of tests/core_standalone/factory_seam_damage_check.cpp with MG-4182's (README of build-proto-1996e5c352); no "wrong" count may rise
+- [x] T010 (independent reader: yes, compared with 5a4c65af3e of MG-4182: no row changed, three rows added, each with 0 wrong; C:/GIT/MidiGenesis-tmp/closeout/reads-nightB4.md, block 4, kept as reads-nightB4-fixed-1230b.md, sha256 b6de9111fb, read at cd0451833d; gate 32 there, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4: core.factory_seam_damage no. 672 Passed) [US2] Compare the damage table of tests/core_standalone/factory_seam_damage_check.cpp with MG-4182's (README of build-proto-1996e5c352); no "wrong" count may rise
 - [ ] T011 [US2] Plant the fault "every repeated `BAR` taken" in src/ai/factory/factory_join.cpp, run core.factory_run, record that the AC-2 case fails, revert and rebuild
 
 ## Phase 4: Polish
@@ -54,5 +54,5 @@ MVP is US1 (T002..T008); US2 proves it does no harm. Writing only now: T009..T01
 ## Phase 5: Convergence
 
 - [ ] T014 Add held cases to tests/core_standalone/factory_run_check.cpp where the first of two equal `BAR` lines at the seam has an overlay or setting line under it (`SWELL`, `CC`) and no note line: held with "repeats a bar or goes back" per FR-003 (partial)
-- [ ] T015 Compare the damage table of core.factory_seam_damage (tests/core_standalone/factory_seam_damage_check.cpp kExpected) row by row with MG-4182's table and make the test fail when any "wrong" count is above MG-4182's (today it pins this rule's own counts only) per FR-006, SC-003 (partial)
+- [x] T015 (independent reader: yes, same comparison as T010; the test pins each row, so any rise is red; C:/GIT/MidiGenesis-tmp/closeout/reads-nightB4.md, block 4, kept as reads-nightB4-fixed-1230b.md, sha256 b6de9111fb, read at cd0451833d; gate 32 there, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4: core.factory_seam_damage no. 672 Passed) Compare the damage table of core.factory_seam_damage (tests/core_standalone/factory_seam_damage_check.cpp kExpected) row by row with MG-4182's table and make the test fail when any "wrong" count is above MG-4182's (today it pins this rule's own counts only) per FR-006, SC-003 (partial)
 - [ ] T016 Run the replay of w2063:001 and of the 87 continued songs of 2026-12-22 plus w391:001 and w740:001 outside the repository (T012) and record the counts and the MIDI comparison with research's file per SC-001, SC-002 (missing)

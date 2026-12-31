@@ -1,5 +1,8 @@
 # Tasks: Part edits do what they say (MG-4160)
 
+**Beside a tick**: "gate 32" is run 20261230T231236Z at cd0451833d (C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4), tests no. 1034, 5284 to 5286, 5303 to 5308, 5315 and 5371 Passed. "red logs" are the five planted runs of 2026-12-24, C:/GIT/MidiGenesis-tmp/group-logs/g11/plants/p4160-*-red.log, each red in the expected test. "night B4" is the independent reader's yes in C:/GIT/MidiGenesis-tmp/closeout/reads-nightB4.md, block 3 (kept as reads-nightB4-fixed-1230b.md, sha256 b6de9111fb), read at cd0451833d. Ticked by hand from that report on 2026-12-30.
+
+
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/cli.md
 **Tests**: required (brief: a test on the user's way per AC, each with its planted fault).
 **CTest regex**: `^(cli|mcp)\.mg4160\.` (plus the touched-area tests `^mgl\.arrange\.fill` and `^cli\.mgl_fill`).
@@ -40,7 +43,7 @@
 
 - [X] T010 Mode `same`: each of the 24 tests/fixtures/r6/main/songs/main-*.mgl compiled with no option and with `--seed-keys name` gives byte-identical MIDI
 - [X] T011 Register `cli.mg4160.{fill,rest,rename,same}` in tests/mgl/CMakeLists.txt
-- [ ] T012 Build `midigenesis` only after gate.lock is gone (token, -j 5); run `^cli\.mg4160\.|^mgl\.arrange\.fill|^cli\.mgl_fill|^core\.mgl_rename_stable` through the test pool; plant each fault once and record it caught
+- [x] T012 (gate 32; red logs; night B4) Build `midigenesis` only after gate.lock is gone (token, -j 5); run `^cli\.mg4160\.|^mgl\.arrange\.fill|^cli\.mgl_fill|^core\.mgl_rename_stable` through the test pool; plant each fault once and record it caught
 
 ## Dependencies
 
@@ -53,4 +56,4 @@ MVP = US1 (the fill fault). Then US2, US3, AC-4 check, one build, targeted tests
 
 ## Phase 7: Convergence
 
-- [ ] T014 Run `^(cli|mcp)\.mg4160\.|^mgl\.arrange\.fill|^cli\.mgl_fill|^core\.mgl_rename_stable` and the mgl usage-readme test from a77's q-try drop of integ/w1-batch-q-try, then plant the five faults of converge.md once each and record them caught, per SC-001..SC-004 (partial: written, not yet built or run)
+- [x] T014 (gate 32; red logs; night B4) Run `^(cli|mcp)\.mg4160\.|^mgl\.arrange\.fill|^cli\.mgl_fill|^core\.mgl_rename_stable` and the mgl usage-readme test from a77's q-try drop of integ/w1-batch-q-try, then plant the five faults of converge.md once each and record them caught, per SC-001..SC-004 (partial: written, not yet built or run)

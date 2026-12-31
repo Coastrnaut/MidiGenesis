@@ -1011,3 +1011,10 @@ mg_apply_flags(mgl_crlf_compile_equal_check)
 add_test(NAME mgl.crlf_compile_equal COMMAND mg_core_tests mgl_crlf_compile_equal_check "${MG_MGL_FX}/compile" "${MG_MGL_FX}/valid"
          "${MG_MGL_FX}/mg1979" "${PROJECT_SOURCE_DIR}/tests/r6/mgl/versions/docs")
 set_tests_properties(mgl.crlf_compile_equal PROPERTIES PASS_REGULAR_EXPRESSION "mgl_crlf_compile_equal_check: OK" TIMEOUT 600)
+# MG-2689: every grammar statement is shown by the model reference or on the recorded grammar-page-only list and described
+# by docs/mgl/grammar.md; four planted inputs are rejected.
+mg_test_program(mg_core_tests model_reference_statements_check "${CMAKE_CURRENT_LIST_DIR}/model_reference_statements_check.cpp")
+target_link_libraries(model_reference_statements_check PRIVATE mg_core)
+mg_apply_flags(model_reference_statements_check)
+add_test(NAME mgl.model_reference_statements COMMAND mg_core_tests model_reference_statements_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(mgl.model_reference_statements PROPERTIES PASS_REGULAR_EXPRESSION "mgl_model_reference_statements: OK" TIMEOUT 300)

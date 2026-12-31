@@ -7,6 +7,7 @@ ticked by hand from the implementer's own logs.
 
 - [ ] T001 Read how `studio critique` maps an error code to its exit status (src/cli/studio) and note the status
   `send.rights_record_failed` will get; write it here
+  Answer (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, list E, read at cd0451833d; box left open for a re-read): `send.rights_record_failed` has no line of its own in `exitCodeFor` (src/cli/studio/studio_core.cpp:166-291), so it ends with 3, a file error.
 
 ## Phase 2: User Story 1 - The record is kept before the send (P1)
 
@@ -33,7 +34,7 @@ ticked by hand from the implementer's own logs.
   T005 call's failure ignored; T003 red); never in the repository
 - [ ] T007 docs/cli/README.md:3812-3814: apply the proposed sentence only after the owner's yes (FR-005); record which in the converge
   table
-- [ ] T008 Run `ctest --preset agent-ninja-release -R "critique_local" -j 8` and the CLI suite through the test token; tick from that
+- [x] T008 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 4594 and the CLI tests Passed) Run `ctest --preset agent-ninja-release -R "critique_local" -j 8` and the CLI suite through the test token; tick from that
   log only; confirm nothing of MG-1171..1183, MG-4617 or MG-4618 is touched
 
 ## Dependencies

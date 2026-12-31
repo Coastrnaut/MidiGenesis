@@ -79,7 +79,7 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 
 - [x] T024 [US4] FR-012: in src/ai/consent/privacy.cpp give `replaceTerm` (:45-60, personal terms) its own boundary test,
   a letter or digit only, so `_` ends a word; leave `wordChar` (:43) and the alias pass (:216, :243-245) unchanged
-- [ ] T023 [US4] Check every caller of the consent preview (src/qt/payload.cpp:59, 79, 94 and their callers): each builds the preview with the request's song tracks, so the preview shows the safe form (FR-011); fix a caller on this route that passes none, list any other in research.md R5 row 17d
+- [x] T023 [US4] (a reading; independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-g34.md, part 4, sha256 dcea685408, read at fa8b25def2: a yes once research.md R5 row 17d names the batch check and the Claude Code preview; 3b270710fe did that in rows 17d and 22, and closeout/reads-g34b.md, sha256 c6da4c15e4, read at db82fdb4f3, says "T023 is a yes now"; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) Check every caller of the consent preview (src/qt/payload.cpp:59, 79, 94 and their callers): each builds the preview with the request's song tracks, so the preview shows the safe form (FR-011); fix a caller on this route that passes none, list any other in research.md R5 row 17d
 
 ## Phase 5c: After the outside reading for gate 14 (converge-4717-g14.md, 2026-12-28)
 

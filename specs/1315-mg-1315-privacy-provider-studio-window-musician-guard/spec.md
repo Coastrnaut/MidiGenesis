@@ -141,7 +141,7 @@ window test `test_synced_open_notice`.
   merely highlighting an item in the recent list opens nothing and warns about nothing. File > Open and the library
   open classic `.mgproj` files and bundles, which are not covered.
 - "Usable archive-export guidance" means naming the existing File > Export Portable Archive action (MG-353), which works
-  for song workspaces; the counterpart "Import Portable Archive as New Workspace" is named as the way back in.
+  for song workspaces. The notice does not name the way back in (File > Import Portable Archive as New Workspace...).
 - The new-song location check (composer quick start) keeps its own warnings unchanged.
 - No sync client is detected by asking the operating system; only path components are matched (as today).
 - This is not a provider or network feature: nothing is sent, no consent or budget is involved.

@@ -55,6 +55,7 @@ class TestMg1315SyncedOpenNotice : public QObject {
     Q_OBJECT
 private slots:
     void warnedOncePerSongPerSession();
+    void classicFileNotWarned();
 };
 
 void TestMg1315SyncedOpenNotice::warnedOncePerSongPerSession() {
@@ -125,6 +126,36 @@ void TestMg1315SyncedOpenNotice::warnedOncePerSongPerSession() {
     QCOMPARE(notes[0].count, std::uint64_t(1));
     QVERIFY2(notes[0].happened.find("'Dropbox' is a synchronised folder") != std::string::npos, notes[0].happened.c_str());
     wb->close();
+}
+
+// SC-004: a classic .mgproj file in the same synchronised folder opens without a warning: it is no live song database. The
+// song folder beside it, opened afterwards, is warned about, so the place itself does count.
+void TestMg1315SyncedOpenNotice::classicFileNotWarned() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    QVERIFY(QDir(d.path()).mkpath("OneDrive"));
+    const QString file = d.filePath("OneDrive/classic.mgproj");
+    Composition song;
+    song.title = "Classic";
+    QVERIFY(saveProject(file.toStdString(), song).ok());
+    MainWindow w(opts(d.path(), QString()));
+    w.show();
+    settle();
+    QSignalSpy opened(w.document(), &StudioDocument::projectOpened);
+    const auto st = w.openProject(file);
+    QVERIFY2(st.ok(), st ? "" : st.error().message.c_str());
+    settle();
+    QCOMPARE(opened.count(), 1);  // the signal that the warning listens to was sent
+    QVERIFY(!w.document()->attached());
+    QCOMPARE(int(locationNotices(w).size()), 0);
+    w.close();
+
+    MainWindow ws(opts(d.path(), d.filePath("OneDrive/Live.mgworkspace")));
+    ws.show();
+    settle();
+    QVERIFY(ws.document()->attached());
+    QCOMPARE(int(locationNotices(ws).size()), 1);
+    ws.close();
 }
 
 MG_QTEST_MAIN(test_mg1315_synced_open_notice, TestMg1315SyncedOpenNotice)

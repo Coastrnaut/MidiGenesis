@@ -14,13 +14,13 @@ description: "Task list for MG-5340: the description says at which lengths a cli
 
 **Goal**: FR-001 to FR-004. **Independent test**: `test_narrative_energy`
 
-- [ ] T001 [US1] Test first, in `tests/unit/test_narrative_energy.cpp`: every length from 4 to 64 bars with two and with three climaxes; a step is missing only at 4 (two) and at 4 to 8 and 10 (three), and the description says these lengths (SC-001)
-- [ ] T002 [US1] The new description in `src/generators/narrative_energy.cpp`
-- [ ] T003 [US1] The amendment `specs/245-mg-245-narrative-energy-planning/amendments/001.md`
+- [x] T001 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: test_narrative_energy no. 1403 Passed) Test first, in `tests/unit/test_narrative_energy.cpp`: every length from 4 to 64 bars with two and with three climaxes; a step is missing only at 4 (two) and at 4 to 8 and 10 (three), and the description says these lengths (SC-001)
+- [x] T002 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: narrative_energy.cpp:300; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: test_narrative_energy no. 1403 Passed) The new description in `src/generators/narrative_energy.cpp`
+- [x] T003 [US1] (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: the amendment names ruling 532) The amendment `specs/245-mg-245-narrative-energy-planning/amendments/001.md`
 
 ## Phase 2: Polish
 
-- [ ] T004 Renew the generated `tests/resources/generated/reference/catalog/strategies.md`: only the line with this description may change. The lead does this after the build
+- [x] T004 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: strategies.md:542, fingerprint unchanged; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: test_catalog no. 1295 Passed) Renew the generated `tests/resources/generated/reference/catalog/strategies.md`: only the line with this description may change. The lead does this after the build
 - [ ] T005 Build and run the tests of quickstart.md: red on the test commit, green at the tip (SC-002). Whoever builds the branch does this
 
 ## Dependencies

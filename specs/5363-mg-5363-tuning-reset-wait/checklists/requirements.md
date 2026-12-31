@@ -28,5 +28,5 @@ The boxes are open: a reader who didn't write the spec ticks them.
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [x] Feature meets measurable outcomes defined in Success Criteria (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: backlog.cap_0501.ac01 no. 774, mgl.tuning_table.* nos. 5156-5158 Passed)
 - [x] No implementation details leak into specification

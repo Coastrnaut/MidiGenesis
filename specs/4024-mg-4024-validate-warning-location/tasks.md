@@ -1,16 +1,18 @@
 # Tasks: validation warnings say where they are (MG-4024)
 
+**Beside a tick**: "gate 32" is run 20261230T231236Z at cd0451833d (C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4), tests no. 793 to 796 and 870 Passed. "night B4" is the independent reader's yes in C:/GIT/MidiGenesis-tmp/closeout/reads-nightB4.md, block 3 (kept as reads-nightB4-fixed-1230b.md, sha256 b6de9111fb), read at cd0451833d. Ticked by hand from that report on 2026-12-30.
+
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [data-model.md](data-model.md), [contracts/warning-place.md](contracts/warning-place.md)
 
 **Tests**: asked for by the ledger (`mgl.validate.warning_bar_tick_line`).
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm on the current commit that no warning has a bar and a tick, for a text plan and a JSON plan, and whether the AI in the studio is given answers of `mgl.validate`; note both in specs/4024-mg-4024-validate-warning-location/research.md
+- [x] T001 (night B4: noted in research.md R1 and R7) Confirm on the current commit that no warning has a bar and a tick, for a text plan and a JSON plan, and whether the AI in the studio is given answers of `mgl.validate`; note both in specs/4024-mg-4024-validate-warning-location/research.md
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add the optional place to include/midigenesis/mgl/diagnostic.h and to the lint finding in src/mgl/lint.cpp with the fields and rules of data-model.md: "`song_bar`: 1 or more, 0 for a pickup; absent with a `bar_reason`", "`places`: 1 or more when `song_bar` is there", `lane`, `section`, `section_bar`, `bar_reason` one of `whole_song`, `not_played`, `plan_has_errors`, `list_cut`, `line_reason` one of `json_plan`, `list_cut`, and "names: kind `theme` or `harmony`, name, `own_bar`; only when the message counts that one's bars"
+- [x] T002 (gate 32; night B4) Add the optional place to include/midigenesis/mgl/diagnostic.h and to the lint finding in src/mgl/lint.cpp with the fields and rules of data-model.md: "`song_bar`: 1 or more, 0 for a pickup; absent with a `bar_reason`", "`places`: 1 or more when `song_bar` is there", `lane`, `section`, `section_bar`, `bar_reason` one of `whole_song`, `not_played`, `plan_has_errors`, `list_cut`, `line_reason` one of `json_plan`, `list_cut`, and "names: kind `theme` or `harmony`, name, `own_bar`; only when the message counts that one's bars"
 
 ## Phase 3: User Story 1 - I jump from a warning to the bar (P1)
 
@@ -18,8 +20,8 @@
 
 - [ ] T003 [US1] Test `mgl.validate.warning_bar_tick_line` in tests/core_standalone/mg4024_warning_place_check.cpp with the two tables of the plan: a row for each warning code and lint rule that a plan check can give, and a reasoned line for each other one (FR-001, FR-002, FR-004, FR-008, SC-001) [planted: only a JSON path; bar counted in the section; a warning without its token's line; `places` always 1; a theme note that clashes twice says 1; the brief's warning without its line of today; last place first; a new code in neither table; a code that the registry calls an error is given as a warning and stands nowhere]. Severity comes from the finding. One case has two clashes of the same theme note. The four waiting lines of the plan are in from the start; a line without its code isn't red (FR-008)
 - [ ] T012 [US1] Test `core.mg4024.named_bar_is_the_place` in the same file: every message that names a bar of the song has that bar, and `lint.theme.barline_crossing` and `mgl.harm.cadence_mismatch` have the song bar and name the theme or harmony with its bar (FR-009) [planted: a message on bar 7 gives the start of its track; bar 3 of a theme is given as song bar 3; the harmony isn't named]; hand the tick over at these sites, among them src/mgl/lint.cpp and the cadence check of the harmony
-- [ ] T004 [US1] Write src/mgl/warning_place.cpp and call it in src/mgl/editor.cpp for both lists, and in src/cli/mgl_cli.cpp after the `--brief` checks and for lint findings; a place that is there stays
-- [ ] T005 [US1] Compare the given bars with the exported song of the example plan in tests/core_standalone/mg4024_warning_place_check.cpp, with a metre change and a pickup (SC-002)
+- [x] T004 (gate 32; night B4) [US1] Write src/mgl/warning_place.cpp and call it in src/mgl/editor.cpp for both lists, and in src/cli/mgl_cli.cpp after the `--brief` checks and for lint findings; a place that is there stays
+- [x] T005 (gate 32; night B4) [US1] Compare the given bars with the exported song of the example plan in tests/core_standalone/mg4024_warning_place_check.cpp, with a metre change and a pickup (SC-002)
 
 ## Phase 4: User Story 2 - Nothing is guessed (P1)
 
@@ -37,8 +39,8 @@
 ## Phase 6: Polish
 
 - [ ] T009 Test in tests/core_standalone/mg4024_warning_place_check.cpp that repair texts of the kept plans keep their bytes (FR-006, SC-003) [planted: the place is written into the message]
-- [ ] T010 [P] Describe the place in docs/mgl/grammar.md
-- [ ] T011 Run the targeted tests and the part's user-path test through the real binary
+- [x] T010 (night B4: grammar.md:464-486) [P] Describe the place in docs/mgl/grammar.md
+- [x] T011 (gate 32; night B4) Run the targeted tests and the part's user-path test through the real binary
 
 ## Dependencies
 

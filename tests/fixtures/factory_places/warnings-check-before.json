@@ -1,0 +1,47 @@
+{
+ "command": "chart check",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "accepted": true,
+  "counts": {
+   "error": 0,
+   "note": 1,
+   "warning": 0
+  },
+  "dialect": "funk",
+  "findings": [
+   {
+    "code": "chart.note.empty_bars",
+    "col": 0,
+    "end_col": 0,
+    "excerpt": "",
+    "line": 0,
+    "message": "section \"Verse\": no notes start in bar 4 (fine if meant)",
+    "phase": "expand",
+    "severity": "note"
+   }
+  ],
+  "findings_total": 1,
+  "range": "unassessed",
+  "rules": "mgchart-check/16",
+  "schema": "mg.chart.check/1",
+  "summary": {
+   "bars": 8,
+   "finished": true,
+   "lanes_used": [
+    "KICK",
+    "PERC",
+    "BASS",
+    "LEAD"
+   ],
+   "patterns": 4,
+   "sections": 1
+  },
+  "timing": "mgchart-timing/1"
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

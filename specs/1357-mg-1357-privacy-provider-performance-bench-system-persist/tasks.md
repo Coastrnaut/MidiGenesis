@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1357-mg-1357-privacy-provider-performance-bench-system-persist/RESUME.md
+- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1357-mg-1357-privacy-provider-performance-bench-system-persist/RESUME.md Waived by amendments/001.md (ruling 573).
 
 ## Phase 2: Foundational
 
@@ -25,21 +25,21 @@
 - [X] T007 [US1] In src/qt/llm.cpp `plainHttpGet`: `connectMs` on `QTcpSocket::connected`, `firstByteMs` on the first `readyRead`; same clamping
 - [X] T008 [US1] In src/qt/claude.cpp, inside `scrub` when `handedOver` is true, copy `res.connectMs`/`res.firstByteMs` into `transportConnectMs`/`transportFirstByteMs` (capture the transport result after `guardedPostJson`); same in the compatible adapter in src/qt/llm.cpp next to `last_.elapsedMs = res.elapsedMs`
 - [X] T009 [US1] In src/ai/consent/audit.cpp `RecordingProvider::send`: `rec.connectMs = r.transportConnectMs; rec.firstByteMs = r.transportFirstByteMs;`; `auditToJson` writes `connect_ms`/`first_byte_ms` only when set; `auditFromJson` reads them only when they are numbers; `requestHash`, `responseHash`, `requestSchemaHash` untouched
-- [ ] T010 [US1] Create tests/qt/test_provider_transport_timing.cpp (QtTest; fake keys; chains from the provider factory, as tests/qt/test_provider_latency.cpp): `slowFirstByteClaude` and `slowFirstByteCompatible` (firstByteDelayMs 400 → connect_ms < 400, first_byte_ms >= 400, latency_ms >= first_byte_ms in the audit JSON); `slowStreamClaude` (chunks with chunkIntervalMs so the stream lasts >= 400 ms → first_byte_ms < 400, latency_ms >= 400); `plantTotalOnlyFails` (a test decorator that clears both response fields before the audit wrapper; the helper that checks a record must report "connect_ms missing" for it)
+- [x] T010 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: test_provider_transport_timing no. 1545 Passed: refusedAndMockHaveNone, olderAuditRoundTrip, timeoutBeforeFirstByte, hashesUnchanged) Create tests/qt/test_provider_transport_timing.cpp (QtTest; fake keys; chains from the provider factory, as tests/qt/test_provider_latency.cpp): `slowFirstByteClaude` and `slowFirstByteCompatible` (firstByteDelayMs 400 → connect_ms < 400, first_byte_ms >= 400, latency_ms >= first_byte_ms in the audit JSON); `slowStreamClaude` (chunks with chunkIntervalMs so the stream lasts >= 400 ms → first_byte_ms < 400, latency_ms >= 400); `plantTotalOnlyFails` (a test decorator that clears both response fields before the audit wrapper; the helper that checks a record must report "connect_ms missing" for it)
 
 ## Phase 4: User Story 2 - records without a network call stay as they were (P2)
 
 **Independent test**: cases `refusedHasNone`, `mockHasNone`, `olderAuditRoundTrip`, `timeoutBeforeFirstByte`
 
-- [ ] T011 [US2] In tests/qt/test_provider_transport_timing.cpp: `refusedHasNone` (no consent, and a policy refusal of https://203.0.113.1, both refused before any connection → neither field); `mockHasNone` (mock provider → neither field); `olderAuditRoundTrip` (tests/fixtures/r6/e13/mock-session-audit.json read and written again → identical bytes); `timeoutBeforeFirstByte` (`silent` mock server with a short timeout → connect_ms present, first_byte_ms absent); `hashesUnchanged` (the same planted call with and without the two fields stripped gives equal `request_hash`, `response_hash` and `schema_hash`, FR-009)
+- [x] T011 [US2] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: test_provider_transport_timing no. 1545 Passed) In tests/qt/test_provider_transport_timing.cpp: `refusedHasNone` (no consent, and a policy refusal of https://203.0.113.1, both refused before any connection → neither field); `mockHasNone` (mock provider → neither field); `olderAuditRoundTrip` (tests/fixtures/r6/e13/mock-session-audit.json read and written again → identical bytes); `timeoutBeforeFirstByte` (`silent` mock server with a short timeout → connect_ms present, first_byte_ms absent); `hashesUnchanged` (the same planted call with and without the two fields stripped gives equal `request_hash`, `response_hash` and `schema_hash`, FR-009)
 
 ## Phase 5: Polish & Cross-Cutting
 
 - [X] T012 Add `connect_ms`, `first_byte_ms` with one sentence each to the `kAuditRecordOptionalFields` row of docs/guides/privacy-security.md; run `docs.audit_fields` and `docs.guide_audit_facts*`
 - [X] T013 Register in tests/qt/CMakeLists.txt beside `backlog.cap_0070.ac01_*`: `add_test(NAME backlog.cap_0071.ac01_record_time_first_byte_separately COMMAND mg_qt_tests test_provider_transport_timing)` with `TIMEOUT 300` and the neighbours' ENVIRONMENT line plus `;MG_NO_LIVE_CALLS=1`; re-run `cmake --preset windows-msvc-ninja`
 - [X] T014 Update tests/core_standalone/provider_ops_check.cpp only if it lists optional fields by hand (it reads `kAuditRecordOptionalFields`); run `core.provider_ops`
-- [ ] T015 Confirm no interface-index change (no CLI, MCP, schema literal or studio action) with the interface index in `-DMODE=check` ("0 defects"); if the new QtTest is not covered by the existing honesty rules, add a reviewed entry to tests/r6/end_user_paths/honesty-reasons.json
-- [ ] T016 Build through the build token and run the regex above through the test token; record results in RESUME.md
+- [x] T015 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 877 and 4629 Passed) Confirm no interface-index change (no CLI, MCP, schema literal or studio action) with the interface index in `-DMODE=check` ("0 defects"); if the new QtTest is not covered by the existing honesty rules, add a reviewed entry to tests/r6/end_user_paths/honesty-reasons.json
+- [x] T016 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: backlog.cap_0071.ac01 no. 2225 and no. 1545 Passed; the record is that report) Build through the build token and run the regex above through the test token; record results in RESUME.md
 
 ## Dependencies
 
@@ -53,7 +53,7 @@ the gate.
 
 ## Phase 6: Convergence
 
-- [ ] T017 Add the case `plantTotalOnlyFails` (a decorator that clears both response fields before the audit wrapper) to tests/qt/test_provider_transport_timing.cpp, per FR-008 and SC-004 (partial)
-- [ ] T018 Add the policy-refusal case (https://203.0.113.1, 0 connections, neither field), per FR-004 (partial)
-- [ ] T019 Compare the hashes of two real calls in `hashesUnchanged`, one with the two fields stripped before the audit wrapper, so that the test can fail, per FR-009 (partial)
-- [ ] T020 Record in the spec that the older-audit check compares the second pass with the first, not with the file, and why, per FR-004 and SC-003 (partial)
+- [x] T017 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: the test's line 238; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 1545 Passed) Add the case `plantTotalOnlyFails` (a decorator that clears both response fields before the audit wrapper) to tests/qt/test_provider_transport_timing.cpp, per FR-008 and SC-004 (partial)
+- [x] T018 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: the test's line 224; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 1545 Passed) Add the policy-refusal case (https://203.0.113.1, 0 connections, neither field), per FR-004 (partial)
+- [x] T019 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: the test's lines 279-298; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 1545 Passed) Compare the hashes of two real calls in `hashesUnchanged`, one with the two fields stripped before the audit wrapper, so that the test can fail, per FR-009 (partial)
+- [x] T020 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: spec.md FR-004, lines 112-113) Record in the spec that the older-audit check compares the second pass with the first, not with the file, and why, per FR-004 and SC-003 (partial)

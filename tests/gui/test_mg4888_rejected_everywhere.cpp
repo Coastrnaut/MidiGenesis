@@ -196,6 +196,7 @@ private slots:
     void withdrawn();
     void damagedRecord();
     void acceptedAfterRestore();
+    void acceptedWhenPromoted();
 };
 
 void TestMg4888RejectedEverywhere::rejectedByCommand() {
@@ -326,6 +327,32 @@ void TestMg4888RejectedEverywhere::acceptedAfterRestore() {
     QVERIFY2(accept.code == 0, (accept.out + accept.err).c_str());
     QVERIFY(headOf(s.dir) != s.head);
     QCOMPARE(QString::fromStdString(listed(s)["state"].asString()), QStringLiteral("accepted"));
+}
+
+// MG-4112 AC-3 (every way of promoting): a proposal promoted by `studio branch promote`, `midigenesis_ws promote --apply` or the
+// assistant's song.promote is listed as accepted, with the version that took it. The song still has its plan.
+void TestMg4888RejectedEverywhere::acceptedWhenPromoted() {
+    for (const std::string door : {"studio branch promote", "midigenesis_ws promote", "song.promote"}) {
+        QTemporaryDir tmp;
+        Song s;
+        QString why;
+        QVERIFY2(makeSong(u8(tmp.filePath("song")), s, &why), qPrintable(why));
+        QCOMPARE(QString::fromStdString(listed(s)["state"].asString()), QStringLiteral("staged"));
+        if (door == "song.promote") {
+            const std::string a = mcpPromote(s, true);
+            QVERIFY2(a.find("\"isError\":false") != std::string::npos, a.c_str());
+        } else {
+            const std::string base = wsPromote(s).json()["target"]["token"].asString();  // from the preview, as a person takes it
+            const Out o = door == "studio branch promote"
+                              ? branchPromote(s, false)
+                              : runWs({"promote", s.dir, "--into", "main", "--candidate", s.proposal, "--hash", s.hash, "--base", base, "--apply", "--json"});
+            QVERIFY2(o.code == 0, (door + ": " + o.out + o.err).c_str());
+        }
+        const std::string now = headOf(s.dir);
+        QVERIFY2(now != s.head, door.c_str());
+        QVERIFY2(listed(s)["state"].asString() == "accepted", (door + ": " + listed(s).dump()).c_str());
+        QCOMPARE(QString::fromStdString(listed(s)["accepted_revision"].asString()), QString::fromStdString(now));
+    }
 }
 
 MG_QTEST_MAIN(test_mg4888_rejected_everywhere, TestMg4888RejectedEverywhere)
