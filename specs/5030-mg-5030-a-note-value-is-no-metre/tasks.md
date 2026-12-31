@@ -28,7 +28,7 @@ None: reading number 4 comes with MG-4310 (its T002, T003).
 
 ## Phase 5: Polish
 
-- [ ] T004 Planted fault: leave out the question to `oneBeatMetreAt` in src/ai/ai.cpp; `core.metre_words_read` and `cli.metre_words` must turn red; note the log in plan.md "Results"
+- [x] T004 (independent reader, by reading, the fault was not run: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 5776 and 5781 Passed. Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.) Planted fault: leave out the question to `oneBeatMetreAt` in src/ai/ai.cpp; `core.metre_words_read` and `cli.metre_words` must turn red; note the log in plan.md "Results"
 - [x] T005 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, last section, sha256 6197395896, read at 2a09e6ba67: plan.md "Results" names the log, the count of 65 is right) Run `metre_words|prompt_` and note the log in plan.md
 
 ## Dependencies
