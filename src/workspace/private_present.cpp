@@ -336,6 +336,8 @@ std::string privateMarkNotice(const EarlierSends& all) {
         text += ", so sends may be missing here.";
     }
     if (all.noFolder) text += " This song has no song folder, so sends of it aren't recorded under its name.";
+    if (all.noFolder && all.lastLocal)
+        text += " Requests to a model on this computer are recorded for all such songs together; the last one: " + all.lastLocal->at + " to " + all.lastLocal->to + ".";
     if (all.otherStudios) text += " The records of a studio that was started with --profile aren't read here, so sends may be missing here.";
     if (sends.empty() && all.damagedLines == 0 && all.unread.empty() && !all.noFolder && !all.otherStudios) text += " No earlier send of this song is recorded.";
     return text;

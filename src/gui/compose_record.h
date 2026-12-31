@@ -7,8 +7,11 @@
 //   compose-calls/running/<12 hex>/workspace.lock   a window that is running
 //   compose-calls-begun.txt                         there were entries, so a record that is gone or empty isn't a first time
 // Every call opens its own connection and may come from any thread. Nothing here sends anything.
+// MG-4878: the requests of the composer session to a model on this computer stand in it too (kLocalRole). They cost nothing, so they never
+// wait for the record; after a crash the next start says that an answer may have been lost.
 #include <QString>
 #include <atomic>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -36,7 +39,8 @@ public:
     };
     struct Requests {
         Look record;
-        std::vector<Request> all;  // the oldest first
+        std::vector<Request> all;    // the oldest first
+        std::vector<Request> local;  // MG-4878: of kLocalRole, never in `all`; only from unfinished()
         bool complete = false;     // the whole record could be read
     };
     struct NewCount {
@@ -55,6 +59,13 @@ public:
     Status ready() const;  // Ok when a request could be entered now; otherwise compose.record_* with the sentence for the person
     // For ProviderChainOptions::persistentBudget. The port and the window own this record together.
     std::shared_ptr<ws::ProviderBudgetPort> port(ws::BudgetLimitValues recordOnly);
+    // MG-4878: the same for a request that must go in any case. What can't be entered is told once (`notNoted`, from any thread, with the
+    // place that is in the way), and the caller gets a row that stands nowhere.
+    static constexpr const char* kLocalRole = "composer_session";
+    std::shared_ptr<ws::ProviderBudgetPort> localPort(ws::BudgetLimitValues recordOnly, std::function<void(const QString&)> notNoted);
+    // No answer of this window waits for a decision any more, so none can be lost.
+    void noteAnswersDecided();
+    std::optional<Request> lastLocal() const;  // the newest one of all studios; nothing also when the record can't be read
     std::string lastRefusal() const;  // why this window's last entry failed; "" after an entry
 
     // The start of the studio: settles what studios that have ended left open, and lists what the person hasn't been told.
@@ -67,10 +78,11 @@ public:
 
 private:
     class Port;
+    class LocalPort;
     using Store = std::unique_ptr<ws::SqliteWorkspaceStore>;
     using Lock = std::unique_ptr<ws::ProjectLock>;
     // The only two places here that open a store or take a lock (rule workspace-open-hosts-only). Neither takes a path, so no song can be opened.
-    Result<Store> openStore(bool readOnly, bool checkOnly = false) const;  // file_, always
+    Result<Store> openStore(bool readOnly, bool checkOnly = false, int waitMs = 0) const;  // file_, always; 0 = 5 s
     // Tried for `waitMs`: the record's lock, or with `studio`, the period of a studio, that studio's sign of life. No lock: held by another
     // one. An error: the folder or its lock file can't be used.
     Result<Lock> takeLock(const std::optional<std::string>& studio, int waitMs) const;
@@ -78,6 +90,7 @@ private:
     Result<ws::ProviderAttemptRecord> markDispatched(const ws::ProviderAttemptId& id);
     Result<ws::ProviderAttemptRecord> settle(const ws::ProviderAttemptId& id, const ws::Settlement& s);
 
+    void putRefusalBack(const std::string& text);
     std::optional<Look> holdSignOfLife();  // nothing = held
     std::optional<Look> takeRecordLock(Lock& lock) const;
     Result<ws::ProviderAttemptRecord> enter(const ws::ReservationRequest& request, const ws::BudgetLimitValues& recordOnly);
@@ -89,6 +102,8 @@ private:
 
     const QString app_, folder_, file_, sign_;
     const std::string period_;
+    std::atomic<bool> localWaits_{false};  // MG-4878: a local request was entered since the last noteAnswersDecided()
+    std::atomic<bool> localToldOnce_{false};
     std::atomic<bool> entered_{false};  // this window made an entry, so the record can't be new any more
     mutable std::mutex m_;              // the members below, and one write at a time
     std::unique_ptr<ws::ProjectLock> signOfLife_;

@@ -596,6 +596,7 @@ ws::EarlierSends StudioDocument::earlierSends() const {
     if (!ws_) {
         ws::EarlierSends none;
         none.noFolder = true;
+        if (lastLocalSend_) none.lastLocal = lastLocalSend_();
         return none;
     }
     return ws::earlierSends(ws_->service->store(), ws_->dir.toStdString(), studioDataFolder_.toStdString());
