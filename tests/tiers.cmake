@@ -124,6 +124,13 @@ function(_mg_tiers_apply)
                 message(SEND_ERROR "tiers: ${t}: the label paid is refused; paid runs are never tests")
                 continue()
             endif()
+            # MG-1622: an agent-session marker in the shell that runs ctest (an agent's own terminal) never reaches a test,
+            # so every test sees the same caller wherever it runs; a test that sets a marker itself keeps it.
+            get_property(env TEST "${t}" DIRECTORY "${d}" PROPERTY ENVIRONMENT)
+            if(NOT env MATCHES "(MIDIGENESIS_AGENT_SESSION|CLAUDECODE|CODEX_SANDBOX)=")
+                set_property(TEST "${t}" DIRECTORY "${d}" APPEND PROPERTY ENVIRONMENT_MODIFICATION
+                             "MIDIGENESIS_AGENT_SESSION=unset:" "CLAUDECODE=unset:" "CODEX_SANDBOX=unset:")
+            endif()
             mg_gate_scope("${t}" scope)
             if(scope STREQUAL "unlisted")
                 message(SEND_ERROR "tiers: ${t}: a governance or docs test on no list of tests/gate_scope.cmake; add it to "
