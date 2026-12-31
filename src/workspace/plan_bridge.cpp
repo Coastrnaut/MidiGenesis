@@ -3,7 +3,10 @@
 #include "midigenesis/workspace/plan_bridge.h"
 
 #include <algorithm>
+#include <iterator>
+#include <map>
 #include <optional>
+#include <set>
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/private_marks.h"
@@ -16,6 +19,7 @@
 #include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/merge_numbers.h"
 #include "midigenesis/workspace/provider_audit.h"
@@ -276,15 +280,23 @@ std::optional<std::string> DraftBundle::get(std::string_view key) const {
     return it->second;
 }
 
+bool typedText(const DraftBundle& bundle) {
+    return std::any_of(bundle.all().begin(), bundle.all().end(), [](const auto& t) { return t.first != "session.view"; });
+}
+
 Result<StoredDrafts> storedDrafts(WorkspaceService& service, std::string_view branch) {
     StoredDrafts out;
-    std::size_t looked = 0;
+    std::optional<StoredDrafts> mark;      // the newest bundle without typed text: the answer when no older record has any
+    std::optional<std::string> passed;     // the drafts of the last one passed over
+    std::size_t looked = 0, different = 0;
     for (std::size_t limit = 64;; limit *= 8) {
         auto list = service.draftCheckpoints(branch, limit);
         if (!list.ok()) return list.error();
         const auto& records = list.value();
         for (; looked < records.size(); ++looked) {
             const CheckpointRecord& r = records[looked];
+            if (mark && r.draftHash == passed) continue;
+            if (mark && ++different > kTextRowLimit) return std::move(*mark);
             auto text = service.draftOf(r);
             // Only the content of this one checkpoint is passed over; any other read error is an error.
             if (!text.ok() && !isDamageCode(text.error().code)) return text.error();
@@ -297,10 +309,129 @@ Result<StoredDrafts> storedDrafts(WorkspaceService& service, std::string_view br
             out.record = r;
             out.first = r;
             for (std::size_t i = looked + 1; i < records.size() && records[i].draftHash == r.draftHash; ++i) out.first = records[i];
-            return out;
+            if (typedText(out.bundle)) {
+                out.underStartMark = mark.has_value();
+                return out;
+            }
+            if (!mark) mark = out;
+            passed = r.draftHash;
         }
-        if (records.size() < limit) return out;
+        if (records.size() < limit) return mark ? std::move(*mark) : out;
     }
+}
+
+Result<std::map<std::string, CheckpointRecord>> firstRecords(WorkspaceService& service, std::string_view branch, const StoredDrafts& stored) {
+    std::map<std::string, CheckpointRecord> first;
+    if (!stored.record) return first;
+    std::set<std::string> open;  // keys whose row goes on
+    for (const auto& [key, text] : stored.bundle.all()) {
+        first.emplace(key, *stored.record);
+        open.insert(key);
+    }
+    bool reached = false;
+    std::size_t looked = 0, different = 0;
+    std::optional<std::string> hash = stored.record->draftHash;  // of the last draft that was read
+    std::optional<std::string> blank;                            // of the last one without typed text (MG-5220)
+    for (std::size_t limit = 64; !open.empty(); limit *= 8) {
+        auto list = service.draftCheckpoints(branch, limit);
+        if (!list.ok()) return list.error();
+        const auto& records = list.value();
+        for (; looked < records.size() && !open.empty(); ++looked) {
+            const CheckpointRecord& r = records[looked];
+            if (!reached) {
+                reached = r.id == stored.record->id;
+                continue;
+            }
+            if (r.draftHash == blank) continue;
+            if (r.draftHash != hash) {
+                if (++different > kTextRowLimit) return first;
+                auto text = service.draftOf(r);
+                if (!text.ok() && !isDamageCode(text.error().code)) return text.error();
+                auto bundle = text.ok() ? DraftBundle::parse(text.value()) : Result<DraftBundle>(text.error());
+                if (!bundle.ok()) continue;
+                if (!typedText(bundle.value())) {
+                    blank = r.draftHash;
+                    continue;
+                }
+                hash = r.draftHash;
+                for (auto key = open.begin(); key != open.end();)
+                    key = bundle->get(*key) == stored.bundle.get(*key) ? std::next(key) : open.erase(key);
+            }
+            for (const auto& key : open) first.insert_or_assign(key, r);
+        }
+        if (records.size() < limit) break;
+    }
+    return first;
+}
+
+namespace {
+
+// True when the head of the branch, or a version before it back to `since`, stores exactly the plan of `source`. The plan is read
+// from the text as compilePlan reads it, and compared by the hash under which a version stores its plan: no version is read.
+Result<bool> planWasApplied(WorkspaceService& service, const std::string& source, const CheckpointRecord& since, std::size_t maxVersions) {
+    auto typed = mgl::parseAny(source);
+    if (!typed.ok()) return false;
+    const bool madePrivate = typed.document->privateText;
+    typed.document->privateText = false;
+    const auto printed = mgl::formatText(*typed.document);
+    if (!printed.ok()) return false;
+    const auto stored = mgl::parseText(*printed.text);
+    if (!stored.ok()) return false;
+    if (madePrivate) {  // no version stores this mark; the song's own marks say it (MG-4340)
+        auto song = service.snapshot(since.branch.str());
+        if (!song.ok()) {
+            if (isDamageCode(song.error().code)) return false;
+            return song.error();
+        }
+        if (!hasPrivateMarks(song->envelope.score)) return false;
+    }
+    const std::string plan = contentHash(BlobKind::Plan, mgl::toJson(*stored.document).dump());
+    auto reader = service.store().read();
+    if (!reader.ok()) return reader.error();
+    auto branches = reader.value()->branches();
+    if (!branches.ok()) return branches.error();
+    std::optional<RevisionId> at;
+    for (const auto& b : branches.value())
+        if (b.id == since.branch) at = b.head;
+    for (std::size_t looked = 0; at && looked < maxVersions; ++looked) {
+        auto version = reader.value()->revision(*at);
+        if (!version.ok()) return version.error();
+        if (!version.value()) return false;
+        if (version.value()->planHash == plan) return true;
+        if (*at == since.revision || version.value()->parents.empty()) return false;
+        at = version.value()->parents.front();
+    }
+    return false;
+}
+
+}  // namespace
+
+Result<RestoredTexts> restoredTexts(WorkspaceService& service, std::string_view branch, std::size_t maxVersions) {
+    constexpr const char* kPlanText = "mgl.source";
+    auto stored = storedDrafts(service, branch);
+    if (!stored.ok()) return stored.error();
+    RestoredTexts out;
+    const auto plan = stored->bundle.get(kPlanText);
+    if (!stored->record || (!stored->underStartMark && (!plan || plan->empty()))) return out;
+    StoredDrafts asked = stored.value();
+    if (!asked.underStartMark) {  // only the song text's row is needed: don't read back for the others at every opening
+        asked.bundle = DraftBundle{};
+        if (auto s = asked.bundle.set(kPlanText, *plan); !s.ok()) return s.error();
+    }
+    auto first = firstRecords(service, branch, asked);
+    if (!first.ok()) return first.error();
+    if (plan && !plan->empty()) {
+        auto applied = planWasApplied(service, *plan, first->at(kPlanText), maxVersions);
+        if (!applied.ok()) return applied.error();
+        out.planApplied = applied.value();
+    }
+    if (!stored->underStartMark) return out;
+    for (const auto& [key, text] : stored->bundle.all()) {
+        if (key == "session.view" || text.empty() || (key == kPlanText && out.planApplied)) continue;
+        out.broughtBack.push_back(key);
+        out.savedAt = std::max(out.savedAt, first->at(key).createdAt, [](const UtcTime& a, const UtcTime& b) { return a.ms < b.ms; });
+    }
+    return out;
 }
 
 Result<DraftBundle> latestDrafts(WorkspaceService& service, std::string_view branch) {

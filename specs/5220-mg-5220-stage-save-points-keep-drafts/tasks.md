@@ -12,7 +12,7 @@
 
 ## Phase 2: Foundation
 
-- [ ] T002 `firstRecords` and `kTextRowLimit` in `include/midigenesis/workspace/plan_bridge.h` and `src/workspace/plan_bridge.cpp`, word for word from the MG-2454 line (FR-006, FR-009, FR-011)
+- [ ] T002 `firstRecords` and `kTextRowLimit` in `include/midigenesis/workspace/plan_bridge.h` and `src/workspace/plan_bridge.cpp`, from the MG-2454 line, with the rule that a record without typed text doesn't break a row (FR-006, FR-009, FR-011)
 
 ## Phase 3: User Story 1 - An AI session saves a stage, and nothing typed is lost (P1)
 

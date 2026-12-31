@@ -103,7 +103,10 @@ private:
 };
 
 // MG-4387 (contract specs/4387-mg-4387-drafts-survive-a-stop-after-pause/contracts/record-of-the-run.md): the drafts of the newest
-// checkpoint of `branch` whose drafts can be read. A checkpoint without drafts hides nothing; an empty bundle is a readable one.
+// checkpoint of `branch` whose drafts can be read. A checkpoint without drafts hides nothing, nor does a bundle without typed text
+// (MG-5220): the window never takes a key away, so an emptied text keeps its key, and a bundle without one is the start mark of a
+// window that found no text.
+bool typedText(const DraftBundle& bundle);  // any key but "session.view", which the window writes by itself
 struct UnreadableDraft {
     CheckpointRecord record;
     Error why;  // ws.blob.* damaged, ws.draft.* not a draft bundle
@@ -113,9 +116,24 @@ struct StoredDrafts {
     std::optional<CheckpointRecord> record;    // where `bundle` stands; empty when the branch has none
     std::optional<CheckpointRecord> first;     // the first of the unbroken row of checkpoints with the same drafts up to `record`
     std::vector<UnreadableDraft> unreadable;   // newer than `record`; newest first
+    bool underStartMark = false;               // MG-5220: a newer record has a bundle without typed text
 };
 // Errors: service/store errors, except those about the content of one checkpoint.
 Result<StoredDrafts> storedDrafts(WorkspaceService& service, std::string_view branch);
+// MG-2454: for each key of `stored.bundle` the record that stored that text first: the oldest of the unbroken row of records
+// that hold the same text under the key. Storing it again (Resume, a stage, a close, another key's change) doesn't change it.
+// Records without drafts or typed text, or with drafts that can't be read, don't break a row. At most kTextRowLimit different drafts are read.
+inline constexpr std::size_t kTextRowLimit = 512;
+Result<std::map<std::string, CheckpointRecord>> firstRecords(WorkspaceService& service, std::string_view branch, const StoredDrafts& stored);
+// MG-5220 (contract specs/5220-mg-5220-stage-save-points-keep-drafts/contracts/restored-texts.md): what the window has to say about
+// the texts it restores. Ask before the start mark of this opening is written.
+inline constexpr std::size_t kVersionRowLimit = 4096;
+struct RestoredTexts {
+    bool planApplied = false;              // a version of the branch was made from the song text ("mgl.source") since it was first stored
+    std::vector<std::string> broughtBack;  // keys of texts found under a start mark; not the empty ones, nor an applied song text
+    UtcTime savedAt{};                     // of `broughtBack`: when the last of them was first stored
+};
+Result<RestoredTexts> restoredTexts(WorkspaceService& service, std::string_view branch, std::size_t maxVersions = kVersionRowLimit);
 // The bundle of storedDrafts (empty when there is none).
 Result<DraftBundle> latestDrafts(WorkspaceService& service, std::string_view branch);
 // For whoever writes a new text from the one it reads: the same bundle, but an error (ws.blob.*) while a newer draft is damaged,

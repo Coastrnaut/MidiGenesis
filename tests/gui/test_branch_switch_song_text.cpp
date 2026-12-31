@@ -98,7 +98,7 @@ void hideTexts(ws::WorkspaceService& s, const char* branch) {
 }
 bool compilePlan(ws::WorkspaceService& s, const std::string& plan) {
     auto bridge = ws::DocumentBridge::attach(s);
-    return bridge.ok() && ws::compilePlan(*bridge, ws::CompileRequest{plan, 7, bridge->token(), "compile"}).ok();
+    return bridge.ok() && ws::compilePlan(bridge.value(), ws::CompileRequest{plan, 7, bridge->token(), "compile"}).ok();
 }
 #define SWITCH(w, name) QVERIFY2((w).switchBranchInteractive(name), qPrintable((w).statusBar()->currentMessage()))
 }  // namespace

@@ -181,7 +181,7 @@ bool compile(ws::WorkspaceService& song, const std::string& plan) {
     auto bridge = ws::DocumentBridge::attach(song);
     if (!bridge.ok()) return false;
     ws::CompileRequest req{plan, 7, bridge->token(), "compile"};
-    return ws::compilePlan(*bridge, req).ok();
+    return ws::compilePlan(bridge.value(), req).ok();
 }
 bool edit(ws::WorkspaceService& song, const std::string& title) {
     auto bridge = ws::DocumentBridge::attach(song);
@@ -218,6 +218,9 @@ int appliedText() {
     // An added mark that makes the song private isn't in any version.
     CHECK(record(song, "main", setOf({{kPlanKey, b}})) && applied(song) == 1);
     CHECK(record(song, "main", setOf({{kPlanKey, withPrivateLine(b)}})) && applied(song) == 0);
+    // A start mark in between doesn't make the text a new one.
+    CHECK(record(song, "main", setOf({{kPlanKey, b}})) && record(song, "main", setOf({{"session.view", "{\"track\":1}"}})) && compile(song, a));
+    CHECK(record(song, "main", setOf({{kPlanKey, b}})) && applied(song) == 1);
     return 0;
 }
 
