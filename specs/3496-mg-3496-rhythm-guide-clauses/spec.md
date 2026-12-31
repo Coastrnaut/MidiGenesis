@@ -74,4 +74,5 @@ Research's sentences of 2026-12-25 (group YOO) are taken over into FR-002, FR-00
   before it. If the lag isn't constant and there is such a kick, the line says "not measured" and counts these kicks.
 - Q: Which ms value stands for a lag that is constant in ms? → A: the middle of the smallest and the largest distance, in whole
   milliseconds; single ticks at two tempos can't show more.
-- Q: And without a kick in the drum part? → A: not measured too, because nothing was compared.
+- Q: And without a kick in the drum part, or without a bass note close after any kick? → A: not measured too, because nothing was
+  compared.

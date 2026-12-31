@@ -27,4 +27,5 @@
 - [ ] T012 [US2] tests/cli/beat_feel.cmake: `bass-lag` on an eighth-note bass 24 ticks late and on one before the kick (the words a person
   sees); the drum part with and without `--bass-budget` is the same.
 - [ ] T013 `measureBassLag` and `swingRegions` in src/generators/textures/rhythm_guide.cpp, the lines in src/cli/main.cpp.
-- [ ] T014 Run the feature regex in a build. No golden changes (beat_feel.cmake reads the lines by their start); generated lists to renew: none.
+- [ ] T014 Run the feature regex in a build. No golden changes (beat_feel.cmake reads the lines by their start); lists to renew: one row for the new
+  sort in tests/core_standalone/order_sites.tsv (done).
