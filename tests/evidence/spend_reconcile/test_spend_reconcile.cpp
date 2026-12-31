@@ -9,6 +9,8 @@
 
 #include "midigenesis/core/json.h"
 
+#include "../../support/held_file.h"
+
 #include <iostream>
 #include <map>
 #include <optional>
@@ -108,7 +110,7 @@ I64 roundedTo(I64 unit, I64 v) { return v % unit * 2 >= unit ? v - v % unit + un
 
 I64 costOf(const Plant& p, const Req& r) { return r.cost ? *r.cost : amounts(p, r.usage).expected; }
 
-// The answer key (fault None) and the four planted faulty reconcilers.
+// The answer key (fault None) and the five planted faulty reconcilers.
 Cells reconcileKey(const Plant& p, Fault fault, const std::string& omitLane = {}) {
     Cells k;
     std::map<std::string, bool> laneBad;
@@ -575,6 +577,24 @@ void ac04(const fs::path& work) {
     expectCaught(p, Fault::OmitLane, "lane:lane-2", "omitted lane with a balanced grand total", "lane-2");
     const Cells key = reconcileKey(p, Fault::None), omitted = reconcileKey(p, Fault::OmitLane, "lane-2");
     check(key.billed == omitted.billed && key.booked == omitted.booked, "ac04: the planted omitted-lane total does not balance");
+
+    // FR-001: a report that can't be written ends with 3; it is no input, although it can't be read and compared.
+    const fs::path folder = work / "out-is-a-folder" / "report.json";
+    fs::create_directories(folder);
+    const Run onFolder = reconcile(p, folder.parent_path());
+    check(onFolder.exit == 3 && onFolder.text.find("evidence.io.write") != std::string::npos, "ac04: --out is a folder: exit " + std::to_string(onFolder.exit) + ": " + onFolder.text);
+    check(fs::is_directory(folder) && !fs::exists(folder.parent_path() / ".report.json.tmp"), "ac04: --out is a folder: it is gone, or the hidden file is left");
+    if (mg::test::kHoldsBlock) {  // Windows: another program has the older report open and lets nobody read it
+        const fs::path older = work / "out-is-locked" / "report.json";
+        fs::create_directories(older.parent_path());
+        check(writeBytes(older, "an older report"), "ac04: the older report");
+        mg::test::HeldFile held(older, mg::test::Shares::Nothing, std::chrono::seconds(60));
+        check(held.held(), "ac04: the older report could not be locked");
+        const Run onLocked = reconcile(p, older.parent_path());
+        held.release();
+        check(onLocked.exit == 3 && onLocked.text.find("evidence.io.write") != std::string::npos, "ac04: --out is locked: exit " + std::to_string(onLocked.exit) + ": " + onLocked.text);
+        check(readBytes(older) == std::optional<std::string>("an older report"), "ac04: the locked report was changed");
+    }
 }
 
 }  // namespace

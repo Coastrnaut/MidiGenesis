@@ -27,7 +27,7 @@ report); 2 usage; 3 io; 1 internal error only.
 5. Journal header (7, `journal.header_invalid`); usage header and rows as token-bound steps 6-7
    (7, `spend_reconcile.usage_invalid`, naming row and column).
 6. Reconcile; overflow (7, `spend_reconcile.overflow`, naming the request).
-7. Write the report (3, `evidence.io.write`).
+7. Write the report (3, `evidence.io.write`; also when `--out` is a folder or a locked file).
 8. Exit 0 when every request and lane reconciles and no finding exists; else 5.
 
 ## Amounts

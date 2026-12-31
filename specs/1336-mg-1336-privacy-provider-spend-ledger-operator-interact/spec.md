@@ -176,6 +176,7 @@ subtotals.
 - Any path containing `holdout`, `bin-root`, `freeze` or `reserve-build`: refused before any file is opened.
 - `--out` is one of the inputs, or the hidden file `.<name>.tmp` that the report is written through is one: refused, and
   every input keeps its bytes. A copy of an input under that name is refused as well. An older report under that name is no input and is replaced.
+- `--out` is a folder, or a file that another program has locked: exit 3, and it stays as it was.
 - Amount arithmetic overflow: refused, naming the request.
 - Block reservations (MG-1150): a block is not a request; requests dispatched inside a block are reconciled like own
   requests, and a block's unspent remainder counts in no billed, booked-for-request or held total (it is listed as the
@@ -193,7 +194,8 @@ subtotals.
   `spend_reconcile.out_is_input`), also when another spelling or a link names the file, and when the system can't tell
   whether the two are the same file. A file under `--out` that holds the same bytes as an input MUST be refused too. This
   is on purpose, although a mere copy could be replaced without harm: through a network share the system can call one file
-  two, and then only its bytes show it. A report never has the bytes of an input.
+  two, and then only its bytes show it. A report never has the bytes of an input. An `--out` that can't be written, such
+  as a folder or a file that another program has locked, MUST end with exit 3 (`evidence.io.write`) and stay as it was.
 - **FR-002**: For every dispatched request with reported usage, the billed amount MUST be computed in integer micro-USD
   from the tariff's separate rates for input, cache read, cache write (5-minute and 1-hour) and output, the batch
   discount when the request's batch tier is priced as discounted, and priced fees: each class is rounded up to the next

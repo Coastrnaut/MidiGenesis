@@ -541,7 +541,8 @@ std::string lower(std::string s) {
 
 // FR-001: true when writing to `out` could change the existing file `input`, whatever name, letter case or link leads to it, and
 // also when the system can't tell. Through a network share the system can call one file two; so a file with the same bytes counts as
-// the input too, and a copy of an input is refused on purpose. An input that isn't there is left to the reading below, which names it.
+// the input too, and a copy of an input is refused on purpose. A file that isn't there or can't be read is left to the reading and
+// the writing below, which end with 3: a folder or a locked file under --out is no input.
 bool mayBeSameFile(const fs::path& out, const fs::path& input) {
     std::error_code ec;
     const auto there = [&ec](const fs::path& p) { return fs::status(p, ec).type() != fs::file_type::not_found; };
@@ -549,7 +550,7 @@ bool mayBeSameFile(const fs::path& out, const fs::path& input) {
     const bool same = fs::equivalent(out, input, ec);
     if (ec || same) return true;
     const auto old = readBytes(out), given = readBytes(input);
-    return !old || (given && *old == *given);
+    return old && given && *old == *given;
 }
 
 Outcome runReconcile(const Args& a) {

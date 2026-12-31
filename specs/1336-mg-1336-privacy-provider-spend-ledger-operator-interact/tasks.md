@@ -91,6 +91,8 @@ MVP is US1 + US2 (the billing and the held difference); US3 and US4 complete the
   comparison used. Red runs of that test with a program from before the refusal (mg_evidence.exe, sha256 d917535c2a1f..., built
   2026-12-30 23:34 at 0e8d70bf11): 11 refusal cases fail and eight of the inputs were replaced by the report
   (red-MG-1336-out-is-input.log); with the copies 18 fail, and each of the six copies was replaced (red-MG-1336-out-is-copy.log).
+  Also (reads-low-11.md part 1, sha256 2b9ae9f29b): an `--out` that is a folder or a locked file ends with 3, in cli.cmake and in case
+  ac04 of test_spend_reconcile.cpp; planted fault: what can't be read counts as an input. Written, not built or run.
 - [ ] T031 (2026-12-31) Test the rounding of FR-007 with `unit_micros` 10000 in tests/evidence/spend_reconcile/test_spend_reconcile.cpp:
   34354 gives 30000, 34999 gives 30000, 35000 gives 40000; planted fault: rounding left out. The code already rounded so.
 
