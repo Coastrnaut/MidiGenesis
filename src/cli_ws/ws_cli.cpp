@@ -1164,8 +1164,9 @@ int cmdRestore(Ctx& c, const Args& a) {
         report = imported->restore;
     }
     // MG-4303 FR-012: the copy may be older than a private mark of the song it was made from.
-    const Status marksTaken = takeMarksOfOriginal(dbPathOf(into), source, nullptr, sqliteStoreOpener());
+    const auto marksTaken = takeMarksOfOriginal(dbPathOf(into), source, nullptr, sqliteStoreOpener());
     if (!marksTaken.ok()) c.err << kMarksNotTaken << " (" << marksTaken.error().code << ")\n";
+    else if (marksTaken.value() == OriginalMarks::NotFound) c.err << kOriginalNotFound << "\n";
     // MG-2535: what the opened song lost (music) apart from what it cannot show here (transcripts). Read-only; a failure
     // here never undoes the restore and never changes the exit code.
     Result<ArchiveOpenReport> opened = Error{"ws.store.open", "not opened"};

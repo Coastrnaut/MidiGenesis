@@ -16,8 +16,18 @@ namespace mg::ws {
 // Event of a person's removal: the numbers that no longer count in the drafts of roles and assistants. (subject: workspace id)
 inline constexpr const char* kPrivateMarksRemovedEvent = "private.marks_removed";
 
-// Owner wording (draft): a restored copy couldn't take over the marks of its song.
-inline constexpr const char* kMarksNotTaken = "The private marks of the original song could not be taken over; mark the private parts again before you use AI.";
+// A restored copy may be older than a private mark of its song. So it is made with this field in its event, and nothing of it goes to an AI
+// (its marks count as Unreadable) until kPrivateMarksFollowedEvent names that event, or a person settles the marks. Each restore of a
+// restored copy has its own.
+inline constexpr const char* kWorkspaceRestoredEvent = "workspace.restored";
+inline constexpr const char* kPrivateMarksOpenField = "privateMarksOpen";
+inline constexpr const char* kPrivateMarksFollowedEvent = "private.marks_followed";  // subject: workspace id; payload: {"restored": [event ids]}
+
+// Owner wording (draft): a restored copy couldn't take over the marks of its song, or its song wasn't found.
+inline constexpr const char* kMarksNotTaken = "The private marks of the original song could not be taken over, so the whole copy counts as private. "
+                                              "Open \"Private parts\" to settle it.";
+inline constexpr const char* kOriginalNotFound = "The song this copy was made from was not found here. If you marked parts of it as private after the copy "
+                                                 "was made, those marks are missing: mark the parts again before you use AI.";
 
 struct PresentPrivateMarks {
     PrivateMarks marks;                 // all branches together; what can't be read counts as Unreadable
@@ -39,8 +49,11 @@ Composition withPresentPrivateMarks(Composition song, const PrivateMarks& presen
 Result<std::optional<Composition>> withMarksThatFollow(StoreReader& present, const WorkspaceId& workspace, const Composition& song, const std::string& at);
 
 // After a backup or an archive was restored to `restoredDatabase`: takes over the marks that the original song holds now, when it can be found:
-// `openSong` (may be null), and the song folder that `source`, the backup, lies in. Only a song with the same identity counts.
-Status takeMarksOfOriginal(const std::string& restoredDatabase, const std::string& source, WorkspaceStore* openSong,
+// `openSong` (may be null), and the song folder that `source`, the backup, lies in. Only a song with the same identity counts. Only after that
+// the copy is open to an AI again. On an error it stays closed (kMarksNotTaken). Without an original it opens, and the person must be told
+// (kOriginalNotFound).
+enum class OriginalMarks { Taken, NotFound };
+Result<OriginalMarks> takeMarksOfOriginal(const std::string& restoredDatabase, const std::string& source, WorkspaceStore* openSong,
                            const std::function<Result<std::unique_ptr<WorkspaceStore>>(const std::string& path, bool readOnly)>& open);
 
 // Requests to an AI that this song has a record of, oldest first (MG-5354: from every place that records one). Stand-ins and requests

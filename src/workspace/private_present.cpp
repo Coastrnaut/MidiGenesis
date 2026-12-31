@@ -62,6 +62,8 @@ StoredMarks marksOfScore(StoreReader& reader, const std::string& scoreHash) {
 struct Removals {
     std::set<std::string> ids;
     std::set<std::string> unreadableLists;  // hashes of unreadable lists that a person has settled
+    std::vector<std::string> openCopies;    // restores whose original nobody has looked at yet, oldest first
+    std::string newestCopy;                 // the last restore
     int highest = 0;
     bool readable = true;
     std::optional<Error> fault;
@@ -70,11 +72,21 @@ struct Removals {
 Removals removalsOf(StoreReader& reader, const WorkspaceId& workspace) {
     Removals out;
     auto events = reader.eventsFor(workspace.str());
-    if (!events.ok()) return Removals{{}, {}, 0, false, ioFault(events.error())};
+    if (!events.ok()) return Removals{{}, {}, {}, {}, 0, false, ioFault(events.error())};
+    std::set<std::string> followed;
     for (const auto& e : events.value()) {
-        if (e.kind != kPrivateMarksRemovedEvent) continue;
+        if (e.kind != kPrivateMarksRemovedEvent && e.kind != kPrivateMarksFollowedEvent && e.kind != kWorkspaceRestoredEvent) continue;
         auto j = Json::parse(e.payload);
         if (!j.ok() || !j->isObject()) continue;  // a damaged record removes nothing
+        if (e.kind == kWorkspaceRestoredEvent) {
+            out.newestCopy = e.id.str();
+            if (j.value()[kPrivateMarksOpenField].asBool(false)) out.openCopies.push_back(e.id.str());
+            continue;
+        }
+        if (j.value()["restored"].isArray())
+            for (const auto& id : j.value()["restored"].asArray())
+                if (id.isString()) followed.insert(id.asString());
+        if (e.kind == kPrivateMarksFollowedEvent) continue;
         if (j.value()["marks"].isArray())
             for (const auto& id : j.value()["marks"].asArray())
                 if (id.isString()) out.ids.insert(id.asString());
@@ -83,6 +95,7 @@ Removals removalsOf(StoreReader& reader, const WorkspaceId& workspace) {
                 if (h.isString()) out.unreadableLists.insert(h.asString());
         if (j.value()["highest"].isInt()) out.highest = std::max(out.highest, static_cast<int>(j.value()["highest"].asInt()));
     }
+    std::erase_if(out.openCopies, [&](const std::string& id) { return followed.count(id) != 0; });
     return out;
 }
 
@@ -115,6 +128,7 @@ PresentPrivateMarks presentPrivateMarks(StoreReader& reader, const WorkspaceId& 
         out.removed.assign(removed.ids.begin(), removed.ids.end());
         out.highestNumber = removed.highest;
         out.fault = removed.fault;
+        if (!removed.readable || !removed.openCopies.empty()) out.marks = unreadable();
         return out;
     }
     const Removals removed = removalsOf(reader, workspace);
@@ -141,6 +155,7 @@ PresentPrivateMarks presentPrivateMarks(StoreReader& reader, const WorkspaceId& 
         }
         out.marks = joinPrivateMarks(out.marks, m);
     }
+    if (!removed.openCopies.empty()) out.marks = unreadable();
     return out;
 }
 
@@ -467,18 +482,23 @@ Result<Composition> changedPrivateMarks(const Composition& song, const PrivateMa
 
 // ---- WorkspaceService: set, remove, settle ----
 
-Status WorkspaceService::takePrivateMarksOf(WorkspaceStore& original, const Actor& caller) {
-    if (store_->readOnly()) return Status::fail("ws.service.read_only", "workspace is open read-only");
+Result<bool> WorkspaceService::takePrivateMarksOf(WorkspaceStore& original, const Actor& caller) {
+    using R = Result<bool>;
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
     auto from = original.read();
     if (!from.ok()) return from.error();
     auto info = from.value()->workspace();
     if (!info.ok()) return info.error();
-    if (!info.value() || info.value()->id != info_.id) return okStatus();
+    if (!info.value() || info.value()->id != info_.id) return R(false);
+    const PresentPrivateMarks theirs = ws::presentPrivateMarks(*from.value(), info_.id);
+    if (theirs.fault) return *theirs.fault;
+    if (!theirs.marks.any()) return R(true);
     auto tx = store_->write();
     if (!tx.ok()) return tx.error();
     auto& w = *tx.value();
     auto branches = w.branches();
     if (!branches.ok()) return branches.error();
+    bool any = false, unread = false;
     for (const auto& b : branches.value()) {
         if (!b.head) continue;
         auto r = w.revision(*b.head);
@@ -488,6 +508,9 @@ Status WorkspaceService::takePrivateMarksOf(WorkspaceStore& original, const Acto
         if (!env.ok()) return env.error();
         auto marked = withMarksThatFollow(*from.value(), info_.id, env->score, formatUtc(now()));
         if (!marked.ok()) return marked.error();
+        const PrivateMarks now_ = privateMarksOf(marked.value() ? *marked.value() : env->score);
+        any = any || now_.any();
+        unread = unread || now_.state == PrivateState::Unreadable;
         if (!marked.value()) continue;
         ChangeRequest req;
         req.branch = b.id.str();
@@ -498,39 +521,62 @@ Status WorkspaceService::takePrivateMarksOf(WorkspaceStore& original, const Acto
         req.reason = "kept the private marks";
         if (auto c = writeCommit(w, req, caller, true); !c.ok()) return c.error();
     }
-    return w.commit();
+    // What the original doesn't know itself can't be taken over: it may be a closed copy, or damaged in a place that no branch shows.
+    if (!any || (theirs.marks.state == PrivateState::Unreadable && !unread))
+        return R::fail("private.unreadable", "the private marks of the original song can't be read");
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return R(true);
 }
 
-Status takeMarksOfOriginal(const std::string& restoredDatabase, const std::string& source, WorkspaceStore* openSong, const StoreOpener& open) {
-    const auto take = [&](WorkspaceStore& original) -> Status {
-        {
-            auto reader = original.read();
-            if (!reader.ok()) return reader.error();
-            auto info = reader.value()->workspace();
-            if (!info.ok()) return info.error();
-            // Without marks the restored copy isn't even opened.
-            if (!info.value() || !presentPrivateMarks(*reader.value(), info.value()->id).marks.any()) return okStatus();
-        }
-        auto store = open(restoredDatabase, false);
-        if (!store.ok()) return store.error();
-        auto song = WorkspaceService::open(*store.value());
-        if (!song.ok()) return song.error();
-        return song->takePrivateMarksOf(original, Actor::user());
-    };
-    if (openSong)
-        if (auto s = take(*openSong); !s.ok()) return s;
+Status WorkspaceService::openRestoredCopy() {
+    auto evtId = ids_->next<IdKind::Event>();
+    if (!evtId.ok()) return evtId.error();
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto& w = *tx.value();
+    const Removals known = removalsOf(w, info_.id);
+    if (!known.readable) return known.fault.value_or(Error{"private.unreadable", "the events of this song can't be read"});
+    if (std::find(known.openCopies.begin(), known.openCopies.end(), known.newestCopy) != known.openCopies.end()) {
+        Json copies = Json::array();
+        copies.push(Json(known.newestCopy));
+        Json j = Json::object();
+        j["restored"] = copies;
+        if (auto s = w.appendEvent(EventRecord{evtId.value(), kPrivateMarksFollowedEvent, info_.id.str(), j.dump(), now()}); !s.ok()) return s.error();
+        if (auto s = w.commit(); !s.ok()) return s.error();
+    }
+    if (known.openCopies.size() > 1 || (known.openCopies.size() == 1 && known.openCopies.front() != known.newestCopy))
+        return Status::fail("private.unreadable", "this is a copy of a copy whose own private marks were never settled");
+    return okStatus();
+}
+
+Result<OriginalMarks> takeMarksOfOriginal(const std::string& restoredDatabase, const std::string& source, WorkspaceStore* openSong, const StoreOpener& open) {
+    auto store = open(restoredDatabase, false);
+    if (!store.ok()) return store.error();
+    auto song = WorkspaceService::open(*store.value());
+    if (!song.ok()) return song.error();
+    bool found = false;
+    if (openSong) {
+        auto taken = song->takePrivateMarksOf(*openSong, Actor::user());
+        if (!taken.ok()) return taken.error();
+        found = taken.value();
+    }
     std::error_code ec;
     fs::path at = fs::absolute(pathFromUtf8(source), ec);
     for (int up = 0; !ec && up < 3 && at.has_parent_path() && at.parent_path() != at; ++up) {  // <song>/backups/<backup>
         at = at.parent_path();
         std::error_code none;
-        const fs::path original = at / pathFromUtf8(restoredDatabase).filename();
-        if (!fs::is_regular_file(original, none)) continue;
-        auto store = open(pathToUtf8(original), true);
-        if (!store.ok()) return store.error();
-        return take(*store.value());
+        const fs::path beside = at / pathFromUtf8(restoredDatabase).filename();
+        if (!fs::is_regular_file(beside, none)) continue;
+        auto original = open(pathToUtf8(beside), true);
+        if (!original.ok()) return original.error();
+        auto taken = song->takePrivateMarksOf(*original.value(), Actor::user());
+        if (!taken.ok()) return taken.error();
+        found = found || taken.value();
+        break;
     }
-    return okStatus();
+    // The last step: a stop before it leaves the copy closed.
+    if (auto s = song->openRestoredCopy(); !s.ok()) return s.error();
+    return found ? OriginalMarks::Taken : OriginalMarks::NotFound;
 }
 
 PresentPrivateMarks WorkspaceService::presentPrivateMarks() {
@@ -673,6 +719,11 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
         Json l = Json::array();
         for (const auto& h : lists) l.push(Json(h));
         j["lists"] = l;
+        if (change.settle) {
+            Json copies = Json::array();
+            for (const auto& c : removalsOf(w, info_.id).openCopies) copies.push(Json(c));
+            j["restored"] = copies;
+        }
         j["highest"] = Json(static_cast<std::int64_t>(highest));
         if (auto s = w.appendEvent(EventRecord{evtId.value(), kPrivateMarksRemovedEvent, info_.id.str(), j.dump(), t}); !s.ok()) return s.error();
     }

@@ -15,6 +15,7 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/migration_safety.h"
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/service.h"
 
@@ -228,11 +229,12 @@ Result<RestoreReport> createRestoredWorkspace(const std::string& sourceDirectory
             payload["actor"] = Json("system");
             payload["backup"] = Json(check.manifest.backupId);
             payload["backupCreatedAt"] = Json(formatUtc(check.manifest.createdAt));
+            payload[kPrivateMarksOpenField] = Json(true);  // MG-4303: closed to AI until takeMarksOfOriginal has looked at the original
             if (upgradeCopy) payload["fromFileVersion"] = Json(check.manifest.snapshot.schemaVersion);
             {
                 auto tx = store.value()->write();
                 if (!tx.ok()) return tx.error();
-                EventRecord ev{evtId.value(), "workspace.restored", subject.empty() ? std::optional<std::string>() : subject, payload.dump(),
+                EventRecord ev{evtId.value(), kWorkspaceRestoredEvent, subject.empty() ? std::optional<std::string>() : subject, payload.dump(),
                                now.value_or(utcNow())};
                 if (auto s = tx.value()->appendEvent(ev); !s.ok()) return s.error();
                 if (auto s = tx.value()->commit(); !s.ok()) return s.error();

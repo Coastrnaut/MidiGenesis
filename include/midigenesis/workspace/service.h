@@ -415,9 +415,12 @@ public:
     // transaction. Person only; a session of an assistant can add but not remove or settle. Errors: private.not_a_person,
     // private.bad_mark, private.no_mark, private.unreadable, private.unsettled, private.draft and those of commit.
     Result<PrivateMarksChanged> changePrivateMarks(const PrivateMarksChange& change, const Actor& caller);
-    // FR-012: this song was restored from a backup or an archive; it takes the marks that `original` holds now. A song of another
-    // identity, or one without marks, changes nothing. Errors: ws.store.* and those of commit.
-    Status takePrivateMarksOf(WorkspaceStore& original, const Actor& caller);
+    // FR-012: this song was restored from a backup or an archive; it takes the marks that `original` holds now. False: `original` is
+    // another song. Errors: private.unreadable (nothing is taken over), ws.store.* and those of commit.
+    Result<bool> takePrivateMarksOf(WorkspaceStore& original, const Actor& caller);
+    // After that: a restored copy counts as private as a whole until this step (private_present.h, kPrivateMarksOpenField). Ends only the
+    // last restore; private.unreadable when an earlier one is still open.
+    Status openRestoredCopy();
 
     WorkspaceStore& store() { return *store_; }
 

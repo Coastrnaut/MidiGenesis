@@ -3945,9 +3945,11 @@ QString MainWindow::exportArchive(const QString& target) {
 // MG-4303 FR-012: a copy may be older than a private mark of its song. Empty, or the sentence to add to the message.
 QString MainWindow::takeMarksOfOriginal(const QString& target, const QString& source) {
     auto* song = doc_->workspaceService();
-    const auto st = ws::takeMarksOfOriginal(QDir(target).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString(), source.toStdString(),
+    const auto taken = ws::takeMarksOfOriginal(QDir(target).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString(), source.toStdString(),
                                             song ? &song->store() : nullptr, ws::sqliteStoreOpener());
-    return st.ok() ? QString() : QLatin1Char(' ') + QString::fromUtf8(ws::kMarksNotTaken) + QStringLiteral(" (%1)").arg(QString::fromStdString(st.error().code));
+    if (!taken.ok())
+        return QLatin1Char(' ') + QString::fromUtf8(ws::kMarksNotTaken) + QStringLiteral(" (%1)").arg(QString::fromStdString(taken.error().code));
+    return taken.value() == ws::OriginalMarks::Taken ? QString() : QLatin1Char(' ') + QString::fromUtf8(ws::kOriginalNotFound);
 }
 
 // MG-3814: with a progress window and Cancel.
