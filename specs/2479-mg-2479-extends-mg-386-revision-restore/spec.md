@@ -16,6 +16,13 @@ Decided with documented defaults under the standing rule for autonomous work (no
 
 - Q: What is "the playback position" that must survive browsing? → A: The transport's song tick and play/stop state as the studio holds them; the library part receives and returns it as a plain value (tick, playing), so the check is a comparison of that value before and after (FR-001, FR-003).
 - Q: Does an audition count as an undo step or a version? → A: No: it is neither a version, an undo step nor a draft; the song's undo depth is part of the unchanged check (FR-002).
+- Q (2026-12-31): Which number does the label give? → A: The version's own number in the song, as the other version messages
+  do. It counts over all branches, so numbers on one branch may have gaps.
+- Q (2026-12-31): Which branch does the label name when the version lies on another one? → A: The version's own branch.
+- Q (2026-12-31): Can an old version be heard when the current one is damaged? → A: Yes; only the version heard has to be
+  readable. Ending the audition then gives the existing error for the current version.
+- Q (2026-12-31): Which versions does the before/after check count? → A: Those of every branch, which includes the branch's own
+  (FR-001) and also catches a version stored elsewhere. Events, decisions and drafts are compared by the test itself.
 - Q: Can the person edit while auditioning? → A: Edits apply to the current song, never to the auditioned version; the audition keeps playing the old version until it ends (Edge Cases).
 
 ## User Scenarios & Testing *(mandatory)*
