@@ -48,7 +48,11 @@ One increment: labels in the core report, then the CLI parameter, then the plant
 
 ## Phase 5: research's sentences of 2026-12-25 (built 2026-12-31 on feat/night-group-4)
 
+What was missing on main: only the two speeds of FR-003. The comparison with the build before the feature (SC-003) and the hook marked
+on a later place are on main (c7291e2340, the same change as 27cb22459d) and are not repeated here.
+
 - [ ] T011 [US1] Case `recall` in tests/core_standalone/hook_recurrence_check.cpp: the theme recorded in eighths, played in quarters
   and later in sixteenths (one change, `four_times_speed`), and the other way round (`quarter_speed`).
 - [ ] T012 [US1] Quarter and four times speed in `recallChanges` (src/analysis/hook_recurrence.cpp).
-- [ ] T013 Run the feature and regression regexes in a build.
+- [ ] T013 Run the feature and regression regexes in a build. Wrong programs that T011 catches: three speeds kept; the two new words
+  exchanged. Generated lists to renew: none (the catalogue names `changes` without its words).
