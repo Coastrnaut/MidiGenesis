@@ -271268,9 +271268,122 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5376",
+      "name": "Undo, redo and reject say which notes changed",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3494"
+      ],
+      "slug": "mg-5376-undo-reject-show-note-difference",
+      "spec_path": "specs/5376-mg-5376-undo-reject-show-note-difference",
+      "scope": "The way in for MG-3494, whose functions nobody calls. What the person does: undoes or redoes a step in the studio (the command line has no undo) and asks for that version with studio revision show, or turns a proposal down with studio proposals reject. What they see: the answer they get today plus one field note_difference with the ids of the notes that were added, removed and changed; for a rejected proposal it says that these changes were not made (applied false). Where it comes from: revision show gives the field for a version whose stored operation is undo or redo and compares it with the version just before it (undoDifference). A rejected proposal is read from the song, not from memory: its record names the candidate version and the version it was made on (studio.proposal.* events, ProposalRecord id and baseRevision), so a second form of rejectDifference takes these two stored versions and gives the same lists as the form for proposals in memory. Nothing new is stored, nothing is sent. Not in it: a text beside Undo and Reject in the studio window, which needs an own id",
+      "acceptance": "AC-1: for a version made by undo or redo, studio revision show lists exactly the ids that were added, removed and changed, compared with the two versions by separate code; undo and redo of one step give the same lists with added and removed exchanged [planted: the version before last taken as the base]; AC-2: studio proposals reject gives the lists from the proposal's base to its candidate with applied false, also when the program was closed and the song opened again between the proposal and the rejection, and also when main moved on since [planted: today's main head taken as the base]; the song has no new version; AC-3: a proposal that changes no note gives three empty lists, not a missing field; when one of the two versions can't be read, the rejection is still stored and the field says why there is no list [planted: the rejection refused or an empty list given]; AC-4: every other version has no such field; every other field, exit code and refusal of the two commands stays as it is, and the command catalogue names the new field",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T05:02:37+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 by the group 2 builder: MG-3494 is recorded as a library part (as ruling 572 did for MG-2415); this id is its way in; closeout/reads-groups-1-2.md"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5377",
+      "name": "The studio says after opening which version it opened and what is not in it",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3054",
+        "MG-4667"
+      ],
+      "slug": "mg-5377-window-shows-recovery-report",
+      "spec_path": "specs/5377-mg-5377-window-shows-recovery-report",
+      "scope": "The window part of MG-3054 (last part of its FR-006). What the person does: opens a song after a crash, with or without Recover. What they see, in the place of the first sentence of today's summary: the text of the MG-3054 report, that is, which version of which branch was opened or recovered, its save time in local time, that it was read back and equals the last saved version, that later unsaved changes are not in it, and what was kept beside the song. The other sentences of the summary stay. The text comes from the report, not from a second wording in the window. It touches the lines of document.cpp that MG-4667 AC-2 changes, so MG-4667 comes first",
+      "acceptance": "AC-1: after Recover the window says Recovered with the version number, the branch and the save time in local time, and that changes made after it and not saved are not in it; after a plain opening it says Opened; offscreen test that reads the text the person sees [planted: today's first sentence]; AC-2: a song whose opened content differs from the stored version gets the sentence of the mismatch, never the sentence that it equals the last saved version [planted: the result of the check not passed on]; AC-3: a song opened read-only in which another program stored a newer version says so and does not call it damage; AC-4: drafts that were kept or can't be read are named with their number; AC-5: a clean opening that shows no summary today shows none; the text can be read by assistive technology, and showing it stores nothing",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T05:02:37+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 by the group 2 builder: MG-3054 is recorded as a library part (as ruling 572 did for MG-2415); new texts, owner reads them; see closeout/reads-groups-1-2.md and research-findings-1231.md"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5378",
+      "name": "The proposal list in the studio shows decision and kind of change as two labels",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3014"
+      ],
+      "slug": "mg-5378-window-proposal-decision-and-change-labels",
+      "spec_path": "specs/5378-mg-5378-window-proposal-decision-and-change-labels",
+      "scope": "The window part of MG-3014 (last sentence of its FR-005). What the person does: opens the list of an assistant's proposals in the studio. What they see: two labels on each proposal, one for the decision (staged, accepted, rejected and so on) and one for the kind of change (notes, sound, both, other, nothing, or not known because the proposal can't be read). Both come from the report that studio proposals list gives, so window and command line can't disagree",
+      "acceptance": "AC-1: a proposal that changes only the sound and one that changes only notes have different change labels, and one and the same change that waits, was accepted and was rejected has the same change label and three different decision labels; offscreen test that reads the labels [planted: one label made from the two]; AC-2: for every proposal the two labels say what studio proposals list gives for it; a proposal that can't be read says that its change is not known, never that nothing changes [planted: not known shown as nothing]; AC-3: the labels are words, not colours alone, and can be read by assistive technology; AC-4: showing the list stores nothing and changes no decision",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T05:02:37+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 by the group 2 builder: MG-3014 is recorded with the command line as its way in; new texts, owner reads them; see closeout/reads-groups-1-2.md and research-findings-1231.md"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5379",
+      "name": "Promote candidate shows the changed notes, their places and the conflicts before the choice",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3025"
+      ],
+      "slug": "mg-5379-promote-window-shows-changes-and-conflicts",
+      "spec_path": "specs/5379-mg-5379-promote-window-shows-changes-and-conflicts",
+      "scope": "The window part of MG-3025 (last part of its FR-005). What the person does: chooses Promote candidate in the studio. What they see before they choose how to promote: the changed notes with bar, beat and length before and after, and the conflicts with the active branch. Today the window gives only the number of changes, and for conflicts only their number in the status line. The text is that of the MG-3025 preview, whose conflicts come from the staging function itself. A person's words for reasons and items (for example a lock, changed on both sides) belong to this id",
+      "acceptance": "AC-1: before the question how to promote, the window shows every changed note with its place and length before and after, and every conflict with the active branch by item and reason; offscreen test that reads the text the person sees [planted: the text left out]; AC-2: the conflicts shown are those that stop the promotion: for a lock on the target only, one change made on both sides and a chord changed on both sides the window lists what staging lists [planted: notes changed on both sides as a rule of the window]; AC-3: when the conflicts could not be checked, the window says so with the code and never that there are none; AC-4: Enter and Esc promote nothing and store nothing; AC-5: when the branch moves on while the window is open, the text and the conflicts are made again before the promotion is stored (MG-5350 holds) [planted: the first text kept]; AC-6: a long list is shown in a part that scrolls and can be read by keyboard and assistive technology",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T05:02:37+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 by the group 2 builder: MG-3025 is recorded as a library part; new texts, owner reads them; see closeout/reads-groups-1-2.md and research-findings-1231.md"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T04:52:09+00:00",
+  "updated_utc": "2026-12-31T05:03:32+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -271684,7 +271797,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4089,
+    "count": 4093,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
