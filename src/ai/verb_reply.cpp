@@ -15,6 +15,7 @@
 #include <sstream>
 
 #include "midigenesis/ai/verbs.h"
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_text.h"
 #include "midigenesis/workspace/chart_project.h"
@@ -333,6 +334,10 @@ Result<VerbCheck> checkSectionEdit(const VerbRequest& req, const Composition& ba
     auto inScope = [&](StableId tid, Tick t) {
         return std::binary_search(scope.tracks.begin(), scope.tracks.end(), tid) && t >= scope.begin && t < scope.end;
     };
+    const OwnedBars bars = ownedBars(base, scope.begin, scope.end);  // MG-5404: notes go by the bar they belong to, controllers by the tick
+    auto noteInScope = [&](StableId tid, const Note& n) {
+        return std::binary_search(scope.tracks.begin(), scope.tracks.end(), tid) && bars.contains(n);
+    };
     if (nx.tracks.size() != base.tracks.size() || !sameTempos(base, nx) || !sameMetres(base, nx) || nx.sections != base.sections)
         return refuse("regen.outside_scope", "the reply changes lanes, tempo, metre or sections");
     Composition result = base;
@@ -342,8 +347,8 @@ Result<VerbCheck> checkSectionEdit(const VerbRequest& req, const Composition& ba
         const Track& nt = nx.tracks[i];
         const Tol tol = tolOf(d, bt.name);
         std::vector<Note> bo, no, bi, ni;  // outside / inside the scope
-        for (const auto& n : bt.notes) (inScope(bt.id, n.start) ? bi : bo).push_back(n);
-        for (const auto& n : nt.notes) (inScope(bt.id, n.start) ? ni : no).push_back(n);
+        for (const auto& n : bt.notes) (noteInScope(bt.id, n) ? bi : bo).push_back(n);
+        for (const auto& n : nt.notes) (noteInScope(bt.id, n) ? ni : no).push_back(n);
         auto m = matchNotes(bo, no, tol);
         for (std::size_t k = 0; k < bo.size(); ++k)
             if (m[k] < 0) return refuse("regen.outside_scope", "the reply changes a note outside the scope at " + where(base, bt, bo[k].start));
@@ -411,9 +416,9 @@ Result<VerbCheck> checkSectionEdit(const VerbRequest& req, const Composition& ba
         LaneChange lc{bt.name, 0, 0, 0};
         std::multiset<std::tuple<Tick, Tick, int, int>> x, y;
         for (const auto& n : bt.notes)
-            if (inScope(bt.id, n.start)) x.insert({n.start, n.duration, n.pitch, n.velocity});
+            if (noteInScope(bt.id, n)) x.insert({n.start, n.duration, n.pitch, n.velocity});
         for (const auto& n : result.tracks[i].notes)
-            if (inScope(bt.id, n.start)) y.insert({n.start, n.duration, n.pitch, n.velocity});
+            if (noteInScope(bt.id, n)) y.insert({n.start, n.duration, n.pitch, n.velocity});
         std::vector<std::tuple<Tick, Tick, int, int>> rem, add;
         std::set_difference(x.begin(), x.end(), y.begin(), y.end(), std::back_inserter(rem));
         std::set_difference(y.begin(), y.end(), x.begin(), x.end(), std::back_inserter(add));
@@ -422,16 +427,16 @@ Result<VerbCheck> checkSectionEdit(const VerbRequest& req, const Composition& ba
         chk.changes.push_back(lc);
         if (lc.added == 0 && lc.removed == 0) chk.unmet.push_back("lane " + bt.name + ": no note changed in the selection");
         for (const auto& n : result.tracks[i].notes)
-            if (inScope(bt.id, n.start) && n.end() > scope.end)
+            if (noteInScope(bt.id, n) && n.end() > scope.end)
                 chk.conflicts.push_back("boundary: " + bt.name + " pitch " + std::to_string(n.pitch) + " still sounds at the end of the selection (bar " +
                                         std::to_string(barOf(base, scope.end)) + ")");
         // event ids the reply removed: base notes in the scope with no equal note in the result
         const Tol tol = tolOf(d, bt.name);
         std::vector<Note> bi, ri;
         for (const auto& n : bt.notes)
-            if (inScope(bt.id, n.start)) bi.push_back(n);
+            if (noteInScope(bt.id, n)) bi.push_back(n);
         for (const auto& n : result.tracks[i].notes)
-            if (inScope(bt.id, n.start)) ri.push_back(n);
+            if (noteInScope(bt.id, n)) ri.push_back(n);
         auto m = matchNotes(bi, ri, Tol{});
         (void)tol;
         for (std::size_t k = 0; k < bi.size(); ++k)

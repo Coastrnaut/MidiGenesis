@@ -1,11 +1,11 @@
 # Contract: a note belongs to bars
 
-`include/midigenesis/core/bar_range.h`, no Qt, header only.
+`include/midigenesis/core/owned_bars.h`, no Qt, header only.
 
 ```cpp
-struct BarRange { Tick begin, end; bool beginIsLine, endIsLine; bool contains(const Note&) const; };
-BarRange barRange(const Composition& song, Tick begin, Tick end);
-void fitBesideKept(std::vector<Note>& fresh, const std::vector<Note>& kept, const BarRange& range);
+struct OwnedBars { Tick begin, end; bool beginIsLine, endIsLine; bool contains(const Note&) const; };
+OwnedBars ownedBars(const Composition& song, Tick begin, Tick end);
+void fitBesideKept(std::vector<Note>& fresh, const std::vector<Note>& kept, const OwnedBars& range);
 ```
 
 Bar 2 starts at tick 1920, bar 3 at 3840; the song has more bars.

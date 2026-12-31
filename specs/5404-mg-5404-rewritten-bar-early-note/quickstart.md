@@ -1,7 +1,7 @@
 # Quickstart: MG-5404
 
 ```text
-ctest --preset agent-ninja-release -R "^(core\.bar_range\.|core\.early_note\.|cli\.patch_keeps_next_bar|core\.engine_that_played|core\.durable_critique)"
+ctest --preset agent-ninja-release -R "^(core\.owned_bars\.|core\.early_note\.|cli\.patch_keeps_next_bar|core\.engine_that_played|core\.durable_critique)"
 ```
 
 By hand: make a song from the plan in `tests/cli/patch_keeps_next_bar.cmake`, apply its patch with `midigenesis mgl patch`, and read bar 2.

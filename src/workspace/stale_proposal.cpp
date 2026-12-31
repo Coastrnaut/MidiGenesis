@@ -6,6 +6,7 @@
 #include <set>
 #include <tuple>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/scoped_accept.h"
@@ -77,10 +78,12 @@ std::set<int> boundaries(const Composition& c) {
 using NoteKey = std::tuple<Tick, Tick, int, int, int>;
 std::vector<NoteKey> notesInBar(const Composition& c, StableId track, int bar, Tick begin, Tick end) {
     std::vector<NoteKey> out;
+    // MG-5404: an early first note counts in its own bar.
+    const OwnedBars scope = ownedBars(c, begin, end), one = ownedBars(c, c.timeMap.barToTick(bar), c.timeMap.barToTick(bar + 1));
     for (const auto& t : c.tracks) {
         if (t.id != track) continue;
         for (const auto& n : t.notes)
-            if (n.start >= begin && n.start < end && barOf(c, n.start) == bar)
+            if (scope.contains(n) && one.contains(n))
                 out.emplace_back(n.start, n.duration, n.pitch, n.velocity, static_cast<int>(n.articulation));
     }
     std::sort(out.begin(), out.end());
@@ -226,7 +229,8 @@ Result<Composition> placeOnHead(const Composition& head, const edit::ScopedPropo
             maxId = std::max(maxId, n.id);
         }
     }
-    auto inRange = [&](const Note& n) { return n.start >= sc.begin && n.start < sc.end; };
+    const OwnedBars bars = ownedBars(head, sc.begin, sc.end);  // MG-5404
+    auto inRange = [&](const Note& n) { return bars.contains(n); };
     // Ids freed by removing the head's in-range notes may be reused by the proposal's notes.
     for (StableId id : sc.tracks) {
         Track* t = out.findTrack(id);

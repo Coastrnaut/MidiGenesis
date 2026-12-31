@@ -7,6 +7,7 @@
 #include <functional>
 #include <set>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/theory/theory.h"
@@ -744,8 +745,9 @@ Result<ApplyReport> applyPipeline(Composition& c, const Pipeline& p, const Pipel
         out.regionEnd = E;
         out.layerNotes = layer->notes.size();
         std::vector<Note> kept, written;
+        const OwnedBars bars = ownedBars(w, S, E);  // MG-5404: the early first note of the next bar stays
         for (const auto& n : t->notes) {
-            if (!n.locked && n.start >= S && n.start < E) { ++out.removed; continue; }
+            if (!n.locked && bars.contains(n)) { ++out.removed; continue; }
             kept.push_back(n);
         }
         for (auto n : layer->notes) {
@@ -761,6 +763,7 @@ Result<ApplyReport> applyPipeline(Composition& c, const Pipeline& p, const Pipel
             written.push_back(n);
             ++out.added;
         }
+        fitBesideKept(written, kept, bars);
         if (guard.covers(t->role)) {  // MG-1544
             const auto inst = theory::defaultInstrumentFor(t->role);
             int low = inst.low, high = inst.high;

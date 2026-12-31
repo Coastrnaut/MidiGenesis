@@ -8,6 +8,7 @@
 #include <set>
 #include <tuple>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_text.h"
 #include "midigenesis/mgl/decompiler.h"
@@ -364,13 +365,17 @@ std::size_t wholeScoreEventDiff(const Composition& a, const Composition& b, cons
     auto inScope = [&](StableId track, Tick t) {
         return std::find(scope.tracks.begin(), scope.tracks.end(), track) != scope.tracks.end() && t >= scope.begin && t < scope.end;
     };
+    const OwnedBars bars = ownedBars(a, scope.begin, scope.end);  // MG-5404: notes go by the bar they belong to, controllers by the tick
+    auto noteInScope = [&](StableId track, const Note& n) {
+        return std::find(scope.tracks.begin(), scope.tracks.end(), track) != scope.tracks.end() && bars.contains(n);
+    };
     using Row = std::tuple<int, Tick, Tick, int, int>;  // kind, tick, dur/type, pitch/a, vel/b
     auto rows = [&](const Composition& c, StableId id) {
         std::multiset<Row> r;
         for (const auto& t : c.tracks) {
             if (t.id != id) continue;
             for (const auto& n : t.notes)
-                if (!inScope(t.id, n.start)) r.insert({0, n.start, n.duration, n.pitch, n.velocity});
+                if (!noteInScope(t.id, n)) r.insert({0, n.start, n.duration, n.pitch, n.velocity});
             for (const auto& e : t.controls)
                 if (!inScope(t.id, e.tick)) r.insert({1, e.tick, static_cast<Tick>(e.type), e.a, e.b});
         }

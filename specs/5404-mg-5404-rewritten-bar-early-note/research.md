@@ -12,7 +12,7 @@ with its own copy.
 Not ways in: reading for metrics, reports and displays; `part_proposals.cpp:135` (writes into empty bars, removes nothing);
 `selective_merge.cpp` (joins note by note, counts by bar).
 
-- Decision: one header `core/bar_range.h` for all of them.
+- Decision: one header `core/owned_bars.h` for all of them.
 - Alternative: change each comparison in place. Rejected: one forgotten place still loses notes.
 
 ## R2 The end of the range
@@ -34,7 +34,7 @@ A kept review round is made again from its patch and compared by version hash (`
 recorded version"). `reopenRejectedRound` (`critique_loop_review.cpp:82`) reads a rejected one. These are the only two readers of stored
 patches. Region edits, takes and pastes store the finished song and are never made again.
 
-- Decision: field `early_notes` in `regenerate_phrase`, 0 or 1. Absent: 0 for the stored-change reader, 1 for the request reader. An absent
+- Decision: field `early_notes` in `regenerate_phrase` and `replace_motif` (both write bars again through `replaceRegion`), 0 or 1. Absent: 0 for the stored-change reader, 1 for the request reader. An absent
   value is written back as absent, so a stored patch keeps its bytes.
 - Alternative: raise `mgl_patch` to 2. Rejected: every old patch file would be refused.
 - The patch text of a provider's answer goes through the request reader. The tool descriptions do not name the field (FR-010).

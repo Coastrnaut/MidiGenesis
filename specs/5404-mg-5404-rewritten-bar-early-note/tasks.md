@@ -1,6 +1,6 @@
 # Tasks: Writing a bar again keeps the early first note of the next bar
 
-**Input**: spec.md, plan.md, research.md, data-model.md, contracts/bar-range.md, quickstart.md
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/owned-bars.md, quickstart.md
 
 **Tests**: first, each with a planted fault that must turn it red. No planted fault is run before the owner's yes.
 
@@ -8,25 +8,25 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the program `bar_range_check` with the cases `rule`, `fit`, `patch`, `region`, `check`, `selection`, `ways`, `locks`, `stored` as `core.bar_range.<case>` in `tests/workspace/CMakeLists.txt`, and `cli.patch_keeps_next_bar` in `tests/cli/CMakeLists.txt`
+- [ ] T001 Register the program `owned_bars_check` with the cases `rule`, `fit`, `patch`, `region`, `check`, `selection`, `ways`, `locks`, `stored` as `core.owned_bars.<case>` in `tests/workspace/CMakeLists.txt`, and `cli.patch_keeps_next_bar` in `tests/cli/CMakeLists.txt`
 
 ## Phase 2: The shared question (blocks every story)
 
-- [ ] T002 Case `rule` in `tests/core_standalone/bar_range_check.cpp`: the table of `contracts/bar-range.md`; the last bar; an edge between lines; a change of metre (FR-001, FR-004) [planted: every note before a line counts as next bar]
+- [ ] T002 Case `rule` in `tests/core_standalone/owned_bars_check.cpp`: the table of `contracts/owned-bars.md`; the last bar; an edge between lines; a change of metre (FR-001, FR-004) [planted: every note before a line counts as next bar]
 - [ ] T003 Case `fit` in the same file: a new note ends where the kept early note starts; a new early note starts on the line beside a kept note; other pitches and kept notes stay (FR-005) [planted: the new note left out]
-- [ ] T004 Add `include/midigenesis/core/bar_range.h` on `startsEarlyFor` of MG-5403 (FR-002)
+- [ ] T004 Add `include/midigenesis/core/owned_bars.h` on `startsEarlyFor` of MG-5403 (FR-002)
 
 ## Phase 3: User Story 1 - The bar next door keeps its first note (P1)
 
-**Independent test**: `core.bar_range.patch`, `cli.patch_keeps_next_bar`
+**Independent test**: `core.owned_bars.patch`, `cli.patch_keeps_next_bar`
 
-- [ ] T005 [US1] Case `patch`: chorale A:3,B:5 seed 3: bar 1 of the bass by `regenerate_phrase` keeps the A at 1918; bar 2 removes it; each single bar of each track is written once and no note of another bar changes (AC-1, SC-002) [planted: today's comparison by ticks]
+- [ ] T005 [US1] Case `patch`: chorale A:3,B:5 seed 3: bar 1 of the bass by `regenerate_phrase` keeps the A at 1918; bar 2 removes it; each single bar of each track is written once and no note of another bar changes ; a new motif in section A keeps the early first note of section B (AC-1, SC-002) [planted: today's comparison by ticks]
 - [ ] T006 [P] [US1] User path in `tests/cli/patch_keeps_next_bar.cmake`: compile, patch bar 1, read bar 2 with the real program; the same with `"early_notes": 0` (AC-1, AC-5)
-- [ ] T007 [US1] Rule 1 in `replaceRegion` and `regeneratePhrase` in `src/mgl/transaction.cpp`
+- [ ] T007 [US1] Rule 1 in `replaceRegion`, `regeneratePhrase` and `replaceMotif` in `src/mgl/transaction.cpp`
 
 ## Phase 4: User Story 2 - Every way in gives the same answer (P1)
 
-**Independent test**: `core.bar_range.region`, `.check`, `.ways`
+**Independent test**: `core.owned_bars.region`, `.check`, `.ways`
 
 - [ ] T008 [US2] Case `region`: `regenerateRegion` of bar 1 keeps the note, of bar 2 removes it (AC-2)
 - [ ] T009 [US2] Case `check`: `checkScopedResult` refuses a result that loses the early note of the next bar (`regen.outside_scope`) and accepts a new first note 2 ticks early; refuses 21 ticks (AC-2) [planted: the check on the old rule]
@@ -37,21 +37,21 @@
 
 ## Phase 5: User Story 3 - Only early first notes are treated this way (P2)
 
-**Independent test**: `core.bar_range.selection`, `core.bar_range.rule`
+**Independent test**: `core.owned_bars.selection`, `core.owned_bars.rule`
 
 - [ ] T014 [US3] Case `selection`: a selection that ends between lines goes by the start tick at that edge; one that ends on a line keeps the early note (AC-3) [planted: the rule at every edge]
 - [ ] T015 [US3] `src/generators/scoped_write.cpp`
 
 ## Phase 6: User Story 4 - Locks win (P1)
 
-**Independent test**: `core.bar_range.locks`
+**Independent test**: `core.owned_bars.locks`
 
 - [ ] T016 [US4] Case `locks`: bar 1 locked, bar 2 written: the early note stays and `crossingKept` names it; a locked early note stays; by patch the same, and a new early note starts on the line (AC-4, FR-006) [planted: the early note of a locked bar 1 removed when bar 2 is written]
 - [ ] T017 [US4] `crossingKept` in `src/generators/edit.cpp` leaves out what is removed; locks before the first line in `replaceRegion`
 
 ## Phase 7: User Story 5 - Stored songs and stored changes stay as they are (P1)
 
-**Independent test**: `core.bar_range.stored`
+**Independent test**: `core.owned_bars.stored`
 
 - [ ] T018 [US5] Case `stored`: a patch text without the field read as a stored change gives the old result and the same bytes when written; as a request the new result; 1 and 0 are kept; 2 is refused with `mgl.tx.schema.type` (AC-5, FR-007, FR-008) [planted: new rule used for an old record]
 - [ ] T019 [US5] Field `early_notes` ("0 = start tick, 1 = early-note rule; another value is refused") and `loadRecordedTransactionJson` in `include/midigenesis/mgl/transaction.h` and `src/mgl/transaction.cpp`; used in `src/orchestration/durable_critique.cpp` and `src/orchestration/critique_loop_review.cpp`
@@ -59,7 +59,7 @@
 
 ## Phase 8: The evolution (second step, own rule number)
 
-- [ ] T021 [US2] Tests first: a mutation, a crossover and a refinement of bar 1 keep the early note of bar 2; a stored campaign without the number goes on with the old rule and gives the same final hash (FR-003, FR-011) in `tests/core_standalone/bar_range_check.cpp` and the campaign tests [planted: new rule for an old campaign]
+- [ ] T021 [US2] Tests first: a mutation, a crossover and a refinement of bar 1 keep the early note of bar 2; a stored campaign without the number goes on with the old rule and gives the same final hash (FR-003, FR-011) in `tests/core_standalone/owned_bars_check.cpp` and the campaign tests [planted: new rule for an old campaign]
 - [ ] T022 [US2] The rule number in the settings of a run; `src/evolution/evolution.cpp`, `mutation_catalog.cpp`, `crossover_catalog.cpp`, `local_refinement.cpp`, `campaign.cpp`, `staged_campaign.cpp`, `lab_commands.cpp`
 
 ## Phase 9: Golden values and end

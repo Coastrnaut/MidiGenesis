@@ -11,6 +11,7 @@
 
 #include "midigenesis/analysis/findings.h"
 #include "midigenesis/core/engine_record.h"
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
@@ -362,6 +363,7 @@ Status checkScopedResult(const Composition& before, const Composition& after, co
             return fail("regen.outside_scope", "song data outside the regenerated notes changed", regenLocation(before, -1, 0, 0));
         }
     }
+    const OwnedBars bars = ownedBars(before, scope.begin, scope.end);  // MG-5404: an early first note belongs to its own bar
     for (StableId id : scope.tracks) {
         const Track* bt = findTrackC(before, id);
         const Track* at = findTrackC(after, id);
@@ -369,17 +371,17 @@ Status checkScopedResult(const Composition& before, const Composition& after, co
         if (!bt || !at) return Status::fail("regen.no_track", "unknown track");
         // Every protected note of `before` must be present unchanged.
         for (const auto& n : bt->notes) {
-            bool outside = n.start < scope.begin || n.start >= scope.end;
+            bool outside = !bars.contains(n);
             bool locked = n.locked || p.protects(id, n) || contains(extraProtected, n.id);
             if (!outside && !locked) continue;
             if (std::find(at->notes.begin(), at->notes.end(), n) != at->notes.end()) continue;
             if (outside) return fail("regen.outside_scope", "a note outside the scope on track '" + bt->name + "' changed", noteLocation(before, ti, n));
             return fail("regen.lock_violation", "a protected note on track '" + bt->name + "' changed", noteLocation(before, ti, n));
         }
-        // Every new or changed note must start in the scope and must not sound inside a protected range.
+        // Every new or changed note must belong to the scope and must not sound inside a protected range.
         for (const auto& n : at->notes) {
             if (std::find(bt->notes.begin(), bt->notes.end(), n) != bt->notes.end()) continue;
-            if (n.start < scope.begin || n.start >= scope.end)
+            if (!bars.contains(n))
                 return fail("regen.outside_scope", "a new note on track '" + bt->name + "' starts outside the scope", noteLocation(after, ti, n));
             if (p.protects(id, n))
                 return fail("regen.lock_violation", "a new note on track '" + bt->name + "' sounds inside a locked range", noteLocation(after, ti, n));
@@ -632,13 +634,16 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
         rep.formNext = form.next;
         rep.formBoundary = form.reason;
     }
+    const OwnedBars bars = ownedBars(c, a, b);  // MG-5404
     for (std::size_t k = 0; k < tracks.size(); ++k) {
         StableId id = tracks[k];
         Track& t = *next.findTrack(id);
+        const auto replaceable = [&](const Note& n) { return bars.contains(n) && !n.locked && !prot.value().protects(id, n); };
         RegenTrackReport entry{id, t.name};
         // Amendment 001 (CX014-0085): notes that start before the scope and still sound inside it are kept unchanged; list them.
+        // MG-5404: an early first note of the scope is replaced like the others; it is listed when a lock keeps it.
         for (const auto& n : t.notes)
-            if (n.start < a && n.end() > a) entry.crossingKept.push_back(n.id);
+            if (n.start < a && n.end() > a && !replaceable(n)) entry.crossingKept.push_back(n.id);
         std::sort(entry.crossingKept.begin(), entry.crossingKept.end());
         const int removedBefore = rep.notesRemoved, addedBefore = rep.notesAdded, leftOutBefore = rep.leftOutProtected;
         const std::string& strategy = rep.strategies[k].second.id;
@@ -659,8 +664,7 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
         if (!fresh) return fresh.error();
         std::vector<Note> kept, replaced;
         for (const auto& n : t.notes) {
-            bool inScope = n.start >= a && n.start < b;
-            if (inScope && !n.locked && !prot.value().protects(id, n)) { ++rep.notesRemoved; replaced.push_back(n); continue; }
+            if (replaceable(n)) { ++rep.notesRemoved; replaced.push_back(n); continue; }
             kept.push_back(n);
         }
         std::vector<Note> candidates;
@@ -730,6 +734,7 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
         }
         if (spec.controls)  // MG-1496: range, busyness, density, polyphony on the fresh notes
             applyInfillControls(candidates, kept, *spec.controls, pitched, c.timeMap, spec.startBar, rep);
+        fitBesideKept(candidates, kept, bars);  // MG-5404
         std::vector<Note> written = resolveFreshNotes(kept, std::move(candidates), a, b, rep);
         std::vector<gen::PadBassRepair> repairs;
         if (guard.covers(t.role)) {  // MG-1544: the last step that may change a pitch; the kept notes are read, never changed
@@ -805,10 +810,11 @@ std::size_t inScopeDifference(const ScopedProposal& a, const ScopedProposal& b) 
     if (!(a.scope == b.scope) || canonicalEventHash(a.base) != canonicalEventHash(b.base)) return 0;
     auto rows = [&](const ScopedProposal& p) {
         std::vector<std::array<long long, 5>> r;
+        const OwnedBars bars = ownedBars(p.base, p.scope.begin, p.scope.end);
         for (const auto& t : p.result.tracks) {
             if (!contains(p.scope.tracks, t.id)) continue;
             for (const auto& n : t.notes)
-                if (n.start >= p.scope.begin && n.start < p.scope.end)
+                if (bars.contains(n))
                     r.push_back({static_cast<long long>(t.id), static_cast<long long>(n.start), static_cast<long long>(n.duration), n.pitch, n.velocity});
         }
         std::sort(r.begin(), r.end());

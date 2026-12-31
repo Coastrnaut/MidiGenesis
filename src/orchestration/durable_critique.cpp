@@ -476,7 +476,7 @@ Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& con
         if (!rd.ok()) return rd.error();
         auto bytes = rd.value()->blobs().get(r.patchHash, ws::BlobKind::Patch);
         if (!bytes.ok()) return bytes.error();
-        auto loaded = mgl::loadTransactionJson(bytes.value());
+        auto loaded = mgl::loadRecordedTransactionJson(bytes.value());
         if (!loaded.ok()) return R::fail("orch.critique.replay", "round " + std::to_string(r.round) + " patch does not load");
         auto tx = *loaded.transaction;
         tx.baseRevision = mgl::revisionOf(current);

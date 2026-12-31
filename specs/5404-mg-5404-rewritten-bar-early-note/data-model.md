@@ -1,6 +1,6 @@
 # Data model: MG-5404
 
-## BarRange (in memory)
+## OwnedBars (in memory)
 
 | Field | Meaning |
 |---|---|
@@ -8,7 +8,7 @@
 | `beginIsLine` | `begin` is a bar line after bar 1's: early first notes of the first bar belong here |
 | `endIsLine` | `end` is a bar line and a bar follows: early first notes of that bar do not belong here |
 
-## Phrase change (`regenerate_phrase` in a patch)
+## Phrase change (`regenerate_phrase` and `replace_motif` in a patch)
 
 | Field | Values | Absent |
 |---|---|---|

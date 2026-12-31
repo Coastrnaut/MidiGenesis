@@ -109,7 +109,8 @@ struct RegenTrackReport {
     int removed = 0, added = 0;
     int leftOutForLocks = 0;  // new notes that would sound in a locked section or bar
     // MG-1059 amendment 001 (CX014-0085): ids (ascending) of the notes that start before the scope and sound into it;
-    // they are kept unchanged, so a caller can show them before the person accepts.
+    // they are kept unchanged, so a caller can show them before the person accepts. MG-5404: an early first note of the scope is
+    // listed only when a lock keeps it; else it is replaced.
     std::vector<StableId> crossingKept;
     bool changed() const { return removed > 0 || added > 0; }
 };
@@ -161,8 +162,8 @@ inline constexpr Tick kMinCollisionRemainder = 30;
 // The key that counts in a bar (from 0): that of the last change up to it, else the key of the song.
 KeySignature keyInBar(const Composition& song, int bar);
 
-// Only unlocked, unprotected notes whose onset lies inside the region are replaced; new notes are clipped to the region
-// end and follow the collision rule. Every event with an onset outside the region, every other track, chords, controls,
+// Only unlocked, unprotected notes that belong to the region (MG-5404, core/owned_bars.h) are replaced; new notes are clipped to the region
+// end and follow the collision rule. Every event outside the region, every other track, chords, controls,
 // metadata and every protected note stay byte-identical. MG-3472: regen.locked when locked sections and bars cover the whole
 // region on a selected track, because then nothing could be done there. MG-1059 FR-005: validates everything first, builds the result
 // on a copy, verifies it (checkScopedResult) and mutates `c` only on success; it never commits a version.

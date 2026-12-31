@@ -18,7 +18,7 @@ made again as they were. The evolution comes as a second step with its own rule 
 
 **Storage**: one new optional field in the patch text (`early_notes`); one in the settings of an evolution run. No song format changes
 
-**Testing**: CTest, new core program `bar_range_check`, one user path with the real program
+**Testing**: CTest, new core program `owned_bars_check`, one user path with the real program
 
 **Target Platform**: Windows x64 (record), Linux and macOS (CI)
 
@@ -48,7 +48,7 @@ Checked again after the design: unchanged.
 
 | FR | Place | Change |
 |---|---|---|
-| FR-001, FR-002, FR-004 | `include/midigenesis/core/bar_range.h` (new) | `BarRange`, `barRange(song, begin, end)`, `contains(note)` |
+| FR-001, FR-002, FR-004 | `include/midigenesis/core/owned_bars.h` (new) | `OwnedBars`, `ownedBars(song, begin, end)`, `contains(note)` |
 | FR-005 | same | `fitBesideKept(fresh, kept, range)` |
 | FR-002, FR-006 | `src/generators/edit.cpp` | removal, `checkScopedResult`, `inScopeDifference`. `crossingKept` leaves out what is removed |
 | FR-003 | `src/generators/scoped_write.cpp` | selection edits; an edge between bar lines goes by the start tick |
@@ -56,7 +56,7 @@ Checked again after the design: unchanged.
 | FR-003, FR-005 | `src/workspace/take_comp.cpp` | the same bars are taken from the take and removed from the comp |
 | FR-003 | `src/pianoroll/clipboard.cpp`, `src/workspace/stale_proposal.cpp` | replaced, moved and placed notes |
 | FR-003, FR-005 | `src/ai/ai.cpp`, `src/ai/verb_reply.cpp`, `src/ai/verbs.cpp` | a model's phrase, a verb answer and its check |
-| FR-001, FR-005, FR-007 | `src/mgl/transaction.cpp`, `transaction.h` | rule 1 in `replaceRegion`; field `early_notes`; two readers |
+| FR-001, FR-005, FR-007 | `src/mgl/transaction.cpp`, `transaction.h` | rule 1 in `replaceRegion` (phrase and motif changes); field `early_notes`; two readers |
 | FR-007 | `src/orchestration/durable_critique.cpp`, `critique_loop_review.cpp` | read a stored patch with `loadRecordedTransactionJson` |
 | FR-003, FR-011 | `src/evolution/*` | second step, see research.md R5 |
 
@@ -69,10 +69,10 @@ change: no name means the old rule. A `TxOp` made in the program has rule 1 by d
 ## Project Structure
 
 ```text
-include/midigenesis/core/bar_range.h                 new
+include/midigenesis/core/owned_bars.h                 new
 include/midigenesis/mgl/transaction.h                TxOp::earlyNotes, loadRecordedTransactionJson
 src/...                                              the files of the table
-tests/core_standalone/bar_range_check.cpp            new; registered in tests/workspace/CMakeLists.txt
+tests/core_standalone/owned_bars_check.cpp            new; registered in tests/workspace/CMakeLists.txt
 tests/cli/patch_keeps_next_bar.cmake                 new; registered in tests/cli/CMakeLists.txt
 ```
 

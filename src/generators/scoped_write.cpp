@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <set>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/time.h"
 #include "midigenesis/generators/pipeline.h"
@@ -105,12 +106,14 @@ Result<SelectionProposal> proposeSelectionRegeneration(const Composition& base, 
     const Track* wt = findTrack(work, track);
     if (!wt) return Result<SelectionProposal>::fail("regen.no_track", "the regenerated copy lost the track; nothing was proposed");
     // Kept: every note of the song outside the selection, and inside it every note the engine kept (protected ones).
+    const OwnedBars bars = ownedBars(base, a, b);  // MG-5404
     std::vector<Note> retained, fresh;
     for (const auto& n : bt->notes)
-        if (n.start < a || n.start >= b || hasNote(wt->notes, n)) retained.push_back(n);
-    // Taken from the copy: only new notes that start inside the selection.
+        if (!bars.contains(n) || hasNote(wt->notes, n)) retained.push_back(n);
+    // Taken from the copy: only new notes that belong to the selection.
     for (const auto& n : wt->notes)
-        if (n.start >= a && n.start < b && !hasNote(bt->notes, n)) fresh.push_back(n);
+        if (bars.contains(n) && !hasNote(bt->notes, n)) fresh.push_back(n);
+    fitBesideKept(fresh, retained, bars);
     sortByOnset(fresh);
     RegenReport counts;
     std::vector<Note> notes = retained;

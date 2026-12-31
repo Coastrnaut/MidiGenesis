@@ -6,6 +6,7 @@
 #include <set>
 #include <tuple>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/provenance_rights.h"
 
 namespace mg::roll {
@@ -154,6 +155,7 @@ Result<NoteEdit> pasteEdit(const Composition& song, const NoteClipboard& clip, i
     NoteEdit e = std::move(merged).take();
     const Tick begin = song.timeMap.barToTick(bar);
     const Tick end = song.timeMap.barToTick(bar + (clip.lastBar - clip.firstBar + 1));
+    const OwnedBars bars = ownedBars(song, begin, end);  // MG-5404: an early first note goes with its own bar
     std::set<StableId> targets;
     for (const auto& c : e.creations) targets.insert(c.trackId);
     e.kind = mode == PasteMode::Replace ? EditKind::PasteReplace : EditKind::PasteInsert;
@@ -161,8 +163,11 @@ Result<NoteEdit> pasteEdit(const Composition& song, const NoteClipboard& clip, i
     for (const auto& tr : song.tracks) {
         if (!targets.count(tr.id)) continue;
         for (const auto& n : tr.notes) {
-            const bool take = mode == PasteMode::Replace ? (n.start >= begin && n.start < end) : n.start >= begin;
+            const bool take = mode == PasteMode::Replace ? bars.contains(n) : (n.start >= begin || bars.earlyForFirst(n));
             if (take) e.targets.push_back({n.id, tr.id});
+            else if (mode == PasteMode::Replace && bars.earlyForNext(n))  // a pasted note ends where the kept first note of the next bar starts
+                for (auto& c : e.creations)
+                    if (c.trackId == tr.id && c.pitch == n.pitch && c.start < n.start && c.start + c.duration > n.start) c.duration = n.start - c.start;
         }
     }
     return e;
