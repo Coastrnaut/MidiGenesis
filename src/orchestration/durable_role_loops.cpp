@@ -526,16 +526,23 @@ Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::s
 }
 
 std::function<std::optional<StoredRequest>(const std::string&, int, int)> storedRequests(const DurableRoleLoopConfig& cfg) {
-    return [openStore = cfg.openStore, taskFor = cfg.taskFor, run = cfg.runId](const std::string& role, int maxTokens, int review) -> std::optional<StoredRequest> {
+    // A read that failed is no "nothing stored": the caller is told, so that a paid answer isn't passed over (MG-1313 amendment 001).
+    const auto unread = [tell = cfg.onUnread](const Error& why) -> std::optional<StoredRequest> {
+        if (tell) tell(why);
+        return std::nullopt;
+    };
+    return [openStore = cfg.openStore, taskFor = cfg.taskFor, run = cfg.runId, unread](const std::string& role, int maxTokens, int review) -> std::optional<StoredRequest> {
         if (!openStore || !taskFor || !validRoleLoopRunId(run)) return std::nullopt;
         auto store = openStore();
-        if (!store.ok() || !store.value()) return std::nullopt;
+        if (!store.ok()) return unread(store.error());
+        if (!store.value()) return std::nullopt;
         const auto place = taskFor(*store.value(), role);
-        if (!place.ok() || !place.value()) return std::nullopt;  // the run itself asks again before it sends, and is refused then
+        if (!place.ok()) return unread(place.error());
+        if (!place.value()) return std::nullopt;  // the run itself asks again before it sends, and is refused then
         const auto& task = place.value();
         std::optional<StoredRequest> found;
         const auto had = generationsOf(*store.value(), *task, run, role, review);
-        if (!had.ok()) return std::nullopt;
+        if (!had.ok()) return unread(had.error());
         for (const auto& l : had.value()) {
             if (l.countedSends == 0) continue;
             if (!found) found.emplace();

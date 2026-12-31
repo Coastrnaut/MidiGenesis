@@ -515,6 +515,14 @@ void TestComposerResumeRun::answersOfOfflineRolesAreUsed() {
     QVERIFY(sentBefore.ok());
     auto second = std::make_shared<Responder>(false, -1, charges);
     const auto& now = change == "model" ? other.value() : chosen.value();
+    // Amendment 001: the song can't be read for a moment. The stored answer isn't passed over: nothing starts, and the run stays open.
+    svc2.setDurableLoopTaskResolver([](ws::WorkspaceStore&, std::string_view) { return Result<std::optional<ws::TaskId>>::fail("ws.test.unreadable", "scripted"); });
+    QVERIFY(!svc2.resumeRun(second, QString::fromStdString(now.model), QString::fromStdString(now.id)));
+    QVERIFY2(svc2.statusText().contains(QStringLiteral("records can't be read (ws.test.unreadable)")), qPrintable(svc2.statusText()));
+    QCOMPARE(second->calls(), 0);
+    QVERIFY2(svc2.resumeInfo().available, qPrintable(svc2.resumeInfo().reason));
+    QCOMPARE(svc2.resumeInfo().state, QStringLiteral("interrupted"));
+    svc2.setDurableLoopTaskResolver(resolverFor(dt.task));
     QVERIFY2(svc2.resumeRun(second, QString::fromStdString(now.model), QString::fromStdString(now.id)), qPrintable(svc2.statusText()));
     QVERIFY2(svc2.roleNotice().contains(QStringLiteral("gave before the stop")) && svc2.roleNotice().contains(QStringLiteral("nothing new is sent for")), qPrintable(svc2.roleNotice()));
     waitIdle(svc2);

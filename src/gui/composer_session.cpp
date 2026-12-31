@@ -1290,7 +1290,13 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     if (cfg.provider && (resuming_ || ai::mayCharge(*cfg.provider))) cfg.recorder = cfg.tools ? cfg.tools->runner : recordingRunner();
     cfg.resumed = resuming_;
     if (resuming_ && cfg.provider)
-        if (const auto records = loopRecords()) cfg.storedRequest = orch::storedRequests(*records);
+        if (auto records = loopRecords()) {
+            records->onUnread = [what = notRecorded_](const Error& why) {
+                const std::scoped_lock l(what->mutex);
+                if (!what->unread) what->unread = why;
+            };
+            cfg.storedRequest = orch::storedRequests(*records);
+        }
     noteStoredRoles(cfg);  // MG-1313
     cfg.mustStop = [again = askAgain_, what = notRecorded_] { return !again->stoppedAt.isEmpty() || what->unreadNow(); };
     const bool durable = ((cfg.tools && cfg.tools->runner) || cfg.recorder) && origin_ == QStringLiteral("plan") && durableSession_;
@@ -1304,6 +1310,13 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     if (resuming_) earlier = restored_ ? restored_->proposals : buildRecord().proposals;
     std::erase_if(earlier, [](const auto& p) { return !p.candidateRevision; });
     if (doc_) cfg.privateMarks = doc_->privateMarksSource();  // MG-4338
+    // MG-1313 amendment 001: the stored answer of a role that is offline now couldn't be looked up. The run stays as it is.
+    if (const auto why = resuming_ ? notRecorded_->unreadNow() : std::nullopt) {
+        releaseRunProvider();
+        setStatus(tr("Not resumed: the run's records can't be read (%1). Nothing was sent by this Resume.").arg(q(why->code)));
+        emit updated();
+        return false;
+    }
     if (resuming_ && cfg.provider && someoneAsks)
         if (const QString no = askAgainRefusal(cfg, created.state->current()->project); !no.isEmpty()) {
             releaseRunProvider();
@@ -2984,7 +2997,7 @@ void ComposerSessionService::settleResumeRecord() {
             });
         });
     const bool unread = std::any_of(storedRoles_.begin(), storedRoles_.end(), [this](const StoredRole& s) { return s.complete && storedUse(s.role) == StoredUse::Failed; });
-    resume_->state = !resume_->session.empty() && (stopped || unread || !open.ok() || !open.value().empty()) ? "interrupted" : "done";
+    resume_->state = !resume_->session.empty() && (stopped || unread || notRecorded_->unreadNow() || !open.ok() || !open.value().empty()) ? "interrupted" : "done";
     (void)saveResumeRecord();
     if (resume_->state == "interrupted" && resumeInfo().available)
         setStatus(status_ + QLatin1Char(' ') +

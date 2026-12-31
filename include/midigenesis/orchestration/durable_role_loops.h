@@ -106,6 +106,7 @@ inline constexpr const char* kRunLimitCode = "orch.run.limit";  // MG-4765: the 
 // MG-4765: what the song holds of the role's request in this run, so that a resumed run asks for it in the same way although less of the run's
 // limit is left now: whether it had tools, and the largest recorded output limit that is not above `maxTokens`. `review`: 1, or 2 for a role's
 // second review. Null: nothing was sent.
+// cfg.onUnread hears of a read that failed; the answer is empty then, too.
 std::function<std::optional<StoredRequest>(const std::string& role, int maxTokens, int review)> storedRequests(const DurableRoleLoopConfig& cfg);
 
 // The ToolLoopRunner for RoleToolPolicy::runner. Durable failures (ws.toolloop.*) become loop failures with that code.
