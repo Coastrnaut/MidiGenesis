@@ -48,6 +48,6 @@ Single story; MVP is the whole feature. Studio display is a split.
 ### Added on 2026-12-31, before the build
 
 - [ ] T010 Cases for two themes with one id, for one-note and two-note themes, and the MCP reply with and without `motif_check`.
-- The planted fault is a patch of the product outside the repository (to be C:/GIT/MidiGenesis-tmp/spec-handover/planted-2502-*.patch, not written yet), not a
-  switch in the test: P1 skipped themes left out; P2 a fragment of any length counts as derived; P3 the later of two equal ids gets
+- The planted fault is a patch of the product outside the repository (C:/GIT/MidiGenesis-tmp/spec-handover/planted-2502-p1 to p3.patch, written, not run: they wait for the owner's yes),
+  not a switch in the test: P1 skipped themes left out; P2 a fragment of any length counts as derived; P3 the later of two equal ids gets
   "no tagged notes". Each must turn ac01 red.
