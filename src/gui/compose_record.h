@@ -5,7 +5,7 @@
 //   compose-calls/calls.sqlite                      the record, for all windows of all studios
 //   compose-calls/workspace.lock                    held while the record is begun or replaced
 //   compose-calls/running/<12 hex>/workspace.lock   a window that is running
-//   compose-calls-begun.txt                         there were entries, so a record that is gone or empty isn't a first time
+//   compose-calls-begun.txt                         there were entries that may cost, so a record that is gone or empty isn't a first time
 // Every call opens its own connection and may come from any thread. Nothing here sends anything.
 // MG-4878: the requests of the composer session to a model on this computer stand in it too (kLocalRole). They cost nothing, so they never
 // wait for the record; after a crash the next start says that an answer may have been lost.
@@ -31,6 +31,7 @@ public:
     struct Look {
         State state = State::Unavailable;
         QString about;  // the file; the folder that can't be written for NotWritable
+        bool paid = false;  // Usable only: a request that may cost stands in it
     };
     struct Request {
         ws::ProviderAttemptId id;
@@ -95,6 +96,7 @@ private:
     std::optional<Look> takeRecordLock(Lock& lock) const;
     Result<ws::ProviderAttemptRecord> enter(const ws::ReservationRequest& request, const ws::BudgetLimitValues& recordOnly);
     std::optional<Look> writeSign() const;
+    void keepSign(const Look& now);
     NewCount restart(const std::string& currency);
     NewCount replaceRecord(const std::string& currency);
     Error refuse(const Look& why);
@@ -104,7 +106,7 @@ private:
     const std::string period_;
     std::atomic<bool> localWaits_{false};  // MG-4878: a local request was entered since the last noteAnswersDecided()
     std::atomic<bool> localToldOnce_{false};
-    std::atomic<bool> entered_{false};  // this window made an entry, so the record can't be new any more
+    std::atomic<bool> entered_{false};  // this window made or saw an entry that may cost, so the record can't be new any more
     mutable std::mutex m_;              // the members below, and one write at a time
     std::unique_ptr<ws::ProjectLock> signOfLife_;
     std::string refusal_;

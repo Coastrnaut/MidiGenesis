@@ -57,8 +57,7 @@ QString useNotEntered(const QString& path, bool replaced) {
                      : words("The request counts with its highest possible cost."));
 }
 QString signSentence() {
-    return words("MidiGenesis keeps the record of requests from songs without a song folder in the folder compose-calls beside this file: Compose with "
-                 "Claude, and requests of the composer session to a model on this computer.");
+    return words("MidiGenesis keeps the cost record of Compose with Claude for songs without a song folder in the folder compose-calls beside this file.");
 }
 
 QString interrupted(const std::vector<Asked>& all) {

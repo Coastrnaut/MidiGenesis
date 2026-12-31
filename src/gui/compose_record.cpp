@@ -145,7 +145,7 @@ ComposeRecord::Look ComposeRecord::look() const {
     auto store = openStore(true);
     if (!store.ok()) {
         const std::string& code = store.error().code;
-        if (code == "ws.store.read_only") return {State::Usable, file_};  // an older form: the first writing call brings it to the new one
+        if (code == "ws.store.read_only") return {State::Usable, file_, true};  // an older form: the first writing call brings it to the new one
         if (code != "ws.store.not_workspace") return {stateOf(code, false), file_};
         // A file without tables, or the database of another program: only the first one opens for a check.
         auto check = openStore(true, true);
@@ -157,9 +157,13 @@ ComposeRecord::Look ComposeRecord::look() const {
     auto periods = rd.value()->sessionBudgets();
     if (!periods.ok()) return {stateOf(periods.error().code, false), file_};
     if (periods->empty() && begun) return {State::Missing, file_};
-    for (const auto& p : periods.value())
-        if (auto rows = rd.value()->providerAttempts(p.id); !rows.ok()) return {stateOf(rows.error().code, false), file_};
-    return {State::Usable, file_};
+    bool paid = false;
+    for (const auto& p : periods.value()) {
+        auto rows = rd.value()->providerAttempts(p.id);
+        if (!rows.ok()) return {stateOf(rows.error().code, false), file_};
+        paid = paid || std::any_of(rows->begin(), rows->end(), [](const auto& a) { return !isLocal(a); });
+    }
+    return {State::Usable, file_, paid};
 }
 
 namespace {
@@ -344,6 +348,13 @@ std::optional<ComposeRecord::Look> ComposeRecord::writeSign() const {
     return Look{State::NotWritable, app_};
 }
 
+// Ruling 596: the sign speaks of requests that may cost. Where such rows stand without it (an older program, or a deleted sign), it is made again.
+void ComposeRecord::keepSign(const Look& now) {
+    if (!now.paid) return;
+    entered_ = true;  // also when the sign can't be written: this window has seen them
+    (void)writeSign();
+}
+
 // Lock, store, period, sign, row: whatever ends the studio in between, a request on its way always has its row.
 Result<ws::ProviderAttemptRecord> ComposeRecord::reserve(ws::ReservationRequest request, const ws::BudgetLimitValues& recordOnly) {
     std::lock_guard lock(m_);
@@ -355,12 +366,16 @@ Result<ws::ProviderAttemptRecord> ComposeRecord::reserve(ws::ReservationRequest 
         now = look();
     }
     if (now.state != State::Usable && now.state != State::FirstTime) return refuse(now);
+    keepSign(now);
     request.sessionLabel = period_;
     auto entered = enter(request, recordOnly);
     if (!entered.ok()) return entered;
-    entered_ = true;
-    if (isLocal(entered.value())) localWaits_ = true;
-    else refusal_.clear();
+    if (isLocal(entered.value())) {
+        localWaits_ = true;
+    } else {
+        entered_ = true;
+        refusal_.clear();
+    }
     return entered;
 }
 
@@ -380,7 +395,8 @@ Result<ws::ProviderAttemptRecord> ComposeRecord::enter(const ws::ReservationRequ
     }
     ws::ProviderBudgetLedger ledger(*store.value());
     if (auto period = ledger.openSession(period_, recordOnly); !period.ok()) return failed(period.error().code);  // each time: the record may be a new one
-    if (const auto no = writeSign()) return refuse(*no);
+    if (request.role != kLocalRole)  // a free row leaves no sign, so without a paid one a deleted record is a first time again (ruling 596)
+        if (const auto no = writeSign()) return refuse(*no);
     auto row = ledger.reserve(request);
     if (row.ok()) return row;
     if (row.error().code.rfind("ws.budget.", 0) != 0) return failed(row.error().code);
@@ -422,6 +438,7 @@ ComposeRecord::Requests ComposeRecord::unfinished() {
     Requests out;
     out.record = look();
     if (out.record.state != State::Usable) return out;
+    keepSign(out.record);
     const auto failed = [&](const std::string& code) {
         const State s = stateOf(code, true);
         out.record = {s, s == State::NotWritable ? folder_ : file_};
@@ -547,10 +564,11 @@ ComposeRecord::NewCount ComposeRecord::startNewCount(bool replace, const std::st
 ComposeRecord::NewCount ComposeRecord::restart(const std::string& currency) {
     ws::BudgetLimitValues recordOnly;
     recordOnly.currency = currency;
+    const bool paid = look().paid;
     auto store = openStore(false);
     if (!store.ok()) return {NewCount::Kind::Refused};
     ws::ProviderBudgetLedger ledger(*store.value());
-    if (!ledger.openSession(period_, recordOnly).ok() || writeSign()) return {NewCount::Kind::Refused};
+    if (!ledger.openSession(period_, recordOnly).ok() || (paid && writeSign())) return {NewCount::Kind::Refused};
     const ws::UtcTime at = ws::utcNow();
     if (!ledger.startNewSongCount(period_, ws::Actor::user()).ok()) return {NewCount::Kind::Refused};
     return {NewCount::Kind::Started, at};
