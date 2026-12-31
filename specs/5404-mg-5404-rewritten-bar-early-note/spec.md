@@ -1,0 +1,166 @@
+# Feature Specification: Writing a bar again keeps the early first note of the next bar
+
+**Feature Branch**: `feat/mg-5403-5404-early-note`
+
+**Created**: 2026-12-31
+
+**Status**: Draft
+
+**Input**: MG-5404 of the ledger: "a rewritten bar takes the next bar's early first note"
+
+## Words
+
+The words tick, humanizing and early first note are explained in the spec of MG-5403. In addition:
+
+- **Bar line**: the first tick of a bar.
+- **To write bars again**: the program or a person replaces the notes of one track in some bars. The other bars stay.
+- **Way in**: one place in the program where bars are written again: an edit of a region, a change of a plan (patch), a new motif, a
+  picked take, a pasted clip, a model's answer, an evolution step.
+- **Stored change**: a change that the program has written down so that it can be made again, for example a review round.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - The bar next door keeps its first note (Priority: P1)
+
+A person writes bar 1 again. Bar 2 sounds as before. Today the first note of bar 2 is gone if it was played up to 20 ticks early,
+because it starts inside bar 1.
+
+**Why this priority**: it is the fault. A note is lost in a bar nobody asked to change, and no message says so.
+
+**Independent Test**: write bar 1 of the bass again in the chorale A:3,B:5 with seed 3 and look at the A of bar 2 (tick 1918).
+
+**Acceptance Scenarios**:
+
+1. **Given** the chorale with an A at tick 1918 (the line is at 1920), **When** bar 1 is written again, **Then** this A has the same
+   start, length, pitch and loudness.
+2. **Given** the same song, **When** bar 2 is written again, **Then** the old A is gone and the new first note is there once.
+3. **Given** a new last note of bar 1 with the same pitch as the kept A, **When** bar 1 is written, **Then** the new note ends where the A
+   starts and is not left out.
+
+---
+
+### User Story 2 - Every way in gives the same answer (Priority: P1)
+
+The person gets the same bars back from an edit, a patch, a take, a paste, a model's answer or an evolution step.
+
+**Why this priority**: one way in with the old rule still loses notes, and the check of edits would refuse a correct result.
+
+**Independent Test**: for each way in, write bar 1 again in the same small song and read bar 2.
+
+**Acceptance Scenarios**:
+
+1. **Given** the small song with an early first note in bar 2, **When** bar 1 is written again by each way in of FR-003, **Then** the note
+   is unchanged each time.
+2. **Given** a result that removes this note although only bar 1 was asked, **When** the edit is checked, **Then** it is refused as a
+   change outside the scope.
+3. **Given** a result for bar 2 whose first note starts 2 ticks early, **When** it is checked, **Then** it is accepted.
+
+---
+
+### User Story 3 - Only early first notes are treated this way (Priority: P2)
+
+Other notes near a bar line go with the bar in which they start, as today.
+
+**Why this priority**: a rule that is too wide would leave old notes of bar 1 behind.
+
+**Independent Test**: write bar 1 again with a note 21 ticks early, a grace note before the line, and a selection between bar lines.
+
+**Acceptance Scenarios**:
+
+1. **Given** a note that starts 21 ticks before bar 2 and sounds past the line, **When** bar 1 is written again, **Then** it is replaced.
+2. **Given** a grace note that starts 10 ticks before bar 2 and ends before or on the line, **When** bar 1 is written again, **Then** it is
+   replaced.
+3. **Given** a selection that ends between two bar lines, **When** it is written again, **Then** at that edge the start tick decides.
+
+---
+
+### User Story 4 - Locks win (Priority: P1)
+
+A locked note, or a note that sounds in a locked bar, is never removed or changed.
+
+**Why this priority**: a lock is a promise to the person.
+
+**Independent Test**: lock bar 1 and write bar 2 again.
+
+**Acceptance Scenarios**:
+
+1. **Given** bar 1 is locked and bar 2 has an early first note, **When** bar 2 is written again, **Then** this note stays and the report
+   names it.
+2. **Given** the same song, **When** a new first note of bar 2 would start 5 ticks early in the locked bar, **Then** it starts on the line.
+
+---
+
+### User Story 5 - Stored songs and stored changes stay as they are (Priority: P1)
+
+A song made by the earlier program opens with the same bytes, and its review rounds still lead to the recorded versions.
+
+**Why this priority**: a stored round that gives another song is refused, and the person could not go on with it.
+
+**Independent Test**: open a song folder of the earlier program with a kept review round that loses an early first note.
+
+**Acceptance Scenarios**:
+
+1. **Given** a stored round without the name of a rule, **When** the program makes it again, **Then** it uses the old rule and gives the
+   recorded version.
+2. **Given** a round made by the new program, **When** it is stored and made again, **Then** the change names the new rule and the version is
+   the same.
+3. **Given** a compose with review rounds that was killed between two rounds before the change, **When** it goes on after the change,
+   **Then** the kept rounds use the old rule, the next round uses the new one, and each round names its own.
+
+### Edge Cases
+
+- **The last bar of the song**: no bar follows, so a note near the end belongs to the last bar and is replaced with it.
+- **Bar 1**: no line comes before it, so nothing is early for it.
+- **Several bars at once**: only the first and the last line decide. An early note at a line between them lies inside.
+- **A new first note that meets a kept note of the same pitch which sounds up to the line**: it starts on the line. It is not left out.
+- **A note that starts 10 ticks before bar 2 and lasts for four bars**: it belongs to bar 2 and is cut only by a rewrite of bar 2.
+- **A paste in insert mode**: the bars after the line move; an early first note moves with its bar.
+- **A note a person moved up to 20 ticks before the line by hand**: it is treated as early too. The distance is all the song stores.
+- **A chart lane with looser timing than 20 ticks**: its notes further away go by the start tick until MG-4346 gives the reach of the lane.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: When bars are written again, a note MUST belong to them if it is an early first note of the first of these bars, or if it
+  starts in them and is not an early first note of the bar after them.
+- **FR-002**: The question "early first note" MUST be answered by the shared rule of MG-5403, with 20 ticks as its reach. One shared
+  question "does this note belong to these bars" MUST be used for removing, for writing and for checking.
+- **FR-003**: These ways in MUST use it: region edits, edits of a selection, motif development, pipeline output to a region, plan patches,
+  section takes, paste (replace and insert), proposals placed on a newer version, a model's phrase, a model's verb answer, the evolution's
+  phrase and thinning steps, crossover, and the check that a local refinement left the other bars alone.
+- **FR-004**: An edge that is no bar line, and the end of the song, MUST go by the start tick.
+- **FR-005**: A new note of the last bar that overlaps a kept early first note of the same pitch MUST end where that note starts. A new early
+  first note that overlaps a kept note of the same pitch, or that would sound in a locked bar before the line, MUST start on the line.
+- **FR-006**: Locked notes and notes that sound in a locked range MUST stay. A region edit MUST name each early first note that stays for this
+  reason in the list of kept crossing notes it already has.
+- **FR-007**: A stored change of a phrase MUST name the rule it was made with. A stored change that names none MUST be made with the old
+  rule (start tick). An unknown rule MUST be refused.
+- **FR-008**: A change that comes from outside as a new request (a patch file, an AI tool call) and names no rule MUST use the new rule.
+  With the old rule named, it MUST give the old result.
+- **FR-009**: Reading, exporting and replaying stored songs MUST give the bytes they gave before.
+- **FR-010**: The text and the tool descriptions sent to a provider MUST stay the same. The feature MUST make no outbound connection.
+- **FR-011**: Every golden value that changes MUST be named before the join.
+
+### Key Entities
+
+- **Bars written again**: first tick, last tick, and for each edge whether the early-note rule holds there.
+- **Rule of a stored change**: 0 is the start tick, 1 is the early-note rule. Absent means 0 in a stored change.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: In the small test song, all ways in of FR-003 keep the early first note of bar 2 when bar 1 is written again.
+- **SC-002**: Writing one bar again changes no note of any other bar, in every bar of the chorale A:3,B:5 seed 3.
+- **SC-003**: Every stored review round in the test material leads to its recorded version.
+- **SC-004**: No locked note is lost in any test case.
+- **SC-005**: No golden value changes that is not named in `research.md`.
+
+## Assumptions
+
+- The rule goes by distance, because a note does not store the bar it was written for. A stored bar would be exact but would change the
+  bytes of every song.
+- New results of edits sound different at bar lines, so the owner is asked before the join. It joins together with MG-5403.
+- Reading a range without writing (metrics, reports, displays) stays as it is: no note is lost there.
+- MG-5403 comes first; it brings the shared rule and the number 20.
