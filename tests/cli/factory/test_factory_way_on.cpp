@@ -21,9 +21,14 @@
 #include <QDirIterator>
 #include <cstdio>
 #include <functional>
+#include <ostream>
+#include <sstream>
+#include <streambuf>
 #include <string>
+#include <utility>
 #include <vector>
 
+#include "../cli/factory_batch_cli.h"
 #include "midigenesis/ai/factory.h"
 
 namespace {
@@ -148,6 +153,17 @@ void modePause(const QString& d) {
     check(starts(b.run) == 1, "the rerun started nothing");
 }
 
+// Text goes in here; right before the first character `first` runs.
+struct FirstWrite : std::streambuf {
+    std::function<void()> first;
+    std::string text;
+    int_type overflow(int_type c) override {
+        if (first) std::exchange(first, nullptr)();
+        if (!traits_type::eq_int_type(c, traits_type::eof())) text += traits_type::to_char_type(c);
+        return traits_type::not_eof(c);
+    }
+};
+
 void modeAdvice(const QString& d) {
     const Batch b = oneSent(d);
     const Out m = b.other("run");
@@ -171,10 +187,21 @@ void modeAdvice(const QString& d) {
     const Out done = rest.send("run");
     check(starts(b.run) == 1 && starts(rest.run) == 2 && QFile::exists(rest.attempt(2, 1) + "/stream.jsonl") && QFile::exists(rest.attempt(3, 1) + "/stream.jsonl"),
           "each song was started once in all:\n" + done.out.toStdString());
+    const QByteArray note = read(b.run + "/taken-over.json");
     write(b.run + "/taken-over.json", "{");
     const Out bad = run({"factory", "status", "--run", b.run});
     check(bad.code == 0 && bad.out.contains("taken-over.json can't be read, so it isn't known which songs of this folder are in another plan; nothing is sent from it. Put back its copy, "),
           "its status with a damaged note: exit " + std::to_string(bad.code) + "\n" + bad.out.toStdString());
+    {   // The note is whole again while the status is being printed: the status says what it read, and asks nobody a second time.
+        FirstWrite sink;
+        sink.first = [&] { write(b.run + "/taken-over.json", note); };
+        std::ostream out(&sink);
+        std::ostringstream err;
+        const int code = mg::cli::runFactoryCommand({"status", "--run", b.run.toStdString()}, out, err, mg::cli::mockOnlyRoutes());
+        check(!sink.first && read(b.run + "/taken-over.json") == note, "the note was put back during the status");
+        check(code == 0 && sink.text.find("can't be read, so it isn't known which songs of this folder are in another plan; nothing is sent from it") != std::string::npos,
+              "a note that is whole again in between: exit " + std::to_string(code) + "\n" + sink.text + err.str());
+    }
     const Out wrong = run(b.args("run", {"--unsent-from", rest.run}));
     check(wrong.code == 2 && wrong.out.contains("--unsent-from belongs to factory plan"), "only plan takes the option:\n" + wrong.out.toStdString());
 }
