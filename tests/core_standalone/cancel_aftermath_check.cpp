@@ -158,19 +158,21 @@ int ac01() {
     auto again = DurableCritiqueLoop(*w.svc).run(config(w));
     CHECK(again.ok() && again.value().rounds == st.value().rounds);
     // T021, FR-002, US1 AC4: a round that changes more than 64 notes lists the first 64 in song order, says that it is
-    // cut and counts them all.
+    // cut and counts them all. A round writes one track new in the window of its finding, here one bar, so the size of a bar
+    // counts, not the length of the song: a random arpeggio in sixteenths has 48 notes in a bar of 12/4, and each is replaced.
     {
         World c;
-        std::string longer = kFixture;
-        for (const char* section : {"SECTION A 4 BARS", "SECTION B 4 BARS"}) longer.replace(longer.find(section) + 10, 1, "16");
-        CHECK(setup(c, longer));
+        std::string wide = kFixture;
+        for (const auto& [from, to] : {std::pair{"METER 4/4", "METER 12/4"}, std::pair{"ENGINE contour_arch", "ENGINE arp_random"}})
+            wide.replace(wide.find(from), std::string(from).size(), to);
+        CHECK(setup(c, wide));
         auto s = DurableCritiqueLoop(*c.svc).run(config(c));
         CHECK(s.ok());
         Composition now = c.base.envelope.score;
         int keptHere = 0, cutRounds = 0;
         for (const auto& r : s.value().rounds) {
             CHECK(r.noteDiff);
-            std::printf("ac01 long song: round %d %s, %d added, %d removed, %d modified, %zu listed%s\n", r.round, r.kept ? "kept" : "rolled back",
+            std::printf("ac01 wide bars: round %d %s, %d added, %d removed, %d modified, %zu listed%s\n", r.round, r.kept ? "kept" : "rolled back",
                         r.noteDiff->added, r.noteDiff->removed, r.noteDiff->modified, r.noteDiff->changes.size(), r.noteDiff->cut ? ", cut" : "");
             CHECK(r.noteDiff->added == r.notesAdded && r.noteDiff->removed == r.notesRemoved && r.noteDiff->modified == r.notesModified);
             const int all = r.noteDiff->added + r.noteDiff->removed + r.noteDiff->modified;
