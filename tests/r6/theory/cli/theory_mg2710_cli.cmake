@@ -2,8 +2,8 @@
 #  - without options the families equal the MG-757 golden of main-01 and carry no definitions_version (PF-2);
 #  - a performed copy of main-06, whose notes give a cadence (notes moved +10, -15, +15 ticks by mg2710_audition_check write-performed) read on
 #    version 1 has the realised scope diagnostic_unquantised; version 2 with --preprocessing pre/1 records preprocessing
-#    pre/1, no note start left off the grid and the realised subtypes of main-06.mgl (PF-1); version 2 without it reports
-#    theory.preprocessing_missing as the cadence family error while the voice family still reports;
+#    pre/1, no note start left off the grid and the realised subtypes of the quantised original (PF-1); version 2 without it
+#    reports theory.preprocessing_missing as the cadence family error and leaves the other families as they are;
 #    a copy with one note 35 ticks after a beat stays diagnostic_unquantised and counts 1;
 #  - version 2 on the MGL plan is read as a score, with and without --preprocessing (definitions_version 2, no preprocessing);
 #  - --audition adds one row per phrase end and changes nothing else;
@@ -47,7 +47,10 @@ string(JSON _a ERROR_VARIABLE _noA GET "${_plainRes}" families cadence cadence_a
 if(NOT _noV OR NOT _noA)
     fail("without options the cadence family carries definitions_version or cadence_audition")
 endif()
-run_studio(_written _rc theory check --input "${PLAYED}" --rules cad.type --json)
+# The quantised original is main-06 as a MIDI file with its notes on the grid: the song as compiled is off the grid itself, and a MIDI
+# file has no phrases, so its phrase ends are its section ends, not the one phrase end the plan names.
+execute_process(COMMAND "${RUNNER}" mg2710_audition_check write-grid "${PLAYED}" "${WORK}/grid.mid" RESULT_VARIABLE _wr)
+run_studio(_written _rc theory check --input "${WORK}/grid.mid" --rules cad.type --json)
 string(JSON _writtenRes ERROR_VARIABLE _e GET "${_written}" result)
 realised_subtypes(_scoreSubtypes "${_writtenRes}")
 if(_scoreSubtypes STREQUAL "")
@@ -79,7 +82,7 @@ if(_v2Scope STREQUAL "diagnostic_unquantised")
 endif()
 realised_subtypes(_perfSubtypes "${_v2Res}")
 if(NOT _perfSubtypes STREQUAL _scoreSubtypes)
-    fail("version 2 pre/1 realised subtypes '${_perfSubtypes}' differ from main-06.mgl '${_scoreSubtypes}'")
+    fail("version 2 pre/1 realised subtypes '${_perfSubtypes}' differ from those of the quantised original '${_scoreSubtypes}'")
 endif()
 execute_process(COMMAND "${RUNNER}" mg2710_audition_check write-late "${PLAYED}" "${WORK}/late.mid" RESULT_VARIABLE _wr)
 run_studio(_late _rc theory check --input "${WORK}/late.mid" --rules cad.type --cadence-definitions 2 --preprocessing pre/1 --json)
@@ -90,9 +93,18 @@ if(NOT _wr EQUAL 0 OR NOT _rc EQUAL 0 OR NOT _lateScope STREQUAL "diagnostic_unq
 endif()
 run_studio(_miss _rc theory check --input "${_perf}" --rules all --cadence-definitions 2 --json)
 string(JSON _code ERROR_VARIABLE _e GET "${_miss}" result families cadence error code)
-string(JSON _voice ERROR_VARIABLE _ve GET "${_miss}" result families voice schema)
-if(NOT _code STREQUAL "theory.preprocessing_missing" OR _ve)
-    fail("version 2 without pre/1: cadence error '${_code}', voice family ${_ve}")
+run_studio(_hit _rc1 theory check --input "${_perf}" --rules all --json)
+set(_others TRUE)
+foreach(_f voice metric)
+    string(JSON _was ERROR_VARIABLE _e GET "${_hit}" result families ${_f})
+    string(JSON _is ERROR_VARIABLE _e GET "${_miss}" result families ${_f})
+    string(JSON _same ERROR_VARIABLE _e EQUAL "${_was}" "${_is}")
+    if(_e OR NOT _same)
+        set(_others FALSE)
+    endif()
+endforeach()
+if(NOT _code STREQUAL "theory.preprocessing_missing" OR NOT _others)
+    fail("version 2 without pre/1: cadence error '${_code}', the other families as in version 1: ${_others}")
 endif()
 
 # 3. version 2 on the plan is a score

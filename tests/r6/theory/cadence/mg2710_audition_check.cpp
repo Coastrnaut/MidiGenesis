@@ -10,10 +10,12 @@
 //  ac01_starts (US1): off_grid_notes_after_pre1 counts note starts: an end off the grid counts nothing, a start 35 ticks after a
 //    beat counts once per track and tick and keeps the reading diagnostic.
 //  ac01_subtypes (US1): a chorale with a PAC and an HC, played off the grid, gives the same subtypes under version 2 with pre/1.
-//  write-performed SONG OUT: compiles SONG (seed 20261203), moves every pitched note by +10, -15, +15 ticks in turn (never before
-//    tick 0) and writes a MIDI file. At PPQ 480 the grid points are at least 40 ticks apart, so each stays nearest to its own.
+//  write-grid SONG OUT: compiles SONG (seed 20261203), puts every pitched note start on the nearest grid point (a sixteenth or a
+//    sextuplet) and writes a MIDI file: the quantised original.
+//  write-performed SONG OUT: the same, then moves every pitched note by +10, -15, +15 ticks in turn (never before tick 0). At PPQ 480
+//    the grid points are at least 40 ticks apart, so each stays nearest to its own.
 //  write-late SONG OUT: the same, and the first pitched note that starts on a beat starts 35 ticks after it (no grid point within 30).
-//    Both are used by tests/r6/theory/cli/theory_mg2710_cli.cmake (ac01); no binary is committed.
+//    All three are used by tests/r6/theory/cli/theory_mg2710_cli.cmake (ac01); no binary is committed.
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -265,20 +267,25 @@ int ac03() {
     expect(cadenceClosure("PAC") == "closed" && cadenceClosure("IAC") == "closed" && cadenceClosure("PC") == "closed" &&
                cadenceClosure("HC") == "open" && cadenceClosure("DC") == "open" && cadenceClosure("none") == "none",
            "ac03: closure map (PF-4)");
-    // HC: I IV | V in C major, the phrase end on V (the F chord keeps the notes-only key in C, not G).
+    // HC: I V | I, then I IV | V in C major, the second phrase end on V. The first phrase keeps the notes-only key in C: the second one
+    // alone, half of it a G chord, is read in G (seen in the first run).
     {
-        const std::vector<Block> blocks = {{0, kHalf, 72, 67, 64, 48}, {kHalf, kHalf, 72, 69, 65, 53}, {kBar, kBar, 74, 71, 67, 43}};
-        const std::vector<ChordIn> chords = {{0, kHalf, "I", 0, {0, 4, 7}}, {kHalf, kHalf, "IV", 5, {5, 9, 0}}, {kBar, kBar, "V", 7, {7, 11, 2}}};
+        const Tick second = 2 * kBar, end = 3 * kBar;
+        const std::vector<Block> blocks = {{0, kHalf, 76, 67, 60, 48},      {kHalf, kHalf, 74, 67, 59, 43},          {kBar, kBar, 72, 67, 64, 48},
+                                           {second, kHalf, 72, 67, 64, 48}, {second + kHalf, kHalf, 72, 69, 65, 53}, {end, kBar, 74, 71, 67, 43}};
+        const std::vector<ChordIn> chords = {{0, kHalf, "I", 0, {0, 4, 7}},      {kHalf, kHalf, "V", 7, {7, 11, 2}},          {kBar, kBar, "I", 0, {0, 4, 7}},
+                                             {second, kHalf, "I", 0, {0, 4, 7}}, {second + kHalf, kHalf, "IV", 5, {5, 9, 0}}, {end, kBar, "V", 7, {7, 11, 2}}};
         const Composition c = mg::cadtest::buildComposition(voicesOf(blocks), chords, 0, false);
-        auto r = checkCadences(c, optionsFor({kBar}));
+        auto r = checkCadences(c, optionsFor({kBar, end}));
         expect(r.ok(), "ac03: checkCadences on the HC phrase");
         if (r.ok()) {
             const auto a = auditionCadences(r.value(), c);
-            const auto* row = rowAt(a, kBar);
+            const auto* row = rowAt(a, end);
             expect(row && row->chordMap && *row->chordMap == "HC" && row->closureChordMap && *row->closureChordMap == "open",
                    "ac03: chord map HC, closure open");
             expect(row && row->realised && *row->realised == "HC" && row->closureRealised && *row->closureRealised == "open",
-                   "ac03: realised HC, closure open");
+                   "ac03: realised HC, closure open, got " + (row && row->realised ? *row->realised : std::string("none")) + " " +
+                       (row && row->notApplicableReason ? *row->notApplicableReason : std::string()) + " key " + toJson(r->realised)["key"].dump());
         }
     }
     // Modulating: phrase 1 in C (I V | I), a declared key change to G major at bar 3, phrase 2 in G (I V | I).
@@ -311,7 +318,14 @@ int ac03() {
     return 0;
 }
 
-int writePerformed(const std::string& songPath, const std::string& out, bool late) {
+// The nearest sixteenth or sextuplet at PPQ 480: the compiler itself plays main-06 off the grid.
+Tick nearestGrid(Tick t) {
+    const auto to = [t](Tick step) { return (t + step / 2) / step * step; };
+    return std::abs(to(120) - t) <= std::abs(to(80) - t) ? to(120) : to(80);
+}
+
+int writePerformed(const std::string& songPath, const std::string& out, const std::string& mode) {
+    bool late = mode == "write-late";
     auto parsed = mgl::parseAny(mg::cadtest::readText(songPath));
     if (!parsed.ok()) return 3;
     mgl::CompileOptions o;
@@ -323,6 +337,8 @@ int writePerformed(const std::string& songPath, const std::string& out, bool lat
         if (t.channel == 9 || t.role == TrackRole::Drums || t.role == TrackRole::Percussion) continue;
         std::size_t k = 0;
         for (auto& n : t.notes) {
+            n.start = nearestGrid(n.start);
+            if (mode == "write-grid") continue;
             const bool first = late && n.start % 480 == 0;
             if (first) late = false;
             n.start = std::max<Tick>(0, n.start + (first ? 35 : kShift[k % 3]));
@@ -340,14 +356,14 @@ int writePerformed(const std::string& songPath, const std::string& out, bool lat
 
 MG_TEST_MAIN_ARGS(mg2710_audition_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
-    if ((mode == "write-performed" || mode == "write-late") && argc > 3) return writePerformed(argv[2], argv[3], mode == "write-late");
+    if ((mode == "write-performed" || mode == "write-late" || mode == "write-grid") && argc > 3) return writePerformed(argv[2], argv[3], mode);
     if (mode == "ac01_starts") ac01_starts();
     else if (mode == "ac01_subtypes") ac01_subtypes();
     else if (mode == "ac02") ac02();
     else if (mode == "ac02_order") ac02_order();
     else if (mode == "ac03") ac03();
     else {
-        std::printf("usage: mg2710_audition_check ac01_starts | ac01_subtypes | ac02 | ac02_order | ac03 | write-performed SONG OUT | write-late SONG OUT\n");
+        std::printf("usage: mg2710_audition_check ac01_starts | ac01_subtypes | ac02 | ac02_order | ac03 | write-performed SONG OUT | write-grid SONG OUT | write-late SONG OUT\n");
         return 2;
     }
     if (failures) {
