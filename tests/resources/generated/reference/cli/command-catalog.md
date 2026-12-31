@@ -2454,6 +2454,40 @@ Output schema (`result`):
           "attempts": {
             "type": "object"
           },
+          "diagnostics": {
+            "description": "MG-1338: role budgets that differ only in upper and lower case or in spaces around the name",
+            "items": {
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "roles": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "session": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "session",
+                "key",
+                "roles",
+                "message"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "label": {
             "type": "string"
           },
