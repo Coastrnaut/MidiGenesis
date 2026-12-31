@@ -428,12 +428,13 @@ bool email(std::string_view t) {
     auto localChar = [](char c) { return alnum(c) || c == '.' || c == '_' || c == '%' || c == '+' || c == '-'; };
     for (std::size_t at = 1; at + 1 < t.size(); ++at) {
         if (t[at] != '@' || !localChar(t[at - 1])) continue;
-        std::size_t e = at + 1, lastDot = std::string_view::npos;
-        while (e < t.size() && (alnum(t[e]) || t[e] == '.' || t[e] == '-')) {
-            if (t[e] == '.') lastDot = e;
-            ++e;
-        }
-        if (lastDot == std::string_view::npos || lastDot == at + 1) continue;
+        std::size_t e = at + 1;
+        while (e < t.size() && (alnum(t[e]) || t[e] == '.' || t[e] == '-')) ++e;
+        while (e > at + 1 && !alnum(t[e - 1])) --e;  // the full stop of a sentence is no part of the address
+        const std::string_view domain = t.substr(at + 1, e - at - 1);
+        const std::size_t dot = domain.rfind('.');
+        if (dot == std::string_view::npos || dot == 0) continue;
+        const std::size_t lastDot = at + 1 + dot;
         std::size_t tld = 0;
         for (std::size_t k = lastDot + 1; k < e && alpha(t[k]); ++k) ++tld;
         if (tld >= 2 && lastDot + 1 + tld == e) return true;
