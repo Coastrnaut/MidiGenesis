@@ -40,6 +40,10 @@ editor keeps the other branch's text after a switch.
   text in a read-only song is not called restored. Then `announceReopenedDraft`, `leaveUnreadableDraft` and `switchBranchInteractive` in
   `src/gui/mainwindow.cpp`.
 
+- [ ] T011 [US1] After a69b's finding of 2026-12-31 (FR-011), tests first: `bothReportsOnTheSongFile` in `tests/gui/test_mg1638_reopened_draft.cpp`
+  (the report and MG-1624's note on a real song file, sound and with damaged draft bytes) and two cases in the core check. Then
+  `src/workspace/draft_reopen.cpp` and both callers in `src/gui/document.cpp`.
+
 ## Phase 4: Finish
 
 - [ ] T008 Build, run the feature tests and the reruns; red on the test commit, green at the tip.

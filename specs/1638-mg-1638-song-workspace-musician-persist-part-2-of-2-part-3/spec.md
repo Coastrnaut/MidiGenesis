@@ -130,6 +130,8 @@ version history has the same length as before.
   restored to the editor when the editor kept a typed text. Choosing the branch in front MUST NOT say anything again.
 - **FR-010**: After a switch of branch the editor MUST hold the draft of the branch shown; no draft of either branch may be
   overwritten by the other's text.
+- **FR-011**: A draft whose stored bytes are damaged MUST be reported as `unreadable` with its record, and a check of the saved drafts that
+  fails for another reason MUST be said with that reason; neither blocks the opening or the switch.
 
 ### Key Entities
 
