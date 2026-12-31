@@ -197,6 +197,9 @@ MG_TEST_MAIN(held_file_check) {
         check(get(root / "taken" / "inside") == "taken" && get(root / "from" / "inside") == "from", "both folders are as they were");
         t = Clock::now();
         quick(mg::platform::renameFolder(root / "nowhere", root / "new"), t, "a missing folder");
+        t = Clock::now();
+        const bool done = mg::platform::tryWhileHeld({root / "taken"}, [] { return false; });
+        check(!done && msSince(t) <= 500, "a folder in the place of a file");
         if constexpr (kHoldsBlock) {
             put(file, "old");
             fs::permissions(file, fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write, fs::perm_options::remove);
