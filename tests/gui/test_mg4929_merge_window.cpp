@@ -10,6 +10,7 @@
 #include "../core_standalone/changed_song_fixture.h"
 #include "document.h"
 #include "merge_dialog.h"
+#include "promotion_notice.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -38,6 +39,19 @@ QLabel* notes(MergeDialog& w) { return w.findChild<QLabel*>("mergeNewerNotes"); 
 class TestMg4929MergeWindow : public QObject {
     Q_OBJECT
 private slots:
+    // MG-4930: the window says in the same words that a version could not be read.
+    void anUnreadVersionIsNamed() {
+        using Numbers = std::vector<std::uint64_t>;
+        for (const Numbers& unread : {Numbers{}, Numbers{3}, Numbers{3, 5}}) {
+            for (const bool unnumbered : {true, false}) {
+                ws::ChangedSinceDraft changed;
+                changed.incomplete = true;
+                changed.unread = unread;
+                changed.unnumbered = unnumbered;
+                QCOMPARE(changedSinceDraftText(changed), QString::fromStdString(ws::changedSinceDraftSentences(changed).front()));
+            }
+        }
+    }
     void namedBeforeAndAfter() {
         Studio s(true);
         MergeDialog window(&s.doc, 0);

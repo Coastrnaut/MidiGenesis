@@ -41,6 +41,8 @@ endforeach()
 foreach(_merged IN ITEMS mcp_merge branch_merge stale_writers)
     mg_reports_test(cli.mg4929.${_merged} changed_since_draft_check ${_merged})
 endforeach()
+# MG-4930: an older version that cannot be read does not end the search, and is named.
+mg_reports_test(cli.mg4930.unread_version changed_since_draft_check unread_version)
 mg_reports_test(backlog.mg_3038.ac01_same_album_id album_record_check record "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/album_record")
 mg_reports_test(backlog.mg_3038.ac01_other_album_id_refused album_record_check other_id)
 mg_reports_test(backlog.mg_3823.ac01_album_stage_command album_stage_command_check command "${CMAKE_CURRENT_BINARY_DIR}/album_stage_command")

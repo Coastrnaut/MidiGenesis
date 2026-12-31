@@ -29,14 +29,18 @@ inline std::string newerNotesOfMerge(std::uint64_t version, const std::string& p
     return "This merge takes out newer notes of the song: " + parts +
            ". What it brings has none of the changes made to the song's notes since version " + std::to_string(version) + ".";
 }
+// MG-4930
+inline std::string unreadVersion(std::uint64_t version) {
+    return "Version " + std::to_string(version) + " of the song cannot be read, so this comparison is incomplete: newer notes that would go may not be named here.";
+}
 // No sentence of this feature.
 inline bool silent(const std::string& text) {
-    for (const char* part : {"since this draft was written", "takes out newer notes", "Look at these parts again"})
+    for (const char* part : {"since this draft was written", "takes out newer notes", "comparison is incomplete", "Look at these parts again"})
         if (text.find(part) != std::string::npos) return false;
     return true;
 }
 inline bool silent(const Json& report) {
-    for (const char* field : {"interference", "stale_parts", "plan_changes", "newer_notes", "changed_since_draft"})
+    for (const char* field : {"interference", "stale_parts", "plan_changes", "newer_notes", "unread_versions", "changed_since_draft"})
         if (report.contains(field)) return false;
     return true;
 }

@@ -1186,6 +1186,15 @@ bool MemoryWorkspaceStore::corruptBlobForTest(std::string_view hash, std::string
     return true;
 }
 
+bool MemoryWorkspaceStore::loseRevisionForTest(const RevisionId& id) {
+    std::lock_guard w(writer_);
+    std::lock_guard g(published_->mutex);
+    auto next = std::make_shared<State>(*published_->state);
+    if (next->revisions.erase(id) == 0) return false;
+    published_->state = std::move(next);
+    return true;
+}
+
 Result<std::uint64_t> pinnedRunOrdinal(StoreReader& reader, UtcTime clock) {
     // MG-5341: all events, as songLabel (song_origin.cpp). An event left out would give a later run the ids of an earlier one.
     auto events = reader.events(static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max()));

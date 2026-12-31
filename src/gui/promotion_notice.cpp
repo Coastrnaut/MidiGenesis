@@ -55,6 +55,18 @@ QString changedSinceDraftText(const ws::ChangedSinceDraft& changed) {
                                 : PromotionNotice::tr("This draft takes out newer notes of the song: %1. It has none of the changes made to the song's notes since version %2."))
                      .arg(shortened(parts, QStringLiteral("; ")), QString::number(changed.newer->sinceVersion));
     }
+    if (changed.incomplete) {
+        QStringList numbers;
+        for (const auto n : changed.unread) numbers << QString::number(n);
+        const QString list = numbers.join(QStringLiteral(", "));
+        const QString which = numbers.isEmpty()     ? PromotionNotice::tr("An older version of the song cannot be read")
+                              : changed.unnumbered  ? (numbers.size() == 1 ? PromotionNotice::tr("Version %1 and an older version of the song cannot be read")
+                                                                           : PromotionNotice::tr("Versions %1 and an older version of the song cannot be read"))
+                                                         .arg(list)
+                              : numbers.size() == 1 ? PromotionNotice::tr("Version %1 of the song cannot be read").arg(list)
+                                                    : PromotionNotice::tr("Versions %1 of the song cannot be read").arg(list);
+        lines << PromotionNotice::tr("%1, so this comparison is incomplete: newer notes that would go may not be named here.").arg(which);
+    }
     if (!changed.chords.empty())
         lines << PromotionNotice::tr("The song's chords have changed since this draft was written; its notes may not fit in: %1.")
                      .arg(interferencePlacesText(changed.chords));

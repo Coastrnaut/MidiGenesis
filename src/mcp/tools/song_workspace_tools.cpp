@@ -507,6 +507,7 @@ void registerSongMergeTools(ToolRegistry& r) {
       "conflicts":{"type":"array","items":{"type":"object"}},"renumbered":{"type":"array","items":{"type":"object"}},"stale_parts":{"type":"array","items":{"type":"object","required":["track","track_name","from","kinds","bars"],"properties":{"track":{"type":"integer"},"track_name":{"type":"string"},"from":{"type":"string","enum":["song","draft"]},"kinds":{"type":"array","items":{"type":"string"}},"bars":{"type":"array","items":{"type":"integer"}}}}},"left_out":{"type":"array","items":{"type":"object","required":["part","reason"],"properties":{"part":{"type":"string"},"reason":{"type":"string"}}}},"candidate":{"type":"object"},"result":{"type":"object"}}})J");
     // MG-4929: a merge names the newer notes that it takes out, only when there are any.
     out["properties"]["newer_notes"] = parse(R"J({"type":"object","required":["since_version","since_revision","parts"],"properties":{"since_version":{"type":"integer"},"since_revision":{"type":"string"},"parts":{"type":"array","items":{"type":"object"}}}})J");
+    out["properties"]["unread_versions"] = parse(R"J({"type":"array","items":{"type":"integer"}})J");  // MG-4930
     out["properties"]["changed_since_draft"] = parse(R"J({"type":"string"})J");
     Json promoteOut = out;  // MG-4737: only a promotion also says what else changed in the song since the draft, and only when something did
     promoteOut["properties"]["interference"] = parse(R"J({"type":"array","items":{"type":"object"}})J");

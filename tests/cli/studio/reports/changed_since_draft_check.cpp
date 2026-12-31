@@ -177,6 +177,66 @@ void mergeRoute(Json (*merge)(Song&, bool)) {
     }
 }
 
+// MG-4930: a damaged version does not end the search, and the answer says that it could not be read.
+void unreadVersion() {
+    const auto damage = [](Song& song, const std::string& revision) {
+        const auto hash = song.service().snapshotAt(revision).value().revision.scoreHash;
+        EXPECT(song.store->corruptBlobForTest(hash, "damaged") && !song.service().snapshotAt(revision).ok(), "the version is damaged");
+    };
+    const auto before = [](Song& song, const std::string& revision) { return song.service().snapshotAt(revision).value().revision.parents.front().str(); };
+    const auto number = [](Song& song, const std::string& revision) { return song.service().snapshotAt(revision).value().revision.sequence; };
+    for (Json (*promote)(Planted&, bool) : {mcpPromote, branchPromote, proposalsAccept}) {
+        for (const bool apply : {false, true}) {
+            {   // between the song and the version that the draft was made from
+                Planted p(Case::ChangedBack);
+                const std::string middle = before(p.song, p.head());
+                const auto unread = number(p.song, middle);
+                damage(p.song, middle);
+                const Json r = promote(p, apply);
+                EXPECT(r["changed_since_draft"].asString() == changed_song::newerNotes(p.version) + " " + changed_song::unreadVersion(unread),
+                       "the newer notes and the damaged version: " + r.dump().substr(0, 900));
+                EXPECT(r["unread_versions"].dump() == "[" + std::to_string(unread) + "]" && r.contains("newer_notes"), "its number: " + r["unread_versions"].dump());
+            }
+            {   // the version that the draft was made from
+                Planted p(Case::NewerNotes);
+                damage(p.song, before(p.song, p.head()));
+                const Json r = promote(p, apply);
+                EXPECT(r["changed_since_draft"].asString() == changed_song::unreadVersion(p.version) && !r.contains("newer_notes"),
+                       "what could not be compared: " + r.dump().substr(0, 900));
+                EXPECT(r["applied"].asBool() == apply, "it is still possible");
+            }
+            for (const bool alone : {true, false}) {  // FR-003: a record is lost too, of that version or of the one before it
+                Planted p(Case::NewerNotes);
+                const std::string made = before(p.song, p.head()), older = before(p.song, made);
+                if (!alone) damage(p.song, made);
+                EXPECT(p.song.store->loseRevisionForTest(ws::RevisionId::parse(alone ? made : older).value()), "the record is lost");
+                const Json r = promote(p, apply);
+                const std::string which = alone ? "An older version" : "Version " + std::to_string(p.version) + " and an older version";
+                EXPECT(r["changed_since_draft"].asString() ==
+                           which + " of the song cannot be read, so this comparison is incomplete: newer notes that would go may not be named here.",
+                       "a version without its record is named too: " + r.dump().substr(0, 900));
+                EXPECT(r["unread_versions"].dump() == (alone ? "[]" : "[" + std::to_string(p.version) + "]") && !r.contains("newer_notes"),
+                       "only the known number: " + r["unread_versions"].dump());
+                EXPECT(r["applied"].asBool() == apply, "it is still possible");
+            }
+        }
+    }
+    for (const bool old : {true, false}) {  // a merge; and one that takes no note of the song out, which needs no older version
+        Song song{blank()};
+        auto s = song.service();
+        const auto version = changed_song::beforeMerge(s, old);
+        if (!old) {
+            auto idea = changed_song::head(s);
+            changed_song::addNote(idea.score, 0, 6, 2, 76);
+            changed_song::save(s, "idea", idea, "only one more note");
+        }
+        damage(song, before(song, song.head().revision.id.str()));
+        const Json r = mcpMerge(song, false);
+        if (old) EXPECT(r["changed_since_draft"].asString() == changed_song::unreadVersion(version), "a merge says it too: " + r.dump().substr(0, 900));
+        else EXPECT(changed_song::silent(r), "nothing goes, so nothing is said: " + r.dump().substr(0, 900));
+    }
+}
+
 // The AI panel stores its new song on the version it checked; a change that was stored since stays.
 void staleWriters() {
     Song song{changed_song::song()};
@@ -289,6 +349,7 @@ MG_TEST_MAIN_ARGS(changed_since_draft_check, int argc, char** argv) {
         else if (mode == "mcp_merge") mergeRoute(mcpMerge);
         else if (mode == "branch_merge") mergeRoute(branchMerge);
         else if (mode == "stale_writers") staleWriters();
+        else if (mode == "unread_version") unreadVersion();
         else if (mode == "quiet") quiet();
         else return 2;
     } catch (const std::exception& e) {

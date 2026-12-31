@@ -657,6 +657,8 @@ public:
     // MG-4169: from now on every eventsFor() (readers and transactions) returns ws.store.io; other reads are unchanged.
     void failSubjectReadsForTest();
     bool corruptBlobForTest(std::string_view hash, std::string bytes);
+    // MG-4930: the record of a version is lost, so the versions before it are unknown (returns false if absent).
+    bool loseRevisionForTest(const RevisionId& id);
 
     struct State;
 
