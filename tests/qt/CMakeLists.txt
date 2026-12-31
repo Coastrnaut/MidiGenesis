@@ -2829,6 +2829,15 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_sc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-5220: the text of a session's branch after a stop, an applied text, an older text that comes back.
+    foreach(_sd "ac04_other_branch_in_front;stageWithAnotherBranchInFront" "ac05_applied_window;appliedPlanIsNoDraft"
+                "older_text_named;olderTextIsNamed")
+        list(GET _sd 0 _sd_name)
+        list(GET _sd 1 _sd_slot)
+        add_test(NAME backlog.mg_5220.${_sd_name} COMMAND mg_studio_tests test_branch_switch_song_text ${_sd_slot})
+        set_tests_properties(backlog.mg_5220.${_sd_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-5308: Promote draft names a main that changed after the window last showed it, and asks first (offscreen; no model).
     foreach(_cm "names_the_change;namesTheChangeAndMerges" "no_keeps_main;noKeepsMain" "window_on_the_draft;windowOnTheDraft"
                 "main_changes_while_asked;mainChangesWhileAsked" "main_changes_during_the_places;mainChangesDuringThePlaces"

@@ -157,11 +157,11 @@ int ac02() {
     auto later = scanRecovery(*a.svc);
     CHECK(later.ok() && itemsOk(later.value(), cp->id, textTime) && later->draftAge.has_value());
     CHECK(later->draftAge->draftTime == UtcTime{a.now});
-    // An emptied bundle lists nothing.
+    // Nor does a bundle without any text, which is all a window writes that found none (MG-5220).
     a.now += 1000;
     CHECK(a.svc->checkpoint("main", CheckpointReason::Timer, DraftBundle{}.dump(), Actor::user()).ok());
     auto empty = scanRecovery(*a.svc);
-    CHECK(empty.ok() && empty->restoredItems.empty() && empty->draftAge.has_value());
+    CHECK(empty.ok() && itemsOk(empty.value(), cp->id, textTime) && empty->draftAge.has_value());
     return 0;
 }
 

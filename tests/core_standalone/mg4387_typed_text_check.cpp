@@ -209,7 +209,8 @@ int emptyNewest() {
     CHECK(plan("main") == "A" && plan("draft-1") == "B");
     // The person emptied the text: nothing older comes back.
     CHECK(type(song, "main", typedSet("")) && blank("main") && plan("main").empty());
-    CHECK(type(song, "main", ws::DraftBundle{}.dump()) && blank("main") && plan("main") == "none");
+    // A set without any text is a window that found none, not an emptied text (MG-5220): the emptied one still counts.
+    CHECK(type(song, "main", ws::DraftBundle{}.dump()) && blank("main") && plan("main").empty());
     return 0;
 }
 
