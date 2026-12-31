@@ -16,7 +16,7 @@ command that names an output. Three gaps stay:
 
 - When the system cannot say whether two existing names are one file, the names decide, and a different spelling counts as another file.
 - `midigenesis_ws export` keeps exports out of the song's folder by comparing names. By a network path it replaced the song's own
-  `workspace.lock` (case l11) and put a file in the folder (l5); `backup` did the latter too (l9).
+  `workspace.lock` (case l11) and put a file in the folder (l5).
 - No test runs `mgl registers` with a network path.
 
 **Numbers.** These options read only the start of the text and say nothing, exit 0: `compose --tempo 120,5` gives 120 BPM, `--seed 1,500`
@@ -27,6 +27,21 @@ and `--seed 1e3` give the song of seed 1, `--seed -1` gives the song of seed 184
 | `midigenesis_ws` | `compose --seed --tempo --rounds`, `import --seed`, `history --limit`, `--min-free-mb` (every command that takes it), `library --depth --recent`, `album add-track --seed` |
 | `midigenesis` | `listen --repeats --seed`, `judge --seed --threshold`, `lifecycle report --engineer-hours --elapsed-hours --qa-hours`, `lifecycle run --workers --budget --reserve`, `campaign --max-jobs`, `pipeline --seed`, `revisions --generation`, `factory post --parent-attempt` |
 | both | `studio lock` and the other studio commands that take a list of track or note numbers |
+
+## Clarifications
+
+### Session 2026-12-25
+
+Answered by the author with documented defaults (autonomous run); each answer can be changed.
+
+- Q: What does a command do when it cannot tell whether two files are one? → A: It refuses. A refused command costs a new file name; a wrong
+  guess costs the file.
+- Q: Is a decimal comma read as a decimal point? → A: No. `1,500` can mean 1.5 or 1500, so a comma is always refused.
+- Q: Is `--seed 1e3` read as 1000? → A: No. Whole numbers are digits only. A tempo, hours, seconds or a threshold may be written `9e1`, as
+  the shared reader of `midigenesis` already allows.
+- Q: Does `backup --into` a folder inside the song's folder change? → A: No. The song's own backups lie there, and a backup never replaces a
+  file.
+- Q: What happens to one bad item in a list of track or note numbers? → A: The whole command is refused; before, `12x` meant 12.
 
 ## User Scenarios & Testing *(mandatory)*
 
