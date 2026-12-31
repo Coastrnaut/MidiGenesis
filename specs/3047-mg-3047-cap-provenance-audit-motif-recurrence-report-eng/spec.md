@@ -42,7 +42,7 @@ Research's outside read of 2026-12-25 (group QUW); its sentences are taken over.
 
 - Q: Which speeds can a place have against its reference place? → A: a quarter, half, the same, double and four times: the place
   finder accepts half to double speed against the recorded theme, so two places can be four times apart (FR-003).
-- Q: Is a rest inside a return "timing shifted"? → A: yes, as is a small shift (FR-003).
+- Q: Is a rest inside a return "timing shifted"? → A: yes, as is a shift within the matching tolerance (FR-003).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -88,9 +88,11 @@ double speed), transformed (timing shifted), and counts exact 2, transformed 4.
 - **FR-001**: The recurrence report MUST offer an opt-in label request (parameter `recall`).
 - **FR-002**: With it, every place MUST carry `exact` or `transformed`; exact means equal pitches, equal onset gaps and equal durations to the reference place at the same speed.
 - **FR-003**: A transformed place MUST list each change from: transposed (with semitones), moved along the scale,
-  quarter speed, half speed, double speed, four times speed, timing shifted, durations changed. The speed is the one of 1:4, 1:2, 1:1,
-  2:1, 4:1 whose scaled reference gaps are closest; a tie takes 1:1 first. Timing shifted means that a gap differs from the scaled
-  reference gap, by a small shift or by an added rest.
+  quarter speed, half speed, double speed, four times speed, timing shifted, durations changed. The speed is the one of quarter, half,
+  same, double and four times whose scaled reference gaps are closest to the gaps of the place, that is, with the smallest sum of the
+  differences between them, gap by gap (a gap is the time from one note's start to the next one's). On equal sums the first of this order
+  counts: same, half, double, quarter, four times. Timing shifted means that a gap differs from the scaled reference gap, by a shift within
+  the matching tolerance (a sixteenth of a quarter note) or by an added rest.
 - **FR-004**: Each theme, the hook and each figure MUST carry the counts of exact and transformed places.
 - **FR-005**: Without the request, the report, the place-finding rules and the metrics `longform.theme_recurrence`, `song.hook_recurrence` and `song.hook_distinctiveness` are unchanged; read-only, offline.
 
@@ -106,8 +108,9 @@ double speed), transformed (timing shifted), and counts exact 2, transformed 4.
 - **SC-001**: On the fixture the six places get exactly the labels and changes of User Story 1, and counts exact 2 and transformed 4 (backlog.mg_3047.ac01_exact_and_transformed_apart). A theme recorded in
   eighths, first played in quarters and later in sixteenths, gives the later place exactly one change: four times speed.
 - **SC-002**: Four planted faults are each rejected (backlog.mg_3047.ac01_planted).
-- **SC-003**: The default report is compared with the stored output of the build before this feature. A later feature that changes this
-  song's notes renews the stored value and says so.
+- **SC-003**: The default report of the test's song (the MGL song that cli.studio_hook_recurrence writes) is byte for byte that of the
+  build before this feature (c3c9a59fe9), apart from the envelope's content hash and revision, which are new in every run; the test holds
+  its SHA-256. A later feature that changes this song's notes renews the stored value and says so.
 
 ## Assumptions
 
