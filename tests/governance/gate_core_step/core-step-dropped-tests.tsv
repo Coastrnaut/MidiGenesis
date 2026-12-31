@@ -1131,6 +1131,7 @@ backlog.r8_433.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_433.ac04	same test, same sources, runs in test-release	yes
 backlog.r8_434.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_437.ac01_starts	same test, same sources, runs in test-release	yes
+backlog.r8_437.ac01_subtypes	same test, same sources, runs in test-release	yes
 backlog.r8_437.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_437.ac02_order	same test, same sources, runs in test-release	yes
 backlog.r8_437.ac03	same test, same sources, runs in test-release	yes

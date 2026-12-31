@@ -1,8 +1,8 @@
 # MG-2710 backlog.r8_437.ac01 (cmake -P, offline): the cadence options of `studio theory check`.
 #  - without options the families equal the MG-757 golden of main-01 and carry no definitions_version (PF-2);
-#  - a performed copy of main-01 (notes moved +10, -15, +15 ticks by mg2710_audition_check write-performed) read on
+#  - a performed copy of main-06, whose notes give a cadence (notes moved +10, -15, +15 ticks by mg2710_audition_check write-performed) read on
 #    version 1 has the realised scope diagnostic_unquantised; version 2 with --preprocessing pre/1 records preprocessing
-#    pre/1, no note start left off the grid and the realised subtypes of main-01.mgl (PF-1); version 2 without it reports
+#    pre/1, no note start left off the grid and the realised subtypes of main-06.mgl (PF-1); version 2 without it reports
 #    theory.preprocessing_missing as the cadence family error while the voice family still reports;
 #    a copy with one note 35 ticks after a beat stays diagnostic_unquantised and counts 1;
 #  - version 2 on the MGL plan is read as a score, with and without --preprocessing (definitions_version 2, no preprocessing);
@@ -10,7 +10,7 @@
 #  - --voice-separation sep/1 records voice_separation;
 #  - options without cad.type and --preprocessing without version 2 are refused with studio.usage.cadence_options, an
 #    unknown value by the parameter schema with studio.usage.params (exit 2).
-# Inputs: -DWS=<midigenesis_ws> -DRUNNER=<mg_core_tests> -DSONG=<main-01.mgl> -DGOLDENS=<goldens dir> -DWORK=<dir>
+# Inputs: -DWS=<midigenesis_ws> -DRUNNER=<mg_core_tests> -DSONG=<main-01.mgl> -DPLAYED=<main-06.mgl> -DGOLDENS=<goldens dir> -DWORK=<dir>
 cmake_minimum_required(VERSION 3.25)
 include("${CMAKE_CURRENT_LIST_DIR}/theory_cli_common.cmake")
 file(REMOVE_RECURSE "${WORK}")
@@ -47,11 +47,16 @@ string(JSON _a ERROR_VARIABLE _noA GET "${_plainRes}" families cadence cadence_a
 if(NOT _noV OR NOT _noA)
     fail("without options the cadence family carries definitions_version or cadence_audition")
 endif()
-realised_subtypes(_scoreSubtypes "${_plainRes}")
+run_studio(_written _rc theory check --input "${PLAYED}" --rules cad.type --json)
+string(JSON _writtenRes ERROR_VARIABLE _e GET "${_written}" result)
+realised_subtypes(_scoreSubtypes "${_writtenRes}")
+if(_scoreSubtypes STREQUAL "")
+    fail("the written song gives no realised cadence, so nothing would be compared")
+endif()
 
 # 2. the performed copy
 set(_perf "${WORK}/performed.mid")
-execute_process(COMMAND "${RUNNER}" mg2710_audition_check write-performed "${SONG}" "${_perf}" RESULT_VARIABLE _wr)
+execute_process(COMMAND "${RUNNER}" mg2710_audition_check write-performed "${PLAYED}" "${_perf}" RESULT_VARIABLE _wr)
 if(NOT _wr EQUAL 0 OR NOT EXISTS "${_perf}")
     message(FATAL_ERROR "write-performed exit ${_wr}")
 endif()
@@ -74,9 +79,9 @@ if(_v2Scope STREQUAL "diagnostic_unquantised")
 endif()
 realised_subtypes(_perfSubtypes "${_v2Res}")
 if(NOT _perfSubtypes STREQUAL _scoreSubtypes)
-    fail("version 2 pre/1 realised subtypes '${_perfSubtypes}' differ from main-01.mgl '${_scoreSubtypes}'")
+    fail("version 2 pre/1 realised subtypes '${_perfSubtypes}' differ from main-06.mgl '${_scoreSubtypes}'")
 endif()
-execute_process(COMMAND "${RUNNER}" mg2710_audition_check write-late "${SONG}" "${WORK}/late.mid" RESULT_VARIABLE _wr)
+execute_process(COMMAND "${RUNNER}" mg2710_audition_check write-late "${PLAYED}" "${WORK}/late.mid" RESULT_VARIABLE _wr)
 run_studio(_late _rc theory check --input "${WORK}/late.mid" --rules cad.type --cadence-definitions 2 --preprocessing pre/1 --json)
 string(JSON _lateScope ERROR_VARIABLE _e GET "${_late}" result families cadence realised_notes scope)
 string(JSON _lateOff ERROR_VARIABLE _e GET "${_late}" result families cadence off_grid_notes_after_pre1)

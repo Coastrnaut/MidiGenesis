@@ -1706,8 +1706,8 @@ if(TARGET midigenesis_ws)
     # MG-2710: the cadence options of theory check (--cadence-definitions, --preprocessing, --voice-separation, --audition).
     add_test(NAME backlog.r8_437.ac01
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DRUNNER=$<TARGET_FILE:mg_core_tests>"
-                "-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "-DGOLDENS=${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/goldens"
-                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2710" -P "${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/theory_mg2710_cli.cmake")
+                "-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "-DPLAYED=${MG_FIXTURE_DIR}/r6/main/songs/main-06.mgl"
+                "-DGOLDENS=${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/goldens" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2710" -P "${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/theory_mg2710_cli.cmake")
     set_tests_properties(backlog.r8_437.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "theory_mg2710_cli: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2700: the details view, and one good and one refused call per theory command. MG-2696: the key of bars and sections.

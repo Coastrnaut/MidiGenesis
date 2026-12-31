@@ -9,6 +9,7 @@
 //    key change to G major before its second phrase end gives that chord-map finding PAC with evidence key G major (NA-0922).
 //  ac01_starts (US1): off_grid_notes_after_pre1 counts note starts: an end off the grid counts nothing, a start 35 ticks after a
 //    beat counts once per track and tick and keeps the reading diagnostic.
+//  ac01_subtypes (US1): a chorale with a PAC and an HC, played off the grid, gives the same subtypes under version 2 with pre/1.
 //  write-performed SONG OUT: compiles SONG (seed 20261203), moves every pitched note by +10, -15, +15 ticks in turn (never before
 //    tick 0) and writes a MIDI file. At PPQ 480 the grid points are at least 40 ticks apart, so each stays nearest to its own.
 //  write-late SONG OUT: the same, and the first pitched note that starts on a beat starts 35 ticks after it (no grid point within 30).
@@ -43,6 +44,7 @@ void expect(bool ok, const std::string& what) {
 }
 
 constexpr Tick kHalf = 960, kBar = 1920;
+constexpr Tick kShift[3] = {10, -15, 15};  // at PPQ 480 always nearer to the note's own grid point than to another
 
 // One chord of a four-voice chorale: soprano, alto, tenor, bass pitches for [at, at + len).
 struct Block {
@@ -215,7 +217,7 @@ int ac01_starts() {
         o.base.phraseEnds = std::vector<Tick>{960};
         return checkCadencesDefinitionsV2(c, o);
     };
-    // Ends 200 and 280 ticks after a beat: 40 ticks from every grid point, so they stay off it.
+    // Ends at ticks 200 and 760: 40 ticks from every grid point, so they stay off it.
     auto r = read({{0, 200, 74}, {480, 280, 71}, {960, 960, 72}});
     expect(r.ok() && r->offGridNotes == 0 && r->result.realised.scope != "diagnostic_unquantised", "ac01_starts: ends off the grid count nothing");
     // Two notes of one track start 35 ticks after beat 2, one 35 ticks after beat 3: two different ticks.
@@ -223,6 +225,39 @@ int ac01_starts() {
     expect(r.ok() && r->offGridNotes == 2, "ac01_starts: different start ticks per track");
     expect(r.ok() && r->result.realised.scope == "diagnostic_unquantised", "ac01_starts: a start off the grid keeps the reading diagnostic");
     expect(r.ok() && toJson(r.value())["off_grid_notes_after_pre1"].asInt() == 2, "ac01_starts: the field");
+    return 0;
+}
+
+// A chorale in C with a perfect cadence at bar 2 and a half cadence at bar 4, played by hand: every note moved by +10, -15 or
+// +15 ticks, another one in each voice. Version 1 calls it diagnostic; version 2 with pre/1 reads what the written chorale gives.
+int ac01_subtypes() {
+    const std::vector<Block> blocks = {{0, kHalf, 76, 67, 60, 48},        {kHalf, kHalf, 74, 67, 59, 43},           {kBar, kBar, 72, 67, 64, 48},
+                                       {2 * kBar, kHalf, 72, 67, 64, 48}, {2 * kBar + kHalf, kHalf, 72, 69, 65, 53}, {3 * kBar, kBar, 74, 71, 67, 43}};
+    const CadenceOptions options = optionsFor({kBar, 3 * kBar});
+    const auto subtypes = [](const CadenceModeReport& r) {
+        std::string s;
+        for (const auto& f : r.findings) s += f.subtype + "@" + std::to_string(f.tick) + " ";
+        return s;
+    };
+    const Composition written = mg::cadtest::buildComposition(voicesOf(blocks), {}, 0, false);
+    Composition played = written;
+    for (std::size_t v = 0; v < played.tracks.size(); ++v)
+        for (std::size_t k = 0; k < played.tracks[v].notes.size(); ++k) {
+            Note& n = played.tracks[v].notes[k];
+            n.start = std::max<Tick>(0, n.start + kShift[(k + v) % 3]);
+        }
+    const auto plain = checkCadences(written, options), v1 = checkCadences(played, options);
+    CadenceV2Options o;
+    o.base = options;
+    o.input = CheckInput::Performed;
+    o.preprocessing = "pre/1";
+    const auto v2 = checkCadencesDefinitionsV2(played, o);
+    expect(plain.ok() && v1.ok() && v2.ok(), "ac01_subtypes: the three readings");
+    if (!plain.ok() || !v1.ok() || !v2.ok()) return 1;
+    expect(subtypes(plain->realised) == "PAC@1920 HC@5760 ", "ac01_subtypes: the written chorale gives " + subtypes(plain->realised));
+    expect(v1->realised.scope == "diagnostic_unquantised", "ac01_subtypes: version 1 scope " + v1->realised.scope);
+    expect(v2->result.realised.scope != "diagnostic_unquantised" && v2->offGridNotes == 0, "ac01_subtypes: version 2 scope " + v2->result.realised.scope);
+    expect(subtypes(v2->result.realised) == subtypes(plain->realised), "ac01_subtypes: the played chorale gives " + subtypes(v2->result.realised));
     return 0;
 }
 
@@ -284,14 +319,13 @@ int writePerformed(const std::string& songPath, const std::string& out, bool lat
     auto compiled = mgl::compile(*parsed.document, o);
     if (!compiled.ok()) return 3;
     Composition c = *compiled.composition;
-    static const Tick pattern[3] = {10, -15, 15};
     for (auto& t : c.tracks) {
         if (t.channel == 9 || t.role == TrackRole::Drums || t.role == TrackRole::Percussion) continue;
         std::size_t k = 0;
         for (auto& n : t.notes) {
             const bool first = late && n.start % 480 == 0;
             if (first) late = false;
-            n.start = std::max<Tick>(0, n.start + (first ? 35 : pattern[k % 3]));
+            n.start = std::max<Tick>(0, n.start + (first ? 35 : kShift[k % 3]));
             ++k;
         }
     }
@@ -308,11 +342,12 @@ MG_TEST_MAIN_ARGS(mg2710_audition_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     if ((mode == "write-performed" || mode == "write-late") && argc > 3) return writePerformed(argv[2], argv[3], mode == "write-late");
     if (mode == "ac01_starts") ac01_starts();
+    else if (mode == "ac01_subtypes") ac01_subtypes();
     else if (mode == "ac02") ac02();
     else if (mode == "ac02_order") ac02_order();
     else if (mode == "ac03") ac03();
     else {
-        std::printf("usage: mg2710_audition_check ac01_starts | ac02 | ac02_order | ac03 | write-performed SONG OUT | write-late SONG OUT\n");
+        std::printf("usage: mg2710_audition_check ac01_starts | ac01_subtypes | ac02 | ac02_order | ac03 | write-performed SONG OUT | write-late SONG OUT\n");
         return 2;
     }
     if (failures) {

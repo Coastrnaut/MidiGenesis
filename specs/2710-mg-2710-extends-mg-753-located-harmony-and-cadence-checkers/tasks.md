@@ -1,7 +1,8 @@
 # Tasks: Versioned cadence routes, two-mode audition and cadence closure (MG-2710)
 
 **Input**: spec.md, plan.md, data-model.md, contracts/theory-check-cadence.md
-**Feature CTest regex**: `^backlog\.r8_437\.` (ac01 = US1 CLI script, ac01_starts = the count of note starts, ac02 and ac02_order = US2
+**Feature CTest regex**: `^backlog\.r8_437\.` (ac01 = US1 CLI script, ac01_starts = the count of note starts,
+ac01_subtypes = a played chorale, ac02 and ac02_order = US2
 audition, ac03 = US3 closure and the key in effect); targeted with `^core\.r6_theory_cadence`, `^core\.r6_theory_chord_labeller$`,
 `^core\.r6_theory_v2_checkers$`, `^core\.r6_seam_metrics$`, `^cli\.studio_theory_`, `^governance\.interface_index$`
 
@@ -23,13 +24,15 @@ planted fault run. Every task stays open until a build, the runs and an outside 
 
 - US2 scenario 3 says coverage is null when the realised mode has no finding, and an unreadable realised span gives none: ac02 (b)
   expects null coverage and the copied reason `unlabelled_span`.
+- main-01 gives no realised cadence at all (its golden), so comparing its subtypes compared nothing with nothing. The performed copies
+  come from main-06, which gives a PC, and `ac01_subtypes` plays a chorale with a PAC and an HC.
 - An unknown option value is refused by the parameter schema with `studio.usage.params`, as an unknown `--style` is.
 - The earlier ac03 compared the seam report before and after building the audition. That function only reads, so the comparison
   could not fail; the seam goldens (`core.r6_seam_metrics`) hold SC-003 instead.
 
 ## Phase 1: Setup
 
-- [ ] T001 Register tests/r6/theory/cadence/mg2710_audition_check.cpp in tests/core/CMakeLists.txt after the MG-753 loop as `backlog.r8_437.ac01_starts`, `.ac02`, `.ac02_order` and `.ac03`, with rows in core-step-dropped-tests.tsv.
+- [ ] T001 Register tests/r6/theory/cadence/mg2710_audition_check.cpp in tests/core/CMakeLists.txt after the MG-753 loop as `backlog.r8_437.ac01_starts`, `.ac01_subtypes`, `.ac02`, `.ac02_order` and `.ac03`, with rows in core-step-dropped-tests.tsv.
 - [ ] T002 Register tests/r6/theory/cli/theory_mg2710_cli.cmake in tests/cli/CMakeLists.txt beside the MG-2700 loop (~line 1206) as `backlog.r8_437.ac01` with `-DWS=$<TARGET_FILE:midigenesis_ws>`, `-DRUNNER=$<TARGET_FILE:mg_core_tests>`,
   `-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl`, `-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2710`, the same PATH/QT_PLUGIN_PATH environment and TIMEOUT 300; add governance rows only if those checks ask.
 
@@ -39,7 +42,7 @@ planted fault run. Every task stays open until a build, the runs and an outside 
 
 ## Phase 3: User Story 1 - versioned route (P1)
 
-- [ ] T004 [US1] Write tests/r6/theory/cli/theory_mg2710_cli.cmake: first run `RUNNER mg2710_audition_check write-performed SONG WORK/performed.mid` (a mode of the ac02/ac03 program that compiles main-01.mgl, moves every pitched note by +10, -15, +15 ticks in turn and writes SMF; `write-late` also puts one note 35 ticks after a beat; no committed binary); assert default output equals the plain `theory check` output byte for byte; version 1 scope `diagnostic_unquantised`; `--cadence-definitions 2 --preprocessing pre/1` gives `preprocessing` "pre/1", `off_grid_notes_after_pre1` 0, a scope other than `diagnostic_unquantised`, same subtypes as main-01.mgl; the late copy stays `diagnostic_unquantised` and counts 1; `--audition` changes nothing but its own field; version 2 without `--preprocessing` gives cadence error `theory.preprocessing_missing` while the voice family still reports; `--voice-separation sep/1` gives `voice_separation`; `--preprocessing` alone gives `studio.usage.cadence_options` (PF-1, PF-2).
+- [ ] T004 [US1] Write tests/r6/theory/cli/theory_mg2710_cli.cmake: first run `RUNNER mg2710_audition_check write-performed SONG WORK/performed.mid` (a mode of the ac02/ac03 program that compiles main-06.mgl, moves every pitched note by +10, -15, +15 ticks in turn and writes SMF; `write-late` also puts one note 35 ticks after a beat; no committed binary); assert default output equals the plain `theory check` output byte for byte; version 1 scope `diagnostic_unquantised`; `--cadence-definitions 2 --preprocessing pre/1` gives `preprocessing` "pre/1", `off_grid_notes_after_pre1` 0, a scope other than `diagnostic_unquantised`, same subtypes as main-06.mgl; the late copy stays `diagnostic_unquantised` and counts 1; `--audition` changes nothing but its own field; version 2 without `--preprocessing` gives cadence error `theory.preprocessing_missing` while the voice family still reports; `--voice-separation sep/1` gives `voice_separation`; `--preprocessing` alone gives `studio.usage.cadence_options` (PF-1, PF-2).
 - [ ] T005 [US1] Parse and check the options in src/cli/studio/studio_theory.cpp (after the rule selection, ~line 222) and run `theory::checkCadencesDefinitionsV2` with `CadenceV2Options{base (voiceSeparation), input from realisationOf (mgl_plan = Score, else Performed), preprocessing}` in the cadence block (~line 307); version 1 keeps `theory::checkCadences(c, base)`. Count note starts only in src/theory/checkers_cadence_v2.cpp.
 - [ ] T006 [US1] Add the options to the params schema of `theory check` (~lines 729-742) and to docs/cli/README.md (theory check section).
 
