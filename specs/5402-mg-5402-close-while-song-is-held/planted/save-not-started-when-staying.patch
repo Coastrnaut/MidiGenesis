@@ -1,0 +1,12 @@
+diff --git a/src/gui/document.cpp b/src/gui/document.cpp
+index 96260b7a1a..aba24b4e0c 100644
+--- a/src/gui/document.cpp
++++ b/src/gui/document.cpp
+@@ -1282,7 +1282,6 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
+ bool StudioDocument::setClosing(bool closing) {
+     askHeldAgainAt_ = 0;
+     const bool before = std::exchange(closing_, closing);
+-    if (before && !closing && givenUpSeq_ != displaySeq_) armSaveTimer();  // not for edits that the person has just given up
+     return before;
+ }
+ 

@@ -4,6 +4,7 @@
 // the song file's write lock. The checks count how long each write was allowed to wait (watchWritesForTest), not the clock.
 //   firstQuestionComesSoon      an unsaved answer and three AI sessions: 5000 ms before each question, every write tried
 //   editOnItsWayCounts          a save that is on its way uses up the shared time too
+//   editIsTriedOnceMore         an edit whose save was on its way at the first question is tried once more before the next one
 //   shortHoldSavesAll           the song is let go after 2 s: saved, no question
 //   freeBetweenWrites           let go after the first write gave up: the later ones are stored; Retry save has its own 5000 ms
 //   automaticSavesTryBriefly    250 ms while the question is open, 5000 ms after Go back; then the answer is stored
@@ -14,14 +15,20 @@
 //   waitingEditIsKeptAtOnce     an edit that isn't due yet when a question opens is in that file from the first moment
 //   normalCloseLeavesNoFile     that file is there while the question is open; after the close it is gone, and the next start of
 //                               the studio asks nothing and has nothing to recover
+//   discardedEditIsGone         "Close anyway (discard)": the file goes with the edit, and the next start offers nothing to put back
+//   keptEditIsOfferedAfterAnEnd a second studio is killed while the question is open: the next start offers the edit, and Put them
+//                               back brings it back
+//   putOffSaveRunsAtOnce        the person stays: the save starts in the window's next turn, not a second or a checkpoint later
 //   arrivingAnswerKeepsItsWait  an answer that arrives while a question is open waits 5000 ms as always
 #include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QLabel>
 #include <QMessageBox>
+#include <QProcess>
 #include <QPushButton>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -320,6 +327,32 @@ QString keptEdits(const QString& song) {
 }
 const QString kNoFile = QStringLiteral("0 files");
 const QString kNotSaved = QStringLiteral("Your latest changes could not be saved");
+const QString kOffer = QStringLiteral("An earlier session of this song ended with edits that could not be saved.");
+const char* kChildDir = "MG_5402_CHILD_DIR";
+
+// The boxes of a start of the studio. "Recover" and "Put them back" are pressed; any other box is answered with Escape.
+struct NextStart {
+    QStringList asked;
+    QMessageBox* last = nullptr;
+    QTimer timer;
+    NextStart() {
+        timer.setInterval(20);
+        QObject::connect(&timer, &QTimer::timeout, [this] {
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (!box || !box->isVisible() || box == last) return;
+            last = box;
+            QObject::connect(box, &QDialog::finished, &timer, [this] { last = nullptr; });  // the next one may get the same address
+            asked << box->text() + QLatin1Char('\n') + box->informativeText();
+            for (QAbstractButton* b : box->buttons()) {
+                const QString text = b->text().remove(QLatin1Char('&'));
+                if (text == QStringLiteral("Recover") || text == QStringLiteral("Put them back")) return b->click();
+            }
+            QTest::keyClick(box, Qt::Key_Escape);
+        });
+        timer.start();
+    }
+    QString all() const { return asked.join(QStringLiteral(" | ")); }
+};
 }  // namespace
 
 class TestMg5402CloseHeldSong : public QObject {
@@ -327,6 +360,7 @@ class TestMg5402CloseHeldSong : public QObject {
 private slots:
     void firstQuestionComesSoon();
     void editOnItsWayCounts();
+    void editIsTriedOnceMore();
     void shortHoldSavesAll();
     void freeBetweenWrites();
     void automaticSavesTryBriefly();
@@ -334,6 +368,10 @@ private slots:
     void automaticSaveComesLaterOnTheWindowsThread();
     void waitingEditIsKeptAtOnce();
     void normalCloseLeavesNoFile();
+    void discardedEditIsGone();
+    void keptEditIsOfferedAfterAnEnd();
+    void childAsksThenWaits();  // only as the process that keptEditIsOfferedAfterAnEnd starts
+    void putOffSaveRunsAtOnce();
     void arrivingAnswerKeepsItsWait();
 
 private:
@@ -386,6 +424,28 @@ void TestMg5402CloseHeldSong::editOnItsWayCounts() {
     QVERIFY2(waits.front() < 3000, qPrintable(waitsText(waits)));
     QCOMPARE(QString::fromStdString(st.doc().comp().title), QStringLiteral("Edited by the person"));
     hold.release();
+}
+
+void TestMg5402CloseHeldSong::editIsTriedOnceMore() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    Studio st(song);
+    std::unique_ptr<Hold> hold;
+    std::shared_ptr<StandIn> model;
+    answerNotSaved(st, song, hold, model);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(personEdits(st));
+    QVERIFY2(QTest::qWaitFor([&] { return st.doc().storeInFlight(); }, 10000), "the edit was not handed to the background thread");
+    st.writes.clear();
+    Answers answers(st, {QStringLiteral("Discard the answer"), QStringLiteral("Cancel")});
+    QVERIFY(!st.window->close());
+    QCOMPARE(answers.questions.size(), std::size_t(2));
+    const auto second = answers.waitsBefore(1);
+    qInfo().noquote() << "before the second question," << waitsText(second);
+    QCOMPARE(second.size(), std::size_t(1));  // the edit once more
+    QVERIFY2(answers.questions[1].text.startsWith(kNotSaved), qPrintable(answers.questions[1].text));
+    QCOMPARE(QString::fromStdString(st.doc().comp().title), QStringLiteral("Edited by the person"));
+    hold->release();
 }
 
 void TestMg5402CloseHeldSong::shortHoldSavesAll() {
@@ -575,24 +635,135 @@ void TestMg5402CloseHeldSong::normalCloseLeavesNoFile() {
         QVERIFY2(kept.contains(QStringLiteral("Edited by the person")), qPrintable(kept.left(300)));
         QCOMPARE(keptEdits(song), kNoFile);
     }
-    QStringList asked;  // boxes of the next start, all answered with Escape
-    QMessageBox* last = nullptr;
-    QTimer person;
-    person.setInterval(20);
-    QObject::connect(&person, &QTimer::timeout, [&] {
-        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
-        if (!box || !box->isVisible() || box == last) return;
-        last = box;
-        asked << box->text();
-        QTest::keyClick(box, Qt::Key_Escape);
-    });
-    person.start();
+    const NextStart start;
     Studio next(song, 60000, 500, true);
     QCoreApplication::processEvents();
-    QVERIFY2(asked.isEmpty(), qPrintable(asked.join(QStringLiteral(" | "))));
+    QVERIFY2(start.asked.isEmpty(), qPrintable(start.all()));
     QVERIFY(next.doc().keptEdits().isEmpty());
     QVERIFY(next.doc().recoveryScan() && next.doc().recoveryScan()->condition == ws::SessionCondition::Clean);
     QCOMPARE(QString::fromStdString(next.doc().comp().title), QStringLiteral("Edited by the person"));
+}
+
+void TestMg5402CloseHeldSong::discardedEditIsGone() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    QString before;
+    {
+        Studio st(song, 60000, 2000);
+        before = QString::fromStdString(st.doc().comp().title);
+        const Hold hold(song);  // until the studio has ended
+        QVERIFY(hold.held());
+        QVERIFY(personEdits(st));
+        Answers answers(st, {QStringLiteral("Close anyway (discard)")});
+        QString kept;
+        answers.beforePress = [&] { kept = keptEdits(song); };
+        QVERIFY(st.window->close());
+        QCOMPARE(answers.questions.size(), std::size_t(1));
+        QVERIFY2(answers.questions[0].text.startsWith(kNotSaved), qPrintable(answers.questions[0].text));
+        QVERIFY2(kept.contains(QStringLiteral("Edited by the person")), qPrintable(kept.left(300)));
+        QCOMPARE(keptEdits(song), kNoFile);
+        st.window.reset();
+    }
+    QCOMPARE(keptEdits(song), kNoFile);
+    const NextStart start;  // the close was not recorded, so the start may ask to recover the song, as before
+    Studio next(song, 60000, 500, true);
+    QCoreApplication::processEvents();
+    QVERIFY2(!start.all().contains(kOffer) && !start.all().contains(QStringLiteral("edits were not saved and are kept")), qPrintable(start.all()));
+    QVERIFY(next.doc().keptEdits().isEmpty());
+    QCOMPARE(QString::fromStdString(next.doc().comp().title), before);
+}
+
+// The studio that keptEditIsOfferedAfterAnEnd kills: an edit waits for its save, the song is held, and a question is open.
+void TestMg5402CloseHeldSong::childAsksThenWaits() {
+    const QString root = qEnvironmentVariable(kChildDir);
+    if (root.isEmpty()) QSKIP("only as the child of keptEditIsOfferedAfterAnEnd");
+    const QString song = QDir(root).filePath("song.mgworkspace");
+    Studio st(song, 60000, 2000);
+    auto model = std::make_shared<StandIn>();
+    model->stepwise = true;
+    model->paid = true;
+    QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(st.shown()));
+    QVERIFY2(answerArrived(st, *model, [&] { return st.session().statusText().contains(QStringLiteral("stored so far")); }), "no answer was stored");
+    Answers answers(st, {QStringLiteral("Keep the window open")});
+    const Hold hold(song);
+    QVERIFY(hold.held());
+    answers.beforePress = [&] {
+        QFile ready(QDir(root).filePath("ready.txt"));
+        QVERIFY(ready.open(QIODevice::WriteOnly));
+        ready.close();
+        QTest::qWait(15000);  // killed here
+    };
+    QVERIFY(personEdits(st));
+    (void)st.window->close();
+    model->allowed = 1000;
+    waitIdle(st.session());
+}
+
+void TestMg5402CloseHeldSong::keptEditIsOfferedAfterAnEnd() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace"), ready = dir.filePath("ready.txt");
+    QProcess child;
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert(QString::fromLatin1(kChildDir), dir.path());
+    for (const char* name : {"TEMP", "TMP", "TMPDIR"}) env.insert(QString::fromLatin1(name), QDir::toNativeSeparators(dir.path()));
+    child.setProcessEnvironment(env);
+    child.setProcessChannelMode(QProcess::ForwardedChannels);
+    child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("test_mg5402_close_held_song"), QStringLiteral("childAsksThenWaits")});
+    QVERIFY2(child.waitForStarted(30000), qPrintable(child.errorString()));
+    QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(ready) || child.state() == QProcess::NotRunning, 120000);
+    child.kill();  // only the process this test started
+    QVERIFY(child.waitForFinished(30000));
+    QVERIFY2(QFile::exists(ready), "the second studio ended before its question was open");
+    const QString kept = keptEdits(song);
+    QVERIFY2(kept.contains(QStringLiteral("Edited by the person")) && kept.contains(QStringLiteral("not_stored_yet")), qPrintable(kept.left(300)));
+    const NextStart start;
+    Studio next(song, 60000, 500, true);
+    QCoreApplication::processEvents();
+    const QStringList offers = start.asked.filter(kOffer);
+    QVERIFY2(offers.size() == 1 && offers[0].contains(QStringLiteral("the person's edit")), qPrintable(start.all()));
+    QCOMPARE(QString::fromStdString(next.doc().comp().title), QStringLiteral("Edited by the person"));
+    QCOMPARE(keptEdits(song), kNoFile);
+}
+
+void TestMg5402CloseHeldSong::putOffSaveRunsAtOnce() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    Studio st(song);  // the next checkpoint is a minute away
+    auto model = std::make_shared<StandIn>();
+    model->stepwise = true;
+    model->paid = true;
+    QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(st.shown()));
+    QVERIFY2(answerArrived(st, *model, [&] { return st.session().statusText().contains(QStringLiteral("stored so far")); }), "no answer was stored");
+    bool edited = false, putOff = false, started = false, startedTooSoon = true;
+    QObject::connect(&st.doc(), &StudioDocument::saveStateChanged, st.window.get(), [&] { started = started || st.doc().storeInFlight(); });
+    QElapsedTimer sinceTheAnswer;
+    Answers answers(st, {QStringLiteral("Keep the window open")});
+    answers.beforePress = [&] {
+        {
+            const Hold hold(song);
+            st.writes.clear();
+            edited = hold.held() && personEdits(st);
+            // Pressed right after the due save was put off: without a start of its own the save would come about 1 s later.
+            putOff = QTest::qWaitFor([&] { return !st.writes.empty(); }, 20000) && !st.writes.back().began;
+        }
+        startedTooSoon = started;
+        sinceTheAnswer.start();
+    };
+    QVERIFY(!st.window->close());
+    QVERIFY2(edited && putOff && !startedTooSoon, "the save was not put off while the question was open");
+    // "At once" is counted in turns of the window, not in time, so a slow machine changes nothing.
+    int turns = 0;
+    while (!started && turns < 20) {
+        QCoreApplication::processEvents();
+        ++turns;
+    }
+    qInfo().noquote() << QStringLiteral("the save started after %1 turns of the window, %2 ms after the answer").arg(turns).arg(sinceTheAnswer.elapsed());
+    QVERIFY2(started, "the save did not start when the person stayed");
+    QVERIFY(sinceTheAnswer.elapsed() < 5000);  // half the time between two checkpoints
+    QTRY_VERIFY_WITH_TIMEOUT(st.doc().saveView().state == ws::SaveState::Saved, 20000);
+    QCOMPARE(keptEdits(song), kNoFile);
+    model->allowed = 1000;
+    waitIdle(st.session());
 }
 
 void TestMg5402CloseHeldSong::arrivingAnswerKeepsItsWait() {

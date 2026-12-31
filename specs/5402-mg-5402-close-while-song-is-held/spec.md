@@ -56,7 +56,8 @@ While a question of the close is open, automatic saves try only briefly, so the 
 2. **Given** the person pressed "Go back", **When** the next automatic save is due, **Then** it has its usual 5 s again, and an answer that waited is stored once the song is free.
 3. **Given** "Changes not saved" and the song free again, **When** the person presses "Retry save", **Then** the save has its own 5 s, and the window closes.
 4. **Given** a question of the close is open and an edit waits for its save, **When** the program is ended there, **Then** the edit is offered when the song is opened again.
-5. **Given** an edit's save was put off, **When** the person stays in the song, **Then** the save runs at once.
+5. **Given** an edit's save was put off, **When** the person stays in the song and the song is free, **Then** the save starts at once: in the window's next turn (SC-007), without waiting for the next look at the song or the next checkpoint.
+6. **Given** "Changes not saved" and an edit that waits, **When** the person presses "Close anyway (discard)", **Then** the edit is in no file afterwards, and the next start does not offer it.
 
 ---
 
@@ -81,7 +82,7 @@ While a question of the close is open, automatic saves try only briefly, so the 
 - **FR-002**: When the shared waiting time is used up, each later write of the same close MUST still be tried once, without waiting.
 - **FR-003**: No write MAY be left out, moved or split because of the shared waiting time. The order of a close stays: answers of AI action windows, the session's answers and rejections, the view, the save on its way, the waiting edits, the open sessions, the close record.
 - **FR-004**: The shared waiting time MUST start fresh with each close, after each question of the close, and with each "Retry save". Saves outside a close MUST have their usual waiting time.
-- **FR-005**: While a question of the close is open, every automatic save that becomes due (the session draft, the view, the waiting edits, on the window's thread or in the background) MUST wait 0.25 s at most while another program holds the song. No such save is handed to the background then. It has not failed: it MUST come later by itself, and no failed save is shown. As soon as the person stays in the song, a save of edits that was put off MUST run, with its usual waiting time.
+- **FR-005**: While a question of the close is open, every automatic save that becomes due (the session draft, the view, the waiting edits, on the window's thread or in the background) MUST wait 0.25 s at most while another program holds the song, apart from the edge cases above. No such save is handed to the background then. It has not failed: it MUST come later by itself, and no failed save is shown. As soon as the person stays in the song, a save of edits that was put off MUST start at once (SC-007), with its usual waiting time.
 - **FR-006**: An answer of a request that arrives while a question is open MUST keep the usual waiting time.
 - **FR-007**: An open AI session without a running or queued step that a close has to mark MUST NOT be written at closing. One that has such a step MUST be marked as interrupted, as today.
 - **FR-008**: The questions, their buttons, their words and what they list MUST stay as they are. No new text is shown.
@@ -99,8 +100,9 @@ While a question of the close is open, automatic saves try only briefly, so the 
 - **SC-001**: With the song held, the waits that the writes were allowed before each question add up to 5 s at most, with an unsaved answer, a waiting edit and three open sessions (today 10 to 30 s).
 - **SC-002**: With a hold of 2 s, 100 % of what waits is saved by the same close, without a question.
 - **SC-003**: When the song becomes free between two writes of one close, every later write is stored.
-- **SC-004**: While a question is open, no automatic save that becomes due waits longer than 0.25 s, and none is handed to the background while the song is held.
+- **SC-004**: While a question is open, no automatic save that becomes due waits longer than 0.25 s, and none is handed to the background while the song is held, apart from the edge cases.
 - **SC-006**: While a question is open, 100 % of the edits that wait for a due save are in the file of the kept edits; after they are stored, no such file is left.
+- **SC-007**: A save that was put off starts within 20 turns of the window's event loop after the question is answered, and within 5 s on a loaded machine. That is half the time between two checkpoints (10 s), and the turns tell it from the look at the song that comes every second.
 - **SC-005**: The texts of the questions are the same, character for character, as before.
 
 ## Assumptions

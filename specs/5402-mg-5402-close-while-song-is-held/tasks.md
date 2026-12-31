@@ -43,6 +43,7 @@ Boxes are ticked only from an independent reader's report or a build and test lo
 - [ ] T018 [US3] `src/gui/document.cpp`: due edits aren't handed to the writer thread while the song is held (`putOffDueSave` in `pumpStore`); a save that was put off starts when the window stays (`setClosing`)
 - [ ] T019 [US3] `src/gui/document.cpp` and `src/gui/mainwindow.cpp`: `keepWaitingEdits` when a question opens and when a save is put off; the file goes with the save (FR-010)
 - [ ] T020 [US3] Window cases: `automaticSaveComesLater` with the background thread as in the product, `automaticSaveComesLaterOnTheWindowsThread`, `waitingEditIsKeptAtOnce`, `normalCloseLeavesNoFile`; `planted/background-save-not-put-off.patch` is written
+- [ ] T021 [US3] Window cases: `keptEditIsOfferedAfterAnEnd` (a second studio is killed while the question is open), `putOffSaveRunsAtOnce` (SC-007), `discardedEditIsGone`, and `editIsTriedOnceMore` for FR-002; `planted/save-not-started-when-staying.patch` is written
 
 ## Phase 6: Polish
 

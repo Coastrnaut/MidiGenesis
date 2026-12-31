@@ -708,6 +708,9 @@ if(MIDIGENESIS_BUILD_QT)
         if(n STREQUAL "test_mg4850_close_batch")  # MG-4850: one slot starts and ends a second studio
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
+        if(n STREQUAL "test_mg5402_close_held_song")  # MG-5402: waits of 5 s are the subject; one slot starts and ends a second studio
+            set_tests_properties(${n} PROPERTIES TIMEOUT 300)
+        endif()
         if(n STREQUAL "test_mg4888_rejected_everywhere")  # MG-4888: the window, both command lines and song.promote in process
             target_link_libraries(${n} PRIVATE mg_ws_cli mg_mcp mg_workspace_qt)
             target_compile_definitions(${n} PRIVATE MG_4888_SONG="${PROJECT_SOURCE_DIR}/examples/morning_canon.mgl")
