@@ -59,7 +59,8 @@ protected:
 
 private:
     void showStep();
-    void keepDraft();
+    void keepDraft();  // MG-4498: never while the title or the brief holds something that looks like a key
+    void refreshKeyNote();
     void loadKeptDraft();
     void refreshLocation();
     void refreshReview();
@@ -86,6 +87,7 @@ private:
     QPushButton* next_ = nullptr;
     QPushButton* create_ = nullptr;
     QPushButton* cancel_ = nullptr;
+    QLabel* keyNote_ = nullptr;
     QLabel* status_ = nullptr;
     QString createdDir_;
     std::function<bool()> planGate_;

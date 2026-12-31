@@ -39,6 +39,10 @@ std::unique_ptr<QSettings> openUserSettings(const QString& file = {});
 // zero byte? Also true for the settings of the last resort (no copy and no temporary file possible). Reads, writes nothing.
 bool settingsTextDamaged(const QSettings& s);
 
+// These settings are the temporary file of a damaged one that could not be written: its name; empty otherwise. What is taken out
+// of these settings is still in that file.
+QString damagedFileBehind(const QSettings& s);
+
 // What was ever stored, by name. A record that cannot be read names everything. Call these outside a settings group.
 QStringList storedRecord(const QSettings& s);
 void recordStored(QSettings& s, const QStringList& names);      // adds names; does nothing in a smoke test

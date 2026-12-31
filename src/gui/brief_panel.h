@@ -44,6 +44,7 @@ public:
 
 signals:
     void planRequested(const mg::composer::BriefTicket& ticket);
+    void briefEdited();  // MG-4498: a field changed, by typing or setBrief
 
 private:
     void edited();

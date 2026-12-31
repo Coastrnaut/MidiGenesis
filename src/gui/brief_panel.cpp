@@ -248,14 +248,18 @@ void BriefPanel::followDraft() {
     const bool otherBranch = sameSong && branch_ != doc_->activeBranchId();
     const auto stored = doc_->draft(QString::fromLatin1(composer::kBriefDraftKey));
     if (sameSong && !otherBranch && stored == seen_) return;
-    if (otherBranch && unstored_) return noteStored();  // typed in a read-only song: kept only here
+    // Typed in a read-only song: kept only here. MG-4498: a text that isn't kept because of a key doesn't go along to the other
+    // branch, where it would replace that branch's brief as soon as the key is gone.
+    if (otherBranch && unstored_ && !composer::briefHoldsKey(brief())) return noteStored();
     if (otherBranch || stored) showBrief(composer::SongBrief{});  // no brief of the other branch stays behind an unreadable one
     reload();
 }
 
 Status BriefPanel::storeTyped() {
     if (!unstored_ || !doc_ || !doc_->workspaceService() || doc_->workspaceReadOnly()) return okStatus();
-    auto st = doc_->setDraftDirty(QString::fromLatin1(composer::kBriefDraftKey), qs(composer::canonicalBriefText(brief())));
+    const composer::SongBrief b = brief();
+    if (const std::string key = composer::briefKeyIssue(b); !key.empty()) return Status::fail("composer.brief.key", key);  // MG-4498
+    auto st = doc_->setDraftDirty(QString::fromLatin1(composer::kBriefDraftKey), qs(composer::canonicalBriefText(b)));
     unstored_ = !st.ok();
     noteStored();
     return st;
@@ -264,10 +268,13 @@ Status BriefPanel::storeTyped() {
 void BriefPanel::edited() {
     if (loading_) return;
     updateIssues();
+    emit briefEdited();
     unstored_ = true;
     if (!doc_ || !doc_->workspaceService()) return;
     // Typing only marks the draft dirty: the periodic checkpoint keeps it. Nothing is sent or started here.
-    const QString text = qs(composer::canonicalBriefText(brief()));
+    const composer::SongBrief b = brief();
+    if (composer::briefHoldsKey(b)) return;  // MG-4498: a pasted key never reaches the disk; the last draft without one stays
+    const QString text = qs(composer::canonicalBriefText(b));
     if (doc_->draft(QString::fromLatin1(composer::kBriefDraftKey)) == text) {
         unstored_ = false;
     } else if (auto st = doc_->setDraftDirty(QString::fromLatin1(composer::kBriefDraftKey), text); !st.ok()) {
@@ -283,10 +290,16 @@ void BriefPanel::updateIssues() {
     const auto is = composer::briefIssues(b);
     QStringList l;
     for (const auto& i : is) l << qs(i.message);
+    const std::string key = composer::briefKeyIssue(b);  // MG-4498: while a text holds one, no line that quotes the brief is shown
     // The text stays as typed, but a request to imitate an artist or a work is flagged now and refused at Plan song.
-    if (const auto ref = composer::briefArtistReference(b))
+    if (const auto ref = composer::briefArtistReference(b); ref && key.empty())
         l << tr("The brief asks to imitate an artist or a work ('%1'); describe genre, mood and form instead.").arg(qs(ref->substr(0, 80)));
     issueCount_ = static_cast<int>(l.size());
+    if (!key.empty()) {
+        l << tr("The brief cannot be kept: %1").arg(qs(key));
+        issues_->setText(l.join(QLatin1Char('\n')));
+        return;
+    }
     // MG-4134, MG-4136: what the text says that the plan does not take (a refused part, a corrected or refused tempo, a length
     // the plan does not follow) is shown here too, as notes: never counted as issues, never blocking Plan song.
     for (const auto& n : composer::requestNotes(b)) l << tr("Note: %1").arg(qs(n));

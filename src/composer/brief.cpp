@@ -46,26 +46,6 @@ bool hasControl(std::string_view s, bool allowLines) {
     return false;
 }
 
-// A token that looks like an API key: starts with "sk-" (any case) followed by at least 8 key characters.
-bool hasKeyShape(std::string_view s) {
-    for (std::size_t i = 0; i + 3 <= s.size(); ++i) {
-        if (i > 0) {
-            const unsigned char p = static_cast<unsigned char>(s[i - 1]);
-            if (std::isalnum(p) || p == '-' || p == '_') continue;
-        }
-        if (std::tolower(static_cast<unsigned char>(s[i])) != 's' || std::tolower(static_cast<unsigned char>(s[i + 1])) != 'k' || s[i + 2] != '-')
-            continue;
-        std::size_t n = 0;
-        for (std::size_t j = i + 3; j < s.size(); ++j) {
-            const unsigned char c = static_cast<unsigned char>(s[j]);
-            if (std::isalnum(c) || c == '-' || c == '_') ++n;
-            else break;
-        }
-        if (n >= 8) return true;
-    }
-    return false;
-}
-
 bool knownGenre(const std::string& g) {  // MG-4135: every style of the program's list
     const std::string want = lowerAscii(g);
     for (const auto& id : gen::genreProfileIds())
@@ -266,6 +246,23 @@ Result<SongBrief> parseBrief(std::string_view text) {
     return b;
 }
 
+namespace {
+std::string listKeyIssueText(std::string_view what) { return "One of the " + std::string(what) + " looks like an access key; remove it."; }
+}  // namespace
+
+std::string briefKeyIssue(const SongBrief& b) {
+    auto any = [](const std::vector<std::string>& l) { return std::any_of(l.begin(), l.end(), [](const std::string& s) { return looksLikeKey(s); }); };
+    if (looksLikeKey(b.prompt)) return keyIssueText("description");
+    if (looksLikeKey(b.genre.value_or(""))) return keyIssueText("genre");
+    if (looksLikeKey(b.mood.value_or(""))) return keyIssueText("mood");
+    if (any(b.instruments)) return listKeyIssueText("instruments");
+    if (any(b.constraints)) return listKeyIssueText("constraints");
+    if (looksLikeKey(b.lyrics.value_or(""))) return listKeyIssueText("lyrics");
+    return {};
+}
+
+bool briefHoldsKey(const SongBrief& b) { return !briefKeyIssue(b).empty(); }
+
 std::vector<BriefIssue> briefIssues(const SongBrief& b) {
     std::vector<BriefIssue> out;
     auto add = [&](const char* field, std::string message) {
@@ -273,15 +270,16 @@ std::vector<BriefIssue> briefIssues(const SongBrief& b) {
     };
     if (b.prompt.size() > kMaxPromptBytes) add("prompt", "The description is longer than 16 KiB.");
     else if (!mgl::isValidUtf8(b.prompt) || hasControl(b.prompt, true)) add("prompt", "The description contains control characters.");
-    else if (hasKeyShape(b.prompt)) add("prompt", "The description contains something that looks like an access key; remove it.");
+    else if (looksLikeKey(b.prompt)) add("prompt", keyIssueText("description"));
     if (b.genre) {
         if (b.genre->empty()) add("genre", "Choose a genre or leave it unset.");
+        else if (looksLikeKey(*b.genre)) add("genre", keyIssueText("genre"));  // MG-4498: never repeated in the message below
         else if (!knownGenre(*b.genre)) add("genre", "'" + b.genre->substr(0, 64) + "' is not a known genre profile; known: " + knownGenreList());
     }
     if (b.mood) {
         if (b.mood->empty() || b.mood->size() > kMaxMoodBytes || !mgl::isValidUtf8(*b.mood) || hasControl(*b.mood, false))
             add("mood", "The mood must be 1 to 128 characters without control characters.");
-        else if (hasKeyShape(*b.mood)) add("mood", "The mood contains something that looks like an access key; remove it.");
+        else if (looksLikeKey(*b.mood)) add("mood", keyIssueText("mood"));
     }
     if (b.tempo && !(std::isfinite(*b.tempo) && *b.tempo >= kMinBriefTempo && *b.tempo <= kMaxBriefTempo))
         add("tempo", "The tempo must be between 20 and 300 BPM.");
@@ -299,8 +297,8 @@ std::vector<BriefIssue> briefIssues(const SongBrief& b) {
                 add(field, std::string("Each of the ") + what + " must be 1 to " + std::to_string(itemLimit) + " characters without control characters.");
                 return;
             }
-            if (hasKeyShape(s)) {
-                add(field, std::string("One of the ") + what + " looks like an access key; remove it.");
+            if (looksLikeKey(s)) {
+                add(field, listKeyIssueText(what));
                 return;
             }
         }
@@ -309,8 +307,13 @@ std::vector<BriefIssue> briefIssues(const SongBrief& b) {
     if (b.layers && (*b.layers < orch::kMinSongLayers || *b.layers > orch::kMaxSongLayers)) add("layers", "The number of layers must be between 2 and 32.");
     checkList("instruments", b.instruments, b.layers ? kMaxInstrumentsWithLayers : kMaxInstruments, kMaxInstrumentBytes, "instruments");
     checkList("constraints", b.constraints, kMaxConstraints, kMaxConstraintBytes, "constraints");
-    if (b.lyrics)  // MG-1613
-        if (auto l = gen::parseLyric(*b.lyrics); !l.ok()) add("lyrics", "The " + l.error().message.substr(4) + ".");
+    if (b.lyrics) {  // MG-1613
+        if (looksLikeKey(*b.lyrics)) {  // MG-4498: first, as the next message can repeat a word
+            add("lyrics", listKeyIssueText("lyrics"));
+        } else if (auto l = gen::parseLyric(*b.lyrics); !l.ok()) {
+            add("lyrics", "The " + l.error().message.substr(4) + ".");
+        }
+    }
     return out;
 }
 
