@@ -38,6 +38,7 @@ Same = the same model id and the same provider profile id. "None usable" differs
 | Claude API question | the session that sends | built from the options of that session |
 | Claude Code send preview | the prepared call | it sends that call; its text shows program, model and content |
 | AI song page: approval | the plan names its author, the roles ask the AI of now | **repaired here**: the page names the AI of now beside the button and compares |
+| AI song page: Start generation of an approved plan (MG-4871, newer than this table) | none: the page names no AI there | open: the roles ask the AI of now without a line that names it; not a wrong name, so not part of AC-1 |
 | AI song page: plan | the connection just fetched | named and sent in the same step; its repair and "ask again" use the recorded name, and "ask again" refuses another one |
 | Composer session | the provider chosen at Start | the run keeps that provider; a network change stops the run (MG-4105) |
 | Composer session, resumed | the AI of now | it can be another one than before the interruption; MG-4558 names it at Start |
