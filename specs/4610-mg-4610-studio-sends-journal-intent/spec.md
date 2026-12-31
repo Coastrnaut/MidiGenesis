@@ -34,8 +34,8 @@ MG-5228 doesn't know: an answer arrived, and its text couldn't be saved.
 
 ## Facts (read at ede17c2281 on 2026-12-30)
 
-- `CliStudioRoute::send` writes the answer to `replies/call-N.txt`; when that fails, `replyPath` is empty and nothing else says so. The call record then has no `reply_path`, as for a call without any answer.
-- The answer box has words for this state (owner's text 3 of MG-5231), shown when `VerbSendResult::replyStoreFailed` is set. Only the Claude API route sets it. For Claude Code the box says today what it says of
+- The Claude Code route writes the answer to `replies/call-N.txt`; when that fails, nothing says so. The call record then has no `reply_path`, as for a call without any answer.
+- The answer box has words for this state (owner's text 3 of MG-5231), shown when a route reports that the file could not be written. Only the Claude API route reports it. For Claude Code the box says today what it says of
   every answer that has no file: that it is lost when the window closes.
 - `reply_kept` in the call record is a word already (MG-4067). A denied answer is withheld on purpose (MG-4612).
 
@@ -83,6 +83,7 @@ The studio stops before the person has saved the text. When the song is opened a
 ### Edge Cases
 
 - A send that failed without a whole answer has no `reply_saved`.
+- A whole answer that is kept but not used exists only after the person's own stop (User Story 3, scenario 3). After a time limit or Offline a whole answer counts as the answer of a finished send (scenario 1).
 - Song kinds: not applicable; no note, chord, region or track lock is involved.
 - Older call records have no `reply_saved` and are never named.
 
@@ -112,9 +113,10 @@ User Story 3 shows no new words. User Story 4, waiting for the owner:
 
 | Point | Test | Planted fault that turns it red |
 |---|---|---|
-| US3-1, US3-3 | `test_verb_reply_kept` `claudeCodeAnswerNotSaved` | the transport doesn't set `replyStoreFailed` |
+| US3-1 | `test_verb_reply_kept` `claudeCodeAnswerNotSaved` | the lost file of a finished send isn't passed on |
+| US3-3 | `test_verb_reply_kept` `stoppedWholeAnswerThatWasNotSaved` | the lost file of a stopped send isn't passed on |
 | US3-2, US3-3 | `test_claude_cli_mg4067_reply_kept` | `reply_saved` left out |
-| US3-4 | `test_claude_cli_mg4067_reply_kept`, `test_verb_reply_kept` | `reply_saved: false` in every record |
+| US3-4 | `test_claude_cli_mg4067_reply_kept`, `test_verb_reply_kept` (its cases of a denied answer) | `reply_saved: false` in every record, or in that of a denied answer; the panel says of a denied answer that saving failed |
 
 ## Assumptions
 

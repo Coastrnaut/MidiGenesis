@@ -2252,6 +2252,7 @@ void TestVerbReplyKept::stoppedWholeAnswerThatWasNotSaved() {
     QVERIFY2(panel.statusText().startsWith("Cancelled. Call 1 was started with Claude Code and counts as a call. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."),
              qPrintable(panel.statusText()));
     QCOMPARE(panel.answerBox()->shownText().toStdString(), reply);
+    QCOMPARE(panel.answerBox()->whereText(), kNotSaved);  // MG-4610 FR-019; planted fault: only a finished send passes the lost file on
     QVERIFY(!panel.preview()->applyEnabled());
     QVERIFY(!panel.mayLoseReply());
     QCOMPARE(person.asked, QStringList{kLostUnpaid});
@@ -2417,6 +2418,7 @@ void TestVerbReplyKept::cliDeniedAnswerIsInNoFile() {
     QCOMPARE(panel.keptReplyText().toStdString(), reply);
     QVERIFY2(panel.keptReplyFile().isEmpty(), qPrintable(panel.keptReplyFile()));
     QCOMPARE(panel.keptReplyPlace(), kOnlyHere);
+    QCOMPARE(panel.answerBox()->whereText(), kOnlyHere);  // MG-4610: it is in no file on purpose, so no save has failed
 
     QVERIFY(QFile::remove(cc.lines));  // the stand-in's script is the test's own file
     const QStringList holding = filesHolding(tmp.path(), phrase);
@@ -2433,7 +2435,7 @@ void TestVerbReplyKept::cliDeniedAnswerIsInNoFile() {
     QCOMPARE(denied["sha256"].asString(), QCryptographicHash::hash(QByteArray::fromStdString(reply), QCryptographicHash::Sha256).toHex().toStdString());
     QCOMPARE(denied["input_tokens"].asInt(), std::int64_t(120));
     QCOMPARE(denied["output_tokens"].asInt(), std::int64_t(8));
-    QVERIFY(!rec.contains("reply_path") && !rec.contains("stream_path") && !rec.contains("reply_kept"));
+    QVERIFY(!rec.contains("reply_path") && !rec.contains("stream_path") && !rec.contains("reply_kept") && !rec.contains("reply_saved"));
 }
 
 // MG-4612 FR-012, MG-4067: an answer that broke off is not a denial. What came is still kept, as before.

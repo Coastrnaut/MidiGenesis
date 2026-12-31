@@ -21,7 +21,7 @@
 
 - [x] CHK006 - Do the requirements agree with MG-341 (no automatic resend) and MG-833 (studio recovery)? [Consistency, Spec §Facts] (reader T1R, 2026-12-24: right; document.cpp:1617-1634, and T005 now runs that reopen)
 - [x] CHK007 - Is the failure record consistent with "no answer text" (MG-340)? [Consistency, Spec §FR-004] (reader T1R, 2026-12-24: right; recordFailure stores the code only, request_journal.h:190-192)
-- [ ] CHK008 - Does the verb-send guide sentence agree with what the code keeps? [Consistency, Spec §FR-006] (reader T1R, 2026-12-24: right, after the fix: the one sentence did not hold for the Claude Code route, which keeps a calls.jsonl line and no ledger reservation; FR-006 and T010 now name each route)
+- CHK008 moved to MG-5228 (T011): the guides name `started.jsonl`. FR-006 is no requirement of this feature any more.
 
 ## Scenario Coverage
 
@@ -41,26 +41,26 @@
 ## Claude Code route (added 2026-12-25; open for the outside judge)
 
 - [x] CHK015 Is the place of the intent line in the order of steps fixed, with the outcome of each failed step? [Completeness, Spec §FR-010, FR-011] (reader a342638b0166c6120, 2026-12-25, report on User Story 3 at 4cb6e1dc69: met; ticked on the lead's order)
-- [ ] CHK016 Is every field of the intent line named, and is request text ruled out? [Clarity, Spec §FR-010]
-- [ ] CHK017 Is "closed" defined for finished, failed and stopped sends? [Completeness, Spec §FR-012]
-- [ ] CHK018 Is the case without a song or folder decided for writing and for showing? [Edge Case, Spec §FR-016, US3-6]
+- CHK016 moved to MG-5228 (FR-005): the fields of the record before the start, without request text.
+- CHK017 moved to MG-5228 (FR-006): how a record of a finished, failed or stopped send is closed.
+- CHK018 moved to the studio's transport, which always gives a folder (`projects/<song id>` or `projects/studio-song`), and to MG-5228 (FR-007) for the showing.
 - [x] CHK019 Is a call of a second window told apart from a dead one? [Coverage, Spec §FR-014] (reader a342638b0166c6120, 2026-12-25, report on User Story 3 at 4cb6e1dc69: met, the order in the reader (lock first, then records) is in the plan now; ticked on the lead's order)
 - [x] CHK020 Do spec and MG-4716 describe one notice, not two? [Consistency, Spec §Who owns what] (reader a342638b0166c6120, 2026-12-25, report on User Story 3 at 4cb6e1dc69: met, and "Mark as seen" acts on the Claude Code group only, FR-017; ticked on the lead's order)
 - [x] CHK021 Is the reason why the request journal isn't used for verb sends stated and right? [Assumption, Spec §Clarifications] (reader a342638b0166c6120, 2026-12-25, report on User Story 3 at 4cb6e1dc69: met; ticked on the lead's order)
-- [ ] CHK022 Does the wording agree with MG-4725's sentence for the same state? [Consistency, Spec §Visible wording]
+- CHK022 no longer applies: the panel uses the owner's text 3 of MG-5231, not a sentence of MG-4725.
 
-CHK008 is open again: FR-006 changed on 2026-12-25.
+The lines without a box are not judged here: their requirement moved to the named feature (outside reader, reads-groups-1-2, 2026-12-31).
 
 ## Rework of 2026-12-25 (open for the outside judge)
 
 CHK001 to CHK007 and CHK009 to CHK014 judged the task sends, which moved to MG-4789; they say nothing about the reworked text.
 
-- [ ] CHK023 - Are place, song id and showing of an unsaved song's intent line specified? [Completeness, Spec §FR-018, FR-014]
+- CHK023 moved to MG-5228 (ruling 450): a call of the New song window is named at the next opening of any song.
 - [ ] CHK024 - Is "text not saved" clearly separated from "possibly charged" and from a text withheld on purpose? [Clarity, Spec §FR-012, FR-019]
 - [ ] CHK025 - Do `reply_saved` and the existing `reply_kept` keep separate meanings everywhere? [Consistency, Spec §Facts, FR-019]
-- [ ] CHK026 - Are two programs that write to one file covered with a measurable outcome? [Measurability, Spec §FR-020, SC-004]
+- CHK026 moved to MG-4774: the shared append of two programs.
 - [ ] CHK027 - Is every default sentence true in each case in which it is shown? [Consistency, Spec §Visible wording]
-- [ ] CHK028 - Is it specified how often a call is named, at the start and at song opening? [Clarity, Spec §FR-014, Clarifications]
+- CHK028 moved to MG-5228 (ruling 450): named once, at the next opening of a song, not at the start of the studio.
 
 ## Notes
 
