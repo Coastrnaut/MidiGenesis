@@ -266,19 +266,88 @@ std::set<int> differingLayers(const Heard& a, const Heard& b) {
     return out;
 }
 
-constexpr std::size_t kMostTracks = 5;  // 120 orders; more tracks on one channel and tick count as undefined
+// What one track does on one tick and channel, for the conflict test (FR-004b).
+struct Uses {
+    std::map<std::string, std::set<int>> sets;  // value name -> the values it sets
+    std::set<std::string> reads;                // value names an event reads before this track sets them
+    bool readsAll = false;                      // a note-on: every value that is not in setBeforeNotes
+    std::set<std::string> setBeforeNotes;       // what every note-on of this track finds set by the track itself
+    std::map<std::int64_t, std::set<std::string>> keys;  // pitch -> its note-ons ("off" for a note-off)
+    bool endsOrSteps = false;                   // controller 96, 97 or 120 to 127
+};
 
-// What one tick can give: one result for one track, else one for every order of the tracks.
-std::set<Heard> possibleResults(const std::vector<TickPart>& parts) {
-    std::set<Heard> out;
-    std::vector<std::size_t> order(parts.size());
-    std::iota(order.begin(), order.end(), std::size_t{0});
-    do {
-        std::vector<const Sequence*> tracks;
-        for (const std::size_t i : order) tracks.push_back(&parts[i].events);
-        out.insert(valuesInForce(tracks));
-    } while (std::next_permutation(order.begin(), order.end()));
-    return out;
+Uses usesOf(const Sequence& events) {
+    Uses u;
+    const auto read = [&](const std::string& name) {
+        if (!u.sets.count(name)) u.reads.insert(name);
+    };
+    for (const Event* e : events) {
+        if (e->kind != Kind::Ctl) {
+            u.keys[e->b].insert(isNoteOn(*e) ? eventText(*e) : "off");
+            if (!isNoteOn(*e)) {
+                read("controller 64");
+                read("controller 66");
+            } else if (!u.readsAll) {  // the first note-on finds the least set
+                u.readsAll = true;
+                for (const auto& [name, values] : u.sets) u.setBeforeNotes.insert(name);
+            }
+            continue;
+        }
+        const std::string data = fromHex(e->hex);
+        const auto byte = [&](std::size_t i) { return i < data.size() ? static_cast<int>(static_cast<unsigned char>(data[i])) : 0; };
+        const std::string controller = "controller " + std::to_string(byte(0));
+        switch (e->a & 0xF0) {
+            case 0xA0: u.sets["key pressure " + std::to_string(byte(0))].insert(byte(1)); break;
+            case 0xC0:
+                read("controller 0");
+                read("controller 32");
+                u.sets["program"].insert(byte(0));
+                break;
+            case 0xD0: u.sets["pressure"].insert(byte(0)); break;
+            case 0xE0: u.sets["bend"].insert(byte(0) + 128 * byte(1)); break;
+            case 0xB0:
+                if (byte(0) == 96 || byte(0) == 97 || byte(0) >= 120) u.endsOrSteps = true;
+                if (byte(0) == 6 || byte(0) == 38)
+                    for (const char* name : {"parameter", "controller 98", "controller 99", "controller 100", "controller 101"}) read(name);
+                if (byte(0) >= 98 && byte(0) <= 101) u.sets["parameter"].insert(byte(0) <= 99 ? 1 : 2);  // NRPN or RPN
+                u.sets[controller].insert(byte(1));
+                break;
+            default: break;
+        }
+    }
+    return u;
+}
+
+// Whether the order of two tracks on one tick and channel can be heard (research ruling 453, points a to d).
+bool conflict(const Uses& x, const Uses& y) {
+    if (x.endsOrSteps || y.endsOrSteps) return true;
+    for (const auto& [name, values] : x.sets)
+        if (const auto other = y.sets.find(name); other != y.sets.end() && (values.size() > 1 || values != other->second)) return true;
+    const auto readsFrom = [](const Uses& reader, const Uses& setter) {
+        return std::any_of(setter.sets.begin(), setter.sets.end(),
+                           [&](const auto& set) { return reader.reads.count(set.first) > 0 || (reader.readsAll && !reader.setBeforeNotes.count(set.first)); });
+    };
+    if (readsFrom(x, y) || readsFrom(y, x)) return true;
+    for (const auto& [pitch, events] : x.keys)
+        if (const auto other = y.keys.find(pitch); other != y.keys.end() && (events.size() > 1 || events != other->second)) return true;
+    return false;
+}
+
+bool anyConflict(const std::vector<TickPart>& parts) {
+    std::vector<Uses> uses;
+    for (const TickPart& p : parts) {
+        uses.push_back(usesOf(p.events));
+        for (std::size_t i = 0; i + 1 < uses.size(); ++i)
+            if (conflict(uses[i], uses.back())) return true;
+    }
+    return false;
+}
+
+// The result in the order of the tracks, which is any order when no two of them conflict.
+Heard replay(const std::vector<TickPart>& parts) {
+    std::vector<const Sequence*> tracks;
+    for (const TickPart& p : parts) tracks.push_back(&p.events);
+    return valuesInForce(tracks);
 }
 
 using Texts = std::vector<std::vector<std::string>>;
@@ -328,20 +397,12 @@ void compareOrder(const Doc& a, const Doc& b, const Scale& sa, const Scale& sb, 
         keepCommon(inA, inB);
         const Texts ta = partTexts(inA), tb = partTexts(inB);
         if (ta == tb) continue;
-        if (std::max(inA.size(), inB.size()) > kMostTracks) {
+        if (anyConflict(inA) || anyConflict(inB)) {
             unknown.insert(key);
             continue;
         }
-        const auto ra = possibleResults(inA), rb = possibleResults(inB);
-        if (std::any_of(ra.begin(), ra.end(), [&](const Heard& x) { return rb.count(x) > 0; })) {
-            if (ra.size() > 1 || rb.size() > 1) unknown.insert(key);
-            continue;
-        }
-        // No order of the tracks makes the two alike: the layers of the closest two results.
-        std::set<int> layers = {kNotes, kPrograms, kControllers};
-        for (const Heard& x : ra)
-            for (const Heard& y : rb)
-                if (const auto l = differingLayers(x, y); l.size() < layers.size()) layers = l;
+        const std::set<int> layers = differingLayers(replay(inA), replay(inB));
+        if (layers.empty()) continue;
         std::size_t at = 0;  // the first track of A whose events stand in another order
         while (at + 1 < inA.size() && std::find(tb.begin(), tb.end(), ta[at]) != tb.end()) ++at;
         for (const int layer : layers) {
@@ -376,24 +437,18 @@ std::map<std::int64_t, std::vector<TickPart>> sysexParts(const Doc& d, const Sca
     return out;
 }
 
-// Whether a SysEx and another event of one track of A stand the other way round in one track of B.
-bool sysexSwapped(const std::vector<TickPart>& inA, const std::vector<TickPart>& inB) {
-    std::map<std::string, std::pair<std::size_t, std::size_t>> placeInB;  // the event, equal ones numbered -> track, position
-    const auto numbered = [](std::map<std::string, int>& seen, const Event& e) { return eventText(e) + "#" + std::to_string(seen[eventText(e)]++); };
-    std::map<std::string, int> seenA, seenB;
-    for (std::size_t t = 0; t < inB.size(); ++t)
-        for (std::size_t i = 0; i < inB[t].events.size(); ++i) placeInB[numbered(seenB, *inB[t].events[i])] = {t, i};
-    for (const TickPart& part : inA) {
-        // Per track of B: the last place of a SysEx, and of any event, among the events of this track so far.
-        std::map<std::size_t, std::size_t> lastSysEx, lastAny;
-        for (const Event* e : part.events) {
-            const auto [track, at] = placeInB[numbered(seenA, *e)];
-            const auto& before = isSysEx(*e) ? lastAny : lastSysEx;
-            if (const auto i = before.find(track); i != before.end() && i->second > at) return true;
-            for (auto* last : {&lastAny, isSysEx(*e) ? &lastSysEx : &lastAny}) (*last)[track] = std::max((*last)[track], at);
+// One track's events of a tick, cut at every SysEx: the SysEx in order, the events between two of them in any order.
+std::vector<std::multiset<std::string>> cutAtSysEx(const Sequence& events) {
+    std::vector<std::multiset<std::string>> out(1);
+    for (const Event* e : events) {
+        if (isSysEx(*e)) {
+            out.push_back({eventText(*e)});
+            out.emplace_back();
+        } else {
+            out.back().insert(eventText(*e));
         }
     }
-    return false;
+    return out;
 }
 
 void compareSysExOrder(const Doc& a, const Doc& b, const Scale& sa, const Scale& sb, Places& unknown) {
@@ -401,10 +456,14 @@ void compareSysExOrder(const Doc& a, const Doc& b, const Scale& sa, const Scale&
     for (auto& [tick, inA] : pa) {
         const auto found = pb.find(tick);
         if (found == pb.end()) continue;
-        keepCommon(inA, found->second);
-        const Texts ta = partTexts(inA), tb = partTexts(found->second);
-        if (std::multiset<std::vector<std::string>>(ta.begin(), ta.end()) == std::multiset<std::vector<std::string>>(tb.begin(), tb.end())) continue;
-        if (sysexSwapped(inA, found->second)) unknown.insert({tick, -1});
+        std::vector<TickPart>& inB = found->second;
+        keepCommon(inA, inB);
+        const bool sysex = std::any_of(inA.begin(), inA.end(), [](const TickPart& p) {
+            return std::any_of(p.events.begin(), p.events.end(), [](const Event* e) { return isSysEx(*e); });
+        });
+        if (!sysex || partTexts(inA) == partTexts(inB)) continue;
+        // A SysEx conflicts with every event of another track (ruling 453, point 2); within one track only its own place counts.
+        if (inA.size() > 1 || inB.size() > 1 || cutAtSysEx(inA[0].events) != cutAtSysEx(inB[0].events)) unknown.insert({tick, -1});
     }
 }
 

@@ -51,13 +51,13 @@ struct LayerPlace {
 };
 // What `identical` does not cover (FR-005). note_off_order: note-offs among themselves, and against a note-on of another pitch, which
 // can be heard on a sound that plays one voice (mono).
-inline constexpr std::array<const char*, 6> kSmfNotCompared = {"release_velocity",   "end_of_track",   "time_signature_clocks",
-                                                               "unmatched_note_off", "note_off_order", "sysex_order_between_tracks"};
+inline constexpr std::array<const char*, 5> kSmfNotCompared = {"release_velocity",   "end_of_track",   "time_signature_clocks",
+                                                               "unmatched_note_off", "note_off_order"};
 struct LayerReport {
     std::string layerOutcome;  // identical | metadata_only | structure_only | order_unknown | sounding
     bool bytesIdentical = false;
     std::array<LayerSummary, 6> layers;  // in the order of kSmfLayerNames
-    // Places where one channel is used by two tracks at one tick, so no order is defined, and the two files differ; and places where
+    // Places where two tracks conflict on one channel at one tick, so no order is defined, and the two files differ; and places where
     // SysEx stands in another order (channel -1). One entry is enough that the outcome is not identical.
     std::vector<LayerPlace> orderUnknown;
     const LayerSummary& layer(const std::string& name) const;

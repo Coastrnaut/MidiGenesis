@@ -177,7 +177,7 @@ whole-file scope for names and order).
   layer or the controllers layer. The events that both files have at the tick are compared; a lost, added or changed event is listed as
   itself. Two tracks with the same channel on one tick conflict when
   a. both set the same value, and not every setting of it on the tick is the same;
-  b. one sets a value that an event of the other reads before or without setting it itself: a note-on reads every value that sounds, a
+  b. one sets a value that an event of the other reads before or without setting it itself: a note-on reads every value, a
      program change the bank, data entry the parameter number, a note-off pedals 64 and 66;
   c. both have a note-on or note-off of the same pitch, unless all of them are equal note-ons or all are note-offs;
   d. one has controller 96, 97 or 120 to 127, and the other has any event of the channel.
