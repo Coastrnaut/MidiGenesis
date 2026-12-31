@@ -41,6 +41,10 @@ the studio CLI suite (`^cli\.studio\.`), and `^governance\.(interface_index|r6_t
 
 - [x] T012 (the same log, cli.studio_export_production no. 4191 and backlog.cap_0172.ac01_studio_export_production_midi no. 4192 Passed) Byte check: `cli.studio_export_production` and `backlog.cap_0172.ac01_studio_export_production_midi` pass unchanged (the defaults equal today's options); name any golden that changes (none expected)
 - [ ] T013 Run the feature regex and touched-area tests through the test token; add rows for new tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops them; add an honesty-reasons entry if the new script needs one
+  Facts for the reader (2026-12-31). Gate 37 (68740bde79, run 20261231T091106Z): `backlog.cap_0299.ac02_cli_production_midi_equals_studio` no. 4211 Passed.
+  No row in core-step-dropped-tests.tsv is needed: the test is registered only `if(TARGET midigenesis_ws)` (tests/cli/CMakeLists.txt:1844), and that
+  program is built only with Qt (src/CMakeLists.txt:211-214), so the Qt-free build has no such test to drop. The honesty entry is there
+  (tests/r6/end_user_paths/honesty-reasons.json:1798-1800).
 
 ## Dependencies
 

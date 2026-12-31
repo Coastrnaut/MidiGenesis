@@ -17,6 +17,9 @@
 - [X] T004 [US3] Tests otherFieldsSaved and applyKeepsLimit in the same file: address saved, context length 4096 refused; Apply with another timeout, then with another context length
 - [X] T005 [US1] [US2] In tests/qt/test_provider_settings.cpp: a stored or given value outside its range ("contextTokens 0 to 4194304", "timeoutSeconds 0 to 900") alone becomes 0 and the others stay; replaces the expectation "the whole group falls back"; settings with 9000 against 8192 are stored and read, and a request made from them doesn't reach the stand-in server (SC-002)
 - [ ] T006 Red run on the code before the repair: T002 to T005 fail with their own messages; otherFieldsSaved is green before too: it guards saves that work today
+  Not run yet. The run to make: this feature's test commit 46cfe1f579 (tests in, repair d9c027e3a8 not in). Expected (research, 2026-12-31): limit_keeps_values,
+  panel_names_both, apply_keeps_limit and test_provider_settings fail with their own messages; other_fields_saved passes. The planted fault
+  "reset at read" is no substitute: it also turns other_fields_saved red, because it resets at the read only. The log is kept outside the repository.
 
 ## Phase 3: User Story 1 - My local connection stays (P1)
 

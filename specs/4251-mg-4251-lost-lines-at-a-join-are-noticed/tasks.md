@@ -62,6 +62,8 @@ A task is ticked only when a test result or a named record shows it.
 - [X] T018 Run the product guards (`ctest --preset agent-ninja-product`), or name the gate run that did (reader tick00, 2026-12-24: gate 2, MG-1807 run 20261224T082002Z, .autonomy/evidence/MG-1807/20261224T082002Z/test-product.log, 100% passed)
 - [ ] T019 Research repeats its test with the finished build (SC-006, AC-5). Outside the repository; stays open until research has reported. Until then no check
   holds by default (FR-015)
+  Carried by **MG-5384** (lead ruling 582, 2026-12-31; pending, predecessor MG-4251): research's repeat, its limits and the decision whether a check
+  holds by default. Until then no check holds a song unless the plan names it, which is what AC-5 of the ledger says now. Box open: a reader confirms it.
 
 ## Dependencies
 

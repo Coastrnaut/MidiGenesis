@@ -29,7 +29,7 @@ the code is done.
 
 ## Acceptance criteria quality
 
-- [x] CHK012 Can each success criterion be counted? [Measurability, Spec §SC-001 to SC-006] (reader tick00, 2026-12-24: right)
+- [ ] CHK012 (opened again 2026-12-31: SC-006 names MG-5384 now) Can each success criterion be counted? [Measurability, Spec §SC-001 to SC-006] (reader tick00, 2026-12-24: right)
 - [x] CHK013 Does each check have a planted fault of its own? [Measurability, Spec §SC-002] (reader tick00, 2026-12-24: right)
 
 ## Public pages

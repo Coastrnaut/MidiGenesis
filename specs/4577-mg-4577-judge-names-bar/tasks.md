@@ -7,6 +7,7 @@
 ## Phase 1: Setup
 
 - [ ] T001 Confirm on the current commit that no finding names a bar, and list all readers of the judge's result and of stored reasons (src/orchestration/factory_post.cpp, src/orchestration/factory_reprove.cpp, src/gui, scripts/), above all any text sent to an AI; note both in specs/4577-mg-4577-judge-names-bar/research.md
+  The note is research.md R6 (both parts). `core.mg4577.not_for_ai` no. 798 Passed in gate 37 (68740bde79). Box open: a reader confirms it.
 
 ## Phase 2: Foundational
 

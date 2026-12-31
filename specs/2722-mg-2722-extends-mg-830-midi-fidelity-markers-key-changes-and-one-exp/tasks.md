@@ -34,6 +34,14 @@ T001 first; T002 before T003-T004; T005-T007 independent of US1; T008 last. MVP:
 ## Phase 5: Convergence
 
 - [ ] T009 Allocate a new id for each split item (lock guard by event identity, test backlog.r8_449.ac01; unresolved note matches in the merge report, ac02; AI mark on the production song.mid route; every MIDI export surface compared) and narrow MG-2722's ledger acceptance to the built part per SC-003 (partial)
+  The ids (lead ruling 582, 2026-12-31), all pending with MG-2722 as predecessor:
+  - Lock guard by event identity (old AC1, test ac01): **MG-5380**.
+  - Unresolved note matches in the reimport report (old AC2, test ac02): **MG-5381**.
+  - Every MIDI export route compared (old AC-2): **MG-5382**.
+  - AI mark on the song.mid route: no id. `studio export --format mid --ai-provenance` writes it today
+    (src/cli/studio/studio_album_export.cpp:293-295).
+  Research's two later repairs of the import warnings (key window, duplicates) are MG-5383. The ledger acceptance of MG-2722 holds the built part
+  only (ac03 to ac06). Box open: a reader confirms it, above all the line about the AI mark.
 
 ## Gate 4c review (2026-12-25)
 

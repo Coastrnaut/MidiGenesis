@@ -17,7 +17,7 @@ The boxes stay open for a reader who did not write the specification.
 
 - [x] No [NEEDS CLARIFICATION] markers remain (reader tick00, 2026-12-24: right)
 - [x] Requirements are testable and unambiguous (reader tick00, 2026-12-24: right)
-- [x] Success criteria are measurable (reader tick00, 2026-12-24: right)
+- [ ] Success criteria are measurable (opened again 2026-12-31: SC-006 names MG-5384 now; before: reader tick00, 2026-12-24: right)
 - [x] Success criteria are technology-agnostic (no implementation details) (reader tick00, 2026-12-24: right)
 - [x] All acceptance scenarios are defined (reader tick00, 2026-12-24: right)
 - [x] Edge cases are identified (reader tick00, 2026-12-24: right)

@@ -31,4 +31,6 @@ run tests/core_standalone/mg2722_import_trust_check.cpp (tests/core/CMakeLists.t
    AC4, and ledger AC-2 "every MIDI export surface") are named in spec Notes but no new id is proposed or allocated for
    any of them, and MG-2722's own ledger acceptance still lists them. Recording MG-2722 as pass needs either the ids
    allocated (with the acceptance narrowed by a wording note) or the items built.
+Since 2026-12-31 the items have ids: MG-5380, MG-5381 and MG-5382; the AI mark has none, because `studio export --format mid --ai-provenance`
+writes it (spec Notes). The ledger acceptance is narrowed to ac03 to ac06. A reader closes this gap.
 Minor, not counted: the wording of the two new warnings is not checked by any test (codes, tick, track and value are).
