@@ -78,3 +78,7 @@ tests/r6/end_user_paths/honesty-reasons.json         # entry for the new driver 
 ## Complexity Tracking
 
 None.
+
+## Results
+
+T014: backlog.r8_375.ac01 to ac04 passed in gate 32 (cd0451833d), nos. 6254 to 6257.
