@@ -2959,7 +2959,7 @@ near match, the one you probably meant. Every failure prints `error: <message>` 
 
 **Numbers.** A number is read whole or refused with exit 2, before a file is read or written; the message names the option and the text
 you typed. Decimals take a point: `--tempo 120.5`, not `120,5`. A seed, a count or a limit takes digits only: `--seed 1500`, not `1,500`,
-`-1` or `1e3`; a plus sign and blanks around it are fine. `campaign --max-jobs -1` runs all jobs that remain. Both programs keep to this (MG-4870).
+`-1` or `1e3`; a plus sign, blanks and a line end around it, and `2.0` for 2 are fine. `campaign --max-jobs -1` runs all jobs that remain. Both programs keep to this (MG-4870).
 
 **Existing files.** The file options of `midigenesis` replace an existing file without asking: `--out` and `--project` of
 `generate`, `--out` of `render`, and most others. A replaced MIDI or audio file is gone. Only two kinds of files
