@@ -4,6 +4,12 @@
 
 **Input**: Feature specification from `specs/4079-mg-4079-action-targets-shown-range/spec.md`
 
+## Joined with MG-2888 (2026-12-31)
+
+MG-2888 was written beside this feature and changes the same lines. This feature's rule (newest part, person or derived) is the one kept; it covers
+MG-2888's choice number and its renewed range. From MG-2888 stays `chooseRange`: choosing the bars that are set already selects their notes again. Two
+expectations of `test_mg2888_range_keeps_selection` now ask for the newest part instead of empty shared notes (FR-003 here).
+
 ## Summary
 
 The window's shared selection remembers which of its two parts (notes or bars) the person chose last. The action's target, the menu order, the inspector and the timeline's text
