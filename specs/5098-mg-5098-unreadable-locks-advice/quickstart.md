@@ -11,3 +11,4 @@ Prerequisite: a Release build of `mg_core_tests` and `mg_studio_tests`. No conne
 | 5098-new-song-says-unlock: the new-song refusal keeps the old text | `core.lock_send_check`, `core.proof_e_flow`, `backlog.mg_5098.*` |
 | 5098-part-says-unlock: the refusal of a part keeps the old text | `core.lock_send_check`, `core.contextual_actions` |
 | 5098-one-way-out-lost: the earlier version is not named | `core.lock_send_check`, `backlog.mg_4362.unreadable_locks_no_unlock` |
+| 5098-locked-tracks-say-unlock: the earlier refusal of an action keeps the old text | `core.contextual_actions` |
