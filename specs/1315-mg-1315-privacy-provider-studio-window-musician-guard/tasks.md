@@ -47,3 +47,9 @@ T004 and T005 are different files once T002 is in; T008 and T005 can run side by
 ## Implementation strategy
 
 One story; MVP is the whole feature (Qt-free check first, then the window wiring).
+
+As built (2026-12-31, branch fix/night-small-1), for the reader of T009: the test is
+tests/gui/test_mg1315_synced_open_notice.cpp; its case classicFileNotWarned opens a classic `.mgproj` from the planted
+`OneDrive` folder. The notice names only the export action. Research asked on 2026-12-25 to take the import counterpart out of
+the Assumptions, so no test looks for the text of `actionImportArchive` in it; the same words in plan.md and research.md R5
+are the earlier draft, and the contract no longer has them. Compiled for syntax only; not built or run yet.
