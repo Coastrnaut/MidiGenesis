@@ -67,6 +67,8 @@ struct ScreenSource {
 enum class ScreenMode { Top, AllVoice, Combined };
 const char* screenModeName(ScreenMode m);  // top | all_voice | combined
 std::optional<ScreenMode> screenModeFromName(std::string_view name);
+// MG-2634: "FIRST-LAST", 1-based and inclusive, for ScreenOptions::firstBar and lastBar; nullopt for any other text.
+std::optional<std::pair<int, int>> screenBarsFromText(std::string_view text);
 
 struct ScreenOptions {
     ScreenMode mode = ScreenMode::Top;

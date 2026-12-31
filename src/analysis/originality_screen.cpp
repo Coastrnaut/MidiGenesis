@@ -321,6 +321,17 @@ const char* screenModeName(ScreenMode m) {
     return m == ScreenMode::AllVoice ? "all_voice" : m == ScreenMode::Combined ? "combined" : "top";
 }
 
+std::optional<std::pair<int, int>> screenBarsFromText(std::string_view text) {
+    const auto dash = text.find('-');
+    if (dash == std::string_view::npos) return std::nullopt;
+    const std::string first(text.substr(0, dash)), last(text.substr(dash + 1));
+    for (const auto& s : {first, last})
+        if (s.empty() || s.size() > 6 || !std::all_of(s.begin(), s.end(), [](char ch) { return ch >= '0' && ch <= '9'; })) return std::nullopt;
+    const std::pair<int, int> bars{std::stoi(first), std::stoi(last)};
+    if (bars.first < 1 || bars.second < bars.first) return std::nullopt;
+    return bars;
+}
+
 std::optional<ScreenMode> screenModeFromName(std::string_view name) {
     if (name == "top") return ScreenMode::Top;
     if (name == "all_voice") return ScreenMode::AllVoice;

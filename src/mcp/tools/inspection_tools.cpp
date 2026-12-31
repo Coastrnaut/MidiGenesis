@@ -510,9 +510,19 @@ ToolOutcome screen(const Json& a, ToolContext& ctx) {
         sources.push_back(std::move(s));
     }
     if (sources.empty()) return fail("mcp.screen.references", "give 1 to 64 reference sources");
+    analysis::ScreenOptions options;  // MG-2634 FR-001, FR-002, FR-005: the same requests as studio screen
+    for (const auto& name : a["tracks"].asArray()) options.tracks.push_back(name.asString());
+    if (a.contains("bars")) {
+        const auto bars = analysis::screenBarsFromText(a["bars"].asString());
+        if (!bars) return fail("mcp.screen.bars", "bars must be FIRST-LAST, 1-based, with the first bar not after the last (for example 9-12)");
+        options.firstBar = bars->first;
+        options.lastBar = bars->second;
+    }
+    options.uncertainty = a["uncertainty"].asBool(false);
+    options.compareDetectors = a["compare_detectors"].asBool(false);
     const bool callerThreshold = a.contains("threshold");
     auto rep = analysis::originalityScreenJson(c, sources, callerThreshold ? a["threshold"].asDouble() : analysis::kScreenDefaultThreshold,
-                                               callerThreshold);
+                                               callerThreshold, options);
     if (!rep.ok()) return fail(rep.error());
     Json r = Json::object();
     r["revision"] = Json(t.value().revision);
@@ -662,6 +672,15 @@ void registerInspectionTools(ToolRegistry& r) {
         refs["maxItems"] = Json(static_cast<std::int64_t>(analysis::kMaxScreenSources));
         refs["items"] = std::move(ref);
         Json thr = numberSchema(0.000001, 1, "hit threshold in (0, 1]; default 0.35, uncalibrated until E04");
+        Json tracks = Json::object();  // MG-2634
+        tracks["type"] = Json("array");
+        tracks["minItems"] = Json(1);
+        tracks["maxItems"] = Json(static_cast<std::int64_t>(analysis::kMaxScreenTracks));
+        tracks["items"] = stringSchema(1, 128, "exact track name");
+        tracks["description"] = Json("screen only these tracks of the song; the references stay whole");
+        Json bars = stringSchema(3, 13, "screen only the notes that start in bars FIRST-LAST (1-based, inclusive), for example 9-12", "^[0-9]{1,6}-[0-9]{1,6}$");
+        Json uncertainty = parse(R"({"type":"boolean","description":"add the 95% Wilson interval to every published error rate"})");
+        Json compare = parse(R"({"type":"boolean","description":"add detector_comparison: per reference, the verdict of each subsystem and whether they conflict"})");
         addTool(r, "score.screen", "Near-literal originality screen",
                 "Screens an opened project or candidate against reference melodies given inline (label, declared provenance "
                 "original or approved:<note>, notes) with the shipped near-literal n-gram detector (top line of each pitched "
@@ -669,13 +688,14 @@ void registerInspectionTools(ToolRegistry& r) {
                 "threshold with its status (0.35 uncalibrated, or caller_set), every source with its label and provenance, every "
                 "match with its overlap, and outcome hit or clear. A near-literal screen, not a judgement of overlap risk or "
                 "merit. Read only.",
-                targetSchema({{"references", std::move(refs)}, {"threshold", std::move(thr)}}, {"references"}),
+                targetSchema({{"references", std::move(refs)}, {"threshold", std::move(thr)}, {"tracks", std::move(tracks)}, {"bars", std::move(bars)},
+                              {"uncertainty", std::move(uncertainty)}, {"compare_detectors", std::move(compare)}}, {"references"}),
                 parse(R"({"type":"object","required":["revision","screen"],"properties":{"revision":{"type":"string"},
                   "screen":{"type":"object","required":["schema","kind","statement","disclaimer","detector","threshold","outcome","max_overlap","song_lines","sources","matches"],"properties":{
                     "schema":{"type":"string"},"kind":{"type":"string"},"statement":{"type":"string"},"disclaimer":{"type":"string"},
                     "detector":{"type":"object","required":["name","version"],"properties":{"name":{"type":"string"},"version":{"type":"string"}}},
                     "threshold":{"type":"object","required":["value","status"],"properties":{"value":{"type":"number"},"status":{"type":"string"}}},
-                    "outcome":{"type":"string","enum":["hit","clear"]},"max_overlap":{"type":"number"},
+                    "outcome":{"type":"string","enum":["hit","clear","not_screened"]},"max_overlap":{"type":"number"},
                     "song_lines":{"type":"array","items":{"type":"object"}},"sources":{"type":"array","items":{"type":"object"}},"matches":{"type":"array","items":{"type":"object"}}}}}})"),
                 scoreCaps(), SideEffect::ReadOnly, screen);
     }

@@ -146,14 +146,11 @@ Result<Json> cmdScreen(Invocation& inv) {
     options.recordReferenceSet = inv.params["record_reference_set"].asBool(false);  // MG-2417
     if (inv.params["tracks"].isString()) options.tracks = commaList(inv.params["tracks"].asString());  // MG-2304
     if (inv.params["bars"].isString()) {  // MG-2634: FIRST-LAST, 1-based and inclusive
-        const std::string b = inv.params["bars"].asString();
-        const auto dash = b.find('-');
-        const auto digits = [](const std::string& s) { return !s.empty() && s.size() <= 6 && std::all_of(s.begin(), s.end(), [](char ch) { return ch >= '0' && ch <= '9'; }); };
-        const std::string first = dash == std::string::npos ? "" : b.substr(0, dash), last = dash == std::string::npos ? "" : b.substr(dash + 1);
-        if (!digits(first) || !digits(last) || std::stoi(first) < 1 || std::stoi(last) < std::stoi(first))
+        const auto bars = analysis::screenBarsFromText(inv.params["bars"].asString());
+        if (!bars)
             return Result<Json>::fail("studio.usage.bars", "--bars must be FIRST-LAST, 1-based, with the first bar not after the last (for example 9-12)");
-        options.firstBar = std::stoi(first);
-        options.lastBar = std::stoi(last);
+        options.firstBar = bars->first;
+        options.lastBar = bars->second;
     }
     options.uncertainty = inv.params["uncertainty"].asBool(false);  // MG-2634
     options.compareDetectors = inv.params["compare_detectors"].asBool(false);  // MG-2634
