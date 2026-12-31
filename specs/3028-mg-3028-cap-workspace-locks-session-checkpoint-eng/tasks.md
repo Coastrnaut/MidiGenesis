@@ -4,7 +4,7 @@
 
 **Tests**: required (SC-001..SC-003). Feature test regex: `^backlog\.mg_3028\.` (also rerun `^backlog\.cap_0228\.ac02` and `^core\.full_song_standalone$` unchanged)
 
-**Splits**: `compose-keeps-finished-parts` (MG id to come): nothing sets the check yet.
+**Splits**: none; the way in is phase 7 (ruling 580).
 
 ## Phase 1: Setup
 
@@ -41,6 +41,13 @@
 
 - [ ] T011 Add an honesty-reasons entry for the new driver program and core-step-dropped rows if the core filter drops the tests; run the interface-index check (MODE=check, "0 defects")
 - [ ] T012 Re-configure, build `mg_core_tests` through the build token; run `ctest -R "^backlog\.mg_3028\.|^backlog\.cap_0228\.ac02|^core\.full_song_standalone$"`
+
+## Phase 7: The way in (FR-006, FR-007, FR-008, SC-005; also the way in of MG-1457 AC-3)
+
+- [ ] T014 Tests first: (1) a compose that is cancelled between two parts ends with a report: cancelled, the draft, the last complete section and every missing part; the exit code isn't 0 [planted: the report calls the song complete]; (2) a compose whose store can't be written any more in a later stage names the stage, the error and every kept draft, and the last draft has the notes that were written [planted: only the error is shown]; (3) after a cancel no request starts, counted by a planted provider [planted: one more part is asked for]; (4) the program is killed after the cancel and the song opened again: the drafts and their notes are there and nothing is sent a second time; (5) a compose that runs to its end answers byte for byte as before
+- [ ] T015 `midigenesis_ws compose` (src/cli_ws/ws_cli.cpp, after group 3): Ctrl+C sets the cancel check; `salvageOnStageFailure` is on; the answer uses the words of the time stop and of `StageFailure::text`. Commit 5a7085ecda has the code for the failed stage
+- [ ] T016 The compose tool (src/mcp/tools/song_workspace_tools.cpp, after feat/chart4): its cancel sets the cancel check; `salvageOnStageFailure` is on
+- [ ] T017 The user path of SC-005 through the real program, kept in the gate tier
 
 ## Dependencies
 

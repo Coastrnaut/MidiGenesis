@@ -36,7 +36,23 @@ description: "Task list for MG-1458 Name what bound two near-identical variants 
 ## Phase 4: Polish
 
 - [ ] T008 Run the feature regex through the test token; `core.variant_jobs` and `core.variant_distinct` pass unchanged
-- [ ] T009 Splits B (AC-2), C (AC-3, after MG-1455) and D (AC-4) for the studio window slot are proposed in spec.md for the lead to allocate
+
+## Phase 5: The window, and the other acceptance lines (open; the feature stays pending until they are built)
+
+- [ ] T011 (AC-1, the report a person reads) The variant list says why two variants are nearly the same. What the person does: selects a finished variant job in the studio. What they see under the list, only for variants that are nearly identical: which two, how many percent of the notes differ, and the lock, plan field or range that held them together, or that none explains it. The text comes from VariantJobService::binding.
+  - proof 1: a job with a locked passage shows the sentence of the MG-1458 report with the numbers of the list. Test gui.variant.binding_shown [planted: the variants are numbered from 0]
+  - proof 2: variants that differ show no line
+  - proof 3: for a pair without a constraint the line is plain information and not a warning
+  - proof 4: when the versions can't be read the list stays usable and says that the comparison wasn't possible
+- [ ] T012 (AC-2) Every candidate says whether it is in memory, a saved draft or approved. What the person sees: beside each edit in the candidate list one of three words: in memory, saved draft, or approved on a branch with the branch's name.
+  - proof 1: one edit of each kind shows its own label, and the label changes when the edit is saved and when it is approved. Test gui.candidate.persistence_level_label [planted: all three show the same label]
+  - proof 2: after a restart nothing is labelled in memory
+- [ ] T013 (AC-3, after MG-1455) A result that changes nothing is named so, with its reason. What the person sees: a result without any change isn't offered as a candidate; it is listed with the reason why it was held back, before a new take is offered. It uses the reasons of MG-1455, so MG-1455 comes first.
+  - proof 1: a result that changes nothing is labelled as such with its stored reason and can't be approved. Test gui.approval_inbox.noop_reason [planted: it is shown as a normal candidate]
+  - proof 2: a result that changes one note is shown as a normal candidate
+- [ ] T014 (AC-4) A regenerated region shows its seed, track and bars, and the seed gives the same notes again. What the person sees after regenerating a region: seed, track and bars; one button uses the shown seed again on the same region.
+  - proof 1: seed, track and bars are shown and equal those of the stored job. Test gui.candidate.seed_scope_reproduces [planted: the start seed of the job is shown for every variant]
+  - proof 2: using the shown seed again on the same version gives the same notes in the region [planted: another seed is used]
 
 ## Dependencies
 

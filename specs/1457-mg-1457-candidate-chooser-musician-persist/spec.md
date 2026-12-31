@@ -5,9 +5,9 @@
 **Status**: Draft
 **Input**: Ledger MG-1457 "candidate chooser, musician: persist". AC-1 earlier valid candidates stay listed and auditionable after a stream or run fails (`gui.candidate_browser.keep_after_failure`); AC-2 after one approval a disjoint pending candidate stays approvable on the new base (`gui.approval_inbox.disjoint_stays_approvable`); AC-3 when the arrangement step fails after a valid plan, the plan is kept and playable (`core.candidate.salvage_plan_on_arrangement_failure`); AC-4 a prior variation from the palette can be reused on a region without replacing the rest (`gui.variation_palette.reuse_region`).
 
-## Scope of this feature and its splits
+## Scope of this feature and its parts
 
-This feature delivers AC-3 in the core (one test, `core.candidate.salvage_plan_on_arrangement_failure`). The other three acceptance tests are studio-window tests (`gui.*`) and are proposed as splits for the studio window slot:
+This feature delivers AC-3 in the core first (one test, `core.candidate.salvage_plan_on_arrangement_failure`). The other three acceptance tests are studio-window tests (`gui.*`) and stay open parts of this feature (ruling 580; tasks T011 to T013). It is recorded only when all four are met:
 
 - **MG-1457 part B (studio window slot)**: AC-1 `gui.candidate_browser.keep_after_failure`. Core support already exists: stored candidates are durable and a failed run deletes none; the split adds the browser behaviour and test.
 - **MG-1457 part C (studio window slot)**: AC-2 `gui.approval_inbox.disjoint_stays_approvable`. Depends on the core rebase of a candidate whose base moved by an unrelated edit (MG-2013 AC-1, `orchestration.candidate_rebase_unrelated`, in this group).
@@ -29,8 +29,8 @@ Autonomous run: each answer is a reversible lead default, not an owner approval.
   (they may have been paid for): their draft is named last, as unfinished, and it is the song the run ends with (FR-001).
 - Q: How do the parts of the failed group read? → A: As failed, with the error, because they may have been sent; the parts after
   them as not asked for (FR-006).
-- Q: Can a person switch this on? → A: Not yet: no command, tool or window sets it. That needs an MG id of its own (proposed as
-  `compose-keeps-finished-parts`, together with the cancel of MG-3028).
+- Q: Can a person switch this on? → A: Not yet: no command, tool or window sets it. The way in is built in MG-3028, together
+  with the cancel (ruling 580).
 
 ## User Scenarios & Testing *(mandatory)*
 

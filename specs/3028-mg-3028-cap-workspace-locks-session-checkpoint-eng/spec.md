@@ -25,8 +25,8 @@ Decided with documented defaults under the standing rule for autonomous work (no
   it could be lost. It finishes with the repairs it is allowed; nothing new starts (FR-001).
 - Q: Parts are written on several threads: who asks the cancel check? → A: One at a time, and never again once it has answered
   yes (FR-001).
-- Q: Can a person cancel with this? → A: Not yet: nothing sets the check. The way in needs an MG id of its own (proposed as
-  `compose-keeps-finished-parts`): the command, the tool and the studio window.
+- Q: Can a person cancel with this? → A: With Ctrl+C in `midigenesis_ws compose` and with the cancel of the compose tool. Both are
+  built in this feature (ruling 580; FR-006, FR-007). The studio window has no compose of this kind.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -81,6 +81,9 @@ a planted report that leaves one out or lists a written part is rejected.
 - **FR-003** (AC-1): The report MUST record a cancel stop: a message naming the cancel, the complete sections (every part written or nothing to write) ascending, the last playable section (the highest complete section, absent when none), and the missing coverage (each part not written because of the cancel, and none that wasn't asked for because the AI service declined a request: section, track, first and last bar, stage, key) in plan order.
 - **FR-004**: After a cancel that stopped parts the review stage MUST NOT run (a cancel asked before the review starts skips it) and the report MUST say it was skipped because of the cancel; no request is resent.
 - **FR-005**: Reports without a cancel (normal, time-stopped) MUST keep their exact bytes; the cancel stop appears in the report's data only when a cancel stopped the compose.
+- **FR-006**: Ctrl+C in `midigenesis_ws compose` and the cancel of the compose tool MUST set the cancel check. The answer MUST say that the compose was cancelled, name the draft with the finished parts, the last complete section and every missing part, and MUST NOT read as a complete song; the exit code MUST NOT be 0.
+- **FR-007**: The command and the tool MUST also keep and name the drafts when a stage fails (MG-1457), and MUST answer as before when a compose runs to its end.
+- **FR-008**: After a cancel, a kill and a reopen, the finished parts MUST be in the draft and nothing MUST be sent twice.
 
 ### Key Entities
 
@@ -94,9 +97,10 @@ a planted report that leaves one out or lists a written part is rejected.
 - **SC-001**: In a planted compose cancelled after sections 1 and 2 and part of 3, the report names section 2 as last playable and the draft holds exactly the written parts (test `backlog.mg_3028.ac01_cancel_keeps_last_playable_section`).
 - **SC-002**: The missing list equals the unwritten parts exactly, and the review stage did not run (test `backlog.mg_3028.ac01_cancel_lists_missing_coverage`).
 - **SC-004**: With a scripted provider, a part whose first answer is unreadable when the cancel comes is repaired and kept, and no other part is asked; with four workers no part listed as missing was ever asked, every other part was, and the check is never asked twice at once or after its yes (test `backlog.mg_3028.ac01_cancel_lets_sent_parts_finish`).
+- **SC-005**: The user path through the real program: compose, cancel in the middle, kill, reopen: the finished parts are there with their notes and a counting provider has seen no part twice (FR-006, FR-008). A planted answer that calls the song complete is rejected.
 - **SC-003**: Planted false reports (a wrong last playable section, a missing part left out, a written part listed as missing) are rejected in 3 of 3, and the time-stop test still passes unchanged (test `backlog.mg_3028.ac01_planted_cancel_record_rejected`).
 
 ## Assumptions
 
 - "Playable" means complete as the time stop (MG-1631) defines it; the cancel record uses the same rule and the same missing-part shape.
-- The caller (CLI, MCP, studio) passes the cancel request; wiring it is outside this feature (`compose-keeps-finished-parts`, id to come).
+- The caller (CLI, MCP, studio) passes the cancel request; the command and the tool do so in this feature (FR-006).

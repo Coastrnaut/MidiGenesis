@@ -36,7 +36,20 @@ description: "Task list for MG-1457 Keep valid work when a later step fails (AC-
 ## Phase 4: Polish
 
 - [ ] T008 Run the feature regex through the test token; `core.full_song_standalone` passes unchanged
-- [ ] T009 Splits B (AC-1, studio window), C (AC-2, studio window, after MG-2013 AC-1) and D (AC-4, core + studio window) are proposed in spec.md for the lead to allocate; not in this feature
+
+## Phase 5: The other acceptance lines (open; the feature stays pending until they are built)
+
+- [ ] T011 (AC-1) Candidates stay in the list when a run fails. What the person does: lets the studio make several candidates; the run is interrupted or fails. What they see: every candidate that was finished before stays in the list and can be played; the failure is named beside them. The stored candidates already survive; the list must show them.
+  - proof 1: a run that fails after two stored candidates leaves both in the list, each can be auditioned, and the failure is named with its reason. Test gui.candidate_browser.keep_after_failure [planted: the list is emptied when a run fails]
+  - proof 2: the same after the program was closed and the song opened again
+- [ ] T012 (AC-2, after MG-2013) After one approval, a candidate for other bars or tracks can still be approved. What the person does: approves one waiting candidate and then another one that changes other tracks or bars. What they see: the second one is still approvable and is put on the new version; one that touches the same notes is refused with the reason. It uses the rebase of MG-2013 AC-1, so MG-2013 comes first.
+  - proof 1: of three waiting candidates, two of them on separate bars, the second separate one can be approved after the first, and the song then has both changes and nothing else. Test gui.approval_inbox.disjoint_stays_approvable [planted: every other candidate becomes unapprovable]
+  - proof 2: the third one, on the same notes, is refused and named as overlapping [planted: it is approved and overwrites the first]
+- [ ] T013 (AC-4) A stored variation can be reused on chosen bars only. What the person does: takes an earlier variation and applies it to chosen tracks and bars. What they see: only these bars change, as a proposal they can turn down. A service that applies a stored variation to a region doesn't exist yet; locks hold as everywhere.
+  - proof 1: a stored variation applied to one track in bars 5-8 gives the variation's notes there and leaves every other note, chord and setting as it was, compared by separate code. Test gui.variation_palette.reuse_region [planted: the whole arrangement is replaced]
+  - proof 2: a locked note in the region stays and the answer names it
+  - proof 3: nothing changes in the song before the proposal is accepted
+- [ ] T014 (AC-3) The way in for a failed stage is built in MG-3028 (its phase 7): `midigenesis_ws compose` and the compose tool set `salvageOnStageFailure`
 
 ## Dependencies
 

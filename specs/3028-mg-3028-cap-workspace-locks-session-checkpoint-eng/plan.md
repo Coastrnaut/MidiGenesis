@@ -56,7 +56,8 @@ tests/workspace/CMakeLists.txt                           # backlog.mg_3028.* reg
 
 ## Splits
 
-`compose-keeps-finished-parts` (MG id to come): the command, the tool and the studio window that let a person cancel.
+None (ruling 580): the way in through the command and the tool is phase 7 of tasks.md, on this branch, with the existing words
+where they fit. It touches src/cli_ws/ws_cli.cpp (after group 3) and src/mcp/tools/song_workspace_tools.cpp (after feat/chart4).
 
 ## Complexity Tracking
 

@@ -5,9 +5,9 @@
 **Status**: Draft
 **Input**: Ledger MG-1458 "candidate chooser, musician: present". AC-1: when two variants are nearly identical, the report names the constraint that bound them (lock, range or plan field); on the 10 fixture pairs of the variant fixture set it names the planted constraint in at least 9, and it gives no warning for an unconstrained pair (`core.variant.binding_constraint_named`). AC-2 persistence level label, AC-3 no-op reason in the inbox, AC-4 seed and scope shown and reproducible (studio window tests).
 
-## Scope of this feature and its splits
+## Scope of this feature and its parts
 
-This feature delivers AC-1 in the core. The studio-window tests are proposed as splits for the studio window slot:
+This feature delivers AC-1 in the core first. The studio-window parts stay open in this feature (ruling 580; tasks T011 to T014). It is recorded only when all are met:
 
 - **MG-1458 part B**: AC-2 `gui.candidate.persistence_level_label` (in memory / saved draft / approved on a branch).
 - **MG-1458 part C**: AC-3 `gui.approval_inbox.noop_reason`; it reuses the diagnostics list of MG-1455 (a no-op result is a quarantined or summarized result with its reason).
@@ -33,7 +33,7 @@ Autonomous run: each answer is a reversible lead default, not an owner approval.
   least half of the scope's notes, as for locks (FR-002).
 - Q: How are variants numbered in the sentence? → A: From 1, as the window lists them; the JSON keeps the index from 0.
 - Q: Does a person see the sentence with this feature? → A: Not yet: no command or window reads variant jobs in words except the
-  studio's variant panel. Showing it there is part E below and needs an id of its own (`window-names-what-bound-variants`).
+  studio's variant panel. Showing it there is part E of this feature (task T011).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -87,4 +87,4 @@ A musician asks for several alternatives of a passage. Two (or more) come back a
 ## Assumptions
 
 - The thresholds (10% difference, 50% locked, 7 semitones) are first defaults, recorded in the plan and changeable without a new id; they read no metric registry row and nothing the CHART reads.
-- Effort for this feature about 2-3 hours; parts B, C, D are proposed splits (above).
+- Effort for this feature about 2-3 hours; parts B to E come after it (above).
