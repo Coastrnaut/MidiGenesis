@@ -55,9 +55,9 @@ Both with PASS_REGULAR_EXPRESSION "shared_fields_preview_check: OK", TIMEOUT 300
 
 ## Phase 5: Polish
 
-- [ ] T013 Regenerate the interface index for include/midigenesis/ai/context_scope.h (`governance.interface_index`)
-- [ ] T014 Add the MG-1306 comment block above the new registrations in tests/privacy_provider.cmake naming this spec folder
-- [ ] T015 Run the CTest regex above and `ctest --preset agent-ninja-product` through the test token; report per test
+- [x] T013 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 877 Passed) Regenerate the interface index for include/midigenesis/ai/context_scope.h (`governance.interface_index`)
+- [x] T014 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: tests/privacy_provider.cmake:121-122 names the spec folder) Add the MG-1306 comment block above the new registrations in tests/privacy_provider.cmake naming this spec folder
+- [x] T015 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 6195-6198 and 1498 Passed; the product suite is gate 32) Run the CTest regex above and `ctest --preset agent-ninja-product` through the test token; report per test
 
 ## Dependencies
 
