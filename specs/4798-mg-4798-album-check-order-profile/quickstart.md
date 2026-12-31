@@ -5,4 +5,4 @@ ctest --preset agent-ninja-release -R "^(core\.album|cli\.album_export_contracts
 ```
 
 Expected: an album with no chosen order and an order that breaks the classic rules passes, with every order rule
-`not_chosen`; with `order_profile` set it fails as today.
+`not_counted`; with `order_profile` rise-v1 and falling energy it fails by `rise-v1_order`.

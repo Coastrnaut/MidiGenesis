@@ -27,6 +27,12 @@ could run gets the new outcome `not_chosen` and is not counted. Export bundles c
 | VI Honest quality | Pass: no quality claim |
 | VII Provenance, privacy, licence | Pass: synthetic data in temporary folders only |
 
+## Change 2026-12-31
+
+The options argument and `orderChosen` below are replaced: `orderProfileInForce(a)` names the profile, `checkArcForPerson`
+(both check commands) runs `checkArc` under it and marks classic order rules `not_counted`, `sequenceAlbum` scores by it, and
+`ArcReport::orderNote` carries the two sentences. Read `not_chosen` as `not_counted`.
+
 ## Design
 
 1. include/midigenesis/composer/album.h: `enum class Outcome { Pass, Fail, NotApplicable, NotChosen }` (name

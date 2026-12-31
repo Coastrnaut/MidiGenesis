@@ -10,7 +10,7 @@ mean the work is done. `/speckit-implement` reads this file but never changes it
 ## Clarity of the choice
 
 - [ ] CHK001 - Is 'the person chose an order' defined by stored fields only, including the case of an explicit `arc_template: "classic"`? [Clarity, Spec §FR-001, Clarifications]
-- [ ] CHK002 - Is the relation of `not_chosen` and `not_applicable` defined for a rule that could not run? [Consistency, Spec §Edge Cases, Clarifications]
+- [ ] CHK002 - Is the relation of `not_counted` and `not_applicable` defined for a rule that could not run? [Consistency, Spec §Edge Cases, Clarifications]
 
 ## Unchanged outputs
 

@@ -6,5 +6,5 @@
 - Alternatives: change `checkArc` for every caller (rejected: changes export bundle bytes).
 
 ## R2 Outcome of an uncounted rule
-- Decision: new outcome `not_chosen`, failures and detail still shown.
+- Decision: new outcome `not_counted`, failures and detail still shown.
 - Alternatives: `not_applicable` (rejected: means the rule could not run); hide the rules (rejected: hides information).
