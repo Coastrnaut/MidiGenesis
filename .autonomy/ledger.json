@@ -272871,13 +272871,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-31T09:08:58+00:00",
+      "updated_utc": "2026-12-31T09:29:34+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "drafted 2026-12-31 by the lead. Changes the bytes of reports: a new version of the report's schema if research asks for it"
+        "drafted 2026-12-31 by the lead. Changes the bytes of reports: a new version of the report's schema if research asks for it",
+        "Correction 2026-12-31 (builder of feat/chart4, read in the code): only two reports are wrong, the identity report (chart_identity.cpp:681) and check-corpus (studio_chart.cpp:634). checkJson already names mgchart-timing/2 for a CHART 3 chart, because a later line replaces the first value; AC-1 concerns the two others."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -272911,9 +272912,38 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5402",
+      "name": "Closing the window answers within a few seconds while another program holds the song",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4399",
+        "MG-2900"
+      ],
+      "slug": "mg-5402-close-while-song-is-held",
+      "spec_path": "specs/5402-mg-5402-close-while-song-is-held",
+      "scope": "The window stands still. When another program holds the song's database, every write at closing waits up to 5 s (sqlite_store.h:29) on the window's own thread, one after the other, and nothing is shown meanwhile. Read, not run: about 10 s before the first question with an unsaved AI answer (15 s when a lock change waits too), again 10 s after Discard the answer; with an edit that waits and one open AI session in the song about 20 s before 'Changes not saved'. Each further open session adds 5 s, because shutdown.cpp:49-59 doesn't stop at the first busy answer and asks for the write lock also when the session has nothing to record (session_service.cpp:564). The view (mainwindow.cpp:4734), the edits, the sessions and the close record each wait for themselves. While the question is open, a session draft that is not saved is tried again about every 10 s by the checkpoint timer (document.cpp:1472), each time for up to 5 s, so the question itself does not answer. MG-4399's rule 'a further try would wait as long again' holds only inside one save. Wanted: one waiting time for the whole close, up to about 5 s; once the song has answered busy, the other writes of the same close don't wait again; nothing is written, asked or lost otherwise than today",
+      "acceptance": "AC-1: with the song held, an unsaved AI answer and an edit that waits, the first question comes within 7 s of the close, and the next one within 7 s of Discard the answer [planted: today's wait for each write] | AC-2: with the song held and three open AI sessions in it, 'Changes not saved' comes within 7 s [planted: the loop over the sessions goes on after a busy answer] | AC-3: while a question of the close is open and the song is held, the window's thread is never held for more than 0.5 s at a time [planted: the checkpoint timer tries with the full wait] | AC-4: a song that is held for 2 s and then let go is saved by the same close without a question, as today [planted: no wait at all] | AC-5: Go back, Discard, Keep recording, Retry save, Save a recovery copy and Cancel do what they do today with the same words; after Go back and the release, the next save stores the answer; each Retry save has its own waiting time [planted: the busy answer is remembered for the next Retry] | AC-6: a session with nothing to record is not written at closing, and the close record is then written; one with a running task is still marked as interrupted [planted: all sessions skipped]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T09:29:09+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 by reading integ/g38 (28fb8d570d), not timed on its own; the slot times of test_unsaved_answer_kept fit it. Searched in the ledger: MG-5285 is the consent store, MG-4859 the opening of a held song, MG-344 the journal maintenance, MG-4294 the preparing of a send; MG-4399 and MG-2900 promise the question, not its time. No new shown words. The limits in seconds are for a test with a held lock, not for a busy machine: count the waits in the test instead where that is possible"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T09:09:29+00:00",
+  "updated_utc": "2026-12-31T09:29:45+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -273327,7 +273357,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4115,
+    "count": 4116,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
