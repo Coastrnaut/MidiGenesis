@@ -99,6 +99,24 @@ pick session-only; the route reads the key from memory; after the studio objects
    that no key is stored) and the musician must paste the key again.
 4. **Given** a keyring that works, **When** the musician connects, **Then** the key is stored securely as today and the
    session-only choice is not offered (old route).
+5. **Given** a connect that fails for another reason than the key store, **When** the window shows the failure, **Then** the
+   session-only choice is not offered; when the permission or the settings can't be written, the message names that file. (FR-002)
+6. **Given** a model other than Opus that the musician accepted and a key store that then refuses, **When** they pick "this session
+   only", **Then** the studio connects with that same model, without another write to the key store and without a second request for
+   the model list. (FR-003, FR-006)
+7. **Given** a session-only key, **When** the musician closes the studio, removes the key, connects with another one or takes back the
+   permission to contact Claude, **Then** the studio no longer knows the session-only key. This also holds while another provider is
+   chosen; taking back the permission for a local model keeps the key. (FR-004)
+8. **Given** an earlier session-only connection and a secure store that gives a key later, **When** the studio starts and the musician
+   asks for something from Claude, **Then** nothing is sent with that key until they enter a key or press "Use the stored key". The
+   same holds when the record can't be read. (FR-008)
+9. **Given** a stored key from before, **When** the program ends after any step of keeping another key for this session, **Then** at the
+   next start the stored key waits for the musician's yes. **When** the attempt fails and is put back instead, **Then** the stored key
+   is as it was before. (FR-008)
+10. **Given** the three choices on the screen, **When** the musician presses Enter or Esc or picks Cancel, **Then** none of the three is
+    chosen and no key is kept. (FR-009)
+11. **Given** "this session only" was picked, **When** the musician asks for something from Claude in the same window, **Then** the
+    request uses this key. (FR-009)
 
 ### Edge Cases
 
@@ -158,6 +176,8 @@ pick session-only; the route reads the key from memory; after the studio objects
 
 ## Traceability
 
+- Requirement → scenarios of User Story 1: FR-001 → 1; FR-002 → 5; FR-003 → 2, 6; FR-004 → 3, 7; FR-005 → 2; FR-006 → 6; FR-007 → 4;
+  FR-008 → 3, 8, 9; FR-009 → 1, 10, 11.
 - AC-1 → User Story 1, FR-001..FR-009, SC-001..SC-004. Failure plant: a connect screen that skips the session-only step
   (two choices only, or the key written to a file) must make the test fail.
 
