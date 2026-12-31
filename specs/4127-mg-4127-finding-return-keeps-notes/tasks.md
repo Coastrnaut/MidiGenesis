@@ -1,5 +1,8 @@
 # Tasks: MG-4127 Coming back from a finding keeps the selected notes
 
+**Beside a tick**: "gate 32" is run 20261230T231236Z at cd0451833d (C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4), tests no. 2535, 2536 and 5943 Passed. "night B4" is the independent reader's yes in C:/GIT/MidiGenesis-tmp/closeout/reads-nightB4.md, block 3 (kept as reads-nightB4-fixed-1230b.md, sha256 b6de9111fb), read at cd0451833d. Ticked by hand from that report on 2026-12-30.
+
+
 **Input**: [plan.md](plan.md), [spec.md](spec.md), [data-model.md](data-model.md), [contracts/return-selection.md](contracts/return-selection.md)
 **Tests**: required (each AC on the person's way, each with its planted fault).
 
@@ -49,14 +52,14 @@ US1 first (the reported fault), US2 next; both in one build.
 ## Phase 7: Reader W (2026-12-23, rechecks/read-w-studio.md)
 
 - [ ] T014 src/shell/view_history.cpp, include/midigenesis/shell/view_history.h, src/gui/studio_shell.cpp showPlace: a finding opened again from the same place replaces the remembered notes, also with nothing selected (`visit(place, true)`); tests/core_standalone/view_history_check.cpp (core.view_history) checks it; planted-4127-old-notes-kept.patch makes it fail, per FR-001 and the first edge case
-- [ ] T015 spec: the first and last edge cases made consistent, FR-001 says the notes are replaced, Assumptions say MG-4126 is passed; requirements counts; CHK016 note; CHK018 public page (open)
+- [x] T015 (night B4) spec: the first and last edge cases made consistent, FR-001 says the notes are replaced, Assumptions say MG-4126 is passed; requirements counts; CHK016 note; CHK018 public page (open)
 
 ## Phase 8: Convergence
 
 - [ ] T016 Build `--target mg_core_tests mg_studio_tests` and run `^core\.view_history$|^backlog\.mg_4127\.` through the test pool, then planted-4127-old-notes-kept.patch (core.view_history fails), and name both logs in converge.md, per FR-001 and edge case 1 (partial)
-- [ ] T017 Name a log of core.view_history on this branch for the rested-place and forward-and-back checks (view_history_check.cpp:56-58), per FR-007 and edge case 2 (partial)
-- [ ] T018 tests/gui/test_finding_audition.cpp: a second finding opened from the first, then Alt+Left twice: each return selects what was selected before that step, per edge case 3 (partial)
-- [ ] T019 tests/gui/test_finding_audition.cpp: the track of the remembered notes deleted while the finding is shown: Alt+Left selects none of them, the view returns as MG-3113 says, per edge case 4 (partial)
+- [x] T017 (gate 32: core.view_history no. 5943; night B4) Name a log of core.view_history on this branch for the rested-place and forward-and-back checks (view_history_check.cpp:56-58), per FR-007 and edge case 2 (partial)
+- [x] T018 (gate 32: backlog.mg_4127.edge3_two_findings_two_returns no. 2535; night B4) tests/gui/test_finding_audition.cpp: a second finding opened from the first, then Alt+Left twice: each return selects what was selected before that step, per edge case 3 (partial)
+- [x] T019 (gate 32: backlog.mg_4127.edge4_deleted_track no. 2536; night B4) tests/gui/test_finding_audition.cpp: the track of the remembered notes deleted while the finding is shown: Alt+Left selects none of them, the view returns as MG-3113 says, per edge case 4 (partial)
 
 ## Phase 9: Convergence
 

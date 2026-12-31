@@ -14,7 +14,7 @@
 
 ## Defaults unchanged
 
-- [ ] CHK004 - Are all new behaviours opt-in, and are the edge cases consistent with that? [Consistency, Spec §FR-001, §FR-007, §Edge Cases] (reader ae11, 2026-12-23: wrong, FR-005 gave every repair record a phase; FR-005 now limits it to runs with a new option; open for a second look)
+- [x] CHK004 (second look, independent reader: yes, FR-005 limits the fields to runs with a new option; C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, block 3, kept as reads-nightB3-fixed-1230.md, sha256 fd8a6bc80f, read at cd0451833d) - Are all new behaviours opt-in, and are the edge cases consistent with that? [Consistency, Spec §FR-001, §FR-007, §Edge Cases] (reader ae11, 2026-12-23: wrong, FR-005 gave every repair record a phase; FR-005 now limits it to runs with a new option; open for a second look)
 - [x] CHK005 - Is the unchanged-default claim measurable? [Measurability, Spec §SC-004]
 
 ## Budget accounting
@@ -26,7 +26,7 @@
 ## Selection and outcomes
 
 - [x] CHK009 - Is "best" defined (objective and tie rule) and the staging of a non-head best stated? [Clarity, Spec §FR-004]
-- [ ] CHK010 - Is the outcome naming for a run with a fresh phase defined? [Completeness, Spec §FR-006] (reader ae11, 2026-12-23: wrong, budget_seconds and cancelled were not named; FR-006 now names all four ends; open for a second look)
+- [x] CHK010 (second look, independent reader: yes, FR-006 names all four ends; C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, block 3, kept as reads-nightB3-fixed-1230.md, sha256 fd8a6bc80f, read at cd0451833d) - Is the outcome naming for a run with a fresh phase defined? [Completeness, Spec §FR-006] (reader ae11, 2026-12-23: wrong, budget_seconds and cancelled were not named; FR-006 now names all four ends; open for a second look)
 - [x] CHK011 - Is the metric-registry exclusion stated? [Constraint, Spec §FR-010]
 
 ## Notes

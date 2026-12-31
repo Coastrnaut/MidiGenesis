@@ -1,5 +1,7 @@
 # Tasks: MG-2470 Take history for retried requests (extends MG-372)
 
+**Beside a tick**: "gate 32" is run 20261230T231236Z at cd0451833d (C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4), tests no. 877, 952, 953, 4251 and 4629 Passed. "night B3" is the independent reader's yes in C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, block 3 (kept as reads-nightB3-fixed-1230.md, sha256 fd8a6bc80f), read at cd0451833d. Ticked by hand from that report on 2026-12-30.
+
 **Input**: Design documents from `specs/2470-mg-2470-extends-mg-372-retry-policy-privacy-provider-consent-or-spen/`
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/take-history.md, quickstart.md
 
@@ -15,37 +17,37 @@ Tests are requested by the spec (FR-007, FR-011, SC-001..005).
 
 ## Phase 1: Setup
 
-- [ ] T001 Add the header `include/midigenesis/workspace/take_history.h` with `TakeRow`, `TakeChain`, `TakeHistory`, `readTakeHistory(WorkspaceStore&, const TaskId&)` and `takeHistoryToJson()` declarations per contracts/take-history.md (Qt-free; includes only workspace/store.h, request_journal.h, retry_policy.h)
+- [x] T001 (gate 32; night B3) Add the header `include/midigenesis/workspace/take_history.h` with `TakeRow`, `TakeChain`, `TakeHistory`, `readTakeHistory(WorkspaceStore&, const TaskId&)` and `takeHistoryToJson()` declarations per contracts/take-history.md (Qt-free; includes only workspace/store.h, request_journal.h, retry_policy.h)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Implement chain grouping in `src/workspace/take_history.cpp`: `store.task(task)` (missing -> `ws.take_history.not_found`), `attemptsForSession(task.session)` filtered by task, `journalEntry` per attempt, group by following `retryOf` in one read, numbers by position (equal to `RetryPolicy::attemptNumber`); a cyclic, broken or over-long chain is marked `ws.take_history.damaged_chain`; "at most 100 chains per task, oldest first", `truncated` = count left out
+- [x] T002 (gate 32; night B3) Implement chain grouping in `src/workspace/take_history.cpp`: `store.task(task)` (missing -> `ws.take_history.not_found`), `attemptsForSession(task.session)` filtered by task, `journalEntry` per attempt, group by following `retryOf` in one read, numbers by position (equal to `RetryPolicy::attemptNumber`); a cyclic, broken or over-long chain is marked `ws.take_history.damaged_chain`; "at most 100 chains per task, oldest first", `truncated` = count left out
 
 ## Phase 3: User Story 1 - See every take (P1)
 
 **Independent test**: 503 then success -> two takes, take 2 retries take 1, counted sum equals journal total.
 
-- [ ] T003 [US1] Fill each `TakeRow` in `src/workspace/take_history.cpp`: outcome via `classifyOutcome`, class/decision from the last `attempt.retry_decision` event (`eventsFor`), "not recorded" when missing, counted via `countedMicros` (ledger charge when `providerAttempt` is set), `retriedBy` = "automatic" when the predecessor's decision is `retry_now`, else `JournalEntry::resolvedBy`, else "not recorded"
-- [ ] T004 [US1] Write `tests/core_standalone/take_history_check.cpp` (memory store, `retry_scenario::ScriptedProvider` from `tests/core_standalone/retry_policy_scenario.h`): chains of 1, 2, 3 and 6 takes (SC-001), counted sums equal `budgetUsage` for the task (SC-002), acknowledged explicit retry names the person, an older project without retry links shows one take per task, a timing sub-case reading 100 chains of 10 takes under 1 s (FR-013), prints `take_history_check: OK`; F1, F3, F4 planted as sub-cases
-- [ ] T005 [US1] Register in `tests/workspace/CMakeLists.txt`: `mg_test_program(mg_core_tests take_history_check core_standalone/take_history_check.cpp)`, link mg_core, tests `core.take_history_standalone` and `backlog.r8_197.ac01` (arg `ac01`) with `PASS_REGULAR_EXPRESSION "take_history_check: OK"`
+- [x] T003 (gate 32; night B3) [US1] Fill each `TakeRow` in `src/workspace/take_history.cpp`: outcome via `classifyOutcome`, class/decision from the last `attempt.retry_decision` event (`eventsFor`), "not recorded" when missing, counted via `countedMicros` (ledger charge when `providerAttempt` is set), `retriedBy` = "automatic" when the predecessor's decision is `retry_now`, else `JournalEntry::resolvedBy`, else "not recorded"
+- [x] T004 (gate 32; night B3) [US1] Write `tests/core_standalone/take_history_check.cpp` (memory store, `retry_scenario::ScriptedProvider` from `tests/core_standalone/retry_policy_scenario.h`): chains of 1, 2, 3 and 6 takes (SC-001), counted sums equal `budgetUsage` for the task (SC-002), acknowledged explicit retry names the person, an older project without retry links shows one take per task, a timing sub-case reading 100 chains of 10 takes under 1 s (FR-013), prints `take_history_check: OK`; F1, F3, F4 planted as sub-cases
+- [x] T005 (gate 32; night B3) [US1] Register in `tests/workspace/CMakeLists.txt`: `mg_test_program(mg_core_tests take_history_check core_standalone/take_history_check.cpp)`, link mg_core, tests `core.take_history_standalone` and `backlog.r8_197.ac01` (arg `ac01`) with `PASS_REGULAR_EXPRESSION "take_history_check: OK"`
 
 ## Phase 4: User Story 2 - One candidate, nothing applied before acceptance (P1)
 
 **Independent test**: after the retried run, one candidate and one pending proposal; branch heads unchanged until approval.
 
-- [ ] T006 [US2] In `src/workspace/take_history.cpp` attach `candidateForAttempt` per take and the proposal state from `proposals(std::nullopt, limit)` (`pending|approved|rejected|stale|superseded`); more than one candidate in a chain or one on an unfinished take -> `problem` = `ws.take_history.inconsistent` and no candidate presented
-- [ ] T007 [US2] Extend `tests/core_standalone/take_history_check.cpp`: branch heads before and after the retried run are equal; after the existing approve decision the history shows `approved`; F2 planted (two receipts) -> inconsistent
+- [x] T006 (gate 32; night B3) [US2] In `src/workspace/take_history.cpp` attach `candidateForAttempt` per take and the proposal state from `proposals(std::nullopt, limit)` (`pending|approved|rejected|stale|superseded`); more than one candidate in a chain or one on an unfinished take -> `problem` = `ws.take_history.inconsistent` and no candidate presented
+- [x] T007 (gate 32; night B3) [US2] Extend `tests/core_standalone/take_history_check.cpp`: branch heads before and after the retried run are equal; after the existing approve decision the history shows `approved`; F2 planted (two receipts) -> inconsistent
 
 ## Phase 5: Command line
 
-- [ ] T008 Add `{"take-history", {{"task"}, {"json"}}}` to the command table and `cmdTakeHistory` in `src/cli_ws/ws_cli.cpp` (pattern of `cmdHistory`: `openReadOnly`; without `--task` the tasks that made requests (FR-014); text lines per contracts/take-history.md, `--json` with `"schema":"mg.take_history/1"`)
-- [ ] T009 Add `tests/cli/ws_take_history_check.cpp` and register `cli.ws_take_history` in `tests/cli/CMakeLists.txt` (SQLite project, mock provider, three-take chain; asserts JSON schema, take count, one pending candidate, no `kSecret`, no path)
+- [x] T008 (gate 32; night B3) Add `{"take-history", {{"task"}, {"json"}}}` to the command table and `cmdTakeHistory` in `src/cli_ws/ws_cli.cpp` (pattern of `cmdHistory`: `openReadOnly`; without `--task` the tasks that made requests (FR-014); text lines per contracts/take-history.md, `--json` with `"schema":"mg.take_history/1"`)
+- [x] T009 (gate 32; night B3) Add `tests/cli/ws_take_history_check.cpp` and register `cli.ws_take_history` in `tests/cli/CMakeLists.txt` (SQLite project, mock provider, three-take chain; asserts JSON schema, take count, one pending candidate, no `kSecret`, no path)
 
 ## Phase 6: Polish
 
-- [ ] T010 Regenerate `tests/resources/generated/reference/interfaces/interface-index.json` (new verb, new schema literal) and check `-DMODE=check` prints "0 defects"
-- [ ] T011 Add rows for new tests dropped by the gate core filter to `tests/governance/gate_core_step/core-step-dropped-tests.tsv` (sorted) and, if a new driver program uses PASS_REGULAR_EXPRESSION, an entry in `tests/r6/end_user_paths/honesty-reasons.json`
-- [ ] T012 Run the feature regex plus `^governance\.(interface_index|r6_test_honesty)$` and the CLI suite through the test token
+- [x] T010 (gate 32; night B3) Regenerate `tests/resources/generated/reference/interfaces/interface-index.json` (new verb, new schema literal) and check `-DMODE=check` prints "0 defects"
+- [x] T011 (gate 32; night B3) Add rows for new tests dropped by the gate core filter to `tests/governance/gate_core_step/core-step-dropped-tests.tsv` (sorted) and, if a new driver program uses PASS_REGULAR_EXPRESSION, an entry in `tests/r6/end_user_paths/honesty-reasons.json`
+- [x] T012 (gate 32; night B3) Run the feature regex plus `^governance\.(interface_index|r6_test_honesty)$` and the CLI suite through the test token
 
 ## Dependencies
 
