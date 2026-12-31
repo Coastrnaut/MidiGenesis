@@ -272433,7 +272433,7 @@
       "slug": "mg-5340-climaxes-rise-short-passages",
       "spec_path": "specs/5340-mg-5340-climaxes-rise-short-passages",
       "scope": "src/generators/narrative_energy.cpp ne_multiple_climaxes (line 48 on), read at the middle of each bar: three peaks over 7 bars are 0.66, 0.90, 0.86; 8 bars 0.74, 0.71, 0.94; 10 bars 0.75, 0.75, 0.95; 4 or 5 bars may give one peak. US acceptance 4 of MG-245 asks for rising peaks at every length. Risk: minor. Whether the code or the words change is the lead's or Music's call",
-      "acceptance": "AC-1: three climaxes over 7, 8 and 10 bars rise strictly [planted: today's code], or the spec words are changed by a recorded decision | AC-2: every other length up to 64 bars still rises",
+      "acceptance": "AC-1: the words are changed by a recorded decision (ruling 532, specs/245-*/amendments/001.md): the description names the short lengths at which the climaxes do not all rise | AC-2: every length from 4 to 64 bars that the description does not name still rises",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -272444,7 +272444,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "source audit-700/music-faults.md (MG-245) and closeout/reads-audit-music.md section 4; reserved 2026-12-29"
+        "source audit-700/music-faults.md (MG-245) and closeout/reads-audit-music.md section 4; reserved 2026-12-29",
+        "AC-2 said every other length rises; at 4, 5 and 6 bars it does not, and the description says so. Closed by decision 494 and reads-494-b.md."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -273073,7 +273074,7 @@
       "slug": "mg-5358-key-shown-by-name",
       "spec_path": "specs/5358-mg-5358-key-shown-by-name",
       "scope": "keys are shown as numbers in some places",
-      "acceptance": "AC-1: every place that shows a key shows its name",
+      "acceptance": "AC-1: the three-list comparison, the key correction and recipes show give a key by its name",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -273084,7 +273085,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "lead reservation 12-29"
+        "lead reservation 12-29",
+        "The pivot chord label still shows a number; it moved to the entry MG-5430 on 2026-12-31 (reads-494-b.md)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -275305,9 +275307,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5430",
+      "name": "The pivot chord's label names its key",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5358"
+      ],
+      "slug": "mg-5430-pivot-key-by-name",
+      "spec_path": "specs/5430-mg-5430-pivot-key-by-name",
+      "scope": "The label of a pivot chord, for example '(pivot: vi in 0M)', shows the key as a number (src/generators/tonal_motion.cpp:50 and :117). Left out of MG-5358 on purpose",
+      "acceptance": "AC-1: every pivot label shows its key by name, spelled as MG-5358 spells it | AC-2: the notes and the MIDI stay the same; if a stored text or a hash changes, the change is named | AC-3: a song stored with the old label still opens and shows what it stored",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T16:24:19+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reads-494-b.md, MG-5358"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T15:39:04+00:00",
+  "updated_utc": "2026-12-31T16:28:43+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -275721,7 +275751,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4143,
+    "count": 4144,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
