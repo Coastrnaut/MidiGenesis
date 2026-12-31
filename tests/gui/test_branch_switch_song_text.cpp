@@ -215,6 +215,22 @@ private slots:
         QCOMPARE(w.document()->activeBranch(), QStringLiteral("main"));
         QCOMPARE(w.mglEditor()->planText(), kMain + 'm');
     }
+
+    // The dialog offers the branch in front first, so OK there is a "switch" to the same branch: Ctrl+Z keeps its steps.
+    void switchToTheBranchInFrontKeepsUndo() {
+        QTemporaryDir tmp;
+        const QString song = tmp.filePath("song.mgworkspace");
+        makeSong(song, kMain, kAlt);
+        MainWindow w(options(tmp, song));
+        auto* edit = w.mglEditor()->findChild<QPlainTextEdit*>(QStringLiteral("mglText"));
+        QVERIFY(edit);
+        type(w, 'm');
+        QVERIFY(w.switchBranchInteractive("main"));
+        QCOMPARE(w.document()->activeBranch(), QStringLiteral("main"));
+        QCOMPARE(w.mglEditor()->planText(), kMain + 'm');
+        QTest::keyClick(edit, Qt::Key_Z, Qt::ControlModifier);
+        QCOMPARE(w.mglEditor()->planText(), kMain);
+    }
 };
 
 MG_QTEST_MAIN(test_branch_switch_song_text, TestBranchSwitchSongText)
