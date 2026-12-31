@@ -197,6 +197,21 @@ int ac01() {
     NoHeaderCipher noHeader;
     auto headerless = reportOf(store, ArchiveTranscriptPolicy::Carried, &noHeader);
     CHECK(headerless.ok() && headerless->transcriptsProtected == std::vector<std::int64_t>{a4});
+    // MG-4608 T005: a transcript that this cipher opens, but whose stored hash isn't that of its bytes, counts as protected
+    {
+        auto w = store.write();
+        CHECK(w.ok());
+        auto info = w.value()->transcriptForAudit(a4);
+        CHECK(info.ok() && info.value());
+        auto good = w.value()->transcript(info.value()->seq);
+        CHECK(good.ok() && good.value());
+        ProviderTranscriptRecord changed = *good.value();
+        changed.info.auditSeq = a1;
+        changed.info.cipherSha256[0] = changed.info.cipherSha256[0] == '0' ? '1' : '0';
+        CHECK(w.value()->insertTranscript(changed).ok() && w.value()->commit().ok());
+    }
+    auto mismatch = reportOf(store, ArchiveTranscriptPolicy::Carried, &cipher);
+    CHECK(mismatch.ok() && mismatch->transcriptsProtected == std::vector<std::int64_t>{a1} && (mismatch->transcriptsNeverRecorded == std::vector<std::int64_t>{a2, a3}));
 
     // Planted MG-490 behaviour: one combined statement fails the separation check.
     CHECK(!separated(plantedCombined(ex.value())));
