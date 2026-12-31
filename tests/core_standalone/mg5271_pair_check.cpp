@@ -37,6 +37,8 @@ void check(bool ok, const std::string& what) {
 }
 
 std::string read(const fs::path& p) {
+    std::error_code ec;
+    if (fs::is_directory(p, ec)) return "(none)";  // Linux opens a folder as a file and throws at the first read; Windows doesn't open it
     std::ifstream in(p, std::ios::binary);
     return in ? std::string(std::istreambuf_iterator<char>(in), {}) : "(none)";
 }
