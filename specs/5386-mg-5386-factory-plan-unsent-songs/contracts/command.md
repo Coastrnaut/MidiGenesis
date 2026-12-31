@@ -38,7 +38,7 @@ Only the old run folder was looked at; songs that were sent from another one can
 
 An approval of such a plan also says `{old} doesn't send songs {numbers} any more. For its other songs it needs a new approval`.
 
-`{closed}`: `. Perhaps neither folder sends these songs until this plan is approved`
+`{closed}`: `. Until you approve this plan, it may be that neither folder sends these songs. Approve it again`
 
 The hint about a plan, at the end of a refusal that names it:
 
