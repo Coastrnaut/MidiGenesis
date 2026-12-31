@@ -251488,7 +251488,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4698-replay-factory-failures-reported",
-      "spec_path": "specs/4698-mg-4698-replay-factory-failures-reported",
+      "spec_path": "specs/4698-mg-4698-job-object-failure-refuses",
       "scope": "A failed replay-cache store is reported, not ignored (replay_cache.cpp:179); quarantine reports a failed rename instead of re-quarantining forever (:67-69); factory events.jsonl appends are flushed to disk (factory_record.cpp:515-519, MG-3659); the experiment controller refuses an audio step when AudioLease::acquire fails (MG-3630); a CreateJobObject or AssignProcessToJobObject failure stops the CLI call (claude_cli.cpp:262-266, MG-3668); the pointer-folder rollback closes the stream before checking (MG-3635); recordCorrection is reachable from a command (MG-3628)",
       "acceptance": "AC-1: each listed failure is named or stops the step [planted per item]",
       "state": "pending",
@@ -251509,7 +251509,8 @@
         "Research 2026-12-25 (outside read, group DD, SPLIT): A cache store that fails never fails the step: the result is kept, the exit code is unchanged, and the run ends with one line giving the number and the first reason. A conflict that kept the earlier entry is named the same way.",
         "Research 2026-12-25 (outside read, group DD, SPLIT): `revisions STORE correct TITLE REVISION --verdict SHA256 --reason TEXT` records one correction; a repeat of the same one reports `already: true` and writes nothing. The original record, pointer and journal are never changed. Two programs at once give one record.",
         "Research 2026-12-25 (outside read, group DD, SPLIT): Take out: 'factory events.jsonl appends are flushed to disk'",
-        "Bind at the join (2026-12-26)."
+        "Bind at the join (2026-12-26).",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4698-mg-4698-replay-factory-failures-reported to specs/4698-mg-4698-job-object-failure-refuses)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252183,7 +252184,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4720-factory-panel-pinned-values",
-      "spec_path": "specs/4720-mg-4720-factory-panel-pinned-values",
+      "spec_path": "specs/4720-mg-4720-factory-pilot-shows-pinned-plan",
       "scope": "The factory panel shows pilot and caps from its spin boxes (factory_run_page.cpp:332, :337-341) while the runner keeps the pinned pilot of an existing plan (factory_run.cpp:441, :471), so the person may approve a plan whose pilot differs from what they read (decision 201; MG-3661 FR-004/FR-010)",
       "acceptance": "AC-1: with a plan present its pinned values are shown, or a mismatch is refused [planted] | AC-2: the gate test uses the studio's real resolver",
       "state": "pending",
@@ -252197,7 +252198,8 @@
       "divergence": null,
       "notes": [
         "sheet 62 MG-3661 money, reserved 2026-12-25",
-        "Ruling 330 (research 2026-12-25, reversible; placed by the lead): page approval of an unpinned plan binds jobs and cap."
+        "Ruling 330 (research 2026-12-25, reversible; placed by the lead): page approval of an unpinned plan binds jobs and cap.",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4720-mg-4720-factory-panel-pinned-values to specs/4720-mg-4720-factory-pilot-shows-pinned-plan)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253313,7 +253315,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4754-port-export-checks-names",
-      "spec_path": "specs/4754-mg-4754-port-export-checks-names",
+      "spec_path": "specs/4754-mg-4754-port-files-never-replace-silently",
       "scope": "A MIDI export split by port checks every planned name before the first write: never the input, and existing files are asked about or refused (export_planned.cpp portFileName; main.cpp ~1345 compares only --out; studio mainwindow)",
       "acceptance": "AC-1: a planned name equal to the input is refused before any write [planted] | AC-2: an existing file is asked about or refused",
       "state": "pending",
@@ -253327,7 +253329,8 @@
       "divergence": null,
       "notes": [
         "research sweep D, reserved 2026-12-25; lost work",
-        "Addition 2026-12-25: also the studio's Export MIDI with \"Split across files\" (mainwindow.cpp ~2928, export_planned.cpp ~31); a failed split export names the files already replaced (near MG-1077)."
+        "Addition 2026-12-25: also the studio's Export MIDI with \"Split across files\" (mainwindow.cpp ~2928, export_planned.cpp ~31); a failed split export names the files already replaced (near MG-1077).",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4754-mg-4754-port-export-checks-names to specs/4754-mg-4754-port-files-never-replace-silently)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253340,7 +253343,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4755-mgl-output-not-input",
-      "spec_path": "specs/4755-mg-4755-mgl-output-not-input",
+      "spec_path": "specs/4755-mg-4755-output-never-replaces-input",
       "scope": "mgl compile, decompile and import (--out and --project) refuse an output that is the input; every other command with --out is checked (mgl_cli.cpp ~721, ~1273, ~1312)",
       "acceptance": "AC-1: each of the three refuses an output equal to its input [planted] | AC-2: every other --out command is checked the same way",
       "state": "pending",
@@ -253354,7 +253357,8 @@
       "divergence": null,
       "notes": [
         "research sweep D, reserved 2026-12-25; lost work",
-        "Widened 2026-12-25 (research R278, 169 runs): one shared check in front of every command: no output may name an input or another output of the call, names the program makes itself included (the command list is in research's R278 report)."
+        "Widened 2026-12-25 (research R278, 169 runs): one shared check in front of every command: no output may name an input or another output of the call, names the program makes itself included (the command list is in research's R278 report).",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4755-mg-4755-mgl-output-not-input to specs/4755-mg-4755-output-never-replaces-input)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253397,7 +253401,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4757-factory-record-locked-append",
-      "spec_path": "specs/4757-mg-4757-factory-record-locked-append",
+      "spec_path": "specs/4757-mg-4757-song-record-append-lock",
       "scope": "Song record and decision log: read and append under one lock, and a failed append is cut back (factory_record.cpp appendEvent, appendDecision). Today two writers, or a half-written line, make every later append refused",
       "acceptance": "AC-1: two writers both append [planted] | AC-2: a half-written line is cut back and later appends work",
       "state": "pending",
@@ -253410,7 +253414,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research sweep D, reserved 2026-12-25; lost work"
+        "research sweep D, reserved 2026-12-25; lost work",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4757-mg-4757-factory-record-locked-append to specs/4757-mg-4757-song-record-append-lock)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253423,7 +253428,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4758-from-cell-undo-own-only",
-      "spec_path": "specs/4758-mg-4758-from-cell-undo-own-only",
+      "spec_path": "specs/4758-mg-4758-from-cell-undo-own-files",
       "scope": "factory record from-cell undoes only what this call wrote (factory_from_cell.cpp undo clears the whole folder)",
       "acceptance": "AC-1: after a planted failure other files in the folder are kept",
       "state": "pending",
@@ -253436,7 +253441,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research sweep D, reserved 2026-12-25; lost record, narrow window"
+        "research sweep D, reserved 2026-12-25; lost record, narrow window",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4758-mg-4758-from-cell-undo-own-only to specs/4758-mg-4758-from-cell-undo-own-files)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253449,7 +253455,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4759-patch-fill-prepare-first",
-      "spec_path": "specs/4759-mg-4759-patch-fill-prepare-first",
+      "spec_path": "specs/4759-mg-4759-plan-and-project-together",
       "scope": "mgl patch and mgl fill prepare plan and project before replacing either (mgl_cli.cpp ~892, ~1202)",
       "acceptance": "AC-1: a planted failure while preparing leaves both files unchanged",
       "state": "pending",
@@ -253462,7 +253468,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research sweep D, reserved 2026-12-25; lost work"
+        "research sweep D, reserved 2026-12-25; lost work",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4759-mg-4759-patch-fill-prepare-first to specs/4759-mg-4759-plan-and-project-together)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -253475,7 +253482,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4760-full-disk-writers-atomic",
-      "spec_path": "specs/4760-mg-4760-full-disk-writers-atomic",
+      "spec_path": "specs/4760-mg-4760-checked-file-writes",
       "scope": "Writers that report success on a full disk use saveAtomic: seam preview, metric cards, factory provenance record, factory picks, one developer fixture; studio audibility plan stops ignoring a failed mix copy",
       "acceptance": "AC-1: a planted full disk gives a named failure for each writer",
       "state": "pending",
@@ -253488,7 +253495,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research sweep D (by the reader only), reserved 2026-12-25"
+        "research sweep D (by the reader only), reserved 2026-12-25",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4760-mg-4760-full-disk-writers-atomic to specs/4760-mg-4760-checked-file-writes)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -256278,7 +256286,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4846-two-file-writers-restore",
-      "spec_path": "specs/4846-mg-4846-two-file-writers-restore",
+      "spec_path": "specs/4846-mg-4846-second-file-puts-first-back",
       "scope": "The four remaining two-file writers (preview, recipes compose, chart-import, midi-export CHART): if the second file can't be written, the first is put back, and the message names both. chart-import first",
       "acceptance": "AC-1: for each writer a planted second-file failure leaves the older first file and names both",
       "state": "pending",
@@ -256291,7 +256299,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-25; lost work"
+        "reserved 2026-12-25; lost work",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4846-mg-4846-two-file-writers-restore to specs/4846-mg-4846-second-file-puts-first-back)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -256634,7 +256643,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4858-cli-holds-in-user-data",
-      "spec_path": "specs/4858-mg-4858-cli-holds-in-user-data",
+      "spec_path": "specs/4858-mg-4858-usage-holds-user-folder",
       "scope": "Holds for Claude Code usage live in the temp folder (Z-4, cli_studio_route.cpp ~1101; ruling 294; with MG-4693); they live in the user's data folder",
       "acceptance": "AC-1: holds are written to and read from the user's data folder | AC-2: holds already in the temp folder are not lost",
       "state": "pending",
@@ -256655,7 +256664,8 @@
         "Ledger text 2026-12-26: its folder is specs/4858-mg-4858-usage-holds-user-folder.",
         "Research 2026-12-26: ready, join 6c8f820806; bind specs/4858-mg-4858-usage-holds-user-folder.",
         "Lead 2026-12-26: 920260555f alone, joinable after build 5 pass 1.",
-        "Lead 2026-12-26: 920260555f joins without MG-4749 and MG-4735; it carries MG-4850 and MG-4852; gate 9, together with them."
+        "Lead 2026-12-26: 920260555f joins without MG-4749 and MG-4735; it carries MG-4850 and MG-4852; gate 9, together with them.",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4858-mg-4858-cli-holds-in-user-data to specs/4858-mg-4858-usage-holds-user-folder)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -256802,7 +256812,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4864-enter-esc-harmless",
-      "spec_path": "specs/4864-mg-4864-enter-esc-harmless",
+      "spec_path": "specs/4864-mg-4864-safe-questions",
       "scope": "Ruling 299: Enter and Esc never spend, delete, stop paid work or give consent; the preset answer is the harmless one (sweep AA: AA-2, AA-3, AA-5, AA-6, AA-7, AA-11; sweep W: W-1 to W-6)",
       "acceptance": "AC-1: one test opens every real question box offscreen, presses Enter, Esc, No and Yes, and counts a paid stand-in's requests | AC-2: a box missing from its list turns the test red",
       "state": "pending",
@@ -256820,7 +256830,8 @@
         "Research 2026-12-26: MG-5007 and MG-4975 close with it.",
         "Join 2026-12-26: only with or after MG-4850. Ledger text: bind again (another folder is on main).",
         "Lead 2026-12-26: 934b9340b0; held until the syntax-check result.",
-        "Lead 2026-12-26: new tip 5df1931c80 (syntax check with moc ok); drop 1baba72de3 and 934b9340b0."
+        "Lead 2026-12-26: new tip 5df1931c80 (syntax check with moc ok); drop 1baba72de3 and 934b9340b0.",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4864-mg-4864-enter-esc-harmless to specs/4864-mg-4864-safe-questions)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -256833,7 +256844,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4865-esc-during-cli-send-asks",
-      "spec_path": "specs/4865-mg-4865-esc-during-cli-send-asks",
+      "spec_path": "specs/4865-mg-4865-stop-send-asks-first",
       "scope": "Esc or X during a paid Claude Code send doesn't ask first (AA-1, cli_send_preview.cpp ~327); the outcome, call number and saved reply file are kept",
       "acceptance": "AC-1: Esc and X ask first | AC-2: the outcome, call number and reply file are kept",
       "state": "pending",
@@ -256850,7 +256861,8 @@
         "Ledger text 2026-12-26: bind again (other folders are on main).",
         "Judge 2026-12-26: ready.",
         "Lead 2026-12-26: 934b9340b0; held until the syntax-check result.",
-        "Lead 2026-12-26: new tip 5df1931c80 (syntax check with moc ok); drop 1baba72de3 and 934b9340b0."
+        "Lead 2026-12-26: new tip 5df1931c80 (syntax check with moc ok); drop 1baba72de3 and 934b9340b0.",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4865-mg-4865-esc-during-cli-send-asks to specs/4865-mg-4865-stop-send-asks-first)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -257145,7 +257157,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4876-export-replace-keeps-files",
-      "spec_path": "specs/4876-mg-4876-export-replace-keeps-files",
+      "spec_path": "specs/4876-mg-4876-bundle-replace-keeps-other-files",
       "scope": "export --dir --replace can lose the person's other files in that folder (judge of MG-4755; package.cpp:1853)",
       "acceptance": "AC-1: a person's other file in the folder is kept [planted]",
       "state": "pending",
@@ -257158,7 +257170,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "judge of MG-4755, reserved 2026-12-25; lost work"
+        "judge of MG-4755, reserved 2026-12-25; lost work",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4876-mg-4876-export-replace-keeps-files to specs/4876-mg-4876-bundle-replace-keeps-other-files)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -257171,7 +257184,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4877-windows-own-recovery-journal",
-      "spec_path": "specs/4877-mg-4877-windows-own-recovery-journal",
+      "spec_path": "specs/4877-mg-4877-window-journals",
       "scope": "Two studio windows can share a recovery journal, recovery.mgj (judge of MG-4774)",
       "acceptance": "AC-1: two windows keep separate journals and neither loses the other's records [planted]",
       "state": "pending",
@@ -257189,7 +257202,8 @@
         "Research 2026-12-25 21:55: it covers MG-4459 and MG-4355, with the tests of d8b0e9b253; record them after its green gate.",
         "Join 2026-12-26: before MG-4790 (bba821d1f6) and MG-4922.",
         "Judge 2026-12-26: ready.",
-        "Lead 2026-12-26: follow-ups in MG-5164, done before recording it."
+        "Lead 2026-12-26: follow-ups in MG-5164, done before recording it.",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4877-mg-4877-windows-own-recovery-journal to specs/4877-mg-4877-window-journals)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -257442,7 +257456,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4887-mcp-shows-changed-plan",
-      "spec_path": "specs/4887-mg-4887-mcp-shows-changed-plan",
+      "spec_path": "specs/4887-mg-4887-mcp-plan-is-the-music",
       "scope": "MCP open_song doesn't say when the notes no longer match the plan text; open_project, edit.apply and export.midi don't compare the file first (R289 2 and 3)",
       "acceptance": "AC-1: open_song says when notes and plan text differ and gives the notes [planted] | AC-2: open_project, edit.apply and export.midi compare the file first [planted change on disk]",
       "state": "pending",
@@ -257455,7 +257469,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research R289, reserved 2026-12-25; lost work"
+        "research R289, reserved 2026-12-25; lost work",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4887-mg-4887-mcp-shows-changed-plan to specs/4887-mg-4887-mcp-plan-is-the-music)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -257468,7 +257483,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4888-rejected-never-promoted",
-      "spec_path": "specs/4888-mg-4888-rejected-never-promoted",
+      "spec_path": "specs/4888-mg-4888-rejected-stays-rejected",
       "scope": "A proposal rejected through one door can be promoted through another; old studio.proposal.rejected records count too (sweep AE-1; studio_proposals.cpp ~302, storage_budget.cpp ~377; near MG-2011)",
       "acceptance": "AC-1: a proposal rejected through any door is refused for promotion through every door [planted] | AC-2: an old rejected record counts",
       "state": "pending",
@@ -257482,7 +257497,8 @@
       "divergence": null,
       "notes": [
         "sweep AE-1, reserved 2026-12-25",
-        "Join 2026-12-26: must not join without MG-2900."
+        "Join 2026-12-26: must not join without MG-2900.",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4888-mg-4888-rejected-never-promoted to specs/4888-mg-4888-rejected-stays-rejected)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -257495,7 +257511,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4889-mcp-open-pad-bass-guard",
-      "spec_path": "specs/4889-mg-4889-mcp-open-pad-bass-guard",
+      "spec_path": "specs/4889-mg-4889-mcp-open-project-guard",
       "scope": "MCP openProject compiles without the pad and bass guard (AE-2; mcp/workspace.cpp ~252); it uses it and names what it repaired, and one plan gives one note hash through all four doors",
       "acceptance": "AC-1: openProject names what the guard repaired | AC-2: one plan gives the same note hash through all four doors",
       "state": "pending",
@@ -257508,7 +257524,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "sweep AE-2, reserved 2026-12-25"
+        "sweep AE-2, reserved 2026-12-25",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4889-mg-4889-mcp-open-pad-bass-guard to specs/4889-mg-4889-mcp-open-project-guard)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258083,7 +258100,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4911-upgrade-and-copy-named",
-      "spec_path": "specs/4911-mg-4911-upgrade-and-copy-named",
+      "spec_path": "specs/4911-mg-4911-upgrade-is-named",
       "scope": "The command line doesn't say that a song was upgraded or where the safety copy is; importing a version-0 file says that the tempo wasn't imported (R291 small). The hidden .staging-* folder of a killed upgrade copy goes to MG-4905",
       "acceptance": "AC-1: an upgrade names itself and the safety copy | AC-2: a version-0 import no longer says the tempo wasn't imported",
       "state": "pending",
@@ -258096,7 +258113,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research R291, reserved 2026-12-25"
+        "research R291, reserved 2026-12-25",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4911-mg-4911-upgrade-and-copy-named to specs/4911-mg-4911-upgrade-is-named)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258247,7 +258265,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4917-mg4755-open-rows",
-      "spec_path": "specs/4917-mg-4917-mg4755-open-rows",
+      "spec_path": "specs/4917-mg-4917-overwrite-never-destroys-input",
       "scope": "The open rows of MG-4755's command table: --overwrite naming an input, listening results, audibility job folders, range variants. An input is never replaced by its own output",
       "acceptance": "AC-1: each open row refuses to replace an input with its own output [planted]",
       "state": "pending",
@@ -258260,7 +258278,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "for MG-4755, reserved 2026-12-25; lost work"
+        "for MG-4755, reserved 2026-12-25; lost work",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4917-mg-4917-mg4755-open-rows to specs/4917-mg-4917-overwrite-never-destroys-input)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258377,7 +258396,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4922-archive-big-song",
-      "spec_path": "specs/4922-mg-4922-archive-big-song",
+      "spec_path": "specs/4922-mg-4922-big-song-can-be-read-back",
       "scope": "An archive of 542,968 notes fails with \"notes.json cannot be read\" (likely the 64 MiB JSON read limit), while a song folder takes 999,999 (R292 2)",
       "acceptance": "AC-1: a very big song archives and restores, or the limit is named before writing",
       "state": "pending",
@@ -258391,7 +258410,8 @@
       "divergence": null,
       "notes": [
         "research R292, reserved 2026-12-25",
-        "Ledger text correction (research 2026-12-25 23:15): no stored version can be above 64 MiB (every store refuses it); the fault people can meet is the recovery journal of a song without a folder: above 256 MiB nothing can be recovered (by calculation; not reproduced). This replaces the scope written at allocation."
+        "Ledger text correction (research 2026-12-25 23:15): no stored version can be above 64 MiB (every store refuses it); the fault people can meet is the recovery journal of a song without a folder: above 256 MiB nothing can be recovered (by calculation; not reproduced). This replaces the scope written at allocation.",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4922-mg-4922-archive-big-song to specs/4922-mg-4922-big-song-can-be-read-back)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258744,7 +258764,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4936-cli-send-window-cancel",
-      "spec_path": "specs/4936-mg-4936-cli-send-window-cancel",
+      "spec_path": "specs/4936-mg-4936-send-window-stays",
       "scope": "Esc or X in the Claude Code send window during a running send can't cancel the paid send or end the studio (ruling 324): the worker uses the destroyed window, the job joins itself, and an empty outcome reads as \"nothing started\" (cli_send_preview.cpp, cli_verb_transport.cpp)",
       "acceptance": "AC-1: Esc or X during a planted running send cancels it or says it is still running, and nothing crashes | AC-2: the outcome names what was sent",
       "state": "pending",
@@ -258762,7 +258782,8 @@
         "Ledger text 2026-12-26: bind again (other folders are on main).",
         "Judge 2026-12-26: ready.",
         "Lead 2026-12-26: 934b9340b0; held until the syntax-check result.",
-        "Lead 2026-12-26: new tip 5df1931c80 (syntax check with moc ok); drop 1baba72de3 and 934b9340b0."
+        "Lead 2026-12-26: new tip 5df1931c80 (syntax check with moc ok); drop 1baba72de3 and 934b9340b0.",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4936-mg-4936-cli-send-window-cancel to specs/4936-mg-4936-send-window-stays)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258967,7 +258988,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4944-usage-login-key-real-folder",
-      "spec_path": "specs/4944-mg-4944-usage-login-key-real-folder",
+      "spec_path": "specs/4944-mg-4944-one-login-one-record",
       "scope": "The usage state's login key is made from the folder's raw text (cli_usage_reader.cpp:225), so two spellings of one folder get two files and a stop under one spelling doesn't hold under the other",
       "acceptance": "AC-1: two planted spellings of one folder give one file, and a stop under one holds under the other",
       "state": "pending",
@@ -258983,7 +259004,8 @@
         "reserved 2026-12-25; money",
         "Note 2026-12-25: on macOS, two letter cases of one folder get two records.",
         "Lead 2026-12-26: 920260555f alone, joinable after build 5 pass 1.",
-        "Lead 2026-12-26: 920260555f joins without MG-4749 and MG-4735; it carries MG-4850 and MG-4852; gate 9, together with them."
+        "Lead 2026-12-26: 920260555f joins without MG-4749 and MG-4735; it carries MG-4850 and MG-4852; gate 9, together with them.",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4944-mg-4944-usage-login-key-real-folder to specs/4944-mg-4944-one-login-one-record)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -259022,7 +259044,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4946-library-resolve-older-song",
-      "spec_path": "specs/4946-mg-4946-library-resolve-older-song",
+      "spec_path": "specs/4946-mg-4946-library-finds-older-song",
       "scope": "library resolve records a healthy older song as missing and points the library to another copy of it",
       "acceptance": "AC-1: a planted healthy older song stays recorded at its place",
       "state": "pending",
@@ -259035,7 +259057,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-25; work"
+        "reserved 2026-12-25; work",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4946-mg-4946-library-resolve-older-song to specs/4946-mg-4946-library-finds-older-song)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -259048,7 +259071,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4947-migrate-checks-steps-first",
-      "spec_path": "specs/4947-mg-4947-migrate-checks-steps-first",
+      "spec_path": "specs/4947-mg-4947-altered-steps-refused-first",
       "scope": "migrate() doesn't compare the recorded upgrade steps before the first step, so a song with altered steps can be changed",
       "acceptance": "AC-1: a song with planted altered steps isn't changed and still opens",
       "state": "pending",
@@ -259061,7 +259084,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-25; work"
+        "reserved 2026-12-25; work",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4947-mg-4947-migrate-checks-steps-first to specs/4947-mg-4947-altered-steps-refused-first)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -259422,7 +259446,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4961-no-upgrade-of-damaged",
-      "spec_path": "specs/4961-mg-4961-no-upgrade-of-damaged",
+      "spec_path": "specs/4961-mg-4961-damaged-older-not-upgraded",
       "scope": "A writing command upgrades an older song that the full check finds damaged; it should refuse before the safety copy, change nothing and say how to restore",
       "acceptance": "AC-1: a planted damaged older song is refused before the safety copy, unchanged, with restore steps",
       "state": "pending",
@@ -259435,7 +259459,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "from research on MG-4909, reserved 2026-12-25; loss; after MG-4946"
+        "from research on MG-4909, reserved 2026-12-25; loss; after MG-4946",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/4961-mg-4961-no-upgrade-of-damaged to specs/4961-mg-4961-damaged-older-not-upgraded)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -260626,7 +260651,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5006-batch-stops-on-isolation-refusal",
-      "spec_path": "specs/5006-mg-5006-batch-stops-on-isolation-refusal",
+      "spec_path": "specs/5006-mg-5006-batch-stops-unproven-login",
       "scope": "A batch goes on after cli.isolation_void or cli.api_key_source (ruling 360)",
       "acceptance": "AC-1: after a planted refusal the batch stops before the next send, names the rule and keeps the reply",
       "state": "pending",
@@ -260645,7 +260670,8 @@
         "Order 2026-12-25 (research): MG-5006, MG-4061, MG-4062",
         "Research 2026-12-26: not ready (repair order after the reset: 5006, 4833, 5022, 4942, 4850/4852, 4538, 4937, 4855, 4575 group).",
         "Research 2026-12-26: 54e815a0d8 ready (S1 and S2 before the join), after MG-4858 with MG-4944 (920260555f).",
-        "Lead 2026-12-26: 4b998c7040 after MG-4858 (syntax check only; unread since 54e815a0d8)."
+        "Lead 2026-12-26: 4b998c7040 after MG-4858 (syntax check only; unread since 54e815a0d8).",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/5006-mg-5006-batch-stops-on-isolation-refusal to specs/5006-mg-5006-batch-stops-unproven-login)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -260658,7 +260684,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5007-ai-action-enter-no-send",
-      "spec_path": "specs/5007-mg-5007-ai-action-enter-no-send",
+      "spec_path": "specs/5007-mg-5007-enter-never-starts",
       "scope": "Enter in the AI action window can send (ruling 299)",
       "acceptance": "AC-1: Enter in any field of the window only takes the value; Create is never the default button",
       "state": "pending",
@@ -260677,7 +260703,8 @@
         "Ledger text 2026-12-26: it needs a spec folder.",
         "Judge 2026-12-26: ready.",
         "Lead 2026-12-26: 934b9340b0; held until the syntax-check result.",
-        "Lead 2026-12-26: new tip 5df1931c80 (syntax check with moc ok); drop 1baba72de3 and 934b9340b0."
+        "Lead 2026-12-26: new tip 5df1931c80 (syntax check with moc ok); drop 1baba72de3 and 934b9340b0.",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/5007-mg-5007-ai-action-enter-no-send to specs/5007-mg-5007-enter-never-starts)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -261306,7 +261333,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5030-brief-note-values-not-metre",
-      "spec_path": "specs/5030-mg-5030-brief-note-values-not-metre",
+      "spec_path": "specs/5030-mg-5030-a-note-value-is-no-metre",
       "scope": "\"1/16 synth line\", \"1/8 delay\" and \"1/2 time feel\" in a brief still set the metre (YCC, YDD)",
       "acceptance": "AC-1: each planted phrase leaves the metre unset",
       "state": "pending",
@@ -261321,7 +261348,8 @@
       "notes": [
         "research YCC and YDD, reserved 2026-12-26",
         "Research 2026-12-26: a note value never hides a stated metre (\"1/8 delay on the lead, in 3/4\" stays 3/4), and the word \"feel\" doesn't follow.",
-        "Lead 2026-12-26: at ac8ac1c910; named golden change: the evaluate.adherence line in tests/fixtures/mcp/interop/tools.catalog.txt and its pin. Lead decisions: an old brief without a reading number stays 4/4 with a warning; the template alternative, automatic revision and reimport stay with MG-4684. Bind the four ids at the next batch."
+        "Lead 2026-12-26: at ac8ac1c910; named golden change: the evaluate.adherence line in tests/fixtures/mcp/interop/tools.catalog.txt and its pin. Lead decisions: an old brief without a reading number stays 4/4 with a warning; the template alternative, automatic revision and reimport stay with MG-4684. Bind the four ids at the next batch.",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/5030-mg-5030-brief-note-values-not-metre to specs/5030-mg-5030-a-note-value-is-no-metre)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -262209,7 +262237,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5064-range-fixtures-output-check",
-      "spec_path": "specs/5064-mg-5064-range-fixtures-output-check",
+      "spec_path": "specs/5064-mg-5064-output-check-for-folders",
       "scope": "range variants and theory fixtures write past the shared output check of MG-4917",
       "acceptance": "AC-1: a planted output that the check refuses is refused for both commands",
       "state": "pending",
@@ -262225,7 +262253,8 @@
         "after MG-4917, reserved 2026-12-26",
         "Ledger 2026-12-26: folder specs/5064-mg-5064-output-check-for-folders; after MG-4917; ready by a judge.",
         "Judge 2026-12-26: ready.",
-        "Lead 2026-12-26: e06766288a to build 6 with cli.presets_unchanged_mg3743; if a song changes, nothing joins."
+        "Lead 2026-12-26: e06766288a to build 6 with cli.presets_unchanged_mg3743; if a song changes, nothing joins.",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/5064-mg-5064-range-fixtures-output-check to specs/5064-mg-5064-output-check-for-folders)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -263157,7 +263186,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5100-settings-enter-no-replace-key",
-      "spec_path": "specs/5100-mg-5100-settings-enter-no-replace-key",
+      "spec_path": "specs/5100-mg-5100-enter-keeps-pasted-key",
       "scope": "Enter in another field of the AI settings page may press \"Replace key\" (to be shown first)",
       "acceptance": "AC-1: a test shows the fault first | AC-2: Enter in another field never presses Replace key",
       "state": "pending",
@@ -263172,7 +263201,8 @@
       "notes": [
         "reserved 2026-12-26; after MG-4855",
         "Judge 2026-12-26: ready (QVERIFY instead of QCOMPARE, so keys never print).",
-        "Lead 2026-12-26: new tip 4b2fa1acee; drop a34819feac. MG-5100: plant p110 decides."
+        "Lead 2026-12-26: new tip 4b2fa1acee; drop a34819feac. MG-5100: plant p110 decides.",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/5100-mg-5100-settings-enter-no-replace-key to specs/5100-mg-5100-enter-keeps-pasted-key)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -270211,7 +270241,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5359-status-bar-room-for-notice",
-      "spec_path": "specs/5359-mg-5359-status-bar-room-for-notice",
+      "spec_path": "specs/5359-mg-5359-status-notice-room",
       "scope": "a notice in the status bar can be cut off by other items",
       "acceptance": "AC-1: a notice is shown whole; a waiting approval counts as a warning and never shortens (ruling 551)",
       "state": "pending",
@@ -270224,7 +270254,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "lead reservation 12-29"
+        "lead reservation 12-29",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/5359-mg-5359-status-bar-room-for-notice to specs/5359-mg-5359-status-notice-room)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -270237,7 +270268,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5360-clean-every-brief-text",
-      "spec_path": "specs/5360-mg-5360-clean-every-brief-text",
+      "spec_path": "specs/5360-mg-5360-clean-brief-every-text",
       "scope": "personal details in some brief texts (including repeated names) reach the AI brief step",
       "acceptance": "AC-1: no personal detail of any brief text reaches the outbound brief; repeated names are caught (ruling 549)",
       "state": "pending",
@@ -270250,7 +270281,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "lead reservation 12-29"
+        "lead reservation 12-29",
+        "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the folder on main is this one (spec_path changed from specs/5360-mg-5360-clean-every-brief-text to specs/5360-mg-5360-clean-brief-every-text)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -270498,7 +270530,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T03:19:38+00:00",
+  "updated_utc": "2026-12-31T03:27:28+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
