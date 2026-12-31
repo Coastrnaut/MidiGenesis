@@ -56,10 +56,10 @@ The lines without a box are not judged here: their requirement moved to the name
 CHK001 to CHK007 and CHK009 to CHK014 judged the task sends, which moved to MG-4789; they say nothing about the reworked text.
 
 - CHK023 moved to MG-5228 (ruling 450): a call of the New song window is named at the next opening of any song.
-- [ ] CHK024 - Is "text not saved" clearly separated from "possibly charged" and from a text withheld on purpose? [Clarity, Spec §FR-012, FR-019]
-- [ ] CHK025 - Do `reply_saved` and the existing `reply_kept` keep separate meanings everywhere? [Consistency, Spec §Facts, FR-019]
+- [x] CHK024 - Is "text not saved" clearly separated from "possibly charged" and from a text withheld on purpose? [Clarity, Spec §FR-012, FR-019]
+- [x] CHK025 - Do `reply_saved` and the existing `reply_kept` keep separate meanings everywhere? [Consistency, Spec §Facts, FR-019]
 - CHK026 moved to MG-4774: the shared append of two programs.
-- [ ] CHK027 - Is every default sentence true in each case in which it is shown? [Consistency, Spec §Visible wording]
+- [x] CHK027 - Is every default sentence true in each case in which it is shown? [Consistency, Spec §Visible wording]
 - CHK028 moved to MG-5228 (ruling 450): named once, at the next opening of a song, not at the start of the studio.
 
 ## Notes
