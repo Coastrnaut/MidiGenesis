@@ -28,7 +28,7 @@
 ## Acceptance Criteria Quality
 
 - [ ] **text changed 12-31, to be read again** CHK009 Does every SC name a fixture or input, the expected result and a test name? [Measurability, Spec §SC-001..SC-003] (met: SC-001 fixture and counts, SC-002 four faults, SC-003 existing fixtures; test names given)
-- [x] CHK010 Are the planted faults named one by one, each a different kind of wrong label? [Measurability, Spec §US1 scenario 4] (met: US1 scenario 4: exact as transformed, transposed as exact, a missing change, a wrong count)
+- [ ] **text changed 12-31, to be read again** CHK010 Are the planted faults named one by one, each a different kind of wrong label? [Measurability, Spec §US1 scenario 4] (met: US1 scenario 4: exact as transformed, transposed as exact, a missing change, a wrong count)
 
 ## Scenario and Edge Case Coverage
 

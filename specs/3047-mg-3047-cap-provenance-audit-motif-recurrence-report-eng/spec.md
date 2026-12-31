@@ -42,7 +42,7 @@ Research's outside read of 2026-12-25 (group QUW); its sentences are taken over.
 
 - Q: Which speeds can a place have against its reference place? → A: a quarter, half, the same, double and four times: the place
   finder accepts half to double speed against the recorded theme, so two places can be four times apart (FR-003).
-- Q: Is a rest inside a return "timing shifted"? → A: yes, as is a shift within the matching tolerance (FR-003).
+- Q: Is a rest inside a return "timing shifted"? → A: yes, as is every other gap that differs from the scaled reference gap (FR-003).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -63,16 +63,17 @@ double speed), transformed (timing shifted), and counts exact 2, transformed 4.
 **Acceptance Scenarios**:
 
 1. **Given** the fixture song and labels requested, **When** the report is made, **Then** each place carries the label and the changes above, and the counts match.
-2. **Given** a recall that is both transposed and at double speed, **Then** both changes are listed.
-3. **Given** a place whose onsets differ from the reference place within the tolerance, **Then** it is a transformed recall with "timing shifted", never exact.
-4. **Given** a planted report (an exact place labelled transformed, a transposed place labelled exact, a change missing, a wrong count), **Then** the check rejects it.
-5. **Given** no label request, **Then** the report is byte-identical to today's.
+2. **Given** a recall that is both transposed and at double speed, **When** the report is made with labels, **Then** both changes are listed.
+3. **Given** a place whose onsets differ from the reference place within the tolerance, **When** the report is made with labels, **Then** it is a transformed recall with "timing shifted", never exact.
+4. **Given** a planted report (an exact place labelled transformed, a transposed place labelled exact, a change missing, a wrong count), **When** the check reads it, **Then** the check rejects it.
+5. **Given** any song, **When** the report is made without a label request, **Then** the report is byte-identical to today's.
 6. **Given** a theme recorded in eighths, first played in quarters and later in sixteenths, **When** the report is made with labels,
-   **Then** the later place has exactly one change, four times speed. **Given** the two places the other way round, **Then** the one change
-   is quarter speed (backlog.mg_3047.ac01_exact_and_transformed_apart).
-7. **Given** a return with the notes, lengths and speed of the reference place and a rest of an eighth added inside, **Then** its one change
-   is timing shifted. **Given** rests that make every second gap twice as long, so that the same speed and half speed fit equally well,
-   **Then** the speed counts as the same and the one change is timing shifted (backlog.mg_3047.ac01_exact_and_transformed_apart).
+   **Then** the later place has exactly one change, four times speed. **Given** the two places the other way round, **When** the report is
+   made with labels, **Then** the one change is quarter speed (backlog.mg_3047.ac01_exact_and_transformed_apart).
+7. **Given** a return with the notes, lengths and speed of the reference place and a rest of an eighth added inside, **When** the report is
+   made with labels, **Then** its one change is timing shifted. **Given** rests that make every second gap twice as long, so that the same speed and half speed fit equally well,
+   **When** the report is made with labels, **Then** the speed counts as the same and the one change is timing shifted
+   (backlog.mg_3047.ac01_exact_and_transformed_apart).
 
 ### Edge Cases
 
@@ -91,8 +92,8 @@ double speed), transformed (timing shifted), and counts exact 2, transformed 4.
   quarter speed, half speed, double speed, four times speed, timing shifted, durations changed. The speed is the one of quarter, half,
   same, double and four times whose scaled reference gaps are closest to the gaps of the place, that is, with the smallest sum of the
   differences between them, gap by gap (a gap is the time from one note's start to the next one's). On equal sums the first of this order
-  counts: same, half, double, quarter, four times. Timing shifted means that a gap differs from the scaled reference gap, by a shift within
-  the matching tolerance (a sixteenth of a quarter note) or by an added rest.
+  counts: same, half, double, quarter, four times. Timing shifted means that any gap differs from the scaled reference gap, by however
+  little and for whatever reason: a shift or an added rest.
 - **FR-004**: Each theme, the hook and each figure MUST carry the counts of exact and transformed places.
 - **FR-005**: Without the request, the report, the place-finding rules and the metrics `longform.theme_recurrence`, `song.hook_recurrence` and `song.hook_distinctiveness` are unchanged; read-only, offline.
 
