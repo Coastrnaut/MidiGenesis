@@ -6,12 +6,12 @@
 
 `studio plan response` edits one control of a plan to two values with `rewrite::planSet`, compiles both at one seed through the
 same path as `studio plan diff` (`orch::wb::loadPlan`), and compares the two songs track by track and bar by bar. It gives each
-track one status. The reasons come from the plan's arrangement cells and the engine registry. It writes nothing. About 4 h, so
+track a result and, apart from it, its causes. The causes come from the plan's arrangement cells and the engine registry. It writes nothing. About 4 h, so
 three splits are proposed (spec Assumptions).
 
 ## Technical Context
 
-**Language/Version**: C++20. The comparison goes in mg_core (src/mgl), which is Qt-free. The command goes in src/cli/studio.
+**Language/Version**: C++20. The comparison goes in mg_core (src/mgl), which is Qt-free. The command goes in src/cli/studio/studio_plan.cpp.
 **Files read**:
 - src/cli/studio/studio_plan.cpp:
   - cmdPlanDiff, line 317;
@@ -34,64 +34,46 @@ three splits are proposed (spec Assumptions).
 - a Qt-free check program, tests/core_standalone/plan_response_check.cpp;
 - the CLI cases in tests/cli/studio/plan/plan_response_cli.cmake.
 
-**Generated files that change**: command-catalog.md and interface-index.json (the new row).
+**Generated files that change**: command-catalog.md, cli-reference.md and interface-index.json (the new row). By hand: one row in
+tests/cli/studio/parity/parity-map.json and in docs/cli/README.md.
 
 ## Constitution Check
 
 - Qt-free core: PASS.
 - Offline: PASS.
 - Nothing written, so stored projects replay unchanged: PASS (SC-003).
-- No metric registry row: none is needed. Notes per beat and mean velocity are fields of this report only.
+- No metric registry row: none is needed. Notes per quarter note and mean velocity are fields of this report only.
 - GUI: MG-3331c, a split for the studio window slot.
 
 ## Design
 
 1. **Core** (new include/midigenesis/mgl/plan_response.h and src/mgl/plan_response.cpp, namespace `mg::mgl`):
-   - `ResponseInput {plan text, PlanParam, from, to, optional section, seed, const Composition* current}`.
-   - `Result<ResponseReport> controlResponse(const ResponseInput&, const LoadFn&, const EngineParamFn&)`. LoadFn compiles a
-     plan text at a seed and returns the song and its arrangement. EngineParamFn returns the ParamSpec of an engine and a
-     name, or none. The CLI passes adapters around `orch::wb::loadPlan` and the generator registry. Both seams let the check
-     program plant a failing compile or an engine with a whole-number parameter.
-   - For every track and both values, give the requested value and the effective value from the edited sections' cells:
-     energyStart and energyEnd for energy, density for density, and params[P] otherwise. Where they differ, name the step:
-     `override`, `ramp` (the start and end differ) or `truncated`.
-     The CLI passes `orch::wb::loadPlan`. The core stays free of the orchestration layer, and tests can plant a loader.
-   - The steps:
-     1. Run `planSet` for A and for B, and keep both `changed` lists. FR-006 requires that they differ only in the control's
-        lines.
-     2. Compile both. A failure gives `unavailable` with the diagnostics and the value that failed.
-     3. Match tracks by name. A track present at only one value is `added` or `removed`.
-     4. For each track and bar, count notes added and removed (multiset of start, pitch, length), the mean velocity, notes per
-        beat, articulation changes and `at_limit` notes (velocity 1 or 127). A bar is `no_notes` when both sides are empty.
-     5. Give each track one status, in the order of precedence:
-        - `inactive`: the cells' engine has no ParamSpec named P (registry info), and the track's notes are identical. When
-          the notes differ although there is no ParamSpec, the status is `changed`, because an engine-independent path such as
-          the MG-894 velocity ramp moved them.
-        - `overridden`: a cell of the track inside the edited sections already holds P explicitly. That is `cell.params[P]`,
-          or for density `cell.density`, set by the track or by its IN block. The track's notes are identical. The override is
-          named by section, track, parameter, value and source (track or IN block).
-        - `rounded`: the ParamSpec is integer or truncated, and floor(A) equals floor(B). The step is `truncated`
-          (`mgl.sem.param_truncated`).
-        - `changed`: any bar differs.
-        - `unchanged_at_seed`: everything else.
-   - The arrangement check: both songs have the same section names and bar spans, and the same track names apart from the
-     swing probe track.
+   - `controlResponse(ResponseInput, LoadFn, EngineParamFn)`. LoadFn makes a song from a plan text at a seed; EngineParamFn gives
+     the ParamSpec of an engine and a name, or none. Both let the check program plant a song or an engine; the CLI passes
+     `orch::wb::loadPlan` and the engine registry. The core stays free of the orchestration layer.
+   - Steps:
+     1. Refuse a value outside the range, equal values, an unknown section, a section with a control that has none, and a control
+        that changes no line (the two `planSet` texts are equal).
+     2. Give the lines in which the two texts differ, and check that they differ in the control's value only.
+     3. Make both songs. A failure gives `unavailable` with its reason and the value that failed.
+     4. Match tracks by name. Per bar, pair notes of the same start and pitch, equal ones first; count added, removed,
+        length_changed, velocity_changed and articulation_changed; the mean velocity change of the pairs; mean velocities; notes
+        per quarter note; notes at velocity 1 or 127.
+     5. The result is `changed` when a count is not 0, the controllers differ, or the track is in one song only.
+     6. Apart from it, the causes from the two arrangements' cells of the sections that were set. The part's own value (the
+        cell's DENSITY, or its PARAM of that name) that stays while the control moves is `overridden`; no ParamSpec is
+        `inactive` (never asked for DENSITY); no value is `not_set`; one value for both after the ParamSpec's range and rounding
+        is `rounded`; else `unchanged_at_seed`. Beside `changed` only `overridden` is kept.
 
-2. **Command** (new src/cli/studio/studio_plan_response.cpp, `addPlanResponseCommand`, declared in studio_core.h and registered
-   in studio_commands.cpp next to the plan rows):
-   - `--mgl`, `--param`, `--from`, `--to`, `--section`, `--seed` and `--input`/`--project`, read the same way as the plan
-     rows read them;
-   - the ranges follow cmdPlanSet (0..1, and 0..2 for velocity). A value out of range is refused with `studio.usage.value`
-     before any compile, and the message names the requested value and the range;
-   - equal from and to: `studio.usage.same_value`;
-   - an unknown param: `studio.usage.param`;
-   - the reply is `mg.plan.response/1`, side effect `read`, base revision optional, exit codes {0,1,2,3,4,5,7}.
+2. **Command**: a row in src/cli/studio/studio_plan.cpp (not a new file: it uses that file's plan check, lint, guard and seed, so
+   the songs are made exactly as `plan diff` makes them). Codes as in contracts/plan-response.md; side effect `read`, base
+   revision optional, exit codes {0,1,2,3,4,5,7}.
 
 ## Project Structure
 
 ```text
 include/midigenesis/mgl/plan_response.h, src/mgl/plan_response.cpp (new)
-src/cli/studio/studio_plan_response.cpp (new), studio_core.h, studio_commands.cpp
+src/cli/studio/studio_plan.cpp (one row)
 tests/core_standalone/plan_response_check.cpp (new), tests/core/CMakeLists.txt
 tests/cli/studio/plan/plan_response_cli.cmake (new), registered in tests/cli/CMakeLists.txt
 ```

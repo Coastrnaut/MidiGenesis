@@ -3638,3 +3638,13 @@ foreach(_mg_case ac01_identical_and_metadata ac01_equal_scores ac02_all_failing 
     add_test(NAME backlog.mg3327.${_mg_case} COMMAND mg_core_tests preview_outcomes_check ${_mg_case})
     set_tests_properties(backlog.mg3327.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "preview_outcomes_check: OK ${_mg_case}" TIMEOUT 120)
 endforeach()
+# MG-3331: one control of a plan at two values and one seed; each part's changes per bar and, apart from them, its causes (Qt-free).
+mg_test_program(mg_core_tests plan_response_check core_standalone/plan_response_check.cpp)
+target_link_libraries(plan_response_check PRIVATE mg_core)
+mg_apply_flags(plan_response_check)
+foreach(_mg_case ac01_inactive ac02_notes_per_bar ac03_notes_vs_velocity ac04_fields_apart ac05_refused ac06_effective ac07_per_instrument
+        ac08_one_control ac10_section ac11_overridden added_removed density_is_not_the_parameter doubled_note per_quarter_in_other_metre
+        repeat unavailable)
+    add_test(NAME backlog.mg3331.${_mg_case} COMMAND mg_core_tests plan_response_check ${_mg_case})
+    set_tests_properties(backlog.mg3331.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "plan_response_check: OK ${_mg_case}" TIMEOUT 120)
+endforeach()

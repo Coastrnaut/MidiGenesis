@@ -1583,6 +1583,17 @@
         }
       ]
     },
+    "plan response": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_plan.cpp",
+          "calls": [
+            "mgl::controlResponse("
+          ]
+        }
+      ]
+    },
     "plan apply": {
       "kind": "seam",
       "seam": "ws::compilePlan (src/workspace/plan_bridge)",

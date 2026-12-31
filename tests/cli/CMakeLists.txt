@@ -3588,3 +3588,13 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     set_tests_properties(cli.studio_preview_outcomes PROPERTIES PASS_REGULAR_EXPRESSION "preview_outcomes_cli: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-3331: `studio plan response` on a plan made by the test: the change and, apart from it, the override; an unavailable value,
+# the usage refusals, and a stored song that keeps its newest version; offline.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_plan_response
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_plan_response" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/plan/plan_response_cli.cmake")
+    set_tests_properties(cli.studio_plan_response PROPERTIES PASS_REGULAR_EXPRESSION "studio_plan_response: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
