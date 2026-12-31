@@ -14,6 +14,18 @@ due time, so the window's check every 60 seconds makes another full copy each mi
 copy's bytes against the space limit, and the clean-up then removes the older readable scheduled backups. The song itself
 is not touched; what is lost is the older safety copies, and the disk fills.
 
+## Clarifications
+
+### Session 2026-12-25
+
+(Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent decision.)
+
+- Q: Which limit decides whether a new backup keeps its history description: 64 MiB or the new 256 MiB folder limit? → A: 64 MiB, so every reader, also older programs, can read every new backup; 256 MiB is only for reading folders written earlier (FR-001, FR-009).
+- Q: Does a failed manual or named backup start the one-hour wait for scheduled backups? → A: No; only a failed scheduled attempt starts it, and the person's own backups are never delayed (FR-005).
+- Q: Does the one-hour wait survive a restart of the program? → A: The wait after a failure lives in the running scheduler only; after a restart the unreadable-folder rule (FR-006) still holds the schedule for a folder named within the last hour, and one attempt is allowed otherwise.
+- Q: How long does the status show "history description left out: too large"? → A: For the last successful backup only; the next backup that keeps its history clears it (FR-002).
+- Q: How is the manifest without history estimated before the database is copied? → A: From the live song's own summary without history (the same fields the copy's summary has), with the copy's hash and size written at their full width; the real manifest is checked again after the copy (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A song with a very long history still gets a readable backup (Priority: P1)
@@ -127,7 +139,8 @@ a backup whose copy cannot be written (full disk, injected) is refused and its s
   written-manifest limit (64 MiB, the size every reader, also older ones, accepts); otherwise it MUST be written without
   the history description.
 - **FR-002**: When the history description is left out, the backup result MUST say so with the text "history description
-  left out: too large"; the command line's backup output and the scheduler's status sentence MUST show it.
+  left out: too large"; the command line's backup output and the scheduler's status sentence MUST show it, the status
+  for the last successful backup only (a later backup with history clears it).
 - **FR-003**: Before the database is copied, the backup MUST estimate the manifest without the history description from
   the live song; when that is already over the limit, it MUST refuse with `ws.backup.manifest` and create no folder. After
   the copy, a manifest still over the limit MUST be refused the same way and its staging folder removed.
@@ -135,7 +148,8 @@ a backup whose copy cannot be written (full disk, injected) is refused and its s
   reading step that listing, verification and restore use, with the same limit, and the read manifest equals the written
   one; otherwise it MUST be refused and the staging folder removed.
 - **FR-005**: After a failed scheduled backup at time T, the scheduler MUST NOT attempt another scheduled backup before
-  T + 1 hour; a later success clears this.
+  T + 1 hour; a later success clears this. Failed manual or named backups do not start this wait, and the wait never
+  delays the person's own backups. The wait lives in the running scheduler; after a restart FR-006 still applies.
 - **FR-006**: An unreadable folder whose name carries a backup time T MUST hold the next scheduled attempt until T + 1 hour
   at the earliest when no readable scheduled backup is newer than T.
 - **FR-007**: The clean-up MUST never remove an unreadable folder, and the space-limit rule MUST count only readable
