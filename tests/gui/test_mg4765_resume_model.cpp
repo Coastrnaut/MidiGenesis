@@ -702,8 +702,8 @@ void TestMg4765ResumeModel::savedInputLimitHoldsAfterResume() {
     QVERIFY2(named >= 2, song.told());
     // The window says it with the two roles that the person set a limit for, and behind each which of its reviews went on offline.
     const QString said = service(s)->statusText();
-    QVERIFY2(said.contains("2 role(s) were done offline (harmonic_analyst with its reviews music_theorist and harmony_specialist, rhythmic_analyst with its review "
-                               "rhythm_specialist), ") && said.contains("because a request was not sent: ") && said.contains("input limit of ") &&
+    QVERIFY2(said.contains("2 role(s) were done offline (Harmonic analyst with its reviews Music theorist and Harmony specialist, Rhythmic analyst with its review "
+                               "Rhythm specialist), ") && said.contains("because a request was not sent: ") && said.contains("input limit of ") &&
                  said.contains("It is not asked again."), song.told());
 }
 

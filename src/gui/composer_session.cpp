@@ -1859,15 +1859,17 @@ void addOfflineRole(std::vector<ws::SessionOfflineRole>& to, const std::string& 
     at->reason = reason;
     if (!review.empty() && review != role && std::find(at->reviews.begin(), at->reviews.end(), review) == at->reviews.end()) at->reviews.push_back(review);
 }
+std::vector<ws::SessionOfflineRole> offlineRolesOf(const std::vector<orch::RoleOutcome>& outcomes) {
+    std::vector<ws::SessionOfflineRole> out;
+    for (const auto& o : outcomes) addOfflineRole(out, o.step.empty() ? o.role : o.step, o.limitText, o.role);
+    return out;
+}
 }  // namespace
 
 // MG-4735 (ruling 282): the roles of this run that a limit stopped and that went on offline, each once with its last reason.
 std::vector<ws::SessionOfflineRole> ComposerSessionService::offlineRoles() const {
-    if (isRunning()) return runOffline_;  // its thread owns the outcomes; keepAnswerNow() hands them over
-    std::vector<ws::SessionOfflineRole> out;
-    if (coordinator_)
-        for (const auto& o : coordinator_->roleOutcomes()) addOfflineRole(out, o.step.empty() ? o.role : o.step, o.limitText, o.role);
-    return out;
+    if (isRunning()) return runOffline_;  // its thread owns the outcomes; keepAnswerNow() reads them while that thread waits
+    return coordinator_ ? offlineRolesOf(coordinator_->roleOutcomes()) : std::vector<ws::SessionOfflineRole>{};
 }
 
 // Said before the person approves, after a restart too; nothing is asked again.
@@ -1876,9 +1878,9 @@ QString ComposerSessionService::offlineRolesText(const std::vector<ws::SessionOf
     QStringList names;
     for (const auto& r : roles) {  // MG-1375: the role that the person set, and which of its reviews it was
         QStringList reviews;
-        for (const auto& review : r.reviews) reviews << q(review);
-        names << (reviews.isEmpty() ? q(r.role)
-                                    : (reviews.size() == 1 ? tr("%1 with its review %2") : tr("%1 with its reviews %2")).arg(q(r.role), reviews.join(tr(" and "))));
+        for (const auto& review : r.reviews) reviews << roleTitle(review);
+        const QString role = roleTitle(r.role);  // as in the panel, never the id
+        names << (reviews.isEmpty() ? role : (reviews.size() == 1 ? tr("%1 with its review %2") : tr("%1 with its reviews %2")).arg(role, reviews.join(tr(" and "))));
     }
     const bool same = std::all_of(roles.begin(), roles.end(),
                                   [&roles](const ws::SessionOfflineRole& r) { return !r.otherReasons && r.reason == roles.front().reason; });
@@ -2352,6 +2354,8 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
     for (const auto& p : answer)
         if (std::string id = setAsideAnother(p); !id.empty()) aside[p.id] = std::move(id);
     if (!bridge || !svc) return std::nullopt;  // legacy (no song folder): nothing durable here, as before
+    // MG-1375: the record saved below names every role that went on offline until now, with its reviews, also one that changed nothing.
+    if (coordinator_) runOffline_ = offlineRolesOf(coordinator_->roleOutcomes());
     if (svc->readOnly())  // MG-4707 FR-009: an attached read-only workspace cannot keep the answer; owner wording (draft)
         return std::string("the song folder is read-only; the answer could not be stored, so nothing more is sent");
     // The person edited the song meanwhile: the candidates are stored on the version the run was made from (approving
@@ -2388,7 +2392,6 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
                 if (rejected && rejected->count(*it->second.candidateRevision) == 0) {
                     it->second.status = "staged";
                     keepInRun(it->second);
-                    addOfflineRole(runOffline_, p.role, p.limitText);
                     ++storedNow;
                     continue;
                 }
@@ -2414,7 +2417,6 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
         pr.candidateBranch = saved->branch;
         pr.baseToken = docBase_.toStdString();
         pr.offlineByLimit = !p.limitText.empty();  // MG-4735: known also when the program ends during the run
-        addOfflineRole(runOffline_, p.role, p.limitText);
         saved_[p.id] = pr;
         if (const auto e = aside.find(p.id); e != aside.end() && p.author.kind != orch::ProposalAuthorKind::OfflineEngine) {
             const auto old = std::find_if(runKept_.begin(), runKept_.end(), [&](const auto& k) { return k.id == e->second; });

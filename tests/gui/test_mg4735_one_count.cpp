@@ -11,6 +11,7 @@
 #include <QTabWidget>
 #include <QtConcurrent>
 #include <QtTest>
+#include <algorithm>
 #include <atomic>
 #include <thread>
 
@@ -19,6 +20,7 @@
 #include "ai_song_flow.h"
 #include "brief_panel.h"
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/shell/notifications.h"
@@ -770,6 +772,15 @@ void TestMg4735OneCount::otherPagesSameTime() {
              qPrintable(said.join(' ')));
 }
 
+namespace {
+// The id behind a title as the panel shows it; "" for a word that is no title.
+QString roleIdOf(const QString& title) {
+    for (const auto& p : orch::builtinRoleProfiles())
+        if (title == QString::fromStdString(p.title)) return QString::fromStdString(p.id);
+    return {};
+}
+}  // namespace
+
 // A limit stops the run: before the approval the person reads how many roles were done offline, which and why.
 void TestMg4735OneCount::offlineRolesTold() {
     StudioWindow s;
@@ -792,14 +803,17 @@ void TestMg4735OneCount::offlineRolesTold() {
     QCOMPARE(int(roles.size()), m.captured(1).toInt());
     QVERIFY2(status.contains("your request limit of") && status.contains("nothing was sent") && status.contains(kStudioPage) && status.contains("not asked again"),
              qPrintable(status));
-    // MG-1375: a role may be named with its reviews ("a with its reviews b and c"); then the log has the reason under each review.
+    // MG-1375: a role may be named with its reviews ("A with its reviews B and C"); then the log has the reason under each review.
+    // The sentence has the titles of the panel, the log the ids.
     QStringList logged;
     for (const QString& role : roles) {
         const qsizetype behind = role.indexOf(" with its review");
         if (behind < 0) logged << role;
         else logged += role.mid(role.indexOf(' ', behind + int(qstrlen(" with its "))) + 1).split(" and ");
     }
-    for (const QString& role : logged) {
+    for (const QString& title : logged) {
+        const QString role = roleIdOf(title);
+        QVERIFY2(!role.isEmpty(), qPrintable(title + " is no role title: " + status));
         bool named = false;
         for (const QString& line : log.split('\n')) named |= line.contains("[" + role + "/") && line.contains("your request limit of");
         QVERIFY2(named, qPrintable(role + "\n" + log));
@@ -867,6 +881,7 @@ void TestMg4735OneCount::offlineRolesAfterKill() {
     StudioWindow after;
     const QString from = s.d.filePath("song.mgworkspace"), to = after.d.filePath("song.mgworkspace");
     bool taken = false;
+    std::vector<ws::SessionOfflineRole> atTheKill;
     QTimer watch;
     connect(&watch, &QTimer::timeout, &watch, [&] {
         if (taken || !service(s)->isRunning()) return;
@@ -882,6 +897,7 @@ void TestMg4735OneCount::offlineRolesAfterKill() {
             QDir().mkpath(QFileInfo(target).path());
             QFile::copy(file, target);
         }
+        atTheKill = rec.value().offlineRoles;
         taken = true;
     });
     watch.start(0);
@@ -890,12 +906,23 @@ void TestMg4735OneCount::offlineRolesAfterKill() {
     watch.stop();
     QVERIFY2(taken, "no offline change was stored with its mark while the run was going");
     const int sent = s.requests.count();
+    // MG-1375: the record of that moment already holds each role with the reviews that the finished run names behind it.
+    int withReviews = 0;
+    for (const auto& role : atTheKill) {
+        std::vector<std::string> reviews;
+        for (const auto& o : service(s)->coordinator()->roleOutcomes())
+            if (o.step == role.role && !o.limitText.empty() && o.role != role.role && std::find(reviews.begin(), reviews.end(), o.role) == reviews.end()) reviews.push_back(o.role);
+        QVERIFY2(role.reviews == reviews, role.role.c_str());
+        withReviews += reviews.empty() ? 0 : 1;
+    }
+    QVERIFY2(withReviews > 0, "no role of the running record has a review behind it");
     s.w.reset();
 
     open(after);
     if (QTest::currentTestFailed()) return;
     const QString said = after.w->composerSession()->statusText();
     QVERIFY2(said.contains("were done offline") && said.contains("your request limit of 1") && said.contains("nothing was sent"), qPrintable(said));
+    QVERIFY2(said.contains(" with its review"), qPrintable(said));  // MG-1375: said after the restart too
     QVERIFY(markedRows(after) > 0);
     QCOMPARE(after.requests.count() + sent, 1);
     QStringList announced;

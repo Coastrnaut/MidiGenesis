@@ -48,10 +48,11 @@
 - [x] T017 (outside reader, closeout/reads-night-2.md section 26) [US1] `studio role run` reads the saved multiple (src/mcp/studio/studio_roles.cpp) (FR-004)
 - [x] T018 (outside reader, closeout/reads-night-2.md section 26) [US1] Fallback code, role, sum and limit in src/orchestration/roles/role.cpp (FR-010)
 - [ ] T019 [US1] Tests from the saved configuration: `role_tool_use_check`, `savedInputLimit` in tests/cli/studio/roles/roles_check.cpp, `savedInputLimitHoldsAfterResume` in tests/gui/test_mg4765_resume_model.cpp (planted, as a patch: `roleProviderBudget` without a caller)
-- [x] T020 (outside reader, closeout/reads-night-2.md section 26) [US1] The role panel keeps a saved multiple when another setting is saved (src/gui/role_config_panel.cpp)
+- [ ] T020 [US1] The role panel keeps a saved multiple when another setting is saved (src/gui/role_config_panel.cpp) (reopened 2026-12-31: MG-4017 replaced the line that the reader had confirmed; the panel now shows and saves the multiple itself, to be shown by MG-4017's test `limitIsStoredForOneRole`)
 - [ ] T021 [US1] Mends of the outside read (2026-12-31): unreadable role settings are said (src/gui/composer_session.cpp, FR-011; `unreadableRoleSettingsAreSaid`); the sentence about the roles done offline is read in `savedInputLimitHoldsAfterResume`; the copies of wrong guards are out of spend_guards_check.cpp; written while builds were paused, not run yet
 - [ ] T022 [US1] A failure of only one of the two reads of the role settings is said too. The run's record keeps it (`tools_off_why`), so a resumed run, also after a restart, stays without tools and says it again (src/gui/composer_session.cpp, FR-011; `oneFailedReadIsSaid`)
 - [ ] T023 [US1] Mends of the outside read, section 35 (2026-12-31): the offline sentence names the role that the person set with its reviews behind it (`RoleOutcome::step`, `SessionOfflineRole::reviews`, FR-010; `savedInputLimitHoldsAfterResume`, `offlineRolesTold`); a read that fails only at the resume has a sentence of its own, kept as `tools_off_since_resume` (FR-011; `readFailsAtTheResumeOnly`); not compiled, not run
+- [ ] T024 [US1] Mends of the outside read, section 44 (2026-12-31): the offline sentence has the titles of the panel; a record saved during the run holds the roles done offline until then with their reviews (`offlineRolesOf`, `keepAnswerNow` in src/gui/composer_session.cpp, FR-010; `savedInputLimitHoldsAfterResume`, `offlineRolesTold`, `offlineRolesAfterKill`); not built, not run
 
 ## Dependencies
 

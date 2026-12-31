@@ -53,7 +53,7 @@ approvals.
 
 - Q: Where does the saved multiple reach? → A: The multiple saved for a role reaches every tool loop of that role in a real
   session: the studio (`studio role run`), the composer (the window's run) and a resumed loop. The test starts at the saved role
-  configuration, not at the loop's options. [planted: `roleProviderBudget` has no caller]
+  configuration, not at the loop's options. [planted: the saved limit is not passed on to the loop]
 - Q: What input is expected of the next request? → A: The input the previous turn reported, plus its output, plus the high
   estimate of what was added since; when the previous turn reported nothing, the high estimate of the whole request.
 - Q: How is the stop told? → A: The role's record names this as the person's limit (fallback code budget), with role, sum and
@@ -92,6 +92,13 @@ the added-up input passes the multiple; the loop stops at the right turn with no
    it fails (the planted fault is caught).
 4. **Given** a turn whose usage was not reported, **When** the total is added up, **Then** that turn counts at its
    preflight estimate, never zero.
+5. **Given** a multiple saved for a role in Role settings (the field "Input limit" of MG-4017), **When** the person starts a run in the
+   studio window, **Then** the role stops at that limit, its paid answers stay, and the window says which role went on offline, with which of
+   its reviews, by the titles that the panel shows, and why.
+6. **Given** such a run is cut off after a change was stored, **When** the song is opened again, **Then** the restored session names the same
+   roles with the same reviews.
+7. **Given** saved role settings that can't be read, **When** a run starts, **Then** no role uses musical tools and the outcome says so with
+   the reason, also after a resume and a restart.
 
 ---
 
@@ -172,7 +179,8 @@ frequencies and size statistics match values computed by hand.
   every tool loop of the role: `studio role run`, the window's run and its resume. Saving another setting of the role keeps it.
 - **FR-010**: When the limit stops a role in a run, its record MUST carry the fallback code `budget` and name role, sum and limit,
   and the window MUST announce the offline part with that reason (MG-4735).
-  It names the role that the person set and, behind it, which of its reviews went on offline, and counts the roles, not the reviews. Paid answers MUST stay in the record.
+  It names the role that the person set and, behind it, which of its reviews went on offline, and counts the roles, not the reviews. Roles and reviews have the titles of the panel, never their ids.
+  Every record that is saved while the run goes on MUST hold the roles that went on offline until then, with their reviews. Paid answers MUST stay in the record.
 - **FR-011**: When the saved role settings can't be read, no role MUST get a tool loop in the window's run, and the outcome of the run MUST
   say so with the reason.
   One failed read is enough, also when a later one works. The run's record keeps it: a resumed run, also after a restart, stays without tools and says it again.
@@ -206,6 +214,15 @@ frequencies and size statistics match values computed by hand.
 - **SC-004**: Each of the three planted faults makes its check fail. The per-turn guard and the mean-only report are kept as patches of the
   product (plants-night.md) and were not run yet: a copy of a wrong guard inside the test proves nothing about the product.
 - **SC-005**: The checks contact no provider and spend 0 USD.
+- **SC-006**: In the window's run and after its resume, 0 requests leave for a role once its limit is reached, and 100 % of the roles done
+  offline are named with their reviews, before and after a restart (FR-010).
+- **SC-007**: With role settings that can't be read, 0 tool loops start and the reason is said in the outcome (FR-011).
+
+## Dependencies
+
+- **MG-4017** is the person's way in: the field "Input limit" in Role settings saves the multiple of FR-004. Without it a person can set the
+  limit only in the saved role configuration, so MG-1375 is recorded only when MG-4017 is on main (from the same gate at the earliest).
+- MG-4735 (limits are announced), MG-655 (declared scope).
 
 ## Assumptions
 
