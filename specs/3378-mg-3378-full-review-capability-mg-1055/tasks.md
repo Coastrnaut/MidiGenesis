@@ -59,3 +59,7 @@ One slot, about 2-3 hours; no split.
   - tests/fixtures/inspector_findings/hanging_note.findings.json:16-19, song fixture hanging_note, test core.inspector_findings: one
     added line `text` in `durations` (T012). Reason: User Story 2 asks for the sentence.
   Generated lists to renew: none (no command, option or schema name changes).
+
+First run 2026-12-31 (logs C:/GIT/MidiGenesis-tmp/group-logs/g4p1/): test-1.log and test-2.log green. T013: the version 7 values are aebcf255c07e... and b788e1ece82a... (--weights jazz). Differing
+fields against version 6: only `about` of the playing report. Fixture a has no pedal, so its pedal values are 0 before and after; with the
+version 6 text put back both reports give the version 6 pins (v6-from-v7.py in the log folder).

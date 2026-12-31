@@ -29,3 +29,5 @@
 - [ ] T013 `measureBassLag` and `swingRegions` in src/generators/textures/rhythm_guide.cpp, the lines in src/cli/main.cpp.
 - [ ] T014 Run the feature regex in a build. No golden changes (beat_feel.cmake reads the lines by their start); lists to renew: one row for the new
   sort in tests/core_standalone/order_sites.tsv (done).
+
+First run 2026-12-31 (logs C:/GIT/MidiGenesis-tmp/group-logs/g4p1/): test-1.log showed three red lines of cli.beat_feel: a backslash in the written songs. Fixed in the test; test-2.log green.

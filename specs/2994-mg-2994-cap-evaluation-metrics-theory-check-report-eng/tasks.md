@@ -53,3 +53,6 @@ d020c10710 is on main as abb5ab6e3d; nothing of it is repeated here.
 - [ ] T011 [US1] `checkReport` in src/theory/check_report.cpp.
 - [ ] T012 Run the feature and regression regexes in a build. Way in: `studio theory check --report`. No golden changes (no golden holds a
   report); generated lists to renew: none (the catalogue describes `report` without its fields).
+
+First run 2026-12-31 (logs C:/GIT/MidiGenesis-tmp/group-logs/g4p1/): test-1.log green. The user path now asks for exactly seven parallel fifths and one cadence (PAC, chord_map); before, its song
+had no cadence, so its cadence check could not fail (test-3.log).

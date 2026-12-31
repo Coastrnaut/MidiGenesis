@@ -53,3 +53,5 @@ One feature, about 2.5 h, no split. GUI coverage view: a separate studio window 
 - [ ] T015 [US1] The tally and the header line in src/analysis/metrics_batch.cpp, the caller in src/cli/studio/studio_metrics_batch.cpp.
 - [ ] T016 Run the feature and regression regexes in a build (feature regex now `^backlog\.mg_2998\.`). Way in: `studio metrics batch --coverage`.
   No golden changes; generated lists to renew: none (the catalogue text of `--coverage` stays).
+
+First run 2026-12-31 (logs C:/GIT/MidiGenesis-tmp/group-logs/g4p1/): test-1.log showed two red lines of B11: the test's own file names existed from an earlier step. Fixed in the test; test-2.log green.

@@ -136,3 +136,6 @@ Tests first; each planted pair fails on the code before.
   permutations of the tracks (the bank example `identical`, six tracks `order_unknown`); every shared tick unknown (split drums).
 - [ ] T017 The conflict test in src/midi/smf_layers.cpp. Plant, as a patch outside the repository
   (C:/GIT/MidiGenesis-tmp/spec-handover/planted-3335-permutations.patch): the permutations of 662145894b; T016 must be red with it.
+
+First run 2026-12-31 (logs C:/GIT/MidiGenesis-tmp/group-logs/g4p1/): test-1.log, all 21 `backlog.mg3335.*` cases and `cli.r7_smf` green, the ruling 453 cases with them. The planted old code (T017)
+is still to run.
