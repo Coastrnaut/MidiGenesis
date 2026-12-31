@@ -134,6 +134,9 @@ void setMockSendHook(std::function<void(int)> hook);
 // MG-1134: the next write to a file whose name contains `file`, of a line with this `event` ("" = any write), fails as
 // the fault of the durable append says. It fires once; AppendFault::None takes it back.
 void plantRecordFault(const QString& file, const std::string& event, mg::platform::AppendFault fault);
+// MG-5372: the run folder that a run of `experiment` which started at `runUtc` takes under the songs root (made by this call);
+// empty when it can't be made.
+QString songsRunFolder(const QString& root, const QString& experiment, const QString& runUtc);
 // MG-1146: replaces the shared facts the GEN route checks tool constraints against (nullopt = the built-in facts).
 void setGenSharedFacts(std::optional<std::string> facts);
 // MG-1145: one tool loop over a scripted mock that always calls probe_tool (returning resultBytes bytes), behind the GEN

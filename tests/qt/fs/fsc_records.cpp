@@ -24,6 +24,7 @@
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QProcess>
@@ -235,6 +236,8 @@ private slots:
     void missingAfterALostLine();
     void missingInOldRecords();
     void damagedShare();
+    void indexFailureNamesSong();
+    void sameSecondFolders();
 };
 
 // The kept .mid exists with the recorded hash, one index row names it, and it imports with the song's note count.
@@ -1005,6 +1008,91 @@ void TestFscRecords::writeFailures() {
         QVERIFY(readJson(out + "/result.json")["final"]["song_kept"].asBool());
     }
     QVERIFY(noTransport());
+}
+
+// MG-5372 US2: a kept song, or its records file, that can't be entered in the songs index stays on the disk and is named, at
+// once and in the last line of the run.
+void TestFscRecords::indexFailureNamesSong() {
+    using Fault = platform::AppendFault;
+    const auto only = [](const QString& root, const QString& pattern) {  // the one file of that name under root
+        QStringList found;
+        QDirIterator it(root, QStringList{pattern}, QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext()) found << it.next();
+        return found.size() == 1 ? found.front() : QString();
+    };
+    struct Case { const char* event; Fault fault; const char* code; };
+    for (const Case& c : {Case{"song", Fault::DiskFull, "io.disk_full"}, Case{"song", Fault::Open, "io.open"}, Case{"song", Fault::ShortWrite, "io.write"},
+                          Case{"source", Fault::DiskFull, "io.disk_full"}}) {
+        const QByteArray name = QByteArray(c.event) + " " + c.code;
+        const bool songRow = QByteArray(c.event) == "song";
+        const QString out = fresh("index"), printed = fresh("printed");
+        int code = -1;
+        {
+            const PlantedFault planted("index.csv", c.event, c.fault);
+            const mgtest::PrintedText capture(printed.toStdString());
+            code = run(localMock(out, "plan_only", "window_ok", twoKeys()));
+        }
+        const QByteArray text = readBytes(printed);
+        QVERIFY2(code == 3, (name + ": " + text).constData());
+        const QString mid = only(songsRoot(out), "*.mid"), records = only(songsRoot(out), "*.records.json");
+        QVERIFY2(!mid.isEmpty() && readBytes(mid).startsWith("MThd"), name.constData());
+        QVERIFY2(only(songsRoot(out), "*.mgproj").size() > 0 && records.isEmpty() == songRow, name.constData());
+        const QString named = songRow ? mid : records;
+        const QByteArray place = (QFileInfo(named).dir().dirName() + "/" + QFileInfo(named).fileName()).toUtf8();
+        const QByteArray what = songRow ? "song " : "file ";
+        QVERIFY2(text.contains("real.record_write: index.csv: could not be written (" + QByteArray(c.code) + "); the " + what + place +
+                               " is kept but not listed"), (name + ": " + text).constData());
+        QVERIFY2(text.contains("real.record_write: not written: index.csv (" + what + place + "); no further request was sent after that"),
+                 (name + ": " + text).constData());
+        QCOMPARE(readJson(out + "/result.json")["final"]["song_kept"].asBool(), !songRow);
+    }
+    // The songs folder can't be made: said once, with the song that isn't kept.
+    const QString blocked = fresh("blocked"), out = fresh("blocked-run"), printed = fresh("printed");
+    QVERIFY(writeBytes(blocked, "not a folder"));
+    int code = -1;
+    {
+        const mgtest::PrintedText capture(printed.toStdString());
+        code = run(localMock(out, "plan_only", "window_ok", oneKey()) + QStringList{"--songs-root", blocked});
+    }
+    const QByteArray text = readBytes(printed);
+    QCOMPARE(code, 3);
+    QVERIFY2(text.count("the songs folder could not be made; the song ") == 1 && text.contains(".mid is not kept"), text.constData());
+    QVERIFY(noTransport());
+}
+
+// MG-5372 US3: runs of one experiment that start in the same second and take their folder at the same moment have one each.
+void TestFscRecords::sameSecondFolders() {
+    constexpr int kStarts = 8;
+    const QString utc = "20261201T000000Z";
+    for (int round = 0; round < 50; ++round) {
+        const QString root = fresh("same-second");
+        std::atomic<int> ready{0};
+        std::vector<QString> folders(kStarts);
+        std::vector<std::thread> starts;
+        for (int i = 0; i < kStarts; ++i)
+            starts.emplace_back([&, i] {
+                ++ready;
+                while (ready < kStarts) std::this_thread::yield();
+                folders[static_cast<std::size_t>(i)] = mgrv::testing::songsRunFolder(root, "fullsong", utc);
+            });
+        for (auto& t : starts) t.join();
+        std::set<QString> own;
+        for (const QString& f : folders) {
+            QVERIFY2(QFileInfo(f).isDir(), qPrintable(f));
+            own.insert(QFileInfo(f).fileName());
+        }
+        QVERIFY2(own.size() == static_cast<std::size_t>(kStarts), qPrintable(QString("round %1: %2 folders for %3 starts").arg(round).arg(own.size()).arg(kStarts)));
+        QVERIFY(own.count(utc) && own.count(utc + "-2"));
+    }
+    // A folder that is there stays as it is, and the run gets the next number.
+    const QString root = fresh("taken");
+    QVERIFY(QDir().mkpath(root + "/fullsong/" + utc) && writeBytes(root + "/fullsong/" + utc + "/index.csv", "earlier"));
+    QCOMPARE(QFileInfo(mgrv::testing::songsRunFolder(root, "fullsong", utc)).fileName(), utc + "-2");
+    QCOMPARE(readBytes(root + "/fullsong/" + utc + "/index.csv"), QByteArray("earlier"));
+    // No folder can be made there: an answer, no endless search.
+    const QString file = fresh("file");
+    QVERIFY(writeBytes(file, "not a folder"));
+    QVERIFY(mgrv::testing::songsRunFolder(file, "fullsong", utc).isEmpty());
 }
 
 // FR-019 (cut-off checkpoint lines) and FR-021 (the spend file against its budget journal).

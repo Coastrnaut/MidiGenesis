@@ -645,6 +645,15 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(fullsong.fsc_${_fsc_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-5372: a kept song that can't be entered in the songs index is named; runs of the same second have their own folders.
+    foreach(_mg5372 IN ITEMS ac02_real_names_song:indexFailureNamesSong ac03_same_second_folders:sameSecondFolders)
+        string(REPLACE ":" ";" _mg5372_pair "${_mg5372}")
+        list(GET _mg5372_pair 0 _mg5372_name)
+        list(GET _mg5372_pair 1 _mg5372_slot)
+        add_test(NAME backlog.mg_5372.${_mg5372_name} COMMAND mg_qt_tests fsc_records ${_mg5372_slot})
+        set_tests_properties(backlog.mg_5372.${_mg5372_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # The local-model slot drives the real model server on 127.0.0.1:1234 when the operator turns it on, so it runs alone.
     set_tests_properties(fullsong.fsc_qualify_local PROPERTIES RUN_SERIAL TRUE TIMEOUT 900 SKIP_RETURN_CODE 77)
 

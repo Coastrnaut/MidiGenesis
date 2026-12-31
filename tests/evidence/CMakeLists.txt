@@ -281,6 +281,15 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
                          FIXTURES_REQUIRED r7_oracle_runner PASS_REGULAR_EXPRESSION "r7_kept_songs: OK"
                          FAIL_REGULAR_EXPRESSION "r7_kept_songs: FAILED")
+    # MG-5372: a song that can't be entered in the index, or can't be copied, ends the run and is named.
+    add_test(NAME backlog.mg_5372.ac01_evidence_names_song
+             COMMAND mg_core_tests r7_run_harness --case index_failure
+                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
+                     --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}")
+    set_tests_properties(backlog.mg_5372.ac01_evidence_names_song PROPERTIES LABELS evidence TIMEOUT 600
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
+                         FIXTURES_REQUIRED r7_oracle_runner PASS_REGULAR_EXPRESSION "r7_index_failure: OK"
+                         FAIL_REGULAR_EXPRESSION "r7_index_failure: FAILED")
     add_test(NAME evidence.r7_run_rendering
              COMMAND mg_core_tests r7_run_harness --case run_rendering
                      --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"

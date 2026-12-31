@@ -16,7 +16,7 @@
 // never the sealed evaluation folder, never registered inputs. Assertion ids RE-/RR-/RC-nnn: the assertion maps in
 // specs/1083c2-mg-1083c2-run-entry-family-d-tests-converted/evidence/.
 //
-//   mg_core_tests r7_run_harness --case run_entry|kept_songs|run_rendering|runner_context --mg-evidence EXE --dev-bin DIR
+//   mg_core_tests r7_run_harness --case run_entry|kept_songs|index_failure|run_rendering|runner_context --mg-evidence EXE --dev-bin DIR
 //       [--standin EXE] --repo DIR --python EXE --git EXE
 #include "files.h"
 #include "json_canon.h"
@@ -502,6 +502,54 @@ void caseKeptSongs() {
     checkKeptSongs(pl, "old", p.tOld);
     checkKeptSongs(pl, "new", p.tNew);
     note(std::string("r7_kept_songs: ") + (gFailed ? "FAILED" : "OK") + " (" + std::to_string(gCount) + " checks, " + std::to_string(gFailed) + " failed)");
+}
+
+// MG-5372: a song that can't be entered in songs/index.csv, or can't be copied, ends the run and is named. New runner only: the
+// old one ends such a run with a system error.
+void caseIndexFailure() {
+    struct Fault { const char *name, *start, *keep, *song, *code, *source, *text; int listed; };
+    const char* const byAnalysis = "ctx.keep_song(src, 'A', 'u1', 7)";
+    const char* const byStudio =
+        "ctx.studio('release', 'midigenesis_studio_core', ['snapshot', '--input', str(ctx.root / 'song.json'), '--out', "
+        "str(ctx.root / 'plan.mid'), '--clock', '2026-01-01T00:00:00Z', '--seed', '7'])";
+    const char* const folder = "(songs / 'index.csv').mkdir()";
+    for (const Fault& f : std::vector<Fault>{
+             {"kept by the analysis", folder, byAnalysis, "A/u1_s7.mid", "io.open", "songs_index",
+              "songs/index.csv could not be written (io.open); the song A/u1_s7.mid is kept but not listed", 0},
+             {"kept from a studio call", folder, byStudio, "release/plan_s7.mid", "io.open", "songs_index",
+              "songs/index.csv could not be written (io.open); the song release/plan_s7.mid is kept but not listed", 0},
+             {"the second song", "ctx.keep_song(src, 'A', 'u0', 7)\n        (songs / 'index.csv').chmod(0o444)", byAnalysis, "A/u1_s7.mid",
+              "io.open", "songs_index", "songs/index.csv could not be written (io.open); the song A/u1_s7.mid is kept but not listed", 1},
+             {"not copied", "(songs / 'B').write_bytes(b'in the way')", "ctx.keep_song(src, 'B', 'u1', 7)", "B/u1_s7.mid", "copy_failed",
+              "song_copy", "the song B/u1_s7.mid could not be copied into the songs folder", 0}}) {
+        Planted pl(plantEnv, PlantOpts{});
+        const std::string label = std::string("index failure, ") + f.name + ": ";
+        // the analysis goes on after an ordinary error, as a careless one would
+        writeText(pl.root / "scripts/experiments/e93/analysis.py",
+                  std::string("import _common\n\n\ndef analyze(ctx):\n    src = ctx.root / 'one.mid'\n    src.write_bytes(b'MThd planted')\n"
+                              "    songs = ctx.song_path('A', 'none', 1).parent.parent\n    index = songs / 'index.csv'\n    try:\n        ") +
+                      f.start + "\n        try:\n            " + f.keep +
+                      "\n        except Exception:\n            pass\n    finally:\n        if index.is_file():\n            index.chmod(0o644)\n"
+                      "    return _common.contrast([0.4, 0.6, 0.3, 0.8, 0.5, 0.7, 0.2, 0.9, 0.45, 0.55, 0.35, 0.65], mde=0.83)\n");
+        const auto r = runNew(pl.root, cat({"E93"}, dev()), pl.tmp);
+        const auto res = parseOrEmpty(readOr(pl.dryDir("E93") / "result.json"));
+        const std::string outcome = res ? str(member(&*res, "outcome")) : std::string(), reason = res ? str(member(&*res, "reason")) : std::string();
+        expect(r.exitCode == 5 && outcome == "not_run", "IF-001",
+               label + "exit " + std::to_string(r.exitCode) + ", outcome " + outcome + ": " + tail(r.err, 600));
+        expect(reason == std::string("technical_failure: ") + f.text, "IF-002", label + "reason: " + reason);
+        expect(contains(r.out + r.err, f.song), "IF-003", label + "the song isn't named on the screen: " + tail(r.out + r.err, 600));
+        const std::string att = readOr(pl.dryDir("E93") / "attempts.jsonl");
+        const auto holds = [&](const char* key, const char* value) { return contains(att, std::string("\"") + key + "\": \"" + value + "\""); };
+        expect(holds("source", f.source) && holds("song", f.song) && holds("reason", f.code), "IF-004",
+               label + "attempts.jsonl has no technical_failure line with the song");
+        expect(!contains(reason, pl.root.generic_string()) && !contains(reason, ps(pl.root)), "IF-005", label + "the reason holds a full path: " + reason);
+        if (std::string(f.source) == "songs_index")
+            expect(startsWith(readOr(pl.root / "out/experiments/E-93/20261201T000000Z/songs" / f.song), "MThd"), "IF-006", label + "the song file isn't there");
+        const auto man = parseOrEmpty(readOr(pl.dryDir("E93") / "manifest.json"));
+        const JsonValue* block = man ? member(&*man, "songs") : nullptr;
+        expect(canon(member(block, "count")) == std::to_string(f.listed), "IF-007", label + "the manifest counts a song that isn't listed: " + canon(block));
+    }
+    note(std::string("r7_index_failure: ") + (gFailed ? "FAILED" : "OK") + " (" + std::to_string(gCount) + " checks, " + std::to_string(gFailed) + " failed)");
 }
 
 // ---------------------------------------------------------------------------------------------- run_entry
@@ -1120,6 +1168,8 @@ MG_TEST_MAIN_ARGS(r7_run_harness, int argc, char** argv) {
             caseRunEntry();
         } else if (A.kase == "kept_songs") {
             caseKeptSongs();
+        } else if (A.kase == "index_failure") {
+            caseIndexFailure();
         } else if (A.kase == "run_rendering") {
             caseRunRendering();
         } else if (A.kase == "runner_context") {

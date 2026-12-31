@@ -2127,12 +2127,16 @@ struct SongKeeper {
         runUtc = QDateTime::currentDateTimeUtc().toString("yyyyMMddTHHmmssZ");
         dir.clear();
     }
+    static QString runFolder(const QString& root, const QString& experiment, const QString& runUtc) {
+        const QString base = QDir(root).filePath(experiment + "/" + runUtc);
+        QString run = base;
+        for (int n = 2; QFileInfo::exists(run); ++n) run = base + "-" + QString::number(n);
+        QDir().mkpath(run);
+        return run;
+    }
     QString songsDir() {
         if (dir.isEmpty()) {
-            const QString base = QDir(root).filePath(experiment + "/" + runUtc);
-            QString run = base;
-            for (int n = 2; QFileInfo::exists(run); ++n) run = base + "-" + QString::number(n);
-            dir = QDir(run).filePath("songs");
+            dir = QDir(runFolder(root, experiment, runUtc)).filePath("songs");
             QDir().mkpath(dir);
         }
         return dir;
@@ -11270,6 +11274,7 @@ std::int64_t runSpentMicrosOf() {
     std::lock_guard<std::mutex> rl(g_runSpend.m);
     return g_runSpend.spentMicros;
 }
+QString songsRunFolder(const QString& root, const QString& experiment, const QString& runUtc) { return SongKeeper::runFolder(root, experiment, runUtc); }
 void plantRecordFault(const QString& file, const std::string& event, mg::platform::AppendFault fault) {
     std::lock_guard<std::mutex> lk(g_plantedRecordFault.m);
     g_plantedRecordFault.file = file;
