@@ -22,3 +22,8 @@
   plural form cannot be reached today.
 - Decision: no slot severalSentStoreFails. The plural wording stays in the code for a failed reply after several requests
   (onRequest counted N, nothing kept); it is not tested and is named here as a limitation.
+
+## R5 Today's main (2026-12-31; replaces R2 and R4)
+- Since MG-4448 an answer that can't be stored is handed to the window (`unfinished_`, `answerWaits()`), so R2's count isn't needed.
+- Several requests can now end with nothing stored: refused answers are kept, and a later answer or the action's end meets a full disk (tests refusedBeforeUnstored, onlyRefusedEndNotRecorded). The plural is tested there.
+- The number is `ContextProviderReply::requests` ("requests really sent"), not the count of started ones: MG-4740's last check can stop a started request before it leaves.

@@ -4,11 +4,8 @@
 
 ## Summary
 
-The AI context action window (`src/gui/context_action_dialog.cpp`) shows "Not created: <reason>" whenever the core
-action fails with nothing stored (line 482), also when requests were already sent. The window already counts the
-requests it sent (`asked_`, raised in `onRequest`). It will also count the answers that came back (by wrapping the call's
-`onAnswer` hand-over), and when the action fails with nothing stored after one or more requests it shows the sentence of
-FR-001/FR-002 instead. With no request sent, the text stays "Not created: <reason>". GUI only.
+The AI context action window (`src/gui/context_action_dialog.cpp`) says "Not created: <reason>" when the end of an action can't be stored, also when requests had left, and its sentence about a waiting answer (MG-4448) names no request and no charge.
+It takes the number of requests that left from the connection's reply and puts it in front of both. With no request sent the text stays "Not created: <reason>". GUI only.
 
 ## Technical Context
 
@@ -19,7 +16,7 @@ FR-001/FR-002 instead. With no request sent, the text stays "Not created: <reaso
 **Target Platform**: Windows x64 (record), Linux and macOS (development)
 **Project Type**: desktop application
 **Constraints**: no request is sent again by itself; core unchanged (MG-4400 core test firstStoreFails stays)
-**Scale/Scope**: one window, about 20 lines of code, two test slots
+**Scale/Scope**: one window, about 20 lines of code, three test slots
 
 ## Constitution Check
 
@@ -31,8 +28,8 @@ FR-001/FR-002 instead. With no request sent, the text stays "Not created: <reaso
 ## Project Structure
 
 ```text
-src/gui/context_action_dialog.h / .cpp     # answers-arrived count; the sentence when nothing was stored after a request
-tests/gui/test_mg4400_earlier_answers_listed.cpp   # two new slots
+src/gui/context_action_dialog.h / .cpp     # number of sent requests; the sentence before both texts
+tests/gui/test_mg4400_earlier_answers_listed.cpp   # three new slots; the expected start of three texts of MG-4400/4448
 tests/qt/CMakeLists.txt                    # registration (foreach of the mg4400 tests)
 ```
 
