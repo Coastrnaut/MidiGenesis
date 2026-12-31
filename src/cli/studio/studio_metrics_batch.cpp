@@ -20,6 +20,7 @@
 #include "midigenesis/analysis/metrics_batch.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/paths.h"
 
 namespace mg::studio {
 
@@ -87,6 +88,10 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
         if (!map.ok()) return Result<Json>::fail("studio.validation.drum_map", map.error().message);
         part.map = std::move(map).take();
     }
+    const bool coverage = p["coverage"].isString();  // MG-2998
+    // Another spelling, letter case or link of one file counts too. Asked before keepInputs, which would call the one an input of the other.
+    if (coverage && isSameFile(pathFromUtf8(p["coverage"].asString()), pathFromUtf8(p["out"].asString())))
+        return usage("--coverage and --out name the same file; give two files");
     for (const auto& e : entries.value()) inv.alsoReads.push_back(pathToUtf8(e.path));
     inv.outputOptions.insert("coverage");  // written here; `range gate` reads a file under this name
     if (auto kept = inv.keepInputs({p["out"].asString(), p["coverage"].asString()}); !kept.ok()) return kept.error();  // MG-4917
@@ -94,9 +99,6 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
     if (fs::exists(pathFromUtf8(p["out"].asString()), ec) && !p["overwrite"].asBool())
         return Result<Json>::fail("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it");
     // MG-2998: the coverage report is refused the same way, before scoring.
-    const bool coverage = p["coverage"].isString();
-    if (coverage && fs::absolute(pathFromUtf8(p["coverage"].asString()), ec).lexically_normal() == fs::absolute(pathFromUtf8(p["out"].asString()), ec).lexically_normal())
-        return usage("--coverage and --out name the same file; give two files");
     if (coverage && fs::exists(pathFromUtf8(p["coverage"].asString()), ec) && !p["overwrite"].asBool())
         return Result<Json>::fail("studio.output.exists", "the coverage file already exists and was not changed; pass --overwrite to replace it");
     const std::string scorer = analysis::metricsBatchScorerSha256();

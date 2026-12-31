@@ -4,7 +4,10 @@
 //   2. the report's own save fails: the table is never begun;
 //   3. --overwrite over an older pair, the table's save fails: the older table keeps its bytes, the newer report stays and its
 //      table_sha256 is not that table's.
-// Usage: coverage_take_back_check <song.mid> <work dir>. Qt-free, in process, offline. Prints "coverage_take_back_check: OK".
+// With `one_file`, backlog.mg_2998.fr004_one_file: --coverage and --out that are one file (another letter case where the disk ignores it, "./",
+// a hard link, a linked folder) are refused with exit 2 before anything is written, also with --overwrite; where the disk tells
+// the two cases apart, both files are written. A report over the list or over a song is refused as well.
+// Usage: coverage_take_back_check <song.mid> <work dir> [one_file]. Qt-free, in process, offline. Prints "coverage_take_back_check: OK".
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -50,9 +53,9 @@ struct Run {
     int code = -1;
     std::string error, text;
 };
-Run batch(const fs::path& work, bool overwrite) {
-    const auto at = [&](const char* name) { return mg::pathToUtf8(work / name); };
-    std::vector<std::string> args = {"studio", "metrics", "batch", "--list", at("list.tsv"), "--all", "--out", at("table.tsv"), "--coverage", at("cov.tsv"), "--json"};
+Run batch(const fs::path& work, bool overwrite, const fs::path& table = "table.tsv", const fs::path& cov = "cov.tsv") {
+    const auto at = [&](const fs::path& name) { return mg::pathToUtf8(work / name); };
+    std::vector<std::string> args = {"studio", "metrics", "batch", "--list", at("list.tsv"), "--all", "--out", at(table), "--coverage", at(cov), "--json"};
     if (overwrite) args.push_back("--overwrite");
     mg::studio::Host host;
     host.program = "coverage_take_back_check";
@@ -70,11 +73,75 @@ std::size_t filesIn(const fs::path& dir) {
     return static_cast<std::size_t>(std::distance(fs::directory_iterator(dir), fs::directory_iterator()));
 }
 
+// The work folder holds song.mid and list.tsv.
+void oneFile(const fs::path& work) {
+    const std::string sentence = "--coverage and --out name the same file; give two files";
+    const std::string list = slurp(work / "list.tsv"), song = slurp(work / "song.mid");
+    std::error_code ec;
+    const auto refused = [&](const std::string& what, const fs::path& table, const fs::path& cov) {
+        for (const bool overwrite : {false, true}) {
+            const std::size_t before = filesIn(work);
+            const Run r = batch(work, overwrite, table, cov);
+            expect(r.code == 2 && r.error == "studio.usage.metrics_batch" && r.text.find(sentence) != std::string::npos,
+                   what + (overwrite ? " with --overwrite" : "") + ": exit " + std::to_string(r.code) + ", want 2 and the sentence for one file: " + r.text);
+            expect(filesIn(work) == before, what + ": no file came or went");
+        }
+    };
+    // What the disk does with letter case, asked with a file and not with the check of the product.
+    std::ofstream(work / "probe", std::ios::binary) << "x";
+    const bool ignoresCase = fs::exists(work / "PROBE", ec);
+    fs::remove(work / "probe", ec);
+    std::printf("the disk %s letter case\n", ignoresCase ? "ignores" : "tells apart");
+    if (ignoresCase) {
+        refused("another letter case", "COV.tsv", "cov.tsv");
+    } else {
+        const Run r = batch(work, false, "COV.tsv", "cov.tsv");
+        expect(r.code == 0 && fs::exists(work / "COV.tsv") && fs::exists(work / "cov.tsv"), "two files that differ in letter case are both written: " + r.text);
+        expect(slurp(work / "cov.tsv").rfind("# mg.metrics_batch.coverage/1", 0) == 0 && slurp(work / "COV.tsv") != slurp(work / "cov.tsv"), "each holds its own text");
+        fs::remove(work / "COV.tsv", ec);
+        fs::remove(work / "cov.tsv", ec);
+    }
+    refused("./ before the name", "cov.tsv", fs::path(".") / "cov.tsv");
+    refused("the same name", "cov.tsv", "cov.tsv");
+
+    // One existing file with two names.
+    std::ofstream(work / "table.tsv", std::ios::binary) << "an older table\n";
+    fs::create_hard_link(work / "table.tsv", work / "linked.tsv", ec);
+    expect(!ec, "a hard link can be made: " + ec.message());
+    refused("a hard link", "table.tsv", "linked.tsv");
+    if (ignoresCase) refused("another letter case of an existing file", "table.tsv", "Table.tsv");
+    expect(slurp(work / "table.tsv") == "an older table\n", "the older table keeps its bytes");
+    fs::remove(work / "linked.tsv", ec);
+    fs::remove(work / "table.tsv", ec);
+
+    // A folder reached by a link: the two files don't exist yet.
+    fs::create_directories(work / "real");
+    fs::create_directory_symlink(work / "real", work / "link", ec);
+    if (ec) {
+        std::printf("no folder link can be made here, that case is left out: %s\n", ec.message().c_str());
+    } else {
+        refused("a linked folder", fs::path("real") / "cov.tsv", fs::path("link") / "cov.tsv");
+        fs::remove(work / "link", ec);
+    }
+
+    // The report over a file that the command reads (Invocation::keepInputs).
+    fs::create_hard_link(work / "song.mid", work / "take.tsv", ec);
+    std::vector<std::string> targets = {"list.tsv", "song.mid", "take.tsv"};
+    if (ignoresCase) targets.push_back("LIST.tsv");
+    for (const std::string& target : targets) {
+        const Run r = batch(work, true, "table.tsv", target);
+        expect(r.code == 2 && r.error == "studio.usage.output_is_input", "--coverage " + target + ": exit " + std::to_string(r.code) + ", want 2: " + r.text);
+        expect(!fs::exists(work / "table.tsv"), "--coverage " + target + ": no table is written");
+    }
+    expect(slurp(work / "list.tsv") == list && slurp(work / "song.mid") == song, "the list and the song keep their bytes");
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(coverage_take_back_check, int argc, char** argv) {
-    if (argc != 3) {
-        std::printf("usage: coverage_take_back_check SONG.mid WORK\n");
+    const bool oneFileMode = argc == 4 && std::string(argv[3]) == "one_file";
+    if (argc != 3 && !oneFileMode) {
+        std::printf("usage: coverage_take_back_check SONG.mid WORK [one_file]\n");
         return 2;
     }
     const fs::path work = mg::pathFromUtf8(argv[2]), table = work / "table.tsv", cov = work / "cov.tsv";
@@ -85,6 +152,12 @@ MG_TEST_MAIN_ARGS(coverage_take_back_check, int argc, char** argv) {
     std::ofstream(work / "list.tsv", std::ios::binary) << "song.mid\n";
     const std::size_t inputs = filesIn(work);
     expect(inputs == 2, "the song and the list are in the work folder");
+
+    if (oneFileMode) {
+        oneFile(work);
+        if (g_failures == 0) std::printf("coverage_take_back_check: OK one_file\n");
+        return g_failures ? 1 : 0;
+    }
 
     for (const pl::SaveStep step : {pl::SaveStep::Write, pl::SaveStep::Replace}) {
         bool begun = false, reportThere = false;

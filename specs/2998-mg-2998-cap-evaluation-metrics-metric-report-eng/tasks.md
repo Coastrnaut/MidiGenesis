@@ -58,4 +58,9 @@ One feature, about 2.5 h, no split. GUI coverage view: a separate studio window 
   tests/cli/studio/metrics_batch/coverage_take_back_check.cpp). B11 of T012 is refused before anything is written, so it doesn't reach that
   line. Wrong programs it catches: no take-back; the table written first; a take-back that removes a report which replaced an older one. Written, not built.
 
+- [ ] T018 One file under two names is refused with isSameFile in src/cli/studio/studio_metrics_batch.cpp, asked before the check for inputs
+  (backlog.mg_2998.fr004_one_file). Wrong programs it catches: the names compared as text (cov.tsv and COV.tsv on Windows: with --overwrite
+  the table replaced the report); every pair that differs in case refused, also on a disk that tells them apart; the check asked
+  after "already exists". Letter case counts for ASCII letters only, as everywhere in isSameFile. Written, not built.
+
 First run 2026-12-31 (logs C:/GIT/MidiGenesis-tmp/group-logs/g4p1/): test-1.log showed two red lines of B11: the test's own file names existed from an earlier step. Fixed in the test; test-2.log green.

@@ -2116,6 +2116,9 @@ mg_apply_flags(coverage_take_back_check)
 add_test(NAME backlog.mg_2998.fr004_take_back COMMAND mg_core_tests coverage_take_back_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/reference.mid"
     "${CMAKE_CURRENT_BINARY_DIR}/mg2998_take_back")
 set_tests_properties(backlog.mg_2998.fr004_take_back PROPERTIES PASS_REGULAR_EXPRESSION "coverage_take_back_check: OK" TIMEOUT 300)
+add_test(NAME backlog.mg_2998.fr004_one_file COMMAND mg_core_tests coverage_take_back_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/reference.mid"
+    "${CMAKE_CURRENT_BINARY_DIR}/mg2998_one_file" one_file)
+set_tests_properties(backlog.mg_2998.fr004_one_file PROPERTIES PASS_REGULAR_EXPRESSION "coverage_take_back_check: OK one_file" TIMEOUT 300)
 # MG-3572 FR-012, MG-3574 FR-010 cli.studio_chart_paths: the sealed-folder refusals (exit 7, before any file is read) and the kept
 # --out file of studio chart parity, manifest and corpus. Qt-free, in process; made-up files in a work folder of its own.
 mg_test_program(mg_core_tests chart_paths_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/chart/chart_paths_check.cpp)
