@@ -157,7 +157,9 @@ A song made by the earlier program opens with the same bytes, and its review rou
   With the old rule named, it MUST give the old result.
 - **FR-009**: Reading, exporting and replaying stored songs MUST give the bytes they gave before.
 - **FR-010**: The text and the tool descriptions sent to a provider MUST stay the same. The feature MUST make no outbound connection.
-- **FR-011**: Every golden value that changes MUST be named before the join.
+- **FR-011**: An evolution run that was stored before the change MUST go on, and be made again, with the old rule: its stored settings name the
+  rule, and none means the old one. A new run uses the new rule.
+- **FR-012**: Every golden value that changes MUST be named before the join.
 
 ### Key Entities
 

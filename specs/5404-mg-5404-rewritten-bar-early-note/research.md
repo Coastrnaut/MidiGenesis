@@ -1,0 +1,66 @@
+# Research: MG-5404
+
+Read in the source at 61ca852466 with MG-5403 on top. Nothing was built. Line numbers are those of 61ca852466.
+
+## R1 Where bars are written again
+
+Removing by the start tick: `edit.cpp:662`, `scoped_write.cpp:110`, `motif_develop.cpp:416`, `pipeline.cpp:748`, `transaction.cpp:122`,
+`take_comp.cpp:48`, `clipboard.cpp:164`, `stale_proposal.cpp:229`, `ai.cpp:1528`, `verb_reply.cpp:330`, `evolution.cpp:161` and `:191`,
+`crossover_catalog.cpp:143`. Checking: `edit.cpp:372` and `:382`, `verbs.cpp:362`, `local_refinement.cpp:24`. All use the same comparison, each
+with its own copy.
+
+Not ways in: reading for metrics, reports and displays; `part_proposals.cpp:135` (writes into empty bars, removes nothing);
+`selective_merge.cpp` (joins note by note, counts by bar).
+
+- Decision: one header `core/bar_range.h` for all of them.
+- Alternative: change each comparison in place. Rejected: one forgotten place still loses notes.
+
+## R2 The end of the range
+
+- Decision: a range knows for each edge whether the rule holds: the edge is a bar line, and at the end a bar follows.
+- Rationale: at the end of the song no bar would own the note, so no rewrite could ever remove it.
+
+## R3 New and kept notes on the same pitch
+
+Today the early first note of the next bar was removed before the new notes came, so they could not meet. Now they can. `replaceRegion`
+drops a new note that overlaps a kept one, so bar 1 would lose its last note.
+
+- Decision: the new note ends where the kept one starts; at the first line, a new early note starts on the line instead.
+- Alternative: drop as today. Rejected: it moves the loss from bar 2 to bar 1.
+
+## R4 The rule of a stored change
+
+A kept review round is made again from its patch and compared by version hash (`durable_critique.cpp:465-490`, "does not reproduce its
+recorded version"). `reopenRejectedRound` (`critique_loop_review.cpp:82`) reads a rejected one. These are the only two readers of stored
+patches. Region edits, takes and pastes store the finished song and are never made again.
+
+- Decision: field `early_notes` in `regenerate_phrase`, 0 or 1. Absent: 0 for the stored-change reader, 1 for the request reader. An absent
+  value is written back as absent, so a stored patch keeps its bytes.
+- Alternative: raise `mgl_patch` to 2. Rejected: every old patch file would be refused.
+- The patch text of a provider's answer goes through the request reader. The tool descriptions do not name the field (FR-010).
+
+## R5 The evolution
+
+A campaign can be stopped and resumed (`campaign.cpp:500`, `staged_campaign.cpp:626`), and stored cells are made again and compared by hash
+(`lab_commands.cpp`). The random draws depend on which notes are in the bars, so the rule changes every later step of a run.
+
+- Decision: a rule number in the stored settings of a run; absent means 0. The mutation, the crossover and the refinement check get the same
+  number. This is a step of its own (tasks, phase 8), written after the rest is built.
+- Until then the evolution removes by the start tick as today. The feature is not complete without it.
+
+## R6 Golden values
+
+| Value | Test | Why |
+|---|---|---|
+| `839487193ebc…` (song hash) | `core.engine_that_played.compose_draft`, A:8,B:2 with 3 rounds | rounds write bars again; it changes with MG-5403 already |
+| bars of T038 (chorale A:3,B:5) | `core.engine_that_played` | the A at tick 1918 stays |
+
+Expected to stay: `r1-3b32b7f5…` and `r1-9cd04806…` of `core.engine_that_played` (one plan patch each; to be looked at in the first
+run), the song hashes with 0 rounds beyond the change of MG-5403, `core.mcp_propose_candidate` (tool descriptions), `draft_review` (old rounds).
+Values that depend on the text of a patch (`patch_hash` of a new round) change, because the text names the rule; no test pins one.
+Any other change in the first run is a fault or must be added here with its reason.
+
+## R7 A finding outside this feature
+
+While a new song is made, a repeated section is copied by the start tick after humanizing (`song.cpp:1274` and `:1280`). The copy lacks the
+early first note of the section and gets the one of the next section. It is reported to the lead; it would change songs of `generate`.

@@ -1,0 +1,21 @@
+# Data model: MG-5404
+
+## BarRange (in memory)
+
+| Field | Meaning |
+|---|---|
+| `begin`, `end` | the ticks of the range, end not included |
+| `beginIsLine` | `begin` is a bar line after bar 1's: early first notes of the first bar belong here |
+| `endIsLine` | `end` is a bar line and a bar follows: early first notes of that bar do not belong here |
+
+## Phrase change (`regenerate_phrase` in a patch)
+
+| Field | Values | Absent |
+|---|---|---|
+| `early_notes` | 0 = start tick, 1 = early-note rule; another value is refused with `mgl.tx.schema.type` | 1 in a request, 0 in a stored change |
+
+Reading and writing a stored patch gives the same bytes.
+
+## Settings of an evolution run (second step)
+
+`early_notes`, the same values; absent means 0.
