@@ -122,9 +122,11 @@ jobs:
       - name: Note what the cache holds already
         shell: pwsh
         run: cmake -DMODE=list "-DDIR=$env:SCCACHE_DIR" "-DOUT=$env:RUNNER_TEMP/cache-before.txt" -P cmake/ci_compiler_cache.cmake
+      # Without the origin's dependencies the moc step of a target doesn't wait for the finished libraries; with them each shard
+      # compiled 3,870 of 5,268 object files and not its third. The build job keeps them.
       - name: Configure
         shell: pwsh
-        run: cmake --preset windows-msvc-ci-ninja "-DPython3_EXECUTABLE=$env:MG_PYTHON3"
+        run: cmake --preset windows-msvc-ci-ninja "-DPython3_EXECUTABLE=$env:MG_PYTHON3" -DCMAKE_AUTOGEN_ORIGIN_DEPENDS=OFF
       # The step ends before the job's limit, so that what was compiled is always kept.
       - name: Compile this shard's object files
         timeout-minutes: 150
