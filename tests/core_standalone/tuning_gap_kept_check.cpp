@@ -140,6 +140,34 @@ MG_TEST_MAIN(tuning_gap_kept_check) {
     CHECK(count(drops, "changed") == 1 && count(drops, "dropped") == 0);
     CHECK(report.describe().back().find("2 tuned by key") != std::string::npos);
 
+    // After a key-tuned note its key sounds ordinary again: the part plays 62 and 63 once more, right at the end of the key-tuned
+    // ones and later, on the same channel with a bend of its own. Planted fault: the restoring messages keep the tuning.
+    {
+        const Composition later = crowded({{0, 0, 480, 61, 90}, {0, 0, 480, 62, 90}, {0, 0, 480, 63, 90}, {0, 480, 240, 62, 90}, {0, 960, 480, 63, 90}, {0, 1440, 480, 62, 90}});
+        midi::SmfExportReport r;
+        Bytes bytes = midi::writeSmf(midi::compositionToSmf(later, midi::SmfExportVersion::V3, &r));
+        CHECK(r.tuningGaps.size() == 1 && r.tuningGaps[0].keyTuned == 2 && r.tuningGaps[0].notKept == 0);
+        CHECK(listen(bytes).size() == 20);
+        const int wrong = outOfTune(bytes);
+        if (wrong) std::fprintf(stderr, "later notes on a key-tuned key: %d notes out of tune\n", wrong);
+        CHECK(wrong == 0);
+        const Bytes head{0xF0, 0x0B, 0x7F, 0x7F, 0x08, 0x02, 0x00, 0x01};
+        std::map<int, Bytes> tuned;  // key -> the pitch it was given
+        int restored = 0;
+        for (auto at = std::search(bytes.begin(), bytes.end(), head.begin(), head.end()); at != bytes.end(); at = std::search(at + 1, bytes.end(), head.begin(), head.end())) {
+            const auto key = at + 8, pitch = at + 9;
+            if (*pitch == *key && pitch[1] == 0 && pitch[2] == 0) {
+                CHECK(tuned.count(*key));
+                std::copy(tuned[*key].begin(), tuned[*key].end(), pitch);
+                ++restored;
+            } else {
+                tuned[*key] = Bytes(pitch, pitch + 3);
+            }
+        }
+        CHECK(restored == 2);
+        CHECK(outOfTune(bytes) == 3);  // each of the three later notes
+    }
+
     // Planted fault still-dropped: the same gaps as if none were tuned by key.
     midi::SmfExportReport planted = report;
     for (auto& g : planted.tuningGaps) { g.notKept = g.notes; g.keyTuned = 0; }
