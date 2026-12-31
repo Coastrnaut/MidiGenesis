@@ -49,8 +49,8 @@ marks the pair as a conflict when the verdicts differ, naming the subsystems on 
 
 **Why this priority**: AC-1.
 
-**Independent Test**: a reference phrase copied with a changed rhythm is a match for the invariant fingerprint and the
-interval representation but not for the near-literal screen; the report marks a conflict and names both sides.
+**Independent Test**: a reference phrase copied with a changed rhythm matches in the contour representation, but not in the top-line
+near-literal screen or the guard's note run; the interval steps and the invariant fingerprint keep the rhythm and don't match either; the report marks a conflict and names both sides.
 
 **Acceptance Scenarios**:
 
