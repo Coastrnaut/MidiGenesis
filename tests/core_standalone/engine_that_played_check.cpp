@@ -5,6 +5,7 @@
 //   evolution, benchmark
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -394,14 +395,14 @@ struct Draft {
     ws::MemoryWorkspaceStore store;
     ws::WorkspaceService service = ws::WorkspaceService::create(store, "song").take();
     Json answer;
-    explicit Draft(const char* form, int rounds) {
+    explicit Draft(const char* form, int rounds, const char* preset = "baroque_fugue", int seed = 7) {
         mcp::ToolRegistry tools;
         mcp::registerSongWorkspaceTools(tools);
         mcp::ToolContext ctx;
         ctx.songWorkspace = &service;
         ctx.deadline = std::chrono::steady_clock::now() + std::chrono::minutes(10);  // a busy machine must not end the review
         const auto o = tools.call("song.compose_draft",
-                                  args({{"preset", Json("baroque_fugue")}, {"form", Json(form)}, {"seed", Json(7)}, {"critique_rounds", Json(rounds)}}), ctx);
+                                  args({{"preset", Json(preset)}, {"form", Json(form)}, {"seed", Json(seed)}, {"critique_rounds", Json(rounds)}}), ctx);
         if (o && !o->isError) answer = o->structured;
         else std::fprintf(stderr, "song.compose_draft: %s\n", o ? o->text.c_str() : "unknown tool");
     }
@@ -429,6 +430,13 @@ int composeDraft() {
         else CHECK(s["track"].asString() == "piano" && s["section"].asString() == "A");  // only what the review itself wrote
     }
     CHECK(fugue == 1);
+    // T038: a kept round that takes a swap away. The chords of section A are played by comp_block until the third round writes them again
+    // with another engine. Wrong program: one that gives the list of the made song without the rounds, or adds the rounds to it.
+    const Draft two("A:3,B:5", 2, "chorale", 3), three("A:3,B:5", 3, "chorale", 3);
+    const Json* replaced = only(two.answer);
+    CHECK(replaced && (*replaced)["track"].asString() == "chords" && (*replaced)["asked"].asString() == "vl_contrary_outer" &&
+          (*replaced)["played"].asString() == "comp_block" && (*replaced)["from_bar"].asInt() == 1 && (*replaced)["to_bar"].asInt() == 3);
+    CHECK(saysNone(three.answer) && three.answer["proposal_hash"].asString() != two.answer["proposal_hash"].asString());
     // A part that no engine wrote is not told: here the piano is asked from a provider that is not there, so it is not written.
     ws::MemoryWorkspaceStore store;
     auto service = ws::WorkspaceService::create(store, "song").take();
@@ -531,6 +539,34 @@ int searchTool() {
     std::printf("search: %d walking, %d tresillo, %d kept with a swap\n", walking, own, kept);
     CHECK(walking > 0 && own > 0 && kept > 0);
 
+    // A version whose edit was refused: the lead has a setting that only its own engine knows, so the plan with the other engine
+    // isn't valid. Nobody looked at this version, so its genes give no number, not 0; the versions beside it say 0.
+    std::string tuned = kWide;
+    const std::string leadEngine = "ENGINE contour_arch; ROLE lead";
+    tuned.replace(tuned.find(leadEngine), leadEngine.size(), "ENGINE chord_tone_weighted; ROLE lead; PARAM harmonicity = 8");
+    mgtest::McpWorkspaceFixture h({{"tuned.mgl", tuned}});
+    h.setToolBudget(std::chrono::minutes(10));
+    const auto p = h.open("tuned.mgl");
+    Json b = a;
+    b["session_id"] = Json(p.session);
+    b["project_id"] = Json(p.project);
+    b["base_revision"] = Json(p.revision);
+    b["genes"] = Json(JsonArray{args({{"track", Json("LEAD")}, {"section", Json("B")}, {"strategies", Json(JsonArray{Json("chord_tone_weighted"), Json("contour_arch")})}})});
+    const auto part = h.call("evolve.search", b);
+    if (part.isError) std::fprintf(stderr, "%s\n", part.text.c_str());
+    CHECK(!part.isError);
+    int refused = 0, looked = 0;
+    for (const Json& ind : part.structured["individuals"].asArray()) {
+        const Json& gene = ind["genome"].asArray().front();
+        const bool other = gene["strategy"].asString() == "contour_arch";
+        CHECK(ind.contains("rejected") == other);
+        if (other) CHECK(ind["rejected"].asString() == "mgl.tx.invalid_plan" && !hasField(gene) && !hasField(gene, "engine_swap_count"));
+        else CHECK(saysNone(gene));
+        ++(other ? refused : looked);
+    }
+    std::printf("search: %d refused without a number, %d with 0\n", refused, looked);
+    CHECK(refused > 0 && looked > 0);
+
     // Forty versions of eight sections: each version names the engine that played once, with the number of its swaps, and the answer
     // keeps its size limit.
     std::string eight = kNarrowOwn;
@@ -609,6 +645,55 @@ int evolution() {
     const auto run = evo::evolve(groundBass("A:8,B:2"), cfg, [](const Composition& c) { return kNoteCount(c) + (c.metadata.count("lineage") ? 1000.0 : 0.0); });
     CHECK(run.best.generation > 0);  // a crossed song won
     CHECK(run.best.engineSwaps.size() == 1 && run.best.engineSwaps[0].section == "B" && run.best.engineSwaps[0].fromBar == 9);
+
+    // A whole run in which a phrase is written again by its own engine: the bass is asked under an octave, where bass_walking can't
+    // play, and the change of a phrase asks for an octave, so there it plays. The song that won then says nothing more about the
+    // section that was written again and still tells the other one. The score asks for a wide bass, which only such a change (or
+    // an octave shift, which leaves both entries) gives.
+    gen::ComposeRequest narrow;
+    narrow.preset = "rock";
+    narrow.form = "A:4,B:4";
+    gen::RoleSpec bass, lead;
+    bass.role = TrackRole::Bass;
+    bass.strategy = "bass_walking";
+    bass.name = "bass";
+    bass.low = 36;
+    bass.high = 43;
+    lead.role = TrackRole::Lead;
+    lead.strategy = "contour_arch";
+    lead.name = "lead";
+    narrow.roleSpecs = {bass, lead};
+    evo::EvolutionConfig phrases;
+    phrases.population = 12;
+    phrases.generations = 1;
+    phrases.selection = {2, 1, 0.3};
+    phrases.mutationRate = 1.0;
+    phrases.crossoverRate = 0.0;
+    const auto bassSpan = [](const Composition& c) {
+        int lo = 127, hi = 0;
+        for (const auto& t : c.tracks)
+            if (t.role == TrackRole::Bass)
+                for (const auto& n : t.notes) lo = std::min(lo, n.pitch), hi = std::max(hi, n.pitch);
+        return static_cast<double>(hi - lo);
+    };
+    int again = 0, other = 0;
+    for (std::uint64_t seed = 1; seed <= 30 && (again == 0 || other == 0); ++seed) {
+        phrases.seed = seed;
+        const auto best = evo::evolve(narrow, phrases, bassSpan).best;
+        const std::string last = best.lineage.empty() ? "" : best.lineage.back();
+        const std::string by = "regenerated bass in section ", with = " with bass_walking";
+        const auto at = last.find(by);
+        if (at != std::string::npos && last.find(with) != std::string::npos) {
+            const bool first = last[at + by.size()] == '0';
+            CHECK(best.engineSwaps.size() == 1 && best.engineSwaps[0].asked == "bass_walking" && best.engineSwaps[0].section == (first ? "B" : "A"));
+            ++again;
+        } else {
+            CHECK(best.engineSwaps.size() == 2);  // no change of the bass by an engine: both sections are told
+            ++other;
+        }
+    }
+    std::printf("evolution: %d winners with a phrase written again, %d without\n", again, other);
+    CHECK(again > 0);
 
     // The two campaigns write it into the record of the job.
     std::random_device rd;

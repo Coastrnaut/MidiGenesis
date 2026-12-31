@@ -1,0 +1,205 @@
+{
+ "command": "screen",
+ "content_hash": "ae0ce5e543087c262a6dcda6434c71e1b0613aca7804b0a4b119a7d5be5394f2",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "detector": {
+   "n": 6,
+   "name": "near_literal_ngram",
+   "symbols": "pitch interval clamped to +/-12 semitones and duration-ratio class of consecutive notes",
+   "transposition": "invariant",
+   "transposition_rule": "Pitch intervals and duration ratios are compared, never absolute pitches, so a copy transposed by any interval gives the same overlap and is reported as a hit when the original is.",
+   "unit": "the top line (highest note per onset) of each pitched track; drum and percussion tracks are not screened",
+   "version": "mg-085/1"
+  },
+  "disclaimer": "Similarity screening against the approved reference corpus only; not a legal determination of originality or noninfringement.",
+  "error_rates": {
+   "adjudication": "known by construction: a pair has a copy when the song was built from a passage of the reference of at least 8 notes and 8 beats, at any transposition, in any voice or track, with any rhythm, with at most a quarter of the notes changed or added; every other pair has none",
+   "basis": "measured on planted synthetic pairs made for this test, songs of at most 100 notes; these are not error rates for real music, and a longer song has more hits by chance",
+   "detector": {
+    "name": "near_literal_ngram",
+    "outcome_rules": [
+     "mg-085/1",
+     "mg-1243/1"
+    ],
+    "version": "mg-085/1"
+   },
+   "false_hits": {
+    "count": 10,
+    "meaning": "pairs without a copy that the screen called a hit, of all pairs without a copy",
+    "of": 100
+   },
+   "misses": {
+    "count": 100,
+    "meaning": "pairs with a copy that the screen called clear, of all pairs with a copy",
+    "of": 160
+   },
+   "mode": "top",
+   "threshold": 0.35,
+   "threshold_matches": true
+  },
+  "inputs": {
+   "references": {
+    "file": "refs.json",
+    "sha256": "18acc211ba464f27a61398c0f316d7b176615d755d7b0cd7391a09a718247483"
+   }
+  },
+  "kind": "near_literal_screen",
+  "matches": [
+   {
+    "hit": true,
+    "overlap": 1.0,
+    "passage": {
+     "located": true,
+     "reference": {
+      "bars": [
+       1,
+       2
+      ],
+      "end_tick": 3840,
+      "start_tick": 0,
+      "track": "LEAD"
+     },
+     "song": {
+      "bars": [
+       1,
+       2
+      ],
+      "end_tick": 3840,
+      "start_tick": 0,
+      "track": "LEAD"
+     }
+    },
+    "provenance": "original",
+    "reference_track": "LEAD",
+    "run_hit": true,
+    "shared_run": {
+     "beats": 8.0,
+     "notes": 12
+    },
+    "source": "self",
+    "track": "LEAD"
+   },
+   {
+    "hit": true,
+    "overlap": 1.0,
+    "passage": {
+     "located": true,
+     "reference": {
+      "bars": [
+       1,
+       2
+      ],
+      "end_tick": 3840,
+      "start_tick": 0,
+      "track": "LEAD"
+     },
+     "song": {
+      "bars": [
+       1,
+       2
+      ],
+      "end_tick": 3840,
+      "start_tick": 0,
+      "track": "LEAD"
+     }
+    },
+    "provenance": "approved:screen-fixture",
+    "reference_track": "LEAD",
+    "run_hit": true,
+    "shared_run": {
+     "beats": 8.0,
+     "notes": 12
+    },
+    "source": "transposed",
+    "track": "LEAD"
+   }
+  ],
+  "max_overlap": 1.0,
+  "mode": "top",
+  "outcome": "hit",
+  "run_rule": {
+   "exact": "a step is the pitch interval, the onset distance and the two note lengths between neighbouring notes, on a 480-per-quarter grid; a shared run of k notes is k-1 equal consecutive steps, at any pitch level and start time",
+   "min_beats": 8,
+   "min_notes": 6,
+   "rule": "run_hit when a shared run has at least min_notes notes and lasts at least min_beats quarter notes",
+   "version": "mg-1243/1"
+  },
+  "schema": "midigenesis.originality_screen/1",
+  "song_lines": [
+   {
+    "ngrams": 6,
+    "notes": 12,
+    "track": "LEAD"
+   }
+  ],
+  "sources": [
+   {
+    "approval": "own_work",
+    "approved_by": "not needed: own work",
+    "file": "song.mgl",
+    "label": "self",
+    "lines": [
+     {
+      "ngrams": 6,
+      "notes": 12,
+      "track": "LEAD"
+     }
+    ],
+    "provenance": "original",
+    "sha256": "cc34fb2a83bcaa652eb29180ca610f0563a1cb62e3194289ceed5bd0397a4c32",
+    "version": "sha256:72c12ef30c0c5de316310e11fa044233c8e1faa490d21de2986161be3e96ca10",
+    "version_source": "content"
+   },
+   {
+    "approval": "approved",
+    "approved_by": "not named",
+    "file": "transposed.mgl",
+    "label": "transposed",
+    "lines": [
+     {
+      "ngrams": 6,
+      "notes": 12,
+      "track": "LEAD"
+     }
+    ],
+    "provenance": "approved:screen-fixture",
+    "sha256": "97203e6ac69a593481f5e8b4a509825723ab62a5de3fadc79b54c4696dd9d1bb",
+    "version": "sha256:af4fa9d4a0c612e944753b4f89d9e97ee2be4c1104466fb63526ae3949af29a3",
+    "version_source": "content"
+   },
+   {
+    "approval": "own_work",
+    "approved_by": "not needed: own work",
+    "file": "unrelated.mgl",
+    "label": "unrelated",
+    "lines": [
+     {
+      "ngrams": 6,
+      "notes": 12,
+      "track": "LEAD"
+     }
+    ],
+    "provenance": "original",
+    "sha256": "b966a927421b9d67395168e10a20a0055fcdac21d35ddc1a6bc16422a0c0cf93",
+    "version": "sha256:03ad3ea756782d5cd4b0d33edeb24803bc61054c578b65669e926b0702672f6c",
+    "version_source": "content"
+   }
+  ],
+  "statement": "Near-literal screen: it finds melodic n-grams that the song shares with the given reference sources only. It is not a judgement of overlap risk or merit.",
+  "threshold": {
+   "note": "the default 0.35 stays uncalibrated until experiment E04 reports",
+   "rule": "hit when an overlap is at least the threshold; overlap = shared n-grams / n-grams of the reference line",
+   "status": "uncalibrated",
+   "value": 0.35
+  },
+  "weighting": {
+   "reason": "no background corpus declared",
+   "status": "absent"
+  }
+ },
+ "revision": "rev_019b76da-a800-7cb5-bca7-ded65328e4e9",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

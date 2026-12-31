@@ -143,26 +143,16 @@ Result<Json> cmdScreen(Invocation& inv) {
         if (!mode) return Result<Json>::fail("studio.usage.mode", "--mode must be top, all_voice or combined");
         options.mode = *mode;
     }
-    options.recordReferenceSet = inv.params["record_reference_set"].asBool(false);  // MG-2417
-    if (inv.params["tracks"].isString()) options.tracks = commaList(inv.params["tracks"].asString());  // MG-2304
+    if (auto s = readScreenChoice(inv.params, options); !s.ok()) return Result<Json>(s.error());
     if (inv.params["bars"].isString()) {  // MG-2634: FIRST-LAST, 1-based and inclusive
-        const std::string b = inv.params["bars"].asString();
-        const auto dash = b.find('-');
-        const auto digits = [](const std::string& s) { return !s.empty() && s.size() <= 6 && std::all_of(s.begin(), s.end(), [](char ch) { return ch >= '0' && ch <= '9'; }); };
-        const std::string first = dash == std::string::npos ? "" : b.substr(0, dash), last = dash == std::string::npos ? "" : b.substr(dash + 1);
-        if (!digits(first) || !digits(last) || std::stoi(first) < 1 || std::stoi(last) < std::stoi(first))
+        const auto bars = analysis::screenBarsFromText(inv.params["bars"].asString());
+        if (!bars)
             return Result<Json>::fail("studio.usage.bars", "--bars must be FIRST-LAST, 1-based, with the first bar not after the last (for example 9-12)");
-        options.firstBar = std::stoi(first);
-        options.lastBar = std::stoi(last);
+        options.firstBar = bars->first;
+        options.lastBar = bars->second;
     }
     options.uncertainty = inv.params["uncertainty"].asBool(false);  // MG-2634
     options.compareDetectors = inv.params["compare_detectors"].asBool(false);  // MG-2634
-    if (inv.params["features"].isString())
-        for (const auto& name : commaList(inv.params["features"].asString())) {
-            const auto f = analysis::simReprFromName(name);
-            if (!f) return Result<Json>::fail("studio.validation.source", "[screen.features] unknown feature '" + name + "': use interval, contour or onset");
-            options.features.push_back(*f);
-        }
     auto loaded = loadManifest(refs.asString());
     if (!loaded.ok()) return Result<Json>(loaded.error());
     options.background = loaded->background;
@@ -245,6 +235,18 @@ CatalogInfo screenCatalog() {
 }
 
 }  // namespace
+
+Status readScreenChoice(const Json& params, analysis::ScreenOptions& options) {
+    options.recordReferenceSet = params["record_reference_set"].asBool(false);  // MG-2417
+    if (params["tracks"].isString()) options.tracks = commaList(params["tracks"].asString());  // MG-2304
+    if (params["features"].isString())
+        for (const auto& name : commaList(params["features"].asString())) {
+            const auto f = analysis::simReprFromName(name);
+            if (!f) return Status::fail("studio.validation.source", "[screen.features] unknown feature '" + name + "': use interval, contour or onset");
+            options.features.push_back(*f);
+        }
+    return okStatus();
+}
 
 Result<std::vector<analysis::ScreenSource>> loadScreenReferences(const std::string& path) {
     auto loaded = loadManifest(path);

@@ -413,11 +413,13 @@ schema	mcp:score.notes:in/candidate_id	data-only	mcp-args	-
 schema	mcp:score.notes:in/project_id	data-only	mcp-args	-
 schema	mcp:score.notes:in/session_id	data-only	mcp-args	-
 schema	mcp:score.notes:in/track	data-only	mcp-args	-
+schema	mcp:score.screen:in/bars	data-only	mcp-args	-
 schema	mcp:score.screen:in/candidate_id	data-only	mcp-args	-
 schema	mcp:score.screen:in/project_id	data-only	mcp-args	-
 schema	mcp:score.screen:in/references/*/label	data-only	mcp-args	-
 schema	mcp:score.screen:in/references/*/provenance	data-only	mcp-args	-
 schema	mcp:score.screen:in/session_id	data-only	mcp-args	-
+schema	mcp:score.screen:in/tracks/*	data-only	mcp-args	-
 schema	mcp:score.sections:in/candidate_id	data-only	mcp-args	-
 schema	mcp:score.sections:in/project_id	data-only	mcp-args	-
 schema	mcp:score.sections:in/session_id	data-only	mcp-args	-

@@ -126,6 +126,31 @@ int run(const fs::path& src) {
     zero["threshold"] = Json(0.0);
     CHECK(f.call("score.screen", zero).isError);
 
+    // MG-2634 T017: the scope, the intervals and the comparison of the detectors, asked for one by one; the default report has none.
+    CHECK(!s.contains("scope") && !s.contains("restricted_to") && !s.contains("detector_comparison") &&
+          !s["error_rates"]["false_hits"].contains("interval") && s["error_rates"].dump().find("wilson") == std::string::npos);
+    auto with = [&](const char* key, Json value) {
+        Json more = a;
+        more[key] = std::move(value);
+        return f.call("score.screen", more);
+    };
+    const auto lead = with("tracks", Json(JsonArray{Json("LEAD")}));
+    CHECK(!lead.isError && lead.structured["screen"]["outcome"].asString() == "hit" &&
+          lead.structured["screen"]["restricted_to"]["tracks"].asArray().at(0).asString() == "LEAD");
+    const auto noTrack = with("tracks", Json(JsonArray{Json("nope")}));
+    CHECK(noTrack.isError && noTrack.text.find("screen.unknown_track") != std::string::npos);
+    const auto bars = with("bars", Json("1-1"));
+    CHECK(!bars.isError && bars.structured["screen"]["scope"]["bars"].dump() == "[1,1]");
+    const auto wrongOrder = with("bars", Json("4-1"));
+    CHECK(wrongOrder.isError && wrongOrder.text.find("mcp.screen.bars") != std::string::npos);
+    const auto outside = with("bars", Json("900-901"));
+    CHECK(outside.isError && outside.text.find("screen.scope") != std::string::npos);
+    const auto compared = with("compare_detectors", Json(true));
+    CHECK(!compared.isError && compared.structured["screen"]["detector_comparison"]["entries"].size() == 1);
+    const auto rates = with("uncertainty", Json(true));
+    CHECK(!rates.isError && rates.structured["screen"]["error_rates"].dump() != s["error_rates"].dump() &&
+          rates.structured["screen"]["matches"].dump() == s["matches"].dump());
+
     // Read only: the project revision is unchanged.
     auto summary = f.call("score.summary", target);
     CHECK(!summary.isError && summary.structured["revision"].asString() == o.revision);
