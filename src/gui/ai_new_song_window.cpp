@@ -74,7 +74,8 @@ AiNewSongWindow::AiNewSongWindow(StudioDocument* doc, std::function<QString()> s
     setModal(false);
     svc_.emplace(ws::WorkspaceService::create(staging_, "New song with AI").take());  // in memory: nothing on disk
     auto* lay = new QVBoxLayout(this);
-    status_ = new QLabel(tr("The new song is kept in memory until you apply the AI's song; nothing is saved before that."), this);
+    status_ = new QLabel(tr("The new song is kept in memory until you apply the AI's song; no song is saved before that. An answer of Claude or Claude Code "
+                               "is kept as readable text in your application data folder."), this);
     status_->setObjectName(QStringLiteral("aiNewSongStatus"));
     status_->setWordWrap(true);
     status_->setAccessibleName(tr("New song status"));

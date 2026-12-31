@@ -87,7 +87,8 @@ PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in) {
     }
     add("transcripts",
         in.transcriptsStored ? "Kept on this computer: encrypted raw transcripts (your opt-in), excluded from portable archives."
-                             : "Not kept: raw request transcripts are not stored (opt-in only).",
+                             : "Not kept: raw request transcripts are not stored (opt-in only). Some texts of an AI, such as refused song "
+                               "plans, are kept as readable text in the song.",
         false);
     const auto d = retentionDisclosure(in.provider, in.remote);
     add("retention", d.summary, false);

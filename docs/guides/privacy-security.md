@@ -249,6 +249,10 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
   in the song; see the next section.
 - **The Claude API in the tab AI verbs.** Every answer is kept as a file in your application data folder; see
   [the tab AI verbs with the Claude API](#the-tab-ai-verbs-with-the-claude-api).
+- **Claude in Generate > Compose.** Every answer is kept as a file in your application data folder. **Generate > Kept AI plans...**
+  shows and deletes these files.
+- **What an AI wrote into the song.** The chart, the song plans that were saved, and the findings and summaries of the composer roles
+  are kept in the song.
 
 
 ### Claude Code (subscription)

@@ -138,12 +138,16 @@ TranscriptControlsDialog::TranscriptControlsDialog(mg::ws::TranscriptPort& port,
 
 QString TranscriptControlsDialog::infoText() const {
     return tr("Transcripts are off unless you switch them on. When on, the redacted text of each AI exchange is encrypted for "
-              "your Windows account before it is saved; nothing is ever saved unencrypted. Normally only you, on this computer, "
+              "your Windows account before it is saved. Normally only you, on this computer, "
               "can open them (a roaming Windows profile may open them on other computers of your network); they do not move "
               "with the project to another account or computer. Project exports never include transcripts or their settings, "
               "and a portable archive leaves out the records without text as well, but copies in backups or exports made earlier "
               "can remain. Deleting transcripts never changes the music, its versions and history, candidates, or the short "
-              "audit record of each exchange.");
+              "audit record of each exchange.\n\n"
+              "Some AI text is kept as readable text, also when transcripts are off: in your application data folder, the answers of "
+              "Claude Code, of Claude in the tab AI verbs and of Claude in Generate > Compose; and in the song, the chart an AI wrote, "
+              "song plans, also refused ones, the notes of refused answers, and the findings and summaries of the composer roles. Your "
+              "own briefs and requests are kept in the song too. The buttons of this window do not reach these.");
 }
 
 QString TranscriptControlsDialog::statusText() const { return status_->text(); }
