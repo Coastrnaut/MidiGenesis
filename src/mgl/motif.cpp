@@ -236,10 +236,16 @@ private:
         return true;
     }
 
-    bool tooDeep(int depth, const std::string& path, SourceLocation loc) {
+    // MG-2348: the refusal names the theme or phrase the chain starts from (the top of the chain being resolved) and the
+    // one where the limit is passed; one name when they are the same item.
+    bool tooDeep(int depth, const Node& at, const std::string& path, SourceLocation loc) {
         if (depth <= kMaxMotifDepth) return false;
-        err("mgl.motif.too_deep", "motif references nest deeper than " + std::to_string(kMaxMotifDepth) + " levels", path, loc,
-            "flatten the chain of phrase/theme references");
+        const auto named = [&](const Node& n) { return std::string(n.isPhrase ? "phrase '" : "theme '") + nameOf(n) + "'"; };
+        const Node& start = path_.empty() ? at : path_.front();
+        const bool same = start.isPhrase == at.isPhrase && start.index == at.index;
+        err("mgl.motif.too_deep",
+            "motif references nest deeper than " + std::to_string(kMaxMotifDepth) + " levels: " + named(start) + (same ? "" : " reaches " + named(at)),
+            path, loc, "flatten the chain of phrase/theme references");
         return true;
     }
 
@@ -292,7 +298,7 @@ private:
             case State::InProgress: cycle({false, i}); return nullptr;
             case State::Unvisited: break;
         }
-        if (tooDeep(depth, p, t.loc)) { themeState_[i] = State::Failed; return nullptr; }
+        if (tooDeep(depth, {false, i}, p, t.loc)) { themeState_[i] = State::Failed; return nullptr; }
         if (budgetReported_) { themeState_[i] = State::Failed; return nullptr; }  // MG-166: stop copying once the budget is exhausted
         themeState_[i] = State::InProgress;
         path_.push_back({false, i});
@@ -303,7 +309,7 @@ private:
         int level = 1;
         if (t.from)
             if (auto it = themeIdx_.find(*t.from); it != themeIdx_.end()) level = themeLevel_[it->second] + 1;
-        if (tooDeep(level, p, t.loc) || overBudget(out->notes.size() + out->lineage.size(), p, t.loc)) { themeState_[i] = State::Failed; return nullptr; }
+        if (tooDeep(level, {false, i}, p, t.loc) || overBudget(out->notes.size() + out->lineage.size(), p, t.loc)) { themeState_[i] = State::Failed; return nullptr; }
         themeLevel_[i] = level;
         themeRes_[i] = std::move(*out);
         themeState_[i] = State::Done;
@@ -414,7 +420,7 @@ private:
             case State::InProgress: cycle({true, i}); return nullptr;
             case State::Unvisited: break;
         }
-        if (tooDeep(depth, p, ph.loc)) { phraseState_[i] = State::Failed; return nullptr; }
+        if (tooDeep(depth, {true, i}, p, ph.loc)) { phraseState_[i] = State::Failed; return nullptr; }
         if (budgetReported_) { phraseState_[i] = State::Failed; return nullptr; }  // MG-166: stop copying once the budget is exhausted
         phraseState_[i] = State::InProgress;
         path_.push_back({true, i});
@@ -427,7 +433,7 @@ private:
             if (auto t = themeIdx_.find(*item.ref); t != themeIdx_.end()) level = std::max(level, themeLevel_[t->second] + 1);
             else if (auto q = phraseIdx_.find(*item.ref); q != phraseIdx_.end()) level = std::max(level, phraseLevel_[q->second] + 1);
         }
-        if (tooDeep(level, p, ph.loc) || overBudget(out->notes.size() + out->recurrences.size(), p, ph.loc)) { phraseState_[i] = State::Failed; return nullptr; }
+        if (tooDeep(level, {true, i}, p, ph.loc) || overBudget(out->notes.size() + out->recurrences.size(), p, ph.loc)) { phraseState_[i] = State::Failed; return nullptr; }
         phraseLevel_[i] = level;
         phraseRes_[i] = std::move(*out);
         phraseState_[i] = State::Done;

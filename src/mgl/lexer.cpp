@@ -210,8 +210,12 @@ private:
             }
             char code[16];
             std::snprintf(code, sizeof code, "U+%04X", static_cast<unsigned>(cp));
-            sink_.error("mgl.lex.non_ascii", "non-ASCII character '" + ch + "' (" + code + ") outside a string or comment", {}, at,
-                        "names and keywords are ASCII; put free text in a quoted string");
+            // MG-2348: a pasted sharp, flat or natural sign gets its ASCII spelling as the hint; code, message and place stay.
+            const char* hint = cp == 0x266F   ? "write the sharp as '#', as in F#4"
+                               : cp == 0x266D ? "write the flat as 'b', as in Bb3"
+                               : cp == 0x266E ? "MGL has no natural sign; write the plain letter, as in F4"
+                                              : "names and keywords are ASCII; put free text in a quoted string";
+            sink_.error("mgl.lex.non_ascii", "non-ASCII character '" + ch + "' (" + code + ") outside a string or comment", {}, at, hint);
             return;
         }
         std::string hint = "remove it";
