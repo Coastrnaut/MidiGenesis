@@ -80,7 +80,7 @@ tests/gui/test_api_verb_route.cpp     the question's text; titles; new title; eq
 
 ## Order with other branches
 
-Based on the joint branch of MG-4716 and MG-4776 at 9cdab2bf95, because the title arrives with MG-4776. It joins after them.
+Based on the joint branch of MG-4716 and MG-4776 at bf0d54516f, because the title arrives with MG-4776. It joins after them.
 
 ## Complexity Tracking
 
