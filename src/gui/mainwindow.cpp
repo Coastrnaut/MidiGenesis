@@ -4997,8 +4997,12 @@ void MainWindow::openTranscriptControls() {
         return;
     }
     TranscriptControlsDialog dlg(*port, this);
-    if (const auto* song = doc_->workspaceService())  // MG-4776
-        dlg.setRecordsDeleted([this, id = song->info().id.str()] { songAiExchangesDeleted(id); });
+    if (const auto* song = doc_->workspaceService()) {
+        const auto folder = verbApiFolder(opt_.settingsFile);
+        const std::string id = song->info().id.str();
+        dlg.setRecordsDeleted([this, id] { songAiExchangesDeleted(id); });  // MG-4776
+        dlg.setRecordsOutside([folder, id] { return recordsOutsideSong(folder, folder.parent_path() / "claude-cli", id); });  // MG-5040
+    }
     const auto cipher = qt::makePlatformTranscriptCipher();
     dlg.setEncryptionAvailable(cipher && cipher->scheme() != "unavailable");
     if (readOnly) dlg.setReadOnly(true, tr("This song is open read-only here (another window or program edits it); transcripts can only be listed."));
