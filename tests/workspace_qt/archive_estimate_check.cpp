@@ -182,7 +182,17 @@ MG_TEST_MAIN_ARGS(archive_estimate_check, int argc, char** argv) {
         missing.assets = {{"gone.png", "mine", u8(d.filePath("gone.png"))}};
         auto refused = estimateArchive(*rd.value(), missing);
         CHECK(!refused.ok() && refused.error().code == "ws.archive.asset");
+        ArchiveRequest noLicence;  // the file is there, but the export asks for its licence
+        noLicence.assets = {{"cover-art.png", "", u8(d.filePath("cover-art.png"))}};
+        auto unnamed = estimateArchive(*rd.value(), noLicence);
         rd.value().reset();
+        // The estimate gives the reason that the export gives.
+        missing.target = noLicence.target = u8(d.filePath("refused.mgarchive"));
+        const auto exportMissing = exportArchive(*st.value(), missing, sqliteStoreOpener());
+        CHECK(!exportMissing.ok() && exportMissing.error().code == refused.error().code && exportMissing.error().message == refused.error().message);
+        const auto exportUnnamed = exportArchive(*st.value(), noLicence, sqliteStoreOpener());
+        CHECK(!exportUnnamed.ok() && !unnamed.ok() && exportUnnamed.error().message == unnamed.error().message);
+        CHECK(!QFile::exists(d.filePath("refused.mgarchive")));
         if (estimateThenExport(*st.value(), ArchiveRequest{}, d.filePath("song.mgarchive"))) return 1;  // no attached file
         ArchiveRequest compact;
         compact.compact = true;
