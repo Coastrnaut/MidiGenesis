@@ -120,7 +120,12 @@ A person asks on "idea" and switches to the main line, or closes the program, be
 9. **Given** an answer waits for "idea" and the person asks a question on the main line, **When** they switch to "idea" before the
    reply comes and the program ends, **Then** the reply is offered when the song is opened again; **When** they go back to the
    main line instead and see it, **Then** it isn't offered again.
-
+10. **Given** two unused stored answers after a restart, one for "idea" and one for the main line, and the tab shows the first, **When**
+    the person applies it, puts it aside or deletes it, **Then** the tab first says what became of it and then shows the next one, with
+    no restart and no new request; after Delete of an answer that can be applied, the next one comes after Cancel.
+11. **Given** a stored answer for "idea" and an answer that came in this session for the main line and waits in the tab unseen, **When**
+    the person applies the stored one, **Then** the other isn't offered a second time as an earlier answer; it is shown once, when the
+    main line is in front.
 ---
 
 ### User Story 3 - The candidate list shows the branch in front (Priority: P2)
@@ -202,7 +207,10 @@ A person on "idea" starts a session from a plan. Today the field "Branch" says m
   offered again until it was seen, also a decline and an answer to a question.
 - **FR-012**: When another branch comes in front while Send asks the person something, nothing MUST be sent, whatever the reply.
 - **FR-013**: When a stored answer that was offered after a restart was applied, put aside or deleted, the tab MUST show the next
-  unused stored answer of the song, after the sentence that says what became of the first. FR-004 to FR-006 hold for it too.
+  unused stored answer of the song, after the sentence that says what became of the first. FR-004 to FR-006 hold for it too. After
+  Delete of an answer that can be applied, the next one MUST come once its result was closed with Cancel. An answer that waits in the
+  tab already MUST NOT be offered a second time. A read-only window and the New song window don't show the next one; there it is
+  offered at a later opening.
 
 ### Key Entities
 

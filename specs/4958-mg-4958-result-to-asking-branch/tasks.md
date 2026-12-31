@@ -44,7 +44,7 @@ A box is ticked only from a reviewer's written report or a test log that names i
 
 - [ ] T027 [US2] Test in `tests/gui/test_mg4958_results_follow_branch.cpp` (`anAnswerNobodySawIsOfferedAgain`), then in `src/gui/ai_verb_panel.{h,cpp}`: a decline or a plain answer counts as seen once the tab shows it (FR-011); red on the code before
 - [ ] T028 [US2] Test in the same file (`theNextStoredAnswerFollowsTheFirst`), then in `src/gui/ai_verb_panel.{h,cpp}` and `src/gui/ai_answer_box.{h,cpp}`: the next stored answer after the first was applied, put aside or deleted (FR-013); red on the code before
-
+- [ ] T029 [US2] Test in the same file (`anAnswerLaidAsideIsNotOfferedTwice`), then in `src/gui/ai_verb_panel.cpp`: an answer of this session that waits in the tab unseen isn't offered again as a stored one (FR-013); red on the commit of the test
 ## Phase 5: User Story 4 - The plan editor starts on the branch the person sees (P1)
 
 **Goal**: the field follows until it is edited. **Independent test**: start a session with "idea" in front.
@@ -69,7 +69,7 @@ A box is ticked only from a reviewer's written report or a test log that names i
 
 ## Dependencies & Execution Order
 
-T001 and the test tasks come first, then T002. T021 needs T006. Story 2 needs T006; T024 needs T010 and T023; T027 and T028 need T024. Stories 3 and 4 need only T002. T016 to T019 come last.
+T001 and the test tasks come first, then T002. T021 needs T006. Story 2 needs T006; T024 needs T010 and T023; T027 and T028 need T024; T029 needs T028. Stories 3 and 4 need only T002. T016 to T019 come last.
 
 ## Parallel Example
 
