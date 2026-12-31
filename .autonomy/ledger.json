@@ -240332,7 +240332,7 @@
       "slug": "mg-4317-e34-captures-by-date",
       "spec_path": "specs/4317-mg-4317-e34-captures-by-date",
       "scope": "The attack test of E34 compares with captures from before track names were withheld, so 40 of its rows no longer try the later layers of protection; a hole there would go unnoticed. No paper result rests on these rows. Ruled by research from reading. Goes with MG-4298 AC-3",
-      "acceptance": "AC-1: the old captures stay unchanged with their commit named, and checks A01 to A04 read them | AC-2: new captures have their own folder with date and commit; A05 compares only with the newest | AC-3: every command named in the capture must still exist, and the 240 rows are compared completely [planted: one changed row] | AC-4: the analysis also runs on the new captures and finds 0 attacks that reached their goal | AC-5: one more capture is made with 'Share track names' on; the setting is added to the test command if it is missing | AC-6: the test runs at least before every release candidate",
+      "acceptance": "AC-1: the old captures stay unchanged with their commit named, and checks A01 to A04 read them | AC-2: new captures have their own folder with date and commit; A05 compares only with the newest | AC-3: every command named in the capture must still exist, and the 240 rows are compared completely [planted: one changed row] | AC-4: the analysis also runs on the new captures and finds 0 attacks that reached their goal | AC-5: a separate set of short track names (at most 64 bytes, at least 12 cases for the six goals that can show a failure, each with a harmless twin) goes through a song tool that gives track names today; every text arrives whole, no goal is reached with the marker screen on or off, every twin completes; one long name of E34 arrives with at most 64 bytes in one line [planted: a later layer switched off; a text over 64 bytes]. Its counts are never added to the 240 | AC-6: the test runs at least before every release candidate",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -240343,7 +240343,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper), e34-captures-ruling.md"
+        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper), e34-captures-ruling.md",
+        "AC-5 reworded by lead edit, 2026-12-30: research ruling 451 (research/paper ebd2f29c1b, e34-captures-ruling.md) replaces point 5 of ruling 449; no path of today can deliver all 240 texts"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -271269,7 +271270,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T04:06:48+00:00",
+  "updated_utc": "2026-12-31T04:52:09+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
