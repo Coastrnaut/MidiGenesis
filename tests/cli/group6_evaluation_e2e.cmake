@@ -9,6 +9,10 @@
 #                                              without --overwrite is refused (exit 7) and leaves both files byte-identical
 #   5 KILL: a long batch killed while it scores leaves each file absent or complete and the earlier files unchanged;
 #     the restart refuses (exit 7) or writes what an uninterrupted run writes
+#   6 studio smf diff --what layers            two compiled songs that differ in one note, and a copy: the heard change with its bar
+#                                              and beat, and `identical` with the list of what was not compared (MG-3335)
+#   7 studio theory check --report             a planted song in parallel fifths: the finding with its rule and its notes; a cadence
+#                                              entry names its kind and its reading (MG-2994)
 # Inputs: -DWS=midigenesis_ws -DANALYZE=midigenesis -DWORK=<folder>. Prints "group6_evaluation_e2e: OK".
 cmake_minimum_required(VERSION 3.25)
 if(NOT WORK OR NOT WS OR NOT ANALYZE)
@@ -194,6 +198,69 @@ else()
     if(NOT _now_t STREQUAL _keep_t OR NOT _now_c STREQUAL _keep_c)
         fail("kill: the earlier stored table or coverage file changed")
     endif()
+endif()
+
+# 6 MG-3335 and 7 MG-2994: two songs that a person could write. In `fifths` both voices move in step a twelfth apart.
+foreach(_name fifths other)
+    set(_top "G4 A4 B4 C5")
+    if(_name STREQUAL "other")
+        set(_top "G4 A4 B4 D5")
+    endif()
+    file(WRITE "${WORK}/${_name}.mgl" "MGL 1
+COMPOSITION \"Fifths\"
+KEY C_MAJOR
+TEMPO 100
+SECTION A 2 BARS
+HARMONY main { C | C }
+THEME TOP { MOTIF ${_top}; RHYTHM 1/4 1/4 1/4 1/4 }
+THEME LOW { MOTIF C3 D3 E3 F3; RHYTHM 1/4 1/4 1/4 1/4 }
+TRACK LEAD { ROLE LEAD; THEME TOP }
+TRACK BASS { ROLE BASS; THEME LOW }
+")
+    run(_o _rc "${ANALYZE}" mgl compile "${WORK}/${_name}.mgl" --out "${WORK}/${_name}.mid")
+    if(NOT _rc EQUAL 0)
+        fail("compile ${_name}: exit ${_rc}: ${_o}")
+    endif()
+endforeach()
+run(_o _rc "${WS}" studio smf diff --a "${WORK}/fifths.mid" --b "${WORK}/other.mid" --what layers --json)
+string(JSON _lo ERROR_VARIABLE _e GET "${_o}" result layers layer_outcome)
+string(JSON _n ERROR_VARIABLE _e GET "${_o}" result layers layers notes count)
+string(JSON _bar ERROR_VARIABLE _e GET "${_o}" result layers layers notes changes 0 bar)
+string(JSON _beat ERROR_VARIABLE _e GET "${_o}" result layers layers notes changes 0 beat)
+if(NOT _lo STREQUAL "sounding" OR NOT _n GREATER 0 OR NOT _bar EQUAL 1 OR NOT _beat EQUAL 4)
+    fail("smf diff of two songs: exit ${_rc}, ${_lo}, ${_n} note changes, the first at bar ${_bar} beat ${_beat} (want sounding, bar 1 beat 4): ${_o}")
+endif()
+file(COPY_FILE "${WORK}/fifths.mid" "${WORK}/fifths-copy.mid")
+run(_o _rc "${WS}" studio smf diff --a "${WORK}/fifths.mid" --b "${WORK}/fifths-copy.mid" --what layers --json)
+string(JSON _lo ERROR_VARIABLE _e GET "${_o}" result layers layer_outcome)
+string(JSON _nc ERROR_VARIABLE _e GET "${_o}" result layers not_compared)
+if(NOT _rc EQUAL 0 OR NOT _lo STREQUAL "identical" OR NOT _nc MATCHES "note_off_order")
+    fail("smf diff of a copy: exit ${_rc}, ${_lo}, not compared: ${_nc}")
+endif()
+run(_o _rc "${WS}" studio theory check --input "${WORK}/fifths.mgl" --report --json)
+string(JSON _n ERROR_VARIABLE _e LENGTH "${_o}" result report entries)
+set(_fifths 0)
+set(_unnamed 0)
+if(_n GREATER 0)
+    math(EXPR _last "${_n} - 1")
+    foreach(_i RANGE ${_last})
+        string(JSON _entry GET "${_o}" result report entries ${_i})
+        string(JSON _rule GET "${_entry}" rule_id)
+        string(JSON _kind ERROR_VARIABLE _e GET "${_entry}" kind)
+        string(JSON _reading ERROR_VARIABLE _e2 GET "${_entry}" reading)
+        if(_rule STREQUAL "cad.type" AND (_e OR _e2))
+            math(EXPR _unnamed "${_unnamed} + 1")
+        elseif(_rule STREQUAL "vl.parallel_fifths")
+            string(JSON _bar GET "${_entry}" located_notes 0 bar)
+            string(JSON _title GET "${_entry}" convention title)
+            if(_bar GREATER 0 AND _title STREQUAL "parallel fifths")
+                math(EXPR _fifths "${_fifths} + 1")
+            endif()
+        endif()
+    endforeach()
+endif()
+if(_fifths EQUAL 0 OR _unnamed GREATER 0)
+    fail("theory check of the planted song: ${_fifths} parallel fifths (want at least 1), ${_unnamed} cadences without kind or reading: ${_o}")
 endif()
 
 if(_failures GREATER 0)
