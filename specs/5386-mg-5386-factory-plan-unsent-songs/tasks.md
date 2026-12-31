@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the test program `factory_take_over_check` in tests/CMakeLists.txt (tests `mg_5386.*`)
+- [ ] T001 Register the test program `factory_take_over_check` in tests/core/CMakeLists.txt (tests `backlog.mg_5386.*`)
 
 ## Phase 2: Foundational
 
@@ -18,7 +18,7 @@
 **Goal**: a plan with exactly the surely unsent songs. **Independent test**: sent, uncertain and unsent songs in one folder; read the new plan.
 
 - [ ] T004 [US1] Test the plan and its refusals in tests/core_standalone/factory_take_over_check.cpp
-- [ ] T005 [US1] Pin `taken_from` and drop other songs on later commands in src/ai/factory/factory_run.cpp (`planRun`, `onlyPlanned`)
+- [ ] T005 [US1] Pin `taken_from` and drop other songs on later commands in src/ai/factory/factory_run.cpp (`planRun`) and src/ai/factory/factory_guards.cpp (`onlyPlanned`)
 - [ ] T006 [US1] Add `--unsent-from` with its output and refusals in src/cli/factory_batch_cli.cpp
 
 ## Phase 4: User Story 3 - No moment in which both folders can send a song (P1)
@@ -44,6 +44,14 @@
 - [ ] T015 [P] Describe the command in docs/cli/README.md
 - [ ] T016 [P] Keep the planted faults as patches in this folder; don't build them
 - [ ] T017 Run [quickstart.md](quickstart.md); check sums of older plans unchanged
+
+## Phase 7: Mends after the outside read (closeout/reads-night-2.md, section 16)
+
+- [ ] T018 Test each mend first, and one case for each look of the old folder, in tests/core_standalone/factory_take_over_check.cpp and tests/core_standalone/factory_unsent_check.cpp
+- [ ] T019 Build the note from one reading, compare the plan and the run id, withdraw the old approval, keep the copy (FR-012, FR-013, FR-015) in src/ai/factory/factory_watch.cpp
+- [ ] T020 Take over again at every approval, and look from the new folder before each start (FR-014) in src/ai/factory/factory_run.cpp, src/ai/factory/factory_guards.cpp and src/ai/factory/factory_interleave.cpp
+- [ ] T021 Refuse a mock plan that takes from a real one (FR-016), and count a song as sent when the route doesn't know (factory_run.cpp)
+- [ ] T022 The limits in the same words in the output, the guide and the spec (FR-017); the refusals in contracts/command.md
 
 ## Dependencies
 

@@ -16,7 +16,7 @@ factory arm label or pool", which isn't the reason. This feature changes words a
 
 Answered by the building agent with the default that is easiest to change back; no person was asked. The coordinator read them on 2026-12-30, confirmed the first two and mended the rules on what counts as unsent.
 
-- Q: How does a person get a plan with only the unsent songs? → A: The message names their numbers, and the person makes a song list with only those. A new option of `factory plan` that picks them from the old folder would be safer, but it is a new command, so it gets an id of its own.
+- Q: How does a person get a plan with only the unsent songs? → A: The message names their numbers, and the person makes a song list with only those. A new option of `factory plan` that picks them from the old folder would be safer, but it is a new command, so it gets an id of its own. (2026-12-31: that is MG-5386. It joins together with this feature, and the message names its command instead of the song list.)
 - Q: Which songs count as "not sent"? → A: Only those for which the program surely never started, in any attempt. A song whose start or answer is uncertain is named apart and isn't in the list, because sending it again could pay twice.
 - Q: What if the last attempt was refused before its start, but an earlier one was sent? → A: Then the song was sent. All attempts count, the older ones too, never only the last one.
 - Q: What does "no start was recorded" prove? → A: Something only when the records of the run are complete and readable. Otherwise every song that the gap could concern is uncertain.
@@ -129,7 +129,7 @@ Before approving, a person reads whether the check sum of the plan covers the co
 
 ### Functional Requirements
 
-- **FR-001**: The refusal for a changed command line MUST name the song, MUST say that nothing was sent now and that approving again doesn't help, and MUST name the way on: a song list with only the unsent songs, a new plan in a new run folder, an
+- **FR-001**: The refusal for a changed command line MUST name the song, MUST say that nothing was sent now and that approving again doesn't help, and MUST name the way on: a new plan with only the unsent songs in a new run folder (with MG-5386: `factory plan --unsent-from`), an
   approval of that plan, and no further run of the old folder. The message of the pause, the state of the run and the song's next step MUST NOT contradict one another.
 - **FR-002**: The message MUST name every song that is surely unsent, and MUST name apart those whose sending is uncertain.
   - A song is unsent only if none of its attempts was ever started or is uncertain. All attempts count, the older ones that a rerun left too. The last attempt alone MUST NOT decide.

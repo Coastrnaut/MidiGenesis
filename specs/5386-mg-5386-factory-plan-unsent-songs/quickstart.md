@@ -12,4 +12,20 @@ Only with the stand-in program, the mock and planted routes; no real send.
 ctest --preset agent-ninja-release -R "mg_5386|mg_5375|factory"
 ```
 
-Planted faults, kept as patches in this folder and not run: `planted-old-folder-sends.patch`, `planted-approval-before-note.patch`; the third is `planted-last-attempt-only.patch` of MG-5375.
+Planted faults. Each takes out one rule alone. Kept as patches in this folder and not built; building one needs the owner's yes.
+
+| Patch | Rule | Test that turns red |
+|---|---|---|
+| `planted-approval-before-note.patch` | the note comes before the approval | `backlog.mg_5386.stops`, "ended before" |
+| `planted-damaged-note-replaced.patch` | a note that can't be read is never replaced | `backlog.mg_5386.approval`, "a damaged note" |
+| `planted-old-approval-kept.patch` | the old approval is withdrawn | `backlog.mg_5386.approval`, "the old approval is withdrawn" |
+| `planted-plan-not-compared.patch` | the old plan's check sum is compared | `backlog.mg_5386.approval`, "another plan in the old place" |
+| `planted-take-over-once.patch` | every approval runs the take-over again | `backlog.mg_5386.new_folder`, "approving again writes the note again" |
+| `planted-old-folder-begins.patch` | old folder: the look before the run | `backlog.mg_5386.old_folder`, "the run doesn't even begin" |
+| `planted-old-folder-books.patch` | old folder: the look before a booking | `backlog.mg_5386.old_folder`, "song 4 isn't even booked" |
+| `planted-old-folder-last-look.patch` | old folder: the look right before the start | `backlog.mg_5386.old_folder`, "after song 3 was booked" |
+| `planted-new-folder-trusts.patch` | the new folder looks before its run | `backlog.mg_5386.new_folder`, "the note is gone" |
+| `planted-mock-takes-real.patch` | a mock plan takes nothing from a real one | `backlog.mg_5386.plan`, "a plan with mock answers" |
+
+The single reading of the note (no second look before it is written) has no patch: no test switch lies between two readings. It shows in the code, where `takeOver` calls `takenOver` once.
+The third fault of the first draft is `planted-last-attempt-only.patch` of MG-5375.

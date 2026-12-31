@@ -21,7 +21,16 @@
 ## Which new folder
 
 - Decision: the note names the new folder's full path and its run id (`run-id.json`). The run id alone can be the same for two folders planned in the same second with the same arm.
-- An approval can be needed again (after 24 hours, a new login, a new cap). The stored `consent.json` holds `taken_from`; when it is the same as the plan's, the note was written before, so nothing is asked again. This also covers an old folder that was deleted.
+- An approval can be needed again (after 24 hours, a new login, a new cap). Every approval runs the take-over again. It finds its own entry by run id and plan check sum, and by the place unless nothing lies there any more. The earlier approval counts for one thing only: the old folder may be gone.
+
+## Programs that don't know the note
+
+- Decision: the old folder's `consent.json` is moved aside after the note and before the copy of the note. The copy marks the step as done, so a later approval that a person gives the old folder isn't taken away again.
+- Shown from the code of gate 34 (fa8b25def2, src/ai/factory/factory_run.cpp): without a readable `consent.json` a run on the `cli` route is refused before its first start (lines 1604 to 1611, `consent.required`), and the same file is read again before each start (lines 1929 to 1936). The `cli` route is the only one of a factory arm that sends for real. The older program itself wasn't run.
+
+## What the new folder looks at
+
+- Decision: before its first start, before each booking and in the last look it reads the old folder's note and the attempts of its own songs there. It can't close the old folder; it can only stop itself.
 
 ## What the old folder refuses
 

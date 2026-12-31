@@ -5,6 +5,7 @@
 | Field | Meaning |
 |---|---|
 | `run` | full path of the old folder |
+| `run_id` | run id of the old folder, empty when it had none |
 | `plan_sha256` | check sum of the old plan |
 | `songs` | numbers of the taken songs, rising |
 
@@ -17,8 +18,10 @@ Absent in every plan made without the option. The plan's `cells` are exactly the
 | `schema` | `mg.factory.taken_over/1` |
 | `plans[]` | one entry per new folder: `run` (full path), `run_id`, `plan_sha256`, `songs`, `at`, `at_utc` |
 
-- Missing: no song is taken. Unreadable, of another schema or with a wrong shape: nobody knows, so the folder sends nothing and lists nothing as unsent.
-- An entry is never changed or removed.
+- Missing: no song is taken, unless `taken-over.copy.json` is there. Then the note was lost, and the folder sends nothing. Unreadable, of another schema or with a wrong shape: nobody knows, so the folder sends nothing and lists nothing as unsent.
+- An entry is never removed. Only its `run` changes, when the new folder was moved and its plan is approved again.
+- `taken-over.copy.json` holds the same bytes and is written last. A plan in it shows that the old approval was withdrawn for that plan.
+- `consent.before-taken-over-N.json` is the old folder's withdrawn approval, unchanged.
 
 ## States of a taken song
 
@@ -26,10 +29,12 @@ Absent in every plan made without the option. The plan's `cells` are exactly the
 |---|---|---|
 | planned | yes | no (not approved) |
 | note stored | no | no (not approved) |
-| approval stored | no | yes |
+| old approval withdrawn | no, older programs too | no (not approved) |
+| copy of the note stored | no | no (not approved) |
+| approval stored | no | yes, while the old folder names this plan |
 
 There is no row in which both may.
 
 ## Groups of MG-5375 with a note
 
-A taken song is in a group of its own (`taken`), whatever its records say, and in no other group.
+A taken song is in a group of its own (`taken`). When its records show that it was started in the old folder all the same, it is in `sent` or `uncertain` instead, and the text names it with its answer.

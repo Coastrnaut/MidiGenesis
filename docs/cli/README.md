@@ -756,12 +756,19 @@ leaves them out, so that earlier approvals stay valid; there the check before ea
 `factory consent` say which of the two it is. A send with another command line is refused with `factory.argv_mismatch`
 (exit 4) before Claude Code starts. Approving again does not help. Plan the unsent songs in a new run folder:
 `factory plan --arm ARM.json --pool POOL.json --run NEW_DIR --unsent-from OLD_DIR`, with the same `POOL.json` as before. The new
-plan holds only the songs that were surely never sent; the message lists them, as this run folder knows them. It can't see songs
-that were sent from another folder. If there are such songs, make a pool without them instead. Songs of which nobody knows whether
-they were sent are named and never taken. When you approve the new plan, the file `taken-over.json` is written into the old
-folder first, and from then on the old folder refuses to send these songs (`factory.songs_taken_over`), also in `rerun` and `interleave`.
-If the program ends in between, neither folder sends them until you approve the new plan again. Don't copy run folders: a copy
-of the old folder doesn't know which songs were taken. After an update of MidiGenesis
+plan holds only the songs that were surely never sent; the message lists them. Songs of which nobody knows whether they were sent
+are named and never taken. If some of the songs were sent from another folder, make a pool without them instead, and don't run the
+old folder again. Only the old run folder was looked at; songs that were sent from another one can't be seen here. Don't copy run
+folders: a copy of the old or the new folder can send the same songs again, and you pay twice. Don't lose the new folder: the old
+one never sends these songs again. When you approve the new plan, the file `taken-over.json` is written into the old folder first,
+with a copy beside it (`taken-over.copy.json`), and the old folder's approval is kept under the name
+`consent.before-taken-over-1.json`. From then on the old folder refuses to send these songs (`factory.songs_taken_over`), also in
+`rerun`; an `interleave` with it is refused as a whole. For its other songs approve it again. If the program ends in between,
+neither folder sends the songs until you approve the new plan again. If `taken-over.json` is damaged or deleted, the old folder
+sends nothing until you put the copy back under that name. Before each song the new folder looks whether the old one still names
+it, and stops if not (`factory.take_over_lost`). MidiGenesis from before this command doesn't know the note: don't approve the old
+folder again with it.
+After an update of MidiGenesis
 that builds other command lines, `factory run`, `rerun` and `plan` refuse the old folder with the same code. A `cli` run
 folder planned before command lines were pinned is refused with `factory.plan_without_argv` (exit 4); plan it again in a new
 run folder.
