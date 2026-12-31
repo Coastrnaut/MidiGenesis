@@ -283,6 +283,7 @@ bool MglEditorPanel::saveDraft() {
 }
 
 void MglEditorPanel::setPlanText(const QString& text) { text_->setPlainText(text); }
+void MglEditorPanel::forgetTextUndo() { text_->document()->clearUndoRedoStacks(); }
 QString MglEditorPanel::planText() const { return text_->toPlainText(); }
 void MglEditorPanel::setSeed(int seed) { seed_->setValue(seed); }
 std::uint64_t MglEditorPanel::seed() const { return static_cast<std::uint64_t>(seed_->value()); }

@@ -24,6 +24,9 @@ the list shows the right count beside each place, not the newest copy's count tw
   are shown to follow the folder.
 - Q: What does the planted case change? → A: it rewrites each place's facts in the JSON list to the newest copy's
   counts, the MG-2214 planted fault; the test's comparison with each folder's own counts must fail it.
+- Q (research, 2026-12-25): Does the edited copy differ in branches too? → A: yes, it also gets a second branch, so the
+  places read 4 versions, 2 branches and 3 versions, 1 branch. A second planted case gives every place the newest copy's
+  branch count with the versions right, and must fail as well.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -75,8 +78,9 @@ the journey on temporary folders and read the list's text and JSON.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In the journey, the two places show 4 and 3 versions, matching each folder: 2 of 2 places right.
-- **SC-002**: The planted case is caught: 1 of 1.
+- **SC-001**: In the journey, the two places show 4 versions, 2 branches and 3 versions, 1 branch, matching each folder: 2 of
+  2 places right.
+- **SC-002**: The planted cases are caught: 2 of 2.
 - **SC-003**: The existing MG-2214, MG-334 and backup/restore tests pass unchanged.
 
 ## Assumptions

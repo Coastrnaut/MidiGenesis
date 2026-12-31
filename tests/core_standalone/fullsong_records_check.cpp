@@ -477,6 +477,18 @@ int checkSummary(const fs::path& dir) {
     std::error_code ec;
     fs::remove(copy, ec);
     CHECK(fullsongSummary(cells.value(), std::nullopt)["cells"].asArray()[0]["check"].asString() == "missing_file");
+    // A folder in a file's place reads as no file on every system: the song's copy, the manifest, the run's result, the tool log.
+    fs::create_directories(copy, ec);
+    CHECK(fullsongSummary(cells.value(), std::nullopt)["cells"].asArray()[0]["check"].asString() == "missing_file");
+    const fs::path recordList = dir / "run-a" / kRecordsFolder / "manifest.json";
+    fs::remove(recordList, ec);
+    fs::create_directories(recordList, ec);
+    CHECK(fullsongSummary(cells.value(), std::nullopt)["cells"].asArray()[0]["check"].asString() == "no_records");
+    fs::remove(dir / "run-a" / "result.json", ec);
+    fs::create_directories(dir / "run-a" / "result.json", ec);
+    CHECK(fullsongSummary(cells.value(), std::nullopt)["cells"].asArray()[0]["status"].asString() == "unrun");
+    const auto noLog = readToolResultRows(copy);
+    CHECK(!noLog.ok() && noLog.error().code == "real.tool_log_unreadable");
     for (const char* bad : {"", "a\tlocal\n", "a\tlocal\tx\ty\n", "a\t\tx\n", "a\tl\tx\na\tl\ty\n"}) {
         const auto r = parseCellList(bad, dir);
         CHECK(!r.ok() && r.error().code == "real.cell_list_invalid");

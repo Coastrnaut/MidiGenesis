@@ -17,6 +17,7 @@
 
 - [x] T005 [US1] Wave W1 (research register, one sub-wave per sub-folder): `git mv` docs/lab/engineering/research/** rows to tools/repo_check/data/research/ and repoint the checks in tools/repo_check/checks/ (research_register, research_review, song_craft_register, quality_gate, provider_privacy, evaluation_protocol, onboarding_research, human_factors_notes, active_scope) and any real run-time reader in src/analysis/metric_registry.cpp or src/generators/genre_profiles.cpp in the same commit
 - [ ] T006 [US1] Wave W2 (engineering rounds data): `git mv` docs/lab/engineering/rounds/** machine-read rows to their reader's tests/fixtures/ or tools/<tool>/data/ folder and repoint readers _[parked]_
+  Note (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB1.md, sha256 3330585a8f, block 2, read at cd0451833d; box left open for a re-read): Wave W2 is MG-3459.
 - [ ] T007 [US1] Wave W4 (songs, cycles, tool data): `git mv` docs/lab/songs*/midi, docs/lab/ep-pilot/midi, docs/lab/cycles/**, docs/lab/eng-support/tools/** rows to tests/fixtures/<area>/ and repoint readers _[parked]_
 - [ ] T008 [US1] After each wave: `governance.r8_moved_paths_unread` and the touched area tests pass; record the recount (`mg_repo_check docs-count`, after = before - moved) in the wave table footer _[run deferred to the final test run]_
 

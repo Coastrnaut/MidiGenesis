@@ -62,7 +62,7 @@ MVP is US1 (containment with injected delays). US2 adds the source labels, US3 t
 
 ## Phase 7: Convergence
 
-- [ ] T015 Run backlog.cap_0040.ac01 to ac03 on the code of ab53b5a92e or later (record of a job cancelled during a call, named answer before its send) and name the log per US2/AC5, US3/AC3, FR-003 (partial)
+- [x] T015 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: ab53b5a92e is in main; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 5071, 5072, 5073 Passed) Run backlog.cap_0040.ac01 to ac03 on the code of ab53b5a92e or later (record of a job cancelled during a call, named answer before its send) and name the log per US2/AC5, US3/AC3, FR-003 (partial)
 - [ ] T016 Turn backlog.cap_0040.ac02 red with plants 1326-open-call-refused and 1326-open-call-guessed, and ac03 with 1326-pairs-not-compared and 1326-late-answer-passes, one saved log each per FR-003, FR-004 (partial)
 - [ ] T017 Turn ac03 red with plants 1326-earlier-lines-lost, 1326-unknown-shown-as-0 and 1326-unknown-not-counted, one saved log each per FR-010, FR-011 (partial)
 - [ ] T018 Turn ac01 red with plants 1326-no-tolerance, 1326-queue-in-other and 1326-write-in-queue, one saved log each per FR-005, SC-002 (partial)

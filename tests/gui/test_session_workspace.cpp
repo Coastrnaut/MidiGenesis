@@ -24,7 +24,7 @@ const char* kPlan =
     "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK DRUMS { ENGINE drums_rock; ROLE drums; CHANNEL 10 }\n";
 
 void waitIdle(ComposerSessionService& s) {
-    QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning(), 60000);
+    QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning() && !s.endNotToldYet(), 60000);
     QCoreApplication::processEvents();
 }
 

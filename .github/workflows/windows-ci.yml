@@ -1,11 +1,14 @@
 # Windows CI (MG-008). Native MSVC x64 only; no secrets are used or required.
 # Qt is acquired explicitly from the official Qt archives by install-qt-action (pinned version) and cached.
 #
-# Layout (chore C54, owner 2026-12-07 "Yes, do it": under 30 min per push on free hosted runners): one Release build
-# job uploads the build tree without object files; 8 test shards (ctest -I <n>,,8) download it into the same checkout
+# Layout (chore C54, owner 2026-12-07 "Yes, do it": under 30 min per push on free hosted runners): three compile jobs each
+# put a third of the Release object files into the compiler cache; one Release build job takes them from there, links, and
+# uploads the build tree without object files; 8 test shards (ctest -I <n>,,8) download it into the same checkout
 # path (CTestTestfile paths are absolute) and each runs an eighth of the full suite; test-summary merges the shard
 # results and fails when any shard failed. The Debug compile checks for the full and the core build still run on every
 # push, in parallel, build only.
+# Time, an estimate of 2026-12-31 that no run has shown yet: about 2 h 45 min without a cache, about 1 h 25 min when few headers
+# changed since the newest run on main, about 2 h when half of the object files are missing. Replace it by measured times.
 name: windows-ci
 # Owner 2026-12-04 (speed-up B): docs-only pushes (research docs, research specs, top-level *.md) do not start the
 # run; any other file in the push still runs it. Manual runs stay available. Owner 2026-12-07 (build speed-up
@@ -34,37 +37,46 @@ on:
   # Debug compilation runs on push. See docs/guides/build.md#regression-and-ci.
 permissions:
   contents: read
-# One run per ref; a newer push cancels the running one (C54). The old `false` (2026-12-01) let a started run finish
-# because a run then took 1-2 hours and record commits arrive minutes apart, so cancelling would have starved main of
-# finished runs; with a run under 30 minutes the newest run covers the newest commit.
-# MG-1011: a push or pull-request run is superseded by a newer one on the same ref (one group per ref); a manual run
-# (workflow_dispatch, used for record and candidate commits) gets a group of its own and is never cancelled.
+# One run per ref. On main a started run finishes and only the newest waiting push runs after it (as in macos-ci): pushes
+# come more often than a run takes, so cancelling left main with few finished runs. On every other ref
+# a newer push cancels the running one (C54).
+# MG-1011: a manual run (workflow_dispatch, used for record and candidate commits) gets a group of its own and is never
+# cancelled.
 concurrency:
   group: windows-ci-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
 env:
   # MG-4742: every step, also one that starts a test program directly, runs without real models and stored keys.
   MG_NO_LIVE_CALLS: '1'
 jobs:
-  # Release build for the test shards (critical path; about 10 min warm with sccache).
-  build-release:
+  # A third of the Release object files each, into the compiler cache and nothing else. Without a usable cache one job alone
+  # needs about 275 min (run 52884500656: 2921 of 6212 steps in 139 min), over its limit. What a shard doesn't finish, or
+  # can't compile, the build job compiles, and there an error counts.
+  compile:
     runs-on: windows-2022
-    timeout-minutes: 240  # a build with few cache hits needs most of 180 (run 51911835119: 168 min at 42 % hits after header changes)
+    timeout-minutes: 180
+    # Read access to artifacts: the compiler cache of the newest run on main.
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
     env:
       MIDIGENESIS_SCCACHE: 'ON'
-      SCCACHE_GHA_ENABLED: 'true'
-      SCCACHE_IGNORE_SERVER_IO_ERROR: '1'
+      SCCACHE_DIR: ${{ github.workspace }}/.sccache
+      SCCACHE_CACHE_SIZE: 3G  # one full set of object files is about 1 GB; the least recently used ones go first
       SCCACHE_VERSION: v0.20.1
       SCCACHE_ZIP_SHA256: ca500a01139e9af8d5f5a5e69b6a0dd941ed79ed3399a91cc35bba484fe732fa
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # same checkout as the test shards, in case configure reads the history
+          fetch-depth: 0  # same checkout as the build job
       # Owner 2026-12-04 (speed-up D): CI-only compiler cache. sccache is downloaded here only, at a pinned version
       # whose SHA-256 (GitHub's release asset digest) is checked before use; local builds never download it. It works
       # through the MIDIGENESIS_SCCACHE opt-in, which needs a Ninja generator (windows-msvc-ci-ninja presets), and keeps
-      # its cache in the GitHub Actions cache service (SCCACHE_GHA_ENABLED). A cache service failure falls back to
-      # plain compiling.
+      # its cache in a folder that travels from run to run as an artifact (cmake/ci_compiler_cache.cmake says why).
       - name: Install sccache (CI only, pinned and checksum-verified)
         shell: pwsh
         run: |
@@ -75,29 +87,6 @@ jobs:
           if ($got -ne $env:SCCACHE_ZIP_SHA256) { throw "sccache archive checksum mismatch: $got" }
           Expand-Archive -Path $zip -DestinationPath $env:RUNNER_TEMP -Force
           Join-Path $env:RUNNER_TEMP $name | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
-      - name: Expose the Actions cache service to sccache
-        uses: actions/github-script@v7
-        with:
-          script: |
-            for (const k of ['ACTIONS_RESULTS_URL', 'ACTIONS_CACHE_URL', 'ACTIONS_RUNTIME_TOKEN']) {
-              if (process.env[k]) core.exportVariable(k, process.env[k]);
-            }
-            // GitHub retired the legacy cache service (ACTIONS_CACHE_URL answers with an outage page), so
-            // sccache must use cache service v2 (ACTIONS_RESULTS_URL); without this every run had 0 % hits.
-            core.exportVariable('ACTIONS_CACHE_SERVICE_V2', 'on');
-      - name: Probe the cache service (fall back to a local sccache cache when it is down)
-        shell: pwsh
-        run: |
-          # SCCACHE_IGNORE_SERVER_IO_ERROR covers read/write errors during compiles, but sccache refuses to start its
-          # server when the Actions cache service fails its startup check (seen 2026-12-04: service outage page), and
-          # every compile then fails. Start the server once here; if that fails, use the runner's local disk cache.
-          sccache --start-server
-          if ($LASTEXITCODE -ne 0) {
-            Write-Host "::warning::Actions cache service unavailable for sccache; compiling with a local cache only"
-            sccache --stop-server 2>$null
-            "SCCACHE_GHA_ENABLED=false" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
-          }
-          exit 0
       - name: Install Qt 6.8 (MSVC x64, cached)
         uses: jurplel/install-qt-action@v4
         with:
@@ -124,15 +113,146 @@ jobs:
           (Join-Path $dir 'Scripts'), $dir | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
           "MG_PYTHON3=$((Join-Path $dir 'python.exe') -replace '\\','/')" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
           & (Join-Path $dir 'python.exe') --version
+      # Before Configure: sccache reads its folder once, when its server starts.
+      - name: Restore the compiler cache of the newest run on main
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: cmake -DMODE=restore "-DREPOSITORY=$env:GITHUB_REPOSITORY" -DNAME=compiler-cache-windows-release "-DDIR=$env:SCCACHE_DIR" "-DWORK=$env:RUNNER_TEMP/cache-in" -P cmake/ci_compiler_cache.cmake
+      - name: Note what the cache holds already
+        shell: pwsh
+        run: cmake -DMODE=list "-DDIR=$env:SCCACHE_DIR" "-DOUT=$env:RUNNER_TEMP/cache-before.txt" -P cmake/ci_compiler_cache.cmake
       - name: Configure
         shell: pwsh
         run: cmake --preset windows-msvc-ci-ninja "-DPython3_EXECUTABLE=$env:MG_PYTHON3"
+      # The step ends before the job's limit, so that what was compiled is always kept.
+      - name: Compile this shard's object files
+        timeout-minutes: 150
+        continue-on-error: true
+        shell: pwsh
+        run: cmake -DMODE=compile -DBUILD=build/windows-msvc-ci-ninja -DSHARD=${{ matrix.shard }} -DSHARDS=3 -DJOBS=4 -P cmake/ci_compiler_cache.cmake
+      - name: sccache statistics
+        if: always()
+        shell: pwsh
+        run: sccache --show-stats
+      - name: Pack this shard's new object files
+        if: always()
+        shell: pwsh
+        run: |
+          sccache --stop-server
+          cmake -DMODE=pack "-DDIR=$env:SCCACHE_DIR" "-DSINCE=$env:RUNNER_TEMP/cache-before.txt" "-DOUT=$env:RUNNER_TEMP/compiler-cache-part-${{ matrix.shard }}.tar" -P cmake/ci_compiler_cache.cmake
+      - name: Keep this shard's new object files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiler-cache-part-${{ matrix.shard }}
+          path: ${{ runner.temp }}/compiler-cache-part-${{ matrix.shard }}.tar
+          retention-days: 1
+          compression-level: 0
+          overwrite: true
+          if-no-files-found: ignore
+  # Release build for the test shards (critical path): takes the object files from the cache, compiles what is missing, links.
+  build-release:
+    needs: compile
+    if: ${{ !cancelled() }}
+    runs-on: windows-2022
+    timeout-minutes: 240  # the build step ends at 200, so that the cache can still be packed and kept
+    # Read access to artifacts: the compiler cache of the newest run on main.
+    permissions:
+      contents: read
+      actions: read
+    env:
+      MIDIGENESIS_SCCACHE: 'ON'
+      SCCACHE_DIR: ${{ github.workspace }}/.sccache
+      SCCACHE_CACHE_SIZE: 3G  # one full set of object files is about 1 GB; the least recently used ones go first
+      SCCACHE_VERSION: v0.20.1
+      SCCACHE_ZIP_SHA256: ca500a01139e9af8d5f5a5e69b6a0dd941ed79ed3399a91cc35bba484fe732fa
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # same checkout as the test shards, in case configure reads the history
+      # Owner 2026-12-04 (speed-up D): CI-only compiler cache. sccache is downloaded here only, at a pinned version
+      # whose SHA-256 (GitHub's release asset digest) is checked before use; local builds never download it. It works
+      # through the MIDIGENESIS_SCCACHE opt-in, which needs a Ninja generator (windows-msvc-ci-ninja presets), and keeps
+      # its cache in a folder that travels from run to run as an artifact (cmake/ci_compiler_cache.cmake says why).
+      - name: Install sccache (CI only, pinned and checksum-verified)
+        shell: pwsh
+        run: |
+          $name = "sccache-$env:SCCACHE_VERSION-x86_64-pc-windows-msvc"
+          $zip = Join-Path $env:RUNNER_TEMP "$name.zip"
+          Invoke-WebRequest -Uri "https://github.com/mozilla/sccache/releases/download/$env:SCCACHE_VERSION/$name.zip" -OutFile $zip
+          $got = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
+          if ($got -ne $env:SCCACHE_ZIP_SHA256) { throw "sccache archive checksum mismatch: $got" }
+          Expand-Archive -Path $zip -DestinationPath $env:RUNNER_TEMP -Force
+          Join-Path $env:RUNNER_TEMP $name | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: Install Qt 6.8 (MSVC x64, cached)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          modules: qtmultimedia
+          cache: true
+      - name: MSVC developer environment (Ninja needs vcvars64)
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | ForEach-Object {
+            if ($_ -match '^([^=]+)=(.*)$') { "$($Matches[1])=$($Matches[2])" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV }
+          }
+      # install-qt-action puts its own Python (>= 3.14) first on PATH. The repository's Python oracles and their pins
+      # (tests/r6/stats/r7/pins, "CPython 3.12") need the 3.12 interpreter that local gates use: take the runner's
+      # preinstalled 3.12 (no download) and hand it to configure, so the tests' Python3_EXECUTABLE is 3.12 too.
+      - name: Python 3.12 for the tests (preinstalled on the runner)
+        shell: pwsh
+        run: |
+          $py = Get-ChildItem "$env:RUNNER_TOOL_CACHE\Python" -Directory | Where-Object Name -like '3.12.*' | Sort-Object { [version]$_.Name } | Select-Object -Last 1
+          if (-not $py) { throw "no preinstalled Python 3.12 under $env:RUNNER_TOOL_CACHE\Python" }
+          $dir = Join-Path $py.FullName 'x64'
+          (Join-Path $dir 'Scripts'), $dir | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          "MG_PYTHON3=$((Join-Path $dir 'python.exe') -replace '\\','/')" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          & (Join-Path $dir 'python.exe') --version
+      # Before Configure: sccache reads its folder once, when its server starts.
+      - name: Restore the compiler cache of the newest run on main
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: cmake -DMODE=restore "-DREPOSITORY=$env:GITHUB_REPOSITORY" -DNAME=compiler-cache-windows-release "-DDIR=$env:SCCACHE_DIR" "-DWORK=$env:RUNNER_TEMP/cache-in" -P cmake/ci_compiler_cache.cmake
+      - name: Download the shards' object files
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: compiler-cache-part-*
+          path: ${{ runner.temp }}/cache-parts
+      - name: Add the shards' object files to the compiler cache
+        shell: pwsh
+        run: cmake -DMODE=unpack "-DDIR=$env:SCCACHE_DIR" "-DFROM=$env:RUNNER_TEMP/cache-parts" -P cmake/ci_compiler_cache.cmake
+      - name: Configure
+        shell: pwsh
+        run: cmake --preset windows-msvc-ci-ninja "-DPython3_EXECUTABLE=$env:MG_PYTHON3"
+      # The step ends before the job's limit, so that the cache is kept for the next run also when the build takes too long.
       - name: Build Release
+        timeout-minutes: 200
         run: cmake --build --preset windows-msvc-ci-ninja-release -j 4
       - name: sccache statistics
         if: always()
         shell: pwsh
         run: sccache --show-stats
+      - name: Pack the compiler cache for the next run
+        if: always()
+        shell: pwsh
+        run: |
+          sccache --stop-server
+          cmake -DMODE=pack "-DDIR=$env:SCCACHE_DIR" "-DOUT=$env:RUNNER_TEMP/compiler-cache-windows-release.tar" -P cmake/ci_compiler_cache.cmake
+      - name: Keep the compiler cache for the next run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiler-cache-windows-release
+          path: ${{ runner.temp }}/compiler-cache-windows-release.tar
+          retention-days: 14
+          compression-level: 0
+          overwrite: true
+          if-no-files-found: ignore
       # The shards need the executables, CTestTestfile.cmake files, CMakeCache.txt and generated files, not the
       # objects, static libraries (1.2 GB) or precompiled headers. One uncompressed tar keeps the upload a single file
       # (about 0.4 GB).
@@ -186,6 +306,8 @@ jobs:
   # a test that needs another test's output must say so with FIXTURES_REQUIRED, not only DEPENDS.
   test:
     needs: build-release
+    # Without a condition a red compile shard would skip the tests, also after a green build.
+    if: ${{ !cancelled() && needs.build-release.result == 'success' }}
     # windows-2025 (C54): its UCRT gives the erfc results the committed oracle pins expect (tests/r6/stats/r7/pins);
     # on windows-2022 core.r7_stats_portable_math, core.r7_stats_power, core.r7_stats_python_rng and
     # governance.r6_stats_parity fail by one ulp. The executables come from the windows-2022 build job.
@@ -478,10 +600,14 @@ jobs:
   build-debug:
     runs-on: windows-2022
     timeout-minutes: 240  # run 51911835119 was cut off at 120, 17 steps before the end of the first of two builds (42 % cache hits)
+    # Read access to artifacts: the compiler cache of the newest run on main.
+    permissions:
+      contents: read
+      actions: read
     env:
       MIDIGENESIS_SCCACHE: 'ON'
-      SCCACHE_GHA_ENABLED: 'true'
-      SCCACHE_IGNORE_SERVER_IO_ERROR: '1'
+      SCCACHE_DIR: ${{ github.workspace }}/.sccache
+      SCCACHE_CACHE_SIZE: 3G  # one full set of object files is about 1 GB; the least recently used ones go first
       SCCACHE_VERSION: v0.20.1
       SCCACHE_ZIP_SHA256: ca500a01139e9af8d5f5a5e69b6a0dd941ed79ed3399a91cc35bba484fe732fa
     steps:
@@ -496,24 +622,6 @@ jobs:
           if ($got -ne $env:SCCACHE_ZIP_SHA256) { throw "sccache archive checksum mismatch: $got" }
           Expand-Archive -Path $zip -DestinationPath $env:RUNNER_TEMP -Force
           Join-Path $env:RUNNER_TEMP $name | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
-      - name: Expose the Actions cache service to sccache
-        uses: actions/github-script@v7
-        with:
-          script: |
-            for (const k of ['ACTIONS_RESULTS_URL', 'ACTIONS_CACHE_URL', 'ACTIONS_RUNTIME_TOKEN']) {
-              if (process.env[k]) core.exportVariable(k, process.env[k]);
-            }
-            core.exportVariable('ACTIONS_CACHE_SERVICE_V2', 'on');
-      - name: Probe the cache service (fall back to a local sccache cache when it is down)
-        shell: pwsh
-        run: |
-          sccache --start-server
-          if ($LASTEXITCODE -ne 0) {
-            Write-Host "::warning::Actions cache service unavailable for sccache; compiling with a local cache only"
-            sccache --stop-server 2>$null
-            "SCCACHE_GHA_ENABLED=false" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
-          }
-          exit 0
       - name: Install Qt 6.8 (MSVC x64, cached)
         uses: jurplel/install-qt-action@v4
         with:
@@ -528,9 +636,16 @@ jobs:
           cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | ForEach-Object {
             if ($_ -match '^([^=]+)=(.*)$') { "$($Matches[1])=$($Matches[2])" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV }
           }
+      # Before Configure: sccache reads its folder once, when its server starts.
+      - name: Restore the compiler cache of the newest run on main
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: cmake -DMODE=restore "-DREPOSITORY=$env:GITHUB_REPOSITORY" -DNAME=compiler-cache-windows-debug "-DDIR=$env:SCCACHE_DIR" "-DWORK=$env:RUNNER_TEMP/cache-in" -P cmake/ci_compiler_cache.cmake
       - name: Configure (Debug objects without debug information, so sccache can keep them small)
         run: cmake --preset windows-msvc-ci-ninja -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=
       - name: Build Debug (compile check; Debug tests are not run)
+        timeout-minutes: 185
         run: cmake --build --preset windows-msvc-ci-ninja-debug -j 4
       # Owner 2026-12-03: local gates no longer build the Debug core; CI keeps it as a compile check. C54: it runs here,
       # after the full Debug build, on the gates' Qt-free Ninja core preset through the same sccache (it was a separate
@@ -539,12 +654,29 @@ jobs:
         if: success() || failure()
         run: cmake --preset windows-msvc-ninja-core -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=
       - name: Build Debug core (compile check; core tests run on the Release core in local gates)
+        timeout-minutes: 35
         if: success() || failure()
         run: cmake --build --preset windows-msvc-ninja-core-debug -j 4
       - name: sccache statistics
         if: always()
         shell: pwsh
         run: sccache --show-stats
+      - name: Pack the compiler cache for the next run
+        if: always()
+        shell: pwsh
+        run: |
+          sccache --stop-server
+          cmake -DMODE=pack "-DDIR=$env:SCCACHE_DIR" "-DOUT=$env:RUNNER_TEMP/compiler-cache-windows-debug.tar" -P cmake/ci_compiler_cache.cmake
+      - name: Keep the compiler cache for the next run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiler-cache-windows-debug
+          path: ${{ runner.temp }}/compiler-cache-windows-debug.tar
+          retention-days: 14
+          compression-level: 0
+          overwrite: true
+          if-no-files-found: ignore
 
   # MG-1012 (F27-B, FB-013): byte reproducibility of the Release folder. Manual only (workflow_dispatch with
   # repro = true); never on push or pull request. Two clean builds of the same commit in two checkout folders of

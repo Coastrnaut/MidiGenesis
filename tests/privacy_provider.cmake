@@ -453,6 +453,16 @@ set_tests_properties(backlog.cap_0091.ac02_timeout_never_replays PROPERTIES
 set_tests_properties(backlog.cap_0091.ac03_integer_accounting_matches PROPERTIES
                      PASS_REGULAR_EXPRESSION "keyring_carryover_check: OK ac03" TIMEOUT 300)
 
+# MG-1355 (SC-004): the shipped probe, watched from outside: no connection, no listener and no second program; the watcher
+# itself is proven on a planted command that does start a program.
+if(TARGET midigenesis_ws AND TARGET mg_repo_check)
+    add_test(NAME backlog.cap_0069.sc004_propose_fuzz_offline
+             COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                     "-DROOT=${PROJECT_SOURCE_DIR}" -P "${CMAKE_CURRENT_LIST_DIR}/core_standalone/lab_propose_fuzz_offline.cmake")
+    set_tests_properties(backlog.cap_0069.sc004_propose_fuzz_offline PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
 # MG-1315 (CAP-0029 AC-1): a song opened from a synchronised folder or a network share is warned about once per song per
 # studio session, naming File > Export Portable Archive...; the place is judged by the new-song location check's rules.
 mg_test_program(mg_core_tests synced_open_notice_check core_standalone/synced_open_notice_check.cpp)

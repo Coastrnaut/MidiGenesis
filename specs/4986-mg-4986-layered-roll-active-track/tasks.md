@@ -28,7 +28,7 @@ under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4986/`. Starts after MG-4519's T0
 ## Phase 5: Polish
 
 - [x] T009 (`closeout/converge-small-g14.md` at df291d4928, from the product run of gate 12) Run the GUI tests of the area (`-R "test_mg4986|test_mg4519|test_mg4489|record|regenerate|hook|extension|private|merge"`) and `ctest --preset agent-ninja-product` through the test token, offscreen; logs `mg-4986/targeted.log`, `mg-4986/product.log`. Log needed: these two were never kept; test-product.log of MG-1807 run 20261228T161514Z (gate 12, c7e3200f22) is the product run and holds the tests of the area. Open until a reader has confirmed it there
-- [ ] T010 Run /speckit-converge through the Skill tool (no new person-visible text; say so in converge.md)
+- [x] T010 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: converge.md) Run /speckit-converge through the Skill tool (no new person-visible text; say so in converge.md)
 - [x] T011 (`closeout/converge-small-g14.md` at df291d4928, by its row) Renew the generated lists (tests/test-audit.tsv) in a separate last commit for the part; log `mg-4986/lists.log`. That log was never kept. Proof (ruling 491): the row of test_mg4986_front_roll_track in tests/test-audit.tsv at the gated commit (AUDIT-06212 at c7e3200f22), checked by a reader. Open until a reader has confirmed it
 
 ## Dependencies

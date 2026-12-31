@@ -10,6 +10,7 @@
 ## Phase 2: Foundational
 
 - [ ] T002 Make the body of `CliStudioRoute::storedUsageHold` (src/qt/cli_studio_route.cpp:1060-1092) a shared free function over a usage folder and login key, declared in include/midigenesis/qt/cli_studio_route.h; the member calls it; existing studio-route tests unchanged
+  Answer (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, list E, read at cd0451833d; box left open for a re-read): Done without a free function: `CliStudioRoute::storedUsageHold` stays the one reader, and every route asks it.
 
 ## Phase 3: User Story 1 - A hold set during a batch stops the next song (P1)
 
@@ -39,8 +40,8 @@ MVP: US1 on the command line. US2 brings the studio onto the same reader. Lands 
 
 ## Phase 6: Convergence
 
-- [ ] T012 Ask the login usage hold for every song right before Claude Code starts, after its program check, with --auto-usage and typed figures alike (factory_run.cpp:1100 asks it only for typed figures today), keeping the earlier check and its stop/pause mapping, per FR-001, FR-002, FR-003, FR-007 (missing)
-- [ ] T013 Install one shared hold function in factory run, rerun and interleave on the command line (factory_host.cpp, factory_batch_cli.cpp) and in the studio Run page route facts (studio_shell.cpp), per FR-004, SC-003 (missing)
+- [x] T012 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: factory_cli_route.cpp:61-67; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: cli.factory_hold_before_start no. 4431 Passed) Ask the login usage hold for every song right before Claude Code starts, after its program check, with --auto-usage and typed figures alike (factory_run.cpp:1100 asks it only for typed figures today), keeping the earlier check and its stop/pause mapping, per FR-001, FR-002, FR-003, FR-007 (missing)
+- [x] T013 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: factory_host.cpp:112-114, studio_shell.cpp:1187, factory_ask_view.cpp:612) Install one shared hold function in factory run, rerun and interleave on the command line (factory_host.cpp, factory_batch_cli.cpp) and in the studio Run page route facts (studio_shell.cpp), per FR-004, SC-003 (missing)
 - [ ] T014 Register cli.factory_hold_before_start (mark after cell 1, mark during the program check, unreadable state) and gui.factory_run_page_hold, per SC-001, SC-002, SC-003 (missing)
 - [ ] T015 Update the sentence at docs/cli/README.md:1016 and add docs.factory_hold_before_start_text, per FR-008 (missing)
 

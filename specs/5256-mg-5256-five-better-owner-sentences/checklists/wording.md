@@ -35,5 +35,5 @@
 
 ## Dependencies & Assumptions
 
-- [ ] CHK013 - Is the owner's approval named, with where it is kept? [Assumption, Spec §Assumptions]
+- [x] CHK013 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: spec.md:9 and :101 name owner-yes-wording-1.txt) - Is the owner's approval named, with where it is kept? [Assumption, Spec §Assumptions]
 - [x] CHK014 - Is it said that the tests send nothing? [Coverage, Spec §FR-005]

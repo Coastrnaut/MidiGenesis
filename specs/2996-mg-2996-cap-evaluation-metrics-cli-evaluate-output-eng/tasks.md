@@ -51,3 +51,10 @@ MVP = MG-2996a (US1). Then MG-2996b. The CHART metric part waits for a research 
 ## Gate 4c review (2026-12-25)
 
 - T008 open: the 200-bar --trace timing case (under 50 ms) is still not written in tests/cli/studio_analyze_trace.cmake.
+
+As built (2026-12-31, branch fix/night-small-1), for the reader of T008: the 200-bar case is mode `timing` of
+tests/core_standalone/lead_repetition_trace_check.cpp (backlog.mg_2996.sc005_trace_time), not a mode of
+studio_analyze_trace.cmake. Two whole runs of the program (1.6 s each) differed by -74 to +157 ms with an older build, so a
+limit of 50 ms can't be judged from outside. The check times the added steps in one process; the join of notes to rows is
+written again in the check, because the program's own one (traceRoots in src/cli/studio/studio_album_export.cpp) is private to
+that file. Compiled for syntax only; not built or run yet. The ledger says not to record this feature (research, 2026-12-26).

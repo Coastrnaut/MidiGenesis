@@ -322,6 +322,7 @@ public:
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;  // never throws
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
     const std::optional<ProviderAttemptId>& lastAttempt() const { return last_; }
     // MG-4969: as BudgetedProvider::expectNamedModel; an answer without a name then keeps its reservation.
     void expectNamedModel(bool named) { expectName_ = named; }

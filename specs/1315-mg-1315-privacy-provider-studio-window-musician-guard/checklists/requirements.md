@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows — repeat open, different song, local, share, classic, planted, new session
-- [x] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria (opened again 2026-12-31: it was ticked without a source, and SC-003 needs the planted repeated warning, which has not run)
 - [x] No implementation details leak into specification
 
 ## Notes

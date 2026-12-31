@@ -290,8 +290,10 @@ All three are on by default, change no compiled output and can be turned off at 
   (default off, the cache variable and the environment variable, absent program, Visual Studio). It also checks that
   the configured tree has no compiler launcher and no MSBuild `Directory.Build.props` unless the cache is active.
   CI is the only place that downloads sccache. It uses the `windows-msvc-ci-ninja` presets (Ninja Multi-Config,
-  configured inside a `vcvars64` developer environment) with a pinned, checksum-verified sccache and the GitHub
-  Actions cache; see [Regression and CI](#regression-and-ci). The same presets work locally from a Developer
+  configured inside a `vcvars64` developer environment) with a pinned, checksum-verified sccache. Its
+  cache folder travels from run to run as an artifact (`cmake/ci_compiler_cache.cmake`). A Windows run is estimated
+  at about 2 h 45 min without that cache and 1 h 25 min to 2 h with it; no run has shown this yet. See
+  [Regression and CI](#regression-and-ci). The same presets work locally from a Developer
   PowerShell if you install sccache yourself.
 - **Qt code generation only where needed**. `qt_standard_project_setup()` turns `AUTOMOC` and `AUTOUIC` on everywhere.
   With the Visual Studio generators, every target that has them also gets two helper projects
@@ -429,7 +431,8 @@ cmake -DACTION=builds -DDELETE=ON -P cmake/agent_slot.cmake    # remove the tree
 
 A build tree goes when the branch of its work folder is merged into main and nobody used it for 2 hours, or when nobody
 used it for 3 days (`-DMERGED_HOURS=2`, `-DIDLE_HOURS=72`, `-DBASE=main`). These stay: a tree whose work folder has
-changed or unknown files or an unfinished merge, holds a build token, or has a program of the tree running; the main
+changed or unknown files or an unfinished merge, holds a build token, or has a program of the tree running; a tree with
+songs that someone put there by hand, outside the folders the tests write (its line says "holds songs:" and names them); the main
 checkout, the folder the command runs in, folders locked in Git, and folders with a protected name (listed at the top of
 `cmake/idle_builds.cmake`; `-DPROTECT=name1,name2` adds more). An entry inside a tree with a protected name is neither
 opened nor removed; the line then says how many such entries keep the folder. Only build trees are removed, never a work

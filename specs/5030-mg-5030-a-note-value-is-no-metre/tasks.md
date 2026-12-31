@@ -29,7 +29,7 @@ None: reading number 4 comes with MG-4310 (its T002, T003).
 ## Phase 5: Polish
 
 - [ ] T004 Planted fault: leave out the question to `oneBeatMetreAt` in src/ai/ai.cpp; `core.metre_words_read` and `cli.metre_words` must turn red; note the log in plan.md "Results"
-- [ ] T005 Run `metre_words|prompt_` and note the log in plan.md
+- [x] T005 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, last section, sha256 6197395896, read at 2a09e6ba67: plan.md "Results" names the log, the count of 65 is right) Run `metre_words|prompt_` and note the log in plan.md
 
 ## Dependencies
 

@@ -60,8 +60,10 @@ A task is ticked only when a test result or a named record shows it.
   (FR-009, FR-015)
 - [x] T017 Run core.factory_run, core.factory_seam_damage, core.factory_interleave, cli.factory_from_cell and cli.factory_cli_route on the final commit
 - [X] T018 Run the product guards (`ctest --preset agent-ninja-product`), or name the gate run that did (reader tick00, 2026-12-24: gate 2, MG-1807 run 20261224T082002Z, .autonomy/evidence/MG-1807/20261224T082002Z/test-product.log, 100% passed)
-- [ ] T019 Research repeats its test with the finished build (SC-006, AC-5). Outside the repository; stays open until research has reported. Until then no check
+- [x] T019 (moved to MG-5384, ruling 582; not done here. Independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-low-2-fixed-1231.md, section MG-4251, sha256 77b62974d6, and reads-low-3-fixed-1231.md, parts 2 and 4, sha256 70e3f89516) Research repeats its test with the finished build (SC-006, AC-5). Outside the repository; stays open until research has reported. Until then no check
   holds by default (FR-015)
+  Carried by **MG-5384** (lead ruling 582, 2026-12-31; pending, predecessor MG-4251): research's repeat, its limits and the decision whether a check
+  holds by default. Until then no check holds a song unless the plan names it, which is what AC-5 of the ledger says now.
 
 ## Dependencies
 

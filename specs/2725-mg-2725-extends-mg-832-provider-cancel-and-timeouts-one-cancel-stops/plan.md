@@ -139,3 +139,7 @@ Gaps to carry (new ids): cancel observed inside a round's evaluation, so a stopp
 Prepared T016 (final run, after the next build): build mg_core_tests and mg_studio_cli targets, then run
 `^(backlog\.r8_452\.ac0[1-3]|cli\.r8_452_budget_verify|core\.(durable_critique_standalone|r6_cancel_is_per_request|r6_role_late_answer_kept|provider_budget_standalone)|governance\.(interface_index|r6_test_honesty))$`,
 fill the counts here, then converge again.
+
+## Results
+
+Results: backlog.r8_452.ac01 to ac03 (nos. 6221 to 6223) and cli.r8_452_budget_verify (4489) passed in gate 32 (cd0451833d). (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log; boxes left open for a re-read)

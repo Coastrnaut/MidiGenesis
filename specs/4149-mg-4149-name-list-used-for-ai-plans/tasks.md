@@ -70,4 +70,4 @@ T001 to T004 come first. US1 comes next. US2 and US3 use the reading place of US
 
 ## Phase 9: Convergence
 
-- [ ] T025 Hand the name list to `planByOutline` (src/orchestration/long_plan.cpp) from a product caller of the plan made in several steps, or record that no product entry point makes such a plan, per FR-010 (partial)
+- [x] T025 (independent reader: yes, the record this line asks for is in converge.md:26 and :35, and planByOutline still has no caller in src/; C:/GIT/MidiGenesis-tmp/closeout/reads-nightB4.md, block 3, kept as reads-nightB4-fixed-1230b.md, sha256 b6de9111fb, read at cd0451833d) Hand the name list to `planByOutline` (src/orchestration/long_plan.cpp) from a product caller of the plan made in several steps, or record that no product entry point makes such a plan, per FR-010 (partial)

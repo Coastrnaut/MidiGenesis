@@ -23,7 +23,7 @@
 - [x] T003 (`closeout/boxes-gate12.md` at 6ce317f03b; backlog.mg_4147.ac01 green in gate 11, MG-1807 run 20261228T052659Z) [US1] Test resumedAnswerNotStored (stored later; stored later when the song has moved on) with a song that refuses the session's drafts, in tests/gui/test_mg4147_approval_draft.cpp (SC-001, SC-002)
 - [x] T004 (`closeout/boxes-gate12.md` at 6ce317f03b; backlog.mg_4147.ac01 green in gate 11, MG-1807 run 20261228T052659Z) [US1] `persist` looks at every waiting change, drops a draft that doesn't stand for it, and stores the new one on the run's version, in src/gui/composer_session.cpp (FR-002, FR-003, FR-004)
 - [x] T005 (`closeout/boxes-gate12.md` at 6ce317f03b; backlog.mg_4147.ac01 green in gate 11, MG-1807 run 20261228T052659Z) [US1] `keepAnswerNow` drops the older entry before it stores the new draft, in src/gui/composer_session.cpp (FR-002)
-- [ ] T006 [US1] The draft stored after a run keeps id, role, summary, status and the limit mark, in src/gui/composer_session.cpp (FR-006)
+- [x] T006 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: composer_session.cpp:94, 1559, 2145-2168, 2359; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 1925, 2358-2360, 5709 Passed) The draft stored after a run keeps id, role, summary, status and the limit mark, in src/gui/composer_session.cpp (FR-006)
 
 ## Phase 4: User Story 2 - The record of an approval names the right draft or none (P2)
 

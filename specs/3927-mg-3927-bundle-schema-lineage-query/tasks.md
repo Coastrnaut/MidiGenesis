@@ -14,7 +14,7 @@
 
 - [ ] T004 Build mg_core_tests, mg_evidence, midigenesis and midigenesis_studio_core through the build token (-j 5)
 - [ ] T005 Run `evidence.bundle_schema_shapes`, `evidence.r7_bundle`, `governance.r6_bundle_(canonical|verify|volatile_split)` and `ai.untrusted_text_boundary` (the other reader of record-schemas.json) through the test token; all pass
-- [ ] T006 Run /speckit-converge against spec.md and record the result in this file
+- [x] T006 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB4.md, sha256 96d7854de8, read at cd0451833d: converge.md is there) Run /speckit-converge against spec.md and record the result in this file
 
 ## Dependencies
 

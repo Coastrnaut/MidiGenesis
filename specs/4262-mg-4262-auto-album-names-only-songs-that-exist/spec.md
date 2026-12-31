@@ -157,8 +157,9 @@ can write it, so it is silent; or another engine wrote it. They want to read tha
 
 - **SC-001**: In 100% of the tested album runs, every song named in the reply and in the saved album exists.
 - **SC-002**: A text with a mistake is reported before any song is made, and the workspace has the same bytes before and after.
-- **SC-003**: Each of the four commands and the album loop panel report the silent part of the test text; each of these tests fails on the program
-  of before.
+- **SC-003**: Each of the four commands and the album loop panel report the silent part of the test text; the tests of the four commands fail on the
+  program of before. Amended 2026-12-31 (ruling 591): the panel's test can't be shown red on it, because it uses a text function that came with
+  this feature. Its fault is shown by the plants of T016 (panel-silent, panel-raw-word).
 - **SC-004**: With good texts, the replies and songs compared in the tests are equal to those of before, apart from times, random identifiers
   and the number of FR-009.
 

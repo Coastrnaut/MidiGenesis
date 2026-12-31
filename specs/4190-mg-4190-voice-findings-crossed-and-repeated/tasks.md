@@ -8,7 +8,7 @@ C:/GIT/MidiGenesis-tmp/spec-handover/planted-4190-<name>.patch, applied to a cle
 
 ## Phase 1: Setup
 
-- [ ] T001 Before any change, run the existing voice and theory tests on a clean build and save their output (core.r6_theory_voice_consistency, the theory CLI tests of tests/r6/theory/cli, voice_details_check, semantic_merge_check) as the before-state for FR-008 and SC-003
+- [x] T001 (replaced, not run: research's note of 2026-12-25 in the ledger replaces it by the comparison of the committed expectations, see T020's note; independent reader C:/GIT/MidiGenesis-tmp/closeout/reads-night-2.md section 31; accepted by the lead 2026-12-31) Before any change, run the existing voice and theory tests on a clean build and save their output (core.r6_theory_voice_consistency, the theory CLI tests of tests/r6/theory/cli, voice_details_check, semantic_merge_check) as the before-state for FR-008 and SC-003
 
 ## Phase 2: Foundational (counted places in the report)
 
@@ -40,12 +40,12 @@ C:/GIT/MidiGenesis-tmp/spec-handover/planted-4190-<name>.patch, applied to a cle
 
 - [x] T011 [US3] tests/r6/theory/voice/voice_consistency_check.cpp: the invariant counts findings plus counted places per metric; the baseline tests/r6/theory/voice/voice_metrics_baseline.json is not rewritten. Planted fault planted-4190-drop.patch (metric_voice_findings.cpp): counted places are dropped (not kept); the check fails (AC-4) (gate 4c review 2026-12-25: tests/r6/theory/voice/voice_consistency_check.cpp:7, :81-82 count findings plus counted places; core.r6_theory_voice_consistency passed in gate 4c)
 - [X] T012 [US3] core check (same file as T006): song (b) (no counted places) gives reportToJson without a "counted" key and equal to the reading written by the T001 build for the same song (FR-007); every song of voice_consistency_check keeps its observation counts from the T001 before-state; register backlog.mg_4190.ac04_values_kept -> done: backlog.mg_4190.ac04_values_kept passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
-- [ ] T013 [US3] Run the theory CLI tests and the readers' tests of the plan table; list every golden or expectation that changes, with song, rule and place, in the commit (regenerate goldens only with the test's UPDATE=1 writer); stop and report if a hash-frozen fixture would change (research R4)
+- [x] T013 (gate 37, run 20261231T091106Z at 68740bde79, test-product.log: core.r6_theory_voice_consistency no. 154, core.voice_details no. 166, core.r6_semantic_merge no. 177 Passed; the list of changed expectations is replaced by research's comparison of 2026-12-25: none changed for MG-4190; independent reader C:/GIT/MidiGenesis-tmp/closeout/reads-night-2.md section 31; accepted by the lead 2026-12-31) [US3] Run the theory CLI tests and the readers' tests of the plan table; list every golden or expectation that changes, with song, rule and place, in the commit (regenerate goldens only with the test's UPDATE=1 writer); stop and report if a hash-frozen fixture would change (research R4)
 
 ## Phase 6: Polish
 
 - [x] T014 docs/cli/README.md: the theory check row names the `counted` list (the text output prints the result document); src/cli/studio/studio_theory.cpp drops counted places of rules not selected by --rules, as it drops findings (gate 4c review 2026-12-25: docs/cli/README.md:4045 names the counted list; src/cli/studio/studio_theory.cpp:291-293 drops counted places of unselected rules; backlog.mg_4190.ac01_theory_check passed in gate 4c)
-- [ ] T015 Build only the targets (mg_core_tests mg_qt_tests midigenesis_ws), run `^backlog\.mg_4190\.` and the plan table's tests; apply each patch once (planted-4190-cross, -held, -repeat, -drop) and record the failing tests
+- [x] T015 (gate 32, run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4: backlog.mg_4190.* no. 153 to 156 and 4461 to 4465 and cli.r6_theory_check no. 4171 Passed; the four patches red in C:/GIT/MidiGenesis-tmp/spec-handover/g6-plants-run-2026-12-24, cross round1-test.log, held round 3, repeat round 4, drop round 9; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB4.md, block 4, kept as reads-nightB4-fixed-1230b.md, sha256 b6de9111fb) Build only the targets (mg_core_tests mg_qt_tests midigenesis_ws), run `^backlog\.mg_4190\.` and the plan table's tests; apply each patch once (planted-4190-cross, -held, -repeat, -drop) and record the failing tests
 
 ## Phase 7: Reader II (2026-12-23)
 
@@ -69,7 +69,12 @@ US1 first (the reported fault with the planted song), then US2, then US3's invar
 ## Phase 8: Convergence
 
 - [x] T019 Apply each planted fault once (crossing not told apart, held note taken for a parallel, repeat judged by the next note, counted places dropped) to src/analysis/metric_voice_findings.cpp, record which backlog.mg_4190.* tests fail with a log path, and commit the patches or their text where quickstart.md names them (no planted-4190-*.patch file exists in the tree) per SC-005, FR-009, US1/AC4, US2/AC4 (partial)
-- [ ] T020 Replace T001's "before any change" baseline, which can no longer be taken (the change is on main since 336579c95f), by running the T001 tests on the commit before the MG-4190 merge in a gate worktree, so that T013 can list every changed golden, per plan: reader table (partial)
+- [x] T020 (replaced, not run: done by comparing the committed expectations, research's note of 2026-12-25 in the ledger; independent reader C:/GIT/MidiGenesis-tmp/closeout/reads-night-2.md section 31; accepted by the lead 2026-12-31) Replace T001's "before any change" baseline, which can no longer be taken (the change is on main since 336579c95f), by running the T001 tests on the commit before the MG-4190 merge in a gate worktree, so that T013 can list every changed golden, per plan: reader table (partial)
+  Note for T001, T013 and T020 (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB4.md, sha256 96d7854de8, read at cd0451833d; boxes left open for a re-read): Done by comparing the committed expectations before the code (1b9fc760c9) and after it, without a run: no golden and no baseline value changed for MG-4190; voice_consistency_check.cpp and voice_details_check.cpp now count findings plus counted places.
+
+- T001, T013 and T020 (2026-12-30): done by comparing the committed expectations before the code (1b9fc760c9) and after it, without a run:
+  no golden and no baseline value changed for MG-4190; voice_consistency_check.cpp and voice_details_check.cpp now count findings plus counted
+  places. The one golden that differs today, main-01.check.json, was changed by 04c86df69d (MG-4191).
 
 ## Gate 4c review (2026-12-25)
 

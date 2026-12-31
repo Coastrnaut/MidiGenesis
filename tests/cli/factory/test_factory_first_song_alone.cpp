@@ -149,6 +149,7 @@ MG_TEST_MAIN_ARGS(factory_first_song_alone, int argc, char** argv) {
         QProcess p;
         p.setProcessEnvironment(environment(figures(89, 89, 5000)));
         p.start(ws, f.args);
+        check(p.waitForStarted(30000), "killed: the program starts");  // off Windows state() says "starting" until the test looks
         QElapsedTimer t;
         t.start();
         const auto waits = [&] { return QFileInfo::exists(attempt(f, 1) + "/record.json") && read(f.run + "/events.log").contains("\tusage_wait_own\t"); };

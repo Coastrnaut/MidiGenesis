@@ -8,7 +8,7 @@
 touched areas: the MGL suite (src/mgl/fixits.cpp changed) and `ctest --preset agent-ninja-product` (tests/ and CMake change).
 
 **Planted faults** (run once each, record the failing case in research.md, revert):
-- F1: src/mgl/lexer.cpp counts `\r` as a column → case diagnostics fails (columns differ on CRLF).
+- F1: src/mgl/lexer.cpp counts `\r` as a column (no visible effect: the LF of the same line break sets the column back, see T011).
 - F2: `lineStart` in src/mgl/fixits.cpp counts only `\n` again → case fixes fails on the CR-only form.
 - F3: `fixUnclosed` inserts `"}\n"` into a CRLF file → case fix_line_ending fails.
 
@@ -54,8 +54,12 @@ touched areas: the MGL suite (src/mgl/fixits.cpp changed) and `ctest --preset ag
 
 ## Phase 5: Polish
 
-- [ ] T011 Run the existing fix tests (`mgl\.fix_.*`, `cli\.r6_mgl_validate_fix_json`) and the version corpus to show LF
+- [x] T011 (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-low-6.fixed-705ae3b724.md, sha256 705ae3b724, MG-1979 row of part 2, read at 0b51f0c4cf; gate 38, run 20261231T112840Z at 61ca852466, C:/GIT/MidiGenesis-tmp/evidence-backup-g38/test-product.log, sha256 29e855712c: mgl.crlf_compile_equal no. 5416, mgl.fix_* no. 5212 and 5214 to 5217, cli.r6_mgl_validate_fix_json no. 4220, core.r6_mgl_version_corpus no. 429 Passed; plants: plant-MG-1979-n041.log, plant-MG-1979-n042.log, plant-MG-1979-F3-new-case-2.log) Run the existing fix tests (`mgl\.fix_.*`, `cli\.r6_mgl_validate_fix_json`) and the version corpus to show LF
   results unchanged (SC-003); planted faults F1-F3, recorded and reverted
+  Amended 2026-12-31: F1 can't be seen. The LF of the same line break sets the column back before anything reads it
+  (C:/GIT/MidiGenesis-tmp/closeout/plants-results.md, note 2; plant-MG-1979-n041.log). So no case fails, and none is missing. F2 was red in
+  mgl.crlf_compile_equal (plant-MG-1979-n042.log), F3 with its new case (plant-MG-1979-F3-new-case-2.log); these two are the proof. Not shown by a
+  planted fault: that the diagnostics case notices a wrong column after a lone CR. The proposal F1b would show it and waits for the owner.
 - [X] T012 Run the feature regex and touched-area tests through the test token (reader tick02, 2026-12-24: gate 2 test-product.log, mgl.crlf_compile_equal, mgl.fix_*, cli.r6_mgl_validate_fix_json, core.r6_mgl_version_corpus Passed)
 
 ## Dependencies

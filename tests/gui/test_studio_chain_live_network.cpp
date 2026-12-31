@@ -263,6 +263,7 @@ private slots:
         for (const QByteArray& method : {QByteArray("POST"), QByteArray("GET")}) {
             QTemporaryDir d;
             MockHttpServer lm;
+            lm.listenAlsoOnIpv6Loopback();  // the URL names "localhost", which macOS may try as ::1 first (MG-2876)
             lm.body = chatReply("mock reply");
             const QString file = d.filePath("settings.ini");
             storeSettings(file, int(lm.server.serverPort()), qt::NetworkMode::LocalOnly);

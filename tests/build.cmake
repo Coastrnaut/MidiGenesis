@@ -40,6 +40,12 @@ add_test(NAME build.ci_signal_policy
          COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_ci_signal_policy"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ci_signal_policy_test.cmake")
 set_tests_properties(build.ci_signal_policy PROPERTIES PASS_REGULAR_EXPRESSION "ci_signal_policy: OK" TIMEOUT 120)
+# The Windows CI compiler cache (cmake/ci_compiler_cache.cmake): which artifact is taken, what is packed, which object files a
+# shard compiles. Made-up data only; the part with the shards needs a Ninja build.
+add_test(NAME build.ci_compiler_cache
+         COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_ci_compiler_cache" "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ci_compiler_cache_test.cmake")
+set_tests_properties(build.ci_compiler_cache PROPERTIES PASS_REGULAR_EXPRESSION "ci_compiler_cache: OK" TIMEOUT 120)
 # MG-1012 (the refactor plan F27-B): release-folder manifest tool (cmake/repro_manifest.cmake) on planted folders, the committed
 # bin-root manifest and the reproducible-paths option's source declaration
 # (specs/1012-mg-1012-byte-equal-release-folder-manifest/contracts/repro-manifest.md). Never reads out/r6-evidence.

@@ -52,7 +52,7 @@ description: "Task list for MG-3608 audibility receipts (implemented and gated; 
 
 - [X] T018 [P] Mark the audibility commands `cli_only` in tests/cli/studio/parity/parity-map.json and document them in docs/cli/README.md (regenerated CLI reference under tests/resources/generated/reference/cli/)
 - [X] T019 Confirm the analysis is Qt-free and offline (no Qt or network include in src/analysis/audibility.cpp) per FR-009
-- [ ] T020 Run `analysis.audibility_*` and `cli.audibility` in the Release suite per quickstart.md
+- [x] T020 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB4.md, sha256 96d7854de8, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: analysis.audibility_* nos. 5444-5451, cli.audibility no. 4409 Passed) Run `analysis.audibility_*` and `cli.audibility` in the Release suite per quickstart.md
 - [ ] T021 SC-005: reproduce `unavailable` for the four private calibration floor readings locally and report it (owner-side evidence; nothing committed)
 
 ## Dependencies

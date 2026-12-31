@@ -44,7 +44,7 @@ touched areas: MGL, CLI and MCP suites (src/mgl changes reach CLI `--lint` and M
 - [X] T011 Case timing: lint with engine cells on the four fixtures stays within 2 s of the same lint with `classifyRefusals` forced off (reader tick01, 2026-12-24: lint_engine_limits_context_check.cpp:153-154; mgl.lint_engine_limits_in_context Passed)
 - [X] T012 Update tests that pin `lint.engine.precondition` JSON (core.mgl_lint_engine_preconditions, cli.mgl_lint_engine_cells) only where they compare whole objects, adding the `cause` key (reader tick01, 2026-12-24: core.mgl_lint_engine_preconditions, cli.mgl_lint_engine_cells Passed)
 - [ ] T013 Run core.r6_mgl_version_corpus (lint error counts unchanged, SC-002) and planted faults F1-F3; record and revert
-- [ ] T014 Run the feature regex and touched-area tests through the test token
+- [x] T014 (gate 32, run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4: mgl.lint_engine_limits_in_context no. 5391 and its neighbours Passed; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, block 2, kept as reads-nightB3-fixed-1230.md, sha256 fd8a6bc80f) Run the feature regex and touched-area tests through the test token
 
 ## Dependencies
 

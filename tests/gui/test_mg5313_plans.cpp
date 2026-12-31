@@ -119,7 +119,8 @@ struct Page {
 
     explicit Page(std::vector<ai::StructuredResponse> replies = std::vector<ai::StructuredResponse>(60, answer(planText()))) : mock(scripted(std::move(replies))) {
         open();
-        if (!w->document()->setComposition(mgtest::modeSong(), "seed")) qFatal("the song was not stored");
+        // An edit is stored half a second or more after it was made; stored here, so that its version isn't added in the middle of a test.
+        if (!w->document()->setComposition(mgtest::modeSong(), "seed") || !w->document()->flushAutosave()) qFatal("the song was not stored");
         composer::SongBrief b;
         b.prompt = "A warm evening song.";
         b.tempo = 96;

@@ -86,6 +86,7 @@ public:
     StructuredResponse send(const StructuredRequest& req) override;  // never throws, never retries, never sleeps
     void cancel() override { inner_->cancel(); cancelled_ = true; }
     void resetCancel() override { inner_->resetCancel(); cancelled_ = false; }  // MG-832
+    bool sharesTrackNames() const override { return inner_->sharesTrackNames(); }
 
     int counted() const { return counted_; }
     const std::vector<FaultRecord>& records() const { return records_; }

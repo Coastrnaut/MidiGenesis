@@ -8,7 +8,7 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is every way of changing a roll's track listed and placed as "follows" or "keeps its own rule" (Alt+Up/Down, Alt+Left/Right, finding, Tracks panel, timelines, song open, other paths that set the roll's track)? [Completeness, Spec §FR-001, §FR-005, §FR-006, Contract §3]
+- [x] CHK001 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d) - Is every way of changing a roll's track listed and placed as "follows" or "keeps its own rule" (Alt+Up/Down, Alt+Left/Right, finding, Tracks panel, timelines, song open, other paths that set the roll's track)? [Completeness, Spec §FR-001, §FR-005, §FR-006, Contract §3]
 - [x] CHK002 - Are all three places that must agree (timeline mark, Tracks panel row, inspector fields and buttons) named for both rolls? [Completeness, Spec §FR-002]
 - [x] CHK003 - Is every inspector action that acts on "the track" named (Set instrument, Rename, Lock, and any other track field)? [Completeness, Spec §FR-002]
 
@@ -16,7 +16,7 @@
 
 - [x] CHK004 - Is the selection rule stated as a complete table (none, selected, unselected, the same track)? [Clarity, Spec §FR-003, §FR-004, data-model]
 - [x] CHK005 - Is "before the next event" defined well enough for a test to read all three places? [Clarity, Clarifications]
-- [ ] CHK006 - Is "the roll's own rule" for selected notes referenced to a place where that rule is written? [Clarity, Spec §FR-004]
+- [x] CHK006 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d) - Is "the roll's own rule" for selected notes referenced to a place where that rule is written? [Clarity, Spec §FR-004]
 
 ## Requirement Consistency
 

@@ -9,7 +9,10 @@ foreach(case "0|${ROOT}/docs/guides/engines.md|" "6|${ROOT}/tests/cli/aliases_pa
     list(GET case 1 page)
     list(GET case 2 word)
     execute_process(COMMAND "${EXE}" aliases --check-page "${page}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
-    string(FIND "${err}" "${word}" at)
+    set(at 0)
+    if(NOT word STREQUAL "")  # with no word there is nothing to look for; string(FIND) of an empty one gave -1 on CI
+        string(FIND "${err}" "${word}" at)
+    endif()
     if(NOT rc STREQUAL want OR at EQUAL -1)
         message(FATAL_ERROR "${page}: exit ${rc}, expected ${want} with '${word}': ${out}${err}")
     endif()

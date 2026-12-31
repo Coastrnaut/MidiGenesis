@@ -31,11 +31,15 @@ step's commit and log the result (research §116); a failing or not-run test blo
 1. the X06 candidate commit, before T6;
 2. the final binary's commit, before the 400 USD study's H2 hash;
 3. before the RP-222 reproduction;
-4. before the rc.2 tag.
+4. before the rc.2 tag;
+5. before every later release candidate. The attack test of E34 (`research.r6_e34`) must be among the tests that ran and passed (MG-4317, FR-012).
 
 Run it in a gate with `-DGATE_EXTENDED=ON` (step test-extended, logged in the run's evidence folder) or directly with
 `ctest --preset windows-msvc-tier-extended` (Ninja build: `windows-msvc-ninja-tier-extended`), saving the log with the
 commit id.
+
+Before every release candidate, also run the tests that the usual gate leaves out (labels `full` and `registered_run`): add the step test-release, or
+run `ctest --preset windows-msvc-ninja-release`. That preset leaves out the extended tier, so both runs are needed.
 
 ## Areas
 

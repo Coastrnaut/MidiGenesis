@@ -30,7 +30,7 @@
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK014 - Is each difference class of the parity comparison matched by a counted negative in the success criteria? [Measurability, Spec §SC-003, §SC-006] (reader ae11, 2026-12-23: wrong, SC-003 counted 7 of 10 classes; repaired to 10 of 10, negatives N13 and N14 written (T020); for a second look)
+- [x] CHK014 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: SC-003 counts 10 of 10; N13 and N14 in tests/governance/gate_family_parity_test.cmake:233-237) - Is each difference class of the parity comparison matched by a counted negative in the success criteria? [Measurability, Spec §SC-003, §SC-006] (reader ae11, 2026-12-23: wrong, SC-003 counted 7 of 10 classes; repaired to 10 of 10, negatives N13 and N14 written (T020); for a second look)
 - [x] CHK015 - Are the report's verdict lines and exit codes specified so a script can read the result? [Measurability, Contracts §family-parity-cli]
 
 ## Scenario & Edge Case Coverage

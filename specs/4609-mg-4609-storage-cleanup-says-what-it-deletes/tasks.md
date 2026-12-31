@@ -4,7 +4,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 List here the hits for "nothing is ever deleted" and "Versions are not removed" in docs/guides and docs/cli/README.md, as a
+- [x] T001 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: the hits stand in the task) List here the hits for "nothing is ever deleted" and "Versions are not removed" in docs/guides and docs/cli/README.md, as a
   starting list only (read at the copy's commit: docs/guides/professional.md:146, :164, :1037, :1117); the T002 scan is the check
   that counts (FR-002)
 

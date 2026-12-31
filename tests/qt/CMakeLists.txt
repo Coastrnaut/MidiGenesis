@@ -1274,6 +1274,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0570.ac01_back_forward_view_history COMMAND mg_studio_tests test_view_history)
     set_tests_properties(backlog.cap_0570.ac01_back_forward_view_history PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3122 (RR05-0014): bar 12, then bar 40, then View Back: bar 12's zoom, row height and both scrolls come back.
+    add_test(NAME backlog.rr05_0014.ac01_view_back_bar12 COMMAND mg_studio_tests test_view_history barTwelveThenForty)
+    set_tests_properties(backlog.rr05_0014.ac01_view_back_bar12 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2542 (R8-269): the candidate browser filters by tag.
     add_test(NAME backlog.r8_269.ac01 COMMAND mg_studio_tests test_candidate_browser_panel filterByTag)
     set_tests_properties(backlog.r8_269.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -2682,6 +2686,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-4399: an answer that could not be stored is tried again at every save, and closing asks before it is lost
     # (tests/gui/test_unsaved_answer_kept.cpp, offscreen, scripted stand-in model; no network).
     target_link_libraries(test_unsaved_answer_kept PRIVATE Qt6::Sql)  # the test locks the song file itself
+    # The whole file at once waits for the locked song many times, up to 5 s or more each. macos-ci 52902340679 and 52925483357: the slots
+    # below pass there in about 670 s together, more than the usual limit of 600 s.
+    set_tests_properties(test_unsaved_answer_kept PROPERTIES TIMEOUT 1200)
     foreach(_ua "backlog.mg4399.ac01_saved_with_the_song;savedWithTheSong" "backlog.mg4399.ac02_saved_after_an_edit;savedAfterAnEdit"
                 "backlog.mg4399.ac03_nothing_to_list;nothingToList" "backlog.mg4399.ac04_closing_asks;closingAsks"
                 "backlog.mg4399.ac05_closing_saves_first;closingSavesFirst"

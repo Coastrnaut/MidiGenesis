@@ -31,5 +31,5 @@
 
 ## Acceptance Criteria And Boundaries
 
-- [ ] CHK010 Can each success criterion be measured without knowing the code, the unchanged bytes included? [Measurability, Spec §SC-001 to §SC-004]
+- [x] CHK010 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, last section, sha256 6197395896, read at 2a09e6ba67: SC-004 can be measured without the code now) Can each success criterion be measured without knowing the code, the unchanged bytes included? [Measurability, Spec §SC-001 to §SC-004]
 - [x] CHK011 (g34d) Are the boundaries with MG-4921, MG-4924 and MG-4925 and the limits that stay stated without a contradiction? [Consistency, Spec §Assumptions]

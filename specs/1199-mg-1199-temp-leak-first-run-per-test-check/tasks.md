@@ -107,9 +107,9 @@ MVP = Phases 1-4 (the gate saving with the planted proof). US3 and US4 follow in
 
 ## Phase 8: Convergence
 
-- [ ] T019 Bring governance.temp_leak and governance.temp_leak_selftest into the gate (drop them from MG_GATE_FULL_GOVERNANCE in tests/gate_scope.cmake, or record an amendment that they are full-tier) per FR-003, FR-005, FR-009, SC-002 (partial)
+- [x] T019 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: amendment 002, 2; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: governance.temp_leak_selftest no. 3529 Passed) Bring governance.temp_leak and governance.temp_leak_selftest into the gate (drop them from MG_GATE_FULL_GOVERNANCE in tests/gate_scope.cmake, or record an amendment that they are full-tier) per FR-003, FR-005, FR-009, SC-002 (partial)
 - [ ] T020 Reconcile the default subject list (13 in tests/cmake/MidiGenesisParamTests.cmake:70) with FR-007/SC-004 (17) through an amendment naming the removed and added subjects per FR-007 (contradicts)
-- [ ] T021 Add a self-test case where a subject ran in this invocation and failed, asserting the "cannot judge" message per FR-006 (missing)
+- [x] T021 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: temp_leak_selftest.cmake:126-129; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 3529 Passed) Add a self-test case where a subject ran in this invocation and failed, asserting the "cannot judge" message per FR-006 (missing)
 - [ ] T022 Record the per-test root naming (test-temp/lNN instead of test-temp/<subject name>) and the AUDIT-02380 DISPOSITION in an amendment per FR-001, FR-008 (contradicts)
 
 ## Gate 4c review (2026-12-25)

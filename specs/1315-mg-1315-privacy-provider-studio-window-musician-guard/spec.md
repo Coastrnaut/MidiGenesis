@@ -67,7 +67,7 @@ does not repeat it; opening a different song from a synchronised folder warns ag
 warning without a usable next step does not protect the song.
 
 **Independent Test**: `backlog.cap_0029.ac01_warn_project_synced_cloud_folder` (planted paths, no real sync client) and the studio
-window test `test_synced_open_notice`.
+window test `test_mg1315_synced_open_notice`.
 
 **Acceptance Scenarios**:
 
@@ -141,7 +141,7 @@ window test `test_synced_open_notice`.
   merely highlighting an item in the recent list opens nothing and warns about nothing. File > Open and the library
   open classic `.mgproj` files and bundles, which are not covered.
 - "Usable archive-export guidance" means naming the existing File > Export Portable Archive action (MG-353), which works
-  for song workspaces; the counterpart "Import Portable Archive as New Workspace" is named as the way back in.
+  for song workspaces. The notice does not name the way back in (File > Import Portable Archive as New Workspace...).
 - The new-song location check (composer quick start) keeps its own warnings unchanged.
 - No sync client is detected by asking the operating system; only path components are matched (as today).
 - This is not a provider or network feature: nothing is sent, no consent or budget is involved.

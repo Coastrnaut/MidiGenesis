@@ -53,7 +53,7 @@ src/gui/composer_session.cpp), need a new id in the studio window slot.
 
 ## Phase 6: Convergence
 
-- [ ] T016 In src/cli/studio/studio_provider.cpp `handoff show` add, for every moved task of each approval, `results`: its stored candidates (orch::listCandidates) as record hash plus the provenance block of candidateRecordToJson, read-only; extend tests/cli/studio/handoff_show/handoff_show_check.cpp with a stored stamped result whose handoff block equals the approval and whose provenance has no old profile, plus a planted result without the stamp that the check rejects; regenerate the catalog, CLI reference and interface index per FR-012 (partial)
+- [x] T016 (gate 32, run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4: cli.r8_245_handoff_show no. 4490 Passed; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, block 3, kept as reads-nightB3-fixed-1230.md, sha256 fd8a6bc80f) In src/cli/studio/studio_provider.cpp `handoff show` add, for every moved task of each approval, `results`: its stored candidates (orch::listCandidates) as record hash plus the provenance block of candidateRecordToJson, read-only; extend tests/cli/studio/handoff_show/handoff_show_check.cpp with a stored stamped result whose handoff block equals the approval and whose provenance has no old profile, plus a planted result without the stamp that the check rejects; regenerate the catalog, CLI reference and interface index per FR-012 (partial)
 
 ## Phase 7: Convergence
 

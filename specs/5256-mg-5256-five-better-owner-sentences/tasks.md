@@ -40,7 +40,7 @@ A box is ticked only from a build or test log or an independent reader's written
 
 - [x] T011 The new words in the contracts of specs/4784-*, specs/4805-*, specs/4806-* and specs/4969-*, where they quote the old ones; the guides under docs/guides, docs/cli and docs/architecture searched for the old words
 - [x] T012 The tests of T002-T004, T007 and T009 red on a commit without T005, T006, T008 and T010, then green, by the logs
-- [ ] T013 The tests of the touched areas and the documents' checks, by the logs
+- [x] T013 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: the tests of the touched areas Passed) The tests of the touched areas and the documents' checks, by the logs
 - [ ] T014 One planted fault for each sentence, written as a patch; run only with the owner's yes
 
 ## Dependencies & Execution Order

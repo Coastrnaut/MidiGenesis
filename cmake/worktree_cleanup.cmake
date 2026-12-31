@@ -122,13 +122,25 @@ endif()
 execute_process(COMMAND "${CHECK}" ${args}
     RESULT_VARIABLE guard_exit OUTPUT_VARIABLE guard_out ERROR_VARIABLE guard_out)
 string(STRIP "${guard_out}" guard_out)
+# A program from before MG-4730 doesn't know Git's list: it refuses every worktree for a song index that Git keeps, and its
+# reason names the wrong cause. A program of today writes the list of closed names for an empty folder; an old one can't.
+if(guard_exit MATCHES "^[0-9]+$" AND NOT EXISTS "${tmp}/closed.txt")
+    file(MAKE_DIRECTORY "${tmp}/empty")
+    execute_process(COMMAND "${CHECK}" song-backup-guard --root "${root}" --worktree "${tmp}/empty" --no-backup
+                            --closed-out "${tmp}/probe.txt"
+        RESULT_VARIABLE probe_exit OUTPUT_QUIET ERROR_QUIET)
+    if(NOT EXISTS "${tmp}/probe.txt")
+        set(guard_out "REFUSED check_failed (${CHECK} is too old for this check; build mg_repo_check from the current source)")
+        set(guard_exit 2)
+    endif()
+endif()
 if(NOT guard_out STREQUAL "")
     message("${guard_out}")
 elseif(NOT guard_exit STREQUAL "0")
     message("REFUSED check_failed (${CHECK}: ${guard_exit})")
 endif()
-if(guard_exit STREQUAL "0" AND NOT EXISTS "${tmp}/closed.txt")
-    message("REFUSED check_failed (${CHECK} is too old for this check)")
+if(guard_exit STREQUAL "0" AND NOT EXISTS "${tmp}/closed.txt")  # never believe an exit 0 without the list
+    message("REFUSED check_failed (${CHECK} gave no list of closed names)")
     set(guard_exit 2)
 endif()
 

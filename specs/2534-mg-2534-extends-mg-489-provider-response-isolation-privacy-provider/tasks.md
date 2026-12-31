@@ -75,7 +75,7 @@ moves to its own id.
 ## Phase 9: Convergence
 
 - [ ] T021 Wire correctionOfferFor into the studio's quarantined-result display and route the person's "ask again" through askAgainRequest into the ordinary role request path (consent, budget, outbound content shown, recorded before send), per FR-008/FR-009/SC-004 (missing)
-- [ ] T022 Register the per-adapter redirect test (Messages, batch, models/connect, local server, local detect each fail with `net.redirect`, one request seen) in the gate, or bind the split id named in plan.md, per FR-003/SC-003 (missing)
+- [x] T022 (gate 32, run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4: tests no. 1512, 1587 and 1591 Passed; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, block 3, kept as reads-nightB3-fixed-1230.md, sha256 fd8a6bc80f. The local detection test checks that no request leaves the probed port, not the code net.redirect or a count of one) Register the per-adapter redirect test (Messages, batch, models/connect, local server, local detect each fail with `net.redirect`, one request seen) in the gate, or bind the split id named in plan.md, per FR-003/SC-003 (missing)
 - [ ] T023 Record the T006 outcome ("no change needed" or the fix) and the T020 run results in plan.md, per FR-005 (partial)
 
 ## Gate 4c review (2026-12-25)

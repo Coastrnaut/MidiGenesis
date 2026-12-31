@@ -11,7 +11,7 @@
 
 - [ ] T002 [US1] Red test uncertainCountShown in tests/gui/test_connection_status_indicator.cpp: a song folder fixture whose journal holds 2 dispatched attempts without results; open it: the indicator's text(), tooltip and accessible description end with `uncertainRequestsNote(2)`; the compact status bar text is the state only; settle one: the ending names 1; close and reopen: 2 again if unsettled; the provider's request count and the attempt count do not grow; no folder: today's text; opening a second folder without uncertain attempts: today's text (FR-002)
 - [X] T003 [US1] Add `setUncertainCount(std::size_t)` to src/gui/connection_status_indicator.h/.cpp and use `mg::ai::connectionStatusText(machine_.status(), uncertain_)` in `apply` (:40)
-- [ ] T004 [US1] In src/gui/ai_connection_wiring.cpp feed the count from the open song folder's `ProviderUsage::uncertainAttempts` at folder open, after each settle action and at each connection status change; 0 with no folder
+- [x] T004 [US1] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: ai_connection_wiring.cpp:83-105; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 2374, 1811 Passed) In src/gui/ai_connection_wiring.cpp feed the count from the open song folder's `ProviderUsage::uncertainAttempts` at folder open, after each settle action and at each connection status change; 0 with no folder
 
 ## Phase 3: User Story 2 - A role's model change is shown before its send (P1)
 

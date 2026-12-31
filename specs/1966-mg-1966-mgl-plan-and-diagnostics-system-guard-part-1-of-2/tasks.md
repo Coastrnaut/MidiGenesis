@@ -1,5 +1,7 @@
 # Tasks: MGL plan guards — silent spans, precondition parity, brief pre-check, phrase-end report (MG-1966)
 
+**Beside a tick**: "gate 32" is run 20261230T231236Z at cd0451833d (C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4), tests no. 877, 4629 and 5377 to 5382 Passed. "night B3" is the independent reader's yes in C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, block 2 (kept as reads-nightB3-fixed-1230.md, sha256 fd8a6bc80f), read at cd0451833d. Ticked by hand from that report on 2026-12-30.
+
 **Input**: Design documents from `specs/1966-mg-1966-mgl-plan-and-diagnostics-system-guard-part-1-of-2/`
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/
 
@@ -36,7 +38,7 @@ plus, for the touched areas, `^(cli\.mgl_|mcp\.)` and `^governance\.(interface_i
 
 - [X] T006 [US1] Write case silent_span in tests/mgl/guard_part1_check.cpp: silent_9_16 gives exactly one `song.silent_span` with bar 9 and `countsApart` false; held_9_16 gives one flag (only onsets count); one_onset_12 and short_12 give none; pickup_silent flags bars 9-16 of the bar map; a song with no notes gives only `song.no_notes`; a song with 40 silent spans gives 32 flags and the summary text
 - [X] T007 [US1] Add `kFlagSilentSpan = "song.silent_span"` to include/midigenesis/mgl/song_flags.h and `addSilentSpans` to src/mgl/song_flags.cpp after `addEmptySections` (aligned groups of 8 full bars from bar 1 of the bar map, pickup excluded, message "bars A-B: no note starts on any track", `bar` = A, at most `kMaxFlagsPerCode`)
-- [ ] T008 [US1] Update `songFlagsSchema()` in src/mgl/song_flags.cpp (description names the silent-span hint; maxItems 129) and regenerate the MCP tool-schema goldens with cmake/goldens_update.cmake (class mcp) and the interface index (tests/governance/interface_index/interface_index.cmake MODE=write, then MODE=check "0 defects")
+- [x] T008 (gate 32; night B3) [US1] Update `songFlagsSchema()` in src/mgl/song_flags.cpp (description names the silent-span hint; maxItems 129) and regenerate the MCP tool-schema goldens with cmake/goldens_update.cmake (class mcp) and the interface index (tests/governance/interface_index/interface_index.cmake MODE=write, then MODE=check "0 defects")
 
 ## Phase 4: User Story 2 - Lint and compile agree on engine preconditions (P1)
 
@@ -68,9 +70,9 @@ plus, for the touched areas, `^(cli\.mgl_|mcp\.)` and `^governance\.(interface_i
 
 ## Phase 7: Polish
 
-- [ ] T022 Regenerate the interface index for the new CLI command and schema literal `mg.phrase_ends/1` (MODE=write, commit tests/resources/generated/reference/interfaces/interface-index.json, MODE=check "0 defects")
-- [ ] T023 Run each planted fault F1-F6 once, record the failing test in research.md, revert
-- [ ] T024 Run the feature regex and the touched-area tests (`^(cli\.mgl_|mcp\.)`, `^governance\.(interface_index|r6_test_honesty)$`) through the test token; old `.mgl` goldens unchanged
+- [x] T022 (gate 32; night B3) Regenerate the interface index for the new CLI command and schema literal `mg.phrase_ends/1` (MODE=write, commit tests/resources/generated/reference/interfaces/interface-index.json, MODE=check "0 defects")
+- [ ] T023 Run each planted fault F1-F6 once, record the failing test in research.md, revert (the six for today's code: C:/GIT/MidiGenesis-tmp/spec-handover/nf3-plants-2026-12-30/planted-1966-F1-held-note-counts, -F2-spans-from-pickup, -F3-parity-without-cells, -F4-keys-by-text, -F5-plan-key-adopted, -F6-next-note-ignored, each .patch)
+- [x] T024 (gate 32; night B3) Run the feature regex and the touched-area tests (`^(cli\.mgl_|mcp\.)`, `^governance\.(interface_index|r6_test_honesty)$`) through the test token; old `.mgl` goldens unchanged
 
 ## Dependencies
 
@@ -87,5 +89,5 @@ MVP is US1 (silent span) plus US2 (parity), the two P1 stories; US3 and US4 foll
 
 ## Phase 8: Convergence
 
-- [ ] T025 Extend ai.plan_brief_precheck (or a studio song test) to generate the song with the default decision and read its key (D minor), and with `--accept-plan-value key` (C major), through the studio route (src/cli/studio/studio_song.cpp:422 or src/gui/ai_song_flow.cpp:466); today the test checks only the draft's key per US3/AC1, SC-003 (partial)
-- [ ] T026 Register CLI cases for `mgl validate PLAN --brief BRIEF` with a tempo and a metre contradiction (exit 5, `mgl.sem.brief_tempo_mismatch` / `mgl.sem.brief_metre_mismatch`); only the key case cli.mgl_validate_brief_values is registered per SC-003, US3/AC3 (partial)
+- [x] T025 (gate 38, run 20261231T112840Z at 61ca852466: core.studio_song_accept_plan_value Passed; independent reader: yes, accept_plan_value_check.cpp:255-274, read at 61ca852466, C:/GIT/MidiGenesis-tmp/closeout/reads-night-2-fixed-g38.md, sha256 79f3ca3148, section 34.2) Extend ai.plan_brief_precheck (or a studio song test) to generate the song with the default decision and read its key (D minor), and with `--accept-plan-value key` (C major), through the studio route (src/cli/studio/studio_song.cpp:422 or src/gui/ai_song_flow.cpp:466); today the test checks only the draft's key per US3/AC1, SC-003 (partial)
+- [x] T026 (gate 38, run 20261231T112840Z at 61ca852466: cli.mgl_validate_brief_tempo and cli.mgl_validate_brief_metre Passed; independent reader: yes, tests/mgl/CMakeLists.txt:965-966, read at 61ca852466, C:/GIT/MidiGenesis-tmp/closeout/reads-night-2-fixed-g38.md, sha256 79f3ca3148, section 34.2) Register CLI cases for `mgl validate PLAN --brief BRIEF` with a tempo and a metre contradiction (exit 5, `mgl.sem.brief_tempo_mismatch` / `mgl.sem.brief_metre_mismatch`); only the key case cli.mgl_validate_brief_values is registered per SC-003, US3/AC3 (partial)
