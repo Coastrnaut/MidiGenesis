@@ -43,7 +43,7 @@ Independent test: slots mergeAsksNothing, candidateAsksNothing (green before the
 
 ## Phase 7: Finish
 
-- [ ] T012 [P] One sentence at each command in docs/guides/professional.md
+- [x] T012 [P] (a text; independent reader: done as written, C:/GIT/MidiGenesis-tmp/closeout/reads-5350.md, sha256 ac490c88d6, read at 74ab9a70fe; the sentence added since is MG-5370's; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) One sentence at each command in docs/guides/professional.md
 - [ ] T013 Red log at the test commit, green log with the code, for the lines of quickstart.md
 - [ ] T014 Rows for the new tests in tests/test-audit.tsv, written by the build that joins the branch
 - [ ] T015 The owner's yes to the new words (W25 to W28) before the push
