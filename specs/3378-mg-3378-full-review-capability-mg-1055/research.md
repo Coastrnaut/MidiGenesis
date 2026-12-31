@@ -1,6 +1,9 @@
 # Research: MG-3378
 
 ## R1 Pedal-sustained = MG-3056 pedal_held
+
+Replaced on 2026-12-31 by FR-001: a pedal that holds nothing doesn't count. What follows is the record of the first decision.
+
 `measure` (playing_report.cpp:107-115, 126-129) counts pedal time under every gap, the gap before the first note
 included. Decision: pedal-sustained time is exactly those ticks, so shares and absolute values agree. Alternative (only
 after a note): rejected, it would disagree with pedal_held.

@@ -23,16 +23,24 @@ numbers, never summed into one "duration".
 Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
 
 - Q: Does pedal down before a track's first note, or after a gap the report calls a rest, count as pedal-sustained time?
-  → A: Pedal-sustained time is exactly the MG-3056 `pedal_held` time (pedal down while no note sounds, in gaps and rests,
-  the gap before the first note included as MG-3056 counts it), expressed in beats and seconds.
+  → A: No (changed 2026-12-31): see the session of that day.
 - Q: Where do shortened gaps (between notes in a phrase, no pedal) go? → A: In neither: they stay the MG-3056 shortened
-  share; note time + pedal-sustained time + shortened time + rest time equals the arrangement length per track.
+  share.
 - Q: Does the report's one-sentence text change? → A: Yes, it adds one clause per track ("notes sound N beats, the pedal
   holds M more; the arrangement is K beats"); the CLI JSON only gains fields.
 
 ### Session 2026-12-23
 
-- Q: Does the pedal-sustained time include pedal down before the track's first note? → A: Yes: it is the MG-3056 pedal_held time, the gap before the first note included, as Clarifications Q1 and FR-001 say; User Story 1 now says so too (reader acac, 2026-12-23, requirements.md #6).
+- Q: Does the pedal-sustained time include pedal down before the track's first note? → A: No (changed 2026-12-31): see the session
+  of that day.
+
+### Session 2026-12-31
+
+Research's outside read of 2026-12-25 (group YTT); its sentences are taken over.
+
+- Q: Does a pedal that holds nothing count? → A: No. Only a pedal that was already down when the last sounding note ended, until it
+  is lifted, the next note starts or the scope ends (FR-001).
+- Q: Must beats and percentages agree? → A: No: with a change of metre they need not, and the report says so (FR-003).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -40,8 +48,7 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 
 A musician or agent reads the playing report for a song or a scope. For each pitched track it shows the written note
 time (when at least one note of the track sounds by its written length) and the pedal-sustained time (when no note sounds
-by its written length but the sustain pedal is down, counted as the MG-3056 pedal_held time, the gap before the first note
-included); for the report it shows the arrangement
+by its written length and the pedal, already down when the last note ended, still holds it); for the report it shows the arrangement
 length of the scope. Each is given in beats and in seconds.
 
 **Why this priority**: the full review's ask; it is the measuring basis for the finding in US2.
@@ -91,23 +98,30 @@ separate values; the repair preview is unchanged.
 ### Functional Requirements
 
 - **FR-001**: The playing report MUST give, per pitched track, `note_beats`/`note_seconds` (time at least one note sounds
-  by its written length inside the scope) and `pedal_sustained_beats`/`pedal_sustained_seconds` (the MG-3056 `pedal_held` time: no note sounds by its
-  written length while the pedal is down inside the scope, as MG-3056 counts it). Per track, note + pedal-sustained
-  + shortened + rest time equals the arrangement length.
+  by its written length inside the scope) and `pedal_sustained_beats`/`pedal_sustained_seconds`. The pedal-sustained time is the time
+  after a note has ended during which the pedal, already down when the last sounding note ended, stays down without a lift, until
+  the next note starts or the scope ends. Pedal pressed later in a silence, or before the first note of the track, counts 0. A pedal
+  pressed on the tick where the note ends counts as down. The state at the start of a scope is read from the whole track. The share
+  `pedal_held` of MG-3056 keeps its meaning and may be larger. Per track, `note_beats` + `pedal_sustained_beats` is at most
+  `arrangement_beats`.
 - **FR-002**: The playing report MUST give one `arrangement_beats`/`arrangement_seconds` for the scope: from its start to
   its end, where the song end is the later of the last note end and the last section end.
 - **FR-003**: No field MUST sum note, pedal-sustained and arrangement time into one duration; the report's text appends, after
   its existing sentence, one clause per track naming them separately ("notes sound N beats, the pedal holds M more; the arrangement is K beats").
+  `about` says: beats are counted in the written beat of each bar; the percentages are shares of ticks, so with a change of
+  metre the two need not agree.
 - **FR-004**: The `note.hanging` finding that locates its note MUST add `imported_beats`, `repaired_beats`,
-  `pedal_sustained_beats` (from the proposed end until the pedal lifts, at most to the song end; 0 when the pedal is up) and `arrangement_beats`; the not-located
-  case MUST add only `arrangement_beats`.
+  `pedal_sustained_beats` (from the proposed end until the pedal lifts, at most to the song end; 0 when the pedal is up) and `arrangement_beats`, with one sentence that the imported length is not the length of the
+  song; the not-located case MUST add only `arrangement_beats`.
 - **FR-005**: The existing fields, shares and the repair preview MUST stay unchanged; the MG-1055 golden findings JSON is
   updated once with the new fields, recorded as an explicit fixture change.
 - **FR-006**: Everything is read-only, deterministic and offline; no provider call or spend; nothing is saved.
 - **FR-007**: No metric, CHART or metric-registry row is added (decision 325); these are report fields only.
 - **FR-008**: Tests `backlog.mg_3378.ac01_playing`, `backlog.mg_3378.ac01_hanging` and `backlog.mg_3378.ac01_planted` MUST
   cover US1, US2 and planted faults (pedal time counted inside note time; arrangement taken from the last note end; one
-  summed field; imported length reported as arrangement length).
+  summed field; imported length reported as arrangement length). Planted D5: note beats 0-4, pedal down 5-7: 0 beats. D6: note beats
+  4-8, pedal down 0-6: 0 beats. D7: note beats 0-4, pedal 0-6, scope from beat 4: 2 beats. Each fails with the `pedal_held` rule or
+  with a rule that looks only inside the scope.
 
 ### Key Entities
 
@@ -119,7 +133,7 @@ separate values; the repair preview is unchanged.
 
 - **SC-001**: In every fixture, note time + pedal-sustained time never exceeds the arrangement length, and each is a
   separate field (0 summed fields).
-- **SC-002**: The four planted faults each fail their test (4 of 4).
+- **SC-002**: The four planted wrong reports are each rejected (4 of 4), and D5 to D7 give 0, 0 and 2 beats.
 - **SC-003**: Existing playing-report and inspector tests pass with only the named fixture update.
 
 ## Assumptions
@@ -127,3 +141,5 @@ separate values; the repair preview is unchanged.
 - The CX016-0309 trace is not in the repository; the ask's wording (three durations reported separately) is taken
   literally and placed in the two reports that state lengths near MG-1055.
 - Size: about 2-3 hours; no split needed.
+- The proposed repair of a hanging note can be longer than the note as imported. That is the one-beat rule of MG-1055 (pass) and
+  needs an id of its own; this feature doesn't change it.

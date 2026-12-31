@@ -25,7 +25,9 @@ change explicit (hanging_note.findings.json, FR-005): PASS. No metric registry r
 ## Design
 
 - `PlayingTrack` (include/midigenesis/analysis/playing_report.h:20) adds `noteBeats, noteSeconds, pedalSustainedBeats,
-  pedalSustainedSeconds`. In `measure` (playing_report.cpp:99) keep the spans counted as held (pedal under gaps) and the
+  pedalSustainedSeconds`. (Changed 2026-12-31: the pedal-sustained part of a gap is the pedal span that was
+  down where the last note ended, cut at its lift, the next start and the scope's end; for the gap at the start of a scope the last
+  note end is looked up in the whole track.) In `measure` (playing_report.cpp:99) keep the spans counted as held and the
   sounding spans (range minus held, shortened and rest spans); sum `beatsAt` per span and `tickToSeconds(to) -
   tickToSeconds(from)` per span.
 - `PlayingReport` adds `arrangementBeats, arrangementSeconds` for the range (set in `playingReport`, line 158).

@@ -40,3 +40,13 @@ T001 -> T002 -> T003 -> T004 -> T005 -> T006; T001 -> T007 -> T008; T006, T008 -
 ## Implementation Strategy
 
 One slot, about 2-3 hours; no split.
+
+## Phase 5: research's sentences of 2026-12-25 (built 2026-12-31 on feat/night-group-4)
+
+- [ ] T010 [US1] D5, D6 and D7 of FR-008 in case `planted` of tests/analysis/playing_report_check.cpp, each with the value that the
+  `pedal_held` rule or a rule inside the scope would give; the pedal before the first note counts 0 in case `durations`.
+- [ ] T011 [US1] The pedal rule of FR-001 in `measure` (src/analysis/playing_report.cpp).
+- [ ] T012 [US1] [US2] The texts: `about` (FR-003), the sentence of the located finding and its golden line, D4 (taken over from
+  18c493d78f). They wait for the owner.
+- [ ] T013 New legacy analyze pins (version 7) in tests/cli/studio/album_export/r6_studio_analyze_composite.cmake from a build: only
+  the `about` text and the pedal-sustained values may differ from version 6.
