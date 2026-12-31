@@ -1,6 +1,6 @@
 // MG-1336: backlog.cap_0050.ac01..ac04 for `mg_evidence spend-reconcile`. Plants synthetic lanes (journal, usage,
 // tariff, policy, provider totals, manifest), runs the command and compares every report cell with an answer key the
-// test computes itself from its own tariff constants and its own fixed-point formula (never the product's). Four planted
+// test computes itself from its own tariff constants and its own fixed-point formula (never the product's). Five planted
 // faulty reconcilers (the answer key with one fault) must each be caught by the same comparison, naming the request or
 // lane. Planted inputs only: no provider, no network, no key, 0 USD.
 // Usage: mg_evidence_spend_reconcile_test ac01|ac02|ac03|ac04 WORK-FOLDER
@@ -8,6 +8,8 @@
 #include "files.h"
 
 #include "midigenesis/core/json.h"
+
+#include "../../support/held_file.h"
 
 #include <iostream>
 #include <map>
@@ -60,7 +62,8 @@ struct Req {
 struct Plant {
     std::vector<Req> reqs;
     std::string cached = "billed_rates", batch = "discounted";
-    std::map<std::string, I64> providerExtra;  // added to the lane's billed sum in the provider-total file
+    I64 unit = 1;                              // the provider page's smallest step (unit_micros): 1 or 10000
+    std::map<std::string, I64> providerExtra;  // added to the lane's billed sum, rounded to `unit`, in the provider-total file
     std::map<std::string, std::vector<std::string>> manifestOnlyRefused;  // lane -> refused ids only the manifest lists
 };
 
@@ -83,7 +86,7 @@ struct Cells {
     bool reconciled = true;
 };
 
-enum class Fault { None, Conflate, UnresolvedAsBilled, AbsentAsZero, OmitLane };
+enum class Fault { None, Conflate, UnresolvedAsBilled, AbsentAsZero, OmitLane, NotRounded };
 
 // What the request books under the plant's policy (the test's own formula, contracts/spend-reconcile.md "Amounts").
 struct Amounts {
@@ -102,9 +105,12 @@ Amounts amounts(const Plant& p, const Usage& u) {
     return a;
 }
 
+// FR-007: half up to the provider's unit. Written out here, not taken from the product.
+I64 roundedTo(I64 unit, I64 v) { return v % unit * 2 >= unit ? v - v % unit + unit : v - v % unit; }
+
 I64 costOf(const Plant& p, const Req& r) { return r.cost ? *r.cost : amounts(p, r.usage).expected; }
 
-// The answer key (fault None) and the four planted faulty reconcilers.
+// The answer key (fault None) and the five planted faulty reconcilers.
 Cells reconcileKey(const Plant& p, Fault fault, const std::string& omitLane = {}) {
     Cells k;
     std::map<std::string, bool> laneBad;
@@ -173,8 +179,8 @@ Cells reconcileKey(const Plant& p, Fault fault, const std::string& omitLane = {}
         for (const auto& r : p.reqs)
             if (r.lane == name && r.ledger == Ledger::Charged && r.usage.row && r.usage.reported) trueBill += amounts(p, r.usage).billed;
         const auto extra = p.providerExtra.find(name);
-        const I64 provider = trueBill + (extra == p.providerExtra.end() ? 0 : extra->second);
-        lane.difference = provider - lane.billed;
+        const I64 provider = roundedTo(p.unit, trueBill) + (extra == p.providerExtra.end() ? 0 : extra->second);
+        lane.difference = provider - (fault == Fault::NotRounded ? lane.billed : roundedTo(p.unit, lane.billed));  // planted: not rounded
         lane.reconciled = !laneBad[name] && *lane.difference == 0;
         k.billed += lane.billed;
         k.booked += lane.booked;
@@ -336,12 +342,12 @@ void writePlant(const Plant& p, const fs::path& dir) {
         for (const auto& r : p.reqs)
             if (r.lane == l && r.ledger == Ledger::Charged && r.usage.row && r.usage.reported) bill += amounts(p, r.usage).billed;
         const auto extra = p.providerExtra.find(l);
-        totals[l] = bill + (extra == p.providerExtra.end() ? 0 : extra->second);
+        totals[l] = roundedTo(p.unit, bill) + (extra == p.providerExtra.end() ? 0 : extra->second);
     }
     mg::Json provider = mg::Json::object();
     provider["schema"] = "mg.spend_provider_total/1";
     provider["read_utc"] = "2026-12-02T00:00:00Z";
-    provider["unit_micros"] = I64{1};
+    provider["unit_micros"] = p.unit;
     provider["lanes"] = totals;
     writeBytes(dir / "provider.json", provider.dump() + "\n");
     // Manifest, written from the plant (independent of the journal file).
@@ -491,6 +497,24 @@ void ac02(const fs::path& work) {
     check(differs.exit == 5 && hasFinding(differs, "spend.provider_difference", "lane-y"), "ac02: the provider difference is not named");
     if (differs.report.isObject()) check(cellsOf(differs.report).lanes["lane-y"].difference == Opt(123), "ac02: signed difference is not 123");
     expectCaught(p, Fault::UnresolvedAsBilled, "u1", "unresolved-as-billed");
+    // FR-007: the provider's page shows cents. 34354 is 30000 there, 35000 is 40000 (half up), 34999 is 30000.
+    Plant cents;
+    cents.unit = 10000;
+    const auto bill = [](I64 input, I64 cacheRead) {
+        Usage u;
+        u.input = input, u.cacheRead = cacheRead;
+        return u;
+    };
+    cents.reqs = {charged("lane-down", "c1", bill(11451, 1)), charged("lane-half", "c2", bill(11666, 4)), charged("lane-under", "c3", bill(11666, 1))};
+    const Run shown = reconcile(cents, work / "cents");
+    expectKey(cents, shown, "ac02 cents");
+    check(shown.exit == 0, "ac02: bills that equal the provider's cents do not reconcile");
+    std::map<std::string, std::pair<I64, I64>> seen;  // lane -> bill, rounded bill
+    for (const auto& l : shown.report["lanes"].asArray()) seen[l["lane"].asString()] = {l["billed_micros"].asInt(), l["billed_rounded_micros"].asInt()};
+    check(seen["lane-down"] == std::pair<I64, I64>{34354, 30000}, "ac02: 34354 is not shown as 30000");
+    check(seen["lane-half"] == std::pair<I64, I64>{35000, 40000}, "ac02: 35000 is not shown as 40000");
+    check(seen["lane-under"] == std::pair<I64, I64>{34999, 30000}, "ac02: 34999 is not shown as 30000");
+    expectCaught(cents, Fault::NotRounded, "lane:lane-down", "not-rounded");
 }
 
 // AC-3: unanswered and billed apart, byte-identical reruns, a replay changes no total, absent-as-zero caught.
@@ -553,6 +577,24 @@ void ac04(const fs::path& work) {
     expectCaught(p, Fault::OmitLane, "lane:lane-2", "omitted lane with a balanced grand total", "lane-2");
     const Cells key = reconcileKey(p, Fault::None), omitted = reconcileKey(p, Fault::OmitLane, "lane-2");
     check(key.billed == omitted.billed && key.booked == omitted.booked, "ac04: the planted omitted-lane total does not balance");
+
+    // FR-001: a report that can't be written ends with 3; it is no input, although it can't be read and compared.
+    const fs::path folder = work / "out-is-a-folder" / "report.json";
+    fs::create_directories(folder);
+    const Run onFolder = reconcile(p, folder.parent_path());
+    check(onFolder.exit == 3 && onFolder.text.find("evidence.io.write") != std::string::npos, "ac04: --out is a folder: exit " + std::to_string(onFolder.exit) + ": " + onFolder.text);
+    check(fs::is_directory(folder) && !fs::exists(folder.parent_path() / ".report.json.tmp"), "ac04: --out is a folder: it is gone, or the hidden file is left");
+    if (mg::test::kHoldsBlock) {  // Windows: another program has the older report open and lets nobody read it
+        const fs::path older = work / "out-is-locked" / "report.json";
+        fs::create_directories(older.parent_path());
+        check(writeBytes(older, "an older report"), "ac04: the older report");
+        mg::test::HeldFile held(older, mg::test::Shares::Nothing, std::chrono::seconds(60));
+        check(held.held(), "ac04: the older report could not be locked");
+        const Run onLocked = reconcile(p, older.parent_path());
+        held.release();
+        check(onLocked.exit == 3 && onLocked.text.find("evidence.io.write") != std::string::npos, "ac04: --out is locked: exit " + std::to_string(onLocked.exit) + ": " + onLocked.text);
+        check(readBytes(older) == std::optional<std::string>("an older report"), "ac04: the locked report was changed");
+    }
 }
 
 }  // namespace

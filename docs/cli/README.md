@@ -4704,6 +4704,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | range.genre_ineligible | 7 |
 | range.too_few_terms | 7 |
 | range.* | 5 |
+| send.rights_record_failed | 8 |
 | studio.consent.* | 8 |
 | studio.budget.* | 9 |
 | studio.provider.* | 10 |

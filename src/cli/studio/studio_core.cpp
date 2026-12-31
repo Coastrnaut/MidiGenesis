@@ -152,6 +152,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"listen.*", kExitRefused},  // forbidden_path, key_inside, exists, bin_manifest, renderer_unavailable,
                                      // mixed_renderer, sheet_changed, limitation_changed, packet_id, not_owner_run
         {"capability.*", kExitRefused},  // MG-1155: capability.unsupported|unknown|changed, refused before any send
+        {"send.rights_record_failed", kExitConsent},  // MG-4616: the send confirmation could not be saved, nothing sent
         {"studio.consent.*", kExitConsent},
         {"studio.budget.*", kExitBudget},
         {"studio.provider.*", kExitProvider},
@@ -198,6 +199,8 @@ int exitCodeFor(std::string_view codeView) {
     }
     // MG-4716: records of different arms read as one set: refused as the reading command's parse refusals.
     if (code == "gen.arms_mixed") return kExitParse;
+    // MG-4616: the send confirmation could not be saved: refused before any send, as the other consent refusals.
+    if (code == "send.rights_record_failed") return kExitConsent;
     // MG-4338: a rule of the private marks refused (nothing sent, nothing changed).
     if (startsWith(code, "private.")) return kExitRefused;
     // MG-4172: analyze form-review of a song with no sections keeps the library code (the validation class).

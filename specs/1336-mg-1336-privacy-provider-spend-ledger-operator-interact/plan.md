@@ -15,7 +15,7 @@ request with its pot, state, amounts and times, and a new offline operator comma
 ledger with the MG-1153 usage file, a dated per-class tariff, the registered accounting policy, the operator's
 provider-total file and an independent lane manifest, and writes one canonical report. All arithmetic is integer
 micro-USD with checked additions, reusing `ceilCostMicros` and `Rational` (budget_journal.h:38-40). The reconcile logic
-is a pure function in `mg_evidence_lib`, so the check program can compare it, and four planted faulty reconcilers kept in
+is a pure function in `mg_evidence_lib`, so the check program can compare it, and five planted faulty reconcilers kept in
 test code, with an independent answer key.
 
 ## Technical Context
