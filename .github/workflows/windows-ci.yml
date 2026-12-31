@@ -7,6 +7,8 @@
 # path (CTestTestfile paths are absolute) and each runs an eighth of the full suite; test-summary merges the shard
 # results and fails when any shard failed. The Debug compile checks for the full and the core build still run on every
 # push, in parallel, build only.
+# Time, an estimate of 2026-12-31 that no run has shown yet: about 2 h 45 min without a cache, about 1 h 25 min when few headers
+# changed since the newest run on main, about 2 h when half of the object files are missing. Replace it by measured times.
 name: windows-ci
 # Owner 2026-12-04 (speed-up B): docs-only pushes (research docs, research specs, top-level *.md) do not start the
 # run; any other file in the push still runs it. Manual runs stay available. Owner 2026-12-07 (build speed-up
@@ -35,8 +37,8 @@ on:
   # Debug compilation runs on push. See docs/guides/build.md#regression-and-ci.
 permissions:
   contents: read
-# One run per ref. On main a started run finishes and only the newest waiting push runs after it (as in macos-ci): a run takes
-# one to three hours and pushes come more often than that, so cancelling left main with few finished runs. On every other ref
+# One run per ref. On main a started run finishes and only the newest waiting push runs after it (as in macos-ci): pushes
+# come more often than a run takes, so cancelling left main with few finished runs. On every other ref
 # a newer push cancels the running one (C54).
 # MG-1011: a manual run (workflow_dispatch, used for record and candidate commits) gets a group of its own and is never
 # cancelled.
