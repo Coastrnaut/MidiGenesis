@@ -847,18 +847,17 @@ QString ProviderStudio::stopBatches() {
     *stopBatchRequest_ = false;
     b.busy = true;
     for (const std::string& id : open) {
-        const std::size_t first = b.ledger.attempts().size();
         const mg::ai::BatchCollected c = runOffUiThread<mg::ai::BatchCollected>([&b, &id] { return b.sender.cancel(id); });
-        // MG-2354: the sender books one entry for each item, in the same order. Without a known price no amount can stay booked.
-        const auto worstBooked = [&b, first](std::size_t item) {
-            const auto& booked = b.ledger.attempts();
-            return first + item < booked.size() && !booked[first + item].usageReported && booked[first + item].cost.known;
-        };
         const QString name = QString::fromStdString(id);
         if (c.pending || c.code == mg::ai::kBatchUnknownCode) {
             said << tr("Batch %1 was not stopped: %2.").arg(name, QString::fromStdString(c.message));
             continue;
         }
+        // MG-2354: closing the batch has just booked one entry for each item, in the same order. Without a known price no amount can stay booked.
+        const auto& booked = b.ledger.attempts();
+        const auto worstBooked = [&booked, first = booked.size() - c.items.size()](std::size_t item) {
+            return !booked[first + item].usageReported && booked[first + item].cost.known;
+        };
         QStringList answered, cancelled, expired;
         bool cancelledStayBooked = true;
         for (std::size_t n = 0; n < c.items.size(); ++n) {
