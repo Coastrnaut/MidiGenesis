@@ -60,3 +60,7 @@ T007 (new test file) can be drafted beside T003-T006 (source). T015 and T016 are
 ## Implementation strategy
 
 MVP: US1 and US2 together (one acceptance sentence), then the planted oracle, then the way in: without it no person can cancel, and the feature is not recorded.
+
+## Phase 8: Convergence
+
+- [ ] T018 Say in the first line of the text of `midigenesis_ws compose` that the compose was cancelled also when only the review was cancelled (src/cli_ws/ws_cli.cpp), with a test in `cancelBeforeTheReview` of tests/workspace_qt/test_ws_cli_compose_stops.cpp [red: the text begins as for a finished compose] per FR-006 (partial)
