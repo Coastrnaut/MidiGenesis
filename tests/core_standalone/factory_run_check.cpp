@@ -3669,9 +3669,23 @@ END OF SONG
                       heldRec["joined"]["note"].asString().rfind("bar rule 3: a bar may be missing", 0) == 0,
                   "a song that the BAR rule holds names the version: " + heldRec["joined"].dump());
         }
+        {  // MG-4250 T032, FR-010: the bar rule leaves the request as it is: the same text and hash as for a song that came whole, one send each
+            Runner plain;
+            plain.run = root / "one-reading-whole";
+            plain.planted.answer = [&](int) { return ok(base); };
+            (void)plain.go(carm, pool(1), o);
+            const Json other = readJson(plain.run / "cells" / "001" / "attempt-1" / "record.json");
+            const std::string asked = readFile(run.run / "cells" / "001" / "request.txt");
+            check(!asked.empty() && asked == readFile(plain.run / "cells" / "001" / "request.txt"), "the joined song's request text is that of a song that came whole");
+            check(rec["request_sha256"].asString() == sha256Hex(asked) && other["request_sha256"].asString() == sha256Hex(asked), "and its hash is the text's own");
+            check(run.planted.sends == 1 && plain.planted.sends == 1 && !fs::exists(run.run / "cells" / "001" / "attempt-2"), "one send, no second attempt");
+        }
+        const std::string askedBefore = readFile(run.run / "cells" / "001" / "request.txt");
         run.planted.sends = 0;
         (void)run.go(carm, pool(1), o);
         check(run.planted.sends == 0, "and it is not sent again");
+        check(readFile(run.run / "cells" / "001" / "request.txt") == askedBefore && readJson(dir / "record.json")["request_sha256"].asString() == sha256Hex(askedBefore),
+              "a second run leaves the request text and its hash");
         // MG-4250 FR-014: a song that only the program joined is named in the completion line until a person accepts it. Planted: not counted.
         const std::string whole = "completion: delivered 1 of 1 (100%); target 95% attended: met";
         check(completionLine(completion(run.run).value()) == whole + "; 1 of them was joined from several replies and not yet accepted by a person" &&
