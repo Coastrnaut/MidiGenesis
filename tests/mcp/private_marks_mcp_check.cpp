@@ -148,6 +148,23 @@ private slots:
             p["uri"] = Json(uri);
             QVERIFY2(pc::foundIn(s.ask("resources/read", p.dump()).dump()).empty(), uri.c_str());
         }
+        // A prompt is a text of the program and of what the client sends: it is given as before and holds nothing of the song,
+        // also when it names the song's session and project.
+        const auto prompts = s.list("prompts/list", "prompts", "name");
+        QVERIFY(!prompts.empty());
+        for (const auto& name : prompts) {
+            Json p = Json::object();
+            p["name"] = Json(name);
+            p["arguments"] = Json::object();
+            if (name == "compose_with_midigenesis") p["arguments"]["goal"] = Json("a brighter chorus");
+            if (name == "review_candidate") {
+                p["arguments"] = project;
+                p["arguments"]["candidate_id"] = Json("c_" + std::string(32, '0'));
+            }
+            const Json r = s.ask("prompts/get", p.dump());
+            QVERIFY2(!r["result"]["messages"].asArray().empty(), (name + ": " + r.dump().substr(0, 300)).c_str());
+            QVERIFY2(pc::foundIn(r.dump()).empty(), name.c_str());
+        }
         QVERIFY(s.stderrText.find("private.part") != std::string::npos);  // the person's own record has the real reason
         QVERIFY(pc::foundIn(s.stderrText).empty());
         // The person removes the mark: the assistant can work again.
