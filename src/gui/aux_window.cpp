@@ -39,6 +39,7 @@ AuxWindow::AuxWindow(MainWindow* main, StudioShell* shell, shell::AuxKind kind, 
         auto* row = new QHBoxLayout;
         row->setSpacing(0);
         roll_ = new LayeredRollWidget(this);
+        roll_->setPresentPrivateMarks([w = main] { return w->document() ? w->document()->presentPrivateMarks() : PrivateMarks{}; });  // MG-4303
         roll_->setAccessibleName(tr("Layered piano roll (window %1)").arg(slot + 1));
         keys_ = new PianoKeyboardWidget(this);
         keys_->attachRoll(roll_);

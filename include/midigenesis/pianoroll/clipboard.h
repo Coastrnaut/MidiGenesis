@@ -13,6 +13,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/pianoroll/edit.h"
@@ -43,7 +44,8 @@ struct NoteClipboard {
 };
 
 // Errors: pianoroll.empty_selection, pianoroll.note_missing (a selected note no longer exists).
-Result<NoteClipboard> copyNotes(const Composition& song, const std::vector<NoteTarget>& selection);
+// `present`: the marks that hold for the song now, beside those in `song` (a closed copy has none of its own; MG-4303).
+Result<NoteClipboard> copyNotes(const Composition& song, const std::vector<NoteTarget>& selection, const PrivateMarks& present = {});
 
 enum class MappingMode : std::uint8_t { SameTracks, ActiveTrack, Explicit };
 

@@ -570,6 +570,7 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
     rollRow->setContentsMargins(0, 0, 0, 0);
     rollRow->setSpacing(0);
     roll_ = new LayeredRollWidget(rollHost);
+    roll_->setPresentPrivateMarks([w = w_] { return w->document() ? w->document()->presentPrivateMarks() : PrivateMarks{}; });  // MG-4303
     roll_->setAccessibleName(tr("Layered piano roll"));
     keys_ = new PianoKeyboardWidget(rollHost);
     keys_->attachRoll(roll_);

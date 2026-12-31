@@ -24,7 +24,7 @@ std::string NoteClipboard::describe() const {
     return s;
 }
 
-Result<NoteClipboard> copyNotes(const Composition& song, const std::vector<NoteTarget>& selection) {
+Result<NoteClipboard> copyNotes(const Composition& song, const std::vector<NoteTarget>& selection, const PrivateMarks& present) {
     if (selection.empty()) return err("pianoroll.empty_selection", "Nothing is selected.");
     struct Src {
         const Note* note;
@@ -50,7 +50,7 @@ Result<NoteClipboard> copyNotes(const Composition& song, const std::vector<NoteT
     const Tick earliest = src.front().note->start;
     Tick latestEnd = 0;
     std::set<StableId> tracks;
-    const PrivateMarks marks = privateMarksOf(song);
+    const PrivateMarks marks = joinPrivateMarks(privateMarksOf(song), present);
     for (const auto& s : src) {
         c.isPrivate = c.isPrivate || isPrivatePlace(marks, s.track, s.note->start, s.note->end());
         c.notes.push_back({s.track, s.note->start - earliest, s.note->duration, s.note->pitch, s.note->velocity, s.note->articulation,

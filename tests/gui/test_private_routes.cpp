@@ -338,6 +338,7 @@ private slots:
     void older_copies_window();
     void rescued_window();
     void copied_window();
+    void closed_copy_window();
     void speed();
 
 private:
@@ -692,6 +693,32 @@ void TestPrivateRoutes::copied_window() {
     QVERIFY2(!said().contains(QStringLiteral("Private as well now")), qPrintable(said()));
     QVERIFY(s.set(doubled(2)));
     QVERIFY(QTest::qWaitFor([&] { return said().contains(QStringLiteral("Private as well now: track 'Double'")); }, 3000));
+}
+
+// What leaves a closed copy stays closed: a recovery copy, copied notes and the plan text. Its own song has no mark at all.
+void TestPrivateRoutes::closed_copy_window() {
+    QTemporaryDir d;
+    Studio s;
+    QVERIFY(s.open() && s.set(chartSong()));
+    StudioDocument* doc = s.w->document();
+    QVERIFY(doc->workspaceService() && !doc->presentPrivateMarks().any());
+    const auto recovered = [&](const char* name) {
+        QString path;
+        if (!QDir().mkpath(d.filePath(name)) || !doc->saveRecoveryCopy(d.filePath(name), &path).ok()) return PrivateMarks{PrivateState::Unsettled, {}};
+        const auto song = loadProject(path.toStdString());
+        return song.ok() ? privateMarksOf(song.value()) : PrivateMarks{PrivateState::Unsettled, {}};
+    };
+    QCOMPARE(recovered("open").state, PrivateState::None);
+    auto* roll = s.w->findChild<LayeredRollWidget*>();
+    QVERIFY(roll);
+    roll->adoptSelection({doc->comp().tracks[0].notes[0].id});
+    QVERIFY(roll->copySelection() && !roll->clipboard().isPrivate);
+    QVERIFY(pc::closeAsRestoredCopy(doc->workspaceService()->store()));
+    QVERIFY(doc->presentPrivateMarks().uncheckedCopy && !hasPrivateMarks(doc->comp()));
+    QCOMPARE(recovered("closed").state, PrivateState::Unreadable);
+    QVERIFY(roll->copySelection() && roll->clipboard().isPrivate);
+    const auto plan = doc->planStatus().planText;
+    QVERIFY(plan.isEmpty() || isPrivateText(plan.toStdString()));
 }
 
 // SC-009: the question before a send, on a stored song of 10,000 notes with three branches.

@@ -1339,7 +1339,7 @@ bool LayeredRollWidget::copySelection() {
         showRefusal({"pianoroll.no_song", "No song is connected."});
         return false;
     }
-    auto clip = copyNotes(*song_, gesture_.selection());
+    auto clip = copyNotes(*song_, gesture_.selection(), presentMarks_ ? presentMarks_() : PrivateMarks{});
     if (!clip.ok()) {
         showRefusal(clip.error());
         return false;

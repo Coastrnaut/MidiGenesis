@@ -1370,7 +1370,8 @@ StudioDocument::PlanStatus StudioDocument::planStatus() const {
     if (ws_) {
         const auto v = ws::planViewOf(ws_->bridge->head().envelope);
         s.state = qs(std::string(ws::planStateName(v.state)));
-        s.planText = qs(v.planText);
+        const bool closed = !v.planText.empty() && presentPrivateMarks().any();  // MG-4303: also for a closed copy, and a mark on another branch
+        s.planText = qs(closed ? withPrivateLine(v.planText) : v.planText);
         s.detachReason = qs(v.detachReason);
         return s;
     }
@@ -1817,7 +1818,8 @@ std::string branchClosedBefore(ws::WorkspaceService& service) {
 // MG-4340: with the marks of the other branches, like every file made from one version. A song folder that fails right now
 // can't answer; the file then keeps its own marks, so that a song without marks doesn't come back as private.
 Composition withMarksForFile(const Composition& song, const PrivateMarks& present) {
-    return present.state == PrivateState::Unreadable ? song : ws::withPresentPrivateMarks(song, present);
+    // A closed copy is no failing folder: its file is closed too (MG-4303).
+    return present.state == PrivateState::Unreadable && !present.uncheckedCopy ? song : ws::withPresentPrivateMarks(song, present);
 }
 
 // The branch to open: the one the window last showed when it still exists and is not archived, else "main". Reads only;
