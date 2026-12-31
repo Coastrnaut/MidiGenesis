@@ -104,7 +104,7 @@ int core() {
           "one|skipped|0|0||no tagged notes||\n"
           "two|skipped|0|0||no tagged notes||\n"
           "three|skipped|0|0||no tagged notes|A, fragment (first 3 of 4 notes), original|\n"
-          "pair|skipped|0|0||no tagged notes|two, transposed up 1 scale steps|\n");
+          "pair|skipped|0|0||no tagged notes|two, transposed up 1 scale steps (also matches: retrograde inversion)|\n");
 
     const auto none = arrange::buildThemeCheck(songOf({}));
     CHECK(none.entries.empty() && none.note == "No stored motifs" && arrange::buildThemeCheck(song).note.empty());
@@ -116,7 +116,7 @@ int tool() {
                              "THEME T { MOTIF E4 D4 C4; RHYTHM 1/2 1/2 1/1 }\nTRACK L { ROLE LEAD; THEME T }\n";
     mgtest::McpWorkspaceFixture f({{"song.mgl", plan}});
     const auto o = f.open("song.mgl");
-    Json a = mgtest::args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"metric", Json("melody.stepwise")}});
+    Json a = mgtest::args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"metric", Json("melody.stepwise_ratio")}});
     const auto plain = f.call("evaluate.diagnose", a);
     if (plain.isError) std::fprintf(stderr, "%s\n", plain.structured.dump().c_str());
     CHECK(!plain.isError && !plain.structured.contains("motif_check"));
