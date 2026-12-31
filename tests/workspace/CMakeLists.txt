@@ -352,6 +352,14 @@ foreach(_case rule fit patch region check selection ways locks stored verb evolv
     add_test(NAME core.owned_bars.${_case} COMMAND mg_core_tests owned_bars_check ${_case} "${MG_FIXTURE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/owned_bars_campaign")
     set_tests_properties(core.owned_bars.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "owned_bars_check ${_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-5404: the program's own repairs of bars that begin with an early first note; every preset.
+mg_test_program(mg_core_tests owned_bars_repair_check core_standalone/owned_bars_repair_check.cpp)
+target_link_libraries(owned_bars_repair_check PRIVATE mg_core)
+mg_apply_flags(owned_bars_repair_check)
+foreach(_case revision transition form return loop arms side variant)
+    add_test(NAME core.owned_bars_repair.${_case} COMMAND mg_core_tests owned_bars_repair_check ${_case} "${MG_FIXTURE_DIR}")
+    set_tests_properties(core.owned_bars_repair.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "owned_bars_repair_check ${_case}: OK" TIMEOUT 300)
+endforeach()
 # MG-1134: the record builders of a fullsong run (tool-result log, lineage, records folder, usage row, summary), every preset.
 mg_test_program(mg_core_tests fullsong_records_check core_standalone/fullsong_records_check.cpp)
 target_link_libraries(fullsong_records_check PRIVATE mg_core)
