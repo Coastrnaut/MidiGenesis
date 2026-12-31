@@ -71,6 +71,7 @@ struct RecoveryScan {
     UtcTime headTime;
     std::optional<DraftAge> draftAge;
     std::vector<RestoredItem> restoredItems;
+    std::vector<std::string> unreadableSessions;  // MG-3054: the error codes of sessions that can't be read (also in `reasons`)
     bool needsAttention() const { return condition == SessionCondition::Dirty || !pendingDecisions.empty(); }
 };
 

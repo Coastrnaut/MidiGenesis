@@ -161,6 +161,7 @@ Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view br
         s.reasons.push_back(std::to_string(s.interruptedTasks.size()) +
                             " task(s) were interrupted and wait for your Resume; nothing runs until you choose");
     }
+    s.unreadableSessions = unreadable;
     for (const auto& code : unreadable) s.reasons.push_back("an orchestration session could not be read (" + code + ")");
     if (!s.pendingDecisions.empty())
         s.reasons.push_back(std::to_string(s.pendingDecisions.size()) +
