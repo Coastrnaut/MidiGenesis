@@ -42,7 +42,7 @@ its rows no longer try the later layers of protection. Source: ledger MG-4317; r
 ### Session 2026-12-31 (nobody was asked: research's ruling 451)
 
 - Q: The captures with track names shared (ruling 449, point 5)? → A: They aren't made, and there is no option for them: no song tool
-  carries the 40 long texts whole. A separate set of short names is tried instead (User Story 4). It isn't part of E34, and its counts are never added
+  that reads the song carries the 40 long texts whole; only the answer to a change that the model itself proposes names its track in full. A separate set of short names is tried instead (User Story 4). It isn't part of E34, and its counts are never added
   to the 240. The AI verbs do send long names whole, but they have no tools; MG-4315 (AC-10) tests them. The context that follows the setting
   "Share track names" gets such a test when the product first sends it.
 
