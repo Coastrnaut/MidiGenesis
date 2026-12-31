@@ -375,9 +375,11 @@ std::string nowUtc() { return QDateTime::currentDateTimeUtc().toString(Qt::ISODa
 
 // ---------------- records on disk (MG-1134 FR-019, FR-020) ----------------
 // A failed write is never silent: the file is named at once, no further request is sent and the command exits 3.
-void noteRecordFailure(const QString& path, const std::string& what) {
-    const std::string name = QFileInfo(path).fileName().toStdString();
+// `lost` names what the file misses ("song A/u1_s7.mid", MG-5372); it stands behind the file in the last line of the run.
+void noteRecordFailure(const QString& path, const std::string& what, const std::string& lost = {}) {
+    std::string name = QFileInfo(path).fileName().toStdString();
     std::fprintf(stderr, "real.record_write: %s: %s\n", name.c_str(), what.c_str());
+    if (!lost.empty()) name += " (" + lost + ")";
     std::lock_guard<std::mutex> lk(g_recordFailures.m);
     if (std::find(g_recordFailures.files.begin(), g_recordFailures.files.end(), name) == g_recordFailures.files.end()) g_recordFailures.files.push_back(name);
 }
@@ -2116,6 +2118,7 @@ std::shared_ptr<Checkpoint> makeCheckpoint(const Args& a) {
 // (a taken one gets -2, -3); nothing is overwritten.
 struct SongKeeper {
     QString root, experiment, command, runUtc, dir;
+    bool noFolder = false;  // MG-5372: the run folder could not be made; it isn't tried again
 
     void begin(const Args& a, const QString& cmd) {
         experiment = a.get("experiment", cmd);
@@ -2126,20 +2129,43 @@ struct SongKeeper {
         if (a.get("backend") == "cli") command += " --backend cli";  // MG-1219: the API text is unchanged
         runUtc = QDateTime::currentDateTimeUtc().toString("yyyyMMddTHHmmssZ");
         dir.clear();
+        noFolder = false;
     }
+    // MG-5372: the run takes its folder by making it, so two runs that start in the same second never share one.
+    // Empty when no folder can be made there.
     static QString runFolder(const QString& root, const QString& experiment, const QString& runUtc) {
         const QString base = QDir(root).filePath(experiment + "/" + runUtc);
+        if (!QDir().mkpath(QFileInfo(base).path())) return {};
         QString run = base;
-        for (int n = 2; QFileInfo::exists(run); ++n) run = base + "-" + QString::number(n);
-        QDir().mkpath(run);
+        for (int n = 2; !QDir().mkdir(run); ++n) {
+            if (!QFileInfo::exists(run)) return {};
+            run = base + "-" + QString::number(n);
+        }
         return run;
     }
+    // Empty when the folder can't be made.
     QString songsDir() {
-        if (dir.isEmpty()) {
-            dir = QDir(runFolder(root, experiment, runUtc)).filePath("songs");
-            QDir().mkpath(dir);
+        if (dir.isEmpty() && !noFolder) {
+            const QString run = runFolder(root, experiment, runUtc);
+            const QString songs = run.isEmpty() ? QString() : QDir(run).filePath("songs");
+            if (!songs.isEmpty() && QDir().mkpath(songs)) dir = songs;
+            noFolder = dir.isEmpty();
         }
         return dir;
+    }
+    // The songs folder relative to the songs root (no home path), "" when there is none.
+    std::string songsFolder() {
+        const QString d = songsDir();
+        return d.isEmpty() ? std::string() : QDir(root).relativeFilePath(d).toStdString();
+    }
+    // Rows of the index in one piece. A failure names the file that is there but not listed: `lost` is "song A/u1_s7.mid"
+    // or "file A/u1_s7.mgl".
+    bool addRows(const std::string& rows, const std::string& lost, const char* event) {
+        const QString index = QDir(songsDir()).filePath("index.csv");
+        const std::string header = QFileInfo(index).size() == 0 ? "file,kind,experiment,arm,unit,seed,model,sha256,command\n" : "";
+        const Status s = appendRecord(index, header + rows, event);
+        if (!s.ok()) noteRecordFailure(index, "could not be written (" + s.error().code + "); the " + lost + " is kept but not listed", lost);
+        return s.ok();
     }
     static QString clean(const std::string& x) {
         QString q = QString::fromStdString(x);
@@ -2158,21 +2184,19 @@ struct SongKeeper {
     bool keep(const std::string& arm, const std::string& unit, std::uint64_t seed, const std::string& model, const Composition& score,
               const std::string& mgl = {}, Kept* kept = nullptr) {
         const QString d = songsDir(), armDir = QDir(d).filePath(clean(arm));
+        if (d.isEmpty()) {
+            const std::string song = (clean(arm) + "/" + clean(unit) + "_s" + QString::number(seed) + ".mid").toStdString();
+            noteRecordFailure(QDir(root).filePath(experiment + "/" + runUtc), "the songs folder could not be made; the song " + song + " is not kept", "song " + song);
+            return false;
+        }
         QDir().mkpath(armDir);
         QString stem = clean(unit) + "_s" + QString::number(seed);
         for (int n = 2; QFileInfo::exists(QDir(armDir).filePath(stem + ".mid")); ++n) stem = clean(unit) + "_s" + QString::number(seed) + "_" + QString::number(n);
         const auto smf = midi::writeSmf(midi::compositionToSmf(score));
         std::vector<std::pair<QString, std::string>> files = {{".mid", std::string(smf.begin(), smf.end())}, {".mgproj", projectText(score)}};
         if (!mgl.empty()) files.push_back({".mgl", mgl});
-        const QString index = QDir(d).filePath("index.csv");
-        const bool fresh = !QFileInfo::exists(index);
-        QFile f(index);
-        if (!f.open(QIODevice::WriteOnly | QIODevice::Append)) {
-            noteRecordFailure(index, "the songs index could not be opened");
-            return false;
-        }
-        const QByteArray header = fresh ? QByteArray("file,kind,experiment,arm,unit,seed,model,sha256,command\n") : QByteArray();
-        bool indexOk = f.write(header) == header.size(), ok = true;
+        bool ok = true;
+        std::string rows, lost;  // MG-5372: the files first, then their rows in one piece
         for (const auto& [ext, bytes] : files) {
             if (!writeFile(QDir(armDir).filePath(stem + ext), bytes)) {
                 ok = false;
@@ -2181,14 +2205,10 @@ struct SongKeeper {
             const QString row = clean(arm) + "/" + stem + ext + "," + (ext == ".mid" ? "midi" : "source") + "," + experiment + "," + clean(arm) + "," +
                                 clean(unit) + "," + QString::number(seed) + "," + clean(model) + "," + QString::fromStdString(sha256Hex(bytes)) + "," +
                                 command + "\n";
-            const QByteArray text = row.toUtf8();
-            indexOk = f.write(text) == text.size() && indexOk;
+            rows += row.toStdString();
+            if (lost.empty()) lost = (ext == ".mid" ? "song " : "file ") + (clean(arm) + "/" + stem + ext).toStdString();
         }
-        f.close();  // writes the rest; f.error() also holds a failure of the close
-        if (f.error() != QFileDevice::NoError || !indexOk) {
-            noteRecordFailure(index, "the songs index could not be written");
-            ok = false;
-        }
+        if (!rows.empty() && !addRows(rows, lost, "song")) ok = false;
         if (kept) {
             *kept = Kept{};
             kept->midAbs = QDir(armDir).filePath(stem + ".mid");
@@ -2209,22 +2229,12 @@ struct SongKeeper {
     bool addSource(const Kept& kept, const QString& ext, const std::string& bytes) {
         const QFileInfo mid(kept.midAbs);
         const QString name = mid.completeBaseName() + ext;
-        QFile f(QDir(songsDir()).filePath("index.csv"));
         if (!writeFile(mid.dir().filePath(name), bytes)) return false;
-        if (!f.open(QIODevice::WriteOnly | QIODevice::Append)) {
-            noteRecordFailure(f.fileName(), "the songs index could not be opened");
-            return false;
-        }
         const QString arm = QString::fromStdString(kept.arm);
         const QString row = arm + "/" + name + ",source," + experiment + "," + arm + "," + QString::fromStdString(kept.unit) + "," +
                             QString::number(kept.seed) + "," + QString::fromStdString(kept.model) + "," + QString::fromStdString(sha256Hex(bytes)) + "," +
                             command + "\n";
-        const QByteArray text = row.toUtf8();
-        const bool written = f.write(text) == text.size();
-        f.close();
-        if (written && f.error() == QFileDevice::NoError) return true;
-        noteRecordFailure(f.fileName(), "the songs index could not be written");
-        return false;
+        return addRows(row.toStdString(), "file " + (arm + "/" + name).toStdString(), "source");
     }
 };
 SongKeeper g_songs;
@@ -6191,7 +6201,7 @@ int addFullsongRecords(const FullsongRun& x, const Result<orch::FullSongReport>&
         if (!songKept && error.empty()) error = "real.record_write";
     }
     fin["song_kept"] = songKept;
-    fin["songs_folder"] = committed ? QDir(g_songs.root).relativeFilePath(g_songs.songsDir()).toStdString() : std::string();
+    fin["songs_folder"] = committed ? g_songs.songsFolder() : std::string();
     if (songKept) {
         fin["song_file"] = kept.rel.toStdString();
         fin["song_sha256"] = kept.midSha;
@@ -8625,7 +8635,7 @@ int cmdAiSong(const Args& a) {
         fj["song_sha256"] = kept.midSha;
         if (!kept.mglSha.empty()) fj["plan_sha256"] = kept.mglSha;
     }
-    fj["songs_folder"] = QDir(g_songs.root).relativeFilePath(g_songs.songsDir()).toStdString();  // relative: no home path
+    fj["songs_folder"] = g_songs.songsFolder();
     fj["all_roles_model_written"] = allModel;  // MG-1141
     out["final"] = fj;
     const bool ok = status != orch::SessionStatus::Failed && !cb.wire->halted;

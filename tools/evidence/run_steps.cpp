@@ -12,6 +12,7 @@
 #include "experiments.h"
 #include "pyfmt.h"
 #include "pyvalue.h"
+#include "midigenesis/core/platform.h"
 
 #include <algorithm>
 #include <fstream>
@@ -126,6 +127,18 @@ bool isKept(const State& s, const fs::path& resolved) {
     return false;
 }
 
+// MG-5372: a song that could not be copied or listed ends the run; the record and the reason name it by its place in the
+// songs folder.
+void songFailure(State& s, const char* source, const std::string& song, const std::string& code, const std::string& text) {
+    mg::Json rec = mg::Json::object();
+    rec["kind"] = mg::Json("technical_failure");
+    rec["source"] = mg::Json(source);
+    rec["song"] = mg::Json(song);
+    rec["reason"] = mg::Json(code);
+    appendAttempt(s, rec);
+    if (s.technicalFailure.isNull()) s.technicalFailure = mg::Json(text);
+}
+
 // Context.keep_song
 std::optional<fs::path> keepSong(State& s, const std::string& pathText, const mg::Json& arm, const mg::Json& unit,
                                  const mg::Json& seed, const mg::Json& model, const mg::Json& command,
@@ -140,7 +153,11 @@ std::optional<fs::path> keepSong(State& s, const std::string& pathText, const mg
             dest = base.parent_path() / pathFromUtf8(stemOf(base) + "_" + std::to_string(n) + suffixOf(base));
             ++n;
         }
-        copyAny(path, dest);
+        if (!copyAny(path, dest)) {
+            const std::string song = relativeUtf8(dest, s.songsDir);
+            songFailure(s, "song_copy", song, "copy_failed", "the song " + song + " could not be copied into the songs folder");
+            return std::nullopt;
+        }
     }
     bool midi = false;
     for (const char* e : kSongExts) midi = midi || suffixOf(dest) == e;
@@ -151,8 +168,12 @@ std::optional<fs::path> keepSong(State& s, const std::string& pathText, const mg
         const std::string tail = isDir(src) ? ".project" : (suffixOf(src) == ".json" ? ".plan.json" : suffixOf(src));
         const fs::path to = dest.parent_path() / pathFromUtf8(stemOf(dest) + tail);
         if (!pathExists(to)) {
-            copyAny(src, to);
-            kept.push_back({to, "source"});
+            if (copyAny(src, to)) {
+                kept.push_back({to, "source"});
+            } else {
+                const std::string file = relativeUtf8(to, s.songsDir);
+                songFailure(s, "song_copy", file, "copy_failed", "the file " + file + " could not be copied into the songs folder");
+            }
         }
     }
     const fs::path index = s.songsDir / "index.csv";
@@ -160,13 +181,20 @@ std::optional<fs::path> keepSong(State& s, const std::string& pathText, const mg
     if (!pathExists(index))
         text += csvRow({mg::Json("file"), mg::Json("kind"), mg::Json("experiment"), mg::Json("arm"), mg::Json("unit"),
                         mg::Json("seed"), mg::Json("model"), mg::Json("sha256"), mg::Json("command")});
+    std::int64_t songs = 0;
     for (const auto& [p, kind] : kept) {
         s.kept.push(mg::Json(pathToUtf8(resolvePath(p))));
-        if (kind == "midi") ++s.songCount;
+        if (kind == "midi") ++songs;
         text += csvRow({mg::Json(relativeUtf8(p, s.songsDir)), mg::Json(kind), mg::Json(s.entry), arm, unit, seed,
                         py::truthy(model) ? model : mg::Json(""), mg::Json(sha256Path(p)), command});
     }
-    appendFile(index, text);
+    if (const auto st = mg::platform::appendDurable(index, text); st.ok()) {
+        s.songCount += songs;
+    } else {
+        const std::string song = relativeUtf8(dest, s.songsDir);
+        songFailure(s, "songs_index", song, st.error().code,
+                    "songs/index.csv could not be written (" + st.error().code + "); the song " + song + " is kept but not listed");
+    }
     return dest;
 }
 
@@ -661,6 +689,7 @@ StepAnswer runStep(const std::string& kind, const fs::path& out, const mg::Json&
             const auto dest = keepSong(s, py::str(call["path"]), call["arm"], call["unit"], call["seed"], call["model"],
                                        call.contains("command") ? call["command"] : mg::Json(""), stringList(call["sources"]));
             answer["path"] = dest ? mg::Json(nativeString(*dest)) : mg::Json();
+            if (!s.technicalFailure.isNull()) throw StepError{"TechnicalFailure", s.technicalFailure.asString()};  // MG-5372
         } else if (kind == "recorded") {
             const std::string path = py::str(call["path"]);
             entries::RecordedInputs rin(s.out, s.runId);
