@@ -2811,13 +2811,14 @@ void TestVerbReplyKept::claudeCodeAnswerNotSaved() {
     const auto ask = [&] {
         panel.setVerb(v::Verb::Ask);
         panel.setSentence("which parts play in the bridge?");
-        return panel.prepare() && sendAndWait(panel);
+        return panel.prepare() && sendAndWait(panel) && panel.statusText().startsWith("Answered.");
     };
     QVERIFY2(ask(), qPrintable(panel.statusText()));
     QCOMPARE(panel.answerBox()->bytes(), reply);
     QCOMPARE(panel.answerBox()->whereText(), kNotSaved);
     QCOMPARE(code.route->programStarts(), 1);
     QVERIFY(QFile::remove(folder + "/replies"));
+    QTest::qWait(1100);  // the usage figures of the second send must be newer than the first send, in whole seconds
     QVERIFY2(ask(), qPrintable(panel.statusText()));
     QVERIFY2(panel.answerBox()->whereText().startsWith("The full reply is saved in "), qPrintable(panel.answerBox()->whereText()));
     QCOMPARE(code.route->programStarts(), 2);

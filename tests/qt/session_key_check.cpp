@@ -17,6 +17,7 @@
 #include "midigenesis/qt/claude_connect_service.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
+#include "midigenesis/workspace/consent_store.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -208,11 +209,12 @@ private slots:
         QCOMPARE(w.code(), std::string("ok"));
 
         QTemporaryDir other;
-        const QString file = ConsentStore(QDir(other.path()).filePath(QStringLiteral("consent.ini"))).storePath();
-        QFile::remove(file);
-        QVERIFY(QDir().mkpath(file + QStringLiteral("/inside")));  // a folder in the place of the file with the permissions
         Window blocked(other.path(), std::make_shared<OpenStore>());
+        const QString file = blocked.consent->storePath();
+        int saves = 0;
+        mg::ws::setConsentSavedForTest([&] { return ++saves == 1 ? Status::fail("ws.consent.store_io", "simulated: not saved") : okStatus(); });
         const auto no = blocked.connect();
+        mg::ws::setConsentSavedForTest({});
         QVERIFY(!no.connected && !no.offersSession);
         QVERIFY2(no.statusText.find(QFileInfo(file).fileName().toStdString()) != std::string::npos, no.statusText.c_str());
 
