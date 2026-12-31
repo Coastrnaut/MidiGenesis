@@ -539,6 +539,16 @@ std::string lower(std::string s) {
     return s;
 }
 
+// FR-001: true when writing to `out` could change the existing file `input`, whatever name, letter case or link leads to it, and
+// also when the system can't tell. An input that isn't there is left to the reading below, which names it.
+bool mayBeSameFile(const fs::path& out, const fs::path& input) {
+    std::error_code ec;
+    const auto there = [&ec](const fs::path& p) { return fs::status(p, ec).type() != fs::file_type::not_found; };
+    if (!there(out) || !there(input)) return false;
+    const bool same = fs::equivalent(out, input, ec);
+    return ec || same;
+}
+
 Outcome runReconcile(const Args& a) {
     const std::vector<std::string> fileOptions = {"journal", "usage", "tariff", "policy", "provider-total", "manifest", "out"};
     std::map<std::string, std::string> paths;
@@ -558,6 +568,13 @@ Outcome runReconcile(const Args& a) {
             if (low.find(bad) != std::string::npos)
                 refuse("spend_reconcile.forbidden_path", "--" + k + " path contains '" + bad + "'; nothing was opened");
     }
+    // --out is never one of the inputs: refused before anything is read or written. atomicWrite goes through .<name>.tmp.
+    const fs::path out = pathFromUtf8(paths["out"]);
+    const fs::path hidden = out.parent_path() / pathFromUtf8("." + pathToUtf8(out.filename()) + ".tmp");
+    for (const auto& k : fileOptions)
+        if (const fs::path input = pathFromUtf8(paths[k]); k != "out" && (mayBeSameFile(out, input) || mayBeSameFile(hidden, input)))
+            refuse("spend_reconcile.out_is_input",
+                   "--out would write over the --" + k + " file, or the system can't tell the two apart; nothing was written. Give --out another name");
     std::map<std::string, std::string> bytes;
     for (const auto& k : fileOptions) {
         if (k == "out") continue;
@@ -588,7 +605,7 @@ Outcome runReconcile(const Args& a) {
 
     const SpendReport rep = reconcileSpend(in);
     const std::string text = dumps(rep.report, Form::Pretty);
-    if (!atomicWrite(pathFromUtf8(paths["out"]), text)) throw EvidenceError(kExitIo, "evidence.io.write", "cannot write the --out report");
+    if (!atomicWrite(out, text)) throw EvidenceError(kExitIo, "evidence.io.write", "cannot write the --out report");
     const mg::Json& t = rep.report["totals"];
     const std::string sums = "billed " + std::to_string(t["billed_micros"].asInt()) + ", booked " +
                              std::to_string(t["booked_micros"].asInt()) + ", held " + std::to_string(t["held_micros"].asInt()) +
