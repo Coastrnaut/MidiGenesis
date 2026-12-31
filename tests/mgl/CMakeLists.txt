@@ -1043,3 +1043,7 @@ foreach(_mg2348_case ac01 ac02)
              "-DWORK=${MG_MGL_OUT}/robust_hints_${_mg2348_case}" -DCASE=${_mg2348_case} -P "${CMAKE_CURRENT_SOURCE_DIR}/mgl/cli/robust_hints.cmake")
     set_tests_properties(backlog.r8_075.${_mg2348_case} PROPERTIES PASS_REGULAR_EXPRESSION "robust_hints ${_mg2348_case}: OK" TIMEOUT 300)
 endforeach()
+# The person's way through three mistakes in one plan (MG-2348, MG-3001, MG-3002), each mended with the words of its message.
+add_test(NAME cli.mgl_plan_messages_user_path COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+         "-DDIR=${MG_MGL_OUT}/plan_messages_user_path" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_plan_messages_user_path.cmake")
+set_tests_properties(cli.mgl_plan_messages_user_path PROPERTIES PASS_REGULAR_EXPRESSION "mgl_plan_messages_user_path: OK" TIMEOUT 300)

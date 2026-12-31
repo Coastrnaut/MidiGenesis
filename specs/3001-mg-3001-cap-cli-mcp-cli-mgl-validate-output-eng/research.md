@@ -15,3 +15,10 @@
 5. **Repair turns**
    - Decision: no template change; the corrected word reaches repair turns as diagnostic content only. No research
      ruling needed (prompt versions unchanged).
+
+## Built on 2026-12-31 (from commit b9c2a44a42, not yet compiled into a program)
+
+- The test has three parts: `cli.mgl_validate_duplicates_once` (one error line per duplicate, the count), `_words` (rules
+  grouped, the harmony word) and `_planted`. The grouped line is compared with the skipped rules of `--lint --json`, so a
+  rule lost in the grouping is found. Each planted output must be refused for its own fault, not for any fault.
+- So F3 turns `_once` red, F4 and F5 turn `_words` red (T005 and the fault list name one run mode for all three).
