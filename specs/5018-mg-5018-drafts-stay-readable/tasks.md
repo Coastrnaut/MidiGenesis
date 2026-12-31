@@ -22,6 +22,8 @@ No setup: the test programs exist and take new files by themselves.
 - [ ] T003 [P] [US1] Show the fault in the window: a text that fits comes back, one that doesn't is refused, stays in the window and goes into a file at the close, in tests/gui/test_mg5018_drafts_stay_readable.cpp
 - [ ] T004 [US1] Refuse a change when the stored form would be longer than 4 MiB and would get longer, with the sentence of contracts/draft-limit.md, in src/workspace/plan_bridge.cpp
 
+- [ ] T011 [US1] Say the reason and the way out when the record of an AI run is refused, in src/gui/composer_session.cpp, with a test in tests/gui/test_composer_save_status.cpp
+
 ## Phase 4: User Story 2 - Drafts from before are readable (P1)
 
 **Goal**: 4 MiB of text in any characters, as an earlier version stored them, are shown again.
@@ -35,7 +37,7 @@ No setup: the test programs exist and take new files by themselves.
 ## Phase 5: Polish
 
 - [ ] T008 Name the limit in docs/guides/professional.md
-- [ ] T009 Plant four faults and record the red results: the texts added up instead of the stored form; older bundles unreadable; a shorter text refused above the limit; the commas between the drafts not counted
+- [ ] T009 Plant five faults and record the red results: the texts added up instead of the stored form; older bundles unreadable; a shorter text refused above the limit; the commas between the drafts not counted; only the code said for a refused run record
 - [ ] T010 Run the tests of quickstart.md and `ctest --preset agent-ninja-product`; record the logs
 
 ## Dependencies

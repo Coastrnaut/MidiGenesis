@@ -2529,7 +2529,8 @@ Status ComposerSessionService::persistRunning() {
 
 bool ComposerSessionService::noteSaveOutcome(const Status& st) {
     if (st.ok()) return true;
-    setStatus(status_ + tr(" (session not saved: %1)").arg(q(st.error().code)));
+    const bool tooLong = st.error().code == "ws.draft.limit";  // MG-5018: its message says why, and what helps
+    setStatus(status_ + tr(" (session not saved: %1)").arg(q(tooLong ? st.error().message : st.error().code)));
     return false;
 }
 

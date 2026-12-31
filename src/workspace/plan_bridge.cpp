@@ -278,7 +278,7 @@ Status DraftBundle::set(std::string key, std::string text) {
     const std::size_t entries = entryBytes_ - before + entryBytes(key, text);
     const std::size_t after = bundleBytes(entries, drafts_.size() + (before ? 0 : 1));
     if (after > kMaxDraftBundleBytes && after > storedBytes())
-        return Status::fail("ws.draft.limit", "the texts of this branch would need more than 4 MiB when stored; a quote or a line break counts twice");
+        return Status::fail("ws.draft.limit", "the texts of this branch would need more than 4 MiB when stored (a quote or a line break counts twice); shorten one of them");
     entryBytes_ = entries;
     drafts_[std::move(key)] = std::move(text);
     return okStatus();

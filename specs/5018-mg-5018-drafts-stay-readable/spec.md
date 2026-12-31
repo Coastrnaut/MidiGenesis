@@ -60,6 +60,7 @@ A person opens a song in which an earlier version stored drafts above the limit.
 
 ### Edge Cases
 
+- The record of an AI run is one of the drafts. When it is refused, the status of the run says why and that shortening a text helps.
 - A single draft longer than 1 MiB is refused as before.
 - A text changes and its stored form keeps its length: it is taken, also above the limit.
 - A stored text that is no draft bundle, or is longer than any version could have written: it is unreadable as before (MG-4743), its bytes stay.
