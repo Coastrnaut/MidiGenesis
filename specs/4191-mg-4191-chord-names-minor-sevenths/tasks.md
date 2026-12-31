@@ -34,7 +34,7 @@ table; fails AC-2), `MG_PLANT_4191_VOCAB` (the cadence vocabulary includes the f
 ## Phase 5: Polish
 
 - [x] T010 docs/cli/README.md theory check row: a not-applicable `unknown_chord` entry names vi7, I7, IV7 or i7 in its detail (gate 4c review 2026-12-25: docs/cli/README.md:4045 names vi7, I7, IV7 and i7 for an unknown_chord phrase end)
-- [ ] T011 Build only the needed targets (mg_core_tests, mg_qt_tests, midigenesis_ws), `ctest -N -R "^backlog\.mg_4191\."`, then run them and the T001 regex; apply each planted-fault patch once to a clean checkout (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4191-table, -tie, -vocab; rebuild, run, revert the patch) and record which tests fail
+- [x] T011 (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 159 to 161 and 4487 Passed; the table fault was red in C:/GIT/MidiGenesis-tmp/spec-handover/g6-plants-run-2026-12-24/round1-test.log, lines 680 and 1035, the tie and vocab faults by reading only. Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.) Build only the needed targets (mg_core_tests, mg_qt_tests, midigenesis_ws), `ctest -N -R "^backlog\.mg_4191\."`, then run them and the T001 regex; apply each planted-fault patch once to a clean checkout (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4191-table, -tie, -vocab; rebuild, run, revert the patch) and record which tests fail
 - [ ] T012 Compare the T001 logs with the after-run: list every changed expectation or golden (song, tick, new detail) in the commit message; any other change is a fault to fix, not to accept
 
 ## Dependencies
