@@ -23,6 +23,9 @@ Decided with documented, reversible defaults under the standing rule for autonom
 - Q: Is an older whole draft put in place of the damaged one? → A: Yes, the newest one that can be read (MG-4387). The sentence says that it is an older one and when it was saved.
 - Q: Several records can hold the same damaged draft, because Pause and Resume name it again. Which one is told? → A: The first: that is when the text was saved.
 - Q: A damaged song opens on main, whatever branch was in front last. Is a damaged draft of another branch named? → A: Yes. Every damaged draft of the song is named at opening, each with its branch.
+- Q: In which time is the draft's time told? → A: In UTC, with the letters UTC, because the damage report beside it does so and the record in the song folder has the same time.
+- Q: How long is a draft named that is whole but is no draft? → A: At every opening of its branch until a newer draft with a typed text is saved there; from then on that one is the newest draft.
+- Q: A status line always leaves a line in the list of notices. Does that count as a second notice? → A: No. The whole sentence stands in one warning; the status line says in a few words that there is an unreadable draft and on which branch.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -38,7 +41,7 @@ A musician opens a song after a disk fault. The newest draft is damaged; the ver
 
 1. **Given** a song folder with two versions and a damaged newest draft, **When** it is opened, **Then** it opens, the music is that of the newest version, and one notice names the draft's branch, time and record, and the version that is heard.
 2. **Given** a whole main and a branch whose newest draft is damaged, **When** the song is opened, **Then** main is shown and the notice names that branch.
-3. **Given** that open song, **When** the musician switches to that branch, **Then** the switch succeeds, its newest version is shown, the status line names the draft, and there is no second notice.
+3. **Given** that open song, **When** the musician switches to that branch, **Then** the switch succeeds, its newest version is shown, the status line says that a draft of that branch could not be read, and there is no second warning.
 
 ---
 
@@ -115,13 +118,13 @@ MG-4049 has one rule: a song file in which the check finds damage is opened for 
 
 - **FR-001**: A song whose only fault is an unreadable draft MUST open, and the music shown MUST be the accepted version that would be shown without that draft.
 - **FR-002**: Switching to a branch whose newest draft is unreadable MUST succeed in the same way.
-- **FR-003**: The window MUST name each unreadable draft that it finds with the name of its branch, the time and the name of the first record that holds it, say that it was not restored, what a draft can hold and that its bytes are kept in the song folder, and say which version of which branch is heard. At opening this is one notice that stays, and the status line. A draft that the notice has named MUST NOT get a second notice during the same opening.
-- **FR-004**: The newest draft of the branch that can be read MUST be in the editor, and the sentence MUST say that it is an older one, with its branch and its time. For a branch that is not in front the sentence MUST say that it is shown after switching to it.
+- **FR-003**: The window MUST name each unreadable draft that it finds with the name of its branch, the time and the name of the first record that holds it, say that it was not restored, what a draft can hold and that its bytes are kept in the song folder, and say which version of which branch is heard. At opening this is one warning in the list of notices, and a few words in the status line. A draft that a warning has named MUST NOT get a second warning during the same opening; a switch to its branch says it in the status line.
+- **FR-004**: The newest draft of the branch that can be read MUST be in the editor, and the sentence MUST say that it is an older one, with its branch and its time. For a branch that is not in front the sentence MUST say that it is shown after switching to it (not for an archived branch, to which nobody can switch).
 - **FR-005**: The bytes and the records of an unreadable draft MUST be the same before the opening and after the window is closed. A song file with damage MUST stay the same byte for byte.
 - **FR-006**: A song with damage of any kind MUST open for reading only, by the rule of MG-4049 and the table above. A draft whose bytes are whole but are no draft MUST NOT count as damage.
 - **FR-007**: In a song with damage every damaged draft MUST be named at opening, on every branch and also under newer records.
 - **FR-008**: The damage report of the window and of the commands MUST call a damaged draft a saved draft, with its branch, time and record.
-- **FR-009**: Songs without an unreadable draft MUST open, switch and save as before, with the same records, and MUST NOT need more reads of the song file than before.
+- **FR-009**: Songs without an unreadable draft MUST open, switch and save as before, with the same records, and with no additional read of the song file.
 
 ### Key Entities
 
@@ -133,7 +136,7 @@ MG-4049 has one rule: a song file in which the check finds damage is opened for 
 
 - **SC-001**: With a damaged newest draft on any branch, 10 of 10 openings and switches show the accepted version (today 0).
 - **SC-002**: The song file has the same bytes before the opening and after the closing.
-- **SC-003**: Per opening the person sees each damaged draft in exactly one notice, with branch, time and record.
+- **SC-003**: Per opening each of the three newest unreadable drafts stands in exactly one warning, with branch, time and record; the others are counted there.
 - **SC-004**: Each planted fault makes a test fail: the opening refuses; the switch refuses; the draft isn't named; the older draft comes without a word; the time is that of a later record; a draft on another branch or under a newer record isn't named; the song opens for writing; the report says "no version uses it".
 
 ## Assumptions
