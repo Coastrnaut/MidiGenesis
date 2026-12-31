@@ -5,7 +5,7 @@
 // does not open, an existing target; a kept track lock stays. Any change is carried: a lost unlock before an edit, a restore
 // that cleared a lock and changed the notes, versions that differ only in constraints or a region lock; a version equal to
 // the one before it is named, not counted as saved; a branch without an intact ancestor starts from the empty first version; a
-// merge keeps its first parent; the stored report equals the returned one, also with 200 lost versions. Strict restore
+// merge keeps its first parent; a version whose own row is gone is named or, when nothing names it, counted; the stored report equals the returned one, also with 200 lost versions. Strict restore
 // refuses the same damage, and both refuse a target in the folder of the backup, by any path. Real SQLite files (QtSql for the damage); nothing is sent.
 #include "mg_test_main.h"
 #include <QCryptographicHash>
@@ -14,9 +14,12 @@
 #include <QFileInfo>
 #include <QProcess>
 #include <QSqlDatabase>
+#include <QSqlError>
 #include <QSqlQuery>
+#include <QStringList>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <algorithm>
 #include <filesystem>
 #include <map>
 #include <memory>
@@ -99,6 +102,33 @@ bool damage(const QString& db, const std::vector<std::string>& envelopeHashes) {
     return ok;
 }
 
+// Runs statements on a closed song, as a damaged disk or a foreign program would leave it.
+bool alter(const QString& db, const QStringList& statements) {
+    bool ok = true;
+    {
+        QSqlDatabase c = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg1641_alter"));
+        c.setDatabaseName(db);
+        ok = c.open();
+        for (const QString& sql : statements) {
+            QSqlQuery q(c);
+            ok = ok && q.exec(sql);
+            if (!ok) qWarning("%s: %s", qPrintable(sql), qPrintable(q.lastError().text()));
+            q.finish();
+        }
+        c.close();
+    }
+    QSqlDatabase::removeDatabase(QStringLiteral("mg1641_alter"));
+    return ok;
+}
+// The version's own row is gone; with `record`, what the history wrote about it is gone too.
+QStringList goneRow(const std::string& id, bool record) {
+    const QString v = QString::fromStdString(id);
+    QStringList out{QStringLiteral("PRAGMA foreign_keys=OFF"), QStringLiteral("DELETE FROM revision_parents WHERE revision_id = '%1'").arg(v),
+                    QStringLiteral("DELETE FROM revisions WHERE id = '%1'").arg(v)};
+    if (record) out << QStringLiteral("DELETE FROM events WHERE kind = 'revision.committed' AND subject = '%1'").arg(v);
+    return out;
+}
+
 // A second way to a folder: a junction on Windows, which needs no special right, a symbolic link elsewhere.
 bool linkFolder(const QString& folder, const QString& link) {
 #ifdef _WIN32
@@ -128,13 +158,14 @@ struct Song {
     }
     std::string first() { return svc->snapshot("main")->revision.id.str(); }
     std::string hash(const std::string& id) { return svc->snapshotAt(id)->revision.envelopeHash; }
-    mg::Result<SalvageReport> salvage(const std::vector<std::string>& lost) {
+    mg::Result<SalvageReport> salvage(const std::vector<std::string>& lost, const QStringList& statements = {}) {
         std::vector<std::string> hashes;
         for (const auto& id : lost) hashes.push_back(hash(id));
         if (!store->checkpointJournal(JournalCheckpointMode::Truncate).ok()) return mg::Error{"test", "checkpoint"};
         svc.reset();
         store.reset();
         if (!damage(dir + QStringLiteral("/song.db"), hashes)) return mg::Error{"test", "damage"};
+        if (!statements.isEmpty() && !alter(dir + QStringLiteral("/song.db"), statements)) return mg::Error{"test", "alter"};
         return salvageAsNewWorkspace(u8(dir + QStringLiteral("/song.db")), u8(dir + QStringLiteral("-new")), "song.db", sqliteStoreOpener());
     }
 };
@@ -385,6 +416,88 @@ private slots:
         Salvaged made(s);
         QCOMPARE(made.hashes("main"), want);
         QCOMPARE(made.svc->snapshot("main")->revision.parents.size(), std::size_t(1));
+    }
+
+    // A version whose row is gone is named, and the older ones that only it led to are kept: no version is passed over.
+    void versionWithoutItsRowIsNamed() {
+        for (const bool recordGone : {false, true}) {
+            Song s(song(recordGone ? "gone-record" : "gone-row"));
+            const std::string two = s.add(scoreWith(61)), three = s.add(scoreWith(62)), four = s.add(scoreWith(63)), five = s.add(scoreWith(64));
+            QVERIFY(s.svc->createBranch("idea", BranchKind::Alternative, three, Actor::user()).ok());
+            const std::string idea = s.add(scoreWith(80), ChangeKind::ManualEdit, "idea");
+            QVERIFY(!five.empty() && !idea.empty());
+            const std::vector<std::string> want{s.hash(two), s.hash(four), s.hash(five)};
+            const auto when = s.svc->snapshotAt(three)->revision.createdAt;
+            const auto r = s.salvage({}, goneRow(three, recordGone));
+            SALVAGED(r);
+            QVERIFY(adds(r.value()) && r->total == 6 && r->saved == 5 && r->lost == 1);
+            QCOMPARE(r->lostVersions[0].sourceId, three);
+            QCOMPARE(r->lostVersions[0].sequence, std::uint64_t(3));  // without the record: the only free number below version 4
+            QCOMPARE(r->lostVersions[0].code, std::string(kMissingVersionCode));
+            QCOMPARE(r->lostVersions[0].branch, std::string(recordGone ? "" : "main"));  // what the song no longer says stays empty
+            QCOMPARE(r->lostVersions[0].createdAt.ms, recordGone ? 0 : when.ms);
+            QCOMPARE(r->reforks.size(), std::size_t(1));
+            QCOMPARE(r->reforks[0].usedInstead, recordGone ? std::string() : two);  // the record names the version before it
+            Salvaged made(s);
+            QCOMPARE(made.hashes("main"), want);
+            auto rd = made.store->read();
+            const auto stored = storedSalvageReport(*rd.value());
+            SALVAGED(stored);
+            QVERIFY(stored->has_value() && *stored.value() == r.value());
+        }
+    }
+
+    // The newest version of a branch, where only the branch still names it.
+    void branchHeadWithoutItsRowIsNamed() {
+        Song s(song("gone-head"));
+        const std::string two = s.add(scoreWith(61)), three = s.add(scoreWith(62));
+        const std::vector<std::string> want{s.hash(two)};
+        const auto r = s.salvage({}, goneRow(three, true));
+        SALVAGED(r);
+        QVERIFY(adds(r.value()) && r->total == 3 && r->saved == 2 && r->lost == 1);
+        QCOMPARE(r->lostVersions[0].sourceId, three);
+        QCOMPARE(r->lostVersions[0].sequence, std::uint64_t(0));  // its number can't be known
+        QCOMPARE(r->lostVersions[0].branch, std::string("main"));  // the branch names it as its newest one
+        Salvaged made(s);
+        QCOMPARE(made.hashes("main"), want);
+    }
+
+    // Two neighbours gone with their records: only one is still named, and neither number is certain. Both are counted.
+    void unknownStaysUnknown() {
+        Song s(song("gone-two"));
+        const std::string two = s.add(scoreWith(61)), three = s.add(scoreWith(62)), four = s.add(scoreWith(63));
+        QVERIFY(!s.add(scoreWith(64)).empty());
+        const auto r = s.salvage({}, goneRow(three, true) + goneRow(four, true));
+        SALVAGED(r);
+        QVERIFY(adds(r.value()) && r->total == 5 && r->saved == 3 && r->lost == 2);
+        std::vector<std::string> named;
+        for (const auto& l : r->lostVersions) {
+            QCOMPARE(l.sequence, std::uint64_t(0));
+            QCOMPARE(l.code, std::string(kMissingVersionCode));
+            named.push_back(l.sourceId);
+        }
+        std::sort(named.begin(), named.end());
+        QCOMPARE(named, (std::vector<std::string>{"", four}));
+    }
+
+    // Versions that the person removed by a recorded cleanup are not lost ones.
+    void removedVersionsAreNotLost() {
+        Song s(song("gone-cleaned"));
+        const std::string two = s.add(scoreWith(61)), three = s.add(scoreWith(62));
+        QVERIFY(!s.add(scoreWith(63)).empty());
+        {
+            auto rd = s.store->read();
+            const std::string id = rd.value()->workspace().value()->id.str();
+            rd.value().reset();
+            auto tx = s.store->write();
+            QVERIFY(tx.ok());
+            QVERIFY(tx.value()->appendEvent({processIdGenerator().next<IdKind::Event>().value(), "history.cleanup", id,
+                                             "{\"revisions\":[{\"id\":\"" + three + "\",\"sequence\":3}]}", utcNow()}).ok());
+            QVERIFY(tx.value()->commit().ok());
+        }
+        const auto r = s.salvage({}, goneRow(three, false));
+        SALVAGED(r);
+        QVERIFY(adds(r.value()) && r->total == 3 && r->saved == 3 && r->lost == 0);
     }
 
     // The list is there after a restart, also when it does not fit in one event.
