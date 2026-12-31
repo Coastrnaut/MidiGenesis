@@ -15,8 +15,10 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <memory>
 #include <optional>
 #include <random>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -255,6 +257,47 @@ int workflow() {
     return 0;
 }
 
+// What a person reads of an offline compose that its time limit stops: the parts that never had their turn are never
+// attempted, in the list and in the lines, and both agree with the time stop's own list.
+int shown() {
+    ws::MemoryWorkspaceStore store;
+    auto svc = ws::WorkspaceService::create(store, "shown").take();
+    FullSongOptions o;
+    o.variant = WorkflowVariant::Offline;
+    o.workers = 1;
+    o.critiqueRounds = 0;
+    o.budget.maxWallMs = 4;
+    auto ticks = std::make_shared<std::int64_t>(0);
+    o.clock = [ticks] { return ++*ticks; };  // one millisecond per look
+    const auto r = runFullSongWorkflow(svc, o);
+    CHECK(r.ok() && r.value().timeStop && !r.value().timeStop->remaining.empty());
+    const FullSongReport& rep = r.value();
+    std::set<std::string> left;
+    for (const auto& p : rep.timeStop->remaining) left.insert(p.key);
+    const Json list = windowOutcomesJson(rep.windows, {}, &*rep.timeStop);
+    std::size_t accepted = 0, never = 0, nothing = 0;
+    for (const auto& e : list.asArray()) {
+        const std::string state = e["attempt_state"].asString();
+        const bool stopped = left.count(e["window"].asString()) > 0;
+        CHECK((state == "never_attempted") == stopped);
+        if (stopped) CHECK(e["not_sent_reason"].asString() == "time_stop" && !e.contains("source_response"));
+        else CHECK(e["source_response"]["source"].asString() == "offline_engine");
+        if (e.contains("nothing_planned")) ++nothing;
+        else if (state == "accepted") ++accepted;
+        never += stopped ? 1 : 0;
+    }
+    CHECK(accepted > 0 && never == left.size());
+    const auto lines = windowStateLines(rep);
+    std::printf("%s\n%s\n", lines.front().c_str(), lines.back().c_str());
+    CHECK(lines.front() == "parts: " + std::to_string(accepted) + " accepted, 0 attempted, " + std::to_string(never) + " never attempted" +
+                               (nothing ? ", " + std::to_string(nothing) + " with nothing to write" : ""));
+    CHECK(lines.size() == never + 1);
+    for (std::size_t i = 1; i < lines.size(); ++i)
+        CHECK(lines[i].rfind("never attempted: ", 0) == 0 && lines[i].find(": the time limit was reached") != std::string::npos);
+    std::printf("window_state_check: OK shown\n");
+    return 0;
+}
+
 bool writeCell(const fs::path& dir, const Json& outcomes) {
     fs::create_directories(dir);
     Json r = Json::object();
@@ -308,6 +351,7 @@ MG_TEST_MAIN_ARGS(window_state_check, int argc, char** argv) {
     if (mode == "planted") return plantedMode();
     if (mode == "summary") return summary();
     if (mode == "workflow") return workflow();
-    std::fprintf(stderr, "usage: window_state_check states|planted|summary|workflow\n");
+    if (mode == "shown") return shown();
+    std::fprintf(stderr, "usage: window_state_check states|planted|summary|workflow|shown\n");
     return 2;
 }
