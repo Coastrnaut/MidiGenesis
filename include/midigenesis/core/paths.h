@@ -63,6 +63,24 @@ inline bool throughDanglingLink(const std::filesystem::path& target) {
 // Asks the file system whether two existing names are one file; `ec` is set when it cannot say. Only a test gives another one.
 using FileIdentityQuestion = bool (*)(const std::filesystem::path&, const std::filesystem::path&, std::error_code&);
 
+// MG-4869: the first name in `path` that the system itself would change, or nothing: Windows takes a blank or a point at the end
+// of a folder's name away, and then the folder is made under another name than the one that is asked for later.
+inline std::string nameTheSystemChanges(const std::filesystem::path& path) {
+    namespace fs = std::filesystem;
+    fs::path prefix;
+    for (const auto& part : path) {
+        prefix /= part;
+        if (part.empty() || part == "." || part == ".." || part == path.root_name() || part == path.root_directory()) continue;
+        std::error_code ec;
+        const fs::path full = fs::absolute(prefix, ec);
+        if (!ec && full.filename() != part) return pathToUtf8(part);
+    }
+    return {};
+}
+inline std::string changedNameText(const std::string& name) {
+    return "a folder name can't end with a blank or a point here: '" + name + "'; choose another name; nothing was created";
+}
+
 // Whether a folder at or above `target` is the folder `dir`, by the file system's identity: a network path or a mapped drive
 // is another spelling of the same place. Existing links in `target` are resolved first, so a link inside `dir` that points
 // outside is outside. A `target` that does not exist yet is judged by the folders above it. Unknown when `dir` or the

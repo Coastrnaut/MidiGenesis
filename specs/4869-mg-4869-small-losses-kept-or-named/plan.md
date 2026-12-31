@@ -46,16 +46,16 @@ Checked again after the design: no change.
    nothing. `looksShiftJis(bytes)`: not valid UTF-8, readable as Shift JIS, and with a kana lead byte (0x82, 0x83) or two double-byte letters in a
    row. `fileText(bytes)` = `utf16Text` or `readableText`.
 2. `src/midi/song_open.cpp`, only with `OpenOptions::keepFileSounds` (MG-4868's switch for the person's own import and export): UTF-16 texts of names,
-   markers, title and copyright are decoded in the read file before `smfToComposition`; then the lines of the contract are added. The key line comes from
-   `smfToComposition`, which knows the written signature. `isImportLoss` and `isOpenNote` get the codes.
-3. `src/midi/smf.cpp`: `writeSmf` writes a gap above 0x0FFFFFFF as steps of 0x0FFFFFFF with an empty text event (FF 01 00) each. The import passes an empty text event that
-   stands exactly 0x0FFFFFFF ticks after the event before it.
+   markers, title and copyright are decoded in the read file before `smfToComposition`; then the lines of the contract are added. The key line follows the
+   writer's table (up to 5 flats and 6 sharps); the test compares it with a written file for every signature. `isImportLoss` and `isOpenNote` get the codes.
+3. `src/midi/smf.cpp`: `writeSmf` writes a gap above 0x0FFFFFFF as steps of 0x0FFFFFFF with an empty text event (FF 01 00) each. `readTrack` takes a step out again
+   when a further delta follows, so every reader is served and writing the read file gives the same bytes.
 4. `src/mgl/chart_import.cpp`: track names and markers are decoded where they are read. `cleanName` stays; a name that differs from the
    trimmed original is added to `names_changed` of the report, which is there only when it isn't empty. `src/cli/main.cpp` says the number.
-5. `src/mgl/chart_reader.cpp`: `intOf(text)` for every number that becomes an `int`, and the same limit in `number()`; `advance` and `put`
+5. `src/mgl/chart_reader.cpp`: `whole(text)` for every number that becomes an `int`, and the same limit in `number()`; `advance` and `put`
    refuse more than 1,000,000 steps.
 6. `src/export/package.cpp`: `xmlEscape` reads through `readableText` and leaves out characters that XML 1.0 forbids.
-7. `include/midigenesis/core/paths.h`: `keepsLastName(path)`: whether the system's full name of the path ends in the name as given. Asked by
+7. `include/midigenesis/core/paths.h`: `nameTheSystemChanges(path)`: the first name of the path that the system would change, or nothing. Asked by
    `checkTarget` (`ws.restore.target`), `cmdCreate` and `cmdImport` (`ws.cli.name`), before anything is made.
 
 ## New wording for the owner
@@ -66,7 +66,7 @@ See [contracts/lines.md](contracts/lines.md).
 
 ```text
 include/midigenesis/core/{text,paths}.h  include/midigenesis/midi/{smf,song_open}.h
-src/core/paths.cpp  src/midi/{smf,song_open}.cpp  src/mgl/{chart_import,chart_reader}.cpp  src/export/package.cpp  src/workspace/restore.cpp
+src/midi/{smf,song_open}.cpp  src/mgl/{chart_import,chart_reader}.cpp  src/export/package.cpp  src/workspace/restore.cpp
 src/cli/main.cpp  src/cli_ws/ws_cli.cpp
 tests/core_standalone/small_losses_check.cpp  tests/cli/small_losses.cmake  # both new
 docs/cli/README.md

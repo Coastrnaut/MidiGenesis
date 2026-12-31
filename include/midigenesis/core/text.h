@@ -1,5 +1,6 @@
 #pragma once
 // Shared ASCII string helpers (MG-1023, Round 8 F08-1). Part of mg_core: no Qt, no locale, no I/O, never throws.
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -119,6 +120,69 @@ inline std::string readableText(std::string_view s) {
         out.push_back(static_cast<char>(0x80 | (b & 0x3F)));
     }
     return out;
+}
+
+// MG-4869: the text as UTF-8 when it is UTF-16: with a byte order mark, or without one when every other byte is zero (Latin letters).
+// A half pair becomes U+FFFD; zeros at the end go. nullopt for any other text.
+inline std::optional<std::string> utf16Text(std::string_view s) {
+    const auto at = [&s](std::size_t i) { return static_cast<unsigned char>(s[i]); };
+    if (s.size() < 2 || s.size() % 2 != 0) return std::nullopt;
+    bool little = at(0) == 0xFF && at(1) == 0xFE;
+    const bool big = at(0) == 0xFE && at(1) == 0xFF;
+    if (little || big) {
+        s.remove_prefix(2);
+    } else {
+        std::size_t end = s.size();
+        if (end >= 2 && at(end - 1) == 0 && at(end - 2) == 0) end -= 2;
+        if (end < 4) return std::nullopt;
+        little = at(1) == 0;
+        for (std::size_t i = 0; i < end; ++i)
+            if ((at(i) == 0) != ((i % 2 == 1) == little)) return std::nullopt;
+    }
+    const auto unit = [&](std::size_t i) { return static_cast<unsigned long>(little ? at(i) | (at(i + 1) << 8) : (at(i) << 8) | at(i + 1)); };
+    std::string out;
+    for (std::size_t i = 0; i + 1 < s.size(); i += 2) {
+        unsigned long c = unit(i);
+        if (c >= 0xD800 && c <= 0xDFFF) {
+            const unsigned long low = c < 0xDC00 && i + 3 < s.size() ? unit(i + 2) : 0;
+            if (low >= 0xDC00 && low <= 0xDFFF) c = 0x10000 + ((c - 0xD800) << 10) + (low - 0xDC00), i += 2;
+            else c = 0xFFFD;
+        }
+        const auto tail = [&](int shift) { out.push_back(static_cast<char>(0x80 | ((c >> shift) & 0x3F))); };
+        if (c < 0x80) out.push_back(static_cast<char>(c));
+        else if (c < 0x800) out.push_back(static_cast<char>(0xC0 | (c >> 6))), tail(0);
+        else if (c < 0x10000) out.push_back(static_cast<char>(0xE0 | (c >> 12))), tail(6), tail(0);
+        else out.push_back(static_cast<char>(0xF0 | (c >> 18))), tail(12), tail(6), tail(0);
+    }
+    while (!out.empty() && out.back() == '\0') out.pop_back();
+    return out;
+}
+
+// MG-4869: whether the text seems to be Japanese in the encoding Shift JIS, which is not read: it is no valid UTF-8, all of it is
+// Shift JIS, and it has a Japanese syllable sign or two Chinese characters in a row. Names with accents in Latin-1 rarely pass.
+inline bool looksShiftJis(std::string_view s) {
+    if (isValidUtf8(s)) return false;
+    bool sign = false, before = false;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        const auto lead = static_cast<unsigned char>(s[i]);
+        if (lead < 0x80 || (lead >= 0xA1 && lead <= 0xDF)) {  // one byte: ASCII or a narrow syllable sign
+            before = false;
+            continue;
+        }
+        if (lead == 0x80 || lead == 0xA0 || lead > 0xFC || i + 1 >= s.size()) return false;
+        const auto trail = static_cast<unsigned char>(s[++i]);
+        if (trail < 0x40 || trail == 0x7F || trail > 0xFC) return false;
+        const bool pair = lead <= 0x9F;
+        sign = sign || lead == 0x82 || lead == 0x83 || (pair && before);
+        before = pair;
+    }
+    return sign;
+}
+
+// MG-4869: a text of a MIDI file as valid UTF-8, read as UTF-8, UTF-16 or Latin-1.
+inline std::string fileText(std::string_view s) {
+    if (auto wide = utf16Text(s)) return *wide;
+    return readableText(s);
 }
 
 // Control characters and line breaks (also U+0080..U+009F, U+2028 and U+2029) become a blank; valid UTF-8, trimmed.

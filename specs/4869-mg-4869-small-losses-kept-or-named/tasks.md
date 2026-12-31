@@ -21,7 +21,7 @@ description: "Task list for MG-4869: small losses of an import, a chart and a re
 **Goal**: FR-001..FR-004. **Independent test**: `ctest -R "^core.small_losses_(import|quiet)$"`
 
 - [ ] T003 [US1] Test each line and its code, class and count, and UTF-16 names, marker and title (case `import`); that the option off gives today's song and report and that the program's own file names nothing (case `quiet`), in `tests/core_standalone/small_losses_check.cpp`
-- [ ] T004 [US1] Decode UTF-16 texts and add the lines in `src/midi/song_open.cpp`, codes in `include/midigenesis/midi/song_open.h`, the key line in `src/midi/smf.cpp`
+- [ ] T004 [US1] Decode UTF-16 texts and add the lines in `src/midi/song_open.cpp`, codes in `include/midigenesis/midi/song_open.h`, the key line too
 
 ## Phase 4: User Story 3 - a chart from a MIDI file has readable names (P1)
 
@@ -42,7 +42,7 @@ description: "Task list for MG-4869: small losses of an import, a chart and a re
 **Goal**: FR-010. **Independent test**: `ctest -R "^(core.small_losses_folder|cli.small_losses_ws)$"`
 
 - [ ] T009 [US6] Test names with a blank or point at the end, on systems that change and that keep them (case `folder`), and restore, create and import with the real program in `tests/cli/small_losses.cmake`, registered in `tests/cli/CMakeLists.txt`
-- [ ] T010 [US6] Add `keepsLastName` to `include/midigenesis/core/paths.h` and `src/core/paths.cpp`; ask it in `checkTarget` of `src/workspace/restore.cpp` and in `cmdCreate` and `cmdImport` of `src/cli_ws/ws_cli.cpp`
+- [ ] T010 [US6] Add `nameTheSystemChanges` to `include/midigenesis/core/paths.h`; ask it in `checkTarget` of `src/workspace/restore.cpp` and in `cmdCreate` and `cmdImport` of `src/cli_ws/ws_cli.cpp`
 
 ## Phase 7: User Story 2 - a long gap keeps its length (P3)
 

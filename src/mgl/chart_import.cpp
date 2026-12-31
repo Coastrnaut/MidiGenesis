@@ -18,6 +18,7 @@
 #include <utility>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/midi/smf.h"
 
 namespace mg::chart {
@@ -68,6 +69,8 @@ struct Song {
     std::vector<MetaEv> markers;          // MG-3729: FF06 in (tick, track, file) order
     std::vector<midi::LeftOutTrack> leftOut;  // MG-4264: tracks that the header does not name
     std::string leftOutText;
+    std::int64_t unreadableNames = 0;  // MG-4869: track names and markers that seem to be Shift JIS
+    int unreadableTrack = -1;
     void lose(const std::string& code, int track, std::int64_t tick, std::int64_t n = 1) {
         auto& l = losses[code];
         if (l.count == 0) l.track = track, l.tick = tick;
@@ -82,6 +85,12 @@ Result<Song> readSong(const std::vector<std::uint8_t>& bytes) {
     const auto& f = smf.value();
     if (f.format != 0 && f.format != 1) return Error{"midi.format", "SMF format " + std::to_string(f.format) + " is not read"};
     Song s;
+    // MG-4869: a name as valid UTF-8
+    const auto nameText = [&s](const std::vector<std::uint8_t>& data, int track) {
+        const std::string raw(data.begin(), data.end());
+        if (!text::utf16Text(raw) && text::looksShiftJis(raw) && s.unreadableNames++ == 0) s.unreadableTrack = track;
+        return text::fileText(raw);
+    };
     s.format = f.format;
     s.ppq = f.division;
     s.tracks = static_cast<int>(f.tracks.size());
@@ -107,10 +116,11 @@ Result<Song> readSong(const std::vector<std::uint8_t>& bytes) {
                     // MG-3729: the first non-empty name of a track is accounted for after the lanes are known; any
                     // other name is dropped.
                     auto& name = s.trackNames[static_cast<std::size_t>(ti)];
-                    if (name.empty() && !e.data.empty()) name.assign(e.data.begin(), e.data.end());
+                    if (name.empty() && !e.data.empty()) name = nameText(e.data, ti);
                     else s.lose("chart.import.track_names_dropped", ti, e.tick);
                 } else if (k == 0x06) {
-                    s.markers.push_back({e.tick, k, e.data, ti, i});
+                    const std::string marker = nameText(e.data, ti);
+                    s.markers.push_back({e.tick, k, {marker.begin(), marker.end()}, ti, i});
                 } else if (k >= 0x01 && k <= 0x07 && k != 0x03) s.lose("chart.import.text_dropped", ti, e.tick);
                 else s.lose("chart.import.meta_dropped", ti, e.tick);
                 continue;
@@ -274,6 +284,13 @@ std::string cleanName(const std::vector<std::uint8_t>& raw) {
         while (!out.empty() && out.back() == ' ') out.pop_back();
     }
     return out;
+}
+
+// MG-4869: whether the chart's name differs from the file's name in more than the blanks around it.
+bool nameChanged(const std::string& from, const std::string& to) {
+    std::string plain = from;
+    std::replace(plain.begin(), plain.end(), '\t', ' ');
+    return text::trim(plain) != to;
 }
 
 struct Placed {
@@ -457,6 +474,17 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
         auto& d = diagnostics[code];
         if (d.first++ == 0) d.second = track;
     };
+    // MG-4869: each name that the chart text can't hold as it is, once; `to` is empty when the chart takes a name of its own
+    Json namesChanged = Json::array();
+    std::set<std::pair<std::string, std::string>> namesListed;
+    const auto nameFor = [&](const char* kind, const std::string& from, int track) {
+        const std::string to = cleanName({from.begin(), from.end()});
+        if (nameChanged(from, to) && namesListed.insert({kind, from}).second) {
+            namesChanged.push(JsonObject{{"kind", kind}, {"from", text::cutBetweenLetters(from, 1000)}, {"to", to}});
+            diagnose("chart.import.names_changed", track);
+        }
+        return to;
+    };
     const auto tooMany = [&](const Piece& pc) {
         return refuse("chart.import.too_many_lanes",
                       "the parts and their same-pitch overlaps need more than the " + std::to_string(info.lanes.size()) +
@@ -570,7 +598,7 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
                 song.lose("chart.import.markers_merged", m.track, m.tick);
                 continue;
             }
-            marks.push_back({b, cleanName(m.data)});
+            marks.push_back({b, nameFor("section", {m.data.begin(), m.data.end()}, m.track)});
         }
     }
     if (song.markers.empty()) diagnose("chart.import.no_markers", -1);
@@ -620,8 +648,8 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
     }
 
     // Title (MG-3729): the caller's, else track 0's first name, else "Imported MIDI".
-    std::string title = cleanName({options.title.begin(), options.title.end()});
-    if (title.empty() && song.tracks > 0) title = cleanName({song.trackNames[0].begin(), song.trackNames[0].end()});
+    std::string title = nameFor("title", options.title, -1);
+    if (title.empty() && song.tracks > 0) title = nameFor("title", song.trackNames[0], 0);
     const bool titleFromTrack0 = options.title.empty() && !title.empty();
     if (title.empty()) {
         title = "Imported MIDI";
@@ -633,7 +661,7 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
     std::set<int> namedTracks;
     for (const auto& pc : pieces) {
         namedTracks.insert(pc.track);
-        const std::string n = cleanName({pc.name.begin(), pc.name.end()});
+        const std::string n = nameFor("lane", pc.name, pc.track);
         if (!n.empty() && n != info.lanes[static_cast<std::size_t>(pc.lanes[0])].trackName && !laneName.count(pc.lanes[0]))
             laneName[pc.lanes[0]] = n;
     }
@@ -645,6 +673,8 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
             if (info.lanes[i].trackName == n && !laneMidi.count(static_cast<int>(i))) written = true;
         if (!written) song.lose("chart.import.track_names_dropped", ti, 0);
     }
+    if (song.unreadableNames > 0) diagnostics["chart.import.text_unreadable"] = {song.unreadableNames, song.unreadableTrack};
+    if (namesChanged.size() > 0) rep["names_changed"] = namesChanged;
     {
         Json diags = Json::array();
         for (const auto& [code, d] : diagnostics) diags.push(JsonObject{{"code", code}, {"count", d.first}, {"track", d.second}});

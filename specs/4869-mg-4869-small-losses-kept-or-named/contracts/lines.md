@@ -16,7 +16,7 @@ All wording is a default for the owner.
 | restore (`ws.restore.target`, exit 3), create and import (`ws.cli.name`, exit 7) | `a folder name can't end with a blank or a point here: 'song '; choose another name; nothing was created` |
 
 1. The import lines appear for `midigenesis_ws import` and `reimport`, the studio window's import and `midigenesis export`. No other reader gives them.
-2. Silence is counted from the end of the bar with the last event that the song keeps (note, control, tempo, metre, key or section).
+2. Silence is counted from the first bar line at or after the last event that the song keeps (note, control, tempo, metre, key or section).
 3. The pedal is controller 64: down is 64 or more. A place counts when the pedal was up before and a note of the same track and channel ends at the same tick, earlier in the file.
 4. A key line stands once for each signature and tick.
 5. Long gaps: steps of 268,435,455 ticks, each closed by an empty text event, then the rest.

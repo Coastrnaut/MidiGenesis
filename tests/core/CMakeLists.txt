@@ -761,6 +761,14 @@ add_test(NAME core.file_sounds_tracked COMMAND mg_core_tests file_sounds_check t
 foreach(_mg_case setup off late order tracked)
     set_tests_properties(core.file_sounds_${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "file_sounds_check ${_mg_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-4869: what an import, a chart and a restore could not keep is kept or named.
+mg_test_program(mg_core_tests small_losses_check core_standalone/small_losses_check.cpp)
+target_link_libraries(small_losses_check PRIVATE mg_core)
+mg_apply_flags(small_losses_check)
+foreach(_mg_case text import quiet chart_names xml folder gap numbers)
+    add_test(NAME core.small_losses_${_mg_case} COMMAND mg_core_tests small_losses_check ${_mg_case})
+    set_tests_properties(core.small_losses_${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "small_losses_check ${_mg_case}: OK" TIMEOUT 120)
+endforeach()
 # MG-1269: MusicXML percussion part for drum tracks (unpitched notes, drum staff places, instruments; Qt-free).
 mg_test_program(mg_core_tests musicxml_chord_symbols_check core_standalone/musicxml_chord_symbols_check.cpp)
 target_link_libraries(musicxml_chord_symbols_check PRIVATE mg_core)

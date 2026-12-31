@@ -13,6 +13,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/migration_safety.h"
 #include "midigenesis/workspace/schema.h"
@@ -86,6 +87,8 @@ Status checkTarget(const std::string& sourceDirectory, const std::string& target
     std::error_code ec;
     if (fs::exists(target, ec) || fs::is_symlink(target, ec))
         return Status::fail("ws.restore.exists", "the target folder already exists; a restore never overwrites anything");
+    if (const std::string changed = nameTheSystemChanges(pathFromUtf8(targetDirectory)); !changed.empty())
+        return Status::fail("ws.restore.target", changedNameText(changed));  // MG-4869
     const std::string name = pathToUtf8(target.filename());
     if (name.empty() || name.front() == '.') return Status::fail("ws.restore.target", "the target folder name is not valid");
     if (insideFolder(target, pathFromUtf8(sourceDirectory)))

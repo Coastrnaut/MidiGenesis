@@ -3163,11 +3163,19 @@ if(TARGET midigenesis_ws)
         -DCORE=$<TARGET_FILE:mg_core_tests> "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_instruments_kept"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/midi_instruments_kept.cmake")
     set_tests_properties(cli.midi_instruments_kept PROPERTIES PASS_REGULAR_EXPRESSION "midi_instruments_kept: OK")
+    # MG-4869: small losses named by an import; a folder name that the system changes is refused before anything is made.
+    add_test(NAME cli.small_losses_ws COMMAND ${CMAKE_COMMAND} -DCORE=$<TARGET_FILE:mg_core_tests> -DEXE=$<TARGET_FILE:midigenesis>
+        -DWS=$<TARGET_FILE:midigenesis_ws> "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/small_losses_ws" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/small_losses.cmake")
+    set_tests_properties(cli.small_losses_ws PROPERTIES PASS_REGULAR_EXPRESSION "small_losses: OK")
     set_tests_properties(cli.option_numbers_ws PROPERTIES PASS_REGULAR_EXPRESSION "option_numbers ws: OK")
     set_tests_properties(cli.song_folder_spellings PROPERTIES PASS_REGULAR_EXPRESSION "song_folder_spellings: OK")
-    set_tests_properties(cli.option_numbers_ws cli.song_folder_spellings cli.midi_instruments_kept PROPERTIES TIMEOUT 600
+    set_tests_properties(cli.option_numbers_ws cli.song_folder_spellings cli.midi_instruments_kept cli.small_losses_ws PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+# MG-4869: small losses named by `midigenesis export` and `chart-import`.
+add_test(NAME cli.small_losses COMMAND ${CMAKE_COMMAND} -DCORE=$<TARGET_FILE:mg_core_tests> -DEXE=$<TARGET_FILE:midigenesis>
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/small_losses" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/small_losses.cmake")
+set_tests_properties(cli.small_losses PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "small_losses: OK")
 # MG-4759: `mgl patch` and `mgl fill` replace the plan and the project together or not at all.
 add_test(NAME cli.mgl_pair_together COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mgl_pair_together" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_pair_together.cmake")

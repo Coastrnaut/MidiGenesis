@@ -34,6 +34,15 @@ inline constexpr const char* kTrackSplitByChannel = "import.track_split_by_chann
 inline constexpr const char* kTempoInsideBar = "import.tempo_inside_bar";
 // MG-4868: channels that the file gives an instrument at tick 0 and on which no part plays (only with keepFileSounds).
 inline constexpr const char* kProgramUnused = "import.program_unused";
+// MG-4869 (only with keepFileSounds). Losses: a pedal that goes down at the tick at which a note of its channel ends, whole bars of
+// silence after the last kept event, and texts that seem to be Shift JIS. Notes: the copyright line stays in the song and is not
+// written into an exported file, and a key signature that an exported file spells the other way.
+// Contract: specs/4869-mg-4869-small-losses-kept-or-named/contracts/lines.md.
+inline constexpr const char* kPedalAtNoteEnd = "import.pedal_at_note_end";
+inline constexpr const char* kSilenceAtEnd = "import.silence_at_end";
+inline constexpr const char* kTextUnreadable = "import.text_unreadable";
+inline constexpr const char* kCopyrightKeptHere = "import.copyright_kept_here";
+inline constexpr const char* kKeyRespelled = "import.key_respelled";
 // Whether a report line comes from opening the file (the codes above), in contrast to a warning about its events.
 bool isOpenNote(const std::string& code);
 // MG-4163 follow-up (reader a44): the open-note codes that report a loss (tracks or bytes read past, release velocities

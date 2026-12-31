@@ -1333,6 +1333,7 @@ int cmdCreate(Ctx& c, const Args& a) {
     if (a.positional.size() != 1 || !a.has("title")) return usage(c.err);
     const std::string dir = a.positional[0];
     const fs::path p = pathFromUtf8(dir);
+    if (const std::string changed = nameTheSystemChanges(p); !changed.empty()) return refuse(c, {"ws.cli.name", changedNameText(changed)});  // MG-4869
     std::error_code ec;
     if (fs::exists(p, ec)) {
         if (!fs::is_directory(p, ec)) return refuse(c, {"ws.cli.exists", "the path exists and is not a directory; nothing was changed"});
@@ -1517,6 +1518,8 @@ int cmdImport(Ctx& c, const Args& a) {
     if (a.positional.size() > 1 || !a.has("into") || (a.positional.empty() && !a.has("journal"))) return usage(c.err);
     const std::string dir = a.get("into");
     const fs::path target = pathFromUtf8(dir);
+    if (const std::string changed = nameTheSystemChanges(target); !changed.empty())
+        return refuse(c, {"ws.cli.name", changedNameText(changed)});  // MG-4869
     std::uint64_t seed = 1;
     if (a.has("seed")) {
         const auto n = wholeOption(a, "seed");

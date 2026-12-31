@@ -2904,6 +2904,11 @@ int cmdChartImport(const Args& a) {
         if (d["code"].asString() == "chart.import.lane_by_order")
             std::cerr << "warning: chart.import.lane_by_order: " << d["count"].asInt()
                       << " part(s) took a lane by order (no lane name, no fitting program)\n";
+        else if (d["code"].asString() == "chart.import.names_changed")  // MG-4869
+            std::cerr << "warning: chart.import.names_changed: " << d["count"].asInt() << " name(s) changed to fit a chart; the report lists them\n";
+        else if (d["code"].asString() == "chart.import.text_unreadable")  // MG-4869
+            std::cerr << "warning: chart.import.text_unreadable: " << d["count"].asInt()
+                      << " name(s) seem to be in the Japanese encoding Shift JIS, which is not read\n";
     if (!result.leftOutTracks.empty()) std::cerr << "warning: chart.import.tracks_left_out: " << result.leftOutTracks << "\n";  // MG-4264
     std::vector<FileToWrite> files{{a.get("out"), result.chart}};  // MG-4846: written together or not at all
     if (a.has("report")) files.push_back({a.get("report"), report});

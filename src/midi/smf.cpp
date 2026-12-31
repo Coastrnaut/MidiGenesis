@@ -76,6 +76,7 @@ void put32(std::vector<std::uint8_t>& o, std::uint32_t v) {
     o.push_back(static_cast<std::uint8_t>(v >> 8)); o.push_back(static_cast<std::uint8_t>(v));
 }
 void put16(std::vector<std::uint8_t>& o, std::uint16_t v) { o.push_back(static_cast<std::uint8_t>(v >> 8)); o.push_back(static_cast<std::uint8_t>(v)); }
+constexpr Tick kLongestDelta = 0x0FFFFFFF;  // what the format can say between two events
 int dataBytesFor(std::uint8_t status) {
     int k = status & 0xF0;
     return (k == 0xC0 || k == 0xD0) ? 1 : 2;
@@ -93,11 +94,14 @@ Status readTrack(const std::vector<std::uint8_t>& b, const ReadLimits& lim, std:
                  bool rescue = false) {
     Tick tick = 0;
     std::uint8_t running = 0;
+    bool longGapStep = false;  // MG-4869: the last event is a step of a long gap, as writeSmf writes it
     while (pos < end) {
         const std::size_t eventStart = pos;
         t.next = eventStart;
         auto d = readVlq(b, pos, end);
         if (!d) return d.error();
+        if (longGapStep && d.value() > 0) t.track.events.pop_back();  // only a help to write the gap, no event of the song
+        longGapStep = false;
         tick += d.value();
         if (tick > lim.maxTick) return Status::fail("midi.tick_overflow", atOffset(overLimit("absolute tick exceeds limit", tick, lim.maxTick, "ticks"), eventStart));
         if (pos >= end) return Status::fail("midi.truncated", atOffset("event missing after delta time", end));
@@ -121,6 +125,7 @@ Status readTrack(const std::vector<std::uint8_t>& b, const ReadLimits& lim, std:
             running = 0;  // meta/sysex cancel running status
             t.track.events.push_back(std::move(e));
             if (t.track.events.back().metaType == 0x2F) { t.sawEnd = true; break; }
+            longGapStep = d.value() == kLongestDelta && t.track.events.back().metaType == 0x01 && t.track.events.back().data.empty();
             continue;
         }
         if (s == 0xF0 || s == 0xF7) {
@@ -365,6 +370,14 @@ std::vector<std::uint8_t> writeSmf(const SmfFile& f) {
             return eventOrderRank(x, f.bankSelectFirst) < eventOrderRank(y, f.bankSelectFirst);
         });
         std::vector<std::uint8_t> body;
+        // MG-4869: a longer gap is written in steps, each closed by an empty text event; readTrack takes them out again.
+        const auto writeGap = [&body](Tick gap) {
+            for (; gap > kLongestDelta; gap -= kLongestDelta) {
+                writeVlq(body, static_cast<std::uint32_t>(kLongestDelta));
+                body.insert(body.end(), {0xFF, 0x01, 0x00});
+            }
+            writeVlq(body, static_cast<std::uint32_t>(gap));
+        };
         Tick last = 0;
         bool wroteEot = false;
         Tick maxTick = 0;
@@ -372,7 +385,7 @@ std::vector<std::uint8_t> writeSmf(const SmfFile& f) {
         for (std::size_t i : idx) {
             const auto& e = tr.events[i];
             if (e.isMeta() && e.metaType == 0x2F) continue;  // re-emitted at the end
-            writeVlq(body, static_cast<std::uint32_t>(e.tick - last));
+            writeGap(e.tick - last);
             last = e.tick;
             body.push_back(e.status);
             if (e.isMeta()) {
@@ -384,7 +397,7 @@ std::vector<std::uint8_t> writeSmf(const SmfFile& f) {
             body.insert(body.end(), e.data.begin(), e.data.end());
         }
         if (!wroteEot) {
-            writeVlq(body, static_cast<std::uint32_t>(std::max<Tick>(0, maxTick - last)));
+            writeGap(std::max<Tick>(0, maxTick - last));
             body.insert(body.end(), {0xFF, 0x2F, 0x00});
         }
         out.insert(out.end(), {'M', 'T', 'r', 'k'});
