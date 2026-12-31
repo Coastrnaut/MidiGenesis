@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm on the current commit what the four charts of the spec print today, and list all readers of the warnings of `chart lint` and `midi-export` in src/ and scripts/; note both in specs/4575-mg-4575-chart-warnings-name-bar-lane/research.md
+- [ ] T001 Confirm on the current commit what the four charts of the spec print today, and list all readers of the warnings of `chart lint` and `midi-export` in src/ and scripts/; note both in specs/4575-mg-4575-chart-warnings-name-bar-lane/research.md (written 2026-12-31: R9, read at 95c99dd388; open until a reader has compared it)
 
 ## Phase 2: Foundational
 
