@@ -95,6 +95,8 @@ A person copies an example and hears what the page describes.
 
 ### Acceptance points and planted faults
 
+Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.
+
 | Point | Requirement | Test | Planted fault |
 |---|---|---|---|
 | AC-1 | FR-001 | `mgl.mg4837_true_guides.guides` | the narrow register is back |

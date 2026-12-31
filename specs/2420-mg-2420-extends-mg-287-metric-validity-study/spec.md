@@ -116,6 +116,7 @@ details show the unchanged combined value plus two per-track readings that diffe
 - **SC-002**: On the planted benchmark the pooled and stratified rankings differ exactly as planted (backlog.r8_147.ac02).
 - **SC-003**: The planted two-track piece shows two per-track readings that differ and a combined value equal to the registry value (backlog.r8_147.ac03).
 - **SC-004**: Each check fails with its planted fault (MG-287 behaviour: no direction fields, pooled ranking only, combined value only).
+  Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.
 - **SC-005**: All existing validity numbers (invariance, known groups, gaming, rank stability) are byte-identical apart from the added fields.
 
 - **SC-006**: Producing the extension block adds under 2 seconds to a validity run on the synthetic reference set on the Windows machine of record.

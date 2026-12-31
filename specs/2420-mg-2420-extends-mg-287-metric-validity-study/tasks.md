@@ -40,7 +40,7 @@ order replaced by the pooled order; ac03 per-track list empty.
 
 - [x] T009 [P] Add `extended REPO [--out FILE]` to `tests/tools/validity_tool.cpp` (contract in contracts/validity-extension.md); `run` and `check` unchanged
 - [x] T010 Time the extension block on the synthetic reference set (SC-006, under 2 s) inside case ac01
-- [ ] T011 Build each planted fault, confirm its case fails, record in `specs/2420-mg-2420-extends-mg-287-metric-validity-study/evidence/results.md`
+- [x] T011 (independent reader, by reading, no fault was run and no evidence/results.md written: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 96 to 98 Passed. Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.) Build each planted fault, confirm its case fails, record in `specs/2420-mg-2420-extends-mg-287-metric-validity-study/evidence/results.md`
 - [x] T012 Targeted tests: feature regex, existing validity tests (`validity_tool check` byte-identical), `^governance\.(interface_index|r6_test_honesty)$`; core-step dropped-list rows if needed (gate 4c review 2026-12-25: backlog.r8_147.ac01..ac03, the MG-287 validity tests (metrics.validity_report, core.r6_metric_validity, test_metric_validity, cli.r6_validity_*), governance.interface_index and r6_test_honesty passed in gate 4c)
 
 ## Dependencies

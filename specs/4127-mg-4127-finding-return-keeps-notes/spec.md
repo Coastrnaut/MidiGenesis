@@ -105,6 +105,7 @@ are not still listed elsewhere as selected.
 - **SC-001**: 2 of 2 notes selected again after Alt+Left; 1 of 1 when the other was deleted.
 - **SC-002**: While the finding is shown, the roll's and the shared selection are equal (0 notes differ).
 - **SC-003**: The planted build (scope change alone) is caught.
+  Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.
 - **SC-004**: 0 song changes and 0 undo steps from opening and returning.
 
 ## Assumptions

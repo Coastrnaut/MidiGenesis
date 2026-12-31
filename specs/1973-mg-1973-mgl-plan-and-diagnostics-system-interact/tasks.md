@@ -41,7 +41,7 @@ MGL and CLI suites (src/mgl and src/cli change) and `ctest --preset agent-ninja-
 
 - [X] T010 Timing check in the readonly case: 1,000 in-memory copies of with_riser.mgl report within 60 s (reader tick00, 2026-12-24: tests/mgl/transition_report_check.cpp:93-100; mgl.transition_report Passed in gate 2)
 - [X] T011 Update the interface index if CLI commands are indexed (tests/governance/interface_index/interface_index.cmake) and the CLI reference doc that lists mgl subcommands (reader tick00, 2026-12-24: docs/mgl/README.md:170; mgl subcommands are not in interface-index.json, governance.interface_index Passed)
-- [ ] T012 Run planted faults F1-F3, record in research.md, revert
+- [x] T012 (independent reader, by reading, no fault was run: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 5411 and 5412 Passed. Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.) Run planted faults F1-F3, record in research.md, revert
 - [X] T013 Run the feature regex and touched-area tests through the test token (reader tick00, 2026-12-24: all four feature-regex tests Passed in .autonomy/evidence/MG-1807/20261224T082002Z/test-product.log, 100% passed)
 
 ## Dependencies

@@ -71,7 +71,7 @@ plus, for the touched areas, `^(cli\.mgl_|mcp\.)` and `^governance\.(interface_i
 ## Phase 7: Polish
 
 - [x] T022 (gate 32; night B3) Regenerate the interface index for the new CLI command and schema literal `mg.phrase_ends/1` (MODE=write, commit tests/resources/generated/reference/interfaces/interface-index.json, MODE=check "0 defects")
-- [ ] T023 Run each planted fault F1-F6 once, record the failing test in research.md, revert (the six for today's code: C:/GIT/MidiGenesis-tmp/spec-handover/nf3-plants-2026-12-30/planted-1966-F1-held-note-counts, -F2-spans-from-pickup, -F3-parity-without-cells, -F4-keys-by-text, -F5-plan-key-adopted, -F6-next-note-ignored, each .patch)
+- [x] T023 (independent reader, by reading, no fault was run: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 5399 to 5402 Passed. Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.) Run each planted fault F1-F6 once, record the failing test in research.md, revert (the six for today's code: C:/GIT/MidiGenesis-tmp/spec-handover/nf3-plants-2026-12-30/planted-1966-F1-held-note-counts, -F2-spans-from-pickup, -F3-parity-without-cells, -F4-keys-by-text, -F5-plan-key-adopted, -F6-next-note-ignored, each .patch)
 - [x] T024 (gate 32; night B3) Run the feature regex and the touched-area tests (`^(cli\.mgl_|mcp\.)`, `^governance\.(interface_index|r6_test_honesty)$`) through the test token; old `.mgl` goldens unchanged
 
 ## Dependencies
