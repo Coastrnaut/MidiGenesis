@@ -12,6 +12,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/migration_safety.h"
@@ -136,7 +137,8 @@ Status checkRestoreTarget(const std::string& sourceDirectory, const std::string&
         return Status::fail("ws.restore.exists", "the target folder already exists; a restore never overwrites anything");
     const std::string name = pathToUtf8(target.filename());
     if (name.empty() || name.front() == '.') return Status::fail("ws.restore.target", "the target folder name is not valid");
-    if (insideFolder(target, pathFromUtf8(sourceDirectory)))
+    // By name, and by the identity of each parent folder: a network share of this computer names the same folder differently.
+    if (insideFolder(target, pathFromUtf8(sourceDirectory)) || holdsByIdentity(target, pathFromUtf8(sourceDirectory)))
         return Status::fail("ws.restore.target", "the target folder lies inside the copy that is restored; choose a place outside it");
     return okStatus();
 }
