@@ -484,6 +484,7 @@ const Question kQuestions[] = {
     {"gui/factory_batch_close.cpp", "A batch of songs isn't finished", "back", Kind::Risky, "test_mg4850_close_batch::waitingBatchIsNotLost", "back"},
     {"gui/factory_batch_notice.cpp", "A batch of songs isn't finished", "back", Kind::Risky, "test_mg4850_close_batch::nextStartNamesThePausedBatch", "back"},
     {"gui/factory_run_page.cpp", "Rerun an uncertain cell?", "No", Kind::Risky, "rerunCell"},
+    {"gui/factory_run_page.cpp", "Send this song again?", "No", Kind::Risky, "rerunAfterALimit"},
     {"gui/keys_panel.cpp", "Remove key", "keep", Kind::Risky, "removeKey", "keep"},
     {"gui/lock_warning_box.cpp", "Locked material affected", "cancel", Kind::Risky, "source only: no send, consent or paid work", "cancel"},
     {"gui/mainwindow.cpp", "Settings file damaged", "message", Kind::Message, ""},
@@ -699,6 +700,7 @@ private slots:
     void answerLost();
     void repairRequest();
     void rerunCell();
+    void rerunAfterALimit();
     void factoryAskWindow();
     void resumeChoice();
     void localModelOffer();
@@ -1333,6 +1335,28 @@ void TestSafeQuestions::rerunCell() {
         f.page->cells()->selectRow(2);
         const int before = gGate.sends;
         Person person(a, QStringLiteral("Rerun cell 3 now?"));
+        const bool rerun = f.page->rerunSelected();
+        ONE_QUESTION(person, a);
+        QVERIFY2(rerun == (a == Answer::Yes), qPrintable(f.page->runStateText()));
+        QVERIFY2(gGate.sends - before == (a == Answer::Yes ? 1 : 0), nameOf(a));
+        QCOMPARE(fs::exists(fac::attemptFolder(f.run, 3, 3)), a == Answer::Yes);
+    }
+}
+
+// MG-4745: a usage limit stopped the song after a first answer: a part of it was paid.
+void TestSafeQuestions::rerunAfterALimit() {
+    FactoryWindow f;
+    gGate.release = true;
+    f.page->setSynchronous(true);
+    QVERIFY2(f.page->plan() && f.page->approve() && f.page->start(), qPrintable(f.page->runStateText()));
+    fs::create_directories(fac::attemptFolder(f.run, 3, 2));
+    std::ofstream(fac::attemptFolder(f.run, 3, 2) / "record.json")
+        << R"({"schema":"mg.factory.attempt/1","state":"refused","class":"spend","code":"cli.weekly_limit","limit":{"kind":"weekly"},"limit_answers":1})";
+    for (const Answer a : kAnswers) {
+        f.page->refresh();
+        f.page->cells()->selectRow(2);
+        const int before = gGate.sends;
+        Person person(a, QStringLiteral("Part of cell 3 was already paid before the usage limit."));
         const bool rerun = f.page->rerunSelected();
         ONE_QUESTION(person, a);
         QVERIFY2(rerun == (a == Answer::Yes), qPrintable(f.page->runStateText()));

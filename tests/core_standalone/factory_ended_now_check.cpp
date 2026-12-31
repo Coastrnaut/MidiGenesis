@@ -141,6 +141,9 @@ MG_TEST_MAIN(factory_ended_now_check) {
         check(stopAsked(r.go({})) && r.planted.sent == 1, "only: the run is called stopped, too");
         RunOptions again;
         again.rerunCell = 1;
+        const auto asked = r.go(again);
+        check(!asked.ok() && asked.error().code == "factory.rerun_uncertain" && r.planted.sent == 1, "only: an ended song is sent again only with a yes");  // MG-4409
+        again.acceptUncertain = true;
         check(stopAsked(r.go(again)), "only: an ended rerun as well");
     }
     {  // the quiet wait of 30 seconds ends within two

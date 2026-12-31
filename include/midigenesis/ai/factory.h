@@ -55,6 +55,15 @@ inline constexpr const char* kJoinedPartFile = "joined-part.json";
 // The parts of the record that the receipt also carries (hashes, flags, versions, counts; never a text or a credential).
 inline constexpr const char* kReceiptParts[] = {"send_identity", "bench",          "continuation",  "turns",         "safety_stop",
                                                 "model_alias",   "model_resolved", "model_counted", "model_boundary"};
+// MG-4885: the reply texts the runner kept in an attempt folder: reply.txt, then reply-N.txt by N (gaps allowed); only files that
+// exist and can be read.
+std::vector<std::string> keptReplyFiles(const std::filesystem::path& attemptDir);
+// " Kept: reply-1.txt, reply-3.txt. This answer may be incomplete." (unmatched: that it is not used); "" without a file.
+std::string keptFilesSentence(const std::vector<std::string>& kept, bool unmatched = false);
+// MG-4885: the next action of a song whose send may have left and whose outcome is not known (MG-4725's owner-pending words):
+// the common sentence, "Kept: ... This answer may be incomplete." when kept is not empty (or, when unmatched, the sentence that
+// a refused receipt's files are not used), then the rerun step and its cost.
+std::string uncertainNextAction(int cell, const std::vector<std::string>& kept, bool unmatched = false);
 inline constexpr std::int64_t kConsentMaxAgeSeconds = 86400;            // MG-3675 FR-003 default
 inline constexpr const char* kAttemptSchema = "mg.factory.attempt/1";  // eng-r8-assessment §3 (was mg.factory.cell/1)
 inline constexpr const char* kSheetCreateV1 = "create-v1";  // MG-3589's built-in Create request (MG-3654 adds others)
@@ -355,6 +364,7 @@ struct RunOptions {
     bool dryRun = false;
     std::optional<int> rerunCell;         // factory rerun --cell N
     bool payAgain = false;                // MG-1373: the person has said yes to a rerun although this song's reply is stored (storedReply)
+    bool acceptUncertain = false;         // MG-4409, MG-5423: ... although this song, or a part of it, may already have been paid for (checkSecondPayment); --pay-again gives both
     int pilot = 0;                        // plan: the first N cells are the pilot
     std::string poolSchema = kCellsSchema;  // plan: the schema of the pool file (pinned as pool_schema)
     int planVersion = 1;                  // plan: the pool's plan_version (MG-4574: 2 hashes the command lines); a planned folder keeps its own
@@ -712,6 +722,26 @@ std::int64_t sessionLimitUntil(const std::filesystem::path& runDir, std::int64_t
 
 // Latest state per cell: pending | sending (uncertain) | replied | held | refused | failed | incomplete (MG-3386: a reply on record
 // whose reply.txt is missing or changed).
+// ---- MG-4745: a song that a usage limit stopped (contracts/limit-advice.md of spec 4745) ----------------------------
+struct UsageLimit {
+    CliLimit limit;
+    int answers = -1;                // the answers of the model before the limit; -1: not known
+    std::vector<std::string> files;  // the files that hold their texts
+    std::string recordedAs;          // "" when the record names the limit, else the older code it was recorded under
+};
+bool usageLimitCode(const std::string& code);         // cli.session_limit | weekly | model | credit | cli.usage_limit
+CliLimit limitOfCode(const std::string& code);        // only the kind; kind "" for another code
+// The limit that ended this attempt, or none. A record under an older code is decided by today's stream reader over its stored
+// stream.jsonl, with the arm of run.json. Reads only.
+std::optional<UsageLimit> usageLimitOf(const std::filesystem::path& attemptDir, const Json& record, const Json& arm);
+// What the person does now: wait (or add credit), what came, what a second send costs. It names no rerun command.
+std::string limitAdvice(const UsageLimit& limit, bool othersWait, std::int64_t now);
+std::string usageLimitNote(const UsageLimit& limit, int cell);  // "" unless recordedAs is set
+// MG-5423: what was already paid for, for the refusal of a rerun; folder: where the texts lie, seen from the run folder.
+std::string paidPartMessage(const UsageLimit& limit, int cell, const std::string& folder);
+std::string limitOpenCells(int count);                          // the closing message's part about these cells
+std::string estTime(std::int64_t t);                            // "YYYY-MM-DD HH:MM EST" (US Eastern standard time, UTC-5)
+
 struct CellState {
     int number = 0;
     std::string title;
@@ -721,6 +751,7 @@ struct CellState {
     std::string cls;         // MG-3668
     std::string nextAction;
     bool notSentAgain = false;  // MG-4833: a send without a readable record: no rerun in this plan, only a new plan
+    std::optional<UsageLimit> usageLimit;  // MG-4745: a usage limit stopped the last attempt; nextAction is then its advice
     bool safetyStop = false;  // MG-4119: the last attempt's record holds a safety_stop block
     bool insideLine = false;  // MG-4182: the last attempt's join holds a seam decided inside a line
     Json repeats;             // MG-4369: the last attempt's repeats block; null when not measured (older records)
@@ -728,6 +759,13 @@ struct CellState {
     std::int64_t barRuleVersion = 0;  // MG-4250 FR-016: the version of the BAR rule that judged the last attempt; 0: the record names none
     bool joinNotAccepted = false;  // MG-4250 FR-014: the program joined it from several replies and no person has accepted that
 };
+// MG-5423: a rerun of this song needs the person's yes: a usage limit stopped it after an answer, or nobody can read whether one had come.
+// The runner and the studio's page both ask this.
+bool limitNeedsYes(const CellState& state);
+// MG-4409 amendment 001: nobody knows how the last send ended, so it may be paid for: an uncertain song, and one recorded as failed because
+// Claude Code's output can't be read to its end (cli.malformed), has no result (cli.uncertain) or ends with an unknown error. Its record
+// keeps the state it was given. The runner and the studio's page both ask this.
+bool endNotKnown(const CellState& state);
 // MG-3772: runnerLive true (a live runner holds runner.lock) shows a last attempt still sending, with no recovery
 // record, as state sending, class live, with no rerun advice; false (the default) reads it as uncertain, as before.
 // MG-1333: checkReplies false opens no reply file (a changed or missing reply is then not named incomplete here).
@@ -814,6 +852,12 @@ std::string replyReceiptMismatch(const std::filesystem::path& runDir, int cell, 
 // MG-1373 amendment 002: the reply file of the last attempt when its record never ended but the reply is stored and checks out (kept by
 // a recovery, or ready to be kept at the next start); empty otherwise. Such a song is rerun only with RunOptions::payAgain. Reads only.
 std::filesystem::path storedReply(const std::filesystem::path& runDir, int cell);
+// A rerun that may pay a second time is refused until RunOptions::acceptUncertain says yes. MG-4409, factory.rerun_uncertain: the song's last
+// send has no known end (endNotKnown). MG-5423, factory.rerun_paid_part: a usage limit stopped it after an answer that is paid
+// for (limitNeedsYes). Fine for a song without a try, one with another known end, one whose answer is stored (storedReply:
+// factory.reply_stored speaks for it) and one that a live runner is sending now (that rerun is refused as factory.runner_busy). now 0: the
+// current time. Reads only.
+Status checkSecondPayment(const std::filesystem::path& runDir, int cell, std::int64_t now = 0, const Liveness& live = {});
 // For the song commands, after "the attempt did not end": the way on (factory rerun keeps the stored answer and sends nothing). Empty
 // when this is not the last attempt or no stored answer checks out: then a rerun would send and pay. Reads only.
 std::string storedAnswerHint(const std::filesystem::path& attemptDir);

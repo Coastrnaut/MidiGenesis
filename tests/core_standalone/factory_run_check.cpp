@@ -17,6 +17,7 @@
 #include <iterator>
 #include <map>
 #include <mutex>
+#include <sstream>
 #include <string>
 #include <thread>
 #include <tuple>
@@ -1132,8 +1133,16 @@ MG_TEST_MAIN(factory_run_check) {
             const Json rec = readJson(r.run / "cells" / "002" / "attempt-1" / "record.json");
             check(rec["state"].asString() == "refused" && rec["code"].asString() == "cli." + kind + "_limit" && rec["limit"]["kind"].asString() == kind &&
                       rec["limit"]["reset_text"].asString() == "3:45pm" && rec["limit"]["resets_at"].isNull() &&
-                      rec["next_action"].asString().find("factory rerun --cell 2") != std::string::npos,
+                      rec["limit_answers"].isInt() && rec["limit_answers"].asInt() == 0,
                   kind + " limit: the record names the limit");
+            const std::string next = rec["next_action"].asString();  // MG-4745: wait, or add credit; never a rerun
+            check(next.find("rerun") == std::string::npos && res.value().message.find("rerun") == std::string::npos &&
+                      next.find("Songs that were not sent yet go on with factory run after that.") != std::string::npos &&
+                      next.find("Claude refused the request before it answered.") != std::string::npos &&
+                      (kind == "credit" ? next.rfind("A spend or credit limit was reached. Add credit", 0) == 0 && next.find("Wait until") == std::string::npos
+                                        : next.rfind("Wait until the ", 0) == 0 && next.find("usage limit") != std::string::npos) &&
+                      (next.find("Runs of other models can go on.") != std::string::npos) == (kind == "model"),
+                  kind + " limit: the advice is to wait or add credit: " + next);
             check(res.value().message.find(kind + " limit") != std::string::npos && res.value().message.find("stays open") != std::string::npos,
                   kind + " limit: the run says which");
             check(!readJson(r.run / "cells" / "001" / "attempt-1" / "record.json").contains("limit"), "a normal cell has no limit block");
@@ -1143,11 +1152,87 @@ MG_TEST_MAIN(factory_run_check) {
             check(more.ok() && r.planted.sends == 2 && more.value().state == "incomplete" && more.value().exitCode == 3 &&
                       !fs::exists(r.run / "cells" / "002" / "attempt-2"),
                   kind + " limit: a later run sends cells 3 and 4 only and does not end as done");
+            check(more.ok() && more.value().message == "1 cell was stopped by a usage limit and stays open; `factory status` shows what to do",
+                  kind + " limit: the closing message names no rerun for it: " + (more.ok() ? more.value().message : std::string()));
             RunOptions again = o;
             again.rerunCell = 2;
             r.planted.sends = 0;
             check(r.go(arm, pool(4), again).ok() && r.planted.sends == 1 && r.go(arm, pool(4), o).value().state == "done",
                   kind + " limit: factory rerun sends the same cell; then the run is done");
+        }
+        // MG-4745: the words of the advice: reset known, not known and past; answers 0, 1, 2 and not known; the files; the other songs
+        {
+            UsageLimit u;
+            u.limit.kind = "weekly";
+            u.limit.resetsAt = 1798146000;
+            const std::string open = "Wait until 2026-12-24 16:00 EST. The weekly usage limit resets then.";
+            check(limitAdvice(u, false, 1798145999) == open, "reset known, answers not known: nothing is said about them");
+            check(limitAdvice(u, true, 1798146000) == "The weekly usage limit was due to reset on 2026-12-24 16:00 EST. Songs that were not sent yet go on with factory run after that.",
+                  "reset in the past: " + limitAdvice(u, true, 1798146000));
+            u.answers = 0;
+            check(limitAdvice(u, false, 1) == open + " Claude refused the request before it answered.", "no answer came");
+            u.answers = 1;
+            check(limitAdvice(u, false, 1) == open + " One answer came before the limit, without song text. It used allowance. Sending this song again uses allowance again.", "one answer without text");
+            u.answers = 2;
+            check(limitAdvice(u, false, 1) == open + " 2 answers came before the limit, without song text. They used allowance. Sending this song again uses allowance again.", "two answers without text");
+            u.files = {"reply-1.txt", "reply-2.txt"};
+            check(limitAdvice(u, false, 1) == open + " Text came before the limit: reply-1.txt, reply-2.txt. It is incomplete. Sending this song again is a new request and uses allowance again.", "every file is named");
+            UsageLimit c;
+            c.limit.kind = "credit";
+            check(limitAdvice(c, false, 1) == "A spend or credit limit was reached. Add credit or change the limit in your account; waiting alone may not help.", "credit: waiting alone may not help");
+            UsageLimit s;
+            s.limit.kind = "session";
+            s.limit.resetText = "3:45pm";
+            check(limitAdvice(s, false, 1) == "Wait until the session usage limit resets (Claude Code wrote: resets 3:45pm). Your account page shows when.", "reset not known");
+            s.limit = limitOfCode("cli.model_limit");
+            s.limit.model = "opus";
+            check(limitAdvice(s, false, 1) == "Wait until the usage limit of the model family opus resets. Your account page shows when. Runs of other models can go on.", "a model limit");
+            check(limitOfCode("cli.usage_limit").kind == "unknown" && limitOfCode("cli.weekly_limit").kind == "weekly" && limitOfCode("cli.max_turns").kind.empty() &&
+                      limitOpenCells(2) == "2 cells were stopped by a usage limit and stay open; `factory status` shows what to do", "the codes and the closing words");
+        }
+        // MG-4745: a mixed end counts both groups; a limit in the cell's record replaces an ended continuation; another ending keeps its name
+        {
+            Runner mix;
+            mix.run = root / "limit-mixed";
+            mix.planted.answer = [&](int n) { return n == 1 ? failed(FailureKind::Timeout, "cli.timeout", "planted") : n == 2 ? limited("weekly", 0) : ok("x"); };
+            (void)mix.go(arm, pool(3), o);
+            const auto end = mix.go(arm, pool(3), o);
+            check(end.ok() && end.value().message == "1 cells are pending, uncertain, refused, failed or incomplete; rerun them only with `factory rerun`; "
+                                                     "1 cell was stopped by a usage limit and stays open; `factory status` shows what to do",
+                  "the closing message counts both: " + (end.ok() ? end.value().message : std::string()));
+            for (const char* code : {"cli.continued", "cli.timeout"}) {
+                const bool ended = std::string(code) == "cli.continued";
+                Runner c;
+                c.run = root / ("limit-ended-" + std::string(ended ? "continued" : "timeout"));
+                c.planted.answer = [&](int n) {
+                    if (n > 1) return ok("x");
+                    SendOutcome x = limited("weekly", 0);
+                    x.response.failure = makeFailure(ended ? FailureKind::LimitExceeded : FailureKind::Timeout, code, "planted");
+                    StreamFacts f;
+                    f.synthetic = true;
+                    f.replies = {StreamReply{"a", "SONG 1\n", "", {}, true}, StreamReply{"b", "", "", {}, true}, StreamReply{"c", "SONG 3\n", "", {}, true}};
+                    x.facts = f;
+                    return x;
+                };
+                const auto res = c.go(arm, pool(3), o);
+                const Json rec = readJson(c.run / "cells" / "001" / "attempt-1" / "record.json");
+                if (!ended) {
+                    check(rec["code"].asString() == "cli.timeout" && !rec.contains("limit") && !rec.contains("limit_answers"), "a time limit stays what it is, without a limit in the record");
+                    const fs::path at = c.run / "cells" / "001" / "attempt-1";
+                    check(readFile(at / "reply-1.txt") == "SONG 1\n" && readFile(at / "reply-3.txt") == "SONG 3\n" && !fs::exists(at / "reply-2.txt"), "a time limit keeps the texts that came");
+                    check(rec["kept_files"].size() == 2 && !rec.contains("limit_text") &&
+                              rec["next_action"].asString().find("Kept: reply-1.txt, reply-3.txt. This answer may be incomplete.") != std::string::npos,
+                          "the texts before a time limit are named, and no usage limit is: " + rec["next_action"].asString());
+                    continue;
+                }
+                check(res.ok() && res.value().code == "factory.weekly_limit" && c.planted.sends == 1 && rec["code"].asString() == "cli.weekly_limit" &&
+                          rec["state"].asString() == "refused" && rec["class"].asString() == "spend" && rec["limit_answers"].asInt() == 3,
+                      "an ended continuation with a limit is that limit, and the run stops: " + rec["code"].asString());
+                const JsonArray files = rec["limit_text"]["files"].isArray() ? rec["limit_text"]["files"].asArray() : JsonArray{};
+                check(files.size() == 2 && files[0].asString() == "reply-1.txt" && files[1].asString() == "reply-3.txt" &&
+                          rec["next_action"].asString().find("reply-1.txt, reply-3.txt") != std::string::npos,
+                      "every text is listed once and named: " + rec["next_action"].asString());
+            }
         }
         // a reset time in seconds holds the run until then, also a rerun; a time that cannot be a session's end is ignored
         Runner h;
@@ -1742,6 +1827,7 @@ MG_TEST_MAIN(factory_run_check) {
             unfinished(r, 1, key + said);
             RunOptions rerun = one;
             rerun.rerunCell = 1;
+            rerun.acceptUncertain = true;  // MG-4409
             const auto res = r.go(arm, pool(2), rerun);
             check(res.ok() && res.value().code == "factory.api_key_source" && r.planted.sends == 0, "MG-5006, ended before the stop: a rerun stops first: " + shown(res));
             const auto again = r.go(arm, pool(2), rerun);
@@ -1810,6 +1896,7 @@ MG_TEST_MAIN(factory_run_check) {
         check(states[0].state == "uncertain", "cell 1 is uncertain");
         RunOptions rr;
         rr.rerunCell = 1;
+        rr.acceptUncertain = true;  // MG-4409
         auto rerun = r.go(arm, pool(2), rr);
         const Json a2 = readJson(r.run / "cells" / "001" / "attempt-2" / "record.json");
         check(rerun.ok() && a2["attempt"].asInt() == 2 && a2["request_sha256"] == pin["cells"].asArray()[0]["request_sha256"], "rerun is attempt 2 with the same request");
@@ -1817,6 +1904,245 @@ MG_TEST_MAIN(factory_run_check) {
         RunOptions none;
         none.rerunCell = 9;
         check(!r.go(arm, pool(2), none).ok(), "rerun of an unknown cell refused");
+    }
+
+    // --- MG-4409: a song whose last send has no known end is sent again only with the person's yes
+    {
+        const auto plant = [&](Runner& r, int songs, int cell) {  // a planned folder in which this song's first send never ended
+            r.planted.answer = [](int) { return ok("x"); };
+            RunOptions plan;
+            plan.dryRun = true;
+            (void)r.go(arm, pool(songs), plan);
+            const fs::path file = r.run / "cells" / ("00" + std::to_string(cell)) / "attempt-1" / "record.json";
+            writeFile(file, Json(JsonObject{{"schema", Json(kAttemptSchema)}, {"state", Json("sending")}, {"started_at", Json(r.clock - 100)},
+                                            {"request_sha256", readJson(r.run / "run.json")["cells"].asArray()[std::size_t(cell - 1)]["request_sha256"]}}).dump());
+            writeFile(r.run / "events.log", "2027-01-15T08:00:00Z\tstart\t" + std::to_string(cell) + "\t1\tsending\t\n");  // the runner writes it before each send (MG-4833)
+            return file;
+        };
+        // The runner with a resolver that notes every call (a real one starts the program's version and help questions there).
+        const auto rerunFirst = [&](Runner& r, bool accept, int& resolved, const std::function<void()>& atResolve = {}, const Liveness& live = {}) {
+            for (const auto& c : pool(2)) r.planted.numberByText[cellRequestText(c).value()] = c.number;
+            RunOptions o;
+            o.runDir = r.run;
+            o.programSha256 = kTestProgramSha256;
+            o.clock = [&r] { return r.clock; };
+            o.rerunCell = 1;
+            o.acceptUncertain = accept;
+            o.liveness = live;
+            return runFactory(arm, pool(2), "pool-sha", [&](const Arm&, const fs::path&) -> Result<std::unique_ptr<Route>> {
+                ++resolved;
+                if (atResolve) atResolve();
+                return std::unique_ptr<Route>(new PlantedRoute(r.planted));
+            }, o);
+        };
+        const auto accepted = [](const Runner& r) {  // the lines of the event log about an accepted second send
+            std::string lines;
+            std::istringstream log(readFile(r.run / "events.log"));
+            for (std::string l; std::getline(log, l);)
+                if (l.find("uncertain_accepted") != std::string::npos || l.find("paid_part_accepted") != std::string::npos) lines += l.substr(l.find('\t')) + "\n";
+            return lines;
+        };
+        const auto isRefusal = [](const Result<RunResult>& r) {
+            return !r.ok() && r.error().code == "factory.rerun_uncertain" &&
+                   r.error().message == "the last send of cell 1 has no known end; the song may already have been paid for (or counted against your "
+                                        "allowance). Nothing was sent now. Check the account first.";
+        };
+        {
+            Runner r;
+            r.run = root / "uncertain-asked";
+            const fs::path first = plant(r, 2, 1);
+            const std::string before = readFile(first);
+            int resolved = 0;
+            const auto no = rerunFirst(r, false, resolved);
+            check(isRefusal(no), "MG-4409: an uncertain song is refused: " + (no.ok() ? no.value().state : no.error().code + " " + no.error().message));
+            check(resolved == 0 && r.planted.sends == 0 && !fs::exists(r.run / "cells" / "001" / "attempt-2") && !fs::exists(r.run / "runner.lock"),
+                  "MG-4409: refused before any program is asked or started");
+            check(!checkSecondPayment(r.run, 1, r.clock).ok() && checkSecondPayment(r.run, 2, r.clock).ok() && checkSecondPayment(r.run, 9, r.clock).ok(),
+                  "MG-4409: only the uncertain song needs the yes, not one without a try or outside the plan");
+            const auto yes = rerunFirst(r, true, resolved);
+            check(yes.ok() && resolved == 1 && r.planted.sends == 1 && readJson(r.run / "cells" / "001" / "attempt-2" / "record.json")["state"].asString() == "replied" &&
+                      readFile(first) == before,
+                  "MG-4409: with the yes it is sent once, the first try unchanged");
+            check(accepted(r) == "\tuncertain_accepted\t1\t1\tuncertain\tattempt 2\n", "MG-4409: the event log says that the second send was accepted: " + accepted(r));
+            check(rerunFirst(r, true, resolved).ok() && r.planted.sends == 2 && accepted(r).find("attempt 3") == std::string::npos,
+                  "MG-4409: a rerun of a song with an answer leaves no such line");
+        }
+        {  // a start that ends before the send leaves no line
+            Runner r;
+            r.run = root / "uncertain-paused";
+            (void)plant(r, 2, 1);
+            check(setFlag(r.run, "STOP", true).ok(), "MG-4409: the STOP file");
+            int resolved = 0;
+            (void)rerunFirst(r, true, resolved);
+            check(r.planted.sends == 0 && accepted(r).empty(), "MG-4409: nothing sent, nothing noted as accepted: " + accepted(r));
+        }
+        {  // a record that can't be read is refused before this question, and the yes doesn't lift that (MG-4833)
+            Runner r;
+            r.run = root / "uncertain-unreadable";
+            writeFile(plant(r, 2, 1), "{ cut");
+            int resolved = 0;
+            for (const bool yes : {false, true}) {
+                const auto no = rerunFirst(r, yes, resolved);
+                check(!no.ok() && no.error().code == "factory.safety_stop_unknown" && resolved == 0 && r.planted.sends == 0,
+                      "MG-4409: an unreadable record is no question of money alone: " + (no.ok() ? no.value().state : no.error().code));
+            }
+        }
+        {  // another runner is sending the song at the first look and has died at the second
+            Runner r;
+            r.run = root / "uncertain-dies";
+            (void)plant(r, 2, 1);
+            Liveness live;
+            live.host = "here";
+            live.alive = [](long long, const std::string&) { return true; };
+            const fs::path lock = r.run / "runner.lock";
+            const auto takeLock = [&] {
+                writeFile(lock, Json(JsonObject{{"pid", Json(424242)}, {"start_time", Json("planted")}, {"host", Json("here")},
+                                                {"heartbeat_at", Json(r.clock)}, {"epoch", Json(1)}, {"owner", Json("other")}}).dump());
+            };
+            takeLock();
+            int resolved = 0;
+            const auto busy = rerunFirst(r, false, resolved, {}, live);
+            const auto busyToo = rerunFirst(r, true, resolved, {}, live);
+            check(!busy.ok() && busy.error().code == "factory.runner_busy" && !busyToo.ok() && busyToo.error().code == "factory.runner_busy" && r.planted.sends == 0,
+                  "MG-4409: beside a live runner the answer is as before, with and without the yes");
+            const auto died = rerunFirst(r, false, resolved, [&] { fs::remove(lock); }, live);
+            check(isRefusal(died) && r.planted.sends == 0 && !fs::exists(r.run / "cells" / "001" / "attempt-2"),
+                  "MG-4409: the second look, under the lock, refuses it: " + (died.ok() ? died.value().state : died.error().code));
+        }
+        for (const bool attended : {true, false}) {  // a batch never asks: it passes the uncertain song and sends the others
+            Runner r;
+            r.run = root / (attended ? "uncertain-batch" : "uncertain-batch-unattended");
+            const fs::path first = plant(r, 3, 2);
+            const std::string before = readFile(first);
+            RunOptions o;
+            o.attended = attended;
+            const auto res = r.go(arm, pool(3), o);
+            check(res.ok() && r.planted.sends == 2 && res.value().exitCode == 3 && readFile(first) == before && !fs::exists(first.parent_path().parent_path() / "attempt-2") &&
+                      accepted(r).empty(),
+                  "MG-4409: a batch goes on around an uncertain song as before: " + (res.ok() ? res.value().state : res.error().code));
+        }
+
+        // MG-5423: a usage limit stopped the song after an answer that is already paid for, or nobody can read whether one had come: the same yes
+        const auto stop = [&](const fs::path& file, int answers, const std::vector<std::string>& files) {  // -1: a record without the number
+            Json rec = readJson(file);
+            rec["state"] = Json("refused");
+            rec["class"] = Json("spend");
+            rec["code"] = Json("cli.weekly_limit");
+            rec["limit"] = Json(JsonObject{{"kind", Json("weekly")}});
+            if (answers >= 0) rec["limit_answers"] = Json(static_cast<std::int64_t>(answers));
+            JsonArray names;
+            for (const auto& f : files) names.push_back(Json(f));
+            if (!names.empty()) rec["limit_text"] = Json(JsonObject{{"files", Json(names)}});
+            writeFile(file, rec.dump());
+        };
+        struct Stopped {
+            const char* folder;
+            int answers;
+            std::vector<std::string> files;
+            const char* message;
+        };
+        const std::vector<Stopped> paid = {
+            {"paid-one", 1, {"reply-1.txt"},
+             "cell 1 was stopped by the weekly usage limit after 1 answer had come. That answer is already paid for (or counted against your allowance). "
+             "Its text is incomplete: reply-1.txt in cells/001/attempt-1. Nothing was sent now."},
+            {"paid-three", 3, {"reply-1.txt", "reply-3.txt"},
+             "cell 1 was stopped by the weekly usage limit after 3 answers had come. Those answers are already paid for (or counted against your allowance). "
+             "Their text is incomplete: reply-1.txt, reply-3.txt in cells/001/attempt-1. Nothing was sent now."},
+            {"paid-no-text", 2, {},
+             "cell 1 was stopped by the weekly usage limit after 2 answers had come. Those answers are already paid for (or counted against your allowance). "
+             "Nothing was sent now."},
+            {"paid-unknown", -1, {},
+             "cell 1 was stopped by the weekly usage limit, and it can't be read whether an answer had come before. A part of this song may already have "
+             "been paid for (or counted against your allowance). Nothing was sent now. Check the account first."}};
+        for (const Stopped& c : paid) {
+            Runner r;
+            r.run = root / c.folder;
+            const fs::path first = plant(r, 2, 1);
+            stop(first, c.answers, c.files);
+            const std::string before = readFile(first), what = std::string("MG-5423 ") + c.folder + ": ";
+            int resolved = 0;
+            const auto no = rerunFirst(r, false, resolved);
+            check(!no.ok() && no.error().code == "factory.rerun_paid_part" && no.error().message == c.message,
+                  what + "refused, and the message names what was paid for: " + (no.ok() ? no.value().state : no.error().code + " " + no.error().message));
+            check(resolved == 0 && r.planted.sends == 0 && !fs::exists(r.run / "cells" / "001" / "attempt-2") && !fs::exists(r.run / "runner.lock") &&
+                      !checkSecondPayment(r.run, 1, r.clock).ok() && limitNeedsYes(cellStates(r.run).value()[0]),
+                  what + "refused before any program is asked or started");
+            const auto yes = rerunFirst(r, true, resolved);
+            check(yes.ok() && resolved == 1 && r.planted.sends == 1 && readJson(r.run / "cells" / "001" / "attempt-2" / "record.json")["state"].asString() == "replied" &&
+                      readFile(first) == before,
+                  what + "with the yes it is sent once, the first try unchanged");
+            check(accepted(r) == "\tpaid_part_accepted\t1\t1\trefused\tattempt 2\n", what + "the event log says that the second payment was accepted: " + accepted(r));
+        }
+        // MG-4409 amendment 001: Claude Code's output holds a line that can't be read, or ended without a result, or with an error nobody knows.
+        // The answer may be paid for: its texts are kept and named, and a rerun needs the yes. A failure with a known end needs none.
+        for (const char* code : {"cli.malformed", "cli.uncertain", "cli.unknown_error", "cli.error_result"}) {
+            Runner r;
+            r.run = root / ("end-" + std::string(code).substr(4));
+            const std::string what = std::string("MG-4409 ") + code + ": ";
+            const bool known = std::string(code) == "cli.error_result", unknownClass = std::string(code) == "cli.unknown_error";
+            r.planted.answer = [&](int n) {
+                if (n > 1) return ok("x");
+                SendOutcome x = failed(known || unknownClass ? FailureKind::ServerError : FailureKind::MalformedResponse, code, "planted");
+                x.rawStream = R"({"type":"assistant","message":{"id":"a","model":"m","content":[{"type":"text","text":"SONG 1"}]}})" "\n"
+                              R"({"type":"assistant","message":{"id":"b","model":"m","content":[]}})" "\n"
+                              R"({"type":"assistant","message":{"id":"c","model":"m","content":[{"type":"text","text":"SONG 3"}]}})" "\n{\"type\":\"resu";
+                return x;
+            };
+            check(r.go(arm, pool(1)).ok() && r.planted.sends == 1, what + "one send");
+            const fs::path attempt = r.run / "cells" / "001" / "attempt-1";
+            const std::string before = readFile(attempt / "record.json");
+            const Json rec = readJson(attempt / "record.json");
+            check(rec["state"].asString() == "failed" && rec["code"].asString() == code && rec["reply_sha256"].asString().empty(), what + "recorded under its own code, no song");
+            if (!known) check(readFile(attempt / "reply-1.txt") == "SONG 1" && readFile(attempt / "reply-3.txt") == "SONG 3" && !fs::exists(attempt / "reply-2.txt"), what + "every text that came is kept");
+            if (!known && !unknownClass)
+                check(rec["kept_files"].size() == 2 && rec["kept_files"].asArray()[0].asString() == "reply-1.txt" && rec["kept_files"].asArray()[1].asString() == "reply-3.txt" &&
+                          rec["next_action"].asString() == uncertainNextAction(1, {"reply-1.txt", "reply-3.txt"}, false),
+                      what + "the texts are named before the rerun: " + rec["next_action"].asString());
+            check(endNotKnown(cellStates(r.run).value()[0]) == !known && checkSecondPayment(r.run, 1, r.clock).ok() == known, what + "the yes is needed only when the end is not known");
+            r.planted.answer = [](int) { return ok("x"); };
+            RunOptions again;
+            again.rerunCell = 1;
+            const auto first = r.go(arm, pool(1), again);
+            if (known) {
+                check(first.ok() && r.planted.sends == 2 && accepted(r).empty(), what + "sent again without a yes, as before");
+                continue;
+            }
+            check(isRefusal(first) && r.planted.sends == 1 && !fs::exists(r.run / "cells" / "001" / "attempt-2"),
+                  what + "refused, nothing is sent: " + (first.ok() ? first.value().state : first.error().code + " " + first.error().message));
+            again.acceptUncertain = true;
+            check(r.go(arm, pool(1), again).ok() && r.planted.sends == 2 && readFile(attempt / "record.json") == before, what + "with the yes it is sent once, the first try unchanged");
+            check(accepted(r) == "\tuncertain_accepted\t1\t1\tfailed\tattempt 2\n", what + "the event log says that the second send was accepted: " + accepted(r));
+        }
+        {  // refused before it answered: nothing was paid, so nothing is asked, and a yes that isn't needed leaves no line
+            Runner r;
+            r.run = root / "paid-nothing";
+            stop(plant(r, 2, 1), 0, {});
+            int resolved = 0;
+            const auto res = rerunFirst(r, false, resolved);
+            check(res.ok() && r.planted.sends == 1, "MG-5423: a song refused before any answer is sent again without a yes: " + (res.ok() ? res.value().state : res.error().code));
+            check(rerunFirst(r, true, resolved).ok() && r.planted.sends == 2 && accepted(r).empty(), "MG-5423: no line for a yes that wasn't needed: " + accepted(r));
+        }
+        {  // the folder changes between the two looks
+            Runner r;
+            r.run = root / "paid-between";
+            const fs::path first = plant(r, 2, 1);
+            stop(first, 0, {});
+            int resolved = 0;
+            const auto res = rerunFirst(r, false, resolved, [&] { stop(first, 1, {}); });
+            check(!res.ok() && res.error().code == "factory.rerun_paid_part" && resolved == 1 && r.planted.sends == 0 && !fs::exists(r.run / "cells" / "001" / "attempt-2"),
+                  "MG-5423: the second look, under the lock, refuses it: " + (res.ok() ? res.value().state : res.error().code));
+        }
+        {  // a batch never asks
+            Runner r;
+            r.run = root / "paid-batch";
+            const fs::path first = plant(r, 3, 2);
+            stop(first, 1, {"reply-1.txt"});
+            const std::string before = readFile(first);
+            const auto res = r.go(arm, pool(3), RunOptions{});
+            check(res.ok() && r.planted.sends == 2 && res.value().exitCode == 3 && readFile(first) == before && accepted(r).empty() &&
+                      res.value().message == "1 cell was stopped by a usage limit and stays open; `factory status` shows what to do",
+                  "MG-5423: a batch goes on around such a song as before: " + (res.ok() ? res.value().message : res.error().code));
+        }
     }
 
     // --- cap, pilot and release, frozen bytes
@@ -2871,6 +3197,9 @@ MG_TEST_MAIN(factory_run_check) {
             auto refused = r.go(*a, pool(3), again);
             check(!refused.ok() && refused.error().code == "factory.safety_stop_unchanged" && r.planted.sends == 0 &&
                       !fs::exists(r.run / "cells" / "002" / "attempt-2"), "a rerun is refused and sends nothing" + tag);
+            again.acceptUncertain = again.payAgain = true;  // MG-4409: the yes to a second payment opens no safety stop
+            auto stillRefused = r.go(*a, pool(3), again);
+            check(!stillRefused.ok() && stillRefused.error().code == "factory.safety_stop_unchanged" && r.planted.sends == 0, "also with --pay-again" + tag);
             auto st = runStatus(r.run);
             check(st.ok() && st.value()["counts"]["refused"].asInt() == 1 && st.value()["counts"]["safety_stopped"].asInt() == 1 &&
                       st.value()["cells"].asArray()[1]["note"].asString() == "stopped by Claude's safety check", "status counts it refused and names it" + tag);
@@ -2998,9 +3327,9 @@ MG_TEST_MAIN(factory_run_check) {
         check(w["code"].asString() == "cli.weekly_limit" && w["limit"]["resets_at"].asInt() == 1798146000 && w["state"].asString() == "refused",
               "the weekly limit is named with the reset time of the event: " + w["code"].asString());
         check(w["limit_text"]["incomplete"].asBool() && readFile(wk.run / "cells" / "001" / "attempt-1" / "reply-1.txt") == "SONG \"x\"\nTEMPO 96\n" &&
-                  !fs::exists(wk.run / "cells" / "001" / "attempt-1" / "reply.txt") && w["next_action"].asString().find("an incomplete song") != std::string::npos,
+                  !fs::exists(wk.run / "cells" / "001" / "attempt-1" / "reply.txt") && w["next_action"].asString().find("reply-1.txt. It is incomplete.") != std::string::npos,
               "the text before the limit is kept and named incomplete");
-        check(res.ok() && res.value().code == "factory.weekly_limit" && res.value().message.find("2026-12-24T21:00:00Z") != std::string::npos &&
+        check(res.ok() && res.value().code == "factory.weekly_limit" && res.value().message.find("2026-12-24 16:00 EST") != std::string::npos &&
                   wk.planted.sends == 1, "the run stops with the reset time named and sends nothing more: " + (res.ok() ? res.value().message : std::string()));
         wk.planted.sends = 0;
         (void)wk.go(more, pool(2), o);

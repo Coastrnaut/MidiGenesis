@@ -284,7 +284,9 @@ void resets(const fs::path& root) {
         const auto stopped = a.wait();
         check(ended(stopped, "stopped", "factory.spend_refusal", 5) && a.sent.size() == 1, "a limit refusal the reading does not confirm stops the run");
         check(stopped.ok() && stopped.value().message.find("did not say clearly which one") != std::string::npos &&
-                  stopped.value().message.find("Start the run again to send the songs that are left") != std::string::npos, "and the message says why and how to go on");
+                  stopped.value().message.find("Wait until the usage limit resets") != std::string::npos &&
+                  stopped.value().message.find("Songs that were not sent yet go on with factory run after that.") != std::string::npos &&
+                  stopped.value().message.find("factory rerun") == std::string::npos, "and the message says why and how to go on");
         check(ended(b.wait(), "stopped", "factory.spend_refusal", 5) && b.sent.size() == 1, "a credit refusal stops the run, limit or not");
     }
     {  // MG-5006: a wrong login or an unknown failure is nothing to wait for, not even when the limit is reached as well

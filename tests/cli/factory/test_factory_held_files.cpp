@@ -264,7 +264,7 @@ MG_TEST_MAIN_ARGS(factory_held_files, int argc, char** argv) {
         const Out again = e.command(e.runArguments());
         e.ok(again.code == 3 && e.songsSent() == 1, "the next start sends song 2 alone, exit " + std::to_string(again.code) + "\n" + again.text.toStdString());
         e.ok(e.command({"factory", "status", "--run", e.run}).text.contains("uncertain"), "song 1 is listed, not lost");
-        const Out rerun = e.command(e.runArguments() << "--cell" << "1", "rerun");
+        const Out rerun = e.command(e.runArguments() << "--cell" << "1" << "--pay-again", "rerun");  // MG-4409: nobody knows whether it was sent
         e.ok(rerun.code == 0 && e.songsSent() == 2, "the rerun sends song 1 once, exit " + std::to_string(rerun.code) + "\n" + rerun.text.toStdString());
     }
     {

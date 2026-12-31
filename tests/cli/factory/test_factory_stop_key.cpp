@@ -223,7 +223,7 @@ MG_TEST_MAIN_ARGS(factory_stop_key, int argc, char** argv) {
         QStringList args = b.runArgs();
         args[1] = "rerun";
         QProcess r;
-        b.start(r, args << "--cell" << "1");
+        b.start(r, args << "--cell" << "1" << "--pay-again");  // MG-4409
         const long long second = childIn(b.childPid);
         press(r, Key::CtrlC);
         QThread::msleep(kApart);

@@ -1,0 +1,16 @@
+Planted fault of MG-5423 (AC-2): "not known" is taken as "no answer had come". Kept as a patch; not applied, not built, not run (needs the owner's yes).
+It must turn core.factory_run red: "MG-5423 paid-unknown: refused"; cli.factory_rerun_uncertain: "song 2: refused"; and test_factory_panel (the question for an unknown number).
+
+diff --git a/src/ai/factory/factory_limit.cpp b/src/ai/factory/factory_limit.cpp
+index b73cb6b835..4495c269b8 100644
+--- a/src/ai/factory/factory_limit.cpp
++++ b/src/ai/factory/factory_limit.cpp
+@@ -129,7 +129,7 @@ std::optional<UsageLimit> usageLimitOf(const fs::path& attemptDir, const Json& r
+     return u;
+ }
+ 
+-bool limitNeedsYes(const CellState& s) { return s.attempt > 0 && s.usageLimit && s.usageLimit->answers != 0; }
++bool limitNeedsYes(const CellState& s) { return s.attempt > 0 && s.usageLimit && s.usageLimit->answers > 0; }
+ 
+ std::string paidPartMessage(const UsageLimit& u, int cell, const std::string& folder) {
+     std::string s = "cell " + std::to_string(cell) + " was stopped by " + cliLimitName(u.limit);
