@@ -4,6 +4,14 @@
 // faulty reconcilers (the answer key with one fault) must each be caught by the same comparison, naming the request or
 // lane. Planted inputs only: no provider, no network, no key, 0 USD.
 // Usage: mg_evidence_spend_reconcile_test ac01|ac02|ac03|ac04 WORK-FOLDER
+#include <cstdint>
+
+#ifdef _WIN32
+// held_file.h starts a std::thread. The CRT's <process.h>, which <thread> needs, is hidden by tools/ledger/process.h on this
+// test's include path (as in tools/evidence/cards.cpp); declare the one function needed.
+extern "C" std::uintptr_t __cdecl _beginthreadex(void*, unsigned, unsigned(__stdcall*)(void*), void*, unsigned, unsigned*);
+#endif
+
 #include "cli.h"
 #include "files.h"
 
