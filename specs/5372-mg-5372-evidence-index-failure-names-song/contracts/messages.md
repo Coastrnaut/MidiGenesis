@@ -8,6 +8,7 @@
 |---|---|
 | the rows can't be written | technical_failure: songs/index.csv could not be written ({code}); the song {song} is kept but not listed |
 | the song can't be copied | technical_failure: the song {song} could not be copied into the songs folder |
+| a file beside the song (its plan or project) can't be copied | technical_failure: the file {file} could not be copied into the songs folder |
 
 ## real_validation (exit 3)
 
