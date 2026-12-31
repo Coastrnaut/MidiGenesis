@@ -245,5 +245,8 @@ A song made by the earlier program opens with the same bytes, and its review rou
   list; a model that changes it is refused, as before. The offline correction leaves it alone.
 - The key that tells whether two variants are the same goes by the start tick. Two variants that differ only in the early first note of their
   first bar count as the same.
+- The rhythm specialist ranks its lines by the distance to the present one, counted by the start tick. The early first note of the next section is
+  counted in both, so the distance can shift a little. Only a line
+  just at the limit of "too close to the present one" can come out differently.
 - Reports of what a specialist found (fills, pickups, similar sections, onsets) read by the start tick. Nothing is refused or removed there.
 - MG-5403 comes first; it brings the shared rule and the number 20.

@@ -123,8 +123,10 @@ void instrumentFindings(const Composition& c, const Track& t, const OrcAssignmen
     }
 }
 
-// Balance, texture, crowding, missing foreground, masking and doubling of one section.
-OrcSection sectionReview(const Composition& c, const Section& s, const std::vector<OrcAssignment>& assigned, std::vector<OrcFinding>& out) {
+// Balance, texture, crowding, missing foreground, masking and doubling of one section. With `own` only the notes that belong to its bars count:
+// a part that opens the next section a little early does not play in this one (MG-5404).
+OrcSection sectionReview(const Composition& c, const Section& s, const std::vector<OrcAssignment>& assigned, std::vector<OrcFinding>& out,
+                         const OwnedBars* own = nullptr) {
     OrcSection r;
     r.section = s.label;
     r.firstBar = s.startBar + 1;
@@ -134,7 +136,8 @@ OrcSection sectionReview(const Composition& c, const Section& s, const std::vect
     std::vector<Active> act;
     for (std::size_t i = 0; i < c.tracks.size(); ++i) {
         const Track& t = c.tracks[i];
-        auto notes = startingIn(t, s0, s1);
+        auto notes = startingIn(t, own ? std::max<Tick>(0, s0 - kMaxEarlyTicks) : s0, s1);
+        if (own) std::erase_if(notes, [&](const Note* n) { return !own->contains(*n); });
         if (notes.empty()) continue;
         std::vector<int> ps;
         for (const Note* n : notes) ps.push_back(n->pitch);
@@ -506,7 +509,7 @@ OrcResult proposeOrchestration(const Snapshot& snapshot, const OrcRequest& reque
         auto assigned = assignAll(dry.project);
         assigned[trackIndex] = target;
         std::vector<OrcFinding> balance;
-        sectionReview(rc, *sec, assigned, balance);
+        sectionReview(rc, *sec, assigned, balance, &own);
         const auto warn = std::find_if(balance.begin(), balance.end(), [&](const OrcFinding& f) { return f.severity != FindingSeverity::Info && involves(f, tr->name); });
         if (warn != balance.end()) {
             out.dropped.push_back(tag + ": unbalances the section (" + warn->code + ": " + warn->explanation + ")");

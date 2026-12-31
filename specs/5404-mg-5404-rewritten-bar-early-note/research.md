@@ -27,7 +27,7 @@ The specialists, each read to the end:
 
 | Specialist | Verdict |
 |---|---|
-| bass, counterpoint, percussion, orchestrator | judged the new line with the kept early first note of the next section in it, and could drop a good line: mended |
+| bass, counterpoint, percussion, orchestrator | judged the new line with the kept early first note of the next section in it, and could drop a good line: mended. The orchestrator also counted another part that opens the next section early as playing in this one: mended for a proposal; its report (`analyseOrchestration`) still reads by the start tick |
 | harmony | ranks voicings; no check of notes outside: nothing to do |
 | rhythm | measures onsets; the note next door can shift a distance a little, nothing is refused as outside: left |
 | genre | checks that the other tracks are the same: nothing to do |
