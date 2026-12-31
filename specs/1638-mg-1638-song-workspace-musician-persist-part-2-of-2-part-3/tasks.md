@@ -1,62 +1,49 @@
 # Tasks: A broken draft reopens as a draft (MG-1638)
 
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/draft-reopen-report.md
-**Feature test regex**: `^backlog\.cap_0229\.ac03_` (test `backlog.cap_0229.ac03_broken_draft_reopens_as_draft`, pass
-text `broken_draft_reopen_check: OK`). Rerun: `^core\.workspace_service_standalone$`.
-**Planted faults** (each must fail the check): (a) the report treats an unparsable draft blob as `none` (uses
-`latestDrafts`); (b) reopen compiles the broken draft and opens its song → score differs from the head; (c) the report
-commits a version (history grows); (d) the first-error rule takes the last error → wrong line.
-**Split**: MG-1638-gui (studio window slot): `src/gui/document.cpp` `recoverySummary()` sentence, the MGL editor's draft
-label at `src/gui/mainwindow.cpp:203`, a `tests/gui` check.
+**Feature tests**: `backlog.cap_0229.ac03_broken_draft_reopens_as_draft` (core, pass text `broken_draft_reopen_check: OK`) and
+`test_mg1638_reopened_draft` (studio window, offscreen). Rerun: `^core\.workspace_service_standalone$`,
+`^test_studio_recovery$`, `^test_mg4350_recovery_every_door$`.
+**Planted faults** (patches in the closeout folder, not run without the owner's yes; each must fail a check): (a) an
+unparsable draft is reported as `none`; (b) the report commits a version or writes a checkpoint; (c) the first-error rule takes
+the last error; (d) an applied plan is reported as unsaved; (e) the window makes the report after the start checkpoint; (f) the
+editor keeps the other branch's text after a switch.
 
-## Phase 1: Setup
+## Phase 1: Tests first
 
-- [ ] T001 Re-read `include/midigenesis/workspace/service.h` (`checkpoint`, `latestCheckpoint`, `snapshot`),
-  `include/midigenesis/workspace/plan_bridge.h` (`DraftBundle::parse`), `include/midigenesis/mgl/parser.h` and
-  `include/midigenesis/mgl/compiler.h`; no changes.
+- [ ] T001 [US1] [US2] Write `tests/core_standalone/broken_draft_reopen_check.cpp` on a `MemoryWorkspaceStore`: two versions,
+  then a draft with an error on line 4 and one on line 9 (Broken, line 4, sentence names the version and holds no '/' or
+  '\\'), one that compiles, a stored draft that is no draft bundle (Unreadable), a blank one and no checkpoint (None), the plan
+  of the version (None, also after an edit by hand) and that plan with another tempo (Compiles). Around each report: the opened
+  score is the accepted one, version count and latest checkpoint unchanged; once more on a read-only store.
+- [ ] T002 [US1] Register it in `tests/workspace/CMakeLists.txt` as `backlog.cap_0229.ac03_broken_draft_reopens_as_draft`.
+- [ ] T003 [US1] [US2] Write `tests/gui/test_mg1638_reopened_draft.cpp` (real song folder, offscreen): a broken draft gives one
+  Warning notice, its text in the editor and the accepted music in the document; an unreadable draft gives one notice in a
+  writable window and its bytes stay stored; an applied plan gives none; the notice ends with a newer version; a switch of
+  branch shows that branch's draft and keeps both.
 
-## Phase 2: Foundational
+## Phase 2: The report (core)
 
-- [ ] T002 Create `include/midigenesis/workspace/draft_reopen.h`: `enum class DraftReopenState { None, Compiles, Broken,
-  Unreadable }`, `std::string_view draftReopenStateName(DraftReopenState)` ("none" | "compiles" | "broken" |
-  "unreadable"), `struct DraftReopenReport` (data-model.md), `inline constexpr const char* kSongTextDraftKey =
-  "mgl.source";`, and `Result<DraftReopenReport> draftReopenReport(WorkspaceService&, std::string_view branch = "main")`.
+- [ ] T004 [US1] Create `include/midigenesis/workspace/draft_reopen.h` and `src/workspace/draft_reopen.cpp` (data-model.md);
+  read-only: no `commit`, `stage`, `checkpoint` or `restore` call.
 
-## Phase 3: User Story 1 - the draft is labelled (P1)
+## Phase 3: The studio
 
-- [ ] T003 [US1] Implement `src/workspace/draft_reopen.cpp`: `snapshot(branch)` for the accepted revision id and
-  sequence; `latestCheckpoint(branch)`; no checkpoint or no draft or no `mgl.source` key → None; `DraftBundle::parse`
-  failure → Unreadable; `mgl::parseText` then `mgl::compile` on the text; any error diagnostic → Broken with the error of
-  lowest (line, column) and its message (sanitized, no paths); otherwise Compiles; build the sentence of data-model.md.
-  Read-only: no `commit`, `stage`, `checkpoint` or `restore` call.
-- [ ] T004 [US1] Write `tests/core_standalone/broken_draft_reopen_check.cpp` part 1 on a `MemoryWorkspaceStore`:
-  commit two versions (the accepted head is the second); `checkpoint(main, CheckpointReason::Timer, bundle)` with
-  `mgl.source` holding text with one error on line 4 (and a later error on line 9) → report Broken, line 4, sequence of
-  the head, sentence names "#<sequence>" and contains no '/' or '\\'; then a compiling draft → Compiles; then a draft blob
-  "{not json" → Unreadable; then a fresh workspace with no checkpoint → None and empty sentence.
+- [ ] T005 [US1] `src/gui/document.h` and `document.cpp`: take the report in `attachImpl` and `switchBranch` before
+  `startOnShownBranch`; `reopenedDraft()` returns it while the version it names is shown.
+- [ ] T006 [US1] `src/gui/mainwindow.h` and `mainwindow.cpp`: `announceReopenedDraft()` after an opening and after a switch;
+  end the notice of a broken or compiling draft when `reopenedDraft()` is gone.
+- [ ] T007 [US2] `src/gui/mainwindow.cpp` `switchBranchInteractive`: the editor gets the draft of the branch shown (FR-010).
 
-## Phase 4: User Story 2 - the audible song is the accepted head (P1)
+## Phase 4: Finish
 
-- [ ] T005 [US2] Extend the check part 2: for each of the four cases, record `history(main, 1000).size()` and the head's
-  `scoreHash`, run `draftReopenReport`, then `DocumentBridge::attach(service, "main")`; the bridge `score()` equals the
-  accepted head's score (canonical hash equal), the history size is unchanged and the latest checkpoint id is
-  unchanged; repeat case Broken after `MemoryWorkspaceStore::setReadOnly(true)` (store.h:608) on a service over the same store (same report, nothing written); print
-  `broken_draft_reopen_check: OK`.
-- [ ] T006 [US2] Register in `tests/workspace/CMakeLists.txt` beside `core.workspace_service_standalone`:
-  `mg_test_program(mg_core_tests broken_draft_reopen_check core_standalone/broken_draft_reopen_check.cpp)`, link
-  `mg_core`, `mg_apply_flags`, `add_test(NAME backlog.cap_0229.ac03_broken_draft_reopens_as_draft COMMAND mg_core_tests
-  broken_draft_reopen_check)`, PASS_REGULAR_EXPRESSION `broken_draft_reopen_check: OK`, TIMEOUT 300.
-
-## Phase 5: Polish
-
-- [ ] T007 Re-configure, build `mg_core_tests`, run `^backlog\.cap_0229\.ac03_` and the rerun; apply planted faults
-  (a)-(d) one at a time and confirm each fails; add the honesty-reasons entry
-  (`tests/r6/end_user_paths/honesty-reasons.json`) and run `^governance\.(interface_index|r6_test_honesty)$`.
+- [ ] T008 Build, run the feature tests and the reruns; red on the test commit, green at the tip.
+- [ ] T009 The new sentences and titles on the list for the owner's yes.
 
 ## Dependencies
 
-T001 → T002 → T003 → T004 → T005 → T006 → T007 (one test file; no [P] tasks).
+T001..T003 before T004; T004 before T005; T005 before T006 and T007; T008 and T009 last.
 
 ## Implementation strategy
 
-MVP is both stories (AC-3 needs the label and the audible song). The GUI split shows the sentence afterwards.
+Both stories ship together (AC-3 needs the label and the audible song).

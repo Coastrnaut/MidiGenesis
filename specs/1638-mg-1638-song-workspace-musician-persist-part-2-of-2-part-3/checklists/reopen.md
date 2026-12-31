@@ -25,6 +25,13 @@
 - [x] CHK009 - Are SC-001..SC-004 checkable with planted workspaces and no listening? [Measurability, Spec §Success Criteria] — Met: SC-001..SC-004 are state, hash and count checks on planted workspaces.
 - [x] CHK010 - Is it stated that stored workspaces gain no field and open unchanged without a draft? [Coverage, Spec §FR-005, §FR-007, Edge Cases] — Met: FR-005, FR-007 and Edge Cases (no field, unchanged open).
 
+## Added 2026-12-31 (for the independent reader)
+
+- [ ] CHK011 - Is it defined when a saved text that equals an applied plan counts as unsaved, and how the two are compared? [Clarity, Spec §FR-008]
+- [ ] CHK012 - Is it stated where and how often the studio says it, and when that notice ends? [Completeness, Spec §FR-009, Edge Cases]
+- [ ] CHK013 - Are the requirements for the editor's text after a switch of branch complete, the read-only song included? [Coverage, Spec §FR-010, Clarifications]
+- [ ] CHK014 - Is the border to MG-4743 (damaged stored bytes) named? [Consistency, Spec §Edge Cases]
+
 ## Notes
 
 - Items are judged one by one; each ticked item names the section that meets it.

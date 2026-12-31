@@ -14,6 +14,13 @@
   the damage as "no draft".
 
 ## R3 Compile check
-- Decision: `mgl::parseText` then, when it parses, `mgl::compile(doc)` with default options; errors only; first by
+- Decision: `mgl::parseAny` (text or JSON plan, as the editor accepts both) then, when it parses, `mgl::compile(doc)` with default options; errors only; first by
   (line, column).
 - Rationale: matches what the editor's compile does before accept; the result is discarded.
+
+## R4 Notice or status bar
+- Decision: one notice of the notice area.
+- Rationale: MG-1315 (the synced-folder warning) uses it for the same kind of sentence. The status bar of the first
+  implementation shared its row with eight other labels; a sentence of 200 characters does not fit there, and every later
+  status message hides a passing one.
+- Alternative: the permanent status label of the branch of 24 December (dropped).

@@ -8,11 +8,12 @@ A new Qt-free function `ws::draftReopenReport(service, branch)` reads the branch
 (`WorkspaceService::latestCheckpoint`, `service.h:318`), parses its draft blob as a `DraftBundle`
 (`plan_bridge.h:65`, `DraftBundle::parse`), takes the song-text draft `mgl.source` (the key the studio saves,
 `src/gui/mgl_editor.cpp:267`, and restores, `src/gui/mainwindow.cpp:204`), and checks it read-only with
-`mgl::parseText` then `mgl::compile` (`parser.h:29`, `compiler.h:191`). It reports the state (none, compiles, broken,
+`mgl::parseAny` then `mgl::compile`. A draft whose plan equals the plan of the version shown is `none`. It reports the state (none, compiles, broken,
 unreadable), the first error and the accepted head (`snapshot(branch)`: revision id and sequence). It never writes.
 The acceptance check proves the audible song is the accepted head: `DocumentBridge::attach` after reopen gives a
-`score()` equal to the accepted version's, and the history length is unchanged. The studio's sentence and editor label
-are the GUI split MG-1638-gui.
+`score()` equal to the accepted version's, and the history length is unchanged. The studio takes the report in
+`StudioDocument::attachImpl` and `switchBranch` before the session's start checkpoint, and the main window posts one notice
+(`NotificationHub`, key `draft:reopened`); without a notice area it adds the sentence to the status line.
 
 ## Technical Context
 
@@ -21,8 +22,9 @@ are the GUI split MG-1638-gui.
 **Storage**: none new (reads the existing checkpoint draft)
 **Testing**: Qt-free `tests/core_standalone/broken_draft_reopen_check.cpp` (mg_core_tests), registered in
 `tests/workspace/CMakeLists.txt` as `backlog.cap_0229.ac03_broken_draft_reopens_as_draft`
+and `tests/gui/test_mg1638_reopened_draft.cpp` (offscreen window, real song folder; picked up by the tests/gui glob)
 **Target Platform**: Windows x64 (record), Linux, macOS
-**Project Type**: library (core) + GUI split
+**Project Type**: library (core) and studio window
 **Performance Goals**: one draft compile per reopen (draft size is already capped by the draft limit)
 **Constraints**: mg_core Qt-free; read-only; no network; stored records unchanged
 **Scale/Scope**: about 100 lines and one test (under 3 h)
@@ -55,10 +57,10 @@ src/workspace/draft_reopen.cpp                   implementation
 (no CMake edit: src/CMakeLists.txt:12 globs the workspace module into mg_core; re-configure picks the file up)
 tests/core_standalone/broken_draft_reopen_check.cpp   the acceptance check (four cases)
 tests/workspace/CMakeLists.txt                   registration
+src/gui/document.h, document.cpp                 reopenedDraft(): the report of this opening or switch, null once the version changed
+src/gui/mainwindow.h, mainwindow.cpp             announceReopenedDraft(), the notice's end, the editor's text after a switch
+tests/gui/test_mg1638_reopened_draft.cpp         the window check
 ```
-
-GUI split MG-1638-gui (studio window slot): `src/gui/document.cpp` `recoverySummary()` adds the report sentence,
-`src/gui/mainwindow.cpp:203` marks the editor as holding a draft (state and first error), `tests/gui` check.
 
 **Structure Decision**: the report sits in workspace next to `plan_bridge` (which owns `DraftBundle`), so the GUI only
 displays it.
