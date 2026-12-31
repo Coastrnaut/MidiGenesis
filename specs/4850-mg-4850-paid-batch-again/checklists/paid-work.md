@@ -18,7 +18,7 @@
 
 - [ ] CHK006 Are all reasons for an approval that no longer holds listed? [Completeness, Spec §FR-006]
 - [ ] CHK007 Is it clear that approving again is not a start? [Clarity, Spec §FR-006, Clarifications]
-- [ ] CHK008 Is an unreadable approval distinguished from a first start? [Edge Case, Spec §US2]
+- CHK008 (is an unreadable approval distinguished from a first start?) moved to MG-5424 with User Story 2, amendments/001.md, 2026-12-31
 - [ ] CHK009 Is new wording about approval kept apart until the owner's yes? [Dependency, Spec §Assumptions]
 
 ## Files
