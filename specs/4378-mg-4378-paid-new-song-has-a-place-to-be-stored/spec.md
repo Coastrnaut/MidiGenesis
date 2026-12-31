@@ -246,7 +246,24 @@ Each planted fault is one change in the program that must turn exactly the named
 - **Neighbours, not built here**: MG-4447 (Write of the brief part), MG-4443 (sending from the action window), MG-4400 (an answer that can't be stored doesn't hide
   the ones before it), MG-4260 and MG-3939 (one rule for AI answers in the panel), MG-4416 (a stored plan can be taken up with `--resume`; same command, other step),
   MG-4441 (closing).
-- The other writers of proposals that no AI provider reaches in the studio today (the critique loop, a part or motif from the command line, a batch of parallel roles)
-  keep today's behaviour. They are listed in research.md.
+- The other writers of proposals keep today's behaviour; see Limits.
 - MG-3573 names a compiled plan as a refused change. FR-012 makes the person's own Apply an acceptance; MG-3573 gets an amendment at the build, and its spec isn't edited.
 - Tests use stand-ins; no AI provider is called.
+
+## Limits
+
+These ways still meet the protection as before: a change to an AI's notes is refused there. Read in the code on 2026-12-31, not run. In the product **no paid answer is lost** by this today,
+because none of the ways that would drop one is reached by an AI provider.
+
+| Way | What happens in a song with AI notes | Is an answer lost? |
+|---|---|---|
+| Tools for an assistant (MCP) that change a line or store a candidate | refused, nothing is stored | No. The assistant gets the reason, and its text stays in its own conversation |
+| Inline correction | refused, the request for it stays in the song | No. The program's own algorithms make the correction |
+| Taking over a part of a proposal (selective acceptance) as a proposal of an AI | refused; no window or command calls it. The person's own acceptance passes | No. The proposal it comes from is stored already |
+| Collaborative and autonomous mode, moving a stored proposal to the draft | held, with the reason | No. The proposal stays stored |
+| Automatic loop, critique loop, `auto revise`, a part or motif from the command line, compose from the command line or MCP | refused | No. They work offline or with the test provider |
+| Revision request sent to a provider | refused by the store, and nothing is recorded: the request shows as sent with an unknown outcome | **It would be.** Not reached today: the window has no provider set up for it (`setSender` is called nowhere), and it says so before anything is saved |
+| Launching a task on its assigned provider (`launchAssignedTask`) | refused, the task fails | **It would be.** Not reached today: no window or command calls it |
+| Parallel roles and a full song with a provider | refused; the finished parts are counted as not kept | **They would be.** Not reached today: the commands and tools use the offline variant only; the test tool works in a new song of its own |
+
+Whoever connects a provider to one of the last three MUST first give it the person's step (`CandidateStoreOptions::step`) and keep a refused answer as FR-006 does.
