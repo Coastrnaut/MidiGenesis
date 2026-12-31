@@ -32,8 +32,8 @@ folded into this feature.
 
 Answered with documented defaults in an autonomous run; each is reversible.
 
-- Q: What does `--title --help` do, where `--title` takes a value? → A: It prints the help. No option of these programs takes a value that begins with `--`; where a program took such a word so far, showing help is the harmless reading.
-- Q: And `--title -h`? → A: `-h` can be a value, so directly after an option that is known to take a value it stays that value. Everywhere else it asks for help.
+- Q: What do `--title --help` and `--title -h` do, where `--title` takes a value? → A: `--help` always prints the help: no option of these programs takes a value that begins with `--`, and showing help is the
+  harmless reading. `-h` can be a value, so directly after an option that is known to take a value it stays that value; everywhere else it asks for help.
 - Q: Which help does `COMMAND VERB --help` print? → A: The usage of the command, with all its verbs. The studio commands keep their own page for each command.
 - Q: Which programs are meant? → A: The seven programs a person gets (`midigenesis`, `midigenesis_ws`, `midigenesis_mcp`, `midigenesis_ws_mcp`, `midigenesis_studio`, `midigenesis_studio_core`,
   `midigenesis_visualhost`) and the three tools of this repository with commands that write (`mg_ledger`, `mg_evidence`, `mg_repo_check`). `real_validation` belongs to MG-4538.
