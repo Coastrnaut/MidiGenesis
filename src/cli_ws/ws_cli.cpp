@@ -1053,7 +1053,6 @@ Result<OpenedWorkspace> openExistingForWrite(const std::string& dir, std::ostrea
 // ---------------- backup, whole-song archive, restore (MG-1644) ----------------
 // What a copy of a song does not hold (ArchiveTranscripts::Excluded and BackupRequest::includeTranscripts = false).
 constexpr const char* kLeftOutOfBackup = "stored AI transcripts";
-constexpr const char* kLeftOutOfArchive = "stored AI transcripts, the records of AI exchanges, and AI drafts that were refused or not accepted";
 
 // True when a folder above `target` is a song folder: a restored song never lies inside another one.
 bool insideAnySong(const fs::path& target) {
@@ -1101,10 +1100,12 @@ int cmdBackup(Ctx& c, const Args& a) {
         j["leftOut"] = kLeftOutOfBackup;
         j["bytes"] = Json(m.fileBytes);
         j["sha256"] = m.fileSha256;
+        j["historyLeftOut"] = info->historyLeftOut;  // MG-4084
         c.out << j.dump(1) << "\n";
     } else {
         c.out << "backup made and checked: " << info->directory << " (" << m.fileBytes << " bytes)\n"
               << "left out: " << kLeftOutOfBackup << "\n";
+        if (info->historyLeftOut) c.out << kHistoryLeftOutNote << "\n";  // MG-4084
     }
     return kExitOk;
 }
@@ -1130,13 +1131,15 @@ int exportWholeSong(Ctx& c, const std::string& dir, const fs::path& target, bool
         j["format"] = "archive";
         if (!note.empty()) j["private_parts"] = note;
         if (compact) j["compact"] = true;
-        j["leftOut"] = kLeftOutOfArchive;
+        j["leftOut"] = kArchiveLeftOut;
+        if (!report->withoutCopy.empty()) j["withoutReadableCopy"] = headsWithoutCopyJson(report->withoutCopy);  // MG-4921
         j["bytes"] = Json(report->bytes);
         j["sha256"] = report->sha256;
         c.out << j.dump(1) << "\n";
     } else {
         c.out << "exported the whole song as " << (compact ? "a compact archive" : "an archive") << " and checked it (" << report->bytes << " bytes)\n"
-              << "left out: " << kLeftOutOfArchive << "\n";
+              << "left out: " << kArchiveLeftOut << "\n";
+        for (const auto& line : headsWithoutCopyLines(report->withoutCopy)) c.out << "left out: " << line << "\n";
     }
     return kExitOk;
 }
@@ -1229,7 +1232,18 @@ int cmdCheckArchive(Ctx& c, const Args& a) {
         c.out << r.dump(1) << "\n";
         return ok ? kExitOk : kExitValidation;
     }
-    c.out << (ok ? "the archive is the whole song\n" : "the archive does NOT pass\n");
+    // MG-4921: branches without plain files are named here; no music is lost.
+    std::vector<std::string> without;
+    if (r.contains("without_readable_copy"))
+        for (const Json& name : r["without_readable_copy"].asArray()) without.push_back(name.asString());
+    const auto& all = r["takes"].asArray();
+    const bool none = !all.empty() && without.empty() && std::none_of(all.begin(), all.end(), [](const Json& t) { return t["readable_without_program"].asBool(); });
+    if (!ok) c.out << "the archive does NOT pass\n";
+    else if (none) c.out << "the archive holds the whole song, but it can only be read with this program\n";
+    else if (without.empty()) c.out << "the archive is the whole song\n";
+    else
+        c.out << "the archive holds the whole song, but " << without.size() << (without.size() == 1 ? " branch" : " branches")
+              << " can only be read with this program: " << branchNamesText(without) << "\n";
     for (const Json& p : r["problems"].asArray()) {
         c.out << "  problem";
         if (p["take"].isString()) c.out << " in the take '" << p["take"].asString() << "'";

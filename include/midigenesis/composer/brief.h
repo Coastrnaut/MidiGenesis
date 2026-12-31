@@ -84,6 +84,10 @@ std::string briefHash(const SongBrief& b);           // sha256Hex(canonicalBrief
 // over its size bound, invalid UTF-8), composer.brief.reading (MG-3948: a reading this version does not know). Out-of-range numbers are kept (a draft may hold what was typed) and reported by
 // briefIssues().
 Result<SongBrief> parseBrief(std::string_view text);
+// MG-4932: for the form that a person is still filling in (the new-song wizard's kept draft). Reads like parseBrief, but a
+// text or list over its size bound is kept whole and its composer.brief.limit error is added to `overLimit`, so the person
+// can shorten it. validateBrief() still refuses such a brief. Never for a stored brief of a song.
+Result<SongBrief> parseKeptBrief(std::string_view text, std::vector<Error>& overLimit);
 
 // ---------------- validation ----------------
 struct BriefIssue {

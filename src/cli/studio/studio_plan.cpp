@@ -21,6 +21,7 @@
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/exit_codes.h"
 #include "midigenesis/mgl/fixits.h"
@@ -265,6 +266,7 @@ Json changeReport(const ws::RevisionEnvelope& from, const ws::RevisionEnvelope& 
 struct Preview {
     ws::RevisionEnvelope proposed;
     std::vector<gen::EngineSwap> engineSwaps;  // MG-4278
+    std::string tuningKept;  // MG-4818
 };
 
 // MG-1544: --guard-pad-bass true or false; without it a song that has no note yet gets the guard, any other song keeps its setting.
@@ -294,7 +296,7 @@ Result<Preview> preview(Invocation& inv, const PlanChecked& plan, const ws::Snap
     if (!st.project) return Result<Preview>::fail("ws.plan.compile", "the compiled plan could not be read back; nothing was written");
     auto env = ws::compiledEnvelope(head.envelope, st.project->plan, *loaded.composition);
     if (!env.ok()) return Result<Preview>(env.error());
-    return Preview{std::move(env).take(), std::move(loaded.engineSwaps)};
+    return Preview{std::move(env).take(), std::move(loaded.engineSwaps), mgl::tuningKeptText(loaded.diagnostics)};
 }
 
 std::uint64_t seedOf(const Invocation& inv) { return inv.seed.value_or(1); }
@@ -385,6 +387,7 @@ Result<Json> cmdPlanDiff(Invocation& inv) {
         out["melody_metrics"] = melodyMetricsJson(head->envelope.score, p->proposed.score, seed);
     Json warnings = Json::array();
     for (const auto& w : c->warnings) warnings.push(w);
+    if (!p->tuningKept.empty()) warnings.push(p->tuningKept);  // MG-4818
     out["warnings"] = warnings;
     return out;
 }
@@ -454,6 +457,7 @@ Result<Json> cmdPlanApply(Invocation& inv) {
     Json warnings = Json::array();
     for (const auto& w : c->warnings) warnings.push(w);
     if (!g.fittedWords.empty()) warnings.push(midi::droppedWordsText(g.fittedWords));
+    if (!p->tuningKept.empty()) warnings.push(p->tuningKept);  // MG-4818
     out["warnings"] = warnings;
     return out;
 }

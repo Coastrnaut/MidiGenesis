@@ -445,19 +445,35 @@ inline int dataOnlyCore(const fs::path& work) {
         R6A_CHECK(smf.ok && smf.notes.empty() && r.notes == 0);
         if (checkRenderAgainstScore(r.midi, r.notesJson, &empty) != 0) return 1;
     }
-    // Cap: one head; the newest branch (creation time, then id) is rendered, the others are listed with null entries.
+    // Cap: one head; main is rendered although it is the oldest (MG-4921), and alt with the same version; the draft is listed with
+    // null entries and returned by name.
     {
         auto capped = renderHeads(*reader.value(), 1);
         R6A_CHECK(capped.ok() && capped->truncated && capped->renderedHeads == 1 && capped->headCount == 3);
         auto branches = reader.value()->branches();
-        std::vector<BranchRecord> withHead;
         for (const auto& b : branches.value())
-            if (b.head) withHead.push_back(b);
-        std::stable_sort(withHead.begin(), withHead.end(), [](const BranchRecord& a, const BranchRecord& b) {
-            return a.createdAt != b.createdAt ? b.createdAt < a.createdAt : b.id.str() < a.id.str();
-        });
-        R6A_CHECK(fileNamed(capped.value(), "renders/" + withHead.front().head->str() + ".mid"));
+            if (b.kind == BranchKind::Main) R6A_CHECK(fileNamed(capped.value(), "renders/" + b.head->str() + ".mid"));
+        R6A_CHECK(capped->withoutCopy.size() == 1 && capped->withoutCopy[0].branch == "draft \xE2\x9C\x93 1" && capped->withoutCopy[0].reason == "room");
         if (checkRenderSet(asPairs(capped.value()), *reader.value(), true, 1) != 0) return 1;
+    }
+    // MG-4921: a version with a file one byte above the size limit gets no files and takes no place; at the limit it gets them.
+    {
+        R6A_CHECK(set->withoutCopy.empty());
+        std::size_t largest = 0, smaller = 0;  // scoreA has one note more than scoreB, so its note list is the larger one
+        for (const auto& f : set->files)
+            if (f.name != kArchiveRenderIndexEntry) largest = std::max(largest, f.bytes.size());
+        for (const auto& f : set->files)
+            if (f.name != kArchiveRenderIndexEntry && f.bytes.size() < largest && f.name.find(".notes.json") != std::string::npos) smaller = f.bytes.size();
+        R6A_CHECK(smaller > 0 && smaller < largest);
+        auto fits = renderHeads(*reader.value(), 2, largest);
+        R6A_CHECK(fits.ok() && fits->withoutCopy.empty() && asPairs(fits.value()) == asPairs(set.value()));
+        auto big = renderHeads(*reader.value(), 1, largest - 1);
+        R6A_CHECK(big.ok() && big->renderedHeads == 1 && big->withoutCopy.size() == 2);  // alt and main share the larger version
+        R6A_CHECK(big->withoutCopy[0].branch == "alt" && big->withoutCopy[1].branch == "main" && big->withoutCopy[1].reason == "size");
+        if (checkRenderSet(asPairs(big.value()), *reader.value(), true, 1) != 0) return 1;
+        const auto lines = headsWithoutCopyLines(big->withoutCopy);
+        R6A_CHECK(lines.size() == 1 && lines[0] == "the readable copies (MIDI file and list of notes) of 2 branches, because a file would be larger than 16 MiB: "
+                                                   "'alt', 'main'; a restore returns these branches with every version");
     }
     // Names.
     R6A_CHECK(validArchiveRenderName("renders/index.json"));

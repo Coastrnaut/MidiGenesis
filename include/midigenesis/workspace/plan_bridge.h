@@ -28,7 +28,10 @@ inline constexpr const char* kPlanMirrorKey = "mgl.plan";  // == orch::wb::kPlan
 inline constexpr const char* kDraftBundleSchema = "mg.studio.drafts/1";
 inline constexpr std::size_t kMaxDraftKeyBytes = 64;
 inline constexpr std::size_t kMaxDraftTextBytes = 1024u * 1024u;   // per draft
+// MG-5018: all drafts of a branch as they are stored (DraftBundle::storedBytes), where a quote or a line break takes two bytes.
 inline constexpr std::size_t kMaxDraftBundleBytes = 4u * 1024u * 1024u;
+// Earlier versions added up the texts instead, so they could store up to six bytes for each of 4 MiB, and the names.
+inline constexpr std::size_t kMaxReadableDraftBundleBytes = 6u * kMaxDraftBundleBytes + 1024u * 1024u;
 
 // MG-2441: a plan section whose song section (same name) has another length, after a detach.
 struct SectionLength {
@@ -81,6 +84,7 @@ struct CompileRequest {
         Actor creator = Actor::user();
     };
     std::optional<NewDraft> newDraft;
+    std::string* tuningKept = nullptr;  // MG-4818: receives mgl::tuningKeptText of the compile
 };
 // Parses, checks and compiles `source` with the existing compiler over the bridge head (locks kept or refused by the
 // compiler), then commits kind mgl_compile prepared against `baseToken`. Errors: ws.plan.too_large, ws.plan.invalid
@@ -93,13 +97,16 @@ class DraftBundle {
 public:
     static Result<DraftBundle> parse(std::string_view json);  // ws.draft.schema, ws.draft.limit
     std::string dump() const;                                  // canonical (sorted keys)
-    Status set(std::string key, std::string text);             // ws.draft.key, ws.draft.limit
+    // ws.draft.key, ws.draft.limit: nothing changed. A bundle above the limit (from an earlier version) takes what doesn't make it longer.
+    Status set(std::string key, std::string text);
     void erase(std::string_view key);
     std::optional<std::string> get(std::string_view key) const;
     const std::map<std::string, std::string, std::less<>>& all() const { return drafts_; }
+    std::size_t storedBytes() const;  // == dump().size()
 
 private:
     std::map<std::string, std::string, std::less<>> drafts_;
+    std::size_t entryBytes_ = 0;  // of the entries as stored, without the commas
 };
 
 // MG-4387 (contract specs/4387-mg-4387-drafts-survive-a-stop-after-pause/contracts/record-of-the-run.md): the drafts of the newest

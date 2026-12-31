@@ -35,6 +35,7 @@
 #include <QTimer>
 #include <QtTest>
 #include <memory>
+#include <mutex>
 
 #include "ai_song_flow.h"
 #include "brief_panel.h"
@@ -153,6 +154,30 @@ const std::vector<LockCase>& lockCases() {
         {"region", "rl1", [](Composition& c, bool on) { setRegions(c, on); }}};
     return all;
 }
+
+// The scripted AI, and every text it was given.
+class ListeningProvider : public ai::ScriptedModelProvider {
+public:
+    using ai::ScriptedModelProvider::ScriptedModelProvider;
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        std::string all = req.system;
+        for (const auto& t : req.turns) {
+            all += "\n" + t.text;
+            for (const auto& block : t.contentBlocks) all += "\n" + block.dump();
+        }
+        const std::scoped_lock lock(m_);
+        heard_.push_back(std::move(all));
+        return ai::ScriptedModelProvider::send(req);
+    }
+    std::vector<std::string> heard() {
+        const std::scoped_lock lock(m_);
+        return heard_;
+    }
+
+private:
+    std::mutex m_;
+    std::vector<std::string> heard_;
+};
 
 // A window over a song folder with the AI song page open. The AI is scripted; `connections` counts how often it was asked for.
 struct Page {
@@ -355,6 +380,7 @@ private slots:
     void approvedRolesAreUsedAfterReopen();  // MG-3985 FR-013
     void onlyApprovedRolesAskTheAi();         // MG-3985 FR-013
     void approvalWithoutRolesIsAskedAbout();  // MG-3985 FR-014
+    void rightsAreNotSent();  // MG-4351
 };
 
 void TestAiSongFlow::journey() {
@@ -2019,6 +2045,55 @@ void TestAiSongFlow::refusedSectionNameStoresNothing() {
     p.flow->waitForIdle();
     settle();
     QVERIFY2(p.flow->step() != composer::AiFlowStep::Review, qPrintable(p.flow->statusText()));
+}
+
+// MG-4351: an imported song goes through "Compose with AI", from the plan to the roles. What it says about rights is in no request, and the
+// question whether it may be sent comes as often, and in the same words, as for the same song without these entries.
+void TestAiSongFlow::rightsAreNotSent() {
+    const std::map<std::string, std::string> rights{
+        {"reference_licences", R"([{"date":"2026-12-18","declared_by":"QXDECLARER","licence":"QXTERMS","reference":"QXREFERENCE","url":"https://example.org/qxaddress"}])"},
+        {"licence", "QXCOPYRIGHT"},
+        {"ai_provenance", "MidiGenesis AI provenance: QXMARK"}};
+    std::vector<QStringList> questions;
+    std::vector<std::size_t> requests;
+    for (const bool with : {false, true}) {
+        Composition song = ownSong();
+        song.metadata["source"] = "smf-import";
+        if (with)
+            for (const auto& [name, text] : rights) song.metadata[name] = text;
+        Page p(song);
+        ai::StructuredResponse answer;
+        answer.text = exampleMgl();
+        answer.stopReason = ai::StopReason::EndTurn;
+        answer.usage.inputTokens = 800;
+        answer.usage.outputTokens = 100;
+        answer.usage.reported = true;
+        const auto ai = std::make_shared<ListeningProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{answer});
+        p.mock = ai;
+        QStringList asked;
+        p.w->composerSession()->service()->setRightsPrompter([&](const QString& question) {
+            asked << question;
+            return true;
+        }, p.dir.path());
+        QVERIFY2(p.ask(), qPrintable(p.flow->statusText()));
+        QVERIFY2(p.flow->approvePlan(), qPrintable(p.flow->statusText()));
+        p.flow->waitForIdle();
+        settle();
+        const auto heard = ai->heard();
+        QVERIFY(heard.size() > 1);  // the plan and at least one role
+        for (const std::string& text : heard) {
+            QVERIFY2(text.find("QX") == std::string::npos && text.find("qxaddress") == std::string::npos, text.substr(0, 400).c_str());
+            for (const auto& [name, unused] : rights)
+                if (name != "licence") QVERIFY2(text.find(name) == std::string::npos, name.c_str());  // "licence" is a word a prompt may use
+        }
+        QCOMPARE(asked.size(), 1);
+        questions.push_back(asked);
+        requests.push_back(heard.size());
+        const auto& kept = p.doc().comp().metadata;
+        for (const auto& [name, text] : rights) QCOMPARE(kept.count(name), std::size_t(with ? 1 : 0));
+    }
+    QCOMPARE(questions[0], questions[1]);
+    QCOMPARE(requests[0], requests[1]);
 }
 
 MG_QTEST_MAIN(test_ai_song_flow, TestAiSongFlow)

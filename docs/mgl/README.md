@@ -401,6 +401,13 @@ tuning: each part gets its own channels, and before each note its channel is ben
 
 A plan without `TUNING` exports the same bytes as before.
 
+A plan compiled over a song (MG-4818):
+
+- Without `TUNING` the song keeps its tuning, and the note `mgl.compile.tuning_kept` says so. For the usual semitones write
+  `TUNING EQUAL 0 100 200 300 400 500 600 700 800 900 1000 1100`.
+- While pitched music is locked (a track, notes, a section or a region lock on notes), another tuning is refused, because every
+  note would sound at another pitch. In a song with a tuning this includes another `KEY`. Drums and chord names are not tuned.
+
 ### Anchor notes (MG-3812)
 
 `IN CHORUS { ANCHOR G4 AT BAR 1 LENGTH 1/4; ANCHOR D5 AT BAR 3 BEAT 5/2 LENGTH 1/8 VELOCITY 110 }` in a track fixes notes of that

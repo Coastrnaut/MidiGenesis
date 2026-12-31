@@ -93,7 +93,7 @@ void ArrangementTimelineView::rebuild() {
             selection_->clearRange();
         } else {
             auto r = mg::tl::remapScope(*selection_->range(), *timeline_, doc_->comp());
-            if (r.ok()) selection_->setRange(std::move(r).take());
+            if (r.ok()) selection_->setRange(std::move(r).take(), mg::tl::SelectionCause::Derived);  // MG-4079: no new choice
             else selection_->clearRange();
         }
     }
@@ -190,6 +190,8 @@ QString ArrangementTimelineView::statusText() const {
     // MG-435 visible scope: the exact selected range, also read by screen readers.
     if (selection_ && selection_->range() && timeline_)
         primary += tr("; selected: %1").arg(QString::fromStdString(mg::tl::scopeText(*selection_->range(), *timeline_)));
+    if (selection_ && selection_->range() && timeline_ && selection_->newest() == mg::tl::SelectionPart::Notes)  // MG-4079
+        primary += tr("; these bars are not in use, because notes were chosen later");
     // MG-531: the active track x section cell with the recorded AI work (stored statuses only).
     const QString cell = cellStatus();
     if (!cell.isEmpty()) primary += "; " + cell;
@@ -428,7 +430,7 @@ void ArrangementTimelineView::setScope(mg::Result<mg::tl::RangeScope> r) {
         return;
     }
     const auto begin = r.value().begin, end = r.value().end;
-    if (selection_) selection_->setRange(std::move(r).take());
+    if (selection_) selection_->chooseRange(std::move(r).take());
     updateAccessibility();
     update();
     emit rangeSelected(qint64(begin), qint64(end));

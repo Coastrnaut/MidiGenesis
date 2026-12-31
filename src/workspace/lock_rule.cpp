@@ -255,6 +255,7 @@ Status checkLockRule(const Composition& before, const Composition& changed, cons
         for (const auto& [label, ids] : lockedSectionNoteChanges(before, after))
             if (std::find(v.begin(), v.end(), "section:" + label) != v.end())
                 msg += "; section:" + label + " notes " + describeNoteIds(ids);
+        if (std::find(v.begin(), v.end(), orch::kTuningLockKey) != v.end()) msg += "; " + orch::tuningChangeText(before, after);  // MG-4818
         return refuse("ws.service.locked", msg);
     }
     // RP-179 C07 #6: a lock change changes lock metadata only. The material it unlocks (and any other material locked
@@ -263,6 +264,7 @@ Status checkLockRule(const Composition& before, const Composition& changed, cons
         if (auto v = orch::lockViolations(before, withLockMarksOf(after, before)); !v.empty())
             return refuse("ws.service.lock_change_content",
                           "a lock_change may change only locks, but it also changes the content of " + describeLockViolations(before, v) +
+                              (std::find(v.begin(), v.end(), orch::kTuningLockKey) != v.end() ? "; " + orch::tuningChangeText(before, after) : std::string()) +
                               "; unlock first, then edit in a separate change; nothing was stored");
     }
     // MG-3561: locked bars are also heard as before. Not asked when going back (undo, redo, restore). A lock change may not

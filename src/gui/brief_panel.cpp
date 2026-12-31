@@ -180,7 +180,9 @@ composer::SongBrief BriefPanel::brief() const {
     b.instruments = lines(instruments_->toPlainText());
     b.constraints = lines(constraints_->toPlainText());
     b.reading = loadedReading_;  // MG-3948: an opened text keeps its reading
-    if (b.prompt != loadedPrompt_) composer::markNewBrief(b);  // a new or changed text is read as a new request
+    // A new or changed text is read as a new request. MG-4932: one over the limit can't be used until it is shortened, so the
+    // readers don't search it (a pasted 1 MiB would be searched again at each key).
+    if (b.prompt != loadedPrompt_ && b.prompt.size() <= composer::kMaxPromptBytes) composer::markNewBrief(b);
     return b;
 }
 
@@ -287,6 +289,10 @@ void BriefPanel::updateIssues() {
     if (const auto ref = composer::briefArtistReference(b))
         l << tr("The brief asks to imitate an artist or a work ('%1'); describe genre, mood and form instead.").arg(qs(ref->substr(0, 80)));
     issueCount_ = static_cast<int>(l.size());
+    if (b.prompt.size() > composer::kMaxPromptBytes) {  // MG-4932: it has to be shortened first; no notes about how it is read
+        issues_->setText(l.join(QLatin1Char('\n')));
+        return;
+    }
     // MG-4134, MG-4136: what the text says that the plan does not take (a refused part, a corrected or refused tempo, a length
     // the plan does not follow) is shown here too, as notes: never counted as issues, never blocking Plan song.
     for (const auto& n : composer::requestNotes(b)) l << tr("Note: %1").arg(qs(n));

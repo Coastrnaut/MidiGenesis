@@ -5,7 +5,7 @@
 //                                                with 17 significant digits, known/unknown, reason) from the code as it
 //                                                is (run once before any source change; committed).
 // Check: per song and rate metric, unknown iff observations 0, else double(findings + counted places, MG-4190) / double(observations) == raw
-// exactly; no metric finding carries a vl.* rule id and every one has scope "metric"; every finding's witness is
+// exactly (findings marked by_part, MG-5031, are outside the formula and left out of the sum); no metric finding carries a vl.* rule id and every one has scope "metric"; every finding's witness is
 // re-derived from the song at its tick (which must be an onset); coverage floor; the six values equal the baseline;
 // perturbations (remove a finding, add an observation, relabel a finding, shift a finding by one tick) are detected;
 // determinism. Qt-free, offline; every preset.
@@ -75,7 +75,7 @@ int compareCounts(const std::string& song, const theory::MetricReport& r,
         std::size_t n = 0;
         for (const auto& f : r.findings)
             if (std::find(rules.begin(), rules.end(), f.ruleId) != rules.end()) {
-                ++n;
+                if (!f.witness["by_part"].asBool(false)) ++n;  // MG-5031: found by part, not counted by the formula
                 if (f.metric != metric) { ++bad; if (print) fail(song + ": finding " + f.ruleId + " names metric " + f.metric); }
             }
         // MG-4190: a counted place (crossed parts, a repeated leading tone) is counted by the version-1 formula but
@@ -152,6 +152,19 @@ bool witnessHolds(const Composition& c, const theory::MetricFinding& f) {
         if (rk.size() != 2) return false;
         const auto i = static_cast<std::size_t>(rk[1]), j = static_cast<std::size_t>(rk[0]);  // ranks [upper, lower]
         if (i >= j || j >= x.size()) return false;
+        if (w["by_part"].asBool(false)) {  // MG-5031: the two named tracks sound one pitch each at both onsets
+            if (f.tracks.size() != 2) return false;
+            auto a0 = soundingPitches(c, t1, f.tracks[0]), b0 = soundingPitches(c, t1, f.tracks[1]);
+            auto a1 = soundingPitches(c, t2, f.tracks[0]), b1 = soundingPitches(c, t2, f.tracks[1]);
+            if (a0.size() != 1 || b0.size() != 1 || a1.size() != 1 || b1.size() != 1) return false;
+            const auto before = ints(w["ranks_before"]);
+            if (before.size() != 2 || before == rk) return false;  // the same ranks: the formula pairs them itself
+            if (a0[0] > b0[0]) { std::swap(a0, b0); std::swap(a1, b1); }
+            if (x[static_cast<std::size_t>(before[1])] != a0[0] || x[static_cast<std::size_t>(before[0])] != b0[0] || y[i] != a1[0] || y[j] != b1[0]) return false;
+            const int wanted = f.ruleId == "metric.voice.parallel_fifths" ? 7 : 0;
+            return a0[0] != a1[0] && b0[0] != b1[0] && (a1[0] > a0[0]) == (b1[0] > b0[0]) && a1[0] < b1[0] && pcOf(b0[0] - a0[0]) == wanted &&
+                   pcOf(b1[0] - a1[0]) == wanted;
+        }
         const int mi = y[i] - x[i], mj = y[j] - x[j];
         const int ia = pcOf(x[j] - x[i]), ib = pcOf(y[j] - y[i]);
         const int want = f.ruleId == "metric.voice.parallel_fifths" ? 7 : 0;
@@ -281,6 +294,12 @@ MG_TEST_MAIN_ARGS(r6_theory_voice_consistency_check, int argc, char** argv) {
             }
         }
     }
+    // MG-5031: main-12 is the reference song where a third part crosses true parallels.
+    std::size_t byPart = 0;
+    for (std::size_t i = 0; i < reports.size(); ++i)
+        for (const auto& f : reports[i].findings) byPart += songs[i].first == "main-12" && f.witness["by_part"].asBool(false) ? 1 : 0;
+    std::printf("main-12: %zu parallels found by part\n", byPart);
+    if (byPart == 0) fail("coverage: no parallel found by part in main-12");
     // Coverage floor.
     for (const auto& [metric, rules] : kRateRules) {
         std::size_t n = 0;

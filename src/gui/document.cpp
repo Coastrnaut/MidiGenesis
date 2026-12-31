@@ -1476,9 +1476,11 @@ bool StudioDocument::commitPlan(const QString& source, std::uint64_t seed, const
     if (!flushKeeping(error)) return false;
     ws::CompileRequest req{source.toStdString(), seed, baseToken.toStdString(), label.toStdString()};
     padBassRepairs_.clear();
+    tuningKept_.clear();
     req.guardPadBass = stepGuard();  // MG-1544
     req.padBassRepairs = &padBassRepairs_;
     req.engineSwaps = &engineSwaps_;
+    req.tuningKept = &tuningKept_;
     auto r = ws::compilePlan(*ws_->bridge, req);
     if (!r.ok()) return fail(qs(r.error().code), qs(r.error().message), error);
     ok();

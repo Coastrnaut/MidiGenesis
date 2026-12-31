@@ -109,9 +109,9 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     estimate_->setObjectName("barEstimate");
     estimate_->setWordWrap(true);  // MG-535
     estimate_->setAccessibleName(tr("Bar estimate"));
-    llm_ = new QCheckBox(tr("Plan with local LLM"), this);
+    llm_ = new QCheckBox(this);
     llm_->setObjectName("planWithLocalLlm");
-    llm_->setAccessibleName(tr("Plan with local LLM"));
+    setPlannerName(tr("Plan with local LLM"));
     setLocalLlmAvailable(false, tr("No approved loopback LLM endpoint is configured in the Model manager."));
     auto* compile = new QPushButton(tr("Apply prompt"), this);
     compile->setAccessibleName(tr("Apply prompt to fields"));
@@ -174,6 +174,10 @@ void CompositionWizard::setLocalLlmAvailable(bool available, const QString& note
     if (!available) llm_->setChecked(false);
     llm_->setEnabled(available);
     llm_->setToolTip(available ? tr("Sends the prompt to %1; falls back to the offline planner on any failure. The result is labelled with its provenance.").arg(note) : note);
+}
+void CompositionWizard::setPlannerName(const QString& name) {
+    llm_->setText(name);
+    llm_->setAccessibleName(name);
 }
 bool CompositionWizard::planWithLlm() const { return llm_->isEnabled() && llm_->isChecked(); }
 

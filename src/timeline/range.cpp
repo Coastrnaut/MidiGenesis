@@ -105,6 +105,17 @@ Result<RangeScope> remapScope(const RangeScope& s, const Timeline& tl, const Com
     return build(tl, song, s.begin, s.end, std::move(surviving), true);
 }
 
+std::vector<StableId> tracksStartingIn(const Composition& song, const std::vector<StableId>& tracks, int firstBar, int endBar) {
+    const Tick from = song.timeMap.barToTick(firstBar), to = song.timeMap.barToTick(endBar);
+    std::vector<StableId> out;
+    for (const auto& t : song.tracks) {
+        if (std::find(tracks.begin(), tracks.end(), t.id) == tracks.end()) continue;
+        const bool plays = std::any_of(t.notes.begin(), t.notes.end(), [&](const Note& n) { return n.start >= from && n.start < to; });
+        if (plays) out.push_back(t.id);
+    }
+    return out;
+}
+
 std::string scopeText(const RangeScope& s, const Timeline& tl) {
     std::string t = s.barAligned ? "Bars " + std::to_string(s.firstBar + 1) + "-" + std::to_string(s.endBar)
                                  : "Ticks " + std::to_string(s.begin) + "-" + std::to_string(s.end) + " (bars " +

@@ -489,6 +489,9 @@ target_link_libraries(stale_candidate_check PRIVATE mg_core)
 mg_apply_flags(stale_candidate_check)
 add_test(NAME backlog.cap_0534.ac02_stale_candidate_check COMMAND mg_core_tests stale_candidate_check)
 set_tests_properties(backlog.cap_0534.ac02_stale_candidate_check PROPERTIES PASS_REGULAR_EXPRESSION "stale_candidate_check: OK")
+# MG-5031: a parallel that only shows part by part is reported by the theory check and refuses no proposal.
+add_test(NAME backlog.mg_5031.proposal_still_accepted COMMAND mg_core_tests stale_candidate_check by_part)
+set_tests_properties(backlog.mg_5031.proposal_still_accepted PROPERTIES PASS_REGULAR_EXPRESSION "stale_candidate_check: OK by_part")
 
 # MG-1237: harmonic-context conflicts in parallel role batches (ac1 bars 5-8 named, planted footprint-only merge, ac2
 # no false positives). Qt-free, mock work functions only.
@@ -641,6 +644,20 @@ target_link_libraries(licence_declaration_check PRIVATE mg_core)
 mg_apply_flags(licence_declaration_check)
 add_test(NAME backlog.cap_0229.ac02_licence_declaration_persisted COMMAND mg_core_tests licence_declaration_check)
 set_tests_properties(backlog.cap_0229.ac02_licence_declaration_persisted PROPERTIES PASS_REGULAR_EXPRESSION "licence_declaration_check: OK" TIMEOUT 300)
+
+# MG-4351: a plan that is applied to a song keeps its licence declarations, its copyright line and its AI mark, on every way a plan
+# becomes a version, and in the exported package. Qt-free, offline.
+mg_test_program(mg_core_tests plan_keeps_rights_check core_standalone/plan_keeps_rights_check.cpp)
+target_link_libraries(plan_keeps_rights_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(plan_keeps_rights_check)
+foreach(_mg4351 "ac01_declarations_stay;declarations;${PROJECT_SOURCE_DIR}" "ac01_attach_step;attach_step;" "ac02_line_and_mark;line_and_mark;"
+                "ac03_export;export;${CMAKE_CURRENT_BINARY_DIR}/mg4351_export")
+    list(GET _mg4351 0 _mg4351_name)
+    list(GET _mg4351 1 _mg4351_case)
+    list(GET _mg4351 2 _mg4351_arg)
+    add_test(NAME backlog.mg_4351.${_mg4351_name} COMMAND mg_core_tests plan_keeps_rights_check ${_mg4351_case} "${_mg4351_arg}")
+    set_tests_properties(backlog.mg_4351.${_mg4351_name} PROPERTIES PASS_REGULAR_EXPRESSION "plan_keeps_rights_check [a-z_]+: OK" TIMEOUT 600)
+endforeach()
 
 # MG-2181: song workspace guards, one case per acceptance line (atomic failure, checkpoint origin, exact restore and
 # draft isolation, cross-role clashes, no acknowledgement on a failed commit). Qt-free, mock work functions only. The

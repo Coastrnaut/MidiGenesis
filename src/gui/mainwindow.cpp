@@ -2481,7 +2481,7 @@ Status MainWindow::openSongFolder(const QString& dir, const QString& title, bool
 // its own messages; an attach that did not come through it (the New Song ways) reaches it through workspaceAttached().
 void MainWindow::afterSongAttached() {
     if (mgl_)  // MG-328: restore the unsaved MGL editor draft (never the accepted plan)
-        if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->setPlanText(*d);
+        if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->showStored(*d, true);  // MG-4469: a text typed before is offered
     showRestoredTexts();  // MG-5220
     showUnreadableDrafts(true);  // MG-4743
     if (session_) session_->service()->restoreFromWorkspace();  // MG-330: saved composer session, offline
@@ -2972,6 +2972,7 @@ int MainWindow::composeAsync(const gen::ComposeRequest& asked) {
 void MainWindow::configureWizard(CompositionWizard& w) const {
     w.showPrivateLine([doc = doc_] { return doc->presentPrivateMarks(); });
     if (models_->providerSettings().provider == qt::ProviderChoice::Claude) {  // MG-172
+        w.setPlannerName(tr("Plan with Claude"));  // MG-1318: composeFromWizard asks Claude then
         const QString why = models_->providerGateReason();
         w.setLocalLlmAvailable(why.isEmpty(), why.isEmpty() ? tr("Claude (asks for consent before sending)") : tr("Disabled: %1.").arg(why));
         return;
@@ -4092,10 +4093,13 @@ QString MainWindow::exportArchive(const QString& target) {
     if (!r.ok())
         return tr("The archive was not written (%1): %2 The open song is unchanged.")
             .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));
-    QString text = tr("Exported the song with %1 versions into one verified portable archive (%2 bytes; transcripts and the records of AI exchanges are left out). "
+    QString text = tr("Exported the song with %1 versions into one verified portable archive (%2 bytes; left out: %3). "
                       "The open song is unchanged.")
                        .arg(static_cast<qulonglong>(r.value().snapshot.snapshot.revisions.size()))
-                       .arg(static_cast<qulonglong>(r.value().bytes));
+                       .arg(static_cast<qulonglong>(r.value().bytes))
+                       .arg(QString::fromUtf8(ws::kArchiveLeftOut));
+    for (const auto& line : ws::headsWithoutCopyLines(r.value().withoutCopy))  // MG-4921
+        text += tr(" Also left out: %1.").arg(QString::fromStdString(line));
     if (!r.value().folderNotFlushed.empty())  // MG-1282
         text += tr(" Its folder could not be flushed to the disk, so the archive may be missing after a power loss (%1).")
                     .arg(QString::fromStdString(r.value().folderNotFlushed));
@@ -4507,10 +4511,11 @@ bool MainWindow::switchBranchInteractive(const QString& chosen) {
     }
     if (shell_) (void)shell_->restoreViewSession(true);
     const bool typedTextStays = mgl_ && notStored && doc_->workspaceReadOnly();
-    if (mgl_ && !typedTextStays && mgl_->planText() != stored()) mgl_->setPlanText(stored());
-    // Also when both branches hold the same text; not when the branch chosen was in front already.
-    const bool switched = doc_->activeBranchId() != before;
-    if (mgl_ && switched) mgl_->forgetTextUndo();
+    const bool switched = doc_->activeBranchId() != before;  // not when the branch chosen was in front already
+    if (mgl_ && switched) {
+        if (typedTextStays) mgl_->forgetTextUndo();
+        else mgl_->showStored(stored());  // MG-4469: also when both branches hold the same text; writes nothing
+    }
     if (switched) {  // MG-1638: this branch's own draft
         leaveUnreadableDraft(before);
         showRestoredTexts();          // MG-5220

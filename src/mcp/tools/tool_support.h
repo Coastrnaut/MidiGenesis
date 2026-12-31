@@ -20,6 +20,7 @@
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
+#include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/directives.h"
 
 namespace mg::mcp::support {
@@ -250,7 +251,7 @@ inline Result<Target> resolveTarget(const Json& args, ToolContext& ctx) {
 inline void addHeard(Json& answer, const std::vector<mgl::Diagnostic>& found) {
     JsonArray heard;
     for (const auto& d : found)
-        if (heard.size() < 20 && (d.code == mgl::kVoicingHeardCode || d.code == "mgl.tx.voicing_region")) heard.emplace_back(d.message);
+        if (heard.size() < 20 && (d.code == mgl::kVoicingHeardCode || d.code == "mgl.tx.voicing_region" || d.code == mgl::kTuningKeptCode)) heard.emplace_back(d.message);
     if (!heard.empty()) answer["heard"] = Json(std::move(heard));
 }
 inline Json heardSchema() {

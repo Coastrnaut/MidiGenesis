@@ -21,6 +21,7 @@
 #include <sstream>
 #include <tuple>
 
+#include "midigenesis/core/reference_licence.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mgl/compiler.h"
@@ -51,6 +52,9 @@ QString repairedLines(const std::vector<gen::PadBassRepair>& repairs) {
 QString swapNotice(const std::vector<gen::EngineSwap>& swaps) {
     return swaps.empty() ? QString() : QLatin1Char(' ') + QString::fromStdString(gen::engineSwapNotice(swaps));
 }
+
+// MG-4818: a sentence when the plan has no TUNING and the song kept its own, else "".
+QString tuningNotice(const std::string& kept) { return kept.empty() ? QString() : QLatin1Char(' ') + QString::fromStdString(kept) + QLatin1Char('.'); }
 
 // MG-3546 amendment 001: a sentence when instruments share a channel of the MIDI file, else "".
 QString sharedChannels(const Composition& song) {
@@ -212,6 +216,17 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     planState_->setObjectName("mglPlanState");
     planState_->setAccessibleName(tr("Plan state"));
     lay->addWidget(planState_);
+    asideText_ = new QLabel(this);  // MG-4469
+    asideText_->setObjectName("mglAside");
+    asideText_->setWordWrap(true);
+    asideText_->setTextFormat(Qt::PlainText);
+    lay->addWidget(asideText_);
+    asideUse_ = new QPushButton(tr("Use that text here"), this);
+    asideUse_->setObjectName("mglAsideUse");
+    asideUse_->setAccessibleName(tr("Use that text here"));
+    asideUse_->setAccessibleDescription(tr("Makes it the plan text of this branch; the text shown now is offered in its place"));
+    lay->addWidget(asideUse_);
+    showAside();
 
     highlighter_ = new MglHighlighter(text_->document());
     completionModel_ = new QStringListModel(this);
@@ -234,13 +249,12 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     connect(applyBtn_, &QPushButton::clicked, this, [this] { applyPlan(); });
     connect(completeBtn_, &QPushButton::clicked, this, [this] { completeAtCursor(); });
     connect(saveDraftBtn_, &QPushButton::clicked, this, [this] { saveDraft(); });
+    connect(asideUse_, &QPushButton::clicked, this, &MglEditorPanel::useAside);
     connect(doc_, &StudioDocument::changed, this, &MglEditorPanel::refreshPlanState);
     connect(text_, &QPlainTextEdit::textChanged, this, &MglEditorPanel::refreshPlanState);
     connect(text_, &QPlainTextEdit::textChanged, this, [this] { armedKey_.clear(); });  // MG-464: an edit needs a new confirmation
     // MG-343: the editor text is a draft kept by the periodic checkpoint (nothing is written per keystroke).
-    connect(text_, &QPlainTextEdit::textChanged, this, [this] {
-        if (doc_->attached() && !doc_->workspaceReadOnly()) (void)doc_->setDraftDirty(QStringLiteral("mgl.source"), planText());
-    });
+    connect(text_, &QPlainTextEdit::textChanged, this, &MglEditorPanel::offerDraft);
 #ifdef Q_OS_MACOS
     enterActivates(list_);  // MAC-RUN-011
 #endif
@@ -270,8 +284,19 @@ void MglEditorPanel::refreshPlanState() {
     const QString draft = planText().trimmed();
     if (!draft.isEmpty() && (s.state != "attached" || draft != s.planText.trimmed()))
         text += doc_->attached() && draft == appliedText_ ? tr(" Editor text: already compiled into a version of this song.") : tr(" Editor text: draft (not compiled).");
+    if (!refusal_.isEmpty()) text += tr(" Not stored with the song: %1. This text is only in this window.").arg(refusal_);
     planState_->setText(text);
     saveDraftBtn_->setEnabled(doc_->attached() && !doc_->workspaceReadOnly());
+}
+
+void MglEditorPanel::offerDraft() {
+    if (filling_ || !doc_->attached() || doc_->workspaceReadOnly()) return;
+    const auto taken = doc_->setDraftDirty(QStringLiteral("mgl.source"), planText());
+    QString refusal = taken.ok() ? QString() : QString::fromStdString(taken.error().message);
+    if (refusal.endsWith(QLatin1Char('.'))) refusal.chop(1);  // the sentence around it has its own
+    if (refusal == refusal_) return;
+    refusal_ = refusal;  // MG-5018: said at once, and as long as it is true
+    refreshPlanState();
 }
 
 bool MglEditorPanel::saveDraft() {
@@ -289,6 +314,49 @@ void MglEditorPanel::setAppliedText(const QString& text) {
     appliedText_ = text.trimmed();
     refreshPlanState();
 }
+
+// ---------------- MG-4469 the text of the branch in the window ----------------
+
+void MglEditorPanel::showStored(const QString& text, bool keepShown) {
+    // A text that waits already has no other place, so nothing takes its place here.
+    if (const QString shown = planText(); keepShown && aside_.isEmpty() && !shown.trimmed().isEmpty()) aside_ = shown;
+    refusal_.clear();  // MG-5018: the song has this text
+    filling_ = true;
+    text_->setPlainText(text);  // this also empties the editor's own undo steps
+    filling_ = false;
+    previewRevision_.clear();
+    previewToken_.clear();
+    armedKey_.clear();
+    lastOk_ = false;
+    completer_->popup()->hide();
+    completionModel_->setStringList({});
+    preview_->clear();
+    showDiagnostics({});
+    applyBtn_->setEnabled(false);
+    setStatus(tr("No plan checked yet."));
+    if (text.isEmpty()) debounce_->stop();  // else the check after the short pause runs, as after typing
+    refreshPlanState();
+    showAside();
+}
+
+void MglEditorPanel::showAside() {
+    if (aside_ == planText()) aside_.clear();
+    asideText_->setVisible(!aside_.isEmpty());
+    asideUse_->setVisible(!aside_.isEmpty());
+    if (aside_.isEmpty()) return asideText_->clear();
+    const QString line = aside_.left(1000).simplified();
+    asideText_->setText(tr("Not in this song: \"%1\". This plan text was typed before the song was opened, or another text took its place. "
+                           "It is kept until this window is closed.")
+                            .arg(line.left(60) + (line.size() > 60 ? QStringLiteral("...") : QString())));
+}
+
+void MglEditorPanel::useAside() {
+    const QString chosen = aside_, replaced = planText();
+    aside_ = replaced.trimmed().isEmpty() ? QString() : replaced;
+    setPlanText(chosen);  // the way of typing: the song takes it
+    showAside();
+}
+
 void MglEditorPanel::forgetTextUndo() { text_->document()->clearUndoRedoStacks(); }
 QString MglEditorPanel::planText() const { return text_->toPlainText(); }
 void MglEditorPanel::setSeed(int seed) { seed_->setValue(seed); }
@@ -499,6 +567,7 @@ mgl::CompileResult MglEditorPanel::compileChecked(const mgl::Document& plan) con
     o.guardPadBass = guard.on;
     o.oneNoteRiff = guard.oneNoteRiff;
     auto made = mgl::compile(plan, o);
+    if (made.ok()) keepSongRights(*made.composition, doc_->comp());  // MG-4351: a song without a folder is replaced by this one
     if (!o.base || !made.ok()) return made;
     const auto kept = orch::checkLocksBeforeSaving(*o.base, *made.composition, orch::ControllerSource::PlanOnly);
     if (!kept.ok()) {
@@ -604,7 +673,7 @@ bool MglEditorPanel::applyPlan() {
         for (const auto& t : doc_->comp().tracks) notes += t.notes.size();
         setStatus(tr("Applied (seed %1): %2 track(s), %3 note(s); the plan is attached. Edit > Undo reverts.")
                       .arg(seed()).arg(doc_->comp().tracks.size()).arg(notes) + sharedChannels(doc_->comp()) +
-                  repairedLines(doc_->padBassRepairs()) + swapNotice(doc_->engineSwaps()));
+                  repairedLines(doc_->padBassRepairs()) + swapNotice(doc_->engineSwaps()) + tuningNotice(doc_->tuningKept()));
         emit applied();
         return true;
     }
@@ -619,7 +688,7 @@ bool MglEditorPanel::applyPlan() {
     for (const auto& t : next.tracks) notes += t.notes.size();
     setStatus(tr("Applied (seed %1): %2 track(s), %3 note(s). Edit > Undo reverts.").arg(seed()).arg(next.tracks.size()).arg(notes) +
               (droppedWords.empty() ? QString() : QLatin1Char(' ') + QString::fromStdString(droppedWords)) + sharedChannels(next) +
-              repairedLines(made.padBassRepairs) + swapNotice(mgl::engineSwaps(made)));
+              repairedLines(made.padBassRepairs) + swapNotice(mgl::engineSwaps(made)) + tuningNotice(mgl::tuningKeptText(made.diagnostics)));
     emit applied();
     return true;
 }

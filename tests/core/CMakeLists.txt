@@ -523,6 +523,9 @@ foreach(_vf "ac01_crossed_parts;ac01" "ac02_repeated_leading_tone;ac02" "ac03_tr
     add_test(NAME backlog.mg_4190.${_vf_name} COMMAND mg_core_tests mg4190_findings_check ${_vf_arg})
     set_tests_properties(backlog.mg_4190.${_vf_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg4190_findings_check: OK ${_vf_arg}" TIMEOUT 120)
 endforeach()
+# MG-5031: a true parallel is found when a third part crosses the two parts.
+add_test(NAME backlog.mg_5031.third_part_crosses COMMAND mg_core_tests mg4190_findings_check third)
+set_tests_properties(backlog.mg_5031.third_part_crosses PROPERTIES PASS_REGULAR_EXPRESSION "mg4190_findings_check: OK third" TIMEOUT 120)
 # MG-4191: the chord checker names vi7, I7, IV7 and i7 in every key, keeps today's names and ties and judges no cadence on them.
 mg_test_program(mg_core_tests mg4191_seventh_names_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence/mg4191_seventh_names_check.cpp)
 target_link_libraries(mg4191_seventh_names_check PRIVATE mg_core)
@@ -707,6 +710,16 @@ target_link_libraries(context_range_check PRIVATE mg_core)
 mg_apply_flags(context_range_check)
 add_test(NAME backlog.cap_0211.ac01_selected_range_carried_into_request COMMAND mg_core_tests context_range_check)
 set_tests_properties(backlog.cap_0211.ac01_selected_range_carried_into_request PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "context_range_check: OK")
+# MG-4079: the part of the selection that the person chose last decides what an AI action works on.
+mg_test_program(mg_core_tests mg4079_newest_part_check core_standalone/mg4079_newest_part_check.cpp)
+target_link_libraries(mg4079_newest_part_check PRIVATE mg_core)
+mg_apply_flags(mg4079_newest_part_check)
+foreach(_np "ac01_newest_part;part" "ac01_bars_bring_their_tracks;target" "ac01_inspector_follows;inspect")
+    list(GET _np 0 _np_name)
+    list(GET _np 1 _np_mode)
+    add_test(NAME backlog.mg4079.${_np_name} COMMAND mg_core_tests mg4079_newest_part_check ${_np_mode})
+    set_tests_properties(backlog.mg4079.${_np_name} PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "mg4079_newest_part_check ${_np_mode}: OK")
+endforeach()
 # MG-1581 proposal review guard (CAP-0208): partial accept, menu/toolbar scope, brief/plan choice recorded, one cell conflict.
 mg_test_program(mg_core_tests proposal_review_check core_standalone/proposal_review_check.cpp)
 target_link_libraries(proposal_review_check PRIVATE mg_core)
@@ -1694,6 +1707,10 @@ if(TARGET mg_workspace_qt)
     add_test(NAME backlog.mg_5322.ac01_check_archive COMMAND mg_qt_tests archive_check_check sound_rules "${CMAKE_CURRENT_BINARY_DIR}/mg_5322")
     set_tests_properties(backlog.mg_5322.ac01_check_archive PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK sound_rules" TIMEOUT 600
         ENVIRONMENT "${_mg2645_env}")
+    foreach(_mode left_out limits)  # MG-4921: what an archive leaves out is named; what an import refuses is not exported
+        add_test(NAME backlog.mg_4921.${_mode} COMMAND mg_qt_tests archive_check_check ${_mode} "${CMAKE_CURRENT_BINARY_DIR}/mg4921_${_mode}")
+        set_tests_properties(backlog.mg_4921.${_mode} PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK" TIMEOUT 600 ENVIRONMENT "${_mg2645_env}")
+    endforeach()
     if(TARGET midigenesis_ws)
         add_test(NAME backlog.r8_372.ac01 COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DTESTS=$<TARGET_FILE:mg_qt_tests>"
                  "-DFIXTURES=${_mg_r6_archive_fixture}" "-DDIR=${CMAKE_BINARY_DIR}/ac372"  # short: SQLite refuses paths over 260 characters

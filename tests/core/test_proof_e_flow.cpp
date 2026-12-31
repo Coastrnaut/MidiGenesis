@@ -22,6 +22,7 @@
 #include "midigenesis/ai/brief.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/orchestration/chart_patch.h"
@@ -634,6 +635,33 @@ bool namesTheLock(const std::string& text) {
     return ok;
 }
 
+void breakRegionLocks(Composition& c) { c.metadata[kRegionLocksKey] = "{"; }
+void removeRegionLocks(Composition& c) { c.metadata.erase(kRegionLocksKey); }
+
+// MG-5098: region locks that cannot be read, before the run and between the preview and Send. Planted fault: 5098-new-song-says-unlock.
+int caseUnreadableRegionLocks() {
+    const auto says = [](const std::string& text) {
+        std::printf("text: %s\n", text.c_str());
+        return text.find("Remove them in the Region locks panel, or go back to a version whose locks can be read, then ask again. Nothing was sent") != std::string::npos &&
+               text.find("nlock") == std::string::npos;
+    };
+    const br::Brief funk = br::readBriefReply(fixture("brief_funk.json"), kFunk).value();
+    Project p;
+    CHECK(open(p) && edit(*p.svc, "main", addLead) && edit(*p.svc, "main", breakRegionLocks));
+    const auto refused = se::startRun(*p.svc, kBackend, true, ws::Actor::user());
+    CHECK(CODE(refused, "proof_e.locked") && says(refused.error().message));
+    CHECK(edit(*p.svc, "main", removeRegionLocks));
+    se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+    const auto pw = se::prepareWrite(*p.svc, r, funk);
+    CHECK(pw.ok() && edit(*p.svc, "main", breakRegionLocks));
+    Captured cap;
+    auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+    const auto write = se::sendWrite(*p.svc, flow, r, pw.value(), funk, kBackend, cap.transport(), cap.transport(), [](const std::string&) { return true; });
+    CHECK(CODE(write, "proof_e.locked") && says(write.error().message));
+    CHECK(cap.requests.empty() && r.sends == 0);
+    return 0;
+}
+
 int caseLocks() {
     const auto yes = [](const std::string&) { return true; };
     const br::Brief funk = br::readBriefReply(fixture("brief_funk.json"), kFunk).value();
@@ -780,6 +808,7 @@ MG_TEST_MAIN_ARGS(proof_e_flow_check, int argc, char** argv) {
     if (int rc = caseCutOff()) return rc;  // MG-4619
     if (int rc = caseCutRepair()) return rc;  // MG-4619
     if (int rc = caseLocks()) return rc;  // MG-4740
+    if (int rc = caseUnreadableRegionLocks()) return rc;  // MG-5098
     std::printf("proof_e_flow_check: OK\n");
     return 0;
 }

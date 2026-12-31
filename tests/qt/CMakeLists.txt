@@ -276,6 +276,18 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg4167.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4167_song_locks ${_mg_case}: OK"
             TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4084 (extends MG-347, MG-348): a backup of a very long history is written without its history description
+    # and reads back; an unreadable or failed backup holds the schedule for an hour and never costs a readable one; a
+    # 64-256 MiB folder manifest reads again; a kill or a full disk during the copy leaves nothing listed.
+    mg_test_program(mg_qt_tests mg4084_backup_manifest workspace_qt/mg4084_backup_manifest.cpp)
+    target_link_libraries(mg4084_backup_manifest PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg4084_backup_manifest)
+    target_compile_definitions(mg4084_backup_manifest PRIVATE MG4084_PROBE="$<TARGET_FILE:mg_qt_tests>")
+    foreach(_mg_case ac01 ac01b ac01c_clock ac01c_ahead ac01c_space ac02 staging_kill disk_full)
+        add_test(NAME backlog.mg4084.${_mg_case} COMMAND mg_qt_tests mg4084_backup_manifest ${_mg_case})
+        set_tests_properties(backlog.mg4084.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4084_backup_manifest ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2482 (extends MG-391): a rejected alternate stays available through reopen, edits, export and import until a
     # confirmed cleanup; the history shows the same after a refresh and a new change at once.
     mg_test_program(mg_qt_tests mg2482_history_alternate workspace_qt/mg2482_history_alternate.cpp)
@@ -891,6 +903,11 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0477c.drums_follow_parts_routes_window
              COMMAND mg_studio_tests test_provider_entrypoints drumsFollowPartsReachesEverySong)
     set_tests_properties(backlog.cap_0477c.drums_follow_parts_routes_window PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1318: the box in Generate > Compose names the AI that is asked (offscreen, mock model adapters).
+    add_test(NAME backlog.cap_0032.ac02_show_selected_provider_plan_option
+             COMMAND mg_studio_tests test_provider_entrypoints composeBoxNamesTheAi)
+    set_tests_properties(backlog.cap_0032.ac02_show_selected_provider_plan_option PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2797: the evaluation dock's plot follows the dark and high-contrast themes; the light image is unchanged.
     add_test(NAME backlog.r8_524.ac01 COMMAND mg_studio_tests test_evaluation_dark_theme)
@@ -2127,6 +2144,17 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4148.${_sr_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4079: an AI action works on the bars or notes that were chosen last (tests/gui/test_mg4079_action_range.cpp,
+    # offscreen, stand-in model as a function; no network).
+    foreach(_ar "ac01_bars_after_a_note;barsAfterANote" "ac01_note_after_bars;noteAfterBars" "ac01_open_window_keeps_its_bars;openWindowKeepsItsBars"
+                "ac01_section_brings_its_tracks;sectionBringsItsTracks" "ac01_locked_choice_stops;lockedChoiceStops"
+                "ac01_clicks_in_the_roll;clicksInTheRoll")
+        list(GET _ar 0 _ar_name)
+        list(GET _ar 1 _ar_slot)
+        add_test(NAME backlog.mg4079.${_ar_name} COMMAND mg_studio_tests test_mg4079_action_range ${_ar_slot})
+        set_tests_properties(backlog.mg4079.${_ar_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4165: Vary, Regenerate and Revise use a connected local model (tests/gui/test_mg4165_local_context_actions.cpp,
     # offscreen, MOCK loopback model list and MOCK adapters behind the real chain; no network).
     foreach(_lc "backlog.mg4165.probe_local_binding;probeLocalBinding" "backlog.mg4165.ac01_local_route_offered;localRouteOffered"
@@ -2213,6 +2241,10 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4843.${_cs_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-5098: region locks that cannot be read are not answered with "unlock it" (the same file, offscreen, MOCK).
+    add_test(NAME backlog.mg_5098.compose_claude_and_local COMMAND mg_studio_tests test_mg4883_compose_asks_locks unreadableRegionLocks)
+    set_tests_properties(backlog.mg_5098.compose_claude_and_local PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-4806: a brief sent with "Ask AI for a plan" is in the prompt history (tests/gui/test_mg4806_ai_plan_in_history.cpp, offscreen, MOCK).
     foreach(_ph "listed_reused_deleted;listedReusedDeleted" "full_history_sends_nothing;fullHistorySendsNothing")
         list(GET _ph 0 _ph_name)
@@ -2899,6 +2931,27 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _lk 2 _lk_slot)
         add_test(NAME ${_lk_name} COMMAND mg_studio_tests ${_lk_test} ${_lk_slot})
         set_tests_properties(${_lk_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4351: a plan applied in the window keeps what the song says about rights, and none of it is sent (offscreen; the AI is scripted).
+    foreach(_kr "backlog.mg_4351.ac01_window;test_mgl_workspace;aPlanKeepsTheRights" "backlog.mg_4351.ac02_not_sent;test_ai_song_flow;rightsAreNotSent")
+        list(GET _kr 0 _kr_name)
+        list(GET _kr 1 _kr_program)
+        list(GET _kr 2 _kr_slot)
+        add_test(NAME ${_kr_name} COMMAND mg_studio_tests ${_kr_program} ${_kr_slot})
+        set_tests_properties(${_kr_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4469: the MGL editor shows the plan text of the song and branch in the window (tests/gui/test_mgl_follows_branch.cpp,
+    # offscreen; song folders in a temporary directory; no model, no network).
+    foreach(_mb "ac01_each_branch_its_text;eachBranchItsText" "ac02_showing_writes_nothing;showingWritesNothing"
+                "ac03_text_before_the_change;textBeforeTheChange" "ac04_apply_needs_a_new_check;applyNeedsANewCheck"
+                "ac05_same_branch_not_refilled;sameBranchNotRefilled" "ac06_text_without_a_place;textWithoutASong" "ac06_waiting_text_stays;waitingTextStays"
+                "ac07_session_takes_this_branch;sessionTakesThisBranch")
+        list(GET _mb 0 _mb_name)
+        list(GET _mb 1 _mb_slot)
+        add_test(NAME backlog.mg_4469.${_mb_name} COMMAND mg_studio_tests test_mgl_follows_branch ${_mb_slot})
+        set_tests_properties(backlog.mg_4469.${_mb_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-4405: Save & close in Run controls closes the studio, and only a real close is recorded as one

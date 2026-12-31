@@ -4,9 +4,11 @@
 // invalid refused, undo restores the hand-edited version), and drafts are bounded and never become the accepted plan.
 #include "mg_test_main.h"
 #include <cstdio>
+#include <map>
 #include <optional>
 #include <string>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/merge_numbers.h"
@@ -263,8 +265,8 @@ int checkDrafts() {
     CHECK(CODE(bb.set("Bad Key", "x"), "ws.draft.key"));
     CHECK(CODE(bb.set("", "x"), "ws.draft.key"));
     CHECK(CODE(bb.set("k", std::string(kMaxDraftTextBytes + 1, 'a')), "ws.draft.limit"));
-    for (int i = 0; i < 4; ++i) CHECK(bb.set("k" + std::to_string(i), std::string(kMaxDraftTextBytes, 'a')).ok());
-    CHECK(CODE(bb.set("k9", "x"), "ws.draft.limit"));
+    for (int i = 0; i < 3; ++i) CHECK(bb.set("k" + std::to_string(i), std::string(kMaxDraftTextBytes, 'a')).ok());
+    CHECK(CODE(bb.set("k3", std::string(kMaxDraftTextBytes, 'a')), "ws.draft.limit"));  // MG-5018: the names count, too
     CHECK(CODE(DraftBundle::parse("{\"schema\":\"other/1\"}"), "ws.draft.schema"));
     CHECK(CODE(DraftBundle::parse("not json"), "ws.draft.schema"));
     // A foreign (non-bundle) draft is passed over: the older bundle is still offered (MG-4387), and a save builds on it.
@@ -274,6 +276,73 @@ int checkDrafts() {
     CHECK(saveDraft(svc, "main", "mgl.source", "x").ok());
     CHECK(latestDrafts(svc, "main")->get("mgl.source") == std::string("x"));
     CHECK(latestDrafts(svc, "main")->get("composer.session") == std::string("{\"x\":1}"));
+    return 0;
+}
+
+// MG-5018: what a branch takes, it gives back. Quotes and line breaks are longer when stored, non-English letters are not.
+// [planted: the texts added up instead of the stored form -> stored and not read again]
+int checkDraftsStayReadable() {
+    Fixture f;
+    auto& svc = *f.svc;
+    const auto repeated = [](std::string_view s, std::size_t bytes) {
+        std::string out;
+        while (out.size() + s.size() <= bytes) out += s;
+        return out;
+    };
+    // Each kind of character fills the branch as far as it goes.
+    for (const std::string_view s : {std::string_view("\n"), std::string_view("\""), std::string_view("\\"), std::string_view("\t"), std::string_view("\x01"),
+                                     std::string_view("\xC3\xA4\xE6\x9B\xB2\xF0\x9F\x8E\xB5"), std::string_view("a \"b\"\r\n")}) {
+        std::map<std::string, std::string> taken;
+        bool refused = false;
+        for (int i = 0; i < 9 && !refused; ++i) {
+            const std::string key = "k" + std::to_string(i), text = repeated(s, kMaxDraftTextBytes / 2);
+            const auto saved = saveDraft(svc, "main", key, text);
+            if (saved.ok()) taken[key] = text;
+            else {
+                CHECK(CODE(saved, "ws.draft.limit"));
+                refused = true;
+            }
+            const auto read = latestDrafts(svc, "main");
+            CHECK(read.ok() && read->all().size() == taken.size());
+            CHECK(read->storedBytes() == read->dump().size() && read->storedBytes() <= kMaxDraftBundleBytes);
+            for (const auto& [k, v] : taken) CHECK(read->get(k) == v);
+        }
+        CHECK(refused);
+        CHECK(svc.checkpoint("main", CheckpointReason::Manual, DraftBundle{}.dump(), Actor::user()).ok());
+    }
+    // To the byte: the last one that fits is taken, one more is refused and changes nothing.
+    DraftBundle full;
+    for (int i = 0; i < 3; ++i) CHECK(full.set("k" + std::to_string(i), std::string(kMaxDraftTextBytes, 'a')).ok());
+    CHECK(full.set("k3", "").ok());
+    const std::size_t room = kMaxDraftBundleBytes - full.storedBytes();
+    CHECK(full.set("k3", std::string(room, 'a')).ok() && full.storedBytes() == kMaxDraftBundleBytes && full.dump().size() == kMaxDraftBundleBytes);
+    CHECK(DraftBundle::parse(full.dump()).ok());
+    CHECK(CODE(full.set("k3", std::string(room - 1, 'a') + "\n"), "ws.draft.limit"));
+    CHECK(full.get("k3") == std::string(room, 'a') && full.storedBytes() == full.dump().size());
+    full.erase("k1");
+    CHECK(full.storedBytes() == full.dump().size());
+    // As an earlier version stored them: 4 MiB of texts, whatever they take in the bundle.
+    for (const char c : {'a', '\n', '\x01'}) {
+        mg::Json drafts = mg::Json::object();
+        for (int i = 0; i < 4; ++i) drafts["k" + std::to_string(i)] = mg::Json(std::string(kMaxDraftTextBytes, c));
+        mg::Json old = mg::Json::object();
+        old["schema"] = mg::Json(kDraftBundleSchema);
+        old["drafts"] = std::move(drafts);
+        CHECK(svc.checkpoint("main", CheckpointReason::Manual, old.dump(), Actor::user()).ok());
+        auto read = latestDrafts(svc, "main");
+        CHECK(read.ok() && read->all().size() == 4);
+        for (const auto& [k, v] : read->all()) CHECK(v == std::string(kMaxDraftTextBytes, c));
+        CHECK(read->storedBytes() == old.dump().size() && read->storedBytes() > kMaxDraftBundleBytes);
+        // Longer is refused; the same length and shorter are taken, although the bundle stays above the limit.
+        CHECK(CODE(saveDraft(svc, "main", "more", "x"), "ws.draft.limit"));
+        CHECK(latestDrafts(svc, "main")->all().size() == 4);
+        if (c != 'a') {
+            CHECK(saveDraft(svc, "main", "k0", std::string(kMaxDraftTextBytes - 1, c)).ok());
+            CHECK(latestDrafts(svc, "main")->get("k0")->size() == kMaxDraftTextBytes - 1);
+            CHECK(latestDrafts(svc, "main")->get("k3")->size() == kMaxDraftTextBytes);
+        }
+    }
+    CHECK(CODE(DraftBundle::parse(std::string(kMaxReadableDraftBundleBytes + 1, ' ')), "ws.draft.limit"));
     return 0;
 }
 
@@ -336,6 +405,7 @@ MG_TEST_MAIN(workspace_plan_bridge_core_check) {
     fails += checkCompileRefusalsAndUndo();
     fails += checkCompileWithPlanLock();
     fails += checkDrafts();
+    fails += checkDraftsStayReadable();
     fails += checkMergeMemoryKeepsAttached();
     fails += checkFittedWordsKeepAttached();
     if (fails) {

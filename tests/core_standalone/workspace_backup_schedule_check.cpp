@@ -4,7 +4,7 @@
 // backups holding a version found nowhere else kept and counted, named / manual / unreadable never removed, newest
 // scheduled never removed) checked against an independent oracle (every removed backup's version ids are in the live
 // song or a kept backup); the scheduler over 10 simulated days (one scheduled backup per day, catch-up after a missed
-// day, clock going backwards adds nothing, keep = 3), a named backup surviving every rotation, a manual backup, a named
+// day, clock going backwards adds one (MG-4084), keep = 3), a named backup surviving every rotation, a manual backup, a named
 // backup without a name refused, an injected write failure sticky across ticks until a later success, over-quota
 // reported with nothing deleted, and status sentences without paths.
 #include "mg_test_main.h"
@@ -211,8 +211,10 @@ int checkSchedulerOverDays() {
     CHECK(created == 9);                // one per day the studio was open, catch-up included
     CHECK(f.scheduledCount() == 3);     // rotated to keep = 3
     CHECK(sched->status().backups == 3 && !sched->status().lastFailure && !sched->status().prunedLastRun.empty());
-    // Clock going backwards: nothing is created.
+    // Clock going backwards: the backups dated ahead of it don't count (MG-4084), so one is made, and only one.
     auto back = sched->tick(UtcTime{kStart + 2 * kDay});
+    CHECK(back.ok() && back.value() && f.scheduledCount() == 3);
+    back = sched->tick(UtcTime{kStart + 2 * kDay + 60000});
     CHECK(back.ok() && !back.value() && f.scheduledCount() == 3);
     // A named backup survives many rotations; a manual one too; a named backup needs a name.
     auto named = sched->backupNow(UtcTime{kStart + 10 * kDay}, BackupReason::Named, "before rewrite");

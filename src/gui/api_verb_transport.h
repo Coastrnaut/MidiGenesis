@@ -77,6 +77,10 @@ private:
     bool songStored_ = true;  // ruling 450
 };
 
+// MG-5020: the song's name in the consent question: its title on one line, at most 120 characters (then "..."); without a
+// title the internal id. The consent itself belongs to the id.
+QString shownSongName(const std::string& title, const std::string& projectId);
+
 // The default consent question (modal, GUI thread): model, key label, cap and this request's worst case; true = allowed.
 bool askApiConsentBox(const ai::apiroute::Preview& preview, const QString& songName);
 

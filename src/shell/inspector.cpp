@@ -121,7 +121,8 @@ Inspection inspect(const Composition& c, const InspectorSelection& sel) {
     Tick first = -1, last = 0;
     std::set<StableId> tracks;
     std::vector<std::string> trackLines, regionLines;
-    for (StableId id : sel.notes) {
+    const bool barsFirst = sel.barsFirst && sel.range.has_value();  // MG-4079
+    for (StableId id : barsFirst ? std::vector<StableId>{} : sel.notes) {
         const Located at = locate(c, id);
         if (!at.note) {
             ++in.missingNotes;
@@ -194,9 +195,18 @@ Inspection inspect(const Composition& c, const InspectorSelection& sel) {
             ++regionCount;
             addUnique(in.lockLines, "Region lock " + l.id + ": " + l.reason);
         }
+        // MG-4079: an AI action works on the tracks that play there; they are named when others don't.
+        std::string trackText = std::to_string(r.tracks.size());
+        const std::vector<StableId> playing = tl::tracksStartingIn(c, r.tracks, r.firstBar, r.endBar);
+        if (!playing.empty() && playing.size() < r.tracks.size()) {
+            std::string names;
+            for (const Track& t : c.tracks)
+                if (std::find(playing.begin(), playing.end(), t.id) != playing.end()) names += (names.empty() ? "" : ", ") + t.name;
+            trackText += " (notes in " + names + ")";
+        }
         in.rows = {
             {"bars", "Bars", bars, false},
-            {"tracks", "Tracks", std::to_string(r.tracks.size()), false},
+            {"tracks", "Tracks", trackText, false},
             {"sections", "Sections", sections.empty() ? std::string("None") : sections, false},
             {"notes", "Notes", std::to_string(existing), false},
             {"locked", "Locked notes", std::to_string(lockedInRange), lockedInRange > 0},
@@ -549,7 +559,7 @@ std::vector<analysis::Finding> findingsForSelection(const Composition& song, con
     if (sel.activeTrack != 0) trackIds.insert(sel.activeTrack);
     for (const auto& f : findings) {
         bool keep = true;
-        if (!sel.notes.empty()) {
+        if (!sel.notes.empty() && !(sel.barsFirst && sel.range)) {
             keep = std::any_of(f.location.noteIds.begin(), f.location.noteIds.end(),
                                [&](StableId id) { return std::binary_search(sel.notes.begin(), sel.notes.end(), id); });
         } else if (sel.range) {

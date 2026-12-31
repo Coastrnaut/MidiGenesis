@@ -149,7 +149,9 @@ In a song workspace every change is a version. Only **Tools > Storage and cleanu
   after you close and reopen the song.
 - **Edit > Switch branch...** (<kbd>Ctrl+Alt+B</kbd>) makes another branch active, with its own versions, undo and
   pending work. A song opens on the branch that this window last showed, and the status line names the branch when it isn't
-  main. The same command goes back to main.
+  main. The same command goes back to main. Each branch also keeps its own unfinished text in the MGL editor: after a change
+  the editor shows the text of the branch you are on, or nothing. When a song that you open has such a text, what you typed
+  before is not mixed in: a line below the editor offers it, and **Use that text here** puts it in.
 - **Edit > Merge from branch...** picks the branch and what to merge (for example only the active track, or a bar
   range). Where both branches changed the same thing, you choose Keep current, Take incoming, Take base or a manual
   value. The result is one version with both branches as parents, or with only the current one when something stays behind;
@@ -158,6 +160,9 @@ In a song workspace every change is a version. Only **Tools > Storage and cleanu
   that were added in both branches are all kept; a new track that shares its MIDI channel with one moves to a free channel.
 - **Edit > Restore version...** (<kbd>Ctrl+Alt+R</kbd>) shows what would change, then adds the chosen version again as a new version; undo
   returns to the state before the restore.
+- **Applying a plan** (Apply in the MGL editor, Load MGL plan, `midigenesis_ws studio plan apply`, or a plan that you accept from the
+  AI) adds a version with the plan's music. What the song says about rights stays in it: the licence declarations of its
+  references, and the copyright line and the AI mark of a file that you imported.
 - **Edit > Search history...** (<kbd>Ctrl+Alt+H</kbd>) filters versions by author, assistant role, provider, model,
   branch, instrument, section, decision and time. Searching never changes anything.
 - **Tools > Storage and cleanup...** sets a storage budget, previews which stored candidates would be removed and
@@ -1072,6 +1077,10 @@ Tested by `test_workspace_versions`, `test_document_workspace` and `core.workspa
 
 **Edit > Switch branch...** (<kbd>Ctrl+Alt+B</kbd>) makes another branch active, with its own versions, undo and pending
 work; work prepared for other branches stays with them. The next time, the song opens on the branch you were on.
+The MGL editor changes with the branch: each keeps its own unfinished plan text, and what you typed is stored on the old
+branch first.
+The unfinished texts of one branch can take 4 MiB together as they are stored, where a quote or a line break counts twice. A plan text that has
+no room any more stays only in the window, and the plan panel says so.
 
 Tested by `test_studio_branch_switch` and `core.workspace_branch_switch_standalone`.
 

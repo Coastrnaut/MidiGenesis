@@ -8,7 +8,8 @@
 //   repeated     (e) B4 B4 C5, (f) B4 B4 A4, (g) B4 C5 and B4 A4, (h) B4 B4 B4 C5, (i) B4 B5 in C major (AC-2, AC-3);
 //   values       on every song (findings + counted places) / observations equals each version-1 raw value, and a
 //                reading without counted places has no "counted" key (AC-4).
-// Argument: ac01 | ac02 | ac03 | ac04 (each prints "mg4190_findings_check: OK <part>").
+//   third        (MG-5031) two parts in true fifths or octaves while a third part crosses them: one finding, marked by_part.
+// Argument: ac01 | ac02 | ac03 | ac04 | third (each prints "mg4190_findings_check: OK <part>").
 // Planted (spec-handover patches on src/analysis/metric_voice_findings.cpp): planted-4190-cross.patch fails ac01,
 // planted-4190-repeat.patch fails ac02, planted-4190-drop.patch fails ac04, planted-4190-held.patch fails ac01 at (j), (k), (l).
 #include "mg_test_main.h"
@@ -92,6 +93,15 @@ Composition heldAboveThenBelow() {
 Composition trueFifths() { return song({part("Low", {{60}, {62}}), part("High", {{67}, {69}})}); }
 Composition octaveThroughCrossing() { return song({part("Leaping", {{60}, {85}}), part("Stepping", {{72}, {73}})}); }
 Composition oneTrack() { return song({part("Both", {{60, 67}, {69, 62}})}); }
+// MG-5031: true fifths (octaves) in two parts while a third part crosses them; the ranks pair other notes.
+Composition fifthsCrossedByThird() { return song({part("Low", {{60}, {62}}), part("High", {{67}, {69}}), part("Third", {{64}, {72}})}); }
+Composition octavesCrossedByThird() { return song({part("Low", {{48}, {50}}), part("High", {{60}, {62}}), part("Third", {{55}, {64}})}); }
+Composition fifthsFallingUnderThird() { return song({part("High", {{69}, {67}}), part("Third", {{72}, {64}}), part("Low", {{62}, {60}})}); }
+Composition fifthsThirdStays() { return song({part("Low", {{60}, {62}}), part("High", {{67}, {69}}), part("Third", {{64}, {65}})}); }
+Composition fifthsDoubled() { return song({part("Low", {{60}, {62}}), part("High", {{67}, {69}}), part("Double", {{67}, {69}}), part("Third", {{64}, {72}})}); }
+Composition contraryCrossedByThird() { return song({part("Low", {{60}, {58}}), part("High", {{67}, {77}}), part("Third", {{64}, {80}})}); }
+Composition fifthsUnderChords() { return song({part("Low", {{60}, {62}}), part("Chords", {{67, 76}, {69, 77}}), part("Third", {{64}, {81}})}); }
+Composition fifthsThirdStops() { return song({part("Low", {{60}, {62}}), part("High", {{67}, {69}}), part("Third", {{64}, {}})}); }
 Composition line(const std::vector<int>& pitches) {
     std::vector<std::vector<int>> on;
     for (int p : pitches) on.push_back({p});
@@ -156,14 +166,44 @@ int ac02() {
     return failures;
 }
 
-// (findings + counted) / observations == raw for each rate metric; observations as the formula counts them.
+// MG-5031 (specs/5031-mg-5031-parallels-behind-a-crossing-part): a true parallel is found when a third part crosses it.
+int third() {
+    const auto one = [](const Composition& s, const char* rule, const std::vector<int>& tracks, const std::string& name) {
+        const auto r = theory::checkVoiceLeadingMetric(s);
+        check(countRule(r.findings, kFifths) + countRule(r.findings, kOctaves) == 1 && countRule(r.findings, rule) == 1, name + ": not exactly one parallel");
+        for (const auto& f : r.findings)
+            if (f.ruleId == rule) {
+                check(f.tracks == tracks, name + ": the finding does not name the two parts");
+                check(f.tick == kHalf, name + ": the finding is not at the second onset");
+                check(f.witness["by_part"].asBool(false), name + ": the finding does not say by_part");
+            }
+    };
+    one(fifthsCrossedByThird(), kFifths, {0, 1}, "60-62 and 67-69 with 64-72");
+    one(octavesCrossedByThird(), kOctaves, {0, 1}, "48-50 and 60-62 with 55-64");
+    one(fifthsFallingUnderThird(), kFifths, {0, 2}, "69-67 and 62-60 with 72-64");
+    const auto stays = theory::checkVoiceLeadingMetric(fifthsThirdStays());
+    check(countRule(stays.findings, kFifths) == 1, "a third part that stays between them: not exactly one fifth");
+    for (const auto& f : stays.findings) check(!f.witness["by_part"].asBool(false), "a parallel that the ranks show is marked by_part");
+    const auto none = [](const Composition& s, const std::string& name) {
+        const auto r = theory::checkVoiceLeadingMetric(s);
+        for (const auto& f : r.findings) check(!f.witness["by_part"].asBool(false), name + ": a parallel by part is reported");
+    };
+    none(fifthsDoubled(), "a doubled part (the parts can't be told apart)");
+    none(contraryCrossedByThird(), "contrary motion");
+    none(fifthsUnderChords(), "a part that plays chords");
+    none(fifthsThirdStops(), "a changing number of sounding notes");
+    return failures;
+}
+
+// (findings without by_part + counted) / observations == raw for each rate metric; observations as the formula counts them.
 int ac04() {
     const std::map<std::string, std::vector<std::string>> rateRules = {
         {"voice.parallel_perfect_rate", {kFifths, kOctaves}},
         {"voice.unresolved_tendency", {kLeading, "metric.voice.unresolved_seventh"}}};
     const std::vector<Composition> songs = {crossed(), trueFifths(), octaveThroughCrossing(), oneTrack(), line({71, 71, 72}),
                                             line({71, 71, 69}), line({71, 72}), line({71, 69}), line({71, 71, 71, 72}), line({71, 83}),
-                                            heldBelowThenAbove(), heldOctave(), heldAboveThenBelow()};
+                                            heldBelowThenAbove(), heldOctave(), heldAboveThenBelow(), fifthsCrossedByThird(),
+                                            octavesCrossedByThird(), fifthsFallingUnderThird(), fifthsThirdStays()};
     int n = 0;
     for (const auto& c : songs) {
         ++n;
@@ -174,6 +214,7 @@ int ac04() {
         for (const auto& [metric, rules] : rateRules) {
             std::size_t found = 0;
             for (const auto& rule : rules) found += countRule(r.findings, rule) + marks(r, rule).size();
+            for (const auto& f : r.findings) found -= f.metric == metric && f.witness["by_part"].asBool(false) ? 1 : 0;  // MG-5031
             const auto obs = r.observations.count(metric) ? r.observations.at(metric) : 0;
             const auto& v = vals[metric];
             if (obs == 0) check(v.unknown && found == 0, "song " + std::to_string(n) + ": " + metric + " has no observations but a value or a place");
@@ -199,7 +240,8 @@ MG_TEST_MAIN_ARGS(mg4190_findings_check, int argc, char** argv) {
     else if (partName == "ac02") r = ac02();
     else if (partName == "ac03") r = ac03();
     else if (partName == "ac04") r = ac04();
-    else std::printf("mg4190_findings_check: usage ac01|ac02|ac03|ac04\n");
+    else if (partName == "third") r = third();
+    else std::printf("mg4190_findings_check: usage ac01|ac02|ac03|ac04|third\n");
     if (r == 0) std::printf("mg4190_findings_check: OK %s\n", partName.c_str());
     return r;
 }

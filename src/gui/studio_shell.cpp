@@ -1081,7 +1081,7 @@ void StudioShell::buildShellDocks() {
             if (!range) return;
             if (rollEditor_) (void)rollEditor_->setActiveTrack(StableId(track));
             (void)selection_.selectTrack(StableId(track));
-            (void)selection_.setRange(std::move(range.value()));
+            (void)selection_.chooseRange(std::move(range.value()));
         });
     }
     // MG-1679: the Energy curve panel's "Request generation" opens the Energy candidate box (offline candidate).

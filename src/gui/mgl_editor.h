@@ -53,6 +53,9 @@ public:
 
     void setPlanText(const QString& text);
     void setAppliedText(const QString& text);  // MG-5220: a version was made from exactly this text, so it is no draft; empty: none
+    // MG-4469: shows the plan text that the song has for the branch in the window. Nothing is written; what was found out about the text before
+    // goes, its undo steps too. A text that the song doesn't have (`keepShown`) is offered below the editor instead of being dropped.
+    void showStored(const QString& text, bool keepShown = false);
     void forgetTextUndo();  // after a switch of branch: Undo in the editor never brings the other branch's text back
     QString planText() const;
     void setSeed(int seed);
@@ -134,6 +137,14 @@ private:
     void setStatus(const QString& s);
     void insertCompletion(const QString& text);
     void refreshPlanState();
+    void offerDraft();    // MG-5018: gives the typed text to the drafts of the song; a refusal is shown with the plan state
+    void showAside();
+    void useAside();
+    QLabel* asideText_;     // MG-4469: the text that another one replaced, kept until the window is closed
+    QPushButton* asideUse_;
+    QString aside_;
+    bool filling_ = false;  // MG-4469: a stored text is being shown: nothing is typed
+    QString refusal_;     // why the song did not take the text, as it is now; empty = it did
     const mgl::Fix* textFixOf(int row) const;  // MG-1397: the row's fix when every edit is a text edit
     void refreshFixButton();
     std::pair<int, int> barsAtCaret() const;  // MG-2708: first and last bar of the section at the caret, or 0 and 0

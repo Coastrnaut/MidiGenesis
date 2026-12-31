@@ -31,6 +31,11 @@ std::string tuningText(const SongTuning& tuning);                      // "<name
 std::optional<SongTuning> tuningFromText(std::string_view text);       // nothing when it is not such a text
 std::optional<SongTuning> tuningOfSong(const Composition& song);       // nothing without a record, or when it cannot be read
 
+// MG-4818: do both songs sound in one tuning? The shifts count, not the name; no record is 12 equal semitones, a record that cannot
+// be read equals only the same text.
+bool sameTuning(const Composition& a, const Composition& b);
+std::string tuningName(const Composition& song);  // "edo19", "12 equal semitones" or "a tuning that cannot be read"
+
 // Melodic channels a MIDI file would need to play the song's tuning; more than kMelodicChannels do not fit. 0 without a tuning.
 int tunedChannelsNeeded(const Composition& song);
 

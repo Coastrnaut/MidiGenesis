@@ -78,8 +78,19 @@ std::string ApiRouteVerbTransport::projectId() const {
 
 bool askApiConsentBox(const ai::apiroute::Preview& p, const QString& songName) {
     const QString text = QString::fromStdString(ai::apiroute::consentText(p, songName.toStdString()));  // MG-4437: the text the consent is compared with
-    return QMessageBox::question(nullptr, QObject::tr("Claude API for this song"), text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) ==
-           QMessageBox::Yes;
+    QMessageBox box(QMessageBox::Question, QObject::tr("Claude API for this song"), text, QMessageBox::Yes | QMessageBox::No);
+    box.setDefaultButton(QMessageBox::No);
+    box.setTextFormat(Qt::PlainText);  // MG-5020: a title that looks like markup must not change the question
+    return box.exec() == QMessageBox::Yes;
+}
+
+QString shownSongName(const std::string& title, const std::string& projectId) {
+    constexpr qsizetype kMaxShown = 120;
+    QString name = QString::fromStdString(title).simplified();
+    if (name.isEmpty()) return QString::fromStdString(projectId);
+    if (name.size() <= kMaxShown) return name;
+    name.truncate(name[kMaxShown - 1].isHighSurrogate() ? kMaxShown - 1 : kMaxShown);  // never half a character
+    return name + QStringLiteral("...");
 }
 
 namespace {
@@ -107,7 +118,12 @@ void showOpenCallsNotice(QWidget* parent, const std::string& text) {
 }
 
 bool ApiRouteVerbTransport::askConsent(const ai::apiroute::Preview& p) {
-    const QString song = QString::fromStdString(projectId());
+    const std::string id = projectId();
+    QString song;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        song = shownSongName(songTitle_, id);
+    }
     return runner_ ? runner_(p, song) : askApiConsentBox(p, song);
 }
 

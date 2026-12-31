@@ -161,12 +161,27 @@ QImage drawThumbnail(const ResumeItem& item, QSize size) {
     return img;
 }
 
+QString resumeCountText(const std::vector<ResumeItem>& items) {
+    int toContinue = 0, waiting = 0, uncertain = 0;
+    for (const auto& i : items) {
+        const ResumeMark m = markFor(i.state);
+        if (m == ResumeMark::Uncertain) ++uncertain;
+        else if (m == ResumeMark::WaitingApproval) ++waiting;
+        else ++toContinue;
+    }
+    QString out = QObject::tr("%1 item(s) are not finished. To continue from the saved records: %2.").arg(static_cast<int>(items.size())).arg(toContinue);
+    if (waiting > 0) out += QObject::tr(" Waiting for your approval: %1.").arg(waiting);
+    if (uncertain > 0) out += QObject::tr(" Uncertain, never sent again without your decision: %1.").arg(uncertain);
+    return out;
+}
+
 ResumeChoiceDialog::ResumeChoiceDialog(std::vector<ResumeItem> items, std::optional<QSize> available, QWidget* parent)
     : QDialog(parent), items_(std::move(items)), class_(sizeClassFor(available)) {
     setWindowTitle(tr("Resume this run?"));
     setObjectName(QStringLiteral("resumeChoice"));
     auto* col = new QVBoxLayout(this);
-    count_ = new QLabel(tr("%1 item(s) will continue from the saved records.").arg(static_cast<int>(items_.size())), this);
+    count_ = new QLabel(resumeCountText(items_), this);
+    count_->setWordWrap(true);
     col->addWidget(count_);
     size_ = new QLabel(available && available->width() > 0
                            ? tr("Thumbnails sized for a %1 screen (available %2 x %3 px)")

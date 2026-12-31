@@ -113,6 +113,7 @@ takes back; rejecting changes nothing. Locked tracks, chords and notes are never
    <kbd>Ctrl+Right</kbd> and <kbd>Ctrl+Left</kbd> and move them with <kbd>Up</kbd>, <kbd>Down</kbd>, <kbd>Left</kbd>
    and <kbd>Right</kbd>; <kbd>Delete</kbd> removes them.
 4. Or ask the AI about a selection: open the context menu and choose **AI Regenerate**, **AI Vary** or **AI Revise**.
+   They work on what you selected last, notes in the roll or bars in the timeline; the window names it before anything is sent.
    They use the model you connected, Claude or a local one; with none connected the window says how to connect one, and
    the offline engine still works.
    You see a preview first, and the result is a candidate for your approval, as in step 8. While a connected model works,
@@ -469,6 +470,7 @@ Tested by `test_approval_inbox_panel`, `core.approval_inbox` and `test_ai_song_f
    <kbd>Ctrl+Right</kbd> and <kbd>Ctrl+Left</kbd> and move them with <kbd>Up</kbd>, <kbd>Down</kbd>, <kbd>Left</kbd>
    and <kbd>Right</kbd>; <kbd>Delete</kbd> removes them.
 4. Or ask the AI about a selection: open the context menu and choose **AI Regenerate**, **AI Vary** or **AI Revise**.
+   They work on what you selected last, notes in the roll or bars in the timeline; the window names it before anything is sent.
    They use the model you connected, Claude or a local one; with none connected the window says how to connect one, and
    the offline engine still works.
    You see a preview first, and the result is a candidate for your approval, as in step 8. While a connected model works,

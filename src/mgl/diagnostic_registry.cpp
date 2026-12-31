@@ -109,6 +109,7 @@ const Row kRows[] = {
     {"mgl.compile.tuning_between", 'w', 's', "{n} note(s) lie between two degrees of TUNING {x} and are placed in proportion between them", kTuning},
     {"mgl.compile.tuning_channels", 'e', 's', "TUNING {x} needs {n} melodic channels, but a MIDI file has {n}", kTuning},
     {"mgl.compile.tuning_export_only", 'n', 'n', "TUNING {x} is played by the exported MIDI, on a synthesizer that follows pitch bend; the built-in sound plays the usual semitones", kTuning},
+    {"mgl.compile.tuning_kept", 'n', 's', "the plan has no TUNING, so the song keeps its tuning {x}", kBase},  // MG-4818
     {"mgl.compile.unrealized", 'n', 'n', "", ""},
     {"mgl.compile.upbeat_silent", 'w', 'a', "", ""},
     {"mgl.compile.voicing_heard", 'n', 'n', "", ""},

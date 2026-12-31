@@ -50,6 +50,10 @@ Result<RangeScope> selectTicks(const Timeline& tl, const Composition& song, Tick
 Result<RangeScope> selectBars(const Timeline& tl, const Composition& song, int firstBar, int endBar, std::vector<StableId> tracks = {});
 Result<RangeScope> selectSectionRange(const Timeline& tl, const Composition& song, std::size_t section, std::vector<StableId> tracks = {});
 
+// MG-4079: those of `tracks` that have a note starting in the bars [firstBar, endBar), in the song's order. The one rule
+// for the tracks that a range of bars brings to an AI action, and for the inspector's list of them.
+std::vector<StableId> tracksStartingIn(const Composition& song, const std::vector<StableId>& tracks, int firstBar, int endBar);
+
 Status validateScope(const RangeScope& s, const Composition& song);  // timeline.selection_stale
 // Same ticks, surviving tracks, re-derived IDs on a new snapshot. Errors as selectTicks (unknown_track if none left).
 Result<RangeScope> remapScope(const RangeScope& s, const Timeline& tl, const Composition& song);

@@ -10,6 +10,7 @@
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/orchestration/approval_inbox.h"
@@ -284,8 +285,16 @@ Result<ContextTarget> resolveContextTarget(const Composition& song, const Editor
             } else {
                 return fail("ctx.empty", "choose a section or a bar range first");
             }
-            for (StableId id : ctx.tracks)
-                if (trackById(song, id)) trackIds.insert(id);
+            if (ctx.newest == tl::SelectionPart::Range) {  // MG-4079: the range's own tracks, not the lanes selected before
+                const auto playing = tl::tracksStartingIn(song, ctx.rangeTracks, t.fromBar - 1, t.toBar);
+                trackIds.insert(playing.begin(), playing.end());
+                if (playing.empty())
+                    for (StableId id : ctx.rangeTracks)
+                        if (trackById(song, id)) trackIds.insert(id);
+            } else {
+                for (StableId id : ctx.tracks)
+                    if (trackById(song, id)) trackIds.insert(id);
+            }
             if (trackIds.empty()) {
                 const Tick a = song.timeMap.barToTick(t.fromBar - 1), b = song.timeMap.barToTick(t.toBar);
                 for (const auto& tr : song.tracks)
@@ -312,6 +321,8 @@ Result<ContextTarget> resolveContextTarget(const Composition& song, const Editor
             break;
         }
     }
+    if (t.tracks.empty() && !regionLocksOf(song).ok())  // MG-5098: nobody can unlock what cannot be read
+        return fail("ctx.locked", std::string(kRegionLocksUnreadable) + ". " + regionLocksWayOut("ask again"));
     if (t.tracks.empty())
         return fail("ctx.locked", "every track in the target is locked (" + joinNames(t.lockedTracks) + "); unlock one to use AI actions");
     if (t.toBar > kMaxInstructionBar) return fail("ctx.bars", "the target ends after bar " + std::to_string(kMaxInstructionBar));
@@ -324,12 +335,17 @@ Result<ContextTarget> resolveContextTarget(const Composition& song, const Editor
 
 std::vector<TargetAvailability> contextTargets(const Composition& song, const EditorContext& ctx) {
     std::vector<TargetAvailability> out;
-    for (auto k : {ContextTargetKind::Selection, ContextTargetKind::Section, ContextTargetKind::Track}) {
+    std::vector<ContextTargetKind> order = {ContextTargetKind::Selection, ContextTargetKind::Section, ContextTargetKind::Track};
+    if (ctx.newest == tl::SelectionPart::Range) std::swap(order[0], order[1]);  // MG-4079
+    for (auto k : order) {
         auto r = resolveContextTarget(song, ctx, k);
         TargetAvailability a;
         a.kind = k;
         a.available = r.ok();
-        if (!r.ok()) {
+        a.chosen = ctx.newest != tl::SelectionPart::None && k == order.front();
+        if (r.ok()) {
+            a.bars = barsText(r.value().fromBar, r.value().toBar);
+        } else {
             a.code = r.error().code;
             a.reason = r.error().message;
         }
@@ -420,6 +436,7 @@ ContextActionRequest contextActionRequest(const EditorContext& context, ContextA
     r.action = action;
     r.target = target;
     r.context = context;
+    if (target == ContextTargetKind::Section && context.newest == tl::SelectionPart::Range) r.context.tracks = context.rangeTracks;  // MG-4079: as stored
     r.count = action == ContextActionKind::Vary ? 3 : 1;
     r.seed = seed;
     if (action == ContextActionKind::Revise) r.edit = NativeCorrection{NativeCorrectionKind::Transpose, 2};
@@ -427,8 +444,10 @@ ContextActionRequest contextActionRequest(const EditorContext& context, ContextA
 }
 
 std::optional<ContextTargetKind> toolbarTarget(const std::vector<TargetAvailability>& availability) {
-    for (const auto& a : availability)
+    for (const auto& a : availability) {
         if (a.available) return a.kind;
+        if (a.chosen && a.code != "ctx.empty") return std::nullopt;  // MG-4079: refused, so no other target instead
+    }
     return std::nullopt;
 }
 
@@ -438,7 +457,9 @@ EditorContext editorContextFromSelection(const tl::SharedSelection& s, ContextSu
     c.notes = s.notes();
     c.tracks = s.tracks();
     c.activeTrack = s.activeTrack();
+    c.newest = s.newest();
     if (s.range()) {
+        c.rangeTracks = s.range()->tracks;
         c.fromBar = s.range()->firstBar + 1;
         c.toBar = std::max(c.fromBar, s.range()->endBar);
         c.widened = !s.range()->barAligned;
@@ -606,7 +627,8 @@ Result<ContextActionPreview> ContextActionService::preview(std::string_view bran
     p.role = roleFor(base, req, p.target);
     p.engine = engineFor(req);
     p.routeText = routeTextFor(req);
-    p.rangeText = contextRangeText(base, p.target, req.context.widened);
+    const bool widened = req.context.widened && req.target == ContextTargetKind::Section;  // MG-4079: only the range was widened
+    p.rangeText = contextRangeText(base, p.target, widened);
     const RegionInstruction instruction = instructionFor(base, req, p.target, p.role);
     if (req.route == ContextRoute::Offline) {
         if (req.action == ContextActionKind::Revise) {
