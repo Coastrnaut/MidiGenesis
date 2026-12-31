@@ -29,7 +29,10 @@ bool energyRests(const Document& doc, const ArrangementCell& cell, TrackRole rol
 Diagnostic settingSilencesNote(const Document& doc, std::size_t track, const std::string& section, const std::string& setting,
                                std::size_t engineNotes);
 
-// One note for each ENGINE cell with DENSITY 0 that is not muted and not rested by ARRANGE ENERGY.
+// True when a PATCH adds a NOTE to the track in this section, so the part isn't silent whatever its setting took away.
+bool patchAddsNotes(const Document& doc, std::size_t track, const ArrangementSection& section);
+
+// One note for each ENGINE cell with DENSITY 0 that is not muted, not rested by ARRANGE ENERGY and gets no PATCH note.
 std::vector<Diagnostic> silencedCellDiagnostics(const Document& doc, const Arrangement& a);
 
 // "0.05" for 0.05, "0" for 0 (the %g form the other DENSITY notes print).

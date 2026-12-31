@@ -37,8 +37,20 @@ Diagnostic settingSilencesNote(const Document& doc, std::size_t track, const std
                 (engineNotes > 0 ? " (the engine wrote " + std::to_string(engineNotes) + ")" : std::string());
     d.path = "/tracks/" + std::to_string(track);
     if (track < doc.tracks.size()) d.location = doc.tracks[track].loc;
-    d.hint = "raise DENSITY, or MUTE the track in this section if it is meant to rest";
+    d.hint = setting.rfind("ARRANGE ENERGY", 0) == 0
+                 ? "give the section ENERGY 0.5 or more, or MUTE the track in this section if it is meant to rest"
+                 : "raise DENSITY, or MUTE the track in this section if it is meant to rest";
     return d;
+}
+
+bool patchAddsNotes(const Document& doc, std::size_t track, const ArrangementSection& section) {
+    if (track >= doc.tracks.size()) return false;
+    for (const PatchStmt& p : doc.patches) {
+        if (p.track != doc.tracks[track].name) continue;
+        for (const PatchOp& op : p.ops)
+            if (op.op == "note" && op.at && op.at->bar >= section.startBar && op.at->bar < section.startBar + section.bars) return true;
+    }
+    return false;
 }
 
 std::vector<Diagnostic> silencedCellDiagnostics(const Document& doc, const Arrangement& a) {
@@ -46,7 +58,7 @@ std::vector<Diagnostic> silencedCellDiagnostics(const Document& doc, const Arran
     for (const auto& cell : a.cells) {
         if (cell.muted || cell.engine.empty() || !cell.density || *cell.density != 0.0) continue;
         if (cell.track >= a.tracks.size() || cell.section >= a.sections.size()) continue;
-        if (energyRests(doc, cell, a.tracks[cell.track].role)) continue;
+        if (energyRests(doc, cell, a.tracks[cell.track].role) || patchAddsNotes(doc, cell.track, a.sections[cell.section])) continue;
         out.push_back(settingSilencesNote(doc, cell.track, a.sections[cell.section].name, "DENSITY 0", 0));
     }
     return out;
