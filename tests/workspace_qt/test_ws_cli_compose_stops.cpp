@@ -215,12 +215,18 @@ private slots:
         QCOMPARE(runCli({"history", u8(dir), "--json"}).out, mainBefore);
     }
     // Every part is written, but the review the person asked for did not run.
+    void cancelBeforeTheReview_data() { failedStageNamesItsDrafts_data(); }
     void cancelBeforeTheReview() {
-        const QString dir = makeSong("cancel-review.mgworkspace");
+        QFETCH(bool, json);
+        const QString dir = makeSong(json ? "cancel-review-json.mgworkspace" : "cancel-review-text.mgworkspace");
         QVERIFY(!dir.isEmpty());
         LineTrap trap("orchestration: done", [] { mg::platform::StopKey::pressed(mg::platform::StopKey::Press::Key); });
-        const Out r = compose(dir, {"--json"}, trap, "1");
+        const Out r = compose(dir, json ? std::vector<std::string>{"--json"} : std::vector<std::string>{}, trap, "1");
         QVERIFY2(trap.fired && r.code == 5, (std::to_string(r.code) + r.out.substr(0, 600)).c_str());
+        if (!json) {
+            QVERIFY2(r.out.rfind("cancelled: the review stage did not run: the compose was cancelled\n", 0) == 0, r.out.c_str());
+            return;
+        }
         const mg::Json j = r.json();
         QVERIFY(j["complete"].asBool() && j["cancelled"].asBool() && !j["ok"].asBool(true));
         QCOMPARE(j["report"]["critique_stop"].asString(), std::string("skipped_cancel"));
