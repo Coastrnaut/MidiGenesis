@@ -1,10 +1,11 @@
 // MG-3014 through the studio commands: every proposal shows its decision (`state`, as before) and its change kind (`change`)
 // as separate fields. pairs: planted proposals with every decision and change kind (notes, sound, both, other, nothing,
-// unknown); planted: an oracle that rejects a report with decision and change merged into one word and one that calls a
+// unknown), a generator, group, route or note number that changed is named and is no sound; planted: an oracle that rejects a report with decision and change merged into one word and one that calls a
 // program swap a notes change; surfaces: `proposals list` and `proposals show` give byte-identical decision and change
 // fields equal to the core report, and reading stores nothing.
 #include "mg_test_main.h"
 
+#include <array>
 #include <map>
 
 #include "midigenesis/workspace/proposal_change.h"
@@ -21,6 +22,8 @@ Composition bandSong() {
     addTrack(c, "Bass", TrackRole::Bass);
     addTrack(c, "Lead", TrackRole::Lead);
     play(c, 0, 1, 8, 4, 36);
+    for (int i = 0; i < 4; ++i) c.tracks[0].notes[static_cast<std::size_t>(i)].pitch = std::array{36, 40, 43, 48}[static_cast<std::size_t>(i)];  // C2 E2 G2 C3
+    c.tracks[0].engine = "walking";
     play(c, 1, 1, 8, 4, 72);
     for (int bar = 1; bar <= 8; ++bar) addChord(c, bar, 0);
     return c;
@@ -64,6 +67,7 @@ std::string propose(Song& song, const std::string& name, const std::function<voi
 
 struct Planted {
     std::string id, state, kind;
+    std::string other = "[]", reason = {}, songFields = "[]";  // reason: how it starts, unknown only
 };
 
 std::vector<Planted> plant(Song& song) {
@@ -80,11 +84,41 @@ std::vector<Planted> plant(Song& song) {
                        c.chords[0].root = 9;
                        c.chords[0].pitchClasses = {9, 0, 4};
                    }),
-                   "staged", "other"});
-    out.push_back({propose(song, "rename", [](Composition& c) { c.tracks[1].name = "Hook"; }), "staged", "other"});
+                   "staged", "other", "[\"chords\"]"});
+    out.push_back({propose(song, "rename", [](Composition& c) { c.tracks[1].name = "Hook"; }), "staged", "other", "[\"track_names\"]"});
     out.push_back({propose(song, "gone-base", [](Composition& c) { c.tracks[0].notes[1].pitch += 3; }, st::kProposalStagedEvent,
                            "rev_00000000-0000-0000-0000-000000000000"),
-                   "staged", "unknown"});
+                   "staged", "unknown", "[]", "base unreadable: "});
+    // C2 E2 G2 C3 becomes C2 E2 A2 C3 and another generator wrote it: the notes changed, nothing else that sounds.
+    out.push_back({propose(song, "other generator", [](Composition& c) {
+                       c.tracks[0].notes[2].pitch = 45;
+                       c.tracks[0].engine = "riff";
+                   }),
+                   "staged", "notes", "[\"written_by\"]"});
+    out.push_back({propose(song, "generator name", [](Composition& c) { c.tracks[0].engine = "riff"; }), "staged", "other", "[\"written_by\"]"});
+    out.push_back({propose(song, "group", [](Composition& c) { c.tracks[0].group = "Band"; }), "staged", "other", "[\"track_groups\"]"});
+    out.push_back({propose(song, "route", [](Composition& c) { c.tracks[0].sourceChannel = 5; }), "staged", "other", "[\"source_route\"]"});
+    out.push_back({propose(song, "number", [](Composition& c) { c.tracks[0].notes[0].id = c.allocateId(); }), "staged", "other", "[\"renumbered_notes\"]"});
+    out.push_back({propose(song, "tempo", [](Composition& c) { c.timeMap.setTempo(0, 60); }), "staged", "other", "[\"song\"]", {}, "[\"tempos\"]"});
+    // Stored, but no part of the comparison: the two versions are not identical.
+    out.push_back({propose(song, "detail", [](Composition& c) { c.metadata["preview.sound." + std::to_string(c.tracks[0].id)] = "33"; }),
+                   "staged", "other", "[\"unnamed\"]"});
+    // A candidate whose stored music is damaged, and one that is the first version of a song.
+    out.push_back({propose(song, "damaged", [](Composition& c) { c.tracks[1].notes[3].pitch += 5; }), "staged", "unknown", "[]", "candidate unreadable: "});
+    EXPECT(song.store->corruptBlobForTest(ws::encodeEnvelope(song.head("proposal-damaged").envelope)->score.hash, "{\"damaged\":true}"), "a damaged candidate");
+    {
+        auto svc = song.service();
+        const Json none = Json::object();
+        st::Invocation inv(svc, none);
+        st::ProposalRecord r;
+        r.id = svc.history("main", 100)->back().record.id.str();
+        r.role = "bass_specialist";
+        r.task = "first version";
+        r.candidateBranch = "main";
+        r.tool = "song_propose";
+        EXPECT(st::appendProposalEvent(inv, st::kProposalStagedEvent, r).ok(), "a record without a base");
+        out.push_back({r.id, "staged", "unknown", "[]", "no base version"});
+    }
     return out;
 }
 
@@ -119,15 +153,13 @@ void pairs() {
             EXPECT(ch["notes"].asInt() == 0 && ch["sound_tracks"].size() == 1 && ch["sound_tracks"].asArray()[0]["fields"].dump() == "[\"program\"]",
                    "the program swap names the track and the field: " + ch.dump());
         }
-        if (p.kind == "unknown") EXPECT(ch["reason"].asString().rfind("base unreadable", 0) == 0, "unknown says why: " + ch.dump());
+        EXPECT(ch["other"].dump() == p.other && ch["song_fields"].dump() == p.songFields, "every other change has its name: " + ch.dump());
+        if (p.kind != "sound" && p.kind != "both") EXPECT(ch["sound_tracks"].size() == 0, "no track sounds different: " + ch.dump());
+        if (p.kind == "notes") EXPECT(ch["notes"].asInt() == 1, "one note changed: " + ch.dump());
+        if (p.kind == "unknown") EXPECT(ch["reason"].asString().rfind(p.reason, 0) == 0, "unknown says why: " + ch.dump());
         else EXPECT(!ch.contains("reason"), "only unknown carries a reason: " + ch.dump());
         if (p.state == "accepted") EXPECT(!(*row)["accepted_revision"].asString().empty(), "the accepted version is named");
     }
-    // The rename is other (track_names), the chord-only change is other (chords).
-    const Json* rename = find(r.result()["proposals"], planted[5].id);
-    EXPECT(rename && (*rename)["change"]["other"].dump() == "[\"track_names\"]", "a rename is other: track_names");
-    const Json* chords = find(r.result()["proposals"], planted[4].id);
-    EXPECT(chords && (*chords)["change"]["other"].dump() == "[\"chords\"]", "a chord change is other: chords");
 }
 
 void planted() {
