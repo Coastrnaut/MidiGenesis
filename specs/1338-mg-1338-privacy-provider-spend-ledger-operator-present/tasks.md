@@ -19,9 +19,8 @@ all others are MG-1338 part 1. AC-4 tasks start only once MG-1336's `journalRequ
 **Interface changes**: `studio budget show` gains `diagnostics`; `real_validation spend-total` gains held lists and
 ring attribution fields; split: new `factory song-cost` (`mg.factory.song_cost/1`).
 
-**2026-12-31**: T002 and T003 swap their checks (spec.md, session 2026-12-31): `ac01` runs `ac1`, registered beside `backlog.rr19_0014.ac01` in
-tests/core/CMakeLists.txt; `ac05` runs `host`, registered in tests/cli/CMakeLists.txt. T010 and T011: the test runs in `mg_qt_tests`. T012 to
-T015 are MG-4019. The boxes stay open until a reader or a test log answers for them.
+**2026-12-31**: T002 and T003 had their two checks the wrong way round and are corrected below (spec.md, session 2026-12-31).
+T010 and T011: the test runs in `mg_qt_tests`. T012 to T015 are MG-4019, and each names the tasks there. The boxes stay open until a reader or a test log answers for them.
 
 ## Phase 1: Setup
 
@@ -31,8 +30,8 @@ T015 are MG-4019. The boxes stay open until a reader or a test log answers for t
 
 **Independent test**: `backlog.cap_0052.ac01_*` and `backlog.cap_0052.ac05_*` pass with no code change.
 
-- [ ] T002 [P] [US1] Register `backlog.cap_0052.ac01_show_cost_accepted_output` in tests/cli/CMakeLists.txt beside `backlog.rr19_0014.ac01_host` (line 1477): `COMMAND mg_core_tests mg3080_audit_cost_check host $<TARGET_FILE:midigenesis_studio_core> "${CMAKE_CURRENT_BINARY_DIR}/cap_0052_ac01_host"`, `PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check host: OK"`, `TIMEOUT 300`, with a comment naming MG-1338 AC-1 and MG-3080
-- [ ] T003 [P] [US1] Register `backlog.cap_0052.ac05_show_cost_accepted_output` in tests/privacy_provider.cmake: `COMMAND mg_core_tests mg3080_audit_cost_check ac1`, `PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check ac1: OK"`, `TIMEOUT 300`, comment naming MG-1338 AC-5 (rule-8 extension of MG-677) and MG-3080
+- [ ] T002 [P] [US1] Register `backlog.cap_0052.ac01_show_cost_accepted_output` in tests/core/CMakeLists.txt beside `backlog.rr19_0014.ac01`: `COMMAND mg_core_tests mg3080_audit_cost_check ac1`, `PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check ac1: OK"`, `TIMEOUT 300`, with a comment naming MG-1338 AC-1 and MG-3080
+- [ ] T003 [P] [US1] Register `backlog.cap_0052.ac05_show_cost_accepted_output` in tests/cli/CMakeLists.txt beside `backlog.rr19_0014.ac01_host`: `COMMAND mg_core_tests mg3080_audit_cost_check host $<TARGET_FILE:midigenesis_studio_core> "${CMAKE_CURRENT_BINARY_DIR}/cap_0052_ac05_host"`, `PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check host: OK"`, `TIMEOUT 300`, comment naming MG-1338 AC-5 (rule-8 extension of MG-677) and MG-3080
 
 ## Phase 3: User Story 2 - duplicate role budgets (P1)
 
@@ -56,10 +55,10 @@ T015 are MG-4019. The boxes stay open until a reader or a test log answers for t
 
 **Independent test**: `backlog.cap_0052.ac02_show_cost_valid_output` passes. Needs MG-1376 on main.
 
-- [ ] T012 [US4] [split] Declare `SongCostRow`, `LatencyDist {count, min, p50, p90, max, missing}`, `SongCostView`, `songCostView(runDir, usePicks)` and `songCostJson()` in include/midigenesis/orchestration/factory_song_cost.h; implement in src/orchestration/factory_song_cost.cpp on MG-1376's `acceptedCosts()`: attempted songs = accepted + `discards.cells`; per attempted = total / attempted; per accepted = MG-1376's figure (undefined with reason "no accepted songs" at 0); per attempt latency `ended_at - started_at` from each `cells/NNN/attempt-K/record.json`, missing when `ended_at` is absent; nearest-rank p50/p90; per-route rows for `api`, `cli`, `mock` from `route_actual`; "at least" carried from MG-1376
-- [ ] T013 [US4] [split] Add the read-only row `song-cost --run DIR [--picks] [--json]` to src/cli/factory_batch_cli.cpp and "song-cost" to `kBatch` (line 450), passing MG-1376's error codes through (exit 3), usage errors exit 2
-- [ ] T014 [US4] [split] Create tests/core_standalone/factory_song_cost_check.cpp: planted run folder with 4 attempts over 3 cells, 2 accepted, 1 attempt on route `cli`; per attempted = total/3, per accepted = total/2, the `cli` attempt in every count and route row; latency equals the key; plants: division by attempts only, and dropping the `cli` attempt, both fail; a run with no accepted song gives "no accepted songs"
-- [ ] T015 [US4] [split] Register program `factory_song_cost_check` and row `backlog.cap_0052.ac02_show_cost_valid_output` in tests/privacy_provider.cmake (`PASS_REGULAR_EXPRESSION "factory_song_cost_check: OK"`, `TIMEOUT 300`)
+- [ ] T012 [US4] [split] (done as MG-4019, its T002 and T004 to T009) Declare `SongCostRow`, `LatencyDist {count, min, p50, p90, max, missing}`, `SongCostView`, `songCostView(runDir, usePicks)` and `songCostJson()` in include/midigenesis/orchestration/factory_song_cost.h; implement in src/orchestration/factory_song_cost.cpp on MG-1376's `acceptedCosts()`: attempted songs = accepted + `discards.cells`; per attempted = total / attempted; per accepted = MG-1376's figure (undefined with reason "no accepted songs" at 0); per attempt latency `ended_at - started_at` from each `cells/NNN/attempt-K/record.json`, missing when `ended_at` is absent; nearest-rank p50/p90; per-route rows for `api`, `cli`, `mock` from `route_actual`; "at least" carried from MG-1376
+- [ ] T013 [US4] [split] (done as MG-4019, its T011) Add the read-only row `song-cost --run DIR [--picks] [--json]` to src/cli/factory_batch_cli.cpp and "song-cost" to `kBatch` (line 450), passing MG-1376's error codes through (exit 3), usage errors exit 2
+- [ ] T014 [US4] [split] (done as MG-4019, its T003, T005 and T007) Create tests/core_standalone/factory_song_cost_check.cpp: planted run folder with 4 attempts over 3 cells, 2 accepted, 1 attempt on route `cli`; per attempted = total/3, per accepted = total/2, the `cli` attempt in every count and route row; latency equals the key; plants: division by attempts only, and dropping the `cli` attempt, both fail; a run with no accepted song gives "no accepted songs"
+- [ ] T015 [US4] [split] (done as MG-4019, its T001) Register program `factory_song_cost_check` and row `backlog.cap_0052.ac02_show_cost_valid_output` in tests/privacy_provider.cmake (`PASS_REGULAR_EXPRESSION "factory_song_cost_check: OK"`, `TIMEOUT 300`)
 
 ## Phase 6: Polish
 
