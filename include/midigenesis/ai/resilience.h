@@ -38,7 +38,7 @@ bool isAutoResendable(FailureKind k);
 // MG-2354: a failure after which the request may already have been processed and charged (pure; the caller decides
 // whether it was sent). True for overload, server error, timeout, network (uncertain delivery included) and a
 // cancellation, and for the stream-cut codes provider.stream_idle and stream.*; false for rate and spend limits and
-// every other kind. A sent request with such a failure is held for the person, never repeated by itself.
+// every other kind, and for a batch item that ended as batch.canceled or batch.expired. A sent request with such a failure is held for the person, never repeated by itself.
 bool possiblyProcessed(const ProviderFailure& f);
 // The text appended to a held failure's message.
 inline constexpr const char* kHeldSuffix =

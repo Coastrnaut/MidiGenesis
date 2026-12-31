@@ -178,6 +178,7 @@ enum class FailureKind {
     ContextExhausted  // MG-177: the conversation does not fit the model's context window (never retried automatically)
 };
 std::string failureKindName(FailureKind k);  // snake_case, e.g. rate_limited
+std::optional<FailureKind> failureKindFromName(std::string_view name);  // nullopt: no such kind
 bool isRetryable(FailureKind k);              // rate_limited, overloaded, server_error, timeout, network
 FailureKind failureKindForHttpStatus(int status);
 

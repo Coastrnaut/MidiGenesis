@@ -25,8 +25,9 @@ OutcomeGroup classifyUnitOutcome(const UnitOutcome& u) {
     const auto& r = u.response;
     if (r.ok && u.musicStored) return OutcomeGroup::MusicKept;
     if (r.ok) return OutcomeGroup::AnsweredNoMusic;
-    if (!u.sent && r.failure.kind == FailureKind::Cancelled) return OutcomeGroup::Cancelled;
-    if (!u.sent || failedBeforeSending(r.failure)) return OutcomeGroup::RefusedBeforeSend;
+    if (u.uncertain) return OutcomeGroup::UncertainHeld;
+    if (r.failure.code == "batch.canceled" || (!u.sent && r.failure.kind == FailureKind::Cancelled)) return OutcomeGroup::Cancelled;
+    if (r.failure.code == "batch.expired" || !u.sent || failedBeforeSending(r.failure)) return OutcomeGroup::RefusedBeforeSend;
     if (possiblyProcessed(r.failure)) return OutcomeGroup::UncertainHeld;
     return OutcomeGroup::AnsweredNoMusic;
 }
@@ -58,10 +59,25 @@ Result<OutcomeTally> tallyOutcomes(const std::vector<std::string>& planned, cons
         t.units[g].push_back(n);
         if (it == byName.end()) continue;
         if (it->second->mock) t.mockUnits.push_back(n);
+        for (const auto& before : it->second->earlier)
+            if (classifyUnitOutcome(before) == OutcomeGroup::UncertainHeld) t.heldFailures.push_back({n, before.response.failure.kind, before.response.failure.code});
         if (g == OutcomeGroup::UncertainHeld) t.heldFailures.push_back({n, it->second->response.failure.kind, it->second->response.failure.code});
     }
     t.keptShare = static_cast<double>(t.counts[OutcomeGroup::MusicKept]) / t.denominator;
     return t;
+}
+
+std::string outcomeSummary(const OutcomeTally& t, const std::string& one, const std::string& many) {
+    const auto kept = t.counts.find(OutcomeGroup::MusicKept);
+    const std::size_t held = t.heldFailures.size();
+    return std::to_string(t.denominator) + " " + (t.denominator == 1 ? one : many) + " planned, " + std::to_string(kept == t.counts.end() ? 0 : kept->second) + " kept, " +
+           std::to_string(held) + (held == 1 ? " earlier or last request" : " earlier or last requests") + " may have been charged.";
+}
+
+std::string keptShareText(const OutcomeTally& t) {
+    const auto kept = t.counts.find(OutcomeGroup::MusicKept);
+    return std::to_string(kept == t.counts.end() ? 0 : kept->second) + " of " + std::to_string(t.denominator) + " kept" +
+           (t.mockUnits.empty() ? std::string() : ", " + std::to_string(t.mockUnits.size()) + " of them mock");
 }
 
 }  // namespace mg::ai
