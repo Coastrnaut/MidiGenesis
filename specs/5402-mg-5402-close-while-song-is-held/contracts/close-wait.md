@@ -1,0 +1,31 @@
+# Contract: the shared wait of a close
+
+## `ws::WriteWait` (Qt-free)
+
+- `left()`: milliseconds that the next write may wait, 0 or more.
+- `waited(ms)`: adds a wait. A negative value is ignored.
+- `renew()`: nothing is spent any more.
+
+## `ws::WorkspaceStore`
+
+- `shareWriteWait(WriteWait*)` gives the store the object, or takes it away with null; it returns the one before. `ws::SharedWriteWait` does both for one block.
+- `write()` with an object: waits at most the smaller of the store's own waiting time and `left()`, adds the real wait, and answers `ws.store.busy` as before. With `left()` 0 it still tries once.
+- `write()` without one: as before.
+- Reading, committing and everything after the lock is taken: as before.
+- A store that wraps another one hands the object on (`HealthGuardedStore`).
+
+## The window's close
+
+1. A close starts with a fresh `WriteWait` of 5000 ms.
+2. These steps use it: an unsaved answer of an AI action window, the unsaved answers and rejections of the composer session, the view, `StudioDocument::shutdown`.
+3. It is renewed when a question has been answered, and before each Retry save.
+4. While the window closes, the automatic saves (checkpoint timer, waiting edits stored on the window's thread, view timer) wait 250 ms at most.
+5. Everything else that writes while a question is open waits as usual.
+
+## `SessionService::recoverAfterRestart`
+
+With nothing to move it returns the same report as before, without a write transaction.
+
+## For tests
+
+`SqliteWorkspaceStore::watchWritesForTest(f)`: `f(allowedMs, began)` after each attempt to take the write lock.
