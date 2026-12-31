@@ -24,4 +24,4 @@ The conflicts with branch B could not be checked (CODE).
 - REASON: the sentence of Merge from branch for the same reason.
 
 Window `promoteDialog`: `promoteAbout` (the candidate; after a change of the branch also "Branch B changed since this list was made. This is
-the new list."), `promoteChanges` (the text above, read-only), buttons `promoteAsAlternative`, `promoteIntoBranch` and Cancel (default).
+the new list.", or after the person's own edits "Your own unsaved changes were saved first, so branch B has a new version. This is the new list."), `promoteChanges` (the text above, read-only), buttons `promoteAsAlternative`, `promoteIntoBranch` and Cancel (default).

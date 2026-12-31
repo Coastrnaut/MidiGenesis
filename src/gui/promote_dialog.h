@@ -19,7 +19,8 @@ PromotionList promotionList(ws::WorkspaceService& song, const QString& revision,
 class PromoteDialog : public QDialog {
     Q_OBJECT
 public:
-    PromoteDialog(const QString& candidate, const QString& changes, const QString& branchThatChanged, QWidget* parent = nullptr);
+    // `whyAgain`: why this list follows another one; empty for the first.
+    PromoteDialog(const QString& candidate, const QString& changes, const QString& whyAgain, QWidget* parent = nullptr);
     // "alternative", "stage" or empty (nothing chosen).
     const QString& choice() const { return choice_; }
 

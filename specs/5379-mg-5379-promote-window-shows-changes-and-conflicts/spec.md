@@ -62,7 +62,8 @@ Another program changes the active branch while the person reads.
 
 ### Edge Cases
 
-- The person's own edits aren't stored yet: they are stored after the choice, as today; the branch then has a newer version, so the list is made again.
+- The person's own edits aren't stored yet: they are stored after the choice, as today; the branch then has a newer version, so the list is made again and says why. After Cancel
+  the window says that these edits were saved and nothing else was changed.
 - The candidate is the last of several versions of a draft: the list has the changes of all of them, because the promotion takes them all.
 - An older program took only a part of the draft and didn't record what it left out: the list says that it may be incomplete.
 - The versions can't be read: the window says why there is no list; the promotion's own checks stay.
@@ -79,7 +80,7 @@ Another program changes the active branch while the person reads.
 - **FR-002**: It MUST show every conflict with the active branch by item, place and reason. These MUST be the conflicts of the promotion's own preparation, not of a second rule (AC-1, AC-2).
 - **FR-003**: Conflicts that could not be checked MUST be said with their code, never as none (AC-3).
 - **FR-004**: Enter and Esc MUST promote and store nothing, whatever has the focus (AC-4).
-- **FR-005**: A promotion into the branch MUST be stored only when the shown list was made for the branch's current version; otherwise the list is made and shown again first. The question of MG-5350 stays (AC-5).
+- **FR-005**: A promotion into the branch MUST be stored only when the shown list was made for the branch's current version; otherwise the list is made and shown again first. The question of MG-5350 stays (AC-5). When the branch is newer only because the person's own unsaved edits were stored, the new list and the message after Cancel MUST say just that.
 - **FR-006**: The list MUST scroll and be readable by keyboard and assistive technology (AC-6).
 - **FR-007**: The reasons MUST have the words of Merge from branch, so that one reason is never said in two ways.
 

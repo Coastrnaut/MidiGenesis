@@ -29,13 +29,13 @@ PromotionList promotionList(ws::WorkspaceService& song, const QString& revision,
     return list;
 }
 
-PromoteDialog::PromoteDialog(const QString& candidate, const QString& changes, const QString& branchThatChanged, QWidget* parent) : QDialog(parent) {
+PromoteDialog::PromoteDialog(const QString& candidate, const QString& changes, const QString& whyAgain, QWidget* parent) : QDialog(parent) {
     setObjectName("promoteDialog");
     setWindowTitle(tr("Promote candidate"));
     setAccessibleName(tr("Promote candidate"));
     auto* lay = new QVBoxLayout(this);
     QString head = candidate;
-    if (!branchThatChanged.isEmpty()) head += "\n\n" + tr("Branch %1 changed since this list was made. This is the new list.").arg(branchThatChanged);
+    if (!whyAgain.isEmpty()) head += "\n\n" + whyAgain;
     auto* about = new QLabel(head, this);
     about->setObjectName("promoteAbout");
     about->setTextFormat(Qt::PlainText);

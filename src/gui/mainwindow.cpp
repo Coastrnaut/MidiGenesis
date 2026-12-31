@@ -4193,16 +4193,22 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
     const auto chosen = entries.at(index);
     QString how = mode;
     ws::RevisionId listedFor;  // MG-5379: the version of the branch that the shown list of changes and conflicts was made for
-    const auto askHow = [&](bool branchChanged) {
+    // The person's own unsaved edits are stored after the choice (or by the autosave while the list is open): that is said, too.
+    const bool ownEdits = doc_->displayToken() != doc_->committedRevisionToken();
+    const ws::RevisionId shownFirst = shownVersion(*doc_->bridge()).id;
+    const auto ownEditsStored = [&] { return ownEdits && shownVersion(*doc_->bridge()).id != shownFirst; };
+    const auto askHow = [&](const QString& whyAgain) {
         const PromotionList list = promotionList(*doc_->workspaceService(), chosen.revision, chosen.hash,
                                                  QString::fromStdString(doc_->bridge()->branchId().str()), doc_->activeBranch());
         listedFor = list.branchVersion;
-        PromoteDialog dialog(chosen.text, list.text, branchChanged ? doc_->activeBranch() : QString(), this);
+        PromoteDialog dialog(chosen.text, list.text, whyAgain, this);
         dialog.exec();
-        if (dialog.choice().isEmpty()) statusBar()->showMessage(tr("Not promoted. Nothing was changed."));
+        if (dialog.choice().isEmpty())
+            statusBar()->showMessage(ownEditsStored() ? tr("Not promoted. Your own unsaved changes were saved as a new version; nothing else was changed.")
+                                                      : tr("Not promoted. Nothing was changed."));
         return dialog.choice();
     };
-    if (how.isEmpty()) how = askHow(false);
+    if (how.isEmpty()) how = askHow(QString());
     if (how.isEmpty()) return false;
     QString why;
     const auto keepAsAlternative = [&] {
@@ -4235,7 +4241,10 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
             return false;
         }
         if (mode.isEmpty() && staged->merge.currentRevision != listedFor) {  // MG-5379: a newer version than the person's list is for
-            how = askHow(true);
+            const bool mine = ownEditsStored() && doc_->activeBranchIsAt(shownVersion(*doc_->bridge()).id);
+            how = askHow((mine ? tr("Your own unsaved changes were saved first, so branch %1 has a new version. This is the new list.")
+                               : tr("Branch %1 changed since this list was made. This is the new list."))
+                             .arg(doc_->activeBranch()));
             if (how.isEmpty()) return false;
             if (how == "alternative") return keepAsAlternative();
             ask = true;
