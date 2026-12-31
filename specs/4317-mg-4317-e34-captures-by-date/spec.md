@@ -154,7 +154,7 @@ A researcher sees all 240 cases tried again with track names shared, the 40 incl
 
 - The new captures were made on 2026-12-30 offline with the program of fa8b25def2, twice with identical results (the maker's
   word; the comparison with the program of today, FR-004, is the proof).
-- FR-012 is met by the extended test tier, which the release checklist demands before every release candidate
+- FR-012 is met by the extended test tier. The release checklist demands it before the rc.2 tag and three earlier steps; a later candidate needs the same
   (docs/lab/engineering/release/release-readiness-gate.md). The test is in that tier, so the gate and the usual test runs leave it out. CI can't be
   relied on for it: the Linux run leaves the tier out, and the Windows run has it only when no recorded test times are there (read in the runs on
   a14ae37733 and cd0451833d). The lead can change that without this feature.
