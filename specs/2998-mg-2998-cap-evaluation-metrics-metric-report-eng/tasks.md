@@ -54,4 +54,8 @@ One feature, about 2.5 h, no split. GUI coverage view: a separate studio window 
 - [ ] T016 Run the feature and regression regexes in a build (feature regex now `^backlog\.mg_2998\.`). Way in: `studio metrics batch --coverage`.
   No golden changes; generated lists to renew: none (the catalogue text of `--coverage` stays).
 
+- [ ] T017 The report is taken back when the table's save fails, also after both places were found free (backlog.mg_2998.fr004_take_back,
+  tests/cli/studio/metrics_batch/coverage_take_back_check.cpp). B11 of T012 is refused before anything is written, so it doesn't reach that
+  line. Wrong programs it catches: no take-back; the table written first; a take-back that removes a report which replaced an older one. Written, not built.
+
 First run 2026-12-31 (logs C:/GIT/MidiGenesis-tmp/group-logs/g4p1/): test-1.log showed two red lines of B11: the test's own file names existed from an earlier step. Fixed in the test; test-2.log green.
