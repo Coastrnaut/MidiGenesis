@@ -1,4 +1,4 @@
-// MG-4724 program reading v2 (specs/4724-mg-4724-program-roles-v2): the import reads each part's program from the whole file
+// MG-4724 program reading v2 (specs/4724-mg-4724-import-program-in-force): the import reads each part's program from the whole file
 // (the program in force at the part's own first note) when the caller asks for program_v2; program_v1 and names_v2 read as
 // before, byte for byte.
 //   pin        prints today's SHA-256 values (exported MIDI, whole import report with every part) per planted file under

@@ -68,7 +68,7 @@ struct OpenOptions {
     // MG-4177: ImportOptions::roleReading. NamesV2 only for the studio window's own import; the bass by register then
     // leaves the parts whose role came from their name, and those named for drums off channel 10, alone. MG-4724: ProgramV2
     // only where a caller names it (`midigenesis analyze` and `midigenesis_ws import` with --role-reading program_v2); the
-    // bass-by-register line then names the rule (specs/4724-mg-4724-program-roles-v2/contracts/role-reading-v2.md).
+    // bass-by-register line then names the rule (specs/4724-mg-4724-import-program-in-force/contracts/role-reading-v2.md).
     RoleReading roleReading = RoleReading::ProgramV1;
 };
 

@@ -257,7 +257,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& report);
 // ("names_v2", only the person's own import in the studio window): the role its file track name says, else as ProgramV1;
 // on channel 10 only a name that says drums or percussion counts, and such a name counts only there. The contract lists
 // every reader and its reading.
-// MG-4724 (specs/4724-mg-4724-program-roles-v2/contracts/role-reading-v2.md): ProgramV2 ("program_v2", only where a caller
+// MG-4724 (specs/4724-mg-4724-import-program-in-force/contracts/role-reading-v2.md): ProgramV2 ("program_v2", only where a caller
 // names it): each part with notes, not on channel 10, takes the program in force at its own first note (the last program
 // change on its channel in its own file track at or before that tick, else the last one on its port and channel in any
 // file track in merged order); a part without notes whose program reads as bass is other. ProgramV1 is unchanged.

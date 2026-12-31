@@ -1,5 +1,5 @@
 # MG-4724 cli.role_reading_flag: `--role-reading program_v1|program_v2` on `midigenesis analyze` and
-# `midigenesis_ws import` (specs/4724-mg-4724-program-roles-v2/contracts/role-reading-v2.md). File: cause (a) of
+# `midigenesis_ws import` (specs/4724-mg-4724-import-program-in-force/contracts/role-reading-v2.md). File: cause (a) of
 # program_v2_check (a bass track that sets program 33 at tick 240 before its first note at 480), made by the test writer.
 #   - analyze: without the flag the register note appears with today's text; with program_v2 it does not;
 #   - names_v2 and any other value exit with the usage code and the contract message, on both commands;
