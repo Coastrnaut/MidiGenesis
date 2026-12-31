@@ -25836,7 +25836,7 @@ Output schema (`result`):
       "type": "object"
     },
     "layers": {
-      "description": "MG-3335, --what layers: mg.smf.layers/1 with layer_outcome (identical, metadata_only, structure_only, sounding), bytes_identical and per layer heard, count and changes",
+      "description": "MG-3335, --what layers: mg.smf.layers/1 with layer_outcome (identical, metadata_only, structure_only, order_unknown, sounding), bytes_identical and per layer heard, count and changes",
       "type": "object"
     },
     "lost": {

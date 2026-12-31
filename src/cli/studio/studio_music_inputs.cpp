@@ -607,7 +607,7 @@ void addMusicInputCommands(Registry& r) {
                     "lost": {"type": "integer"}, "added": {"type": "integer"}, "diffs": {"type": "array", "items": {"type": "object"}}, "f1": {"type": "object"},
                     "tempo_identical": {"type": "boolean"}, "metre_identical": {"type": "boolean"}, "reported": {"type": "array", "items": {"type": "object"}}, "unreported": {"type": "array", "items": {"type": "object"}},
                     "drop_items": {"type": "integer"}, "target": {"type": "string"}, "out_of_scope_changes": {"type": "integer"}, "in_scope_changes": {"type": "integer"},
-                    "layers": {"type": "object", "description": "MG-3335, --what layers: mg.smf.layers/1 with layer_outcome (identical, metadata_only, structure_only, sounding), bytes_identical and per layer heard, count and changes"},
+                    "layers": {"type": "object", "description": "MG-3335, --what layers: mg.smf.layers/1 with layer_outcome (identical, metadata_only, structure_only, order_unknown, sounding), bytes_identical and per layer heard, count and changes"},
                     "events": {"type": "array", "description": "MG-3334, --events: id (smf.diff.note_lost, note_added, note_length, note_velocity), track, channel, pitch, tick, bar, beat, offset, exact, a, b", "items": {"type": "object"}}}})",
                 {"identical", "different"},
                 {{{"studio", "smf", "diff", "--a", "{outdir}/a.mid", "--json"}, 2, "--b is required"},
