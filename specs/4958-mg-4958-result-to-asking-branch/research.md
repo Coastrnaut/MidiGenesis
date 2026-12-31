@@ -33,6 +33,13 @@ Read in the code of 6b36a4bd50; nothing was run for this.
 - **Alternatives considered**: a question before Prepare: it would make the person choose between two paid answers for no reason.
   Leaving the answer in place and refusing Prepare: the person could not work on the branch in front.
 
+## R3b. When an answer with nothing to apply counts as seen (closeout reading, 12-31)
+
+- **Decision**: once the tab shows it, not when it arrives. A decline or a plain answer that is laid aside at once keeps its unused file.
+- **Rationale**: it was paid, and nobody has read it. Marked at the arrival, it was not offered again after a restart.
+- **Alternatives considered**: showing it over the waiting answer of the branch in front: the person would have to switch away and
+  back to reach the answer of the branch they see.
+
 ## R4. A stored answer after a restart
 
 - **Decision**: MG-5284 compares the answer's branch with the tab's branch already. With the right branch in the tab its rule is

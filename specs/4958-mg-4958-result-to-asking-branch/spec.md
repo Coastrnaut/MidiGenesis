@@ -114,6 +114,12 @@ A person asks on "idea" and switches to the main line, or closes the program, be
    answer is there and Apply works. The answer for the main line waits for the main line in the same way.
 7. **Given** scenario 6 and an answer whose only copy is in the tab, **When** the person closes the window, **Then** the tab asks
    first, as it does for the answer on the screen.
+8. **Given** scenario 6, **When** "idea" goes while its answer waits, **Then** the answer comes back once its place in the tab is free
+   after a Cancel or a switch; it can be shown, copied, saved and deleted, Apply is off, and the tab says that the song no longer has
+   that branch.
+9. **Given** an answer waits for "idea" and the person asks a question on the main line, **When** they switch to "idea" before the
+   reply comes and the program ends, **Then** the reply is offered when the song is opened again; **When** they go back to the
+   main line instead and see it, **Then** it isn't offered again.
 
 ---
 
@@ -154,7 +160,12 @@ A person on "idea" starts a session from a plan. Today the field "Branch" says m
 ### Edge Cases
 
 - A question of the tab is open and the person switches: the question goes, nothing is sent, and a new Prepare is needed.
-- A decline or a plain answer to a question is shown whatever branch is in front; it never changes a song.
+- A decline or a plain answer to a question never changes a song. It is shown whatever branch is in front, unless an answer waits for
+  the branch in front: then that one is shown, and the plain answer waits for its own branch. It is offered again, also after a
+  restart, until it was seen.
+- After a restart two unused answers wait, one for each of two branches: one is shown, first one that can be applied to the branch in
+  front. Once it was applied, put aside or deleted, the next one is shown without another restart. After Delete of an answer that can
+  be applied, its result has to be closed with Cancel first. A mere switch of branch doesn't show the second one.
 - An answer that was asked on another branch is judged "older version" against its own branch, not the one in front.
 - Two branches with the same music: a switch still ends a prepared text.
 - A second window shows the same song, read-only, and another branch: each window names its own branch, and the text prepared in the
@@ -185,8 +196,11 @@ A person on "idea" starts a session from a plan. Today the field "Branch" says m
 - **FR-011**: A request on one branch MUST leave the result or stored answer that waits for another branch as it is: its kept
   candidate, its file and its record, with no outcome recorded for it. One line per such answer MUST name its branch. When that
   branch is in front and no request runs, the answer MUST be shown again and FR-005 holds. When the branch is gone, the answer
-  comes back once its place in the tab is free after a Cancel or a switch.
+  comes back once its place in the tab is free after a Cancel or a switch. An answer that was laid aside before it was shown MUST be
+  offered again until it was seen, also a decline and an answer to a question.
 - **FR-012**: When another branch comes in front while Send asks the person something, nothing MUST be sent, whatever the reply.
+- **FR-013**: When a stored answer that was offered after a restart was applied, put aside or deleted, the tab MUST show the next
+  unused stored answer of the song, after the sentence that says what became of the first. FR-004 to FR-006 hold for it too.
 
 ### Key Entities
 
