@@ -498,7 +498,8 @@ private slots:
         QVERIFY(!ex.ok() && ex.error().code == "ws.restore.exists");
         QVERIFY(QDir(existing).isEmpty());
         // A file that is not a song does not open; nothing is made.
-        const QString junk = tmp_.filePath(QStringLiteral("junk.db"));
+        QVERIFY(QDir().mkpath(tmp_.filePath(QStringLiteral("junk"))));  // in a folder of its own: a target may not lie beside the source
+        const QString junk = tmp_.filePath(QStringLiteral("junk/junk.db"));
         {
             QFile f(junk);
             QVERIFY(f.open(QIODevice::WriteOnly));
