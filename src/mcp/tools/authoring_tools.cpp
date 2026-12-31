@@ -16,6 +16,7 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/workbench.h"
@@ -131,6 +132,8 @@ ToolOutcome compileSession(const Json& a, ToolContext& ctx, const std::string& s
         if (const auto st = orch::checkLocksBeforeSaving(*base, *compiled.composition, orch::ControllerSource::PlanOnly); !st.ok())  // MG-3558
             return fail("mcp.compile.locked", lockRefusal(clip(st.error().message)));
     }
+    // MG-4820: read before a new candidate or project can move what `base` points to.
+    const std::string droppedWords = base ? midi::droppedWordsText(midi::fittedWordsText(*base), "the opened project") : std::string();
     bool sessionProject = false;
     if (pid.empty()) {
         auto pe = ctx.workspace->createSessionProject(sid, parsed.document->title.value_or(""));
@@ -163,7 +166,7 @@ ToolOutcome compileSession(const Json& a, ToolContext& ctx, const std::string& s
     r["sections"] = Json(sections);
     r["notes"] = Json(notes);
     r["warnings"] = Json(warnings(compiled.diagnostics));
-    addHeard(r, compiled.diagnostics);
+    addHeard(r, compiled.diagnostics, droppedWords);
     noteEngineSwaps(r, mgl::engineSwaps(compiled));
     r["project_changed"] = Json(false);
     for (const auto& [key, value] : reports.asObject()) r[key] = value;
@@ -202,7 +205,7 @@ ToolOutcome compileSong(const Json& a, ToolContext& ctx, const std::string& sour
     r["base_revision"] = Json(base);
     r["approval"] = Json("pending");
     r["warnings"] = Json(warnings(loaded.diagnostics));
-    addHeard(r, loaded.diagnostics);
+    addHeard(r, loaded.diagnostics, midi::droppedWordsText(midi::fittedWordsText(head->envelope.score), "the version it was made from"));  // MG-4820
     noteEngineSwaps(r, loaded.engineSwaps);
     addSongReports(r, *loaded.composition, {});
     r["note"] = Json("stored as a candidate on a draft branch; only the person can approve it in the studio; song.export returns it once approved");
