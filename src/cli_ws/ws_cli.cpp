@@ -991,10 +991,12 @@ int cmdExport(Ctx& c, const Args& a) {
     snap->envelope.score = withPresentPrivateMarks(std::move(snap->envelope.score), marks);
     const Composition& score = snap->envelope.score;
 
-    // MG-4868: a part from the second MIDI port of its source file would share a channel with a part of the first port in one
-    // file, so such a song goes through the channel plan of `midigenesis export`: one file per port, or a refusal.
+    // MG-4868: in one file, parts from different MIDI ports of the source file would share a channel, so such a song goes through
+    // the channel plan of `midigenesis export`: one file per port, or a refusal. Parts that all come from one port need no plan.
+    std::set<int> sourcePorts;
+    for (const Track& t : score.tracks) sourcePorts.insert(t.sourcePort > 0 && t.channel == t.sourceChannel ? t.sourcePort : 0);
     std::vector<exporter::PlannedFile> portFiles;
-    if (format == "mid" && std::any_of(score.tracks.begin(), score.tracks.end(), [](const Track& t) { return t.sourcePort > 0 && t.channel == t.sourceChannel; })) {
+    if (format == "mid" && sourcePorts.size() > 1) {
         exporter::PlannedExportOptions po;
         po.ports = static_cast<int>(ports);
         auto planned = exporter::exportMidiPlanned(score, pathToUtf8(target), po);

@@ -33,7 +33,7 @@ Answered by the lead or, where marked, by the author with a documented default; 
   change. Stored songs keep their bytes. A song that was imported earlier has lost the order and needs a new import.
 - Q: Who reads the sounds of the whole file? → A: The person's own import and export. Analysis, scoring, charts and checks read as before, so
   the readings `program_v1` and `names_v2` of MG-4724 stay byte for byte.
-- Q: When does `midigenesis_ws export` use the channel plan? → A: Only when a part comes from the second port. A refusal names
+- Q: When does `midigenesis_ws export` use the channel plan? → A: Only when the parts come from more than one MIDI port. A refusal names
   `--ports 2` and writes nothing. Every other song is written as today.
 - Q: Which import commands are "the person's own"? (author) → A: `midigenesis_ws import`, `midigenesis_ws reimport`, the re-import as a draft,
   the import of the studio window and `midigenesis export`. `studio` commands that read a MIDI file (`--input`, `--song`) keep today's reading, since recorded
@@ -42,7 +42,8 @@ Answered by the lead or, where marked, by the author with a documented default; 
   the role it gets today, by its name or its own program.
 - Q: What wins when a part and a set-up track both name a sound at tick 0? (author) → A: The part's own.
 - Q: What does `midigenesis_ws export` do when all parts come from the second port, or the second of two files cannot be written? (author) →
-  A: The first is decided by the channel plan, as in `midigenesis export`. In the second case neither file is replaced.
+  A: Parts that all come from one port share no channel with another port, so one file is enough (lead's ruling; `midigenesis export`
+  keeps asking for `--ports 2` there). In the second case neither file is replaced.
 - Q: What happens to a program for a channel on which nothing plays? (author) → A: It is not kept, and one line names the channels.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -126,7 +127,7 @@ writes them.
    `-port2.mid`, both are named in the output and in `--json`, and each part has its channel and program from the source file.
 3. **Given** one of the two files exists, **When** the command runs without `--overwrite`, **Then** it refuses and writes neither. When one of
    them cannot be written, neither is replaced.
-4. **Given** a song without a part from the second port, **When** it is exported with or without `--ports 2`, **Then** one file with today's
+4. **Given** a song whose parts all come from one port, the first or the second, **When** it is exported with or without `--ports 2`, **Then** one file with today's
    bytes is written under the given name.
 
 ### Edge Cases
@@ -157,7 +158,7 @@ writes them.
   byte.
 - **FR-008**: When a bank select stands before a program change of the same tick after tick 0, the program MUST keep the order of both, before
   the other controllers of that tick. In every other case the order MUST be today's.
-- **FR-009**: `midigenesis_ws export` MUST use the channel plan of `midigenesis export` when a part comes from the second port, and MUST write
+- **FR-009**: `midigenesis_ws export` MUST use the channel plan of `midigenesis export` when the parts come from more than one MIDI port, and MUST write
   every other song as today.
 - **FR-010**: `midigenesis_ws export` MUST accept `--ports N` (1 to 32) for MIDI. Without enough ports it MUST refuse, name the way out, and
   write nothing.

@@ -7,8 +7,8 @@
 ## Summary
 
 The import collects the sounds of the whole file in its report when the caller asks for it, and `completeOpenedSong` gives them to the parts.
-`Track::sortEvents` keeps a bank select before its program change. `midigenesis_ws export` asks the channel plan when a part comes from the
-second port.
+`Track::sortEvents` keeps a bank select before its program change. `midigenesis_ws export` asks the channel plan when the parts come from
+more than one port.
 
 ## Technical Context
 

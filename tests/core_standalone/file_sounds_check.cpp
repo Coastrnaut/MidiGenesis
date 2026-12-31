@@ -110,6 +110,7 @@ midi::SmfFile portsFile() {
         }
     return fileOf(std::move(tracks));
 }
+midi::SmfFile secondPortFile() { return fileOf({track("Song", 0, {}), track("Alpha", 1, {program(0, 1, 7)}, 1), track("Beta", 1, {program(0, 2, 8)}, 2)}); }
 midi::SmfFile namedFile() { return fileOf({track("Song", 0, {}), track("Bass", 0, {}, 1), track("Choir", 0, {}, 2)}); }
 
 bool sameRoles(const Composition& a, const Composition& b) {
@@ -273,7 +274,8 @@ int tracked(const std::vector<std::string>& folders) {
 
 int write(const std::string& folder) {
     const std::map<std::string, midi::SmfFile> made = {{"setup", setupFile()}, {"shared", sharedFile()}, {"lone", loneFile()},
-                                                       {"bank", bankFile()},   {"ports", portsFile()},   {"named", namedFile()}};
+                                                       {"bank", bankFile()},   {"ports", portsFile()},   {"named", namedFile()},
+                                                       {"second", secondPortFile()}};
     for (const auto& [name, file] : made) FS_CHECK(midi::writeFileAtomic(folder + "/" + name + ".mid", midi::writeSmf(file)).ok());
     return 0;
 }

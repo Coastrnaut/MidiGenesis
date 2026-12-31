@@ -114,6 +114,11 @@ if(NOT rc EQUAL 0 OR EXISTS "${WORK}/setup-two-port1.mid")
     fail("--ports 2 changed the file of a song with one port")
 endif()
 
+# All parts on the second port: nothing collides, so one file is enough.
+ok("${WS}" import second.mid --into second)
+ok("${WS}" export second --out second-ws.mid)
+sounds(second-ws.mid "0:c1:P7;0:c2:P8")
+
 foreach(_n 0 33 2,5 x)
     run("${WS}" export ports --out bad.mid --ports ${_n})
     if(NOT rc EQUAL 2 OR NOT "${out}${err}" MATCHES "--ports" OR EXISTS "${WORK}/bad.mid" OR EXISTS "${WORK}/bad-port1.mid")

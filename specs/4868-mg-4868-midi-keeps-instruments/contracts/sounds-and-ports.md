@@ -19,8 +19,8 @@ by kind. Otherwise program, controllers, pitch bend, channel pressure, poly pres
 
 | Song | `--ports` | Result |
 |---|---|---|
-| no part from the second port | any | FILE.mid, bytes as before |
-| a part from the second port, plan fits N ports | N | one port: FILE.mid; more: FILE-port1.mid ... |
-| a part from the second port, plan needs M > N | N (default 1) | exit 6, `export.channels.needs_ports`, names `--ports M`, nothing written |
+| all parts from one port | any | FILE.mid, bytes as before |
+| parts from several ports, plan fits N ports | N | one port: FILE.mid; more: FILE-port1.mid ... |
+| parts from several ports, plan needs M > N | N (default 1) | exit 6, `export.channels.needs_ports`, names `--ports M`, nothing written |
 
 `--json` has `files` (name, bytes) when the plan was used. `--ports` with another format or outside 1 to 32: exit 2.

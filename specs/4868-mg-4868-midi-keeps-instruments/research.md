@@ -12,7 +12,7 @@
   MIDI file (588) and no stored song has a bank select and a program in one tick after 0.
   **Alternatives**: a position number for each control event (changes the stored form); a repair in the exporter (it can't know the order
   any more).
-- **Decision**: the channel plan only for songs with a part from the second port.
+- **Decision**: the channel plan only for songs with parts from more than one port.
   **Rationale**: the lead's ruling; the plan could move parts of other songs, and their bytes must stay.
   **Alternatives**: the plan for every song, as `midigenesis export` does.
 - **Decision**: a re-import reads the song's own export with `readLegacyMidiBytes`.
