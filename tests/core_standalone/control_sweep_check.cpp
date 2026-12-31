@@ -19,8 +19,9 @@ using namespace mg;
 using namespace mg::orch;
 using Names = std::vector<std::string>;
 
-// The verdicts found by the first run of the full design, "control/preset" -> verdict. Empty until that run: the case then
-// prints what it found and fails. A verdict other than responsive goes to research with the report; the design, the presets and
+// The verdicts of the full design, "control/preset" -> verdict. Empty until the first run: the case then prints what it found and
+// fails. An entry is written only with one sentence beside it that says why the control moves the number of notes in this preset, or
+// why not, read from its engines and songs and not from the printed verdict (tasks.md T005). A verdict other than responsive goes to research with the report; the design, the presets and
 // the 0.8 are not changed to improve it.
 const std::map<std::string, std::string> kFound{};
 
@@ -209,7 +210,7 @@ int full_design() {  // AC-1 (P-E-0158) and AC-2 (RR19-0025): both controls, 5 s
     CHECK(j["not_swept"].asArray()[0]["reason"].asString() == "not swept: it acts as steps");
     const std::string text = j["text"].asString();
     CHECK(text.find("complex ") == std::string::npos && text.find("better") == std::string::npos);
-    if (kFound.empty()) std::fprintf(stderr, "no verdicts are pinned yet: write the six lines above into kFound\n");
+    if (kFound.empty()) std::fprintf(stderr, "no verdicts are pinned yet: read why each preset behaves so before writing it into kFound (tasks.md T005)\n");
     CHECK(found == kFound);
     return 0;
 }

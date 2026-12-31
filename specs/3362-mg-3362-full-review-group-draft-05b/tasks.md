@@ -36,8 +36,11 @@ velocity as the target, one verdict over 24 cells, tempo and metre at the first 
     target moves, the shuffled scoring is responsive in no preset, and the six verdicts equal the pinned ones;
   - `verdict_rules`, `verdict_per_preset`, `target_and_loudness`: the rules on written numbers;
   - `repeat`: two runs with 2 seeds and 1 preset give equal bytes.
-- [ ] T005 [US1] After the first run of `full_design`, write the six verdicts it prints into `kFound`. Any verdict other than
-  `responsive` goes to research with the report and into the ledger note.
+- [ ] T005 [US1] After the first run of `full_design`, read each of the six pairs of control and preset before pinning it: which
+  engines of the preset react to section energy, in which bars notes come or go between the settings, and why the count does or
+  does not follow the control. Only then write the verdict into `kFound`, with that reading in one sentence beside it. The printed
+  verdict alone is no reason to pin it: a verdict that the reading does not explain stays unpinned and goes to research. Any
+  verdict other than `responsive` goes to research with the report and the reading, and into the ledger note.
 
 ## Phase 3: User Story 2 - inert and leaking controls are caught (P1)
 
