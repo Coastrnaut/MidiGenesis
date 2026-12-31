@@ -10,6 +10,18 @@
 as a file and listed with its sha256 in the run's songs index. Today `mg_evidence` doesn't look whether the row was written, so on a full disk a run ends as finished with a song that nobody finds in the index.
 `real_validation` stops, but names only the index file. Two sentences of MG-3154 (research, 2026-12-25) moved here, because MG-3154 changes no program.
 
+## Clarifications
+
+### Session 2026-12-30
+
+Answered by the building agent with the default that is easiest to change back; no person was asked.
+
+- Q: How does an evidence run end, as a refusal or as a technical failure? → A: As a technical failure (not run, exit 5), the way a missing key of a studio answer already ends it. An analysis can't catch it by accident.
+- Q: Does the run go on with the other songs and report all of them at the end? → A: No. It ends at the first one. A disk that is full stays full, and the first name is enough to look.
+- Q: Is the cut-off row taken out again? → A: No. Nothing of a run's folder is rewritten. The run is not run, so nobody reads its index as complete.
+- Q: Which name does the message give when plan and project belong to the song? → A: The song file's place in the songs folder, as in the index. The others stand beside it with the same name.
+- Q: Does `real_validation` mark the song as kept in its result when only the row is missing? → A: No, `song_kept` stays false as today. The message says that the file is there.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An evidence run says which song isn't listed (Priority: P1)
