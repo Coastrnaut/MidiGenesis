@@ -19,7 +19,7 @@ report); 2 usage; 3 io; 1 internal error only.
 2. Sealed paths (7, `spend_reconcile.forbidden_path`): any given path whose lower-cased text contains `holdout`,
    `bin-root`, `freeze` or `reserve-build`; no file is opened first.
    Then `--out` against the six inputs (7, `spend_reconcile.out_is_input`, naming the option): the same file under any
-   spelling or link, or a pair that the system can't tell apart. The hidden file `.<name>.tmp` beside `--out` is compared
+   spelling or link, a file with the same bytes, or a pair that the system can't tell apart. The hidden file `.<name>.tmp` beside `--out` is compared
    too. Nothing is written.
 3. Read inputs (3, `evidence.io.read`).
 4. Policy hash equals `--policy-sha256` (7, `spend.policy_unregistered`); policy, tariff, provider-total and manifest

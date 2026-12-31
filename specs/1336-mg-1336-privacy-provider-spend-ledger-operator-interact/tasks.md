@@ -87,7 +87,10 @@ MVP is US1 + US2 (the billing and the held difference); US3 and US4 complete the
 
 - [ ] T030 (2026-12-31) Refuse an `--out` that is one of the inputs per FR-001: another spelling, another letter case, a hard or
   symbolic link and the hidden file `.<name>.tmp` in tests/evidence/spend_reconcile/cli.cmake; planted fault: the refusal left
-  out. Red run of that test with a program from before it: 11 refusal cases fail, and eight of the inputs were replaced by the report.
+  out. Also a copy of each input under another name, on purpose (FR-001: a network share); planted fault: only the system's own
+  comparison used. Red runs of that test with a program from before the refusal (mg_evidence.exe, sha256 d917535c2a1f..., built
+  2026-12-30 23:34 at 0e8d70bf11): 11 refusal cases fail and eight of the inputs were replaced by the report
+  (red-MG-1336-out-is-input.log); with the copies 18 fail, and each of the six copies was replaced (red-MG-1336-out-is-copy.log).
 - [ ] T031 (2026-12-31) Test the rounding of FR-007 with `unit_micros` 10000 in tests/evidence/spend_reconcile/test_spend_reconcile.cpp:
   34354 gives 30000, 34999 gives 30000, 35000 gives 40000; planted fault: rounding left out. The code already rounded so.
 

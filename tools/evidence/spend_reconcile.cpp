@@ -540,13 +540,16 @@ std::string lower(std::string s) {
 }
 
 // FR-001: true when writing to `out` could change the existing file `input`, whatever name, letter case or link leads to it, and
-// also when the system can't tell. An input that isn't there is left to the reading below, which names it.
+// also when the system can't tell. Through a network share the system can call one file two; so a file with the same bytes counts as
+// the input too, and a copy of an input is refused on purpose. An input that isn't there is left to the reading below, which names it.
 bool mayBeSameFile(const fs::path& out, const fs::path& input) {
     std::error_code ec;
     const auto there = [&ec](const fs::path& p) { return fs::status(p, ec).type() != fs::file_type::not_found; };
     if (!there(out) || !there(input)) return false;
     const bool same = fs::equivalent(out, input, ec);
-    return ec || same;
+    if (ec || same) return true;
+    const auto old = readBytes(out), given = readBytes(input);
+    return !old || (given && *old == *given);
 }
 
 Outcome runReconcile(const Args& a) {
@@ -568,13 +571,13 @@ Outcome runReconcile(const Args& a) {
             if (low.find(bad) != std::string::npos)
                 refuse("spend_reconcile.forbidden_path", "--" + k + " path contains '" + bad + "'; nothing was opened");
     }
-    // --out is never one of the inputs: refused before anything is read or written. atomicWrite goes through .<name>.tmp.
+    // --out is never one of the inputs: refused before anything is written. atomicWrite goes through a hidden file beside it.
     const fs::path out = pathFromUtf8(paths["out"]);
-    const fs::path hidden = out.parent_path() / pathFromUtf8("." + pathToUtf8(out.filename()) + ".tmp");
+    const fs::path hidden = atomicTemp(out);
     for (const auto& k : fileOptions)
         if (const fs::path input = pathFromUtf8(paths[k]); k != "out" && (mayBeSameFile(out, input) || mayBeSameFile(hidden, input)))
             refuse("spend_reconcile.out_is_input",
-                   "--out would write over the --" + k + " file, or the system can't tell the two apart; nothing was written. Give --out another name");
+                   "--out would write over the --" + k + " file or a copy of it, or the system can't tell the two apart; nothing was written. Give --out another name");
     std::map<std::string, std::string> bytes;
     for (const auto& k : fileOptions) {
         if (k == "out") continue;
