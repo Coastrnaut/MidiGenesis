@@ -31,7 +31,7 @@
 
 ## Phase 5: Finish
 
-- [ ] T008 [P] Say it in docs/guides/ai-composer.md, and record the changed promise in specs/459-mg-459-session-controls/amendments/001.md
+- [x] T008 [P] (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34.md, sha256 dcea685408, read at fa8b25def2; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) Say it in docs/guides/ai-composer.md, and record the changed promise in specs/459-mg-459-session-controls/amendments/001.md
 - [X] T009 Adapt the text in tests/gui/test_session_controls_bar.cpp (own-3.log)
 - [X] T010 Run all `backlog.mg4405` cases green on a build with nothing left to do (own-3.log)
 - [X] T011 Make each planted fault of quickstart.md fail its case, and put the code back (plants-table.txt, plants-table-2.txt)
