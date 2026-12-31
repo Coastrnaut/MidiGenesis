@@ -21,11 +21,7 @@ namespace fac = mg::ai::factory;
 
 namespace {
 
-struct Attempt {
-    int cell = 0, number = 0;
-    std::optional<double> cost;
-    bool worst = false, fallback = false;
-};
+using Attempt = AttemptCost;
 
 std::optional<Json> loadJson(const fs::path& p) {
     auto t = platform::readLimited(p, std::size_t{64} << 20);
@@ -33,13 +29,6 @@ std::optional<Json> loadJson(const fs::path& p) {
     auto j = Json::parse(t.value());
     if (!j.ok()) return std::nullopt;
     return j.value();
-}
-
-void add(CostSum& sum, const Attempt& a) {
-    ++sum.attempts;
-    if (a.worst) ++sum.atWorst;
-    if (a.cost) sum.usdEq += *a.cost;
-    else ++sum.unknown;
 }
 
 int numberAfter(const std::string& name, std::size_t prefix) { return std::atoi(name.c_str() + std::min(prefix, name.size())); }
@@ -51,18 +40,30 @@ std::string money(double v) {
 }
 std::string counted(int n, const char* one, const char* many) { return std::to_string(n) + " " + (n == 1 ? one : many); }
 std::string bound(const CostSum& s) { return s.unknown > 0 ? "at least " : s.atWorst > 0 ? "at most " : ""; }
-std::string amount(const CostSum& s) {
-    std::string t = bound(s) + money(s.usdEq);
+
+}  // namespace
+
+void addCost(CostSum& sum, const AttemptCost& a) {
+    ++sum.attempts;
+    if (a.worst) ++sum.atWorst;
+    if (a.cost) sum.usdEq += *a.cost;
+    else ++sum.unknown;
+}
+CostSum costPerSong(CostSum total, int songs) {
+    if (songs > 0) total.usdEq /= static_cast<double>(songs);
+    return total;
+}
+std::string costFigure(const CostSum& s) { return bound(s) + money(s.usdEq); }
+std::string costText(const CostSum& s) {
+    std::string t = costFigure(s);
     if (s.unknown > 0) t += " (" + counted(s.unknown, "attempt", "attempts") + " with unknown cost)";
     else if (s.atWorst > 0) t += " (" + counted(s.atWorst, "attempt", "attempts") + " at the worst case)";
     return t;
 }
-Json sumJson(const CostSum& s) {
+Json costSumJson(const CostSum& s) {
     return Json(JsonObject{{"usd_eq", Json(s.usdEq)}, {"attempts", Json(s.attempts)}, {"at_most", Json(s.unknown == 0 && s.atWorst > 0)},
                            {"attempts_at_worst", Json(s.atWorst)}, {"at_least", Json(s.unknown > 0)}, {"attempts_unknown", Json(s.unknown)}});
 }
-
-}  // namespace
 
 Result<AcceptedCostReport> acceptedCosts(const fs::path& runDir, bool usePicks, std::int64_t now, const fac::Liveness& live) {
     using R = Result<AcceptedCostReport>;
@@ -128,19 +129,20 @@ Result<AcceptedCostReport> acceptedCosts(const fs::path& runDir, bool usePicks, 
     for (const int cell : picked) out.errors.push_back({cell, "factory.accepted_cost_pick_undelivered", "picked, but this run has no such song"});
     std::set<int> discarded;
     for (const auto& a : attempts) {
-        add(out.total, a);
-        if (a.fallback) add(out.fallbacks, a);
+        addCost(out.total, a);
+        if (a.fallback) addCost(out.fallbacks, a);
         if (const auto it = accepted.find(a.cell); it != accepted.end()) {
             auto& song = out.songs[it->second];
-            add(song.song, a);
+            addCost(song.song, a);
             song.acceptedAttempt = {};
-            add(song.acceptedAttempt, a);  // the last one stays
+            addCost(song.acceptedAttempt, a);  // the last one stays
         } else {
-            add(out.discards, a);
+            addCost(out.discards, a);
             discarded.insert(a.cell);
         }
     }
     out.discardedCells = static_cast<int>(discarded.size());
+    out.attempts = std::move(attempts);
     return R(std::move(out));
 }
 
@@ -148,19 +150,17 @@ Json acceptedCostJson(const AcceptedCostReport& r, const std::string& runName) {
     JsonArray songs, errors, joined;
     for (const auto& s : r.songs) {
         songs.push_back(Json(JsonObject{{"cell", Json(s.cell)}, {"title", Json(s.title)}, {"retries", Json(std::max(0, s.song.attempts - 1))},
-                                        {"song", sumJson(s.song)}, {"accepted_attempt", sumJson(s.acceptedAttempt)},
+                                        {"song", costSumJson(s.song)}, {"accepted_attempt", costSumJson(s.acceptedAttempt)},
                                         {"joined_not_accepted", Json(s.joinedNotAccepted)}}));
         if (s.joinedNotAccepted) joined.push_back(Json(s.cell));
     }
     for (const auto& e : r.errors) errors.push_back(Json(JsonObject{{"cell", Json(e.cell)}, {"code", Json(e.code)}, {"message", Json(e.message)}}));
-    Json discards = sumJson(r.discards);
+    Json discards = costSumJson(r.discards);
     discards["cells"] = Json(r.discardedCells);
-    CostSum each = r.total;
-    if (!r.songs.empty()) each.usdEq /= static_cast<double>(r.songs.size());
     return Json(JsonObject{{"schema", Json(kAcceptedCostSchema)}, {"run", Json(runName)}, {"unit", Json(kUsdEqLabel)}, {"mock", Json(r.mock)},
                            {"accepted_by", Json(r.picks ? "picks" : "delivered")}, {"still_going", Json(r.stillGoing)}, {"cells", Json(r.cells)},
-                           {"accepted", Json(static_cast<std::int64_t>(r.songs.size()))}, {"total", sumJson(r.total)}, {"discards", discards},
-                           {"fallbacks", sumJson(r.fallbacks)}, {"per_accepted_song", r.songs.empty() ? Json() : sumJson(each)},
+                           {"accepted", Json(static_cast<std::int64_t>(r.songs.size()))}, {"total", costSumJson(r.total)}, {"discards", discards},
+                           {"fallbacks", costSumJson(r.fallbacks)}, {"per_accepted_song", r.songs.empty() ? Json() : costSumJson(costPerSong(r.total, static_cast<int>(r.songs.size())))},
                            {"joined_not_accepted", Json(std::move(joined))}, {"songs", Json(std::move(songs))}, {"errors", Json(std::move(errors))}});
 }
 
@@ -172,18 +172,17 @@ std::string acceptedCostText(const AcceptedCostReport& r) {
     int joins = 0;
     for (const auto& s : r.songs) {
         t += "cell " + std::to_string(s.cell) + " attempts " + std::to_string(s.song.attempts) + " retries " + std::to_string(std::max(0, s.song.attempts - 1)) +
-             " song " + amount(s.song) + " accepted attempt " + amount(s.acceptedAttempt) + "  " + s.title + "\n";
+             " song " + costText(s.song) + " accepted attempt " + costText(s.acceptedAttempt) + "  " + s.title + "\n";
         if (!s.joinedNotAccepted) continue;
         ++joins;
         joined += (joined.empty() ? "" : ", ") + std::to_string(s.cell);
     }
     for (const auto& e : r.errors) t += "cell " + std::to_string(e.cell) + ": " + e.message + " (" + e.code + ")\n";
     if (joins > 0) t += counted(joins, "song was", "songs were") + " joined from several replies and not accepted by a person: cell " + joined + "\n";
-    const auto n = static_cast<double>(r.songs.size());
     t += std::string(r.picks ? "picked songs " : "delivered songs ") + std::to_string(r.songs.size()) + " of " + std::to_string(r.cells) + ", attempts " +
-         std::to_string(r.total.attempts) + "\ntotal " + amount(r.total) + "\nof it discards " + amount(r.discards) + " in " +
-         counted(r.discardedCells, "cell", "cells") + "\nof it fallbacks " + amount(r.fallbacks) + " in " + counted(r.fallbacks.attempts, "attempt", "attempts") +
-         "\nper " + (r.picks ? "picked" : "delivered") + " song " + (r.songs.empty() ? std::string("none") : bound(r.total) + money(r.total.usdEq / n)) + "\n";
+         std::to_string(r.total.attempts) + "\ntotal " + costText(r.total) + "\nof it discards " + costText(r.discards) + " in " +
+         counted(r.discardedCells, "cell", "cells") + "\nof it fallbacks " + costText(r.fallbacks) + " in " + counted(r.fallbacks.attempts, "attempt", "attempts") +
+         "\nper " + (r.picks ? "picked" : "delivered") + " song " + (r.songs.empty() ? std::string("none") : costFigure(costPerSong(r.total, static_cast<int>(r.songs.size())))) + "\n";
     return t;
 }
 
