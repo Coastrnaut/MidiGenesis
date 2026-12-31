@@ -4254,7 +4254,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio lab seam-table` | experimental research command: E17 per-boundary rows and realisation checks of an MGL plan per seed (--input PLAN.mgl --seeds S --mode default or boundary-aware) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lab-seam-table) |
 | `studio lab lock-cases` | experimental research command: the frozen E06 lock or E60 stale-base case set as make_cases() draws it, with cases_sha256 (--mode e06 or e60) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lab-lock-cases) |
 | `studio listen packet` | experimental research command: the blind listening packet of b5 Revision 3 (draw, excerpts, WAVs, sheet) with the key outside the folder | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-listen-packet) |
-| `studio listen unblind` | experimental research command: join a locked listening sheet with the key; counts only (no test statistic); earlier results with other content are replaced only with `--overwrite` | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-listen-unblind) |
+| `studio listen unblind` | experimental research command: join a locked listening sheet with the key; counts only (no test statistic); an earlier different result is never replaced (--overwrite is refused); --save-as NAME keeps a second result | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-listen-unblind) |
 | `studio lab attributes` | experimental research command: E56, E57 or E63 attribute verdicts of a realised song against a brief (--score --brief --mode) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lab-attributes) |
 | `studio theory check` | theory checker reports for the song (--rules all/<id>,...; voice, metric, cadence; the metric family lists `counted` places, crossed parts and repeated leading tones that the voice rates count but that are not findings, MG-4190; a not-applicable `unknown_chord` phrase end on `vi7`, `I7`, `IV7` or `i7` names the chord in its detail, MG-4191; `--report` adds a readable report: per finding the convention it applies (document, version, section), its scope, the definitions version and hash and the notes it is located at (voice, pitch name, bar, beat), and one line per selected rule with its outcome and not-applicable reasons, MG-2994) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-theory-check) |
 | `studio theory key` | key estimate with a chosen mode, profile and bass weight (MG-736 key module) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-theory-key) |
@@ -4916,6 +4916,9 @@ Run options:
 - `--overwrite`: replace an output file that already exists. A file that the command reads is never replaced: the song, a
   file that an option names, a file of a list, or the script of `studio run`, also under another spelling or through a
   link. The command then exits 2 with `studio.usage.output_is_input` and writes nothing (MG-4917).
+  `studio listen unblind` is the named exception: it never replaces a listening result with a different one and refuses
+  `--overwrite` (exit 2, `listen.usage`); `--save-as NAME` keeps a second result as `results-NAME.csv` and
+  `counts-NAME.json` (MG-5012, ruling 363).
 
 Parameter options (shorthand for `params`): `--params JSON`, `--branch B`, `--revision ID`, `--out FILE`,
 `--format mid|json|mgproj`, `--overwrite`, `--base-revision ID`. Every parameter of a command is also an option; write
