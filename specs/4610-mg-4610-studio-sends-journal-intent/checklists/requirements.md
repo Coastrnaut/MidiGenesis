@@ -24,7 +24,7 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria (writer's note, 2026-12-31: FR-019 → US3 scenarios 1 to 4; FR-021 → US4 scenario 3 and SC-004 for the starts, but its words on refusals, limits and the counting of calls have no scenario; FR-022 → US4 scenarios 1 and 2)
+- [ ] All functional requirements have clear acceptance criteria (writer's note, 2026-12-31: FR-019 → US3 scenarios 1 to 4; FR-021 → US4 scenario 3 and SC-004 for the starts, US3 scenario 5 for refusals, the limit and the counting of calls; FR-022 → US4 scenarios 1 and 2)
 - [ ] User scenarios cover primary flows (reader T1R, 2026-12-24: right)
 - [ ] Feature meets measurable outcomes defined in Success Criteria (reader T1R, 2026-12-24: right, as written; the code is not built yet)
 - [ ] No implementation details leak into specification (reader T1R, 2026-12-24: right)

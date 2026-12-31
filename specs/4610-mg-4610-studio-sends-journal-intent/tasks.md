@@ -7,6 +7,8 @@ used again.
 
 - [ ] T027 [P] [US3] Red test: `reply_saved` in the records of a finished, a stopped, a written and an empty case, in tests/qt/test_claude_cli_mg4067_reply_kept.cpp
 - [ ] T028 [P] [US3] Red test `claudeCodeAnswerNotSaved` (finished send, words beside the answer, one start) in tests/gui/test_verb_reply_kept.cpp
+- [ ] T033 [P] [US3] Test `fiveTries` in the slot `cancelKeepsUnused` of tests/qt/test_claude_cli_mg4067_reply_kept.cpp: the same five tries with the answer saved and not saved give the same refusals, calls left, numbers and starts (FR-021,
+  scenario 5)
 - [ ] T029 [US3] Write `reply_saved: false` in src/qt/cli_studio_route.cpp (FR-019)
 - [ ] T030 [US3] Set `replyStoreFailed` in src/gui/cli_verb_transport.cpp (FR-019)
 

@@ -67,6 +67,8 @@ Someone sends a request with Claude Code. The answer comes, but the disk is full
 2. **Given** the same, **When** the call record is written, **Then** it holds `reply_saved: false` and no `reply_path`.
 3. **Given** a send that was stopped after its answer had arrived whole, **When** the file can't be written, **Then** 1 and 2 hold too.
 4. **Given** the file was written, no text came, or a check denied the answer, **When** the record is written, **Then** it has no `reply_saved`.
+5. **Given** a limit of two calls, and two songs that differ only in whether the answer's file can be written, **When** the same sends are tried in both, one of them without a fresh usage reading and one over the limit, **Then** both
+   give the same refusals, the same calls left and the same numbers, and Claude Code is started twice in each (FR-021).
 
 ### User Story 4 - Such a call is named once more (Priority: P2, WAITS FOR THE OWNER'S YES TO ITS WORDS)
 
