@@ -23,7 +23,12 @@
 Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
 
 - Q: Is a dry run refused when the manifest exists and `--overwrite` is missing? → A: Yes, the same refusal, so a dry run shows what a real run would do (AS3).
-- Q: Is the manifest checked before or after the dev folder? → A: Both are checked before anything is written; when both would be refused, the dev folder's message (today's) is given and the manifest is named in it.
+- Q: Is the manifest checked before or after the dev folder? → A: Both are checked before anything is written; when both would be refused, the message names the manifest.
+
+### Session 2026-12-31
+
+- Q: MG-4755, MG-5064 and MG-4760 are on main and refuse an existing manifest before the first write. What is left here? → A: The refusal also when the system can't tell whether the file is there (research 2026-12-25), the words of `--overwrite`, and a test of the refusal, which main didn't have.
+- Q: Research AC-2: is the manifest written last and whole? → A: Yes, since MG-4760: `writeFiles` saves the dev files first and the manifest after them, each through a temporary file that takes its place (tests of MG-4760).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -51,14 +56,15 @@ folder and run the command with and without `--overwrite`, and as a dry run.
 ### Edge Cases
 
 - `DIR/manifest.json` is a folder or another kind of entry: refused the same way; the entry is unchanged.
-- `DIR/dev/` is not empty and `manifest.json` exists: refused once, as today's dev-folder refusal (one message).
+- `DIR/dev/` is not empty and `manifest.json` exists: refused once, naming `manifest.json`.
+- The system can't tell whether `DIR/manifest.json` exists: refused the same way.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: Without `--overwrite`, `write-manifest` MUST refuse with `studio.output.exists` before writing any file
-  when an entry named `manifest.json` exists in the out folder; the message says nothing was changed.
+  when an entry named `manifest.json` exists in the out folder, or it can't be told whether it does; the message says nothing was changed.
 - **FR-002**: With `--overwrite`, and when no manifest exists, the output and result MUST be unchanged from today.
 - **FR-003**: The `--overwrite` option's description MUST say that it also allows replacing `manifest.json`.
 - **FR-004**: A test on synthetic definitions covers FR-001 and FR-002, and a plant that removes the check turns it red.
@@ -73,5 +79,5 @@ folder and run the command with and without `--overwrite`, and as a dry run.
 
 ## Assumptions
 
-- The refusal reuses the existing code `studio.output.exists`; its new sentence is listed for the owner.
+- The refusal reuses the existing code `studio.output.exists` and main's sentence; only the option's help has new words.
 - Other `theory fixtures` actions (generate, v2) already refuse a non-empty target and are unchanged.

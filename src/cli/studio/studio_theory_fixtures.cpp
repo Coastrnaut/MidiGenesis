@@ -102,7 +102,8 @@ Result<Json> writeFiles(Invocation& inv, const std::string& outDir, const std::s
     if (auto kept = inv.keepInputs(replaced); !kept.ok()) return Result<Json>(kept.error());
     if (!inv.params["overwrite"].asBool()) {
         for (const auto& [rel, bytes] : beside)
-            if (fs::exists(out / pathFromUtf8(rel), ec))  // MG-4755
+            // MG-4755; MG-4782: also when the system can't tell whether it is there
+            if (fs::symlink_status(out / pathFromUtf8(rel), ec).type() != fs::file_type::not_found)
                 return Result<Json>::fail("studio.output.exists", rel + " under --out already exists and was not changed; pass --overwrite");
         if (fs::is_directory(target, ec) && !fs::is_empty(target, ec))
             return Result<Json>::fail("studio.output.exists", "the " + sub + " folder under --out already holds files and was not changed; pass --overwrite");
