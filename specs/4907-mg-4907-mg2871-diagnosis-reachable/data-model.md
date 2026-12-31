@@ -5,7 +5,7 @@
 
 **ReplyRow**: `run`, `song` (0 = a research run), `attempt`, `id`, `lineage`, `diagnosis`.
 
-**RunReplies**: `rows`; `neverSent`, `withoutEnd`, `unreadableLines`; `mock`; `planFailed`; `songsNotSent`; `songs` (1 for a research run).
+**RunReplies**: `rows`; `withoutEnd` (one entry per request without a known end: song, attempt, id, role, code); `neverSent`, `unreadableLines`; `mock`; `planFailed`; `songsNotSent`; `songs` (1 for a research run).
 
 **Diagnosis object**: MG-2871's keys. `status`, `recoverable_notes` and `recovered_notes` may be `unknown`; token counts may be `not reported`.
 

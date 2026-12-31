@@ -33,13 +33,18 @@ struct ReplyRow {
     bool known = true;  // false: the record doesn't say whether an answer came
     Json diagnosis;
 };
+// A request that was sent, or may have been, and whose end nobody knows. It may have been charged.
+struct OpenRequest {
+    int song = 0, attempt = 0;  // a factory run; song 0 there = the log doesn't say which
+    std::string id, role, code;  // a research run: the request's id and role; code: what ended it for the program, "" = no end is recorded
+};
 struct RunReplies {
     std::string run;  // the folder's name
     bool factory = false, mock = false, planFailed = false;
-    int neverSent = 0, withoutEnd = 0, unreadableLines = 0;  // withoutEnd: also a request whose arrival is uncertain
+    int neverSent = 0, unreadableLines = 0;
+    std::vector<OpenRequest> withoutEnd;  // also a request whose arrival is uncertain
     std::vector<ReplyRow> rows;
     std::vector<std::pair<int, std::string>> songs;  // a factory run: number and title of every song
-    std::vector<int> songsWithoutEnd;                // songs with an attempt whose end nobody knows
 };
 // `log`: the text of wire.jsonl; `result`: result.json, or null. One line per answer, each id once.
 RunReplies repliesOfLog(const std::string& log, const Json& result, const std::string& run);

@@ -33,7 +33,10 @@ Autonomous run: the answers are the writer's defaults, reversible, unless a sour
   them apart: "never sent" and "without a known end".
 - Q: What is a request whose arrival is uncertain (the connection ended or the time ran out before an answer; Claude Code ended without a
   result)? → A (ruling 589, 2026-12-31): uncertain, never an error reply. It counts as "without a known end", and its log line has the status `unknown`
-  and the cause `uncertain`. An answer with an error status is an error reply.
+  and the cause `uncertain`. An answer with an error status is an error reply. A batch item that the provider reports as expired or canceled is
+  not uncertain: the provider says that it did not process it (MG-2354 FR-006).
+- Q: And when the same request is sent again and then answered? → A: It is one answered request, and its first sending is still listed without a
+  known end: each sending can be charged by itself.
 - Q: What if a factory run has attempts, but its log of starts is lost? → A: As in the factory itself (MG-4833), every planned song without a
   trace counts as possibly sent: "without a known end", not "not sent yet".
 - Q: How are repeated requests counted? → A: By the name that the record gives the request (its stored key, or the song number of
@@ -71,6 +74,10 @@ many notes can be recovered. At the end they read the counts.
 5. **Given** several run folders, **When** the person names them all in one command, **Then** the counts cover all of them, and a run
    whose plan failed is counted as one without a usable plan, with no roles listed for it.
 6. **Given** a folder that is no run folder, **Then** the command says so, ends with an error and writes nothing.
+7. **Given** a request that was on its way when the connection ended, **Then** it is no reply line; the counts have one request without a known
+   end, a sentence says that it may have been charged, and a line names it: run, role, request and what ended it.
+8. **Given** a factory run whose log of starts is lost, **Then** every planned song without a trace is named as a request without a known end, not as not sent yet.
+9. **Given** an option named twice, **Then** the command refuses it and reads nothing.
 
 ### User Story 2 - Older records still open (Priority: P1)
 
@@ -117,6 +124,7 @@ line of that answer and in the result file; the result file equals what the comm
 - **FR-003**: It MUST give the counts over all folders: replies by status (unknown included), songs without a usable plan, songs not
   sent yet, distinct requests, requests never sent, requests without a known end and unreadable lines.
   A request whose arrival is uncertain MUST count as one without a known end and MUST NOT be shown as an error reply (ruling 589).
+  Each request without a known end MUST be named: the run, the song and its try or the role and the request, and the code that ended it, or that no end is recorded.
 - **FR-004**: A fact that the record doesn't hold MUST be `unknown`; it MUST NOT become 0, `delivered` or `no_answer`.
 - **FR-005**: Every run of the real validation tool that asks a model and writes a result file (`aisong`, `fullsong`, `bench`, `resume`) MUST
   add to the log line of each answer the length of its visible text, the number of whole notes and the diagnosis, and to the result file the

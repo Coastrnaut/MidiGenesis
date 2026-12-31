@@ -2941,7 +2941,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `judge flip ...` | Run `midigenesis judge` for its usage |
 | `listen package\|rank ...` | Blind A/B listening loop; run `midigenesis listen` for its usage |
 | `adherence ...` | Checks a piece against a brief ([below](#adherence)) |
-| `replies RUN_DIR [RUN_DIR ...] [--json]` | What each stored reply of a run delivered: whole, in part or nothing, what cut it off (output limit, context window, reasoning, a refusal, an error), how many notes can be recovered, and the counts of the run. `RUN_DIR` is a song factory run or a run with a `wire.jsonl`. What the records don't say is `unknown`, never 0. A request of which nobody knows whether it arrived is counted as one without a known end, not as an error. Reads only: nothing is sent and no file is changed. Exit 3: a folder is no run folder or can't be read |
+| `replies RUN_DIR [RUN_DIR ...] [--json]` | What each stored reply of a run delivered: whole, in part or nothing, what cut it off (output limit, context window, reasoning, a refusal, an error), how many notes can be recovered, and the counts of the run. `RUN_DIR` is a song factory run or a run with a `wire.jsonl`. What the records don't say is `unknown`, never 0. A request of which nobody knows whether it arrived is counted as one without a known end, not as an error, and named. Reads only: nothing is sent and no file is changed. Exit 3: a folder is no run folder or can't be read |
 | `tension-rank ...` | Ranks candidates toward a drawn per-bar tension curve ([below](#tension-rank)) |
 
 **Two levels of reproduction (`reproduce`).** At the song level, `reproduce generation_settings.json` re-composes a

@@ -11,6 +11,7 @@
 #include <tuple>
 
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/text.h"
@@ -95,12 +96,13 @@ bool cutOffStop(const std::string& stop) { return stop == "max_tokens" || stop =
 constexpr const char* kUncertain = "uncertain";
 
 // Ruling 589: the request was on its way, and its record doesn't say whether it arrived or how it ended. An answer with an error status
-// is an answer. The stops of a tool loop (`tool.`) come after answers. Kinds: as possiblyProcessed() in resilience.cpp.
+// is an answer. The stops of a tool loop (`tool.`) come after answers. Kinds: as possiblyProcessed() in resilience.cpp. A
+// batch item that the provider reports as canceled or expired did not arrive in doubt: the provider says that it did not process it.
 bool uncertainEnd(const Json& line) {
     if (line["ok"].asBool(false) || line["failed_before_sending"].asBool(false) || line["http_status"].asInt(0) >= 400) return false;
     const std::string code = line["failure_code"].asString(), kind = line["failure_kind"].asString();
     if (code == "cli.uncertain" || code == "provider.stream_idle" || code.rfind("stream.", 0) == 0) return true;
-    if (code.rfind("tool.", 0) == 0) return false;
+    if (code.rfind("tool.", 0) == 0 || ai::sentButNotProcessed(code)) return false;
     for (const auto k : {ai::FailureKind::Timeout, ai::FailureKind::Network, ai::FailureKind::Cancelled})
         if (kind == ai::failureKindName(k)) return true;
     return false;
@@ -214,10 +216,7 @@ Result<RunReplies> factoryReplies(const fs::path& dir, const Json& pin) {
     out.factory = true;
     if (pin["cells"].isArray())
         for (const auto& c : pin["cells"].asArray()) out.songs.emplace_back(static_cast<int>(c["number"].asInt()), plainName(c["title"].asString()));
-    for (const auto& started : fac::startedWithoutFolder(dir)) {
-        ++out.withoutEnd;
-        out.songsWithoutEnd.push_back(started.first);
-    }
+    for (const auto& started : fac::startedWithoutFolder(dir)) out.withoutEnd.push_back({started.first, started.second, "", "", ""});
     std::error_code ec;
     if (fs::exists(dir / "cells", ec))
         for (const auto& c : fs::directory_iterator(dir / "cells", ec))
@@ -230,8 +229,7 @@ Result<RunReplies> factoryReplies(const fs::path& dir, const Json& pin) {
                 const std::string state = r["state"].asString(), cls = r["class"].asString(), code = r["code"].asString();
                 if (r["mock"].asBool(false)) out.mock = true;
                 if (state.empty() || state == "pending" || state == "sending" || state == "uncertain") {
-                    ++out.withoutEnd;
-                    out.songsWithoutEnd.push_back(song);
+                    out.withoutEnd.push_back({song, attempt, "", "", plainName(code)});
                     continue;
                 }
                 // refused: the service said no (a limit), or the program did before anything was sent
@@ -246,6 +244,7 @@ Result<RunReplies> factoryReplies(const fs::path& dir, const Json& pin) {
                 out.rows.push_back(std::move(row));
             }
     if (ec) return Result<RunReplies>::fail("replies.folder", "the songs of this run can't be listed: " + ec.message());
+    std::sort(out.withoutEnd.begin(), out.withoutEnd.end(), [](const OpenRequest& a, const OpenRequest& b) { return std::tie(a.song, a.attempt) < std::tie(b.song, b.attempt); });
     std::sort(out.rows.begin(), out.rows.end(), [](const ReplyRow& a, const ReplyRow& b) { return std::tie(a.song, a.attempt) < std::tie(b.song, b.attempt); });
     return out;
 }
@@ -257,12 +256,13 @@ struct Brief {
 std::vector<Brief> briefsOf(const RunReplies& run) {
     std::vector<Brief> out;
     if (!run.factory) {
-        Brief b{run.run, run.planFailed ? "no_candidate" : run.rows.empty() && run.withoutEnd == 0 ? "not_sent" : "reached", {}};
+        Brief b{run.run, run.planFailed ? "no_candidate" : run.rows.empty() && run.withoutEnd.empty() ? "not_sent" : "reached", {}};
         for (const auto& r : run.rows) b.rows.push_back(&r);
         out.push_back(std::move(b));
         return out;
     }
-    const std::set<int> open(run.songsWithoutEnd.begin(), run.songsWithoutEnd.end());
+    std::set<int> open;
+    for (const auto& o : run.withoutEnd) open.insert(o.song);
     for (const auto& song : run.songs) {
         Brief b{run.run + " song " + std::to_string(song.first), "", {}};
         for (const auto& r : run.rows)
@@ -395,7 +395,8 @@ RunReplies repliesOfLog(const std::string& log, const Json& result, const std::s
     out.run = plainName(run);
     out.mock = result["mock"].asBool(false);
     std::vector<Json> answers;
-    std::set<std::string> dispatched, resulted;
+    std::vector<OpenRequest> dispatched;  // each id once
+    std::set<std::string> asked, resulted;
     for (std::size_t at = 0; at < log.size();) {
         std::size_t end = log.find('\n', at);
         if (end == std::string::npos) end = log.size();
@@ -409,15 +410,21 @@ RunReplies repliesOfLog(const std::string& log, const Json& result, const std::s
         }
         const Json& l = parsed.value();
         const std::string event = l["event"].asString(), id = l["id"].asString();
-        if (event == "dispatch") dispatched.insert(id);
+        if (event == "dispatch") {
+            if (asked.insert(id).second) dispatched.push_back({0, 0, id, plainName(l["role"].asString()), ""});
+        }
         else if (event == "refused") ++out.neverSent;
         else if (event == "result" && (id.empty() || resulted.insert(id).second)) {
             if (l["failed_before_sending"].asBool(false)) ++out.neverSent;
-            else if (uncertainEnd(l)) ++out.withoutEnd;
+            else if (uncertainEnd(l)) out.withoutEnd.push_back({0, 0, plainName(id), plainName(l["role"].asString()), plainName(l["failure_code"].asString())});
             else answers.push_back(l);
         }
     }
-    for (const auto& id : dispatched) out.withoutEnd += resulted.count(id) ? 0 : 1;
+    for (auto& d : dispatched) {
+        if (resulted.count(d.id)) continue;
+        d.id = plainName(d.id);
+        out.withoutEnd.push_back(std::move(d));
+    }
 
     // What only the end of the run knows: the plan was refused, or a role's whole answer was not usable.
     std::set<std::string> refused;
@@ -460,12 +467,21 @@ Result<RunReplies> readRunReplies(const fs::path& runDir) {
 }
 
 Json repliesJson(const std::vector<RunReplies>& runs) {
-    Json replies = Json::array();
-    std::int64_t neverSent = 0, withoutEnd = 0, unreadable = 0;
+    Json replies = Json::array(), open = Json::array();
+    std::int64_t neverSent = 0, unreadable = 0;
     bool mock = false;
     for (const auto& run : runs) {
         neverSent += run.neverSent;
-        withoutEnd += run.withoutEnd;
+        for (const auto& o : run.withoutEnd) {
+            Json e = Json::object();
+            e["run"] = run.run;
+            e["song"] = o.song;
+            e["attempt"] = o.attempt;
+            e["id"] = o.id;
+            e["role"] = o.role;
+            e["code"] = o.code;
+            open.push(e);
+        }
         unreadable += run.unreadableLines;
         mock = mock || run.mock;
         for (const auto& r : run.rows) {
@@ -483,7 +499,8 @@ Json repliesJson(const std::vector<RunReplies>& runs) {
     out["replies"] = replies;
     out["requests"] = requestsOf(runs);
     out["never_sent"] = neverSent;
-    out["without_known_end"] = withoutEnd;
+    out["without_known_end"] = static_cast<std::int64_t>(open.asArray().size());
+    out["without_known_end_requests"] = open;
     out["unreadable_lines"] = unreadable;
     return out;
 }
@@ -491,15 +508,18 @@ Json repliesJson(const std::vector<RunReplies>& runs) {
 std::string repliesText(const std::vector<RunReplies>& runs) {
     const Json j = repliesJson(runs);
     std::string t;
+    const auto songText = [](const RunReplies& run, int number, int attempt) {
+        std::string s = " song " + std::to_string(number);
+        for (const auto& song : run.songs)
+            if (song.first == number && !song.second.empty()) s += " \"" + song.second + "\"";
+        return attempt > 1 ? s + " (try " + std::to_string(attempt) + ")" : s;
+    };
     for (const auto& run : runs) {
         if (run.mock) t += run.run + " is a mock run: no model answered.\n";
         for (const auto& r : run.rows) {
             t += run.run;
             if (run.factory) {
-                t += " song " + std::to_string(r.song);
-                for (const auto& song : run.songs)
-                    if (song.first == r.song && !song.second.empty()) t += " \"" + song.second + "\"";
-                if (r.attempt > 1) t += " (try " + std::to_string(r.attempt) + ")";
+                t += songText(run, r.song, r.attempt);
             } else if (!r.facts.role.empty()) {
                 t += " " + r.facts.role;
             }
@@ -518,6 +538,12 @@ std::string repliesText(const std::vector<RunReplies>& runs) {
     t += "Requests: " + std::to_string(j["requests"].asInt()) + " answered (a repeated one counts once), " + std::to_string(j["never_sent"].asInt()) +
          " never sent, " + std::to_string(j["without_known_end"].asInt()) + " without a known end\n";
     if (j["without_known_end"].asInt() > 0) t += "Without a known end: nobody knows whether the request arrived; it may have been charged.\n";
+    for (const auto& run : runs)  // which ones, so that the person can look them up
+        for (const auto& o : run.withoutEnd)
+            t += "- " + run.run +
+                 (run.factory ? o.song > 0 ? songText(run, o.song, o.attempt) : std::string(", a song that the log does not name")
+                              : (o.role.empty() ? "" : " " + o.role) + ", request " + (o.id.empty() ? std::string("without a name") : o.id)) +
+                 (o.code.empty() ? ": no end is recorded\n" : ": " + o.code + "\n");
     if (n["no_candidate"].asInt() > 0) t += "Runs without a plan that could be used: " + std::to_string(n["no_candidate"].asInt()) + "\n";
     if (n["not_sent"].asInt() > 0) t += "Not sent yet: " + counted(n["not_sent"].asInt(), "song", "songs") + "\n";
     if (j["unreadable_lines"].asInt() > 0) t += counted(j["unreadable_lines"].asInt(), "line of the log", "lines of the log") + " could not be read\n";

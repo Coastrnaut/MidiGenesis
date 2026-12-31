@@ -10,7 +10,9 @@
 #include <iterator>
 #include <map>
 #include <string>
+#include <tuple>
 
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/orchestration/reply_records.h"
 
@@ -108,7 +110,7 @@ std::string researchLog() {
     addReplyFacts(unsent, "", nullptr, false, 0);
     check(unsent.dump() == before, "a request that never left gets no diagnosis");
     add(unsent);
-    return log + dispatch("r8");  // its end is not known
+    return log + R"({"event":"dispatch","id":"r8","role":"critic"})" + "\n";  // its end is not known
 }
 
 void research(const fs::path& root) {
@@ -132,6 +134,9 @@ void research(const fs::path& root) {
     const std::string text = repliesText({run.value()});
     check(has(text, "research is a mock run: no model answered.\n"), "a mock run says so first");
     check(has(text, "research bass_specialist: only part of the answer came; it was cut off at the output limit; 3 notes can be recovered; 900 output tokens"), text);
+    check(has(text, "it may have been charged.\n- research critic, request r8: no end is recorded\n"), "which request has no known end: " + text);
+    const Json& open = j["without_known_end_requests"].asArray()[0];
+    check(open["run"].asString() == "research" && open["id"].asString() == "r8" && open["role"].asString() == "critic" && open["code"].asString().empty(), "the same in JSON: " + open.dump());
     check(has(text, "Replies: 6; 1 whole, 2 in part, 3 without an answer, 0 without a candidate, 0 not known\n"), text);
     check(!has(j.dump() + text, "some words") && !has(j.dump(), "pitch"), "no word of an answer is shown");
     check(filesOf(dir) == files, "reading changes no file");
@@ -242,12 +247,34 @@ void uncertain(const fs::path& root) {
     const std::string text = repliesText({run.value()});
     check(has(text, "Requests: 1 answered (a repeated one counts once), 1 never sent, 4 without a known end\n") &&
               has(text, "Without a known end: nobody knows whether the request arrived; it may have been charged.\n"), text);
-    check(!has(text, "uncertain critic") && !has(text, "Not sent yet"), text);
+    check(!has(text, "uncertain critic:") && !has(text, "Not sent yet"), text);
+    check(has(text, "\n- uncertain arranger, request u1: net.uncertain_delivery\n- uncertain critic, request u2: cli.uncertain\n- uncertain critic, request u3: cli.timeout\n"
+                    "- uncertain critic, request u4: stream.cut\n"),
+          "each of the four is named: " + text);
+    check(j["without_known_end_requests"].asArray().size() == 4 && j["without_known_end_requests"].asArray()[1]["code"].asString() == "cli.uncertain", "the four in JSON: " + j.dump());
+
+    // A batch item that the provider did not process is no doubt here either, as in possiblyProcessed(); without a result it is one.
+    for (const auto& [code, kind, doubt] : {std::tuple("batch.expired", "timeout", false), std::tuple("batch.canceled", "cancelled", false), std::tuple("batch.missing", "network", true)}) {
+        const Json line = failedLine("b1", "critic", code, kind, 0);
+        const auto f = mg::ai::makeFailure(*mg::ai::failureKindFromName(kind), code, "m");
+        const auto r = repliesOfLog(line.dump() + "\n", Json(), "batch");
+        check((diagnoseLine(line)["cause"].asString() == "uncertain") == doubt && mg::ai::possiblyProcessed(f) == doubt && r.withoutEnd.size() == (doubt ? 1u : 0u),
+              std::string(code) + ": the diagnosis and the resend rule say the same");
+    }
+
+    // The first sending is in doubt, the second of the same request is answered: one answered request, and the doubt stays named.
+    Json first = failedLine("k1", "critic", "net.uncertain_delivery", "network", 0), again = answerLine("k2", "critic", "end_turn");
+    first["request_key"] = again["request_key"] = std::string("same request");
+    addReplyFacts(again, "words", nullptr, true, 0);
+    const auto retried = repliesOfLog(first.dump() + "\n" + again.dump() + "\n", Json(), "retried");
+    const Json rj = repliesJson({retried});
+    check(rj["requests"].asInt() == 1 && rj["without_known_end"].asInt() == 1 && has(repliesText({retried}), "- retried critic, request k1: net.uncertain_delivery\n"),
+          "a doubt before an answer stays: " + rj.dump());
 
     // Only such a request: the run reached the service or not, so it isn't called unsent.
     write(root / "lost" / "wire.jsonl", dispatch("u1") + lost.dump() + "\n");
     const auto alone = readRunReplies(root / "lost");
-    check(alone.ok() && alone->rows.empty() && alone->withoutEnd == 1 && !has(repliesText({alone.value()}), "Not sent yet"), "a lost request alone");
+    check(alone.ok() && alone->rows.empty() && alone->withoutEnd.size() == 1 && !has(repliesText({alone.value()}), "Not sent yet"), "a lost request alone");
 }
 
 void factory(const fs::path& root) {
@@ -271,7 +298,11 @@ void factory(const fs::path& root) {
     // Without the log of the starts nobody knows whether the third song was sent.
     fs::remove(dir / "events.log");
     const auto unsure = readRunReplies(dir);
-    check(unsure.ok() && unsure->withoutEnd == 1 && repliesJson({unsure.value()})["totals"]["not_sent"].asInt() == 0, "without the log the third song is not called unsent");
+    check(unsure.ok() && has(repliesText({unsure.value()}), "\n- batch song 3 \"Three\": no end is recorded\n"), "the song without a trace is named");
+    write(dir / "cells" / "003" / "attempt-2" / "record.json", R"({"state":"uncertain","code":"cli.uncertain"})");
+    const auto second = readRunReplies(dir);
+    check(second.ok() && has(repliesText({second.value()}), "\n- batch song 3 \"Three\" (try 2): cli.uncertain\n"), "an uncertain try of a song is named");
+    check(unsure.ok() && unsure->withoutEnd.size() == 1 && repliesJson({unsure.value()})["totals"]["not_sent"].asInt() == 0, "without the log the third song is not called unsent");
 }
 
 }  // namespace
