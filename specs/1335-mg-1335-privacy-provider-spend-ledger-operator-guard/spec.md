@@ -72,7 +72,7 @@ the stated code; the stand-in program records zero entry starts and the spend jo
    `wrong_build` and no entry starts.
 3. **Given** a tree with an uncommitted change, **When** the run starts, **Then** it is refused with `dirty_tree` and
    no entry starts.
-4. **Given** the matching clean build, **When** the run starts, **Then** the preflight passes and the first entry
+4. **Given** the matching clean build, **When** the run starts, **Then** the preflight passes, the lines of the spend journal stay as they were (a booking may be added) and the first entry
    starts (control case, stand-in only).
 
 ---

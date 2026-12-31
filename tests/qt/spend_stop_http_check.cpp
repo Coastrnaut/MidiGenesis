@@ -154,7 +154,11 @@ struct Case {
     void noAttempt(int row) const { said(!fs::exists(attempt(row, 1)), "row " + std::to_string(row) + " has no attempt"); }
     // In every case: no second attempt, no key in any file, as many sends as the servers saw.
     void always(int rows, qsizetype requests) const {
-        for (int i = 1; i <= rows; ++i) said(!fs::exists(attempt(i, 2)), "no second attempt of row " + std::to_string(i));
+        for (int i = 1; i <= rows; ++i) {
+            said(!fs::exists(attempt(i, 2)), "no second attempt of row " + std::to_string(i));
+            const auto rec = Json::parse(readFile(attempt(i, 1) / "record.json"));
+            said(!rec.ok() || rec.value()["mock"].asBool(false), "the record of row " + std::to_string(i) + " says mock");
+        }
         said(w.sends == static_cast<int>(requests), "one request per send");
         for (const auto& e : fs::recursive_directory_iterator(w.run))
             if (e.is_regular_file()) said(readFile(e.path()).find(kTestKey) == std::string::npos, "the test key is in " + e.path().filename().string());
@@ -227,14 +231,17 @@ MG_TEST_MAIN_ARGS(spend_stop_http_check, int argc, char** argv) {
         Case c(root, "rate_429");
         fourRows(c, refusal(429, "rate_limit_error", "Too many requests.", "retry-after: 1\r\n"), 2);
         c.said(c.code() == "factory.rate_limited" && c.result.ok() && c.result.value().state == "paused", "pauses, got " + c.code());
+        c.said(c.stateOf(1) == "replied" && c.stateOf(2) == "refused" && c.classOf(2) == "rate_limit", "row 2 is rate limited, got " + c.classOf(2) + "/" + c.stateOf(2));
         c.noAttempt(3);
+        c.noAttempt(4);
     }
     {
         // MG-5006 FR-003: any other failure stops the batch too. The number of requests is that of spend_400, so the class, the
         // state and the words of the stop tell the two apart.
         Case c(root, "plain_400");
         fourRows(c, refusal(400, "invalid_request_error", "messages: field required"), 2);
-        c.said(c.code() == "factory.unknown_failure" && c.result.ok() && c.result.value().state == "stopped", "stops as an unknown failure, got " + c.code());
+        c.said(c.code() == "factory.unknown_failure" && c.result.ok() && c.result.value().state == "stopped" && c.result.value().exitCode == 5,
+               "stops as an unknown failure with exit 5, got " + c.code());
         c.said(c.result.ok() && c.result.value().message.find("spend") == std::string::npos, "the stop names no spend refusal");
         c.said(c.stateOf(1) == "replied" && c.stateOf(2) == "failed", "row 1 replied, row 2 failed");
         c.said(c.classOf(2) == "other", "row 2 is no spend refusal, got " + c.classOf(2));
