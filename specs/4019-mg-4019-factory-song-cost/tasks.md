@@ -10,7 +10,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Hand out the priced attempts (`AttemptCost`: song, number, cost, at worst case, other route) and share `addCost`, `costText` and `costSumJson` in include/midigenesis/orchestration/factory_accepted_cost.h and src/orchestration/factory_accepted_cost.cpp; the text and JSON of `accepted-cost` stay byte-identical
+- [x] T002 Hand out the priced attempts (`AttemptCost`: song, number, cost, at worst case, other route) and share `addCost`, `costText` and `costSumJson` in include/midigenesis/orchestration/factory_accepted_cost.h and src/orchestration/factory_accepted_cost.cpp; the text and JSON of `accepted-cost` stay byte-identical
 
 ## Phase 3: User Story 1 - what a song costs, honestly divided (P1)
 
@@ -43,7 +43,7 @@
 
 - [ ] T012 New shown words to the list for the owner (closeout/night-new-texts.md, outside the repository)
 - [ ] T013 Build `mg_core_tests` and `midigenesis`, run quickstart.md step 2, and name the log here
-- [ ] T014 With the first build: renew the generated lists (tests/resources/generated/reference/, command reference and interface index) in a commit of their own
+- [x] T014 With the first build: renew the generated lists (tests/resources/generated/reference/, command reference and interface index) in a commit of their own
 - [ ] T015 Planted faults of the acceptance (divided by attempts only; local attempts left out) in a build of their own: only with the owner's yes. The test holds both as compared wrong reports already
 
 ## Dependencies
