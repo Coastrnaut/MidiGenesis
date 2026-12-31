@@ -508,18 +508,18 @@ Result<Json> cmdReproduce(Invocation& inv) {
     const bool otherSound = recordedWith && r.voicingHeard && !marked;  // MG-1518
     // MG-4748: equal compiler, settings and version number do not make it the same program; the source commit decides.
     std::string match = "unknown";
-    SourceCommitMatch source;
+    SourceCommitMatch sourceMatch;
     bool commitDecides = false;
     if (recordedWith) {
         match = mgl::buildMatch(recordedWith->compiler, recordedWith->fpMode, recordedWith->buildType, recordedWith->engineVersion, now, otherSound);
-        source = compareSourceCommit(recordedCommit, now.sourceCommit);
+        sourceMatch = compareSourceCommit(recordedCommit, now.sourceCommit);
         commitDecides = match == "same";
-        if (commitDecides) match = source.state;
+        if (commitDecides) match = sourceMatch.state;
         Json commit = Json::object();
-        commit["state"] = source.state;
+        commit["state"] = sourceMatch.state;
         commit["recorded"] = recordedCommit;
         commit["this_build"] = now.sourceCommit;
-        commit["reason"] = source.reason;
+        commit["reason"] = sourceMatch.reason;
         out["source_commit"] = commit;
     }
     out["build_match"] = match;
@@ -557,7 +557,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
     output["replayed_sha256"] = r.smfSha256;
 
     const std::string noSong = "a plan file has no song that records it";
-    const bool otherCommit = match == "different" && source.state == "different";
+    const bool otherCommit = match == "different" && sourceMatch.state == "different";
     const Json differences = match == "different" ? buildDifferences(*recordedWith, now, otherSound, otherCommit ? recordedCommit : std::string()) : Json::array();
     ValidityChecks checks;
     if (recordedWith) checks.add("plan", "met", "the plan is the one stored with the song's version");
@@ -569,11 +569,11 @@ Result<Json> cmdReproduce(Invocation& inv) {
     else if (replacedSetting.empty()) checks.add("settings", "met", "the stored settings are used");
     else checks.add("settings", "failed", "the stored " + replacedSetting + " was replaced");
     if (match == "same") checks.add("build", "met", "this build wrote the record");
-    else if (match == "unknown") checks.add("build", "unknown", commitDecides ? source.reason : recordedWith ? "the version does not name its build" : noSong);
+    else if (match == "unknown") checks.add("build", "unknown", commitDecides ? sourceMatch.reason : recordedWith ? "the version does not name its build" : noSong);
     else {
         std::string names;
         for (const auto& d : differences.asArray()) names += (names.empty() ? "" : ", ") + d["value"].asString();
-        checks.add("build", "failed", "build mismatch: " + names + (otherCommit ? " (" + source.reason + ")" : ""));
+        checks.add("build", "failed", "build mismatch: " + names + (otherCommit ? " (" + sourceMatch.reason + ")" : ""));
     }
     if (!lineage) checks.add("lineage", "unknown", noSong);
     else checks.add("lineage", lineage->state == ws::LineageState::Verified ? "met" : "failed", ws::lineageReason(*lineage));
