@@ -231,7 +231,9 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
 
 - **Your briefs.** When you ask for a song plan from the brief, or use the quick start, the words of the brief are kept in
   the song's prompt history. The **History** tab of the Composer lists them. **Delete words** erases the text of one
-  entry; the song does not change.
+  entry; the song does not change. The same words can still stand in other entries of the list, in the brief, in saved song
+  plans, in composer sessions, and in a title or folder name made from them. MidiGenesis can't erase them there: plans and
+  sessions are records that are only added to. Archives you make later contain them too.
 - **Refused and unfinished plans.** When the AI's answer to a plan request can't be used, because it was refused, cut
   off or holds no plan, its text is kept in the song so that you can read and repair it with **Show refused plan**. At
   most the first 64 KiB are kept. An answer that a safety check refused, or a server's reply that can't be read, isn't

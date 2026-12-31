@@ -7,7 +7,8 @@
 // over the description and the structured fields; reuse returns the stored brief without starting anything; erasing
 // (by the person only) removes the entry's text and fields from the workspace and keeps a dated marker, leaving every
 // version, branch, session, task, candidate, proposal, decision, audit row and transcript unchanged. Earlier copies may
-// remain in checkpoint drafts, backups and exported archives; the erase notice says so. Part of mg_core: no Qt, no
+// remain in other entries, the brief, saved plans, composer sessions, a title or folder name, checkpoint drafts, backups
+// and archives, also later ones; the erase notice says so (MG-4521). Part of mg_core: no Qt, no
 // network.
 #include <cstddef>
 #include <cstdint>
