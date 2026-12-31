@@ -54,3 +54,8 @@ II PASS (deterministic); V PASS (planted faults); offline, read-only PASS; no me
 ## Complexity Tracking
 
 None.
+
+## Change of 2026-12-31
+
+`recallChanges` compares with five speeds instead of the three of `rhythmFits`, because the label compares two places with each other,
+not a place with the recorded theme. `rhythmFits` and so the places stay as they are.

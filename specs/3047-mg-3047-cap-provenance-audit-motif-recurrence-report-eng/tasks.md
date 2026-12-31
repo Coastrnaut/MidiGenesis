@@ -45,3 +45,10 @@ T007 (core check) and T008 (CLI script) touch different files and can be written
 ## Implementation strategy
 
 One increment: labels in the core report, then the CLI parameter, then the planted check.
+
+## Phase 5: research's sentences of 2026-12-25 (built 2026-12-31 on feat/night-group-4)
+
+- [ ] T011 [US1] Case `recall` in tests/core_standalone/hook_recurrence_check.cpp: the theme recorded in eighths, played in quarters
+  and later in sixteenths (one change, `four_times_speed`), and the other way round (`quarter_speed`).
+- [ ] T012 [US1] Quarter and four times speed in `recallChanges` (src/analysis/hook_recurrence.cpp).
+- [ ] T013 Run the feature and regression regexes in a build.

@@ -36,14 +36,22 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 
 - Q: Is the reference of the reading section and of the place label the first place? → A: No: it is the reference place (the marked place for a marked hook, otherwise the earliest), as the 2026-12-22 answer says; the reading section and Key Entities now say so (reader acac, 2026-12-23, requirements.md #6).
 
+### Session 2026-12-31
+
+Research's outside read of 2026-12-25 (group QUW); its sentences are taken over.
+
+- Q: Which speeds can a place have against its reference place? → A: a quarter, half, the same, double and four times: the place
+  finder accepts half to double speed against the recorded theme, so two places can be four times apart (FR-003).
+- Q: Is a rest inside a return "timing shifted"? → A: yes, as is a small shift (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which returns are exact and which are changed (Priority: P1)
 
 The person asks for the recurrence report with labels. Every place of every theme, of the hook and of every repeated
 figure carries a label: exact recurrence or transformed recall. A transformed recall lists its changes: transposed (by
-how many semitones), moved along the scale, half speed, double speed, timing shifted (an onset moved within the
-matching tolerance) or durations changed. Each theme, the hook and each figure also gives the two counts, exact and transformed.
+how many semitones), moved along the scale, quarter speed, half speed, double speed, four times speed, timing shifted (an onset
+moved within the matching tolerance, or an added rest) or durations changed. Each theme, the hook and each figure also gives the two counts, exact and transformed.
 
 **Why this priority**: the whole of AC-1 (CX012-0079).
 
@@ -73,7 +81,10 @@ double speed), transformed (timing shifted), and counts exact 2, transformed 4.
 
 - **FR-001**: The recurrence report MUST offer an opt-in label request (parameter `recall`).
 - **FR-002**: With it, every place MUST carry `exact` or `transformed`; exact means equal pitches, equal onset gaps and equal durations to the reference place at the same speed.
-- **FR-003**: A transformed place MUST list each change from: transposed (with semitones), moved along the scale, half speed, double speed, timing shifted, durations changed.
+- **FR-003**: A transformed place MUST list each change from: transposed (with semitones), moved along the scale,
+  quarter speed, half speed, double speed, four times speed, timing shifted, durations changed. The speed is the one of 1:4, 1:2, 1:1,
+  2:1, 4:1 whose scaled reference gaps are closest; a tie takes 1:1 first. Timing shifted means that a gap differs from the scaled
+  reference gap, by a small shift or by an added rest.
 - **FR-004**: Each theme, the hook and each figure MUST carry the counts of exact and transformed places.
 - **FR-005**: Without the request, the report, the place-finding rules and the metrics `longform.theme_recurrence`, `song.hook_recurrence` and `song.hook_distinctiveness` are unchanged; read-only, offline.
 
@@ -86,9 +97,11 @@ double speed), transformed (timing shifted), and counts exact 2, transformed 4.
 
 ### Measurable Outcomes
 
-- **SC-001**: On the fixture the six places get exactly the labels and changes of User Story 1, and counts exact 2 and transformed 4 (backlog.mg_3047.ac01_exact_and_transformed_apart).
+- **SC-001**: On the fixture the six places get exactly the labels and changes of User Story 1, and counts exact 2 and transformed 4 (backlog.mg_3047.ac01_exact_and_transformed_apart). A theme recorded in
+  eighths, first played in quarters and later in sixteenths, gives the later place exactly one change: four times speed.
 - **SC-002**: Four planted faults are each rejected (backlog.mg_3047.ac01_planted).
-- **SC-003**: The report without the request is byte-identical to the branch-base report on the existing recurrence fixtures.
+- **SC-003**: The default report is compared with the stored output of the build before this feature. A later feature that changes this
+  song's notes renews the stored value and says so.
 
 ## Assumptions
 
@@ -98,3 +111,4 @@ double speed), transformed (timing shifted), and counts exact 2, transformed 4.
 ## Notes
 
 - **GUI split (studio window slot)**: an exact/transformed marker in the studio's recurrence view is a separate split.
+- Labels are strict to the tick: in a humanised song nearly every return is a transformed recall with "timing shifted".
