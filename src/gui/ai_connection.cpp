@@ -1552,7 +1552,8 @@ QString verbApiLimitsKey(const qt::StudioProviderPrefs& p, const qt::ProviderSet
         .arg(QString::number(p.budgetMaxCost, 'g', 17), p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok),
              num(p.cacheWritePerMTok), num(p.cacheReadPerMTok), p.currency, p.allowUnpricedBillable ? QStringLiteral("1") : QStringLiteral("0"),
              QString::number(ps.limits.maxOutputTokens)) +
-           QLatin1Char('|') + ps.claudeModel + QLatin1Char('|') + p.unconfirmed.join(QLatin1Char('+'));  // MG-4379: lost limits
+           QLatin1Char('|') + ps.claudeModel + QLatin1Char('|') + p.unconfirmed.join(QLatin1Char('+')) +  // MG-4379: lost limits
+           (p.paceFromHeaders ? QStringLiteral("|waits") : QString());                                 // MG-1369
 }
 
 bool verbApiSessionCurrent(const QString& builtNet, const QString& builtLimits, const QString& nowNet, const QString& nowLimits) {

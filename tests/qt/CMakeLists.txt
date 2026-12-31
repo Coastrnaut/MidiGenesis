@@ -796,6 +796,10 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4822.${_wait_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-1369: the same window with "Wait as long as the provider asks" ticked; the wait comes from the headers.
+    add_test(NAME backlog.cap_0083.ac01_window_waits_by_the_headers COMMAND mg_studio_tests test_mg4822_rate_limit_wait waitsByTheHeaders)
+    set_tests_properties(backlog.cap_0083.ac01_window_waits_by_the_headers PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     foreach(_shown "ac07_wait_shown_in_session;test_composer_session;pauseAfterRateLimitShown"
                    "ac08_wait_shown_in_action;test_mg4443_actions_reach_the_model;pauseIsShown"
                    "ac12_wait_shown_in_ai_verbs;test_api_verb_route;pauseShownInAiVerbs")

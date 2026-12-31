@@ -463,6 +463,22 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         // person's recorded approval (budget.price_missing otherwise, nothing sent).
         // MG-1208 (owner Q3): the CLI backend runs on the person's Claude Code subscription; not billable per token.
         b->setUnpricedAdmission({paidDestination && !mockAdapter, o.unpricedApproved});
+        if (limits.paceFromHeaders) {  // MG-1369: every connection for the same address, key and model follows the same readings
+            static const auto book = std::make_shared<mg::ai::RateLimitBook>();
+            const ConsentCheck consent = o.claude && o.claude->consent ? o.claude->consent
+                                         : o.local && o.local->consent ? o.local->consent
+                                         : o.consentStore              ? consentCheckFor(*o.consentStore, *o.consentRequest)
+                                                                       : ConsentCheck();
+            const QString address = o.claude ? o.claude->baseUrl : o.local ? o.local->baseUrl : QString();
+            const CredentialSource key = o.claude ? o.claude->credential : o.local ? o.local->apiToken : CredentialSource();
+            const QString fixed = o.claude ? o.claude->model : QString();
+            b->shareRateLimits(book, [=](const std::string& model) {
+                // The key is read only when the request may be sent (MG-171). Claude Code has no address here and names no limits.
+                if (address.isEmpty() || (consentRequired && !(consent && consent()))) return std::string();
+                const auto read = key ? key() : std::nullopt;
+                return rateLimitPlace(address, read.value_or(QString()), fixed.isEmpty() ? QString::fromStdString(model) : fixed);
+            });
+        }
         if (o.accountLabel) b->setAccountLabel(std::move(o.accountLabel));
         if (o.spendRecorder) b->setSpendRecorder(std::move(o.spendRecorder));  // MG-1337
         RetryPolicy retry = rateLimitOnlyPolicy(limits.maxRateLimitRetries, limits.maxRetryWaitMs);

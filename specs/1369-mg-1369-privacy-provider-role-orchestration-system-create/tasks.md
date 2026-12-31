@@ -39,6 +39,12 @@
 - [ ] T012 Build through the build token; run the regex through the test token; enable each planted fault once and see the named case fail.
 - [ ] T013 Confirm a stored budget limit set without the field reads off and that `core.r6_cap_hits` and `core.budget_deadline` are unchanged; mg_core links no Qt; no metric rows.
 
+## Phase 6: Research's sentences and the way in (2026-12-31)
+
+- [ ] T014 One `RateLimitBook` for the program, by address, key and model; the key is read only with the person's consent (`src/qt/provider_factory.cpp`); cases in the check and `connectionsShareTheReadingOfOneKey` in `tests/qt/test_mg1369_adapter_headers.cpp`
+- [ ] T015 Fractions of a second, `pace=none(...)`, the hold of MG-1363 set by the 429: cases in the check
+- [ ] T016 The box "Wait as long as the provider asks" (`src/gui/provider_studio.cpp`), its setting, and `backlog.cap_0083.ac01_window_waits_by_the_headers` through the real window
+
 ## Dependencies
 
 T001 → T002..T004 → US1 (T005-T008) → US2 (T009-T011) → T012 → T013. Shares `sendOnce` with MG-1363: build in the same group.

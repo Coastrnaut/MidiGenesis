@@ -255,6 +255,7 @@ BudgetLimits stricterLimits(const BudgetLimits& a, const BudgetLimits& b) {
     r.maxRateLimitRetries = std::min(a.maxRateLimitRetries, b.maxRateLimitRetries);
     r.maxRetryWaitMs = std::min(a.maxRetryWaitMs, b.maxRetryWaitMs);
     r.requestsPerMinute = lim(a.requestsPerMinute, b.requestsPerMinute);
+    r.paceFromHeaders = a.paceFromHeaders || b.paceFromHeaders;  // MG-1369
     r.unconfirmed = a.unconfirmed.empty() ? b.unconfirmed : a.unconfirmed;  // MG-4379: a lost limit stays lost
     r.songReadOnly = a.songReadOnly.empty() ? b.songReadOnly : a.songReadOnly;  // MG-4650: a read-only song stays refused
     return r;
@@ -389,6 +390,7 @@ std::string BudgetLedger::summary() const {
              (a.failureCode.empty() ? "" : " failure=" + a.failureCode) +
              (a.armWaitMs >= 0 ? " arm_wait=" + (a.armWaitGiven ? std::to_string(a.armWaitMs) : std::string("0(no retry-after)")) : std::string()) +  // MG-1363: only when set
              (a.account.empty() ? "" : " account=" + a.account);
+        if (!a.paceSource.empty()) s += " pace=" + (a.paceWaitMs > 0 ? std::to_string(a.paceWaitMs) + "(" + a.paceSource + ")" : a.paceSource);  // MG-1369
     }
     return s;
 }
@@ -942,8 +944,50 @@ void BudgetedProvider::releaseReservationLocked() {
     reservation_.reset();
 }
 
-std::optional<ProviderFailure> BudgetedProvider::pace(std::int64_t* waited) {
+// MG-1369: until when the last reading of this place asks to wait before this request (contracts/header-pace.md). Sleeps nothing.
+std::optional<ProviderFailure> BudgetedProvider::headerPace(const StructuredRequest& req, const std::string& model, const std::string& place, Pace& p) {
+    const auto known = rateLimitPlace_ && place.empty() ? std::nullopt : rateLimits_->get(place);
+    if (!known) return std::nullopt;
+    if (known->noHeaders) {
+        p.source = "none(no headers)";
+        return std::nullopt;
+    }
+    const RateLimitReading& r = known->reading;
+    const std::int64_t now = clock_.nowMs();
+    bool noReset = false;
+    const auto until = [&](bool tooLittle, const std::optional<std::int64_t>& resetIn) -> std::int64_t {
+        if (!tooLittle) return -1;
+        if (!resetIn) noReset = true;
+        return resetIn && known->atMs + *resetIn > now ? known->atMs + *resetIn : -1;
+    };
+    const PreflightEstimate worst = preflightEstimate(req, prices_, model);
+    const std::int64_t requests = until(r.requestsRemaining && *r.requestsRemaining == 0, r.requestsResetInMs);
+    const std::int64_t tokens = until(r.tokensRemaining && *r.tokensRemaining < worst.inputTokens + worst.outputTokens, r.tokensResetInMs);
+    p.untilMs = std::max(requests, tokens);
+    if (p.untilMs < 0) {
+        if (!r.unreadable.empty()) {
+            p.source = "none(unreadable: ";
+            for (std::size_t i = 0; i < r.unreadable.size(); ++i) p.source += (i ? ", " : "") + r.unreadable[i];
+            p.source += ")";
+        } else if (noReset) {
+            p.source = "none(no reset time)";
+        }
+        return std::nullopt;
+    }
+    p.source = requests >= 0 && tokens >= 0 ? "requests+tokens" : requests >= 0 ? "requests" : "tokens";
+    const std::int64_t wait = p.untilMs - now, longest = policy_ ? policy_->maxRetryWaitMs : limits_.maxRetryWaitMs;
+    const bool pastTheRun = limits_.maxDurationMs > 0 && now - startMs_ + wait > limits_.maxDurationMs;
+    if (wait <= longest && !pastTheRun) return std::nullopt;
+    return makeFailure(FailureKind::LimitExceeded, kPaceHeaderCode,
+                       std::string(requests >= 0 ? "the provider takes no further request" : "the provider has too few tokens left for this request") + " for " +
+                           seconds(wait) + ", longer than " + (pastTheRun ? "the remaining session time" : "the longest wait for a request (" + seconds(longest) + ")") +
+                           "; nothing was sent",
+                       0, static_cast<int>(std::min<std::int64_t>(wait, 2147483647)));
+}
+
+std::optional<ProviderFailure> BudgetedProvider::pace(std::int64_t* waited, std::int64_t* local) {
     *waited = 0;
+    *local = 0;
     // MG-1363: an arm that holds after a 429 waits out the recorded retry-after before its next send.
     if (holdUntilMs_ >= 0) {
         const std::int64_t now = clock_.nowMs();
@@ -981,11 +1025,12 @@ std::optional<ProviderFailure> BudgetedProvider::pace(std::int64_t* waited) {
                            "the requests-per-minute pace needs a wait of " + seconds(wait) + ", longer than the remaining session time; nothing was sent");
     if (!clock_.sleepMs(wait, cancelled_)) return makeFailure(FailureKind::Cancelled, "budget.cancelled", "cancelled while pacing; nothing was sent");
     *waited = held + wait;
+    *local = wait;
     return std::nullopt;
 }
 
 void BudgetedProvider::recordResult(const StructuredRequest& req, const std::string& priced, int retryIndex, bool approved, std::int64_t waited,
-                                    const StructuredResponse& r, bool approvedUnpriced) {
+                                    const StructuredResponse& r, bool approvedUnpriced, const Pace& pace) {
     // MG-4969: another model answered, and it has no price here or its name is missing: its cost can't be known.
     const std::string planned = pricingModel(req, nullptr);
     const std::string billed = billedModel(prices_, planned, r.model);
@@ -1006,6 +1051,8 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
     a.approvedOverCap = approved;
     a.approvedUnpriced = approvedUnpriced;
     a.waitBeforeMs = waited;
+    a.paceWaitMs = pace.waitedMs;
+    a.paceSource = pace.source;
     std::optional<std::int64_t> aboveHeld;  // MG-5240: the booked amount when it is more than what was held
     const auto roundedUp = [](double amount) { return static_cast<std::int64_t>(std::ceil(std::min(amount, 1e12) * 1e6 - 1e-6)); };
     if (accountLabel_) a.account = accountLabel_();
@@ -1113,8 +1160,28 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
         bool approved = false;
         bool approvedUnpriced = false;
         if (auto f = preflight(req, model, retry, &approved, &approvedUnpriced)) return refuse(*f);
-        std::int64_t paced = 0;
-        if (auto f = pace(&paced)) return refuse(*f);
+        Pace asked;  // MG-1369: looked at before any wait, so a wait that is too long is refused at once
+        std::string place;
+        if (limits_.paceFromHeaders) {
+            const auto from = std::chrono::steady_clock::now();
+            if (rateLimitPlace_) place = rateLimitPlace_(req.model.empty() ? defaultModel_ : req.model);
+            lookupMs += std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - from).count();
+            if (auto f = headerPace(req, model, place, asked)) return refuse(*f);
+        }
+        std::int64_t paced = 0, local = 0;
+        if (auto f = pace(&paced, &local)) return refuse(*f);
+        const std::int64_t rest = asked.untilMs < 0 ? 0 : asked.untilMs - clock_.nowMs();  // the longer of the two waits counts
+        if (rest > 0) {
+            waitingUntilMs_ = asked.untilMs;
+            const bool over = clock_.sleepMs(rest, cancelled_) && !cancelled_;
+            waitingUntilMs_ = -1;
+            if (!over) return refuse(makeFailure(FailureKind::Cancelled, "budget.cancelled", "cancelled while waiting for the provider's rate limit; nothing was sent"));
+            paced += rest;
+        } else if (asked.untilMs >= 0) {
+            asked.source.clear();  // another wait was longer
+        }
+        if (limits_.paceFromHeaders && local > 0) asked.source = rest > 0 ? "local+" + asked.source : "local";
+        asked.waitedMs = asked.source.empty() ? 0 : (limits_.paceFromHeaders ? local : 0) + std::max<std::int64_t>(rest, 0);
         waitBefore += paced;
         if ((retry > 0 || paced > 0 || approved || approvedUnpriced) && req.askToSend && req.askToSend(SendAsk::WhenAllowed) != SendAnswer::Yes)  // MG-4749: paused or cancelled during the wait or the question
             return refuse(makeFailure(FailureKind::Cancelled, "budget.cancelled", "the run was stopped during the wait; nothing more was sent"));
@@ -1122,12 +1189,21 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
         auto r = inner_.send(req);
         lookupMs += r.credentialReadMs;
         r.credentialReadMs = lookupMs;
-        recordResult(req, pricingModel(req, &r), retry, approved, waitBefore, r, approvedUnpriced);
+        recordResult(req, pricingModel(req, &r), retry, approved, waitBefore, r, approvedUnpriced, asked);
+        if (limits_.paceFromHeaders && ledger_.attempts().back().sent) {  // MG-1369
+            if (r.rateLimit) rateLimits_->put(r.rateLimit->place.empty() ? place : r.rateLimit->place, *r.rateLimit, clock_.nowMs());
+            else if (!rateLimitPlace_ || !place.empty()) rateLimits_->noHeaders(place);
+        }
         if (r.ok && !r.model.empty()) learnedModel_ = r.model;
         if (ledger_.attempts().back().sent) sendTimes_.push_back(clock_.nowMs());
         if (r.ok) return r;
         // MG-177: one retry loop; the policy decides (default: MG-176 rate-limit-only behaviour).
-        const auto decision = decideRetry(policy, r.failure, retry, retryWaited);
+        RetryDecision decision;
+        if (limits_.paceFromHeaders && r.failure.kind == FailureKind::RateLimited)  // MG-1369: the call ends here; never a second send
+            decision.note = (r.failure.retryAfterMs >= 0 ? "; the provider asks to wait " + seconds(r.failure.retryAfterMs) + ", try again after that"
+                                                         : std::string("; the provider named no time to wait")) + "; not sent again";
+        else
+            decision = decideRetry(policy, r.failure, retry, retryWaited);
         if (!decision.retry) {
             // MG-1363: an arm that holds after a 429 records the wait on the attempt and holds its next send; no resend.
             if (policy.holdNextAfterRateLimit && r.failure.kind == FailureKind::RateLimited && ledger_.attempts().back().sent) {

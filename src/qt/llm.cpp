@@ -6,10 +6,12 @@
 #include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/jobs.h"
 #include "midigenesis/ai/resilience.h"
+#include "midigenesis/core/project.h"  // MG-1369: sha256Hex
 #include "midigenesis/ai/toolloop.h"  // MG-1954: toolArgumentsFailure
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/transport_counters.h"
 
+#include <QDateTime>
 #include <QElapsedTimer>
 #include <QEventLoop>
 #include <QHostAddress>
@@ -583,6 +585,23 @@ std::optional<mg::ai::ProviderFailure> transportFailure(const GuardedHttpResult&
     return std::nullopt;
 }
 
+std::string rateLimitPlace(const QString& address, const QString& key, const QString& model) {
+    return sha256Hex((address.trimmed() + QLatin1Char('\n') + key.trimmed() + QLatin1Char('\n') + model.trimmed()).toStdString());
+}
+
+std::optional<mg::ai::RateLimitReading> rateLimitFrom(const GuardedHttpResult& res, const QString& address, const QString& key, const QString& model) {
+    std::map<std::string, std::string> limits;
+    for (const auto& [name, value] : res.headers)
+        if (name.startsWith("anthropic-ratelimit-") || name.startsWith("x-ratelimit-")) limits[name.toStdString()] = value.left(128).toStdString();
+    if (limits.empty()) return std::nullopt;
+    std::int64_t now = QDateTime::currentMSecsSinceEpoch();
+    if (const auto it = res.headers.find("date"); it != res.headers.end())
+        if (const auto said = QDateTime::fromString(QString::fromLatin1(it->second).trimmed(), Qt::RFC2822Date); said.isValid()) now = said.toMSecsSinceEpoch();
+    auto reading = mg::ai::parseRateLimitHeaders(limits, now);
+    if (reading) reading->place = rateLimitPlace(address, key, model);
+    return reading;
+}
+
 std::optional<mg::ai::ProviderFailure> compatibleFailure(const GuardedHttpResult& res) {
     if (auto f = transportFailure(res)) return f;
     if (res.status < 400) return std::nullopt;
@@ -695,7 +714,9 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
     handedOver_ = false;
     connectMs_.reset();
     firstByteMs_.reset();
+    rateLimit_.reset();
     auto r = sendOnce(req);
+    r.rateLimit = rateLimit_;  // MG-1369: also of a refused or an unreadable answer
     r.credentialReadMs = keyReadMs_;
     r.transportConnectMs = connectMs_;  // MG-1357
     r.transportFirstByteMs = firstByteMs_;
@@ -785,6 +806,7 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
     const auto res = guardedPostJson(hr, cancelled_);
     hr.headers.clear();
     handedOver_ = true;  // MG-2620
+    rateLimit_ = rateLimitFrom(res, cfg_.baseUrl, token.value_or(QString()), model);  // MG-1369
     if (cfg_.onTransport) cfg_.onTransport(hr.body, requestLeft(res));  // MG-1196
     last_.elapsedMs = res.elapsedMs;
     connectMs_ = res.connectMs;  // MG-1357

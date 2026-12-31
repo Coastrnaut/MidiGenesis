@@ -135,6 +135,11 @@ QIODevice* newOneShotUploadBody(const QByteArray& body, QObject* parent = nullpt
 std::optional<mg::ai::ProviderFailure> transportFailure(const GuardedHttpResult& r);
 // MG-177/178: transportFailure() or, for HTTP >= 400, the typed failure from an OpenAI-compatible error body.
 std::optional<mg::ai::ProviderFailure> compatibleFailure(const GuardedHttpResult& r);
+// MG-1369: the rate-limit headers of an answer for the place of `address`, `key` and `model`; times are counted from its `date`
+// header, else from this computer's clock. Empty when it had none.
+std::optional<mg::ai::RateLimitReading> rateLimitFrom(const GuardedHttpResult& r, const QString& address, const QString& key, const QString& model);
+// One hash of the three; kept in memory only and never logged. The key itself is not kept.
+std::string rateLimitPlace(const QString& address, const QString& key, const QString& model);
 // MG-179: the exact /chat/completions body; used by OpenAiCompatibleProvider::send and the payload preview.
 QByteArray buildChatCompletionsBody(const mg::ai::StructuredRequest& req, const QString& model, double temperature, double topP);
 inline constexpr int kMaxCompatibleTimeoutMs = 900000;  // MG-178: 15 minutes, the upper bound for any compatible request
@@ -170,6 +175,7 @@ private:
     std::atomic<bool> cancelled_{false};
     Telemetry last_;
     std::int64_t keyReadMs_ = 0;  // MG-1356: this request's token lookup time (0 when none was read)
+    std::optional<mg::ai::RateLimitReading> rateLimit_;  // MG-1369: of the last answer
     bool handedOver_ = false;  // MG-2620: the last sendOnce handed its body to the transport
     std::optional<std::int64_t> connectMs_, firstByteMs_;  // MG-1357: the last transport's timing (unset: not measured)
 };

@@ -393,7 +393,9 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     key.reset();
     bool handedOver = false;
     std::optional<std::int64_t> connectMs, firstByteMs;  // MG-1357: the transport's timing, once it ran
-    auto scrub = [&secret, &afterKeyRead, &handedOver, &connectMs, &firstByteMs, this](StructuredResponse r) {
+    std::optional<RateLimitReading> rateLimit;  // MG-1369: of the answer's headers, also of a refused or an unreadable one
+    auto scrub = [&secret, &afterKeyRead, &handedOver, &connectMs, &firstByteMs, &rateLimit, this](StructuredResponse r) {
+        r.rateLimit = rateLimit;
         r = afterKeyRead(std::move(r));  // MG-1356: every result after the key read carries the lookup time
         r.transportConnectMs = connectMs;  // MG-1357
         r.transportFirstByteMs = firstByteMs;
@@ -416,6 +418,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     hr.headers.clear();
     connectMs = res.connectMs;  // MG-1357
     firstByteMs = res.firstByteMs;
+    rateLimit = rateLimitFrom(res, cfg_.baseUrl, QString::fromStdString(secret), model);  // MG-1369
     handedOver = true;  // MG-2620: from here every result reports the effort the body carried
     std::string headerRequestId;
     if (auto it = res.headers.find("request-id"); it != res.headers.end()) headerRequestId = it->second.toStdString();

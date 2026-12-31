@@ -40,6 +40,7 @@ struct StudioProviderPrefs {
     // RP-179 C12-R1: the person's explicit, recorded approval to send to a billable model that has no price (cost then
     // unknown, never zero). Off by default: without a price such a request is refused with budget.price_missing.
     bool allowUnpricedBillable = false;
+    bool paceFromHeaders = false;  // MG-1369: "Wait as long as the provider asks"; stored only when on
     // MG-4379: what was stored and is lost or makes no sense: names of kLost... below. A limit in this list is unknown, not "no
     // limit"; the payload choice in it is shown as on. The person's confirmation takes a name out.
     QStringList unconfirmed;

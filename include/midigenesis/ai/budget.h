@@ -142,6 +142,9 @@ struct BudgetLimits {
     int maxRateLimitRetries = 2;       // 0..5
     int maxRetryWaitMs = 60000;        // 0..3 600 000; a longer retry-after is not waited for
     int requestsPerMinute = 0;         // local pace; 0 = off
+    // MG-1369: wait before a send as long as the rate-limit headers of the last answer say, and stop at a 429 after one send
+    // (whatever maxRateLimitRetries says). Off by default.
+    bool paceFromHeaders = false;
     // MG-4379: the person's limits that were lost or cannot be read, in plain words ("the cost limit"); empty = all are known.
     // While it is not empty a paid request is refused with kLimitsUnconfirmedCode before it is sent: an unknown limit is never
     // "no limit". The provider factory clears it for a destination that is not paid per request.
@@ -191,6 +194,8 @@ using OverCapApprover = std::function<bool(const OverCapRequest&)>;
 // MG-4822: the wait a provider asked for with a rate limit is longer than the connection's longest retry wait: refused before sending
 // (kind LimitExceeded; retryAfterMs = what is left of the wait).
 inline constexpr const char* kRateLimitWaitCode = "budget.rate_limit_wait";
+// MG-1369: with paceFromHeaders, the headers ask for a longer wait than the policy or the session allows (nothing sent).
+inline constexpr const char* kPaceHeaderCode = "budget.pace_header";
 
 // ---------------- clock ----------------
 class BudgetClock {
@@ -217,6 +222,10 @@ struct AttemptRecord {
     bool approvedUnpriced = false;  // RP-179 C12-R1: sent without a configured price on the person's recorded approval
     std::string failureCode;  // empty on success
     std::int64_t waitBeforeMs = 0;  // pace or retry wait before this attempt
+    // MG-1369: with paceFromHeaders, the part of waitBeforeMs that was pacing and what asked for it ("requests", "tokens", "local",
+    // joined by "+"), or "none(...)" when the provider's limits could not be followed; empty when there was nothing to wait for.
+    std::int64_t paceWaitMs = 0;
+    std::string paceSource;
     std::string account;      // key-file account e-mail the attempt used (MG-169 amendment); empty otherwise
     // MG-2648: cancelled after it was handed to the provider (sent, failed with FailureKind::Cancelled). Charged as
     // any sent attempt; a cancel before sending is not a late cancel.
@@ -419,6 +428,12 @@ public:
     // MG-4969: true when each answer of this connection names its model (the Claude API; a pinned model). An answer without a name then
     // keeps its worst case booked. Without this call the connection is expected to name its model once it has done so.
     void expectNamedModel(bool named) { expectName_ = named; }
+    // MG-1369: where the readings are kept (default: this provider's own book) and the place of a request for a model, as one hash;
+    // `place` is asked only with BudgetLimits::paceFromHeaders and gives "" when it isn't known, and then nothing is paced.
+    void shareRateLimits(std::shared_ptr<RateLimitBook> book, std::function<std::string(const std::string& model)> place) {
+        rateLimits_ = std::move(book);
+        rateLimitPlace_ = std::move(place);
+    }
     // MG-177: the retry policy of the single retry loop (default: rateLimitOnlyPolicy(limits) = MG-176 behaviour).
     void setRetryPolicy(RetryPolicy p) { policy_ = std::move(p); }
     // Key-file amendment: called for every attempt to attribute it to the active account (e.g. AccountPool::activeEmail).
@@ -463,7 +478,9 @@ private:
     std::deque<std::int64_t> sendTimes_;
     BudgetLedger ledger_;
     std::atomic<std::int64_t> holdUntilMs_{-1};  // MG-1363: the next send waits until this clock time (-1 = no hold)
-    std::atomic<std::int64_t> waitingUntilMs_{-1};  // MG-4822: set only while a send waits out that hold
+    std::atomic<std::int64_t> waitingUntilMs_{-1};  // MG-4822: set only while a send waits out that hold, or the headers' wait (MG-1369)
+    std::shared_ptr<RateLimitBook> rateLimits_ = std::make_shared<RateLimitBook>();  // MG-1369
+    std::function<std::string(const std::string&)> rateLimitPlace_;
     std::shared_ptr<SpendCount> count_;        // MG-4354
     std::optional<BudgetTotals> reservation_;  // of the attempt that is running, in count_
 
@@ -471,9 +488,14 @@ private:
     StructuredResponse sendOnce(const StructuredRequest& req);
     std::optional<ProviderFailure> preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved,
                                              bool* approvedUnpriced);
-    std::optional<ProviderFailure> pace(std::int64_t* waited);
+    std::optional<ProviderFailure> pace(std::int64_t* waited, std::int64_t* local);
+    struct Pace {
+        std::int64_t untilMs = -1, waitedMs = 0;
+        std::string source;
+    };
+    std::optional<ProviderFailure> headerPace(const StructuredRequest& req, const std::string& model, const std::string& place, Pace& p);
     void recordResult(const StructuredRequest& req, const std::string& model, int retryIndex, bool approved, std::int64_t waited,
-                      const StructuredResponse& r, bool approvedUnpriced = false);
+                      const StructuredResponse& r, bool approvedUnpriced = false, const Pace& pace = {});
 };
 
 // True when a failure happened before the provider could have transmitted anything (policy, consent, credential,
