@@ -64,6 +64,8 @@ public:
     using RightsRunner = std::function<bool(const QString& question)>;
     // MG-4740: stores the edits that are not in the song yet; called before each preview, Create and request.
     void setBeforeRead(std::function<void()> store) { beforeRead_ = std::move(store); }
+    // MG-4844: the model that is connected now; asked at Create, so that only the model this window names is asked.
+    void setProviderReader(std::function<ContextProviderInfo()> now) { providerNow_ = std::move(now); }
     void setRightsRunner(RightsRunner runner) { rightsRunner_ = std::move(runner); }
     void setRightsRecordDir(QString dir) { rightsDir_ = std::move(dir); }
     QPlainTextEdit* wordsBox() const { return words_; }
@@ -107,6 +109,8 @@ private:
     QLabel* elapsed_ = nullptr;
     QPushButton* cancel_ = nullptr;
     QString storedStatusText(const orch::ContextActionView& view) const;  // MG-4048
+    QString providerLabel() const;
+    bool takeOverNewModel();  // MG-4844: true when another model is connected now; the window then shows it and says so
     QString noProviderLabel() const;   // MG-4165: the route item without a model, with the reason when known
     QString noProviderStatus() const;  // MG-4165: the status line without a model, with the reason when known
     ws::WorkspaceService* song_;
@@ -114,6 +118,7 @@ private:
     orch::ContextActionRequest base_;
     ContextProviderInfo provider_;
     std::function<void()> beforeRead_;
+    std::function<ContextProviderInfo()> providerNow_;  // MG-4844
     std::optional<orch::ContextActionPreview> preview_;
     RightsRunner rightsRunner_;  // MG-4036
     QString rightsDir_;

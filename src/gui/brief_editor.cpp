@@ -830,6 +830,14 @@ static QString stoppedWords(const Error& why) {
 
 bool ProofEPanel::confirmSend() {
     if (!pending_ || !run_ || sending_) return false;
+    // MG-4844: the panel names the AI that is chosen now, and the request goes only to the one it names.
+    if (const auto now = backend(); now && now != runTransport_ && now->label().toStdString() != run_->backend) {
+        const QString text = tr("Nothing was sent: this request was prepared for %1, and now %2 is chosen. Prepare it again.").arg(q(run_->backend), now->label());
+        clearPreview();
+        updateButtons();
+        setStatus(text);
+        return false;
+    }
     if (!copyNotice_->stillTrue(runTransport_.get())) {  // MG-4260
         setStatus(tr("Nothing was sent: whether the open song keeps a copy has changed since this preview. Read the lines above Send again, then press Send."));
         announce(this, AlertLevel::Assertive, statusText());  // MG-4866

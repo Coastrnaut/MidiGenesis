@@ -785,6 +785,14 @@ bool handOverContextAnswer(const orch::ContextProviderCall& call, orch::ContextP
 
 Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::ContextProviderCall& call) {
     if (auto no = mg::ai::privateRefusal(call.content)) return *no;  // MG-4338: before the consent question
+    // MG-4844: the music goes only to the model the person was shown. The settings can have changed since, also from another window.
+    // An accepted cloud offer (MG-1291) changes the route of one request, not the settings, and its own question names the model.
+    if (const Route now = peek(qt::ProviderEntryPoint::StudioComposeClaude);
+        now.provider && (now.profileId.toStdString() != call.providerProfile || now.model.toStdString() != call.model)) {
+        if (actions_) bindContextActions(actions_);  // the window shows the new model next
+        return Error{orch::kContextModelChanged, "the AI has changed: this action was made for " + (call.model.empty() ? std::string("another model") : call.model) +
+                                                     ", and now " + now.model.toStdString() + " is connected; nothing was sent"};
+    }
     const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude, tr("changing a marked part of the song"));
     if (!r.provider) return Error{"ctx.provider_unavailable", r.unavailable.toStdString()};
     const qt::ProviderSettings ps = providerSettings();

@@ -534,7 +534,7 @@ std::string ContextActionView::stateText() const {
         case ContextActionState::Failed:
             return "failed (" + code + "): no candidate was stored" +
                    (refused > 0 ? ". " + refusedText()
-                    : (code == ai::kPrivacyTextTooLong || code == "ctx.locked") && !reason.empty() ? ": " + reason  // MG-4314: what to do is in the reason
+                    : (code == ai::kPrivacyTextTooLong || code == "ctx.locked" || code == kContextModelChanged) && !reason.empty() ? ": " + reason  // MG-4314: what to do is in the reason
                                                                          : std::string()) +
                    (unstored > 0 ? (refused > 0 ? " " : ". ") + unstoredText() : std::string());
     }
@@ -870,6 +870,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
         } else if (!reply.ok()) {
             outcome = "failed";
             code = reply.error().code;
+            if (code == kContextModelChanged) reason = reply.error().message;  // MG-4844
             tokensKnown = false;
         } else {
             requests = reply.value().requests;

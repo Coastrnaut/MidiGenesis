@@ -52,6 +52,7 @@ public:
 
     // MG-4165: `unavailable` is shown in the action window when there is no seam.
     void setProviderSeam(orch::ContextProviderSeam seam, QString profile, QString model, bool mock, QString unavailable = {});
+    const ContextProviderInfo& provider() const { return provider_; }
     bool providerAvailable() const { return static_cast<bool>(provider_.seam); }
     QString statusText() const { return status_; }
 

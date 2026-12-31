@@ -8,6 +8,7 @@
 //   - composeReachesTheModel (control): the thread is named, and Generate > Compose, which asks from a job, reaches the same model.
 //   - oneRequestPerPress: three alternatives are three requests, each answer is stored before the next one, the window says which is
 //     being made, its own controls are off, and the song can be edited meanwhile.
+//   - namedModelIsAsked (MG-4844): after a change of the model the first press of Create sends nothing and names the new one.
 //   - lockedBarsAreNotPaidFor (MG-4740): no request when the locks refuse every answer; the window names the lock.
 //   - cancelStopsTheRest: a real click on Cancel ends the request under way; what was stored stays, nothing more is sent.
 //   - oneActionAsks: a second action window can't ask meanwhile; the offline engine works there.
@@ -369,6 +370,7 @@ private slots:
     void lockedBarsAreNotPaidFor();
     void lockElsewhereSameBytesOfVary();
     void lockWhileItWaitsForItsTurn();
+    void namedModelIsAsked();
     void cancelStopsTheRest();
     void oneActionAsks();
     void composeWithAiKeepsItsRequest();
@@ -522,6 +524,66 @@ void TestMg4443ActionsReachTheModel::oneRequestPerPress() {
     QCOMPARE(s.asked(), 3);
     QVERIFY2(s.waiting() == 3, qPrintable(dlg->statusText()));
     QVERIFY(!row->isVisible() && dlg->countBox()->isEnabled() && !dlg->requestRuns());
+}
+
+// MG-4844: the window is open while the person connects another model. `told`: the studio hears of the change; otherwise only the settings
+// file holds it, as after a change in a second window.
+void TestMg4443ActionsReachTheModel::namedModelIsAsked() {
+    NamedWindowThread asInMain;
+    const QString other = QStringLiteral("test/other-27b");
+    for (const bool told : {true, false}) {
+        Studio s;
+        s.open();
+        if (QTest::currentTestFailed()) return;
+        s.model.body = answer(41);
+        int questions = 0;
+        s.w->setConsentPrompter([&](const qt::ConsentRequest&) {
+            ++questions;
+            return qt::ConsentScope::Session;
+        });
+        ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 1);
+        QVERIFY(dlg && dlg->createButton()->isEnabled());
+        QVERIFY(dlg->routeBox()->currentText().contains(QString::fromLatin1(kModel)));
+        {
+            QSettings ini(s.o.settingsFile, QSettings::IniFormat);
+            qt::ProviderSettings p = qt::loadProviderSettings(ini);
+            p.localModel = other;
+            qt::saveProviderSettings(ini, p);
+        }
+        if (told) findStudioAiConnection(s.w.get())->configurationChanged();
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        qInfo("%s", qPrintable(dlg->statusText()));
+        QCOMPARE(s.asked(), 0);
+        QCOMPARE(questions, 0);
+        QCOMPARE(s.stored(), 0);
+        QVERIFY2(dlg->statusText().contains("Nothing was sent") && dlg->statusText().contains(QString::fromLatin1(kModel)) &&
+                     dlg->statusText().contains("Press Create candidate again to ask " + other), qPrintable(dlg->statusText()));
+        QVERIFY2(dlg->routeBox()->currentText().contains(other), qPrintable(dlg->routeBox()->currentText()));
+        QVERIFY(dlg->previewText().contains(other));
+        SessionService sessions(s.song().store());
+        ContextActionService actions(s.song(), sessions);
+        const auto refused = actions.list();
+        QVERIFY(refused.ok());
+        QCOMPARE(refused.value().size(), std::size_t(told ? 0 : 1));
+        if (!told) {  // the connection itself refused: the action had been recorded for the old model
+            const auto& r = refused.value().front();
+            QCOMPARE(r.requests, std::int64_t(0));
+            QCOMPARE(QString::fromStdString(r.code), QStringLiteral("ctx.model_changed"));
+            const QString why = QString::fromStdString(r.stateText());
+            QVERIFY2(why.contains(QString::fromLatin1(kModel)) && why.contains(other), qPrintable(why));
+        }
+        // The second press asks the model that the window names now, and the record names it.
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(s.asked(), 1, 20000);
+        QVERIFY(s.model.lastBody().contains(other.toUtf8()));
+        const auto all = actions.list();
+        QVERIFY(all.ok());
+        QCOMPARE(all.value().size(), std::size_t(told ? 1 : 2));
+        int named = 0;
+        for (const auto& a : all.value()) named += QString::fromStdString(a.model) == other && a.requests == 1 ? 1 : 0;
+        QCOMPARE(named, 1);
+        dlg->close();
+    }
 }
 
 // MG-4740: bars 5 and 6 lie in the verse. A locked verse refuses every answer, so nothing is sent, whenever the person locks it; a locked

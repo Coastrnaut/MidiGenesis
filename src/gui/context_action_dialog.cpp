@@ -119,10 +119,7 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     route_ = new QComboBox(this);
     route_->setObjectName(QStringLiteral("contextActionRoute"));
     route_->addItem(tr("Offline engine (no model)"), int(ContextRoute::Offline));
-    const QString providerLabel = provider_.seam ? tr("Connected model: %1%2").arg(provider_.model.isEmpty() ? provider_.profile : provider_.model,
-                                                                                 provider_.mock ? tr(" (mock)") : QString())
-                                                 : noProviderLabel();
-    route_->addItem(providerLabel, int(ContextRoute::Provider));
+    route_->addItem(providerLabel(), int(ContextRoute::Provider));
     route_->setCurrentIndex(base_.route == ContextRoute::Provider ? 1 : 0);
     route_->setAccessibleName(tr("Route"));
     form->addRow(tr("&Route:"), route_);
@@ -636,10 +633,12 @@ bool ContextActionDialog::createCandidates() {
         status_->setText(tr("Not created: another AI action is asking the model. Wait until it has ended, or cancel it there. Nothing was sent."));
         return sayResult(false);
     }
+    if (takeOverNewModel()) return sayResult(false);
     if (QString why; !confirmRights(&why)) {
         status_->setText(tr("Not created: %1. Nothing was sent.").arg(why));
         return sayResult(false);
     }
+    if (takeOverNewModel()) return sayResult(false);  // the question took time
     // MG-4443: the model is asked. Before each request the window shows which one it is, unless the person has cancelled.
     startAsking();
     const bool stored = storeCandidates([this](const ContextProviderCall& call) {
@@ -665,6 +664,7 @@ bool ContextActionDialog::createCandidates() {
     (void)sayResult(stored);
     emit requestEnded(answersKept_);
     if (closesWhenEnded_ && answersKept_) QDialog::reject();
+    else if (asked_ == 0) (void)takeOverNewModel();  // MG-4844: the connection refused, because only it knew of the change
     closesWhenEnded_ = false;
     return stored;
 }
@@ -673,6 +673,28 @@ bool ContextActionDialog::createCandidates() {
 bool ContextActionDialog::sayResult(bool stored) {
     if (!candidatesStored_) announce(this, stopped_ && answersKept_ && !unfinished_ ? AlertLevel::Polite : AlertLevel::Assertive, status_->text());
     return stored;
+}
+
+// MG-4844: the person agreed to the model that this window names. When another one is connected now, nothing is sent: the window
+// shows it, and the next press of Create asks it.
+bool ContextActionDialog::takeOverNewModel() {
+    if (!providerNow_) return false;
+    ContextProviderInfo now = providerNow_();
+    if (static_cast<bool>(now.seam) == static_cast<bool>(provider_.seam) && now.profile == provider_.profile && now.model == provider_.model) return false;
+    const QString before = provider_.model;
+    provider_ = std::move(now);
+    route_->setItemText(route_->findData(int(ContextRoute::Provider)), providerLabel());
+    const bool ready = refreshPreview();
+    if (!provider_.seam) {
+        status_->setText(tr("Nothing was sent.") + QLatin1Char(' ') + noProviderStatus());
+        return true;
+    }
+    const QString change = before == provider_.model
+        ? tr("Nothing was sent: the connection to %1 has changed since this window was opened.").arg(before)
+        : tr("Nothing was sent: the AI has changed since this window was opened. It was %1; now it is %2.").arg(before, provider_.model);
+    status_->setText(change + QLatin1Char(' ') + (ready && create_->isEnabled() ? tr("Press Create candidate again to ask %1.").arg(provider_.model)
+                                                                                : status_->text()));
+    return true;
 }
 
 bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
@@ -722,6 +744,11 @@ bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
 
 QString ContextActionDialog::previewText() const { return previewBox_->toPlainText(); }
 QString ContextActionDialog::statusText() const { return status_->text(); }
+
+QString ContextActionDialog::providerLabel() const {
+    if (!provider_.seam) return noProviderLabel();
+    return tr("Connected model: %1%2").arg(provider_.model.isEmpty() ? provider_.profile : provider_.model, provider_.mock ? tr(" (mock)") : QString());
+}
 
 QString ContextActionDialog::noProviderLabel() const {
     if (provider_.unavailable.isEmpty()) return tr("Connected model (none available)");

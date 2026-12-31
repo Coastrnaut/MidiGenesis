@@ -2800,6 +2800,18 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_ar_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4844: a window sends only to the model it names (offscreen; stand-ins answer, nothing leaves the computer).
+    foreach(_nm "backlog.mg4844.ac01_action_window;test_mg4443_actions_reach_the_model;namedModelIsAsked"
+                "backlog.mg4844.ac02_window_states;test_context_ai_actions;changedModelIsShownFirst"
+                "backlog.mg4844.ac03_connection;test_ai_connection_e2e;actionGoesOnlyToItsModel"
+                "backlog.mg4844.ac04_write_panel;test_proof_e_gui;sendsOnlyToTheNamedAi")
+        list(GET _nm 0 _nm_name)
+        list(GET _nm 1 _nm_test)
+        list(GET _nm 2 _nm_slot)
+        add_test(NAME ${_nm_name} COMMAND mg_studio_tests ${_nm_test} ${_nm_slot})
+        set_tests_properties(${_nm_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4740: a request whose every answer the locks refuse is not sent, in the four places of the studio that ask for a change
     # (offscreen; stand-ins answer, nothing leaves the computer).
     foreach(_lk "backlog.mg4740.ac01_write;test_proof_e_gui;lockedSongIsNotPaidFor"

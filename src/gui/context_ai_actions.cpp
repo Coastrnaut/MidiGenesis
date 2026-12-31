@@ -205,6 +205,7 @@ ContextActionDialog* ContextAiActions::openAction(QWidget* editor, ContextAction
     auto* dlg = new ContextActionDialog(*svc, branch, r, provider_, dialogParent_ ? dialogParent_.data() : editor);
     dlg->setAttribute(Qt::WA_DeleteOnClose);
     dlg->setBeforeRead(flush_);
+    dlg->setProviderReader([self = QPointer<ContextAiActions>(this)] { return self ? self->provider() : ContextProviderInfo{}; });  // MG-4844
     connect(dlg, &ContextActionDialog::created, this, [this, dlg](const QString& id) {
         emit actionCreated(id);
         if (dlg->candidatesStored()) post(tr("AI action stored; its candidates wait in Approvals."));  // MG-4866: else the window says why not
