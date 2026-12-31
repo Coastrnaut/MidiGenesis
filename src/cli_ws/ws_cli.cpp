@@ -2897,8 +2897,9 @@ int cmdCompose(Ctx& c, const Args& a) {
             for (const auto& part : ts.remaining)
                 c.out << "  section " << (part.section + 1) << ", " << part.track << ", bars " << part.fromBar << "-" << part.toBar << " (" << part.stage << ")\n";
         }
-        if (!complete) c.out << orch::songOutcomeSentence(rep) << "\n";  // MG-1592: also after a time stop, which is a pause
-        for (const auto& line : orch::songOutcomeDetails(rep)) c.out << "  " << line << "\n";
+        if (!complete && !rep.timeStop) c.out << orch::songOutcomeSentence(rep) << "\n";
+        for (const auto& line : orch::songOutcomeDetails(rep))
+            if (!rep.timeStop || line.rfind("missing: ", 0) == 0) c.out << "  " << line << "\n";  // after a time stop the unwritten parts are listed above
         c.out << (complete ? "composed \"" : "NOT COMPLETE, only the written parts of \"") << rep.title << "\" offline: " << rep.tracks << " tracks, " << rep.bars << " bars, " << rep.notes << " notes in "
               << rep.stages.size() << " stages (critique stop: " << (rep.critiqueStop.empty() ? std::string("none") : rep.critiqueStop);
         if (!rep.critiqueStop.empty())  // MG-834 (RP-178 F5-09): how many rounds ran and why they stopped

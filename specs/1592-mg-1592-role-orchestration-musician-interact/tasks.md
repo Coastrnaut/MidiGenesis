@@ -42,10 +42,3 @@ MVP = User Story 1. The other stories use its data.
 
 - [ ] T012 Print the paused sentence and the "paused:" and "section:" lines in the `midigenesis_ws compose` text after a time stop (src/cli_ws/ws_cli.cpp:2510-2512), and add a gate test of the CLI and MCP song.compose_draft paused text per FR-004 (partial)
 - [ ] T013 Add a case to tests/orchestration/song_outcome/paused_or_failed_check.cpp where a refusal ends the song and the parts never asked for count as failed in the section counts per FR-003 (partial)
-
-As built (2026-12-31, branch fix/night-small-1), for the reader of T012 and T013: the CLI prints the paused sentence and all
-detail lines after a time stop too, below the list of remaining parts; the wording is the one the JSON answer and the studio
-already use. Its gate test is in cli.compose_progress (tests/cli/compose_progress.cmake). The MCP tool song.compose_draft has
-no limit and no cancel, so it cannot return a paused song; its note is built from the same two functions
-(songOutcomeSentence, songOutcomeDetails), whose paused text is checked in caseBudget of paused_or_failed_check. T013 is
-caseRefusal of the same file. Compiled for syntax only; not built or run yet.
