@@ -34,12 +34,13 @@ set, so other reports keep their bytes.
 
 **Constraints**: Qt-free, offline; no resend (a cancelled part makes no request); reports without a cancel byte-identical; the time-stop test unchanged
 
-**Scale/Scope**: one header, one source, one test program, one cmake file
+**Scale/Scope**: the workflow (one header, one source) and the way in (command, tool, host); four test programs
 
 ## Constitution Check
 
 - I/II: mg_core only; no Qt, no network. PASS.
 - III: a cancelled part makes no provider call; nothing is resent; no silent switch. PASS.
+- Way in: the command and the tool call the same workflow and the same words; no provider is called, nothing is written beside the drafts. PASS.
 - V/VI: planted false records rejected by an oracle that recomputes from window outcomes and the draft. PASS.
 - Studio 2.0: durable drafts kept; main changes only by the person's approval; no stored field added to projects. PASS.
 
@@ -52,6 +53,10 @@ include/midigenesis/orchestration/full_song_workflow.h   # cancelRequested optio
 src/orchestration/full_song_workflow.cpp                 # start check, record, review skip, toJson
 tests/core_standalone/cancel_stop_check.cpp
 tests/workspace/CMakeLists.txt                           # backlog.mg_3028.* registration
+src/cli_ws/ws_cli.cpp, src/cli_ws/mcp_main.cpp           # Ctrl+C; the host's reading ahead
+include/midigenesis/mcp/line_input.h, src/mcp/protocol/line_input.cpp, src/mcp/protocol/server.cpp, src/mcp/tools/song_workspace_tools.cpp
+src/orchestration/song_outcome.cpp                       # composeCancelled, addComposeStop
+tests/core_standalone/compose_stop_tool_check.cpp, tests/workspace_qt/test_ws_cli_compose_stops.cpp, tests/cli/compose/test_compose_stop_path.cpp
 ```
 
 ## Splits
