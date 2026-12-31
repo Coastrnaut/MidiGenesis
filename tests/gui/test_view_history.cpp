@@ -184,7 +184,8 @@ private slots:
         const auto twelve = set(4, 12, 12, 120);
         QCOMPARE(twelve.rowHeight, 12);  // the values were taken as given, so the comparison below means something
         QCOMPARE(twelve.scrollY, std::int64_t(120));
-        QTest::qWait(900);  // longer than the rest time: bar 12 is a view of its own
+        QVERIFY(s->viewResting());
+        QTRY_VERIFY_WITH_TIMEOUT(!s->viewResting(), 30000);  // bar 12 counts as a view of its own now
         const std::string music = toJson(w.document()->comp()).dump();
         const QString rev = w.document()->revisionToken();
         const bool undo = w.document()->canUndo();
