@@ -1,18 +1,21 @@
 // MG-1972: mgl.register_warning (specs/1972-mg-1972-mgl-plan-and-diagnostics-system-guard-part-2-of--part-6).
 //   register_warning_check <tests/fixtures/mgl/mg1972>
-// Cases: warn, none_fits, clean, lint_agrees, compile_honest, timing. A REGISTER the track's engine refuses gives the
+// Cases: warn, first_fit, none_fits, clean, lint_agrees, compile_honest, timing. A REGISTER the track's engine refuses gives the
 // warning mgl.sem.register_engine_fit at validation, naming the narrowest span it accepts and an engine of the role
 // that plays the written band (whose own probe is feasible); the lint names the same engine; the compile either
 // announces its fallback or fails with the engine's code, never plays the refused engine silently. Qt-free, offline.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <fstream>
 #include <sstream>
 #include <string>
 #include <utility>
+#include <vector>
 
+#include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/arrangement.h"
 #include "midigenesis/mgl/compiler.h"
@@ -73,6 +76,42 @@ void caseWarn(const std::string& fx) {
     check(!fit.empty() && fit != "phrase_sentence", "warn: names another engine that fits");
     const auto p = mgl::probeEngine(fit, TrackRole::Lead, 72, 76, gen::GeneratorRegistry::builtin());
     check(p.known && p.registerFeasible, "warn: the named engine's own probe plays C5..E5");
+}
+
+// T015, FR-003: the engine named is the first one that plays the band, in the order fallbackChain(role), then the
+// catalogue; asking again names the same one.
+void caseFirstFit(const std::string& fx) {
+    const auto& reg = gen::GeneratorRegistry::builtin();
+    std::vector<std::string> order;
+    const auto add = [&](const std::string& id) {
+        if (id != "phrase_sentence" && std::find(order.begin(), order.end(), id) == order.end()) order.push_back(id);
+    };
+    for (const auto& id : gen::fallbackChain(TrackRole::Lead)) add(id);
+    for (const auto& s : reg.list(true))
+        if (std::find(s.roles.begin(), s.roles.end(), TrackRole::Lead) != s.roles.end()) add(s.id);
+    // C5..E5 of the plan, and C5..C#5, where the engines at the front of the order refuse
+    std::size_t furthest = 0;
+    for (const auto& [low, high] : {std::pair{72, 76}, std::pair{72, 73}, std::pair{72, 72}}) {
+        std::string first;
+        std::size_t at = 0;
+        for (; at < order.size() && first.empty(); ++at) {
+            const auto p = mgl::probeEngine(order[at], TrackRole::Lead, low, high, reg);
+            if (p.known && p.registerFeasible) first = order[at];
+        }
+        if (!first.empty()) furthest = std::max(furthest, at);
+        mgl::ProbeCache one, two;
+        const auto a = mgl::registerFit("phrase_sentence", TrackRole::Lead, low, high, reg, one);
+        const auto b = mgl::registerFit("phrase_sentence", TrackRole::Lead, low, high, reg, two);
+        const std::string band = std::to_string(low) + ".." + std::to_string(high);
+        std::printf("first_fit %s: %s (place %zu of %zu)\n", band.c_str(), a.fit.value_or("").c_str(), at, order.size());
+        check(!a.feasible && a.fit.value_or("") == first, "first_fit " + band + ": names " + a.fit.value_or("none") + ", the first that plays it is " + first);
+        check(b.fit == a.fit, "first_fit " + band + ": asked again it names " + b.fit.value_or("none"));
+    }
+    check(furthest > 1, "first_fit: in one band the first of the order refuses, so the order is walked");
+    const std::string text = readText(fx + "/narrow_lead.mgl");
+    const auto once = mgl::checkPlan(text), again = mgl::checkPlan(text);
+    const auto w1 = fitWarnings(once.diagnostics), w2 = fitWarnings(again.diagnostics);
+    check(w1.size() == 1 && w2.size() == 1 && w1.front()->message == w2.front()->message, "first_fit: the same plan gives the same sentence twice");
 }
 
 void caseNoneFits(const std::string& fx) {
@@ -178,7 +217,7 @@ MG_TEST_MAIN_ARGS(register_warning_check, int argc, char** argv) {
         return 2;
     }
     const std::string fx = argv[1], only = argc > 2 ? argv[2] : "";
-    const std::pair<const char*, void (*)(const std::string&)> cases[] = {{"warn", caseWarn},       {"none_fits", caseNoneFits},
+    const std::pair<const char*, void (*)(const std::string&)> cases[] = {{"warn", caseWarn},       {"first_fit", caseFirstFit}, {"none_fits", caseNoneFits},
                                                                          {"clean", caseClean},     {"lint_agrees", caseLintAgrees},
                                                                          {"compile_honest", caseCompileHonest}, {"timing", caseTiming}};
     for (const auto& [name, fn] : cases) {
