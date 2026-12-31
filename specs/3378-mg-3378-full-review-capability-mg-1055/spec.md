@@ -120,8 +120,9 @@ separate values; the repair preview is unchanged.
 - **FR-008**: Tests `backlog.mg_3378.ac01_playing`, `backlog.mg_3378.ac01_hanging` and `backlog.mg_3378.ac01_planted` MUST
   cover US1, US2 and planted faults (pedal time counted inside note time; arrangement taken from the last note end; one
   summed field; imported length reported as arrangement length). Planted D5: note beats 0-4, pedal down 5-7: 0 beats. D6: note beats
-  4-8, pedal down 0-6: 0 beats. D7: note beats 0-4, pedal 0-6, scope from beat 4: 2 beats. Each fails with the `pedal_held` rule or
-  with a rule that looks only inside the scope.
+  4-8, pedal down 0-6: 0 beats. D7: note beats 0-4, pedal 0-6, scope from beat 4: 2 beats. D8: note beats 0-4, pedal
+  5-8, scope from beat 6: 0 beats. D5, D6 and D8 fail with the `pedal_held` rule, which was the rule before (2, 4 and 2 beats). D7 doesn't
+  tell the two rules apart, both give 2: it guards against a rule that looks only inside the scope (0 beats).
 
 ### Key Entities
 
@@ -133,7 +134,7 @@ separate values; the repair preview is unchanged.
 
 - **SC-001**: In every fixture, note time + pedal-sustained time never exceeds the arrangement length, and each is a
   separate field (0 summed fields).
-- **SC-002**: The four planted wrong reports are each rejected (4 of 4), and D5 to D7 give 0, 0 and 2 beats.
+- **SC-002**: The four planted wrong reports are each rejected (4 of 4), and D5 to D8 give 0, 0, 2 and 0 beats.
 - **SC-003**: Existing playing-report and inspector tests pass with only the named fixture update.
 
 ## Assumptions

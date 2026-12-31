@@ -43,22 +43,22 @@ One slot, about 2-3 hours; no split.
 
 ## Phase 5: research's sentences of 2026-12-25 (built 2026-12-31 on feat/night-group-4)
 
-- [ ] T010 [US1] D5, D6 and D7 of FR-008 in case `planted` of tests/analysis/playing_report_check.cpp, each with the value that the
+- [ ] T010 [US1] D5 to D8 of FR-008 in case `planted` of tests/analysis/playing_report_check.cpp, each with the value that the
   `pedal_held` rule or a rule inside the scope would give; the pedal before the first note counts 0 in case `durations`.
-  Wrong programs they catch: `pedal_held` taken over (D5, D6); only the scope looked at (D7 and a scope that starts in the held
+  Wrong programs they catch: `pedal_held` taken over (D5, D6, D8; D7 gives 2 with it too); only the scope looked at (D7 and a scope that starts in the held
   part); a pedal pressed on the end tick left out; the lift between two notes ignored.
 - [ ] T011 [US1] The pedal rule of FR-001 in `measure` (src/analysis/playing_report.cpp).
 - [ ] T012 [US1] [US2] The texts: `about` (FR-003), the sentence of the located finding and its golden line, D4 (taken over from
   18c493d78f). They wait for the owner.
 - [ ] T013 Golden changes of this phase, named before the gate:
-  - tests/cli/studio/album_export/r6_studio_analyze_composite.cmake:112 `_pin_legacy` and :113 `_pin_legacy_jazz`, song fixture a
+  - tests/cli/studio/album_export/r6_studio_analyze_composite.cmake:117 `_pin_legacy` and :118 `_pin_legacy_jazz`, song fixture a
     (`generate --preset techno --seed 7`), test cli.r6_studio_analyze_composite: a version 7 beside the kept version 6. Reason: the
     `about` text of the playing report changes (T012), and `pedal_sustained_beats`/`pedal_sustained_seconds` change where a pedal holds
     nothing (T011). Check from a build: the version 6 `about` text and the version 6 pedal values put back give version 6 exactly,
     with and without `--weights jazz`.
-  - tests/fixtures/inspector_findings/hanging_note.findings.json:16-19, song fixture hanging_note, test core.inspector_findings: one
+  - tests/fixtures/inspector_findings/hanging_note.findings.json:19-20, song fixture hanging_note, test core.inspector_findings: one
     added line `text` in `durations` (T012). Reason: User Story 2 asks for the sentence.
-  Generated lists to renew: none (no command, option or schema name changes).
+  Generated lists to renew: none (no command, option or schema name changes). List rows of part 1 as a whole: closeout/group-4-part-1.md.
 
 First run 2026-12-31 (logs C:/GIT/MidiGenesis-tmp/group-logs/g4p1/): test-1.log and test-2.log green. T013: the version 7 values are aebcf255c07e... and b788e1ece82a... (--weights jazz). Differing
 fields against version 6: only `about` of the playing report. Fixture a has no pedal, so its pedal values are 0 before and after; with the

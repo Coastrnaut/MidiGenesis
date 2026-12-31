@@ -244,9 +244,10 @@ int separateDurations() {
     return 0;
 }
 
-// FR-008 D5 to D7: a pedal that holds nothing counts 0; the state at the start of a scope comes from the whole track. The
+// FR-008 D5 to D8: a pedal that holds nothing counts 0; the state at the start of a scope comes from the whole track. The
 // last number of each case is what a wrong rule gives: pedal_held, one that looks only inside the scope, or one that wants the
-// pedal down before the tick where the note ends.
+// pedal down before the tick where the note ends. D7 gives 2 with pedal_held as well: it only guards against the look inside the scope,
+// and D8 is its pair, where pedal_held gives 2.
 int pedalThatHoldsNothing() {
     struct Case { const char* name; Tick noteFrom, noteTo, down, up, scopeFrom; double want, wrong; };
     const std::vector<Case> cases = {
@@ -255,7 +256,7 @@ int pedalThatHoldsNothing() {
         {"D7 held into the scope", 0, 4, 0, 6, 4, 2, 0},
         {"pressed as the note ends", 0, 4, 4, 7, 0, 3, 0},
         {"the scope starts in the held part", 0, 4, 0, 6, 5, 1, 0},
-        {"pressed after the note, down when the scope starts", 0, 4, 5, 8, 6, 0, 2},
+        {"D8 pressed after the note, down when the scope starts", 0, 4, 5, 8, 6, 0, 2},
     };
     for (const Case& k : cases) {
         Composition c = songOf({noteAt(k.noteFrom * kBeat, (k.noteTo - k.noteFrom) * kBeat)});
