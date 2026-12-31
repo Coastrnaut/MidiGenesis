@@ -1144,7 +1144,17 @@ In the composer workbench, the Kept candidates tab offers **Edit as child** for 
 the AI that you left alone as the AI's. The version names the AI model, and an export with the AI mark on carries the mark,
 also when you changed every note of the AI. Songs in which you applied such a child earlier keep the marks they have.
 
-Tested by `backlog.mg_4428.ac01_window_two_authors` and `backlog.mg_4428.ac03_export_and_history_name_model`.
+AI verbs, Kept candidates and the Branch field of the plan editor follow the branch that the window shows; a branch name that
+you typed into the field stays. The AI gets the song of the branch you see, and in a song with several branches the Scope line
+above the text to be sent names it. If you switch before the request leaves, nothing is sent. If you switch while it runs, the
+answer waits for its branch: the tab names that branch, and Apply is on again when you go back to it. Meanwhile you can ask on
+the branch you see: the waiting answer stays as it is, and a line in the tab names its branch. If the branch is gone by
+then, the answer stays in the tab and no branch is changed. If two stored answers of the Claude API wait when you open the song, the
+next one is shown once you apply, put aside or delete the first. Brief and Write in the AI verbs tab always put their song on the
+main line.
+
+Tested by `backlog.mg_4428.ac01_window_two_authors`, `backlog.mg_4428.ac03_export_and_history_name_model` and
+`test_mg4958_results_follow_branch`.
 
 #### Keep history storage in bounds
 

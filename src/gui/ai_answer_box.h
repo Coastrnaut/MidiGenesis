@@ -79,6 +79,9 @@ public:
     bool mayDrop(Leave how);
     // MG-4803: the answer that mayDrop let go is gone now. Until then it is still here, so the record doesn't call it dropped.
     void letGo();
+    // MG-4958: the two boxes change places in what they hold; nothing is asked, marked, written or dropped.
+    void exchangeAnswer(AiAnswerBox& other);
+    void askLike(const AiAnswerBox& other);  // the same runners, kind of song and access
 
     void setQuestionRunner(QuestionRunner runner) { questionRunner_ = std::move(runner); }
     void setDropRunner(DropRunner runner) { dropRunner_ = std::move(runner); }
@@ -88,6 +91,7 @@ signals:
     void aboutToAsk();                 // MG-5292: the question whether the answer may be lost comes next; its tab comes to the front
     void said(const QString& status);  // what Copy and Delete did
     void saved(const QString& file);   // save() wrote it
+    void deleted();                    // MG-4958: after `said`, when Delete removed the answer
     // MG-4803: once per answer: it is safe now, or the person let it go. `way` is one of ai::apiroute's (in_song, file, ...).
     void kept(const std::string& callId, const std::string& way);
 

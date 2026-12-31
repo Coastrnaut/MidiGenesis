@@ -69,6 +69,9 @@ protected:
 
 public:
     void setTransport(std::shared_ptr<VerbTransport> transport);
+    // MG-4958: the branch in front (as the constructor's: name or id). A text that was prepared before is not sent any more; a
+    // result waits, with Apply off, until its own branch is in front again. A request on another branch meanwhile leaves it as it is.
+    void setBranch(std::string branch);
     // The connection this panel sends through: its own when one was set, else the studio's.
     std::shared_ptr<VerbTransport> sendingTransport() const { return transport_ ? transport_ : currentVerbTransport(); }
     // MG-3449: asks the person whether they may send imported material (the question text); true = Yes. Called on the
@@ -128,6 +131,7 @@ public:
     // MG-4260: the answer as it came, where it is stored, and the question before a paid one is lost.
     AiAnswerBox* answerBox() const { return answerBox_; }
     // MG-4260: the next Prepare drops a result that could be applied. Asks when its answer is paid and unsaved; false = go back.
+    // MG-4958: a result of another branch isn't dropped; it is laid aside for its branch.
     bool releaseResult();
     // The host could not store an applied new song: the answer is unsaved again. Returns the sentence that says where it is.
     void answerAppliedAgain(bool ofVerb);  // MG-5250: the applied song is about to be saved once more; ofVerb: this panel's, else the brief part's
@@ -155,7 +159,7 @@ public:
     std::filesystem::path broughtBackFolder() const { return keptFolder_; }
     // MG-5284 (reader's finding 1): an earlier answer that can be applied is shown; a Create of the simple page then only fills in
     // the sentence and prepares nothing, so the offer and its Apply stay
-    bool holdsBroughtBack() const { return brought_.has_value(); }
+    bool holdsBroughtBack() const { return brought_.has_value() && !waitsElsewhere(); }
     static QString usedElsewhereText();  // MG-5231 FR-017
     // MG-4132 FR-007: stores the person's pending edits before Apply writes the song; returns why they could not be
     // stored, and then Apply does not run (the result stays, nothing is sent again). Unset: nothing is pending.
@@ -205,6 +209,7 @@ private:
     struct KeptLook {
         int rank = 3;
         QString status;
+        bool otherBranch = false;  // MG-4958: refused for its branch
         std::optional<ai::verbs::VerbRequest> request;
         std::optional<Composition> base;
         std::optional<ai::verbs::VerbCheck> check;
@@ -216,7 +221,34 @@ private:
 
     ws::WorkspaceService* song_;
     bool songStored_ = true;  // ruling 450
-    std::string branch_;
+    std::string branch_;  // the one in front
+    // MG-4958: of the request from its Prepare on (or of the answer brought back), of flow_, and of the last applied result
+    std::string requestBranch_, flowBranch_, appliedBranch_;
+    QString resultNote_;                                 // shown with the result each time it is offered
+    std::optional<ai::apiroute::UnusedAnswer> waiting_;  // a stored answer refused only because another branch is in front
+    QString branchName(const std::string& branch) const;  // empty: the song no longer has it
+    QString otherBranchText(const std::string& branch) const;
+    QString scopeLine() const;  // the scope and, in a song with more than one branch, the branch of the request
+    void offerResultHere();
+    void offerWaitingAnswer();
+    Status openFlow();
+    // MG-4958 (FR-004): what this tab holds of one answer. `aside_` has those whose place another branch's request or answer took; each
+    // comes back when its branch is in front again. Nothing is asked, recorded or stored when one goes there or comes back.
+    struct Aside;
+    std::vector<std::unique_ptr<Aside>> aside_;
+    QWidget* asideBoxes_ = nullptr;  // never shown; holds their answer boxes, so closing asks about them too
+    QLabel* waitingLine_ = nullptr;
+    bool asking_ = false;  // confirmSend asks: nothing changes places
+    bool isInFront(const std::string& branch) const;
+    bool waitsElsewhere() const;  // the answer shown can be applied, but on another branch
+    bool branchGone(const std::string& branch) const;
+    void exchange(Aside& other);
+    void layAside();
+    bool takeBack(const QString& said);  // true: the answer of the branch in front is shown, after `said` on the status line
+    void markShown();                    // the answer on the screen counts as seen when there is nothing to apply
+    void offerNextKept();                // after a stored answer was applied, put aside or deleted
+    void sayWhoWaits();
+    void refuseForGoneBranch();
     std::shared_ptr<VerbTransport> transport_;
     std::shared_ptr<VerbTransport> sentBy_, answeredBy_;  // MG-4803: of the last send, and of the answer in the box
     bool songInMemory_ = false;
@@ -238,13 +270,15 @@ private:
     std::filesystem::path keptFolder_;  // MG-5284: the route's folder of the brought-back answer in the box (its kept lines go there)
     QString claimed_;                   // MG-5284 (T027): the stored answer this panel claimed; released when it lets it go
     void releaseClaim();
+    void releaseAllClaims();  // of the answers laid aside too
     QString repeatsNote_;  // MG-4369: Claude Code repeated the request in spite of the 0 (plain words), else empty
     std::optional<std::string> modelServed_;  // MG-1329: as VerbSendResult, of the answer now shown
     std::string modelAsked_;
     QLabel* modelNote_ = nullptr;
     bool takenAsUnchanged_ = false;  // takeSongAsUnchangedForTest
     std::string preparedToken_;  // MG-3592 FR-011: the song version the preview was made on ("" = no song yet)
-    std::string headToken() const;
+    std::string headToken() const;  // of requestBranch_
+    std::string headTokenOf(const std::string& branch) const;
     std::vector<ai::verbs::VerbOutcome> outcomes_;
     QString applied_;            // MG-3781: difference of the last applied, unverified edit
     std::string appliedToken_;   // the song version that edit made
@@ -259,7 +293,7 @@ private:
     QSpinBox* barTo_ = nullptr;
     void selectionFromControls();
     bool filling_ = false;
-    bool pinnedTransport_ = false;
+    std::shared_ptr<VerbTransport> pinned_;  // setTransport's own; empty: the studio's connection, looked up at each Prepare
     RightsRunner rightsRunner_;
     RightsRecorder rightsRecorder_;
     QPlainTextEdit* sentence_ = nullptr;
@@ -289,6 +323,7 @@ private:
     std::shared_ptr<std::atomic<bool>> stopAsked_;  // MG-4805: the person cancelled the running send
     std::unique_ptr<WaitNotice> waitNotice_;  // MG-4822
     bool awaitingReply_ = false;  // from Send until reply() has handled the result
+    bool nothingToApply_ = false;  // MG-4958: a decline or a plain answer that nobody has seen yet
 };
 
 }  // namespace mg::gui
