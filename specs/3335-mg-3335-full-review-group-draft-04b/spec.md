@@ -62,7 +62,8 @@ Research's outside read of 2026-12-25 (group ZBB); its sentences are taken over.
   after the tick differs (FR-004b).
 - Q: Is a note-on that never ends compared? → A: yes, with length null; it is heard (FR-004c).
 - Q: How are two tick resolutions compared? → A: as exact fractions, never cut to whole ticks (FR-004d).
-- Q: Which texts are notation? → A: every text that begins with `mg:` (FR-001).
+- Q: Which texts are notation? → A: every text event (meta type 0x01) that begins with `mg:` (FR-001). A track name, a copyright or an
+  instrument name that begins with `mg:` stays metadata.
 - Q: Does the reply say what it does not compare? → A: yes, as a list of codes (FR-005).
 
 Research ruling 452 (2026-12-31):
@@ -154,9 +155,10 @@ whole-file scope for names and order).
 
 - Different PPQ: ticks are compared as exact fractions (FR-004d). The shown tick is B's position in A's ticks, rounded down; a
   start or a length that does not scale exactly is marked `exact: false`.
-- MidiGenesis texts (`mg:chord`, `mg:role`, `mg:key`, `mg:section`, `mg:motif`, `mg:declare` and every other text that begins
-  with `mg:`) count as notation, because they carry the plan and not sound.
-- One channel used by two tracks at one tick: a file of format 1 doesn't define the order between them (FR-004b, `order_unknown`).
+- MidiGenesis texts (`mg:chord`, `mg:role`, `mg:key`, `mg:section`, `mg:motif`, `mg:declare` and every other text event, meta type 0x01,
+  that begins with `mg:`) count as notation, because they carry the plan and not sound.
+- One channel used by two tracks at one tick: a file of format 1 doesn't define the order between them. Only when they conflict there
+  (FR-004b, a to d) does the place go into `order_unknown`; without a conflict the order makes no difference and nothing is listed.
 - A SysEx message counts as heard, because it can change a synthesizer.
 - One file unreadable: the command fails as `smf diff` does today; no layer report is made.
 
@@ -167,7 +169,7 @@ whole-file scope for names and order).
 - **FR-001**: The command `studio smf diff --what layers` MUST compare two MIDI files in these layers:
   - metadata: track names, text, copyright, instrument names, track order, sequencer-specific events, and every other meta type (sequence number,
   channel prefix, port, SMPTE offset);
-  - notation: markers, cue points, lyrics, key signatures, time signatures, every text that begins with `mg:`;
+  - notation: markers, cue points, lyrics, key signatures, time signatures, every text event (meta type 0x01) that begins with `mg:`;
   - notes;
   - timing: tempo;
   - programs: program change, bank select;
@@ -224,6 +226,8 @@ whole-file scope for names and order).
   a hanging note; tick 1920 at 480 against 3841 at 960, both ways; `mg:section` removed) gives its outcome, 5 of 5. The code before
   this session calls the first four `identical` and the fifth `metadata_only`.
 - **SC-003**: Existing `smf diff` outputs are byte-identical, in 100% of the MG-917 and MG-3334 cases.
+- FR-007 has no measure of its own and holds by construction: the comparison is a function of two files read into memory; it makes no
+  provider and writes nothing.
 
 ## Assumptions
 

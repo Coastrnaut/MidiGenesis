@@ -13,9 +13,10 @@ Rules:
 - An unknown `what`: exit 2, studio.usage.what, with the message "--what must be events, notes, maps or layers".
 - Unreadable files: exit 3, as today.
 - Every other `what` reply: byte-identical to today.
-- `layers.order_unknown`: a list of `{channel, tick, bar, beat, offset}`, usually empty: places where one channel is used by two
-  tracks at one tick and the two files differ in it, two tracks conflict there, so no order is defined (FR-004b), and places where SysEx stands in another
-  order (FR-004e, channel -1). One entry is enough that the outcome isn't `identical`: without a heard change it is `order_unknown`.
+- `layers.order_unknown`: a list of `{channel, tick, bar, beat, offset}`, usually empty. A place is listed when two tracks that use one
+  channel at one tick conflict there (FR-004b, a to d), in either file, and the tracks and their events don't stand in the same order in
+  both files. A place where SysEx stands in another order is listed too, with channel -1 (FR-004e). One entry is enough that the outcome
+  isn't `identical`: without a heard change it is `order_unknown`.
 - `layers.not_compared`: always `["release_velocity", "end_of_track", "time_signature_clocks", "unmatched_note_off",
   "note_off_order"]`. `identical` holds apart from these. `note_off_order` is the order of note-offs
   among themselves and against a note-on of another pitch; the second can be heard on a sound that plays one voice (mono).
