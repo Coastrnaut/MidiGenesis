@@ -7,7 +7,9 @@
 //   planted  an oracle over the outcomes rejects a never-sent window read as attempted and an accepted window without its
 //            response, and accepts the real outcomes;
 //   summary  planted cell folders: one with the states, one from before them, one of a run that ended with an error.
-// Offline, no provider. Qt-free.
+//   workflow a compose whose first request is declined: that window was attempted, every other one never was, and each is
+//            named as the AI service's part, not as one of the offline engine.
+// Offline, a planted provider that sends nothing. Qt-free.
 #include "mg_test_main.h"
 #include <cstdio>
 #include <filesystem>
@@ -213,6 +215,46 @@ int plantedMode() {
     return 0;
 }
 
+// Declines every request, as an AI service does.
+class Declining : public ai::ModelProvider {
+public:
+    std::string name() const override { return "declining-mock"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return {}; }
+    void cancel() override {}
+    ai::StructuredResponse send(const ai::StructuredRequest&) override {
+        return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Refusal, "provider.refusal", "declined"));
+    }
+};
+
+int workflow() {
+    ws::MemoryWorkspaceStore store;
+    auto svc = ws::WorkspaceService::create(store, "declined").take();
+    FullSongOptions o;
+    o.variant = WorkflowVariant::PlanOnly;
+    o.workers = 1;
+    o.critiqueRounds = 0;
+    o.providers = [] { return std::make_unique<Declining>(); };
+    const auto rep = runFullSongWorkflow(svc, o);
+    CHECK(rep.ok() && rep.value().stop);
+    const Json out = windowOutcomesJson(rep.value().windows);
+    std::size_t attempted = 0, never = 0;
+    for (const auto& e : out.asArray()) {
+        CHECK(e["route"].asString() == "provider");
+        if (e["attempt_state"].asString() == "attempted") {
+            ++attempted;
+            CHECK(e["window"].asString() == rep.value().stop->key);
+            continue;
+        }
+        CHECK(e["attempt_state"].asString() == "never_attempted" && e["not_sent_reason"].asString() == "halt");
+        CHECK(e["class"].asString() == "not_sent");
+        ++never;
+    }
+    CHECK(attempted == 1 && never + 1 == rep.value().windows.size() && never > 0);
+    std::printf("window_state_check: OK workflow\n");
+    return 0;
+}
+
 bool writeCell(const fs::path& dir, const Json& outcomes) {
     fs::create_directories(dir);
     Json r = Json::object();
@@ -265,6 +307,7 @@ MG_TEST_MAIN_ARGS(window_state_check, int argc, char** argv) {
     if (mode == "states") return states();
     if (mode == "planted") return plantedMode();
     if (mode == "summary") return summary();
-    std::fprintf(stderr, "usage: window_state_check states|planted|summary\n");
+    if (mode == "workflow") return workflow();
+    std::fprintf(stderr, "usage: window_state_check states|planted|summary|workflow\n");
     return 2;
 }
