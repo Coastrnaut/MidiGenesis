@@ -2405,6 +2405,9 @@ set_tests_properties(backlog.mg_2998.ac01_eligible_missing_condition PROPERTIES 
 add_test(NAME backlog.mg_2998.ac01_planted
          COMMAND mg_core_tests metrics_batch_check coverage-planted "${CMAKE_CURRENT_BINARY_DIR}/mg2998_coverage_planted")
 set_tests_properties(backlog.mg_2998.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "metrics_batch_check: OK coverage-planted [(]4 rejected[)]" TIMEOUT 300)
+add_test(NAME backlog.mg_2998.sc03_time
+         COMMAND mg_core_tests metrics_batch_check coverage-time "${CMAKE_CURRENT_BINARY_DIR}/mg2998_coverage_time")
+set_tests_properties(backlog.mg_2998.sc03_time PROPERTIES PASS_REGULAR_EXPRESSION "metrics_batch_check: OK coverage-time" TIMEOUT 600)
 # Full case names, written out for the property-check lookup of tests/fixtures/pins-manifest.json:
 #   core.r7_smf_dump core.r7_smf_write
 mg_param_tests(FAMILY smf NAME core.r7_smf_@CASE@ CASES dump write

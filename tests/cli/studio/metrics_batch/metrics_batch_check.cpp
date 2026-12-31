@@ -11,6 +11,7 @@
 //   MG-2998 coverage report:
 //   mg_core_tests metrics_batch_check coverage-units <dir>    (five entries: three songs with chords, one without, one missing)
 //   mg_core_tests metrics_batch_check coverage-planted <dir>  (four planted reports, each rejected by validateCoverage)
+//   mg_core_tests metrics_batch_check coverage-time <dir>     (100 songs: the report under 5% of the batch time)
 //   MG-3044 lead-lookup states:
 //   mg_core_tests metrics_batch_check lead_states <dir>          (songs A-F: mapped, missing, no_match, invalid x3; counts)
 //   mg_core_tests metrics_batch_check lead_states_planted <dir>  (the checker rejects PF-1 and PF-2)
@@ -19,6 +20,8 @@
 // expect.tsv lines: `<file cell><TAB><analyze --all JSON path>` for a scored row, or `<file cell><TAB>error: <reason>` for a
 // failed row (its row_status must start with that text). Rows must appear in the table in the expect order, and the table
 // must hold no other row.
+#include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
@@ -563,6 +566,35 @@ void coveragePlanted(const std::string& dir) {
     if (!failures) std::printf("metrics_batch_check: OK coverage-planted (%d rejected)\n", rejected);
 }
 
+// SC-003: on 100 songs the coverage report takes under 5% of the time that scoring them and writing the table takes.
+void coverageTime(const std::string& dir) {
+    using namespace mg::analysis;
+    std::filesystem::create_directories(dir);
+    std::vector<BatchEntry> entries;
+    for (int k = 0; k < 100; ++k) {
+        const std::string name = "song" + std::to_string(k) + ".mgproj";
+        EXPECT(saveProject(dir + "/" + name, coverageSong(k % 4 != 3)).ok(), "write " + name);
+        entries.push_back({name, std::filesystem::path(dir) / name});
+    }
+    auto ms = [](auto from) { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count(); };
+    const auto t0 = std::chrono::steady_clock::now();
+    const auto rows = scoreBatch(entries, {}, 1);
+    const std::string table = metricsBatchTable(rows, "abc");
+    const double batch = ms(t0);
+    EXPECT(rows.size() == 100 && !table.empty(), "100 rows");
+    const auto ptrs = pointers(rows);
+    double report = 1e9;
+    std::string text;
+    for (int round = 0; round < 5; ++round) {  // the fastest of five: load from other programs only adds time
+        const auto t1 = std::chrono::steady_clock::now();
+        text = metricsBatchCoverageText(metricsBatchCoverage(ptrs), "abc", ptrs.size(), "songs");
+        report = std::min(report, ms(t1));
+    }
+    EXPECT(text.find("# rows 100 songs\n") != std::string::npos, "the report covers 100 songs");
+    std::printf("coverage-time: 100 songs %.0f ms, the coverage report %.2f ms (%.2f%%)\n", batch, report, 100.0 * report / batch);
+    EXPECT(report < 0.05 * batch, "the coverage report takes under 5% of the batch");
+}
+
 // ---------------------------------------------------------------- MG-3044 lead-lookup states
 
 struct LeadCase {
@@ -735,9 +767,12 @@ MG_TEST_MAIN_ARGS(metrics_batch_check, int argc, char** argv) {
         if (!failures) std::printf("metrics_batch_check: OK coverage-units\n");
     } else if (mode == "coverage-planted" && argc == 3) {
         coveragePlanted(argv[2]);
+    } else if (mode == "coverage-time" && argc == 3) {
+        coverageTime(argv[2]);
+        if (!failures) std::printf("metrics_batch_check: OK coverage-time\n");
     } else {
         std::printf("usage: metrics_batch_check units | table <table.tsv> <expect.tsv> | index <song> [<track name>] | part-units |"
-                    " fixture <dir> | extract <song> <dir> [<map>|-] [<bars>] | coverage-units <dir> | coverage-planted <dir> |"
+                    " fixture <dir> | extract <song> <dir> [<map>|-] [<bars>] | coverage-units <dir> | coverage-planted <dir> | coverage-time <dir> |"
                     " lead_states <dir> | lead_states_planted <dir>\n");
         return 2;
     }

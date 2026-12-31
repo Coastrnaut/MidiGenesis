@@ -634,6 +634,7 @@ backlog.mg_2992.ac01_label_and_boundary	same test, same sources, runs in test-re
 backlog.mg_2996.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.mg_2998.ac01_eligible_missing_condition	same test, same sources, runs in test-release	yes
 backlog.mg_2998.ac01_planted	same test, same sources, runs in test-release	yes
+backlog.mg_2998.sc03_time	same test, same sources, runs in test-release	yes
 backlog.mg_3022.ac01_intended_and_actual	same test, same sources, runs in test-release	yes
 backlog.mg_3022.ac01_planted_report_rejected	same test, same sources, runs in test-release	yes
 backlog.mg_3022.ac01_prior_score_kept_on_refusal	same test, same sources, runs in test-release	yes

@@ -95,6 +95,8 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
         return Result<Json>::fail("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it");
     // MG-2998: the coverage report is refused the same way, before scoring.
     const bool coverage = p["coverage"].isString();
+    if (coverage && fs::absolute(pathFromUtf8(p["coverage"].asString()), ec).lexically_normal() == fs::absolute(pathFromUtf8(p["out"].asString()), ec).lexically_normal())
+        return usage("--coverage and --out name the same file; give two files");
     if (coverage && fs::exists(pathFromUtf8(p["coverage"].asString()), ec) && !p["overwrite"].asBool())
         return Result<Json>::fail("studio.output.exists", "the coverage file already exists and was not changed; pass --overwrite to replace it");
     const std::string scorer = analysis::metricsBatchScorerSha256();
@@ -135,12 +137,20 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
             coverageText = analysis::metricsBatchCoverageText(analysis::metricsBatchCoverage(ptrs), scorer, ptrs.size(), "songs");
         }
     }
-    auto written = inv.writeOutput(p["out"].asString(), table, "tsv");
-    if (!written.ok()) return written;
+    // MG-2998: both places are checked before either file is written, then the coverage report is written first and a new one is taken back when the table cannot be written, so a
+    // failed run leaves neither file alone. (A report replaced with --overwrite stays; the next run replaces it.)
     Result<Json> coverageWritten = Result<Json>(Json());
+    const bool newCoverage = coverage && !inv.dryRun && !fs::exists(pathFromUtf8(p["coverage"].asString()), ec);
     if (coverage) {
+        for (const char* key : {"coverage", "out"})
+            if (auto place = inv.checkOutputPlace(p[key].asString(), true); !place.ok()) return Result<Json>(place.error());
         coverageWritten = inv.writeOutput(p["coverage"].asString(), coverageText, "tsv");
         if (!coverageWritten.ok()) return coverageWritten;
+    }
+    auto written = inv.writeOutput(p["out"].asString(), table, "tsv");
+    if (!written.ok()) {
+        if (newCoverage) fs::remove(pathFromUtf8(p["coverage"].asString()), ec);
+        return written;
     }
     Json j = Json::object();
     j["schema"] = analysis::kMetricsBatchSummarySchema;
