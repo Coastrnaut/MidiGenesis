@@ -7,6 +7,9 @@
 mg_test_program(mg_core_tests compose_route_check core_standalone/compose_route_check.cpp)
 target_link_libraries(compose_route_check PRIVATE mg_mcp)
 mg_apply_flags(compose_route_check)
+mg_test_program(mg_core_tests compose_stop_tool_check core_standalone/compose_stop_tool_check.cpp)  # tests: backlog.mg_3028.tool_*
+target_link_libraries(compose_stop_tool_check PRIVATE mg_mcp)
+mg_apply_flags(compose_stop_tool_check)
 add_test(NAME core.revision_route_compose COMMAND mg_core_tests compose_route_check)
 set_tests_properties(core.revision_route_compose PROPERTIES PASS_REGULAR_EXPRESSION "compose_route_check: OK" TIMEOUT 600)
 
@@ -39,3 +42,8 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(cli.compose.title_from_brief PROPERTIES TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-3028, MG-3020: the compose tool stopped by a cancel or its time limit, and the host's read-ahead for the cancel.
+foreach(_mode input cancel whole limit)
+    add_test(NAME backlog.mg_3028.tool_${_mode} COMMAND mg_core_tests compose_stop_tool_check ${_mode})
+    set_tests_properties(backlog.mg_3028.tool_${_mode} PROPERTIES PASS_REGULAR_EXPRESSION "compose_stop_tool_check: OK ${_mode}" TIMEOUT 600)
+endforeach()
