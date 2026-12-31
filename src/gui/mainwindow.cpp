@@ -2661,9 +2661,14 @@ void MainWindow::offerKeptEdits() {
     updateSaveBadge();
 }
 
-// MG-4350: Export in the recovery question wrote nothing. The song is open read-only; said in the status bar at once and
+// MG-4350: Export in the recovery question wrote its file or nothing. The song is open read-only; said in the status bar at once and
 // again once the window is built, and as a warning in the list of notices.
 void MainWindow::announceExportFailure() {
+    if (const QString left = doc_->recoveryExportNote(); !left.isEmpty()) {  // MG-1624: the file was written; what stays only in the song folder
+        const QString text = tr("The song was exported. %1").arg(left);
+        statusBar()->showMessage(text);
+        QTimer::singleShot(0, this, [this, text] { statusBar()->showMessage(text); });
+    }
     if (doc_->recoveryExportFailure().isEmpty()) return;
     const QString text = tr("The song was not exported: %1. It is open read-only and unchanged; close it and open it again to "
                             "choose another file.").arg(doc_->recoveryExportFailure());
@@ -3294,7 +3299,9 @@ QString MainWindow::notSavedText(const Error& why, const QString& then) const {
 
 Status MainWindow::saveProjectAs(const QString& path) {
     auto st = doc_->save(path);
-    statusBar()->showMessage(st ? tr("Saved %1").arg(path) : QString::fromStdString(st.error().message));
+    QString said = st ? tr("Saved %1").arg(path) : QString::fromStdString(st.error().message);
+    if (const QString left = st ? doc_->rescueNoteText() : QString(); !left.isEmpty()) said += QStringLiteral(". ") + left;  // MG-1624
+    statusBar()->showMessage(said);
     if (st) indexInLibrary(QDir::cleanPath(path), "saved");
     return st;
 }

@@ -30,6 +30,7 @@
 #include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/rescue_note.h"
 #include "midigenesis/workspace/revision_restore.h"
 #include "midigenesis/workspace/utc_time.h"
 #include "midigenesis/workspace/migration_safety.h"
@@ -1896,6 +1897,13 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
 
 const ws::RecoveryScan* StudioDocument::recoveryScan() const { return scan_.get(); }
 
+static QString rescueText(ws::WorkspaceService& service, const ws::RevisionId& exported) {
+    const auto note = ws::rescueNote(service, exported);
+    return note.ok() ? qs(note->text) : QObject::tr("What stays only in the song folder could not be counted: %1").arg(qs(note.error().message));
+}
+
+QString StudioDocument::rescueNoteText() const { return ws_ ? rescueText(*ws_->service, ws_->bridge->head().revision.id) : QString(); }
+
 const ws::DraftReopenReport* StudioDocument::reopenedDraft() const {
     return ws_ && ws_->reopenedDraft.acceptedRevision == ws_->bridge->head().revision.id ? &ws_->reopenedDraft : nullptr;
 }
@@ -1995,6 +2003,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         recoveryTake_.clear();
         recoveryTakeNotes_.clear();
         recoveryExportFailure_.clear();
+        recoveryExportNote_.clear();
     }
     readKeptEdits(*link, QDir(dir).absolutePath());  // MG-4370
     // MG-551 follow-up: the head the bridge just read and verified is reused (one head read per open, not two).
@@ -2019,6 +2028,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
                                                ? Status::fail("ws.recovery.exists", "export needs a new file; an existing file is never overwritten")
                                                : saveProject(choice.exportPath.toStdString(), withMarksForFile(scan_->head.envelope.score, link->service->presentPrivateMarks().marks));
                     if (!written.ok()) recoveryExportFailure_ = qs(written.error().message);
+                    else recoveryExportNote_ = rescueText(*link->service, scan_->head.revision.id);  // MG-1624
                 }
                 auto keep = scan_;
                 link.reset();  // nothing was written; the lock is released before the read-only open

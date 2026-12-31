@@ -448,6 +448,9 @@ public:
     // MG-1638: the saved song text as it was before this session (or this switch of branch) wrote anything; null once another
     // version than the one it names is shown, and without a song folder.
     const ws::DraftReopenReport* reopenedDraft() const;
+    // MG-1624: what stays only in the song folder when the version shown is written to one file; empty without a song folder.
+    QString rescueNoteText() const;
+    const QString& recoveryExportNote() const { return recoveryExportNote_; }  // the same for the file Export in the recovery question wrote
     QString recoverySummary() const;               // plain sentences: condition, last approved take, next task, pending proposals
     // MG-3816: the last approved take and what changed since, and one line per changed note. Set before the decider is
     // asked; empty when no recovery question was due.
@@ -692,6 +695,7 @@ private:
     UpgradeDecider upgradeDecider_;                   // MG-5235
     QString recoveryTake_, recoveryTakeNotes_;        // MG-3816
     QString recoveryExportFailure_;                   // MG-4350
+    QString recoveryExportNote_;                      // MG-1624
     std::shared_ptr<const ws::RecoveryScan> scan_;    // MG-346: the last startup scan
     std::shared_ptr<const mg::tl::CarriedSelection> lastCarry_;  // MG-382: selection carried by the last switch
     QElapsedTimer clock_;           // MG-342: monotonic milliseconds for the autosave deadline
