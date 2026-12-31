@@ -97,6 +97,11 @@ Result<SelectionProposal> proposeSelectionRegeneration(const Composition& base, 
     spec.startBar = tm.tickToBar(a).bar;
     const auto eb = tm.tickToBar(b);
     spec.endBar = eb.bar + (eb.tickInBar > 0 ? 1 : 0);
+    const OwnedBars bars = ownedBars(base, a, b);  // MG-5404
+    // The selection ends inside a bar and holds the early first note of the bar after it: the engine writes that bar too, else it keeps this note.
+    const OwnedBars read = ownedBars(base, tm.barToTick(spec.startBar), tm.barToTick(spec.endBar));
+    const auto& own = findTrack(base, track)->notes;
+    if (std::any_of(own.begin(), own.end(), [&](const Note& n) { return bars.contains(n) && read.earlyForNext(n); })) ++spec.endBar;
     spec.seed = seed;
     spec.guardPadBass = guardPadBass;  // MG-1544
     Composition work = base;  // the engine reads and writes whole bars, on this copy only
@@ -106,7 +111,6 @@ Result<SelectionProposal> proposeSelectionRegeneration(const Composition& base, 
     const Track* wt = findTrack(work, track);
     if (!wt) return Result<SelectionProposal>::fail("regen.no_track", "the regenerated copy lost the track; nothing was proposed");
     // Kept: every note of the song outside the selection, and inside it every note the engine kept (protected ones).
-    const OwnedBars bars = ownedBars(base, a, b);  // MG-5404
     std::vector<Note> retained, fresh;
     for (const auto& n : bt->notes)
         if (!bars.contains(n) || hasNote(wt->notes, n)) retained.push_back(n);
