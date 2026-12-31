@@ -27,6 +27,7 @@ mg_reports_program(note_origin_check)
 mg_reports_program(song_replay_check)
 mg_reports_program(diff_locks_check)  # MG-3017
 mg_reports_program(note_difference_check)  # MG-5376
+mg_reports_program(workspace_parity_check)  # MG-2435
 
 mg_reports_test(backlog.mg_3017.ac01_requested_changed_locked_identical diff_locks_check combined)
 mg_reports_test(backlog.mg_3017.ac02_planted_locked_change_rejected diff_locks_check locks)
@@ -36,6 +37,7 @@ mg_reports_test(backlog.mg_3017.ac05_two_sections_one_name diff_locks_check sect
 mg_reports_test(backlog.mg_5376.ac01_undo_and_redo note_difference_check undo)
 mg_reports_test(backlog.mg_5376.ac02_rejected_proposal note_difference_check reject)
 mg_reports_test(backlog.mg_5376.ac03_unreadable_version note_difference_check unread)
+mg_reports_test(backlog.r8_162.ac01_cli_studio_parity workspace_parity_check parity)
 mg_reports_test(backlog.mg_3039.ac01_every_planned_place song_plan_reports_check completeness)
 mg_reports_test(backlog.mg_3039.ac01_false_report_refused song_plan_reports_check completeness_false)
 mg_reports_test(backlog.mg_2992.ac01_label_and_boundary song_plan_reports_check sections)

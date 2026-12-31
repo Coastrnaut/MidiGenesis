@@ -18,6 +18,14 @@ Decided with documented defaults under the standing rule for autonomous work (no
 - Q: What does part-approval parity compare, given that part selection has no command-line entry today? → A: Both front ends end in the same promotion staging call; parity compares a whole-proposal accept through the command-line entry with the studio entry, and a part selection previewed and accepted through the shared selection call against the same selection staged directly; both pairs give byte-identical heads. No new command-line command is added (FR-002).
 - Q: How is the dispatcher order tested? → A: One table over all 10 pairs of the five reasons (plus the all-five case) for each of the five sources, extending the MG-392 check's precedence rows without editing them (FR-008).
 
+### Session 2026-12-31
+
+Documented defaults of the builder, found while the tests were written (each can be undone).
+
+- Q: Is a symbolic link in a parent folder refused on Windows too? → A: No. The platform seam (lead decision 2026-12-07, MAC-RUN-010; held by core.r7_platform_seam) gives Windows the path as it is, and refusing it there would shut people out of songs they can open today. On Windows the test asks for the same song, never a second one. macOS refuses and names the link; Linux refuses with the same code and SQLite's own words (FR-004).
+- Q: Can "no song" and "read-only" hold together in the dispatcher? → A: No: only a published song can be read-only. That pair is asked with nothing published and must give no_song (FR-008).
+- Q: Which entries were added since this spec was written? → A: commitOnNewBranch (MG-4109) and commitSequenceOnNewBranch (MG-4256) can also change locked material, so the test asks them too; commit sequence and restore are also asked with an old token (FR-005, FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Restore, parity and opening behave the same everywhere (Priority: P1)
@@ -37,7 +45,7 @@ path (a relative path, a trailing separator, and on macOS a `/tmp/...` path) and
 1. **Given** a checkpoint record, **When** its revision is restored, **Then** the head score equals the checkpointed score byte for byte, and the restore is a new revision (history is kept).
 2. **Given** two equal songs and the same proposal (whole, or a part selection), **When** one is accepted through the command-line entry (or the shared selection call) and the other through the studio entry, **Then** both heads have the same score bytes and the same revision kind.
 3. **Given** a closed song folder copied elsewhere, **When** the copy is opened, **Then** it opens, its head equals the original's, and a commit to the copy leaves the original unchanged.
-4. **Given** two spellings of one song path, **When** both are opened in turn, **Then** both report the same canonical path; a path through a symbolic link that is not the platform's own `/tmp`, `/var` or `/etc` mapping is refused with ws.store.permission naming the link.
+4. **Given** two spellings of one song path, **When** both are opened in turn, **Then** both report the same canonical path; a path through a symbolic link that is not the platform's own `/tmp`, `/var` or `/etc` mapping is refused with ws.store.permission on macOS (naming the link) and Linux; Windows opens the same song.
 
 ---
 
@@ -81,7 +89,7 @@ disabled, no_song, read_only, stale.
 - **FR-001** (AC-1): Restoring a checkpoint record's revision MUST give its exact score as a new revision.
 - **FR-002** (AC-1): The command-line and studio part-acceptance entries MUST give byte-identical heads for the same song, proposal and selection.
 - **FR-003** (AC-1): A copied, closed song folder MUST open with the original's head, and changes to either MUST NOT reach the other.
-- **FR-004** (AC-1): Different spellings of one song path (relative, trailing separator, and the platform's `/tmp` mapping) MUST open the same song: the same workspace id and the same head ("one canonical path"; no path accessor is added); a symbolic link in a parent folder (other than the platform's own mapping) MUST be refused with ws.store.permission.
+- **FR-004** (AC-1): Different spellings of one song path (relative, trailing separator, and the platform's `/tmp` mapping) MUST open the same song: the same workspace id and the same head ("one canonical path"; no path accessor is added); a symbolic link in a parent folder (other than the platform's own mapping) MUST be refused with ws.store.permission on macOS and Linux, and MUST open the same song on Windows.
 - **FR-005** (AC-2): A stale base token MUST give exactly ws.service.stale on commit and stage.
 - **FR-006** (AC-2): Every mutation entry that can change locked material MUST refuse with exactly ws.service.locked and leave the head unchanged.
 - **FR-007** (AC-2): A snapshot handed out MUST stay unchanged after any later commit from any adapter.

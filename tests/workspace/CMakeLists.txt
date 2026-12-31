@@ -88,6 +88,17 @@ mg_apply_flags(workspace_service_core_check)
 add_test(NAME core.workspace_service_standalone COMMAND mg_core_tests workspace_service_core_check)
 set_tests_properties(core.workspace_service_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_service_check: OK")
 
+# MG-2435 (R8-162): restore from a checkpoint record; exact stale and lock refusals of every entry; snapshots that no adapter changes.
+mg_test_program(mg_core_tests workspace_service_residual_check core_standalone/workspace_service_residual_check.cpp)
+target_link_libraries(workspace_service_residual_check PRIVATE mg_core)
+mg_apply_flags(workspace_service_residual_check)
+foreach(_residual IN ITEMS "ac01_checkpoint_restore;restore" "ac02_stale_locks_immutable;refusals")
+  list(GET _residual 0 _residual_name)
+  list(GET _residual 1 _residual_mode)
+  add_test(NAME backlog.r8_162.${_residual_name} COMMAND mg_core_tests workspace_service_residual_check ${_residual_mode})
+  set_tests_properties(backlog.r8_162.${_residual_name} PROPERTIES PASS_REGULAR_EXPRESSION "workspace_service_residual_check: OK ${_residual_mode}" TIMEOUT 300)
+endforeach()
+
 # MG-1226: Qt-free check that a command-line lock clear records its real driver (person, script, agent session) and that a
 # commit clearing a lock and editing the unlocked material is accepted only from a caller permitted to unlock.
 mg_test_program(mg_core_tests workspace_lock_override_actor_check core_standalone/workspace_lock_override_actor_check.cpp)

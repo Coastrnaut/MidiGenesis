@@ -168,6 +168,9 @@ if(MIDIGENESIS_BUILD_QT)
     # any file after quitting; plaintext settings fallback plant found (mock keyring and model list only).
     mg_add_backlog_qtest(backlog.cap_0014.ac01_keyring_unavailable_no_canary key_custody_recovery_check qt/key_custody_recovery_check.cpp)
     target_link_libraries(key_custody_recovery_check PRIVATE mg_qtsupport Qt6::Network)
+    # MG-2435 (R8-162 AC-1): a copied song folder is a song of its own; every spelling of a path opens the same song.
+    mg_add_backlog_qtest(backlog.r8_162.ac01_copied_folder_and_path workspace_copy_path_check qt/workspace_copy_path_check.cpp)
+    target_link_libraries(workspace_copy_path_check PRIVATE mg_workspace_qt)
     # MG-1302: the same mocks; a key kept for this session only, gone after a restart and in no file; a stored key waits for a yes.
     mg_add_backlog_qtest(backlog.cap_0016.ac01_keep_key_session_only_without_keyrin session_key_check qt/session_key_check.cpp)
     target_link_libraries(session_key_check PRIVATE mg_qtsupport Qt6::Network)
