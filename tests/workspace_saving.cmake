@@ -284,6 +284,18 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     target_include_directories(test_workspace_persistence_e2e PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
     target_compile_definitions(test_workspace_persistence_e2e PRIVATE MG_E2E_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_E2E_CHILD_PROGRAM="workspace_e2e_child")
     # MG-4181: not RUN_SERIAL; own temporary folder, own helper processes (killed by handle, never by name), no time judged.
+
+    # MG-2462: a normal close and a killed process leave the same song (head, notes, undo, queues), stage by stage, and the
+    # notes are read back from the file by a reader of its own (SQLite and JSON only). Same child, same rules as above.
+    mg_add_qtest(mg_qt_tests test_workspace_persistence_equivalence workspace_qt/test_workspace_persistence_equivalence.cpp)
+    target_link_libraries(test_workspace_persistence_equivalence PRIVATE mg_workspace_qt)
+    target_include_directories(test_workspace_persistence_equivalence PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
+    target_compile_definitions(test_workspace_persistence_equivalence PRIVATE MG_E2E_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_E2E_CHILD_PROGRAM="workspace_e2e_child")
+    set_tests_properties(test_workspace_persistence_equivalence PROPERTIES TIMEOUT 600)
+    get_test_property(test_workspace_persistence_equivalence ENVIRONMENT _mg2462_env)
+    add_test(NAME backlog.r8_189.ac02 COMMAND mg_qt_tests test_workspace_persistence_equivalence closedAndKilledAreEqual comparisonNoticesDifferences)
+    add_test(NAME backlog.r8_189.ac03 COMMAND mg_qt_tests test_workspace_persistence_equivalence notesReadBackFromTheFile readerNoticesOneChangedNote)
+    set_tests_properties(backlog.r8_189.ac02 backlog.r8_189.ac03 PROPERTIES ENVIRONMENT "${_mg2462_env}" TIMEOUT 600)
 endif()
 
 # MG-1632 (CAP-0228 AC-3): Escape keeps the recovery journal, and discarding it asks for confirmation
