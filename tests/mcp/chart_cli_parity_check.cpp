@@ -153,6 +153,11 @@ int run(const fs::path& root, const fs::path& work, const fs::path& fixture) {
             req["transpose"] = 12;
             const auto next = call("chart.write", req);
             expect(!next.isError && (filled ? one(next.structured) : !next.structured.contains("warnings")), std::string("chart.write, ") + dialect);
+            Json edit = part.structured["request"];
+            edit["source"] = text;
+            edit["morph"] = JsonObject{{"changes", JsonArray{Json(JsonObject{{"index", 1}, {"velocity", 90}})}}};
+            const auto morphed = call("chart.morph", edit);
+            expect(!morphed.isError && (filled ? one(morphed.structured) : !morphed.structured.contains("warnings")), std::string("chart.morph, ") + dialect);
         }
         const Json anchors = JsonObject{{"schema", "mg.chart.identity-anchors/1"}, {"dialect", dialect}, {"phrases", JsonArray{}}};
         const auto same = call("chart.identity_check", JsonObject{{"dialect", dialect}, {"parent", song("............")}, {"candidate", song("")}, {"anchors", anchors}});

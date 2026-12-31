@@ -349,6 +349,51 @@ private slots:
         QCOMPARE(waysOf(api, id), QStringList{QStringLiteral("told")});
     }
 
+    // FR-016 (MG-5277): the program stopped after it held an amount for a request and before it recorded the request, so nothing was
+    // sent. The next opening gives the amount back and says so, once: in the status line of a window that asks nothing, else as a notice.
+    void neverSentAmountNamedOnce() {
+        for (const bool asks : {false, true}) {
+            QTemporaryDir d;
+            Notices box;
+            const QString song = d.filePath("song.mgworkspace"), api = d.filePath("claude-api");
+            QVERIFY(mgtest::newSongFolder(song, QStringLiteral("Never sent")));
+            const auto opened = [&](std::string* id = nullptr) {  // the status line after an opening
+                MainWindow w(options(d, asks));
+                recoverWithoutAsking(w);
+                if (!w.openSongWorkspace(song, QStringLiteral("Never sent")).ok()) return QStringLiteral("not opened");
+                if (id) *id = w.document()->workspaceService()->info().id.str();
+                const QString said = w.statusBar()->currentMessage();
+                w.close();
+                return said;
+            };
+            std::string id;
+            (void)opened(&id);
+            QVERIFY(!id.empty());
+            QCOMPARE(int(box.shown.size()), 0);
+            QProcess child;
+            child.setProcessChannelMode(QProcess::MergedChannels);
+            child.start(QStringLiteral(MG_CORE_TESTS_EXE), {QStringLiteral("api_verb_route_check"), QStringLiteral("reserve_stop"), api, QString::fromStdString(id)});
+            QVERIFY(child.waitForStarted(30000) && child.waitForFinished(60000));
+            QVERIFY2(child.exitCode() == 9, child.readAll().constData());  // it ended itself between its two writes
+            QVERIFY(recordOf(api, id).isEmpty());
+            QCOMPARE(ar::openCallsOf(pathOf(api), id).unlistedHeld, std::size_t(1));
+
+            const QString line = QStringLiteral("amount(s) held for Claude API requests that were never sent no longer count against your cost limit.");
+            const QString first = opened();
+            QVERIFY2(first.contains(QStringLiteral("1 ") + line) == !asks, qPrintable(first));
+            QCOMPARE(int(box.shown.size()), asks ? 1 : 0);
+            if (asks) {
+                QCOMPARE(box.shown[0].first, QStringLiteral("Claude API amounts given back"));
+                QVERIFY2(box.shown[0].second.contains(QStringLiteral("These requests were never sent")), qPrintable(box.shown[0].second));
+            }
+            QCOMPARE(ar::openCallsOf(pathOf(api), id).unlistedHeld, std::size_t(0));
+            QVERIFY(recordOf(api, id).isEmpty());  // the call record gets no line
+            const QString second = opened();
+            QVERIFY2(!second.contains(line), qPrintable(second));
+            QCOMPARE(int(box.shown.size()), asks ? 1 : 0);
+        }
+    }
+
     // A request of a new song and a kill before its closing line. Join of gate 13: it is named at every opening of any song
     // (ruling 450, test_api_verb_route), so the start doesn't name it a second time; nothing is marked as told.
     void unclosedNewSongNotNamedAtStart() {
