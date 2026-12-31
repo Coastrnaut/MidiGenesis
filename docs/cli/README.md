@@ -754,8 +754,14 @@ line, one argument per line. Both are pinned in `run.json`. For a pool that name
 writes it, the plan hash that `factory consent` approves covers them too. For a pool without `plan_version` the plan hash
 leaves them out, so that earlier approvals stay valid; there the check before each send protects them. `factory plan` and
 `factory consent` say which of the two it is. A send with another command line is refused with `factory.argv_mismatch`
-(exit 4) before Claude Code starts. Approving again does not help: make a pool with only the unsent songs, plan it in a new
-run folder, approve that plan and leave the old folder alone. The message lists those songs, as this run folder knows them; it can't see songs that were sent from another one. After an update of MidiGenesis
+(exit 4) before Claude Code starts. Approving again does not help. Plan the unsent songs in a new run folder:
+`factory plan --arm ARM.json --pool POOL.json --run NEW_DIR --unsent-from OLD_DIR`, with the same `POOL.json` as before. The new
+plan holds only the songs that were surely never sent; the message lists them, as this run folder knows them. It can't see songs
+that were sent from another folder. If there are such songs, make a pool without them instead. Songs of which nobody knows whether
+they were sent are named and never taken. When you approve the new plan, the file `taken-over.json` is written into the old
+folder first, and from then on the old folder refuses to send these songs (`factory.songs_taken_over`), also in `rerun` and `interleave`.
+If the program ends in between, neither folder sends them until you approve the new plan again. Don't copy run folders: a copy
+of the old folder doesn't know which songs were taken. After an update of MidiGenesis
 that builds other command lines, `factory run`, `rerun` and `plan` refuse the old folder with the same code. A `cli` run
 folder planned before command lines were pinned is refused with `factory.plan_without_argv` (exit 4); plan it again in a new
 run folder.
