@@ -181,13 +181,14 @@ std::optional<int> shiftFrom(const Line& reference, const Line& line, std::size_
     return shift;
 }
 
-// MG-3047: what changed from the reference notes to a place's notes (same count). The speed is the one of the
-// rhythmFits speeds (same, half, double) whose scaled reference gaps are closest to the place's gaps.
+// MG-3047: what changed from the reference notes to a place's notes (same count). The speed is the one whose
+// scaled reference gaps are closest to the place's gaps. Quarter and four times speed are possible because rhythmFits takes places
+// at half to double the recorded speed, and the reference is such a place, not the recorded theme.
 std::vector<std::string> recallChanges(const Line& reference, const Line& place, std::optional<int> semitones) {
     std::vector<std::string> changes;
     if (semitones && *semitones != 0) changes.push_back("transposed");
     if (!semitones) changes.push_back("moved_in_scale");
-    constexpr std::array<std::pair<Tick, Tick>, 3> speeds{{{1, 1}, {2, 1}, {1, 2}}};  // same, half speed, double speed
+    constexpr std::array<std::pair<Tick, Tick>, 5> speeds{{{1, 1}, {2, 1}, {1, 2}, {4, 1}, {1, 4}}};  // same, half, double, quarter, four times
     std::pair<Tick, Tick> speed = speeds[0];
     Tick best = -1;
     for (const auto& s : speeds) {
@@ -199,8 +200,10 @@ std::vector<std::string> recallChanges(const Line& reference, const Line& place,
             speed = s;
         }
     }
+    if (speed.first == 4) changes.push_back("quarter_speed");
     if (speed.first == 2) changes.push_back("half_speed");
     if (speed.second == 2) changes.push_back("double_speed");
+    if (speed.second == 4) changes.push_back("four_times_speed");
     bool timing = false, durations = false;
     for (std::size_t i = 0; i < reference.size() && i < place.size(); ++i) {
         if (i > 0 && place[i].start - place[i - 1].start != (reference[i].start - reference[i - 1].start) * speed.first / speed.second) timing = true;

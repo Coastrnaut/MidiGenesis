@@ -40,7 +40,8 @@ struct HookPlace {
     std::optional<int> semitones;  // constant shift from the reference; empty when moved along the scale
     bool tagged = false;           // every note carries the theme's tag (for a mark or a figure: any tag)
     // MG-3047: "exact" or "transformed" against the reference place (the marked place for a marked hook, otherwise the
-    // earliest); the changes in a fixed order (transposed, moved_in_scale, half_speed, double_speed, timing_shifted,
+    // earliest); the changes in a fixed order (transposed, moved_in_scale, quarter_speed, half_speed,
+    // double_speed, four_times_speed, timing_shifted,
     // durations_changed), empty when exact. Shown only on request.
     std::string recall;
     std::vector<std::string> changes;
