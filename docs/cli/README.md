@@ -776,7 +776,8 @@ decision 201); any change to the plan needs a new approval. A song that you reru
 with the same text and uses your Claude usage again; the approval covers it as long as it holds. When you start `run` again, it
 sends only songs that were not tried yet. The same songs in a new run folder are a new plan: it needs its own approval, and
 every song is sent and costs again. `ask`, `plan`, `run --dry-run`, `interleave --dry-run`, `consent` and the help say this
-before you approve. `--cap-cells N` counts the
+before you approve. `run --dry-run` and `interleave --dry-run` write that plan and nothing else; the other `factory`
+commands have no practice run and refuse `--dry-run`. `--cap-cells N` counts the
 sends of this start only. `run` sends each cell that has no attempt yet, at most `--jobs`
 (default 8) at a time. Before each send it checks, in order, the `STOP` file (stop), the `PAUSE` file (pause), the cap,
 and for the CLI route consent and a fresh usage reading: a reading is typed in with `factory usage` and is valid for 10
@@ -4926,6 +4927,7 @@ Run options:
   committed database (and its write-ahead journal) in a scratch folder under the system temp directory, deleted
   afterwards; SQLite never opens the project itself. While another session holds the project lock the dry run is
   refused with `ws.cli.in_use` (exit 7), as the real write would be.
+  This holds for every `studio` command, also for files outside the song: a listening packet, its key, the pages of the metric cards (MG-5008).
 - `--clock 2026-01-01T00:00:00Z` and `--seed N`: every identifier and timestamp the run creates derives from these
   values, so two runs with the same input, clock and seed give byte-identical standard output and output files.
   Without `--clock` the system clock is used. An invalid value exits 2 and writes nothing.
