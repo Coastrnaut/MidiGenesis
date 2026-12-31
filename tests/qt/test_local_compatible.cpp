@@ -26,6 +26,8 @@
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/localserver.h"
+#include "midigenesis/qt/local_detect.h"
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/transport_counters.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/service.h"
@@ -67,7 +69,12 @@ public:
         auto it = items.find(t);
         return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
     }
-    Result<bool> write(const QString& t, const QString& s) override { items[t] = s; return true; }
+    Result<bool> write(const QString& t, const QString& s) override {
+        const auto v = validateStoredSecret(t, s);  // MG-4613: the check of the real stores
+        if (!v.ok()) return Result<bool>::fail(v.error().code, v.error().message);
+        items[t] = v.value();
+        return true;
+    }
     Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
     QString backendName() const override { return "memory (test)"; }
 };
@@ -110,6 +117,10 @@ private slots:
     void refusedGetMakesOneAttempt();
     void tokenIsSentAndRedacted();
     void tokenTargetAndSource();
+    void tokenWriteRefusals();      // MG-4613 FR-002, FR-003
+    void tokenOnlyToItsServer();    // MG-4613 FR-006
+    void tokenMasked();             // MG-4613 FR-007
+    void detectTokenOnlyItsPort();  // MG-4613 FR-006 (detection, today's rule)
     void configRangesAreValidated();
     void contextLimitRefusedBeforeSending();
     void unsupportedToolsAndSchemaRefused();
@@ -603,6 +614,97 @@ void TestLocalCompatible::tokenTargetAndSource() {
     QCOMPARE(source().value(), QString(kToken));
     store->items[target] = "  ";
     QVERIFY(!source().has_value());
+}
+
+// MG-4613: writeCompatibleToken refuses a token with a control character or over 512 characters, and a token for an http
+// server on another computer, keeping the old token each time; an https server's token is stored under host:443.
+void TestLocalCompatible::tokenWriteRefusals() {
+    MemoryStore store;
+    const QString base = "http://127.0.0.1:1234/v1", target = compatibleTokenTarget(base);
+    QVERIFY(writeCompatibleToken(store, base, " lm-token-4613-old-0000 ").ok());
+    QCOMPARE(store.items[target], QString("lm-token-4613-old-0000"));
+    auto nl = writeCompatibleToken(store, base, "lm-token\n4613");
+    QVERIFY(!nl.ok());
+    QCOMPARE(QString::fromStdString(nl.error().code), QString("cred.token_invalid"));
+    auto longOne = writeCompatibleToken(store, base, QString(513, QChar('a')));
+    QVERIFY(!longOne.ok());
+    QCOMPARE(QString::fromStdString(longOne.error().code), QString("cred.token_invalid"));
+    QVERIFY(writeCompatibleToken(store, base, QString(512, QChar('b'))).ok());  // the limit itself is allowed
+    QVERIFY(writeCompatibleToken(store, base, "lm-token-4613-old-0000").ok());
+    auto lan = writeCompatibleToken(store, "http://192.168.1.20:1234/v1", "lm-token-4613-lan-0000");
+    QVERIFY(!lan.ok());
+    QCOMPARE(QString::fromStdString(lan.error().code), QString("cred.token_needs_tls"));
+    QCOMPARE(store.items.count(compatibleTokenTarget("http://192.168.1.20:1234/v1")), std::size_t(0));
+    QCOMPARE(store.items[target], QString("lm-token-4613-old-0000"));  // every refusal kept the old token
+    QVERIFY(writeCompatibleToken(store, "https://llm.example.org/v1", "lm-token-4613-tls-0000").ok());
+    QCOMPARE(store.items["MidiGenesis/compatible-token/llm.example.org:443"], QString("lm-token-4613-tls-0000"));
+}
+
+// MG-4613: a token stored for server A goes only to A; server B on another port gets no Authorization header.
+void TestLocalCompatible::tokenOnlyToItsServer() {
+    MockHttpServer a, b;
+    a.body = kLocalOk;
+    b.body = kLocalOk;
+    auto store = std::make_shared<MemoryStore>();
+    auto ca = localFor(a), cb = localFor(b);
+    QVERIFY(compatibleTokenTarget(ca.baseUrl) != compatibleTokenTarget(cb.baseUrl));
+    QVERIFY(writeCompatibleToken(*store, ca.baseUrl, kToken).ok());
+    ca.apiToken = makeCompatibleTokenSource(store, compatibleTokenTarget(ca.baseUrl));
+    cb.apiToken = makeCompatibleTokenSource(store, compatibleTokenTarget(cb.baseUrl));
+    QVERIFY(OpenAiCompatibleProvider(ca).send(req()).ok);
+    QVERIFY(OpenAiCompatibleProvider(cb).send(req()).ok);
+    QCOMPARE(a.lastHeader("authorization"), QByteArray("Bearer ") + kToken);
+    QVERIFY2(b.lastHeader("authorization").isEmpty(), b.lastHeader("authorization").constData());
+    QVERIFY(!b.lastRequest.toLower().contains("authorization:"));
+}
+
+// MG-4613: a written token and a token read from the store are masked by redactSecrets; a server's error text that quotes
+// the token shows it masked.
+void TestLocalCompatible::tokenMasked() {
+    mg::ai::clearSessionSecrets();
+    MemoryStore store;
+    const QString written = "lm-token-4613-mask-a-0000";
+    QVERIFY(writeCompatibleToken(store, "http://127.0.0.1:1234/v1", written).ok());
+    const QString a = redactSecrets("the server said " + written + " is wrong");  // (a)
+    QVERIFY2(!a.contains(written), qPrintable(a));
+    auto shared = std::make_shared<MemoryStore>();
+    const QString direct = "lm-token-4613-mask-b-0000";
+    shared->items[compatibleTokenTarget("http://127.0.0.1:5678/v1")] = direct;
+    QCOMPARE(makeCompatibleTokenSource(shared, compatibleTokenTarget("http://127.0.0.1:5678/v1"))().value(), direct);
+    const QString b = redactSecrets("read " + direct);  // (b)
+    QVERIFY2(!b.contains(direct), qPrintable(b));
+    MockHttpServer echo;  // (c)
+    echo.status = 401;
+    echo.body = QByteArray(R"({"error":{"message":"token )") + direct.toUtf8() + R"( is not valid"}})";
+    auto ce = localFor(echo);
+    ce.apiToken = makeCompatibleTokenSource(shared, compatibleTokenTarget("http://127.0.0.1:5678/v1"));
+    const auto r = OpenAiCompatibleProvider(ce).send(req());
+    QVERIFY(!r.ok);
+    QVERIFY2(r.failure.message.find(direct.toStdString()) == std::string::npos, r.failure.message.c_str());
+    mg::ai::clearSessionSecrets();
+}
+
+// MG-4613: detection asks for the token of each probed port; a token stored for port A goes only with the probe of A.
+void TestLocalCompatible::detectTokenOnlyItsPort() {
+    const QByteArray models = R"({"models":[{"type":"llm","publisher":"test","key":"test/mock-local-27b","display_name":"Mock Local 27B",
+        "loaded_instances":[{"id":"test/mock-local-27b","config":{"context_length":66048,"parallel":1}}],"max_context_length":262144}]})";
+    MockHttpServer a, b;
+    a.body = models;
+    b.body = models;
+    auto store = std::make_shared<MemoryStore>();
+    const int pa = static_cast<int>(a.server.serverPort()), pb = static_cast<int>(b.server.serverPort());
+    QVERIFY(writeCompatibleToken(*store, detectBaseUrl(pa), kToken).ok());
+    for (int p : {pa, pb}) {
+        LocalDetectOptions o;
+        o.trigger = ProbeTrigger::AiSettingsOpened;
+        o.ports = {p};
+        o.requestTimeoutMs = 1500;
+        o.tokenFor = [store](const QString& base) { return makeCompatibleTokenSource(store, compatibleTokenTarget(base)); };
+        std::atomic<bool> cancel{false};
+        QCOMPARE(detectLocalModels(o, cancel).state, DetectState::Found);
+    }
+    QVERIFY(a.lastRequest.toLower().contains(QByteArray("authorization: bearer ") + QByteArray(kToken).toLower()));
+    QVERIFY(!b.lastRequest.toLower().contains("authorization:"));
 }
 
 void TestLocalCompatible::configRangesAreValidated() {
