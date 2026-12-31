@@ -133,16 +133,27 @@ std::string mockScript(const std::string& name, const std::string& mgl) {
     return writeFile(name + ".mock.json", d.dump());
 }
 
-std::string briefFile(const std::string& key = "A minor") {
+std::string briefFile(const std::string& key = "") {
     Json b = Json::object();
+    if (!key.empty()) {  // only a brief of targets has a field for the key
+        b["schema"] = "midigenesis.r6.brief_targets.v1";
+        b["brief_id"] = "made-up-key";
+        for (const auto& [field, value] : {std::pair<const char*, Json>{"tempo_bpm", Json(84)}, {"key", Json(key)}}) {
+            Json stated = Json::object();
+            stated["value"] = value;
+            stated["stated_in_text"] = Json(true);
+            b[field] = stated;
+        }
+        return writeFile("brief-key.json", b.dump());
+    }
     b["schema"] = "mg.composer.brief/1";
-    b["prompt"] = "A calm piece for piano and bass in " + key + ".";
+    b["prompt"] = "A calm piece for piano and bass in A minor.";
     b["tempo"] = 84;
     Json m = Json::object();
     m["numerator"] = 4;
     m["denominator"] = 4;
     b["meter"] = m;
-    return writeFile(key == "A minor" ? "brief-84-44.json" : "brief-other-key.json", b.dump());
+    return writeFile("brief-84-44.json", b.dump());
 }
 
 void project(const std::string& name) {
