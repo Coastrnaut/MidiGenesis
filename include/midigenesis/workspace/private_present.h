@@ -5,6 +5,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "midigenesis/core/private_marks.h"
@@ -39,6 +40,11 @@ inline constexpr const char* kOpenCopyInWindow = "If an AI may see it, open the 
 // For every program that isn't the person: no command that it could run itself.
 inline constexpr const char* kOnlyThePerson = "only the person removes or settles a private mark, or opens a copy to AI; the person does it in the studio's window, "
                                               "under Edit > Private parts";
+
+// Every kind of event that this program writes about the song itself (subject: the workspace id). An event of any other kind comes from a newer
+// program or is damaged, and may say that something is private. So the song counts as one with a damaged history record, until the person opens it.
+// Whoever adds an event about the song adds its kind here; private.events.written finds a kind that is missing.
+bool knownSongEvent(std::string_view kind);
 
 struct PresentPrivateMarks {
     PrivateMarks marks;                 // all branches together; what can't be read counts as Unreadable

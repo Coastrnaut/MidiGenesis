@@ -38,7 +38,26 @@ struct StoredMarks {
 };
 
 // Only a failing database; a damaged or missing song stays "can't be read", which the person can settle.
-std::optional<Error> ioFault(const Error& e) { return e.code == "ws.store.io" ? std::optional<Error>(e) : std::nullopt; }
+std::optional<Error> ioFault(const Error& e) { return e.code == "ws.store.io" || e.code == kPartReadCode ? std::optional<Error>(e) : std::nullopt; }
+
+// Every branch of the song, or an error: a mark may lie on a branch that a list which broke off doesn't show.
+Result<std::vector<BranchRecord>> allBranches(StoreReader& reader) {
+    auto all = reader.branches();
+    if (auto s = reader.branchesWhole(); all.ok() && !s.ok()) return s.error();
+    return all;
+}
+
+// A document of the first form without a mark has no private part. Any other form is read, and one that is newer than this program can't be.
+bool onlyFirstForm(const std::string& text) {
+    constexpr std::string_view key = "\"schemaVersion\":";
+    std::size_t at = text.find(key);
+    if (at == std::string::npos) return false;
+    for (; at != std::string::npos; at = text.find(key, at)) {
+        at += key.size();
+        if (at + 1 >= text.size() || text[at] != '1' || (text[at + 1] != ',' && text[at + 1] != '}')) return false;
+    }
+    return true;
+}
 
 StoredMarks marksOfScore(StoreReader& reader, const std::string& scoreHash) {
     static std::mutex mutex;
@@ -51,7 +70,7 @@ StoredMarks marksOfScore(StoreReader& reader, const std::string& scoreHash) {
     if (!bytes.ok()) return {unreadable(), {}, ioFault(bytes.error())};  // not kept: the next read may succeed
     StoredMarks out;
     // Most songs have no marks; then the text alone tells it, without reading a million notes.
-    if (bytes->find(kPrivateMarksKey) != std::string::npos || bytes->find("\"schemaVersion\":1") == std::string::npos) {
+    if (bytes->find(kPrivateMarksKey) != std::string::npos || !onlyFirstForm(bytes.value())) {
         auto j = Json::parse(bytes.value(), Json::ownTextLimits(kMaxBlobBytes));  // MG-4922
         auto song = j.ok() ? compositionFromJson(j.value()) : Result<Composition>::fail("private.unreadable", "damaged song");
         if (song.ok()) {
@@ -74,22 +93,27 @@ struct Removals {
     std::string newestCopy;                 // the last restore
     int highest = 0;
     bool readable = true;
-    bool damaged = false;                   // a record can't be read; with `readable` the person opened the song all the same
+    bool damaged = false;                   // a record can't be read or understood; with `readable` the person opened the song all the same
     std::optional<Error> fault;
 };
 
 Removals removalsOf(StoreReader& reader, const WorkspaceId& workspace) {
     Removals out;
+    const auto openedByThePerson = [&] {
+        const auto opened = reader.viewPreference(kDamagedOpenScope, kDamagedOpenKey);
+        return opened.ok() && opened.value() && !opened.value()->empty();
+    };
     auto events = reader.eventsFor(workspace.str());
-    if (!events.ok()) {
-        out.fault = ioFault(events.error());
+    const Status whole = reader.whole();  // a list that broke off looks complete, and a closing may be missing in it
+    if (!events.ok() || !whole.ok()) {
+        if (!events.ok()) out.fault = ioFault(events.error());
         out.damaged = !out.fault;
-        const auto opened = out.damaged ? reader.viewPreference(kDamagedOpenScope, kDamagedOpenKey) : Result<std::optional<std::string>>(std::nullopt);
-        out.readable = opened.ok() && opened.value() && !opened.value()->empty();  // no removal is known then, so every mark holds
+        out.readable = out.damaged && openedByThePerson();  // no removal is known then, so every mark holds
         return out;
     }
     std::set<std::string> followed;
     for (const auto& e : events.value()) {
+        if (!knownSongEvent(e.kind)) out.damaged = true;  // it may say that something is private
         if (e.kind != kPrivateMarksRemovedEvent && e.kind != kPrivateMarksFollowedEvent && e.kind != kWorkspaceRestoredEvent) continue;
         auto j = Json::parse(e.payload);
         if (e.kind == kWorkspaceRestoredEvent) {
@@ -113,12 +137,24 @@ Removals removalsOf(StoreReader& reader, const WorkspaceId& workspace) {
         if (j.value()["highest"].isInt()) out.highest = std::max(out.highest, static_cast<int>(j.value()["highest"].asInt()));
     }
     std::erase_if(out.openCopies, [&](const std::string& id) { return followed.count(id) != 0; });
+    if (out.damaged) out.readable = openedByThePerson();
     return out;
 }
 
 bool isAgents(const RevisionRecord& r) { return r.author.rfind("agent:", 0) == 0; }
 
 }  // namespace
+
+bool knownSongEvent(std::string_view kind) {
+    static const std::set<std::string_view> kKinds{
+        kPrivateMarksRemovedEvent, kPrivateMarksFollowedEvent, kWorkspaceRestoredEvent, "workspace.created", "version.named", "version.unnamed",
+        "history.cleanup", "storage.budget", "provider.audit.build", "album.opinion", "album.committed", "region.instruction", "role.config",
+        "campaign.created", "campaign.step.request", "campaign.step.released", "campaign.step.result", "campaign.step.decision", "campaign.step.resolved",
+        "context.action", "context.dispatch", "context.result", "judge.pair.request", "judge.pair.result", "plan.revision", "plan.decision",
+        "plan.llm.request", "plan.llm.result", "plan.llm.adopted", "plan.llm.repair", "plan.llm.run", "plan.llm.fix_staged",
+        "proposal.partial", "proposal.declined"};
+    return kKinds.count(kind) != 0;
+}
 
 PresentPrivateMarks presentPrivateMarks(StoreReader& reader, const WorkspaceId& workspace) {
     PresentPrivateMarks out;
@@ -127,7 +163,7 @@ PresentPrivateMarks presentPrivateMarks(StoreReader& reader, const WorkspaceId& 
         out.fault = std::move(fault);
         return out;
     };
-    auto branches = reader.branches();
+    auto branches = allBranches(reader);
     if (!branches.ok()) return failed(ioFault(branches.error()));
     struct Head { bool agent; StoredMarks stored; };
     std::vector<Head> heads;
@@ -214,7 +250,7 @@ Result<std::optional<Composition>> withMarksThatFollow(StoreReader& present, con
         out.metadata[kPrivateMarksKey] = "unreadable";
         return R(std::move(out));
     };
-    auto branches = present.branches();
+    auto branches = allBranches(present);
     if (!branches.ok()) return branches.error();
     const Removals removed = removalsOf(present, workspace);
     std::vector<PrivateMark> list = own.marks;
@@ -522,7 +558,7 @@ Result<bool> WorkspaceService::takePrivateMarksOf(WorkspaceStore& original, cons
     auto tx = store_->write();
     if (!tx.ok()) return tx.error();
     auto& w = *tx.value();
-    auto branches = w.branches();
+    auto branches = allBranches(w);
     if (!branches.ok()) return branches.error();
     bool any = false, unread = false;
     for (const auto& b : branches.value()) {
@@ -646,8 +682,10 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
         };
         if (!known.readable) {  // a damaged record: it stays, and the opening lies beside it
             if (auto s = w.putViewPreference(kDamagedOpenScope, kDamagedOpenKey, formatUtc(now()), now()); !s.ok()) return s.error();
-            if (auto s = w.commit(); !s.ok()) return s.error();
-            return opened();
+            if (known.openCopies.empty()) {
+                if (auto s = w.commit(); !s.ok()) return s.error();
+                return opened();
+            }
         }
         if (known.openCopies.empty()) return R::fail("private.no_mark", "this song isn't a restored copy that is closed to AI; there is nothing to open");
         Json copies = Json::array();
@@ -674,7 +712,7 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
     int highest = present.highestNumber;
     const std::string id = "pm" + std::to_string(highest + 1);
     if (adds || change.settle) ++highest;
-    auto branches = w.branches();
+    auto branches = allBranches(w);
     if (!branches.ok()) return branches.error();
     struct Open { BranchRecord branch; RevisionRecord head; RevisionEnvelope envelope; bool agent = false; };
     std::vector<Open> open;

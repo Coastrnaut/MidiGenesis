@@ -3,14 +3,19 @@
 //   many      a closing among more events than any list shows at once
 //   unknown   an event of a kind this program doesn't know, as from a newer one: closed until the person opens the song
 //   newer     a song document of a newer form
+//   written   every kind of event that the program writes about the song is one it knows; otherwise it would close its own songs (reads src and include)
 #include "mg_test_main.h"
 #include <cstdio>
+#include <filesystem>
+#include <map>
 #include <memory>
 #include <optional>
+#include <regex>
 #include <string>
 #include <vector>
 
 #include "midigenesis/ai/private_gate.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/private_present.h"
@@ -78,7 +83,7 @@ public:
     }
     Result<std::vector<BranchRecord>> branches() override {
         auto all = in->branches();
-        if (all.ok() && branchesLeft && all->size() > *branchesLeft) all->erase(all->begin() + static_cast<std::ptrdiff_t>(*branchesLeft), all->end()), broke_ = true;
+        if (all.ok() && branchesLeft && all->size() > *branchesLeft) all->erase(all->begin() + static_cast<std::ptrdiff_t>(*branchesLeft), all->end()), broke_ = branchesBroke_ = true;
         return all;
     }
     Result<std::optional<RevisionRecord>> revision(const RevisionId& id) override {
@@ -88,9 +93,10 @@ public:
     }
     Result<std::optional<std::string>> viewPreference(std::string_view scope, std::string_view key) override { return in->viewPreference(scope, key); }
     Status whole() override { return broke_ ? Status::fail(kPartReadCode, "part of the song's records could not be read") : in->whole(); }
+    Status branchesWhole() override { return branchesBroke_ ? whole() : in->branchesWhole(); }
 
 private:
-    bool broke_ = false;
+    bool broke_ = false, branchesBroke_ = false;
 };
 std::unique_ptr<CutReader> cutReader(Song& y) {
     auto r = std::make_unique<CutReader>();
@@ -194,6 +200,70 @@ int newer() {
     return 0;
 }
 
+// The arguments of the braces that start at `at`.
+std::vector<std::string> arguments(const std::string& text, std::size_t at) {
+    std::vector<std::string> out(1);
+    int deep = 0;
+    for (; at < text.size(); ++at) {
+        const char c = text[at];
+        if (c == '{' || c == '(' || c == '[') ++deep;
+        if (c == '}' || c == ')' || c == ']') --deep;
+        if (deep == 0) return out;
+        if (deep == 1 && c == ',') out.emplace_back();
+        else if (c != ' ' && c != '\n' && c != '\r' && !(deep == 1 && c == '{')) out.back() += c;
+    }
+    return out;
+}
+
+int written(const std::string& root) {
+    std::map<std::string, std::string> files, constants;
+    for (const char* folder : {"src", "include"})
+        for (const auto& f : std::filesystem::recursive_directory_iterator(pathFromUtf8(root) / folder)) {
+            if (f.path().extension() != ".cpp" && f.path().extension() != ".h") continue;
+            auto text = readText(pathToUtf8(f.path()));
+            CHECK(text.ok());
+            static const std::regex constant(R"re(\b(k[A-Za-z0-9]+)(?:\[\])? = "([a-z_]+(?:\.[a-z_0-9]+)+)")re");
+            for (std::sregex_iterator it(text->begin(), text->end(), constant), end; it != end; ++it) constants[(*it)[1]] = (*it)[2];
+            files[pathToUtf8(f.path().filename())] = std::move(text).take();
+        }
+    // Files that hand the kind on in a variable, and how the names of their kinds begin.
+    const std::map<std::string, std::string> handedOn{{"batch_campaign.cpp", "kCampaign"}, {"contextual_actions.cpp", "kContext"}, {"proposal_review.cpp", "kProposal"}};
+    int seen = 0, bad = 0;
+    const auto look = [&](const std::string& file, const std::string& kind) {
+        ++seen;
+        const auto it = constants.find(kind);
+        const std::string value = it != constants.end() ? it->second : kind.size() > 2 && kind.front() == '"' ? kind.substr(1, kind.size() - 2) : std::string();
+        if (knownSongEvent(value)) return;
+        ++bad;
+        std::fprintf(stderr, "%s: the song event %s isn't in knownSongEvent\n", file.c_str(), kind.c_str());
+    };
+    for (const auto& [file, text] : files) {
+        for (std::size_t at = text.find("EventRecord"); at != std::string::npos; at = text.find("EventRecord", at + 1)) {
+            const std::size_t brace = text.find_first_of("{;()", at);
+            if (brace == std::string::npos || text[brace] != '{') continue;
+            const auto a = arguments(text, brace);
+            if (a.size() != 5) continue;
+            const std::string& about = a[2];
+            const bool song = about.find("info().id.str()") != std::string::npos || about.find("info_.id.str()") != std::string::npos ||
+                              about.find("info.id.str()") != std::string::npos || about == "subject" || about == "subject.value()";
+            if (!song || a[1] == "kCandidateRationaleEvent") continue;  // that one is about a task
+            const std::string kind = a[1].rfind("std::string(", 0) == 0 ? a[1].substr(12, a[1].size() - 13) : a[1];
+            if (const auto h = handedOn.find(file); kind == "kind" && h != handedOn.end()) {
+                for (const auto& [name, value] : constants)
+                    if (name.rfind(h->second, 0) == 0 && name.ends_with("Event")) look(file, name);
+                continue;
+            }
+            look(file, kind);
+        }
+        static const std::regex field(R"re(\.kind = (k[A-Za-z0-9]+Event);)re");
+        if (text.find(".subject = service.info().id.str()") != std::string::npos || text.find(".subject = workspace.str()") != std::string::npos)
+            for (std::sregex_iterator it(text.begin(), text.end(), field), end; it != end; ++it) look(file, (*it)[1]);
+    }
+    CHECK(seen >= 25 && bad == 0);
+    std::puts("private_events_check written: OK");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(private_events_check, int argc, char** argv) {
@@ -202,6 +272,7 @@ MG_TEST_MAIN_ARGS(private_events_check, int argc, char** argv) {
     if (which == "many") return many();
     if (which == "unknown") return unknown();
     if (which == "newer") return newer();
+    if (which == "written" && argc > 2) return written(argv[2]);
     std::fprintf(stderr, "unknown case\n");
     return 2;
 }

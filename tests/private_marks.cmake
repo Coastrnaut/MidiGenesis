@@ -20,6 +20,8 @@ mg_apply_flags(private_events_check)
 foreach(_case cut many unknown newer)
     mg_private_test(private.events.${_case} private_events_check ${_case})
 endforeach()
+add_test(NAME private.events.written COMMAND mg_core_tests private_events_check written "${PROJECT_SOURCE_DIR}")
+set_tests_properties(private.events.written PROPERTIES PASS_REGULAR_EXPRESSION "private_events_check written: OK" LABELS "private" TIMEOUT 120)
 
 # MG-4338: a marked song reaches no AI. One test for each route; stand-ins only.
 mg_test_program(mg_core_tests private_gate_check core_standalone/private_gate_check.cpp)

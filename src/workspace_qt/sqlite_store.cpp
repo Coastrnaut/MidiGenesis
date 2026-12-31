@@ -51,6 +51,7 @@ struct SqliteWorkspaceStore::Impl {
     StatementHook hook;
     mutable bool inWrite = false;
     mutable int statementIndex = 0;
+    mutable bool branchesBrokeOff = false;  // MG-4303: a list of branches did
     mutable std::optional<Error> brokeOff;  // MG-5313: why the first list of this read or write ended before its last row
     bool closed = false;            // MG-2784: closeCompacted() closed the connection
     bool readOnlyFallback = false;  // MG-2784: opened read-only without journal helper files
@@ -319,6 +320,7 @@ Result<std::vector<BranchRecord>> readBranches(const Impl& impl) {
         if (!kind) return corrupt("branch kind");
         out.push_back({id.value(), str(q.value().value(1)), *kind, head.value(), fork.value(), q.value().value(5).toLongLong() != 0, t.value()});
     }
+    if (stoppedEarly(q.value())) impl.branchesBrokeOff = true;
     return out;
 }
 
@@ -1171,6 +1173,7 @@ Result<std::vector<EventRecord>> readEventsFor(const Impl& impl, std::string_vie
     Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& id) override { return readTaskDependencies(impl_, id); } \
     Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return readEventsFor(impl_, subject); } \
     Status whole() override { return readWhole(impl_); } /* MG-5313 */                                                      \
+    Status branchesWhole() override { return impl_.branchesBrokeOff ? readWhole(impl_) : okStatus(); } /* MG-4303 */     \
     Result<std::optional<std::string>> viewPreference(std::string_view scope, std::string_view key) override {               \
         return readViewPreference(impl_, scope, key);                                                                    \
     }                                                                                                                    \
@@ -2337,6 +2340,7 @@ Result<std::unique_ptr<StoreReader>> SqliteWorkspaceStore::read() {
     }
     impl_->inTransaction = true;
     impl_->brokeOff.reset();
+    impl_->branchesBrokeOff = false;
     return std::unique_ptr<StoreReader>(std::make_unique<SqlReader>(*impl_));
 }
 
@@ -2352,6 +2356,7 @@ Result<std::unique_ptr<StoreTransaction>> SqliteWorkspaceStore::write() {
     impl_->inWrite = true;
     impl_->statementIndex = 0;
     impl_->brokeOff.reset();
+    impl_->branchesBrokeOff = false;
     return std::unique_ptr<StoreTransaction>(std::make_unique<SqlTransaction>(*impl_));
 }
 
