@@ -164,6 +164,15 @@ int states() {
         Json shown = Json::object();
         addComposeStop(shown, rep);
         CHECK(shown["windows"].asArray()[0]["attempt_state"].asString() == "unknown" && shown["windows"].asArray()[0]["class"].asString() == "unknown");
+        {   // a tool loop has no count: with a log that lost its line, a failure from after the start still says that it was sent
+            const std::vector<RequestRecord> emptyLog;
+            CHECK(windowAttemptState(w, emptyLog).state == WindowAttemptState::NeverAttempted);
+            auto ran = w;
+            ran.outcome = JobOutcome::Failed;
+            ran.errorCode = ran.attempts.back().failureCode = "cli.model_swap";
+            ran.attempts.back().beforeSending = false;
+            CHECK(windowAttemptState(ran, emptyLog).state == WindowAttemptState::Attempted);
+        }
         w.attempts.back().toolCalls = 1;
         CHECK(windowAttemptState(w).state == WindowAttemptState::Attempted);
         w.attempts.back().toolCalls = 0;

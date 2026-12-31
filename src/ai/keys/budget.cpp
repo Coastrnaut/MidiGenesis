@@ -614,6 +614,7 @@ Status planPrecheckGate(const PlanPrecheck& p) {
 
 // ---------------- decorator ----------------
 bool failedBeforeSending(const ProviderFailure& f) {
+    if (f.requestLeft) return false;
     switch (f.kind) {
         case FailureKind::Offline:
         case FailureKind::PolicyRefused:

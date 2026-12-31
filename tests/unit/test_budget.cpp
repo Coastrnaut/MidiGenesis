@@ -376,6 +376,9 @@ void TestBudget::reportedUsageComesBeforeNotSent() {
         reply.ok = false;
         reply.failure = makeFailure(FailureKind::LimitExceeded, "test.after_answer", "planted");
         QVERIFY(failedBeforeSending(reply.failure));
+        auto left = reply.failure;  // MG-3020: who ran the program says that the request left; the kind says nothing then
+        left.requestLeft = true;
+        QVERIFY(!failedBeforeSending(left));
         ScriptedModelProvider inner("scripted", localCaps(), {reply});
         BudgetedProvider b(inner, {}, testPrices());
         QVERIFY(!b.send(req()).ok);

@@ -494,6 +494,7 @@ CliLoopOutcome runCliToolLoop(const ai::StructuredRequest& req, const std::vecto
         fail(ai::FailureKind::ServerError, "cli.error", "the CLI reported an error result ('" + s.subtype + "')");
     }
 
+    if (!r.ok && run.started) r.failure.requestLeft = true;  // MG-3020
     rec["stop"] = stop;
     rec["calls_held"] = server.callsHeld();  // MG-4433: calls that arrived before the stream had shown them
     if (!rec.contains("final_turn")) rec["final_turn"] = r.limitReached ? "not_sent" : "none";

@@ -139,6 +139,26 @@ private slots:
         QCOMPARE(QString::fromStdString(rec["binary_sha256"].asString()), QString::fromStdString(cliBinarySha256(fakeProgram())));
         QCOMPARE(rec["binary_sha256"].asString().size(), std::size_t(64));
     }
+    // MG-3020: once Claude Code has run, its request counts as sent, whatever the kind of the failure. The same code can
+    // also come before the start (cli.api_key_source), so the fact decides and not the code.
+    void afterTheStartARequestCountsAsSent() {
+        for (const auto& [name, want] : {std::pair<const char*, const char*>{"max_turns.jsonl", "cli.max_turns"}, {"max_budget.jsonl", "cli.max_budget"},
+                                         {"void_tools.jsonl", "cli.isolation_void"}, {"api_key_source.jsonl", "cli.api_key_source"},
+                                         {"model_swap.jsonl", "cli.model_swap"}}) {
+            QTemporaryDir tmp;
+            ClaudeCodeCliProvider p(fakeCli(tmp.filePath("r.json"), name));
+            const StructuredResponse r = p.send(single());
+            QCOMPARE(QString::fromStdString(r.failure.code), QString(want));
+            QVERIFY(p.lastStarted());
+            QVERIFY2(!failedBeforeSending(r.failure), want);
+        }
+        QTemporaryDir tmp;
+        ClaudeCodeCliProvider refused(fakeCli(tmp.filePath("r.json"), "success.jsonl", false));
+        const StructuredResponse r = refused.send(single());
+        QCOMPARE(QString::fromStdString(r.failure.code), QString("consent.required"));
+        QVERIFY(failedBeforeSending(r.failure));
+        QVERIFY(!QFileInfo::exists(tmp.filePath("r.json")));
+    }
     void voidCellMarked() {
         QTemporaryDir tmp;
         ClaudeCodeCliProvider p(fakeCli(tmp.filePath("r.json"), "void_tools.jsonl"));
