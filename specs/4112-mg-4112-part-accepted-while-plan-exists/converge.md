@@ -39,7 +39,7 @@ Results are filled in from the round-3 run (logs in C:/GIT/MidiGenesis-tmp/spec6
 | Point | Met by (code / test) | Evidence | Result |
 |---|---|---|---|
 | FR-005: the person is told when the accepted record is not written | src/gui/document.cpp:979 (acceptPromotion keeps the note), src/gui/mainwindow.cpp:2766 (the status after the promotion adds it) | ac04 recordNotWrittenTold (tests/gui/test_mg4112_part_accepted_with_plan.cpp:195): a test seam fails the record; the version is stored, the status says "still listed as staged" with the code, the list shows staged | pass at that commit: ac04 passed (targeted-clean.log). Since MG-2901 the list shows the proposal as accepted all the same, because the version names it; see Round 4 |
-| SC-004 plant | MG_PLANT_MG4112_NOTE: the window drops the note | ac04 red expected | pass: MG_PLANT_MG4112_NOTE fails only ac04 (the status lacks "still listed as staged") (plants.txt) |
+| SC-004 plant | the window drops the note: C:/GIT/MidiGenesis-tmp/spec-handover/nf3-plants-2026-12-30/planted-4112-note-dropped.patch (it replaces the switch MG_PLANT_MG4112_NOTE, which is no longer in the code) | ac04 red expected at "the proposal is listed as accepted all the same" | **open**: not run on today's code. The run of 2026-12-23 (b96424f2be, plants.txt) was red for the older sentence "still listed as staged", which the window no longer says |
 | Edge (spec.md): the record cannot be written | spec.md edge case and FR-005 second sentence | text | done (T014) |
 
 ## Round 4: requirements added after round 3 (read 2026-12-30 at f105d2fe22, by the mending agent; not an independent reading)

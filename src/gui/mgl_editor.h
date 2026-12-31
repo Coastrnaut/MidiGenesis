@@ -52,6 +52,7 @@ public:
     MglHighlighter* highlighter() const { return highlighter_; }
 
     void setPlanText(const QString& text);
+    void forgetTextUndo();  // after a switch of branch: Undo in the editor never brings the other branch's text back
     QString planText() const;
     void setSeed(int seed);
     std::uint64_t seed() const;

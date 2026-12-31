@@ -5,8 +5,9 @@ SWING 50
 KEY C D E F G A B
 PAT a EP
 M C4 4 E4 4 G4 8
-PAT b = a
-CLEAR 1:9-16
+PAT b = a vel=-8
+CLEAR 1:1-16
+M C5 16
 SECTION "A" bars=2
 1 a
 2 b

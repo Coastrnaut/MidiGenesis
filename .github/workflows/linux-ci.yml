@@ -32,18 +32,21 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-# MG-1011: a push or pull-request run is superseded by a newer one on the same ref (one group per ref); a manual run
-# (workflow_dispatch, used for record and candidate commits) gets a group of its own and is never cancelled.
+# One run per ref. On main a started run finishes and only the newest waiting push runs after it (as in windows-ci and
+# macos-ci): pushes come more often than a run takes, so cancelling left main with few finished runs. On every other ref
+# a newer push cancels the running one (C54).
+# MG-1011: a manual run (workflow_dispatch, used for record and candidate commits) gets a group of its own and is never
+# cancelled.
 concurrency:
   group: linux-ci-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
 env:
   # MG-4742: every step, also one that starts a test program directly, runs without real models and stored keys.
   MG_NO_LIVE_CALLS: '1'
 jobs:
   build-release:
     runs-on: ubuntu-latest
-    timeout-minutes: 150  # a cold build (new branch, empty cache) takes 83-86 min
+    timeout-minutes: 240  # run 52925483319 had done 5140 of 6210 steps after 142 min (8 % cache hits), so about 170 min in all
     outputs:
       tree: ${{ steps.pack.outputs.tree }}
       python: ${{ steps.python.outputs.version }}

@@ -24,8 +24,9 @@ Plan:
    `location:<normalised path>`, one action `exportArchive` "Export Portable Archive...") the first time a workspace with
    a risk is opened in the session, and nothing afterwards for the same normalised path; classic projects return
    nothing. `syncedOpenNoticeText(risk)` builds the text naming the place and the File menu action.
-3. Studio window: `MainWindow` owns one `SyncedOpenNotices` and a private slot `noticeSyncedLocation()` that, when
-   `doc_->attached()`, passes `workspaceFolder()` to it and posts the returned notice to the `NotificationHub` center.
+3. Studio window: `MainWindow` owns one `SyncedOpenNotices` and a private slot `noticeSyncedLocation()` that passes
+   `workspaceFolder()` and `true` for an attached song, or the file's own path and `false` for a classic file (which never gives a
+   notice), and posts the returned notice to the `NotificationHub` center.
    The notice hub is created with the studio shell (studio_shell.cpp:436, after the startup attach at mainwindow.cpp:175
    and the shell at :777), so right after the shell is made `MainWindow` calls the slot once (covers the startup
    folder) and connects `projectOpened` to it (covers every later attach). `NotificationHub::runAction`

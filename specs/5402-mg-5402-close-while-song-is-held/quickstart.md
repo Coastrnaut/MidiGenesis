@@ -7,7 +7,7 @@ ctest --preset agent-ninja-release -R "core.mg5402_close_wait|test_mg5402_close_
 ctest --preset agent-ninja-release -R "backlog.mg4399|backlog.mg2900|core.workspace_shutdown_standalone"
 ```
 
-Expected: all pass. The first window test prints the allowed waits of each part of the close.
+Expected: all pass. The window cases run as two tests, test_mg5402_close_held_song and test_mg5402_close_held_song_2, every other case in each; childAsksThenWaits and childClosesAndWaits are skipped, because they are only the studios that two cases start and kill. The first window test prints the allowed waits of each part of the close.
 
 Red run on the older code (after the gate): put these files back to integ/g38 (1710715a7c) and keep the rest of the feature, so that the tests still compile:
 

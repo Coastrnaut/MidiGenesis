@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 
+#include "brief_panel.h"
 #include "import_preview_dialog.h"
 #include "midigenesis/core/private_marks.h"
 #include "midigenesis/analysis/import_preview.h"
@@ -4248,11 +4249,31 @@ bool MainWindow::switchBranchInteractive(const QString& chosen) {
                                        names, std::max(0, static_cast<int>(names.indexOf(doc_->activeBranch()))), false, &okPressed);
         if (!okPressed || target.isEmpty()) return false;
     }
+    // The editor text is a draft of the branch shown: what isn't in that draft yet goes there first, then the editor shows the
+    // other branch's own draft, so that typing never stores one branch's text over another's. A read-only song keeps nothing,
+    // so a text typed there stays in the editor.
+    const QString key = QStringLiteral("mgl.source");
+    const auto stored = [&] { return doc_->draft(key).value_or(QString()).replace(QLatin1String("\r\n"), QLatin1String("\n")); };
+    const bool notStored = mgl_ && mgl_->planText() != stored();
+    Status kept = okStatus();
+    if (notStored && !doc_->workspaceReadOnly()) kept = doc_->setDraftDirty(key, mgl_->planText());
+    for (auto* brief : findChildren<BriefPanel*>())  // the Brief tab follows the branch by itself
+        if (kept) kept = brief->storeTyped();
+    if (!kept) {
+        statusBar()->showMessage(tr("Branch not switched (%1): %2").arg(QString::fromStdString(kept.error().code), QString::fromStdString(kept.error().message)));
+        return false;
+    }
+    if (shell_) (void)shell_->saveViewSession();  // each branch has its own stored view
+    const auto before = doc_->activeBranchId();
     QString why;
     if (!doc_->switchBranch(target, nullptr, &why)) {
         statusBar()->showMessage(tr("Branch not switched (%1): %2").arg(doc_->lastErrorCode(), why));
         return false;
     }
+    if (shell_) (void)shell_->restoreViewSession(true);
+    if (mgl_ && !(notStored && doc_->workspaceReadOnly()) && mgl_->planText() != stored()) mgl_->setPlanText(stored());
+    // Also when both branches hold the same text; not when the branch chosen was in front already.
+    if (mgl_ && doc_->activeBranchId() != before) mgl_->forgetTextUndo();
     statusBar()->showMessage(tr("Active branch: %1. Work prepared for other branches stays with them.").arg(doc_->activeBranch()));
     updateSaveBadge();
     return true;

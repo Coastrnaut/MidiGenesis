@@ -438,7 +438,7 @@ std::string refusalForModel(const Snapshot& base, ChangeRequest r, const ToolTra
     if (r.plan) visitPlanTracks(*r.plan, show);
     std::string shown;
     (void)footprintOf(named, r, &shown);
-    return shown.empty() ? "the change cannot be applied to this song" : shown;
+    return shown.empty() ? "the change cannot be applied" : shown;
 }
 
 ChangeCheck checkChange(const Snapshot& base, const std::string& role, std::string_view kind, const std::string& text, const ToolTrackNames& names) {

@@ -72,4 +72,4 @@ Story 1 alone already stops the loss. Story 2 closes the case of a full disk. St
 
 ## Phase 7: Convergence
 
-- [ ] T013 Plant amendment 001's SC-005 fault (the panel does not hand the reply to its answer box) on the merged code, confirm the six rows of `refusedReply` in `test_verb_reply_kept` fail, take it back and record the result as one line beside T012 per SC-005 (partial)
+- [ ] T013 Plant amendment 001's SC-005 fault (the panel does not hand the reply to its answer box) on the merged code, confirm the six rows of `refusedReply` in `test_verb_reply_kept` fail, take it back and record the result as one line beside T012 per SC-005 (partial) (the plant for today's code: C:/GIT/MidiGenesis-tmp/spec-handover/nf3-plants-2026-12-30/planted-3939-sc005-panel-forgets.patch)
