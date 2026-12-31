@@ -9,7 +9,7 @@
 ## Requirement Completeness
 
 - [ ] CHK001 Are the owner bars of a note defined for every place of its start and end near a line? [Completeness, Spec §FR-001, contract table]
-- [ ] CHK002 Is every way in named, with the ones that are left out and why? [Completeness, Spec §FR-003, research R1]
+- [ ] CHK002 Is every way in named, and every check behind it, with the ones that are left out and why? [Completeness, Spec §FR-003, §FR-015, Assumptions, research R1]
 - [ ] CHK003 Is the rule of a stored change defined for named, absent and unknown values? [Completeness, Spec §FR-007]
 - [ ] CHK004 Are requirements given for a new note that meets a kept one of the same pitch, at both edges? [Completeness, Spec §FR-005]
 

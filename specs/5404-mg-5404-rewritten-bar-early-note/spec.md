@@ -183,6 +183,13 @@ A song made by the earlier program opens with the same bytes, and its review rou
   An unknown rule MUST be refused.
 - **FR-014**: A campaign whose stored settings are there but can't be read MUST be refused before anything is run or written. When the
   file with the settings is gone and the checkpoint is there, the same campaign MUST go on by the rule it was started with, as before.
+- **FR-015**: Every check that asks whether a repair or a task changed something outside its bars MUST go by FR-001 at both edges: an early
+  first note of the first bar may go or come, and a change of the early first note of the bar after them MUST be refused. This holds for the
+  program's own repairs (revision, transition, form, the autonomous loop, the repair arms, the count of side damage, exception bars), for the
+  notes by which the bass, counterpoint, percussion and orchestration specialists judge a new line, and for the bars of a role's task, of a
+  contextual action, of a person's instruction, of a revision request, of a role schedule and of a replacement in the inbox.
+- **FR-016**: Two tasks of one round that change or remove the same note MUST be reported as a conflict, also when that note counts in another
+  bar for each of them.
 
 ### Key Entities
 
@@ -221,4 +228,22 @@ A song made by the earlier program opens with the same bytes, and its review rou
 - The number in a stored candidate is not covered by the hash of its record, so that the ids of stored candidates stay. If only this
   field is lost from the file, the candidate goes by the start tick without a word. Its song and its base are still checked; only the
   check of its edited versions differs.
+- Deleting, moving and copying a section (`arrange/section_edit.cpp`) go by the start tick. When section A is deleted, the early first note of
+  B goes too; when B is moved or copied, its early first note stays behind. A known limit. No two-line mend: the note would have to be looked up
+  by its own bar in four places, beside locks, cut lengths and controllers.
+- Copying bars (`pianoroll/clipboard.cpp`) takes the first bar of the clip from the start tick. Bar 2 copied with its early first note becomes a
+  clip of bars 1-2, and pasting it with "replace" clears one bar too many. A known limit. No two-line mend: the clip would start before its first
+  bar, and pasting into bar 1 would need a rule for a start before the song.
+- MGL `PATCH ... CLEAR` (`mgl/patch.cpp`) clears notes that lie wholly inside its bars. The early first note of the bar after them stays, as it
+  should. The early first note of its own first bar stays too, and it should go. A known limit; about two lines, but a stored plan with such
+  a patch would give another song.
+- A drum fill before a section, when a song is made from a source (`arrange/song_from_source.cpp`), clears by the start tick and takes the early
+  first drum note of that section. A known limit; about two lines, but it changes songs that are made. It belongs with the finding of R7.
+- Restyling a bar (`generators/restyle.cpp`) picks its notes by the start tick. A known limit.
+- An instruction for bars, or a correction by a person, does not reach the early first note of its own first bar: the notes it may change are
+  listed by the start tick, and that list is part of the request text (FR-010). The early first note of the bar after them is still in that
+  list; a model that changes it is refused, as before. The offline correction leaves it alone.
+- The key that tells whether two variants are the same goes by the start tick. Two variants that differ only in the early first note of their
+  first bar count as the same.
+- Reports of what a specialist found (fills, pickups, similar sections, onsets) read by the start tick. Nothing is refused or removed there.
 - MG-5403 comes first; it brings the shared rule and the number 20.

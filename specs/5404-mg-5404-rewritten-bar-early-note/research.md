@@ -13,6 +13,29 @@ Not ways in: reading for metrics, reports and displays; `part_proposals.cpp:135`
 `selective_merge.cpp` (joins note by note, counts by bar). Corrected 2026-12-31: a merge limited to bars does choose its notes by the start
 tick (`:257`, `:771`, `:820`, `:1069`), so it has the fault of this feature. It's a named limit in spec.md, Assumptions.
 
+Added 2026-12-31 after a reading by someone else. These checks came after the program's own repairs and went by the start tick, so a repair of
+a bar with an early first note was thrown away: `revision_checks.h:37` (used at `revision_specialist.cpp:200`), `transition_specialist.cpp:479`,
+`form_specialist.cpp:949`, `autonomy_loop.cpp:1003`, `revision_arms.cpp:254`, `critique_iteration.cpp:328` (line numbers of aacbcee0fc). Found
+beside them: `durable_critique.cpp:133` (exception bars), `revision_arms.cpp:97` (the distance a repair is judged by), `autonomy_loop.cpp:141`
+(locked notes of the bars).
+
+A role's task had the same fault, newly with this feature: the offline "Regenerate" and "Vary" remove the early first note of their first bar,
+and the scope of the task called that a change outside. The scopes are `result_ingestion.cpp:223`, `contextual_actions.cpp:101`,
+`region_instructions.cpp:277`, `revision_request.cpp:476`, `role_schedule.cpp:88` and `approval_inbox.cpp:466`.
+
+The specialists, each read to the end:
+
+| Specialist | Verdict |
+|---|---|
+| bass, counterpoint, percussion, orchestrator | judged the new line with the kept early first note of the next section in it, and could drop a good line: mended |
+| harmony | ranks voicings; no check of notes outside: nothing to do |
+| rhythm | measures onsets; the note next door can shift a distance a little, nothing is refused as outside: left |
+| genre | checks that the other tracks are the same: nothing to do |
+| melody | writes a motif; has no such check: nothing to do |
+
+Left out by choice, each with its reason in spec.md, Assumptions: sections deleted, moved or copied; the clipboard's first bar; `PATCH ... CLEAR`;
+the fill of a song made from a source; restyling; the notes an instruction lists; the key of equal variants; readings.
+
 - Decision: one header `core/owned_bars.h` for all of them.
 - Alternative: change each comparison in place. Rejected: one forgotten place still loses notes.
 

@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the program `owned_bars_check` with the cases `rule`, `fit`, `patch`, `region`, `check`, `selection`, `ways`, `locks`, `stored`, `verb`, `evolve`, `campaign` as `core.owned_bars.<case>` in `tests/workspace/CMakeLists.txt`, and `cli.patch_keeps_next_bar` in `tests/cli/CMakeLists.txt`
+- [ ] T001 Register the program `owned_bars_check` with the cases `rule`, `fit`, `patch`, `region`, `check`, `selection`, `ways`, `locks`, `stored`, `verb`, `evolve`, `proposal`, `candidate`, `campaign`, `campaign_new` as `core.owned_bars.<case>` in `tests/workspace/CMakeLists.txt`, and `cli.patch_keeps_next_bar` in `tests/cli/CMakeLists.txt`
 
 ## Phase 2: The shared question (blocks every story)
 
@@ -69,6 +69,15 @@
 - [ ] T029 [US5] Tests first: an unread `campaign.json` in case `campaign`, plain and staged (US5 scenario 7, FR-014) [planted: the run goes on with rule 1]; case `campaign_new`: 16 new jobs give the songs of rule 1 and at least one differs from rule 0 (US5 scenario 6, FR-011) [planted: rule 1 stored and rule 0 used]
 - [ ] T030 [US5] The refusal in `src/evolution/campaign.cpp` and `src/evolution/staged_campaign.cpp`
 - [ ] T031 [US5] A folder whose `campaign.json` is gone goes on from its checkpoint by its own rule, plain and staged, test first in case `campaign`; the refusal of T029 compares every file of the folder (FR-014) [planted: a campaign without the file always gets rule 1]
+
+## Phase 8b: The checks behind the program's own repairs and a role's task (after the reading of 2026-12-31)
+
+**Independent test**: `core.owned_bars_repair.*`, `core.contextual_actions`, `core.parallel_roles_standalone`, `test_result_ingestion`
+
+- [ ] T032 [US2] Tests first: `tests/core_standalone/owned_bars_repair_check.cpp` with the cases `revision`, `transition`, `form`, `return`, `loop`, `arms`, `side`, `bass` and `variant`; case `early` of `critique_exception_check.cpp` as `core.owned_bars_repair.exception`. Each: a repair of bars that begin with an early first note is not thrown away; where the check can be asked directly, a change of the next bar's early first note is refused (FR-015)
+- [ ] T033 [US2] The specialists `revision`, `transition`, `form`, `bass`, `counterpoint`, `percussion` and the orchestrator; `autonomy_loop.cpp`, `revision_arms.cpp`, `critique_iteration.cpp`, `durable_critique.cpp` in `src/orchestration` (FR-015)
+- [ ] T034 [US2] Tests first: "early first note" in `contextual_actions_check.cpp` (Regenerate is kept, a correction of the bar before works), `toolRunTakesAnEarlyFirstNote` in `tests/unit/test_result_ingestion.cpp`, two tasks on one early note in `parallel_roles_check.cpp` (FR-015, FR-016)
+- [ ] T035 [US2] `IngestScope::ownedBars` and the six scopes; the footprint of a tool run; the conflict of two tasks in `parallel_roles.cpp`; `inline_correction.cpp` (FR-015, FR-016)
 
 ## Phase 9: Golden values and end
 
