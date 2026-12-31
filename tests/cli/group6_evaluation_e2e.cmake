@@ -240,27 +240,41 @@ endif()
 run(_o _rc "${WS}" studio theory check --input "${WORK}/fifths.mgl" --report --json)
 string(JSON _n ERROR_VARIABLE _e LENGTH "${_o}" result report entries)
 set(_fifths 0)
-set(_unnamed 0)
 if(_n GREATER 0)
     math(EXPR _last "${_n} - 1")
     foreach(_i RANGE ${_last})
-        string(JSON _entry GET "${_o}" result report entries ${_i})
-        string(JSON _rule GET "${_entry}" rule_id)
-        string(JSON _kind ERROR_VARIABLE _e GET "${_entry}" kind)
-        string(JSON _reading ERROR_VARIABLE _e2 GET "${_entry}" reading)
-        if(_rule STREQUAL "cad.type" AND (_e OR _e2))
-            math(EXPR _unnamed "${_unnamed} + 1")
-        elseif(_rule STREQUAL "vl.parallel_fifths")
-            string(JSON _bar GET "${_entry}" located_notes 0 bar)
-            string(JSON _title GET "${_entry}" convention title)
+        string(JSON _rule GET "${_o}" result report entries ${_i} rule_id)
+        if(_rule STREQUAL "vl.parallel_fifths")
+            string(JSON _title GET "${_o}" result report entries ${_i} convention title)
+            string(JSON _bar GET "${_o}" result report entries ${_i} located_notes 0 bar)
             if(_bar GREATER 0 AND _title STREQUAL "parallel fifths")
                 math(EXPR _fifths "${_fifths} + 1")
             endif()
         endif()
     endforeach()
 endif()
-if(_fifths EQUAL 0 OR _unnamed GREATER 0)
-    fail("theory check of the planted song: ${_fifths} parallel fifths (want at least 1), ${_unnamed} cadences without kind or reading: ${_o}")
+if(NOT _fifths EQUAL 7)  # eight notes a fifth (and octaves) apart move together: seven steps
+    fail("theory check of the planted song: ${_fifths} parallel fifths (want 7): ${_o}")
+endif()
+file(WRITE "${WORK}/cadence.mgl" "MGL 1
+KEY C_MAJOR
+TEMPO 100
+SECTION A 4 BARS
+HARMONY main { C | F | G | C }
+THEME TOP { MOTIF E4 F4 D4 C4; RHYTHM 1/1 1/1 1/1 1/1 }
+THEME LOW { MOTIF C3 F2 G2 C3; RHYTHM 1/1 1/1 1/1 1/1 }
+TRACK LEAD { ROLE LEAD; THEME TOP }
+TRACK BASS { ROLE BASS; THEME LOW }
+")
+run(_o _rc "${WS}" studio theory check --input "${WORK}/cadence.mgl" --report --json)
+set(_got "")
+foreach(_key rule_id kind reading)
+    string(JSON _v ERROR_VARIABLE _e GET "${_o}" result report entries 0 ${_key})
+    list(APPEND _got "${_v}")
+endforeach()
+string(JSON _n ERROR_VARIABLE _e LENGTH "${_o}" result report entries)
+if(NOT "${_got}" STREQUAL "cad.type;PAC;chord_map" OR NOT _n EQUAL 1)
+    fail("theory check of a song that ends G, C: ${_n} findings, the first [${_got}] (want one: cad.type;PAC;chord_map): ${_o}")
 endif()
 
 if(_failures GREATER 0)
