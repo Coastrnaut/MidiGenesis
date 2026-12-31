@@ -9,7 +9,7 @@ ledger area, no common file or name).
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1327-mg-1327-privacy-provider-performance-bench-operator-guard/RESUME.md (open: no other task needs the file; the same task of MG-1336 was waived by the lead) Waived by amendments/001.md (ruling 556). The box stays open until a reader has seen that text.
+- [x] T001 (waived, not done; independent reader: yes, as "waived", C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, block 1, kept as reads-g34d-block1.md, sha256 e95547ca30, read at cd0451833d; the owner's answer of 12-30 21:08 on text-only boxes, closeout/owner-answers-gate-17.txt) Write RESUME.md (stage, open tasks) in specs/1327-mg-1327-privacy-provider-performance-bench-operator-guard/RESUME.md (no other task needs the file; the same task of MG-1336 was waived by the lead) Waived by amendments/001.md (ruling 556).
 
 ## Phase 2: Foundational
 
