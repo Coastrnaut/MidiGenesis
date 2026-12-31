@@ -697,6 +697,29 @@ void TestMg4443ActionsReachTheModel::paidRouteIsNamed() {
     QCOMPARE(dlg->routeBox()->currentText(), "Goes to: Claude API, " + claude + " (paid)");
     dlg->close();
 
+    // A compatible model on another host can cost money too.
+    {
+        QSettings ini(s.o.settingsFile, QSettings::IniFormat);
+        qt::NetworkSettings n;
+        n.mode = qt::NetworkMode::ApprovedRemote;
+        n.allowlist.push_back({QStringLiteral("models.example.test"), 443, QStringLiteral("Hosted models"), true});
+        qt::saveNetworkSettings(ini, n);
+        qt::ProviderSettings p = qt::loadProviderSettings(ini);
+        p.provider = qt::ProviderChoice::LocalCompatible;
+        p.localEndpoint = QStringLiteral("https://models.example.test/v1");
+        p.localModel = QStringLiteral("hosted-model");
+        qt::saveProviderSettings(ini, p);
+    }
+    connection->configurationChanged();
+    const QString hosted = QStringLiteral("Goes to: models.example.test, hosted-model (may be charged)");
+    const auto other = connection->namedNow();
+    QVERIFY2(other.unavailable.isEmpty(), qPrintable(other.unavailable));
+    QCOMPARE(other.goesTo, hosted);
+    dlg = s.action(ContextActionKind::Vary, 1);
+    QVERIFY(dlg);
+    QCOMPARE(dlg->routeBox()->currentText(), hosted);
+    dlg->close();
+
     s.w->models()->setProvider(qt::ProviderChoice::Offline);
     const auto none = connection->namedNow();
     QVERIFY(none.key.isEmpty() && !none.unavailable.isEmpty());

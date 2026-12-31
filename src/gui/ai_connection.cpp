@@ -891,8 +891,9 @@ void StudioAiConnection::bindContextActions(ContextAiActions* actions) {
 QString StudioAiConnection::goesTo(const Route& r) const {
     if (r.kind == mg::ai::ProviderKind::Claude) return tr("Goes to: Claude API, %1 (paid)").arg(r.model);
     const QString address = providerSettings().localEndpoint;
-    return qt::endpointIsLoopback(address) ? tr("Goes to: LM Studio on this computer, %1").arg(r.model)
-                                           : tr("Goes to: %1, %2").arg(QUrl(address).host(), r.model);
+    const QString words = qt::endpointIsLoopback(address) ? tr("Goes to: LM Studio on this computer, %1").arg(r.model)
+                                                          : tr("Goes to: %1, %2").arg(QUrl(address).host(), r.model);
+    return r.provider && mg::ai::mayCharge(*r.provider) ? tr("%1 (may be charged)").arg(words) : words;
 }
 
 AiSongFlow::NamedAi StudioAiConnection::namedNow() {
