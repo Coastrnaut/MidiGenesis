@@ -92,7 +92,7 @@ First the list and story 1; it already ends the false success in the tools. Then
 
 ## Phase 11: Convergence
 
-- [ ] T038 After a build, find a draft in which a kept review round changes a swap (new engine, or the swap gone) and show it through the tool; today the step is tested on the review itself and on the tool with a round in another section, per FR-004 (partial) (found and tested 2026-12-31: `chorale`, `A:3,B:5`, seed 3: the third round takes the swap of the chords in section A away; the only one among 78 drafts with a swap, 59 presets, 3 forms, seeds 7, 1 and 3, program of fc642405e1)
+- [ ] T038 After a build, find a draft in which a kept review round changes a swap (new engine, or the swap gone) and show it through the tool; today the step is tested on the review itself and on the tool with a round in another section, per FR-004 (partial) (found 2026-12-31, test written: `chorale`, `A:3,B:5`, seed 3: comp_block plays the chords in bars 1 to 3, after the first round only in bars 2 and 3, after the third nowhere; the only one among 78 drafts with a swap, 59 presets, 3 forms, seeds 7, 1 and 3, program of fc642405e1)
 
 ## Phase 12: Convergence
 

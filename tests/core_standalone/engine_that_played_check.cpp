@@ -407,6 +407,30 @@ struct Draft {
         else std::fprintf(stderr, "song.compose_draft: %s\n", o ? o->text.c_str() : "unknown tool");
     }
 };
+// The bars of the chords' section A (bars 1 to 3) whose notes in the proposal are still those of the song before the review.
+std::vector<int> chordBarsLeft(Draft& d) {
+    const auto made = d.service.snapshot(d.answer["composed_branch"].asString()), now = d.service.snapshot(d.answer["proposal_branch"].asString());
+    std::vector<int> left;
+    if (!made.ok() || !now.ok()) return {-1};
+    const auto notes = [](const Composition& c, int bar) {
+        std::vector<std::vector<std::int64_t>> out;
+        for (const auto& t : c.tracks)
+            for (const auto& n : t.notes)
+                if (t.name == "chords" && n.start >= c.timeMap.barToTick(bar - 1) && n.start < c.timeMap.barToTick(bar)) out.push_back({n.start, n.pitch, n.duration, n.velocity});
+        std::sort(out.begin(), out.end());
+        return out;
+    };
+    for (int bar = 1; bar <= 3; ++bar) {
+        const auto before = notes(made.value().envelope.score, bar);
+        if (before.empty()) return {-1};
+        if (before == notes(now.value().envelope.score, bar)) left.push_back(bar);
+    }
+    return left;
+}
+bool isChordSwap(const Json* s, int from, int to) {
+    return s && (*s)["track"].asString() == "chords" && (*s)["asked"].asString() == "vl_contrary_outer" && (*s)["played"].asString() == "comp_block" &&
+           (*s)["from_bar"].asInt() == from && (*s)["to_bar"].asInt() == to;
+}
 bool isFugueSwap(const Json& s) {
     return s["track"].asString() == "piano" && s["section"].asString() == "B" && s["from_bar"].asInt() == 9 && s["to_bar"].asInt() == 10 &&
            s["asked"].asString() == "cnf_fugal_exposition" && s["played"].asString() == "comp_block" && s["code"].asString() == "canon.infeasible";
@@ -430,12 +454,14 @@ int composeDraft() {
         else CHECK(s["track"].asString() == "piano" && s["section"].asString() == "A");  // only what the review itself wrote
     }
     CHECK(fugue == 1);
-    // T038: a kept round that takes a swap away. The chords of section A are played by comp_block until the third round writes them again
-    // with another engine. Wrong program: one that gives the list of the made song without the rounds, or adds the rounds to it.
-    const Draft two("A:3,B:5", 2, "chorale", 3), three("A:3,B:5", 3, "chorale", 3);
-    const Json* replaced = only(two.answer);
-    CHECK(replaced && (*replaced)["track"].asString() == "chords" && (*replaced)["asked"].asString() == "vl_contrary_outer" &&
-          (*replaced)["played"].asString() == "comp_block" && (*replaced)["from_bar"].asInt() == 1 && (*replaced)["to_bar"].asInt() == 3);
+    // T038: kept rounds that take a swap away. comp_block plays the chords of section A in bars 1 to 3; the first round writes bar 1 again and
+    // the third the rest, as one held chord a bar. The notes of the song say which bars are left, and the answer names just these.
+    // Wrong program: one that gives the list of the made song without the rounds, or adds the rounds to it (both still tell bar 1).
+    Draft none("A:3,B:5", 0, "chorale", 3), two("A:3,B:5", 2, "chorale", 3), three("A:3,B:5", 3, "chorale", 3);
+    CHECK(isChordSwap(only(none.answer), 1, 3));
+    CHECK((chordBarsLeft(two) == std::vector<int>{2, 3}));
+    CHECK(isChordSwap(only(two.answer), 2, 3));
+    CHECK(chordBarsLeft(three).empty());
     CHECK(saysNone(three.answer) && three.answer["proposal_hash"].asString() != two.answer["proposal_hash"].asString());
     // A part that no engine wrote is not told: here the piano is asked from a provider that is not there, so it is not written.
     ws::MemoryWorkspaceStore store;
