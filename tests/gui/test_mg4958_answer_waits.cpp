@@ -4,6 +4,7 @@
 #include "mg_test_main.h"
 #include <QLabel>
 #include <QPointer>
+#include <QPushButton>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -125,6 +126,26 @@ private slots:
         QCOMPARE(head(*s.svc, "main"), main);
     }
 
+    // The answer had arrived and waits on the screen; then its branch goes. It can be shown, copied and deleted, as the tab says.
+    void itsBranchGoesBeforeTheSwitch() {
+        Song s;
+        QVERIFY(s.made);
+        const std::string answer = halfTimeReply(*s.svc, "idea");
+        AiVerbPanel panel(*s.svc, "idea");
+        panel.setReplyQuestionRunner([](const QString&) { return true; });
+        panel.setTransport(std::make_shared<StandIn>(answer, true));
+        QVERIFY2(send(panel, *s.svc, "idea", false), qPrintable(panel.statusText()));
+        QVERIFY(ended(panel));
+        QVERIFY(s.removeIdea());
+        panel.setBranch("main");
+        QVERIFY2(panel.statusText().startsWith("This answer was made for a branch that this song no longer has"), qPrintable(panel.statusText()));
+        QCOMPARE(panel.keptReplyText().toStdString(), answer);
+        QVERIFY(!panel.answerBox()->findChild<QPushButton*>("aiVerbReplyCopy")->isHidden());
+        QVERIFY(!panel.applyResult());
+        QCOMPARE(panel.outcomes().size(), std::size_t{1});
+        QCOMPARE(panel.outcomes().back().kind, std::string("refused"));
+    }
+
     // Closeout reading 39, M1: a request on another branch used to drop the paid answer and to record it as declined.
     void aRequestElsewhereLeavesTheAnswerAlone_data() {
         QTest::addColumn<bool>("newSong");
@@ -155,7 +176,10 @@ private slots:
         ai->file.clear();
 
         panel.setBranch("main");
-        QCOMPARE(panel.statusText(), kOfIdea);
+        QCOMPARE(panel.statusText(), kResultOfIdea);
+        for (const char* name : {"aiVerbReplyShow", "aiVerbReplyCopy", "aiVerbReplyDelete"})  // so the sentence doesn't name them
+            QVERIFY(panel.answerBox()->findChild<QPushButton*>(name)->isHidden());
+        QVERIFY(!panel.answerBox()->findChild<QPushButton*>("aiAnswerSave")->isHidden());
         QVERIFY2(prepareAsk(panel), qPrintable(panel.statusText()));
         QCOMPARE(questions, 0);  // nothing is lost, so nothing is asked
         QVERIFY(panel.outcomes().empty());

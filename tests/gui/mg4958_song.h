@@ -30,6 +30,10 @@ inline const QString kPrepareAgain =
 inline const QString kOfIdea =
     QStringLiteral("This answer was made for another branch of the song (idea), so it can't be applied here. You can show, copy, save or delete it.");
 
+// The same for an answer that waits as a result: the tab has no buttons to show, copy or delete it.
+inline const QString kResultOfIdea =
+    QStringLiteral("This answer was made for another branch of the song (idea), so it can't be applied here. Go back to that branch to apply it, or save the answer as a file.");
+
 inline std::string fixture(const std::string& rel) {
     std::ifstream f(std::string(MG_FIXTURE_DIR) + "/ai_verbs/" + rel, std::ios::binary);
     std::ostringstream s;

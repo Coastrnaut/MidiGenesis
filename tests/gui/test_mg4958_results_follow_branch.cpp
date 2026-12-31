@@ -213,7 +213,7 @@ private slots:
         QVERIFY2(scope->text().endsWith(". Branch: idea"), qPrintable(scope->text()));
         ai->held = false;
         QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
-        QCOMPARE(panel->statusText(), kOfIdea);
+        QCOMPARE(panel->statusText(), kResultOfIdea);
         QVERIFY2(scope->text().endsWith(". Branch: idea"), qPrintable(scope->text()));
     }
 
@@ -348,7 +348,7 @@ private slots:
         QVERIFY(s.doc().switchBranch("main"));
         ai->held = false;
         QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
-        QCOMPARE(panel->statusText(), kOfIdea);
+        QCOMPARE(panel->statusText(), kResultOfIdea);
         QVERIFY(!panel->preview()->applyEnabled());
         QVERIFY(!panel->applyResult());
         QCOMPARE(panel->answerBox()->bytes(), answer);
@@ -358,7 +358,7 @@ private slots:
         QVERIFY(s.doc().switchBranch("idea"));
         QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
         QVERIFY(s.doc().switchBranch("main"));  // and away once more, with the result on the screen
-        QCOMPARE(panel->statusText(), kOfIdea);
+        QCOMPARE(panel->statusText(), kResultOfIdea);
         QVERIFY(!panel->applyResult());
         QVERIFY(s.doc().switchBranch("idea"));
         QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
@@ -430,7 +430,7 @@ private slots:
             QVERIFY2(resultShown(*panel), qPrintable(panel->statusText()));
             QVERIFY(s.doc().switchBranch("main"));
         }
-        QCOMPARE(panel->statusText(), kOfIdea);
+        QCOMPARE(panel->statusText(), reopened ? kOfIdea : kResultOfIdea);
         panel->setVerb(v::Verb::Ask);
         panel->setSentence("how many sections has the song");
         QVERIFY2(panel->prepare() && panel->confirmSend(), qPrintable(panel->statusText()));
