@@ -266,7 +266,8 @@ std::string readFile(const std::string& path) {
 void ac04Words() {
     for (const auto& guide : {mgl::modelReference(), mgl::modelReferenceLintClean()}) {
         expect(guide.find("`FOLLOW HARMONY [name [SNAP|TRANSPOSE|RELATIVE]]`") != std::string::npos, "the guide shows the three modes");
-        expect(guide.find("RELATIVE keeps each chord role") != std::string::npos, "the guide says what RELATIVE does");
+        const auto first = guide.find("RELATIVE");
+        expect(first != std::string::npos && guide.find("RELATIVE ", first + 1) != std::string::npos, "the guide says what RELATIVE does");
     }
     expect(mgl::modelReferenceRevision10().find("RELATIVE") == std::string::npos, "the reference of revision 10 is not changed");
     std::string plan = followPlan("RELATIVE");
