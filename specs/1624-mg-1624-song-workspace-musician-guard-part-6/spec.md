@@ -87,6 +87,8 @@ note names each count; a song with one version and no drafts gets a note that no
   may be more than was counted and to keep the workspace.
 - **FR-007**: The studio window MUST show the same note after a project copy of a workspace song was written, from Save As, from the
   recovery question's Export and from Edit > Save Recovery Copy; a copy that was not written shows none, and a song without a workspace shows none.
+  The file of a kept edit (the offer to save it as a file) carries no note: it holds another song than the version shown, so the
+  count of the other versions would be one too low.
 
 ### Key Entities
 
