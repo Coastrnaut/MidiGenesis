@@ -1068,6 +1068,18 @@ add_test(NAME cli.locks_before_saving_writers COMMAND mg_core_tests locks_before
     "${PROJECT_SOURCE_DIR}/src/cli" "${CMAKE_CURRENT_SOURCE_DIR}/cli/song_writers.tsv")
 set_tests_properties(cli.locks_before_saving_function cli.locks_before_saving_commands cli.locks_before_saving_writers PROPERTIES
     TIMEOUT 600 PASS_REGULAR_EXPRESSION "locks_before_saving_check: OK")
+# MG-4818: a plan never retunes locked music: the rule, song folders, MCP, and the command line on synthetic songs.
+mg_test_program(mg_core_tests mg4818_locked_tuning_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/mg4818_locked_tuning_check.cpp")
+target_link_libraries(mg4818_locked_tuning_check PRIVATE mg_mcp mg_core mg_test_harness)
+target_include_directories(mg4818_locked_tuning_check PRIVATE "${MG_TEST_HARNESS_DIR}")
+mg_apply_flags(mg4818_locked_tuning_check)
+add_test(NAME core.mg4818.locked_tuning_rule COMMAND mg_core_tests mg4818_locked_tuning_check rule)
+add_test(NAME core.mg4818.locked_tuning_songs COMMAND mg_core_tests mg4818_locked_tuning_check songs)
+add_test(NAME core.mg4818.locked_tuning_mcp COMMAND mg_core_tests mg4818_locked_tuning_check mcp "${CMAKE_CURRENT_BINARY_DIR}/mg4818_mcp")
+add_test(NAME cli.mg4818.locked_tuning_commands COMMAND mg_core_tests mg4818_locked_tuning_check commands
+    $<TARGET_FILE:midigenesis> "${CMAKE_CURRENT_BINARY_DIR}/mg4818_commands")
+set_tests_properties(core.mg4818.locked_tuning_rule core.mg4818.locked_tuning_songs core.mg4818.locked_tuning_mcp cli.mg4818.locked_tuning_commands
+    PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg4818_locked_tuning_check [a-z]+: OK")
 # MG-1469: `midigenesis harmonize` (a chord track under a melody). Written and compiled, not run.
 add_test(NAME cli.harmonize COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
