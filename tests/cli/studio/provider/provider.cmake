@@ -45,6 +45,14 @@ add_test(NAME core.studio_budget_refused_proposals COMMAND mg_core_tests studio_
          "${CMAKE_CURRENT_BINARY_DIR}/studio_budget_refused_proposals")
 set_tests_properties(core.studio_budget_refused_proposals PROPERTIES PASS_REGULAR_EXPRESSION "studio_budget_refused_proposals_check: OK" TIMEOUT 300)
 
+# MG-1338 (CAP-0052 AC-3): budget show names role budgets that differ only in upper and lower case or in spaces around the name.
+mg_test_program(mg_core_tests studio_budget_duplicate_role_check "${_mg685_dir}/duplicate_role_check.cpp")
+target_link_libraries(studio_budget_duplicate_role_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(studio_budget_duplicate_role_check)
+add_test(NAME backlog.cap_0052.ac03_show_duplicate_role_budget_configura COMMAND mg_core_tests studio_budget_duplicate_role_check)
+set_tests_properties(backlog.cap_0052.ac03_show_duplicate_role_budget_configura PROPERTIES
+                     PASS_REGULAR_EXPRESSION "studio_budget_duplicate_role_check: OK" TIMEOUT 300)
+
 # MG-3304 (residual near MG-685): the whole exit-code table of the provider, consent and budget commands: every contract
 # code maps to its documented exit (and a planted mapping is caught), every declared exit is reached by a real in-process
 # run, and every consent/budget/provider code literal of studio_provider.cpp is documented.

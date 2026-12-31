@@ -508,6 +508,12 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0092.ac02_dry_bounds_vs_mock_usage COMMAND mg_qt_tests test_real_validation_dry_compare)
     set_tests_properties(backlog.cap_0092.ac02_dry_bounds_vs_mock_usage PROPERTIES TIMEOUT 600 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1338 (CAP-0052 AC-4): spend-total lists each held request of a share, and the key ring apart (planted files, nothing is sent).
+    target_link_libraries(test_real_validation_spend_held PRIVATE mg_real_validation)
+    set_tests_properties(test_real_validation_spend_held PROPERTIES TIMEOUT 300)
+    add_test(NAME backlog.cap_0052.ac04_show_share_ring_reservation_separate COMMAND mg_qt_tests test_real_validation_spend_held)
+    set_tests_properties(backlog.cap_0052.ac04_show_share_ring_reservation_separate PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_NO_LIVE_CALLS=1")
     # MG-1141: truncated role answers counted, coded and announced in the aisong record (mock adapter only).
     target_link_libraries(test_real_validation_role_outcomes PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_role_outcomes PROPERTIES TIMEOUT 600)
