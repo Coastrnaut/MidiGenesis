@@ -1005,12 +1005,61 @@ void selfTest(Cases& c, const Context&) {
         const auto undecidedOf = [&](unsigned long long startOf202) {
             const Value listener = *py::loads(R"({"proto": "tcp4", "pid": 202, "state": "LISTEN", "local": "127.0.0.1:5000", "remote": "0.0.0.0:0",
                                                   "class": "loopback"})");
-            return findingsOf({listener}, walk(50, {{201, 100}, {202, 201}}, {{202, startOf202}}), true, true).undecided;
+            const off::Walk w = walk(50, {{201, 100}, {202, 201}}, {{202, startOf202}});
+            std::vector<Seen> held;
+            if (w.pids.count(202) || w.skipped.count(202)) held.push_back({listener, w.pids.count(202) > 0});
+            return findingsOf(held, true, true).undecided;
         };
         c.expect("tree-verdict/child-of-our-ended-child-listens",
                  undecidedOf(60).find("could not tell whether process 202 belongs to the program") != std::string::npos,
                  "passed, said: " + undecidedOf(60));
         c.expect("tree-verdict/older-foreign-tree-listens", undecidedOf(40).empty(), undecidedOf(40));
+    }
+    // A number of ours that comes back. The first walk takes in 101 (started at 60), a child of the program 100 (started at 50).
+    // Then a row of 101 is recorded for the first time, after `later` became the process table and `now` the start time of 101.
+    {
+        using Times = std::map<unsigned long, unsigned long long>;
+        struct Got {
+            Findings found;
+            int walks = 0;
+        };
+        const auto watchOne = [](const off::Parents& later, const Times& now, bool seenBefore) {
+            off::Parents parents = {{101, 100}};
+            Times times = {{101, 60}};
+            const auto startOf = [&](unsigned long p) {
+                const auto it = times.find(p);
+                return it == times.end() ? off::StartTime() : off::StartTime(it->second);
+            };
+            Record rec;
+            Got got;
+            const auto walk = [&] {
+                addWalk(rec.tree, off::walkTree(100, 50, parents, startOf, rec.tree));
+                ++got.walks;
+            };
+            walk();
+            off::Row r{"tcp4", 101, "LISTEN", "127.0.0.1", 4000, "0.0.0.0", 0};
+            if (seenBefore) recordRows({r}, rec, startOf, walk);
+            parents = later;
+            times = now;
+            r.lport = 5000;
+            recordRows({r}, rec, startOf, walk);
+            recordRows({r}, rec, startOf, walk);  // the next sample shows the same row
+            got.found = findingsOf(rec.seen, true, true);
+            return got;
+        };
+        const auto reused = [&](const char* name, const Got& got, std::size_t violations, std::size_t apart, int walks) {
+            const std::size_t v = got.found.violations.items().size(), a = got.found.skippedEndpoints.items().size();
+            c.expect(std::string("reused-number/") + name,
+                     v == violations && a == apart && got.found.undecided.empty() == (apart == 0) && got.walks == walks,
+                     "violations " + std::to_string(v) + ", apart " + std::to_string(a) + ", walks " + std::to_string(got.walks) + ", said: " +
+                         got.found.undecided);
+        };
+        reused("same-process-listens", watchOne({{101, 100}}, {{101, 60}}, false), 1, 0, 1);
+        reused("foreign-process-listens", watchOne({{101, 7}}, {{101, 90}}, false), 0, 0, 2);
+        reused("foreign-after-our-own-listened", watchOne({{101, 7}}, {{101, 90}}, true), 1, 0, 2);
+        reused("time-unreadable", watchOne({{101, 7}}, {}, false), 0, 1, 1);
+        // the program itself started another child, which got the number of its first one
+        reused("our-own-again", watchOne({{101, 100}}, {{101, 90}}, false), 1, 0, 2);
     }
     // The client case of mcp-listeners: it passes only when the child's own connection to the sink was seen, once.
     {
@@ -1044,7 +1093,9 @@ void selfTest(Cases& c, const Context&) {
         };
         const auto found = [&](const char* name, const std::vector<Value>& seen, bool denyListeners, std::array<std::size_t, 3> want,
                                bool undecided) {
-            const Findings f = findingsOf(seen, {{100}, {201}}, true, denyListeners);
+            std::vector<Seen> held;
+            for (const auto& e : seen) held.push_back({e, py::eq(e["pid"], Value::integer(100))});
+            const Findings f = findingsOf(held, true, denyListeners);
             const std::array<std::size_t, 3> got = {f.endpoints.items().size(), f.violations.items().size(), f.skippedEndpoints.items().size()};
             const bool told = f.undecided.find("could not tell whether process 201 belongs to the program") != std::string::npos;
             c.expect(std::string("skipped/") + name, got == want && told == undecided && f.undecided.empty() != undecided,
