@@ -10,4 +10,6 @@
      "rules": [{"rule_id": "vl.unresolved_seventh", "outcome": "not_applicable", "not_applicable": [{"reason": "no_chord_map", "cause": ""}]}],
      "refusals": []}
 
+A cadence entry also has `"kind": "PAC"` and `"reading": "realised_notes"` (or `"chord_map"`); a not-applicable reason of `cad.type` has `reading`.
+
 Without `--report` there is no `report` field and every other field is unchanged. Exit codes as `theory check`.

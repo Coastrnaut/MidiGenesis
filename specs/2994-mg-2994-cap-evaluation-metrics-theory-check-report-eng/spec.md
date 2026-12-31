@@ -23,6 +23,12 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 
 - Q: Which scopes can a finding entry name in User Story 1? → A: The four of FR-002: sourced, convention, metric or classification (cadence entries are classifications); repair from the independent reader (reader acac, 2026-12-23, requirements.md #6).
 
+### Session 2026-12-31
+
+- Q: The song is read for cadences twice (from its notes and from its chord map), and a cadence entry shows neither its reading nor its
+  kind. What does it say? → A: both: `kind` (the check's own subtype) and `reading` (`realised_notes` or `chord_map`). A not-applicable
+  reason of the cadence rule names its reading too, because one reading can lack what the other has. No new text.
+
 ## User Scenarios & Testing *(mandatory)*
 
 `studio theory check` (MG-757) returns the canonical checker reports: each located finding carries its rule id, the
@@ -47,7 +53,8 @@ located notes per step (from and to).
 
 1. **Given** a song with findings, **When** the check runs with the report, **Then** every finding entry names its rule id, convention text, scope (sourced, convention, metric or classification), definitions version and hash, and at least one located note.
 2. **Given** a metric-reading finding (`metric.voice.*`), **Then** its convention names the metric it counts for and says it is a descriptive rate, not a verdict.
-3. **Given** a cadence finding, **Then** its convention names section 11 and says it is a classification.
+3. **Given** a cadence finding, **Then** its convention names section 11 and says it is a classification, and the entry names its kind and
+   the reading that it comes from.
 
 ---
 
@@ -79,7 +86,8 @@ key, input out of scope with its cause, and so on); rules that ran and found not
 ### Functional Requirements
 
 - **FR-001**: The report is opt-in on the theory check (`--report`); without it the check's output is byte-identical to today.
-- **FR-002**: Each finding entry MUST name: rule id, convention (definitions document, version and section, with the section title), scope (sourced | convention | metric | classification), definitions version and hash (metric findings: formula version, no hash), and the located notes.
+- **FR-002**: Each finding entry MUST name: rule id, convention (definitions document, version and section, with the section title), scope (sourced | convention | metric | classification), definitions version and hash (metric findings: formula version, no hash), and the located notes. A cadence entry MUST also
+  name its kind and its reading, as the check gives them; so MUST a not-applicable reason of the cadence rule name its reading.
 - **FR-003**: A located note MUST give part (voice name and track), pitch (number and name), tick, bar and beat, taken from the finding's own evidence; nothing is re-measured.
 - **FR-004**: Each selected rule MUST appear once in a rule list with the check's own rule outcome (findings, classified, clean, not applicable or refused); not applicable carries the checker's reason and cause, and tick-level entries also their bar and beat.
 - **FR-005**: The report changes no checker result, finding, metric value or stored song, and contacts no provider.

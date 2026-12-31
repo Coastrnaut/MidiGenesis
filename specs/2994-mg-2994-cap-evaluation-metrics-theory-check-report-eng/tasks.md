@@ -42,3 +42,14 @@ T005 (rule lines) beside T002-T003 (entries) in separate functions; T006 can be 
 ## Implementation strategy
 
 One branch, about 2.5 h; the studio theory view display is a separate studio window split.
+
+## Phase 5: cadence kind and reading (built 2026-12-31 on feat/night-group-4)
+
+d020c10710 is on main as abb5ab6e3d; nothing of it is repeated here.
+
+- [ ] T010 [US1] tests/r6/theory/cli/theory_report_cli.cmake, mode report: the list of reading, tick and kind of main-01's cadence entries
+  equals the one read from the check's two cadence reports. Wrong programs it catches: the two readings mixed up; one reading left out;
+  a fixed kind. Mode planted: an entry without its kind and one without its reading are refused (6 rejected).
+- [ ] T011 [US1] `checkReport` in src/theory/check_report.cpp.
+- [ ] T012 Run the feature and regression regexes in a build. Way in: `studio theory check --report`. No golden changes (no golden holds a
+  report); generated lists to renew: none (the catalogue describes `report` without its fields).
