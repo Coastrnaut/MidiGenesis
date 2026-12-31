@@ -291,6 +291,7 @@ int removingRecordsTakesBothKindsAndNoMusic() {
     CHECK(rd.ok());
     const auto builds = auditBuilds(*rd.value());
     CHECK(builds.ok() && builds->damaged == 0 && builds->byRow.size() == 1 && builds->byRow.count(a3.value()) == 1);
+    CHECK(verifyAuditChain(log.entries(100).value(), builds.value()).status == "intact");  // MG-4643: no witness of a deleted row
     return 0;
 }
 
