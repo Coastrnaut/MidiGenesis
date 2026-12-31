@@ -189,7 +189,7 @@ std::vector<std::string> songOutcomeDetails(const FullSongReport& report, bool s
 
 // MG-3020: the states of the record (windowAttemptState) in words.
 std::vector<std::string> windowStateLines(const FullSongReport& report, const std::vector<RemainingWindow>& listedAbove) {
-    std::size_t accepted = 0, attempted = 0, never = 0, nothing = 0;
+    std::size_t accepted = 0, attempted = 0, never = 0, nothing = 0, unknown = 0;
     std::vector<std::string> out(1);
     for (const auto& w : report.windows) {
         if (nothingPlanned(w)) {
@@ -201,21 +201,22 @@ std::vector<std::string> windowStateLines(const FullSongReport& report, const st
             ++accepted;
             continue;
         }
-        const bool tried = s.state == WindowAttemptState::Attempted;
-        ++(tried ? attempted : never);
+        const bool tried = s.state == WindowAttemptState::Attempted, untold = s.state == WindowAttemptState::Unknown;
+        ++(tried ? attempted : untold ? unknown : never);
         if (std::any_of(listedAbove.begin(), listedAbove.end(), [&](const RemainingWindow& r) { return r.key == w.window.key; })) continue;
         std::string why;
-        if (tried) why = reasonText(missingReasonFor(w.outcome, w.errorCode));
+        if (untold) why = "it isn't recorded whether a request was sent";
+        else if (tried) why = reasonText(missingReasonFor(w.outcome, w.errorCode));
         else if (s.notSentReason == "time_stop") why = "the time limit was reached";
         else if (s.notSentReason == "budget") why = reasonText(missing::kBudget);
         else if (s.notSentReason == "cancel") why = reasonText(missing::kCancelled);
         else if (s.notSentReason == "halt") why = reasonText(missing::kNotAsked);
         else why = "refused before it was sent";
-        out.push_back(std::string(tried ? "attempted: " : "never attempted: ") + w.window.track + ", bars " + std::to_string(w.window.fromBar) + "-" +
+        out.push_back(std::string(tried ? "attempted: " : untold ? "unknown: " : "never attempted: ") + w.window.track + ", bars " + std::to_string(w.window.fromBar) + "-" +
                       std::to_string(w.window.toBar) + ": " + why + (w.errorCode.empty() ? "" : " (" + w.errorCode + ")"));
     }
     out[0] = "parts: " + std::to_string(accepted) + " accepted, " + std::to_string(attempted) + " attempted, " + std::to_string(never) + " never attempted" +
-             (nothing > 0 ? ", " + std::to_string(nothing) + " with nothing to write" : "");
+             (unknown > 0 ? ", " + std::to_string(unknown) + " unknown" : "") + (nothing > 0 ? ", " + std::to_string(nothing) + " with nothing to write" : "");
     return out;
 }
 
