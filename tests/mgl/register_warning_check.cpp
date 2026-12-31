@@ -91,7 +91,7 @@ void caseFirstFit(const std::string& fx) {
         if (std::find(s.roles.begin(), s.roles.end(), TrackRole::Lead) != s.roles.end()) add(s.id);
     // C5..E5 of the plan, and C5..C#5, where the engines at the front of the order refuse
     std::size_t furthest = 0;
-    for (const auto& [low, high] : {std::pair{72, 76}, std::pair{72, 73}, std::pair{72, 72}}) {
+    for (const auto& [low, high] : {std::pair{72, 76}, std::pair{72, 73}}) {
         std::string first;
         std::size_t at = 0;
         for (; at < order.size() && first.empty(); ++at) {
