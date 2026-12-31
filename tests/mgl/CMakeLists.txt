@@ -1030,3 +1030,10 @@ foreach(_mg3001 run words planted)
              "-DDIR=${MG_MGL_OUT}/mg3001_${_mg3001}" -DMODE=${_mg3001} -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_validate_duplicates_mg3001.cmake")
     set_tests_properties(${_mg3001_name} PROPERTIES PASS_REGULAR_EXPRESSION "mgl_validate_duplicates_mg3001: OK" TIMEOUT 300)
 endforeach()
+# MG-3002: a refused word is shown with its code, a hint and the values the check accepts (every instrument when no near
+# name exists); the two planted lines are rejected.
+mg_test_program(mg_core_tests refused_word_values_check "${CMAKE_CURRENT_LIST_DIR}/refused_word_values_check.cpp")
+target_link_libraries(refused_word_values_check PRIVATE mg_core)
+mg_apply_flags(refused_word_values_check)
+add_test(NAME mgl.refused_word_shows_values COMMAND mg_core_tests refused_word_values_check)
+set_tests_properties(mgl.refused_word_shows_values PROPERTIES PASS_REGULAR_EXPRESSION "refused_word_values_check: OK" TIMEOUT 300)
