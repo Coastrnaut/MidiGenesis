@@ -481,6 +481,7 @@ def studio_request(catalog, rest, opts):
     while rest and not rest[0].startswith("--"):
         words.append(rest.pop(0))
     entry, extra_words = find_command(catalog, words)
+    declared = (entry.get("params_schema") or {}).get("properties", {})
     params, i = {}, 0
     while i < len(rest):
         t = rest[i]
@@ -496,7 +497,7 @@ def studio_request(catalog, rest, opts):
             if not isinstance(given, dict):
                 raise OpError("validation", "op.validation.params", "field params: expects a JSON object")
             params.update(given)
-        elif name not in HOST_OPTIONS and name != "json":
+        elif name in declared or (name not in HOST_OPTIONS and name != "json"):  # preview outcomes declares its own --input
             params[name] = value
         i += 1 if value is True else 2
     place_words(entry, extra_words, params)

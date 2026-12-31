@@ -114,7 +114,9 @@ for k, case in enumerate(cases):
             continue
         flag = i + 1 >= len(rest) or rest[i + 1].startswith('--')
         if t != '--json':
-            kw[t[2:].replace('-', '_')] = True if flag else rest[i + 1]
+            name, value = t[2:].replace('-', '_'), True if flag else rest[i + 1]
+            # an option given twice goes to the client as a list, which it writes out once per value
+            kw[name] = value if name not in kw else (kw[name] if isinstance(kw[name], list) else [kw[name]]) + [value]
         i += 1 if flag else 2
     try:
         res = c.call(case['id'], *pos, expect=tuple(range(256)), **kw)
