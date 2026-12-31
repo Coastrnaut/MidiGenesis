@@ -48,8 +48,9 @@ As a producer I want the lead's downbeats 30 ms late without touching anything e
   quarter beat after a kick, these are at least half of the bass notes or stand at at least half of the kicks, and their distances
   differ by at most 1 tick from the median, or by at most the length of 1 tick from the median in milliseconds. The line gives how
   many of the bass notes were matched. If the tempo changes between matched notes, the line gives the smallest and largest value of
-  the measure that is not constant. A bass before the kick is reported as not measured, never as no lag. When bass notes were matched, none
-  is before a kick, and the rule for a constant lag isn't met or the lag is 0, the reply is "none".
+  the measure that is not constant. A constant lag is reported first, also when a bass note stands before a kick. When the lag isn't constant,
+  a bass before the kick is reported as not measured, never as no lag. When bass notes were matched, none is before a kick, and the rule
+  for a constant lag isn't met or the lag is 0, the reply is "none".
 - **FR-006**: Reach: `midigenesis beat-feel`, `midigenesis bass-lag`, `generate --kick-bass [--bass-budget N]` (package keys `kickBass`, `kickBassBudget`, written only when on).
 
 ## Success Criteria
