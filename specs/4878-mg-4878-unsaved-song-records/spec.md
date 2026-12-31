@@ -113,7 +113,7 @@ Someone works on a new song with a model on this computer. The program stops whi
 - **FR-013**: Where paid requests stand in the record without the sign, the studio MUST write it at its next start or next entry, and MUST NOT take that record for a first time. (ruling 596)
 - **FR-009**: For a song without a folder the notice about private parts MUST name the last of these requests, and say that all such songs share the record. (US2-2)
 - **FR-010**: Nothing MUST be sent because of the record. (US1-1)
-- **FR-011**: The privacy guide MUST name these requests where it names the folder `compose-calls`.
+- **FR-011**: The privacy guide MUST name these requests where it names the folder `compose-calls`, and say what deleting that folder does.
 
 ## Success Criteria *(mandatory)*
 
