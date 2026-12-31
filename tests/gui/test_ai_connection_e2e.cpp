@@ -764,6 +764,9 @@ void TestAiConnectionE2e::localFailureOffersClaudeOnce() {
     QCOMPARE(t.claude->calls(), 1);
     QCOMPARE(QString::fromStdString(t.claude->requests().back().model), QString("claude-opus-mock-8"));
     ai::StructuredRequest again = t.claude->requests().back();
+    // MG-5429: only the account that the offer named may pay: the adapter asks with the key that it is about to send.
+    QVERIFY(again.keyCheck);
+    QCOMPARE(QString::fromStdString(again.keyCheck("another-key").error().code), QString("ai.account_changed"));
     QCOMPARE(QString::fromStdString(t.last->send(again).failure.code), QString("offer.decision_needed"));
     QCOMPARE(t.claude->calls(), 1);
     // The AI settings still name the model on this computer, and the next request goes there.

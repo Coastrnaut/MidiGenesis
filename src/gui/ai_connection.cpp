@@ -564,7 +564,7 @@ std::optional<StudioAiConnection::Route> StudioAiConnection::offeredCloudRoute(c
     }
     noteClaudeAccepted();
     r = build(cloud, entry == qt::ProviderEntryPoint::StudioVerbApi ? entry : entryFor(cloud.provider));
-    if (r.provider) r.provider = std::make_shared<mg::ai::OneRequestProvider>(r.provider, offer->maxOutputTokens);
+    if (r.provider) r.provider = std::make_shared<mg::ai::OneRequestProvider>(r.provider, offer->maxOutputTokens, payer.keyCheck());
     r.oneRequest = true;
     return r;
 }
