@@ -6,12 +6,15 @@
 //              [--max-tokens 4096] [--timeout-s 900] [--attempts 2] [--brief ID]
 // Exit codes: 0 completed (accepted or fallback, see the evidence), 2 usage, 3 blocked (server or model missing),
 // 4 harness error.
+#include "live_call_start.h"
 #include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QStringList>
+#include <QUrl>
 #include <cstdio>
 
 #include "hybrid_run_lib.h"
+#include "midigenesis/ai/live_call_guard.h"
 
 MG_TEST_MAIN_ARGS(hybrid_run, int argc, char** argv) {
     QCoreApplication app(argc, argv);
@@ -43,6 +46,12 @@ MG_TEST_MAIN_ARGS(hybrid_run, int argc, char** argv) {
         for (const auto& b : cfg.briefs)
             if (b.id == onlyBrief) keep.push_back(b);
         cfg.briefs = keep;
+    }
+    // MG-4879: the guard stays on here. MG_NO_LIVE_CALLS=0 opens only this one port on this computer: no keys, no programs.
+    if (const QUrl url(cfg.endpoint); mg::test::liveCallsOffAsked && mg::ai::isLoopbackHost(url.host().toStdString())) {
+        const int port = url.port(80);
+        mg::ai::registerPlantedStandInPort(port);
+        std::fprintf(stderr, "hybrid_run: MG_NO_LIVE_CALLS=0: only the model server on this computer at port %d can be reached\n", port);
     }
     auto r = mghybrid::runHybrid(cfg, outRoot);
     if (!r) {
