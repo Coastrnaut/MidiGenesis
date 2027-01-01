@@ -3926,7 +3926,7 @@ Status MainWindow::removeHookMark() {
 Status MainWindow::refuseMglPlan(const QString& path) {
     const auto kind = mgl::classifyFile(path.toStdString());
     if (kind != mgl::InputKind::MglText && kind != mgl::InputKind::MglJson) return okStatus();
-    const QString why = tr("this is an MGL plan; open it in the MGL editor");
+    const QString why = tr("this is an MGL plan; paste its text into the \"MGL plan\" panel");
     statusBar()->showMessage(tr("Not opened: %1: %2. The song is unchanged.").arg(QFileInfo(path).fileName(), why));
     return Status::fail(mgl::kInputMglPlanCode, why.toStdString());
 }

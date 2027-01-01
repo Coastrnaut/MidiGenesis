@@ -241,7 +241,7 @@ void TestImportPreview::anMglPlanIsNamedAndNotOpened() {
         const auto refused = [&](const char* way, const Status& st) {
             QVERIFY2(!st.ok() && st.error().code == "input.mgl_plan", way);
             QCOMPARE(w.statusBar()->currentMessage(),
-                     QStringLiteral("Not opened: %1: this is an MGL plan; open it in the MGL editor. The song is unchanged.").arg(file));
+                     QStringLiteral("Not opened: %1: this is an MGL plan; paste its text into the \"MGL plan\" panel. The song is unchanged.").arg(file));
             QCOMPARE(toJson(w.document()->comp()).dump(), before);
         };
         refused("import MIDI", w.importMidiFile(path));
