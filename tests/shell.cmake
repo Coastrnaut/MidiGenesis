@@ -7,6 +7,12 @@ target_link_libraries(shell_presentation_check PRIVATE mg_core)
 mg_apply_flags(shell_presentation_check)
 add_test(NAME core.shell_presentation COMMAND mg_core_tests shell_presentation_check)
 set_tests_properties(core.shell_presentation PROPERTIES PASS_REGULAR_EXPRESSION "shell_presentation_check: OK" TIMEOUT 300)
+# MG-2435 (R8-162 AC-3): the dispatcher's fixed refusal order, every pair of reasons from every source (Qt-free).
+mg_test_program(mg_core_tests shell_refusal_order_check core_standalone/shell_refusal_order_check.cpp)
+target_link_libraries(shell_refusal_order_check PRIVATE mg_core)
+mg_apply_flags(shell_refusal_order_check)
+add_test(NAME backlog.r8_162.ac03_dispatcher_refusal_order COMMAND mg_core_tests shell_refusal_order_check)
+set_tests_properties(backlog.r8_162.ac03_dispatcher_refusal_order PROPERTIES PASS_REGULAR_EXPRESSION "shell_refusal_order_check: OK" TIMEOUT 300)
 
 # MG-393: workspace switcher state (restore table, digits, 125 one-dispatch switches with the song view unchanged).
 mg_test_program(mg_core_tests shell_switcher_check core_standalone/shell_switcher_check.cpp)
@@ -14,6 +20,12 @@ target_link_libraries(shell_switcher_check PRIVATE mg_core)
 mg_apply_flags(shell_switcher_check)
 add_test(NAME core.shell_switcher COMMAND mg_core_tests shell_switcher_check)
 set_tests_properties(core.shell_switcher PROPERTIES PASS_REGULAR_EXPRESSION "shell_switcher_check: OK" TIMEOUT 300)
+# MG-2483 (R8-210): a damaged saved workspace or level with no open song yet; the song opens afterwards (Qt-free).
+mg_test_program(mg_core_tests shell_switcher_pending_check core_standalone/shell_switcher_pending_check.cpp)
+target_link_libraries(shell_switcher_pending_check PRIVATE mg_core)
+mg_apply_flags(shell_switcher_pending_check)
+add_test(NAME backlog.r8_210.ac01_corrupt_preference_pending_project COMMAND mg_core_tests shell_switcher_pending_check)
+set_tests_properties(backlog.r8_210.ac01_corrupt_preference_pending_project PROPERTIES PASS_REGULAR_EXPRESSION "shell_switcher_pending_check: OK" TIMEOUT 300)
 
 # MG-2211: back and forward view history (visited places, limit, drift, clear).
 mg_test_program(mg_core_tests view_history_check core_standalone/view_history_check.cpp)

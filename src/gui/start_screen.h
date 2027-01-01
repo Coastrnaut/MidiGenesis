@@ -8,6 +8,8 @@
 #include <QDialog>
 #include <QString>
 
+#include "accessible_alerts.h"
+
 class QCheckBox;
 class QLabel;
 class QListWidget;
@@ -66,7 +68,7 @@ private:
     QString lastProvider_;
     bool lastMock_ = false;
     void onOutcome(const ConnectionOutcome& o);
-    void showAnnouncement(const QString& text);
+    void showAnnouncement(const QString& text, AlertLevel level = AlertLevel::Polite);  // MG-2587: also raised to assistive technology
     void reachComposing();
 };
 

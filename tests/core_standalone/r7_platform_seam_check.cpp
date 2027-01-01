@@ -188,8 +188,13 @@ MG_TEST_MAIN_ARGS(r7_platform_seam_check, int argc, char** argv) {
     CHECK(r.exitCode == 9);
 
     // host and process measurements (chore C47a). Windows, Linux and macOS implement them; other POSIX hosts answer
-    // "not available" until they get their own implementation file.
+    // "not available" until they get their own implementation file. MG-2777: on the three hosts with seam bodies the
+    // measurement is required, so a body that falls back to "unavailable" there fails.
+#if defined(__linux__) || defined(__APPLE__)
+    const bool measured = true;
+#else
     const bool measured = platform::kWindows || platform::processMemory().source != "unavailable";
+#endif
     const std::optional<double> load = platform::hostCpuLoad(std::chrono::milliseconds(200));
     if (measured) CHECK(load.has_value());
     if (load) CHECK(*load >= 0.0 && *load <= 1.0);
@@ -215,6 +220,9 @@ MG_TEST_MAIN_ARGS(r7_platform_seam_check, int argc, char** argv) {
     CHECK(compiler == "MSVC " + std::to_string(_MSC_FULL_VER));
 #else
     CHECK(!compiler.empty());
+#endif
+#if defined(__APPLE__)
+    CHECK(platform::cpuBrand().has_value());  // MG-2777 AC-1/AC-4: the macOS body names the processor
 #endif
     if (const auto brand = platform::cpuBrand()) CHECK(!brand->empty() && brand->front() != ' ' && brand->back() != ' ');
     for (const std::string& exe : platform::otherProcessExeNames()) {
