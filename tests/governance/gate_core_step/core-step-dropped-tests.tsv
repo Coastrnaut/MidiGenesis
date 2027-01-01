@@ -375,9 +375,11 @@ backlog.cap_0223.ac02_clips_arranged_into_form	same test, same sources, runs in 
 backlog.cap_0223.ac04_comp_takes_then_accept	same test, same sources, runs in test-release	yes
 backlog.cap_0223.ac05_branch_create_keeps_playing_take	same test, same sources, runs in test-release	yes
 backlog.cap_0223.ac06_lyric_prosody_from_brief	same test, same sources, runs in test-release	yes
+backlog.cap_0224.ac01_unicode_title_valid_folder	same test, same sources, runs in test-release	yes
 backlog.cap_0225.ac02_oversized_preference_refused_song_saved	same test, same sources, runs in test-release	yes
 backlog.cap_0225.ac03_merge_waits_for_finding_approval	same test, same sources, runs in test-release	yes
 backlog.cap_0225.ac05_stale_harmony_warning	same test, same sources, runs in test-release	yes
+backlog.cap_0227.ac01_partial_overlap_detected	same test, same sources, runs in test-release	yes
 backlog.cap_0228.ac02_time_stop_keeps_last_section	same test, same sources, runs in test-release	yes
 backlog.cap_0228.ac04_disjoint_stale_edit_rebased	same test, same sources, runs in test-release	yes
 backlog.cap_0229.ac02_licence_declaration_persisted	same test, same sources, runs in test-release	yes
@@ -429,6 +431,7 @@ backlog.cap_0392.ac01_locality_count	same test, same sources, runs in test-relea
 backlog.cap_0404.ac01_calls_per_turn_option	same test, same sources, runs in test-release	yes
 backlog.cap_0404.ac01_calls_per_turn_option_planted	same test, same sources, runs in test-release	yes
 backlog.cap_0417.ac01_guard_album_bible_one_repair_turn	same test, same sources, runs in test-release	yes
+backlog.cap_0435.ac01_re_preview_safe_work_after_equivalen	same test, same sources, runs in test-release	yes
 backlog.cap_0436.ac01_refuse_promotion_disabled_rejected_o	same test, same sources, runs in test-release	yes
 backlog.cap_0437.ac01_choose_diverse_candidate_archive	same test, same sources, runs in test-release	yes
 backlog.cap_0452.ac01_show_declared_fallback_segmentation	same test, same sources, runs in test-release	yes
@@ -771,6 +774,9 @@ backlog.mg_4256.branch_places_order_planted	same test, same sources, runs in tes
 backlog.mg_4256.branch_places_planted	same test, same sources, runs in test-release	yes
 backlog.mg_4256.draft_in_one_step	same test, same sources, runs in test-release	yes
 backlog.mg_4264.left_out_tracks_are_named	same test, same sources, runs in test-release	yes
+backlog.mg_4271.ac01	same test, same sources, runs in test-release	yes
+backlog.mg_4271.ac02	same test, same sources, runs in test-release	yes
+backlog.mg_4271.ac03	same test, same sources, runs in test-release	yes
 backlog.mg_4362.critique_spoke	same test, same sources, runs in test-release	yes
 backlog.mg_4362.replay_names_setting	same test, same sources, runs in test-release	yes
 backlog.mg_4365.bytes_as_before	same test, same sources, runs in test-release	yes
@@ -839,6 +845,7 @@ backlog.mg_4811.place_tried_first	same test, same sources, runs in test-release	
 backlog.mg_4822.ac01_role_run_names_its_call_limit	same test, same sources, runs in test-release	yes
 backlog.mg_4822.ac02_long_wait_refused	same test, same sources, runs in test-release	yes
 backlog.mg_4834.failed_output	same test, same sources, runs in test-release	yes
+backlog.mg_4935.ac01_frozen_fixtures_checked	same test, same sources, runs in test-release	yes
 backlog.mg_4969.other_model_notes_kept	same test, same sources, runs in test-release	yes
 backlog.mg_4969.unknown_price	same test, same sources, runs in test-release	yes
 backlog.mg_5220.ac01_stage_keeps_resume_record	same test, same sources, runs in test-release	yes
@@ -1038,6 +1045,8 @@ backlog.r8_246.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_247.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_247.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_250.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_251.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_251.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_254.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_254.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.r8_254.ac02	same test, same sources, runs in test-release	yes
@@ -1904,10 +1913,16 @@ evidence.lakh_stats_refusals	same test, same sources, runs in test-release	yes
 evidence.lakh_stats_rules	same test, same sources, runs in test-release	yes
 evidence.lakh_summary	same test, same sources, runs in test-release	yes
 evidence.lane_switch	same test, same sources, runs in test-release	yes
+evidence.listing_bundle	same test, same sources, runs in test-release	yes
+evidence.listing_denied	same test, same sources, runs in test-release	yes
+evidence.listing_lineage	same test, same sources, runs in test-release	yes
+evidence.listing_walks	same test, same sources, runs in test-release	yes
+evidence.listing_zip64	same test, same sources, runs in test-release	yes
 evidence.mg3585_record	same test, same sources, runs in test-release	yes
 evidence.mg3585_record_planted	same test, same sources, runs in test-release	yes
 evidence.mg3586_e43_fixture	same test, same sources, runs in test-release	yes
 evidence.mg3586_e43_fixture_planted	same test, same sources, runs in test-release	yes
+evidence.mg5009.e32_only_hit	same test, same sources, runs in test-release	yes
 evidence.provenance_check	same test, same sources, runs in test-release	yes
 evidence.r6_freeze_env	same test, same sources, runs in test-release	yes
 evidence.r6_fz01_freeze_tools	same test, same sources, runs in test-release	yes
@@ -2085,6 +2100,7 @@ evidence.status_guard_single	same test, same sources, runs in test-release	yes
 evidence.temporary_worktree_songs	same test, same sources, runs in test-release	yes
 evolution.scoped_request	same test, same sources, runs in test-release	yes
 export.bundle_safety	same test, same sources, runs in test-release	yes
+export.bundle_screen_mode	same test, same sources, runs in test-release	yes
 export.musicxml_xsd	same test, same sources, runs in test-release	yes
 export.smf_contract	same test, same sources, runs in test-release	yes
 export.smf_pack_clips	same test, same sources, runs in test-release	yes
@@ -2164,6 +2180,10 @@ mcp.role_tools_domain_screen	same test, same sources, runs in test-release	yes
 mcp.role_tools_draft_snapshot	same test, same sources, runs in test-release	yes
 mcp.score_motifs_shared	same test, same sources, runs in test-release	yes
 mcp.score_reader_draft	same test, same sources, runs in test-release	yes
+mcp.screen_mode	same test, same sources, runs in test-release	yes
+mcp.screen_reference_ppq	same test, same sources, runs in test-release	yes
+mcp.screen_reference_ppq_named	same test, same sources, runs in test-release	yes
+mcp.screen_reference_ppq_refused	same test, same sources, runs in test-release	yes
 mcp.stdio_bad_grant	same test, same sources, runs in test-release	yes
 mcp.stdio_bad_root	same test, same sources, runs in test-release	yes
 mcp.stdio_grant_project_mutate	same test, same sources, runs in test-release	yes
