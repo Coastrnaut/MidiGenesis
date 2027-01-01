@@ -25,6 +25,7 @@
 #include "midigenesis/arrange/region_locks.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/generators/motif_develop.h"
+#include "midigenesis/core/lanes.h"
 #include "midigenesis/core/option_number.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
@@ -450,6 +451,15 @@ Result<std::string> editLock(Composition& c, const Json& params, bool add) {
     const std::string kind = str(params, "kind");
     const char* verb = add ? "lock" : "unlock";
     if (kind == "track") {
+        // MG-4479: what is not a whole number is a track's name or id:N, by the rules every other command uses (findLane).
+        if (const std::string ref = str(params, "track"); !ref.empty() && !readWhole("--track", ref, 0, std::numeric_limits<StableId>::max()).ok()) {
+            const auto at = findLane(c, ref);
+            if (!at.ok()) return R(lockError(at.error().message));
+            const std::string label = laneLabel(c, at.value());
+            if (c.tracks[at.value()].locked == add) return R(lockError("track " + label + " is already " + (add ? "locked" : "unlocked")));
+            if (const auto set = setLaneLock(c, ref, add); !set.ok()) return R(lockError(set.error().message));
+            return "track " + label;
+        }
         const auto given = idList("--track", str(params, "track"));
         if (!given.ok()) return R(given.error());
         const auto& ids = given.value();
@@ -665,7 +675,7 @@ const char* kCommitProps = R"js("revision": {"type": "string"}, "token": {"type"
 std::string lockParams() {
     return std::string(R"js({"type": "object", "additionalProperties": false, "required": ["kind"], "properties": {)js") + kBranchProp +
            R"js(, "kind": {"type": "string", "enum": ["track", "section", "region", "note", "chord"]},
-        "track": {"type": "string", "minLength": 1, "maxLength": 32, "description": "track id (kind track)"},
+        "track": {"type": "string", "minLength": 1, "maxLength": 256, "description": "track id, track name or id:N (kind track)"},
         "section": {"type": "string", "minLength": 1, "maxLength": 256, "description": "section label (kind section; kind region with scope section)"},
         "scope": {"type": "string", "enum": ["section", "track", "chord", "note", "range"], "description": "what a region lock protects, as the Region Lock panel (kind region, add; default range)"},
         "notes": {"type": "string", "minLength": 1, "maxLength": 65536, "description": "note ids ID,ID,... (kind note)"},

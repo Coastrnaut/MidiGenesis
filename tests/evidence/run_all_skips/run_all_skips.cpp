@@ -375,6 +375,17 @@ void nothingCompared(mgh::Report& rep, const Bins& bins) {
     const auto tr = p.run(tracked);
     rep.check(tr.code() != 0 && tr.str("outcome") == "nothing_compared", "RSK-065",
               "every entry skipped, --track A: the exit is not 0: " + tr.brief());
+
+    // No entry skipped and none registered: nothing is compared either.
+    PipelineRoot none(bins, {}, Deps{}, opt);
+    if (!planted(rep, none)) return;
+    none.commit();
+    std::vector<std::string> bare = {"reproduce", "--build-dir", none.binRoot().string(), "--out", (none.tmp() / "repro").string()};
+    bare.insert(bare.end(), child.begin(), child.end());
+    const auto nr = none.run(bare);
+    const auto* zero = nr.doc.find("compared");
+    rep.check(nr.code() != 0 && nr.str("outcome") == "nothing_compared" && zero && hb::text(zero->find("entries")) == "0", "RSK-066",
+              "no registered result and no skipped entry: nothing compared, exit not 0: " + nr.brief());
 }
 
 }  // namespace

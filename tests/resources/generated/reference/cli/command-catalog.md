@@ -14938,8 +14938,8 @@ Parameter schema:
       "type": "string"
     },
     "track": {
-      "description": "track id (kind track)",
-      "maxLength": 32,
+      "description": "track id, track name or id:N (kind track)",
+      "maxLength": 256,
       "minLength": 1,
       "type": "string"
     },
@@ -15086,8 +15086,8 @@ Parameter schema:
       "type": "string"
     },
     "track": {
-      "description": "track id (kind track)",
-      "maxLength": 32,
+      "description": "track id, track name or id:N (kind track)",
+      "maxLength": 256,
       "minLength": 1,
       "type": "string"
     },

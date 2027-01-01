@@ -54,6 +54,7 @@ void recognise(const fs::path& dir) {
     };
     const Case cases[] = {{"plan.txt", mgl::InputKind::MglText},           {"plan_no_extension", mgl::InputKind::MglText},
                           {"plan.json", mgl::InputKind::MglJson},          {"bom_comment.txt", mgl::InputKind::MglText},
+                          {"block_comment.txt", mgl::InputKind::MglText},
                           {"broken_header.txt", mgl::InputKind::SongText}, {"mgl_bytes.mid", mgl::InputKind::Midi}};
     for (const auto& c : cases) {
         const fs::path p = dir / c.file;

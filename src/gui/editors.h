@@ -143,9 +143,15 @@ public:
 signals:
     void trackActivated(StableId id);
 
+protected:
+    void resizeEvent(QResizeEvent* e) override;
+
 private:
+    void fitTextColumns();  // MG-2432: the name and role columns leave room for Mute, Solo and Lock
     StudioDocument* doc_;
     bool updating_ = false;
+    bool fitting_ = false;
+    bool ownWidths_ = false;
     QString lastError_;
     roll::Theme colorTheme_ = roll::Theme::Light;
 };
