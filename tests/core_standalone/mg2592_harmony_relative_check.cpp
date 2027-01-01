@@ -255,6 +255,45 @@ void ac02() {
     expect(notes[0].pitch == 69 && notes[1].pitch == 70 && notes[2].pitch == 64, "chromatic +1 from the realised root; no chord: unchanged");
 }
 
+// A locked note, and every note of a locked track, keeps its pitch when the plan asks for RELATIVE (FR-004, PF-3).
+void ac02Locks() {
+    auto before = mgl::parseText(followPlan("TRANSPOSE"));
+    auto after = mgl::parseText(followPlan("RELATIVE"));
+    if (!before.ok() || !after.ok()) return expect(false, "the two plans parse");
+    const auto first = mgl::compile(*before.document);
+    if (!first.ok() || first.composition->tracks.size() != 1) return expect(false, "the plan with TRANSPOSE compiles");
+    auto lead = [](const Composition& c) {
+        std::vector<Note> n = c.tracks[0].notes;
+        std::stable_sort(n.begin(), n.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+        return n;
+    };
+    // The second note is C5 with TRANSPOSE and would be C#5 with RELATIVE.
+    Composition base = *first.composition;
+    for (Note& n : base.tracks[0].notes) n.locked = n.start == 480;
+    mgl::CompileOptions o;
+    o.base = &base;
+    const auto kept = mgl::compile(*after.document, o);
+    if (!kept.ok()) return expect(false, "RELATIVE over a song with a locked note compiles");
+    int lockedNotes = 0;
+    std::vector<int> others;
+    for (const Note& n : lead(*kept.composition)) {
+        if (n.locked) {
+            ++lockedNotes;
+            expect(n.start == 480 && n.pitch == 72, "the locked note keeps its place and its pitch C5, got " + std::to_string(n.pitch));
+        } else if (n.start != 480) {
+            others.push_back(n.pitch);
+        }
+    }
+    expect(lockedNotes == 1, "the locked note is still there, once");
+    expect(others == std::vector<int>{69, 76, 77, 67, 71, 74, 76}, "the notes that are not locked follow with RELATIVE");
+    // The whole track locked: not one note changes.
+    Composition whole = *first.composition;
+    whole.tracks[0].locked = true;
+    o.base = &whole;
+    const auto same = mgl::compile(*after.document, o);
+    expect(same.ok() && lead(*same.composition) == lead(whole), "a locked track keeps every note under RELATIVE");
+}
+
 std::string readFile(const std::string& path) {
     std::ifstream in(path, std::ios::binary);
     std::ostringstream ss;
@@ -329,7 +368,10 @@ MG_TEST_MAIN_ARGS(mg2592_harmony_relative_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     if (mode == "ac01") ac01();
     else if (mode == "ac03") ac03();
-    else if (mode == "ac02") ac02();
+    else if (mode == "ac02") {
+        ac02();
+        ac02Locks();
+    }
     else if (mode == "ac04" && argc > 2) ac04(argv[2]);
     else {
         std::fprintf(stderr, "usage: mg2592_harmony_relative_check ac01|ac02|ac03|ac04\n");
