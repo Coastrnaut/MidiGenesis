@@ -17,11 +17,11 @@
       "reason": "MG-3327. A missing argument or a MIDI file that cannot be written ends the script with message(FATAL_ERROR); every wrong check adds to the failure count, and a count above 0 ends it with message(FATAL_ERROR) (non-zero exit) before the OK line, which is the last line of the script."
     },
     {
-      "id": "studio-plan-response",
+      "id": "studio-plan-response-mg3331",
       "programs": [
         "plan_response_cli.cmake"
       ],
-      "reason": "A missing argument ends the script with message(FATAL_ERROR); every wrong check adds to the failure count, and a count above 0 ends it with message(FATAL_ERROR) (non-zero exit) before the OK line, which is the last line of the script."
+      "reason": "MG-3331. A missing argument ends the script with message(FATAL_ERROR); every wrong check adds to the failure count, and a count above 0 ends it with message(FATAL_ERROR) (non-zero exit) before the OK line, which is the last line of the script."
     },
     {
       "id": "studio-lab-sweep-mg3362",
