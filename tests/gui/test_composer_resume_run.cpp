@@ -207,6 +207,17 @@ bool saveForRoles(ws::WorkspaceService& song, const ai::ProviderProfile& ai, int
     return true;
 }
 
+// MG-1375: a request names the role that asks, which may be a review in another role's turn (the mix/texture reviewer's review is
+// asked as bass_specialist, the harmonic analyst's as music_theorist). What the person saves for a role holds for its turn, so the
+// requests are counted by the turn (the outcome's step).
+std::map<std::string, int> callsByTurn(const ComposerSessionService& svc, bool storedToo = true) {
+    std::map<std::string, int> out;
+    if (!svc.coordinator()) return out;
+    for (const auto& o : svc.coordinator()->roleOutcomes())
+        if (storedToo || o.source != "offline") out[o.step.empty() ? o.role : o.step] += o.calls;
+    return out;
+}
+
 void waitIdle(ComposerSessionService& svc) {
     QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
     QCoreApplication::processEvents();
@@ -420,7 +431,7 @@ void TestComposerResumeRun::savedRoleSettingsHoldAfterAStop() {
         first->release = true;
         waitIdle(svc);
         QCOMPARE(first->toolSends(), 1);
-        sent = first->byRole();
+        sent = callsByTurn(svc);
         QVERIFY2(svc.resumeInfo().available, qPrintable(svc.resumeInfo().reason));
         QVERIFY(saveForRoles(*doc.workspaceService(), chosen.value(), savedMeanwhile));
     }
@@ -440,7 +451,14 @@ void TestComposerResumeRun::savedRoleSettingsHoldAfterAStop() {
         return;
     }
     QVERIFY(second->calls() > 0);
-    for (const auto& [role, n] : second->byRole()) sent[role] += n;
+    // The resumed turn's outcome counts the requests sent before the stop too (its stored turns are used again, not sent again), so
+    // the turn's number is the larger of both parts, and the new requests are exactly what the stand-in AI got after the Resume.
+    const auto again = callsByTurn(svc2);
+    int before = 0, all = 0;
+    for (const auto& [role, n] : sent) before += n;
+    for (const auto& [role, n] : again) all += n;
+    QCOMPARE(all - before, second->calls());
+    for (const auto& [role, n] : again) sent[role] = std::max(sent[role], n);
     for (const auto& [role, n] : sent) QVERIFY2(n <= 2, qPrintable(QStringLiteral("%1: %2 requests").arg(QString::fromStdString(role)).arg(n)));
 }
 
@@ -556,7 +574,7 @@ void TestComposerResumeRun::answersOfOfflineRolesAreUsed() {
     // Each answer is the one that the role goes on with, by the model that gave it.
     for (const auto& role : answered) {
         const auto& all = svc2.coordinator()->roleOutcomes();
-        QVERIFY2(std::any_of(all.begin(), all.end(), [&](const auto& o) { return o.role == role && o.source != "offline" && o.calls > 0; }), role.c_str());
+        QVERIFY2(std::any_of(all.begin(), all.end(), [&](const auto& o) { return (o.step.empty() ? o.role : o.step) == role && o.source != "offline" && o.calls > 0; }), role.c_str());
         const QString offline = svc2.statusText().section(QStringLiteral("done offline ("), 1).section(QLatin1Char(')'), 0, 0);
         QVERIFY2(!offline.contains(QString::fromStdString(role)), qPrintable(offline));  // it was not done offline
     }
@@ -649,7 +667,7 @@ void TestComposerResumeRun::recordWithAnOfflineRoleHasItsOwnName() {
     }
     waitIdle(svc2);
     QVERIFY(second->calls() > 0);
-    if (offline) QVERIFY(!second->byRole().contains("bass_specialist"));
+    if (offline) QVERIFY2(callsByTurn(svc2)["bass_specialist"] == 0, qPrintable(svc2.statusText()));
     // A finished run can't be resumed, so an older program may read its record again and start a new run in this song.
     QCOMPARE(svc2.resumeInfo().state, QStringLiteral("done"));
     const auto ended = doc2.draft(key);
