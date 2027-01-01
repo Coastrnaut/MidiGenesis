@@ -100,7 +100,9 @@ inline ws::RevisionEnvelope envelope(const Composition& score, const std::option
     return e;
 }
 inline std::uint64_t save(ws::WorkspaceService& s, const std::string& branch, const ws::RevisionEnvelope& e, const char* why) {
-    const auto done = s.commit({branch, s.snapshot(branch).value().token.str(), e, ws::ChangeKind::ManualEdit, why, "song", {}}, ws::Actor::user());
+    const auto was = s.snapshot(branch).value().envelope.locks;  // MG-3931: a version that changes a lock is a lock_change
+    const bool lockChange = was.tracks != e.locks.tracks || was.notes != e.locks.notes || was.chords != e.locks.chords || was.sections != e.locks.sections || was.regions != e.locks.regions;
+    const auto done = s.commit({branch, s.snapshot(branch).value().token.str(), e, lockChange ? ws::ChangeKind::LockChange : ws::ChangeKind::ManualEdit, why, "song", {}}, ws::Actor::user());
     if (!done.ok()) throw std::runtime_error(std::string(why) + ": " + done.error().code + " " + done.error().message);
     return s.snapshot(branch).value().revision.sequence;
 }
