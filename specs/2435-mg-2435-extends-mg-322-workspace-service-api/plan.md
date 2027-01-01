@@ -19,7 +19,7 @@ Design per part:
 
 - **Checkpoint restore**: commit c1, `checkpoint("main", Manual, nullopt, ...)` → record; commit c2, c3; `restore("main", head
   token, record.revision, ChangeKind::Restore, ...)`; head score bytes (canonical envelope score bytes) equal c1's; history
-  length grows by one; restoring again at the head gives ws.service.noop.
+  length grows by one; restoring again at the head is accepted as one more version with the same content (ruling 608).
 - **`/tmp` row**: `mg::platform::noFollowOpenPath` (include/midigenesis/core/platform.h:89) on "/tmp/x": on macOS gives
   "/private/tmp/x" with no refused link; elsewhere gives the input unchanged.
 - **Parity**: two equal `Song`s, the same proposal recorded with the helpers of studio_proposal_records.h (as

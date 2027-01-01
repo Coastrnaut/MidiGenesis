@@ -24,6 +24,7 @@ Documented defaults of the builder, found while the tests were written (each can
 
 - Q: Is a symbolic link in a parent folder refused on Windows too? → A: No. The platform seam (lead decision 2026-12-07, MAC-RUN-010; held by core.r7_platform_seam) gives Windows the path as it is, and refusing it there would shut people out of songs they can open today. On Windows the test asks for the same song, never a second one. macOS refuses and names the link; Linux refuses with the same code and SQLite's own words (FR-004). The lead accepted this as a reversible lead decision on 2026-12-31.
 - Q: Can "no song" and "read-only" hold together in the dispatcher? → A: No: only a published song can be read-only. That pair is asked with nothing published and must give no_song (FR-008).
+- Q: Is restoring the version that is already the head refused? → A: No, it is accepted, with no product change (lead ruling 608, 2026-12-31). MG-322 FR-009 exempts restore, undo, redo and merge from ws.service.noop. This spec had said "refused"; the test found the difference.
 - Q: Which entries were added since this spec was written? → A: commitOnNewBranch (MG-4109) and commitSequenceOnNewBranch (MG-4256) can also change locked material, so the test asks them too; commit sequence and restore are also asked with an old token (FR-005, FR-006).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -76,7 +77,7 @@ disabled, no_song, read_only, stale.
 
 ### Edge Cases
 
-- Restore of a checkpoint whose revision is already the head: refused as ws.service.noop, as today.
+- Restore of a checkpoint whose content is already the head's: accepted and written as a new version with the same content (MG-322 FR-009 exempts restore from ws.service.noop), as today.
 - The test machine does not permit creating a symbolic link (Windows without the privilege): the link row is skipped with a printed note and the other rows still run.
 - A copied folder still open in the original process: the copy opens on its own file; the original is not locked by it.
 - A mutation entry that cannot touch locked material (create branch only copies): it is not refused, and the test records this as expected.

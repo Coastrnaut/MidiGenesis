@@ -79,8 +79,12 @@ int restoreMode() {
     CHECK(after.revision.parents.size() == 1 && after.revision.parents[0] == before.revision.id);
     const auto history = svc.history("main", 100).value();
     CHECK(history.size() == length + 1 && history[1].record.id == before.revision.id);  // the later versions are kept
-    REFUSED(svc.restore("main", after.token.str(), kept->record.revision.str(), ChangeKind::Restore, "again", Actor::user()), "ws.service.noop");
-    CHECK(svc.history("main", 100).value().size() == length + 1);
+    // Restoring what the head already holds is accepted as one more version (MG-322 FR-009 exempts restore from the no-op refusal).
+    CHECK(svc.restore("main", after.token.str(), kept->record.revision.str(), ChangeKind::Restore, "again", Actor::user()).ok());
+    const Snapshot again = svc.snapshot("main").value();
+    CHECK(bytes(again.envelope.score) == bytes(c1.envelope.score));
+    CHECK(again.revision.parents.size() == 1 && again.revision.parents[0] == after.revision.id);
+    CHECK(svc.history("main", 100).value().size() == length + 2);
 
     // One canonical path: only macOS maps /tmp; every other platform gets the path back as given.
     std::string link = "x";
