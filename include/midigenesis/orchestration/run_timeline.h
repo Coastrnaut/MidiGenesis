@@ -16,7 +16,8 @@
 
 namespace mg::orch {
 
-struct TimelineEntry {
+// Not "TimelineEntry": stage_history.h has a TimelineEntry in this namespace, and two types of one name break both.
+struct RunTimelineEntry {
     int position = 0;   // 1-based run position among all windows
     std::string stage;  // foundation | rhythm | orchestration
     int section = 0;
@@ -29,12 +30,12 @@ struct TimelineEntry {
 };
 
 struct Cascade {
-    TimelineEntry entry;
+    RunTimelineEntry entry;
     std::size_t chain = 0, after = 0;  // chain >= 2; after = chain - 1
 };
 
 struct RunTimeline {
-    std::vector<TimelineEntry> entries;
+    std::vector<RunTimelineEntry> entries;
     std::size_t rejected = 0, stopped = 0;
     std::optional<Cascade> cascade;
 };
