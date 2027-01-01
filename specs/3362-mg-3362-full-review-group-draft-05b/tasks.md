@@ -20,17 +20,17 @@ velocity as the target, one verdict over 24 cells, tempo and metre at the first 
 
 ## Phase 1: Foundational
 
-- [ ] T001 Create include/midigenesis/orchestration/control_sweep.h with the types of data-model.md, `shippedSweepControls`,
+- [x] T001 Create include/midigenesis/orchestration/control_sweep.h with the types of data-model.md, `shippedSweepControls`,
   `sweepDesign`, `readSweepSong`, `judgeSweep`, `sweepControls` and `toJson`.
 
 ## Phase 2: User Story 1 - each steering control moves its target (P1)
 
-- [ ] T002 [US1] In src/orchestration/control_sweep.cpp, make each song: `ConstraintSet{genre}`, `planFromConstraints`,
+- [x] T002 [US1] In src/orchestration/control_sweep.cpp, make each song: `ConstraintSet{genre}`, `planFromConstraints`,
   `requestFromPlan`, the control's apply, `composeSong`. Complexity calls `applyWizardDials(r, s, 0.5)`; energy sets every
   `r.sections[i].energy = s`. A failed compose leaves no song and keeps the reason.
-- [ ] T003 [US1] In the same file, `readSweepSong` (notes per bar, mean velocity per part, the four fields over the whole song)
+- [x] T003 [US1] In the same file, `readSweepSong` (notes per bar, mean velocity per part, the four fields over the whole song)
   and `judgeSweep` (rho per cell, loudness, moved fields, a verdict per preset, the control's verdict and named presets).
-- [ ] T004 [US1] Create tests/core_standalone/control_sweep_check.cpp and register `backlog.mg3362.<case>` in
+- [x] T004 [US1] Create tests/core_standalone/control_sweep_check.cpp and register `backlog.mg3362.<case>` in
   tests/core/CMakeLists.txt:
   - `full_design` (P-E-0158, RR19-0025; TIMEOUT 900): both controls on 5 x 8 x 3, made once. Every cell is available, nothing off
     target moves, the shuffled scoring is responsive in no preset, and the six verdicts equal the pinned ones;
@@ -44,15 +44,15 @@ velocity as the target, one verdict over 24 cells, tempo and metre at the first 
 
 ## Phase 3: User Story 2 - inert and leaking controls are caught (P1)
 
-- [ ] T006 [US2] Cases with planted controls: `planted_inert`; `planted_off_target` (an accelerando with the same tempo at the
+- [x] T006 [US2] Cases with planted controls: `planted_inert`; `planted_off_target` (an accelerando with the same tempo at the
   first bar, another label, moved bars, another key); `planted_unavailable` (tempo 10 is refused as `song.bad_tempo`).
 
 ## Phase 4: CLI and polish
 
-- [ ] T007 Create src/cli/studio/studio_lab_sweep.cpp (declared in studio_core.h, called in studio_commands.cpp) after
+- [x] T007 Create src/cli/studio/studio_lab_sweep.cpp (declared in studio_core.h, called in studio_commands.cpp) after
   contracts/lab-sweep.md; the row in docs/cli/README.md and in tests/cli/studio/parity/parity-map.json. Renew command-catalog.md,
   cli-reference.md and interface-index.json with the part.
-- [ ] T008 Create tests/cli/studio/lab/control_sweep_cli.cmake and register `cli.studio_lab_sweep`: `--control complexity --seeds 2
+- [x] T008 Create tests/cli/studio/lab/control_sweep_cli.cmake and register `cli.studio_lab_sweep`: `--control complexity --seeds 2
   --presets techno` twice (same bytes, exit 0 exactly when `responsive`, else 5 with the report), no file without `--out`, a new
   `--out` file, an existing one refused and kept, and the usage refusals.
 
