@@ -735,10 +735,10 @@ void addBranchCommands(Registry& r) {
                         "notes_changed": {"type": "integer"}, "controls_changed": {"type": "integer"},
                         "settings_changed": {"type": "array", "items": {"type": "string", "enum": ["locked", "muted", "solo", "group", "name", "program", "channel", "other"]},
                             "description": "tracks only: the changed track settings"}}}},
-                "region_locks_not_checked": {"description": "MG-3017: the number of region locks of the older version, or null when they can't be read"},
+                "region_locks_not_checked": {"type": "integer", "description": "MG-3017: the number of region locks of the older version, or null when they can't be read"},
                 "request": {"type": "object", "description": "MG-3017, only with --request-tracks or --request-bars; bars null when only tracks were named",
                     "required": ["tracks", "bars", "changed_inside", "took_effect", "changed_outside", "outside", "more", "other_changes"], "properties": {
-                        "tracks": {"type": "array", "items": {"type": "integer"}}, "bars": {"description": "[FROM, TO], or null when only tracks were named"}, "changed_inside": {"type": "integer"}, "took_effect": {"type": "boolean"},
+                        "tracks": {"type": "array", "items": {"type": "integer"}}, "bars": {"type": "array", "items": {"type": "integer"}, "description": "[FROM, TO], or null when only tracks were named"}, "changed_inside": {"type": "integer"}, "took_effect": {"type": "boolean"},
                         "changed_outside": {"type": "integer", "description": "notes and controller events only; other_changes names what else changed"},
                         "other_changes": {"type": "array", "items": {"type": "string", "enum": ["tempo", "metre", "key", "chords", "sections", "tracks"]}}, "more": {"type": "integer"},
                         "outside": {"type": "array", "items": {"type": "object", "required": ["track", "bar"], "properties": {
