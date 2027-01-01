@@ -91,7 +91,8 @@ int notPermittedMisses(const Repair& repair) {
             const RepairResult r = repair(c.song, c.finding, {role});
             const bool ok = r.status == "refused" && r.code == kRepairNotPermitted && r.code != "repair.locked" && r.code != "repair.outside_scope" &&
                             r.repairedHash.empty() && r.diff.empty() && !r.repaired && r.originalHash == before && songHash(c.song) == before &&
-                            r.message.find(role) != std::string::npos;
+                            r.message == (role == "no_such_role" ? "role no_such_role is not a known role, so it may not repair the song"
+                                                                 : "the " + role + " role only comments, so it may not repair the song");
             if (!ok) ++misses;
         }
     return misses;

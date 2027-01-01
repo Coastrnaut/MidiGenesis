@@ -189,7 +189,8 @@ RepairResult requestRepair(const Composition& song, const analysis::Finding& fin
         const orch::RoleProfile* profile = orch::findRoleProfile(who.role);
         if (!profile || !profile->proposesChanges)
             return refuse(song, kRepairNotPermitted,
-                          "role " + who.role + (profile ? " does not propose changes" : " is not a known role") + ", so it may not repair the song");
+                          profile ? "the " + who.role + " role only comments, so it may not repair the song"
+                                  : "role " + who.role + " is not a known role, so it may not repair the song");
     }
     return requestRepair(song, finding);
 }
