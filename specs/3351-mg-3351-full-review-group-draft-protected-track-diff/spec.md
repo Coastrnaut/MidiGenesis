@@ -10,11 +10,10 @@ volume change on a locked track is refused.
 ## What exists on main (already implemented; this feature adds the missing proof)
 
 - The workspace service refuses a commit that changes a locked track in any way: the lock check compares the whole
-  track before and after (src/orchestration/state.cpp `lockViolations`, used by src/workspace/service.cpp), so mute,
-  solo, program and control events (volume) are covered; the refusal code is `ws.service.locked`.
+  track before and after, so mute, solo, program and control events (volume) are covered; the refusal code is `ws.service.locked`.
 - The plan transaction `adjust_track`, used by MCP `arrangement.apply` for mute and program, refuses a locked track
-  (src/mgl/transaction.cpp `adjustTrack`, code `mgl.tx.locked_track`).
-- Partly covered: tests/unit/test_mcp_arrangement.cpp `applyRefusals` (CTest `test_mcp_arrangement`, a Qt test) asserts
+  (code `mgl.tx.locked_track`).
+- Partly covered: the CTest `test_mcp_arrangement` (a window-library test) asserts
   that `arrangement.apply` refuses a mute of locked LEAD when it is sent together with an unlocked part.
 - Missing: tests that change exactly these four things on a locked track through the workspace service, a program
   change through `arrangement.apply`, and any of it in a Qt-free program. Other lock tests change notes, chords,
