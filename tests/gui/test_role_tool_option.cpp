@@ -5,6 +5,7 @@
 #include "mg_test_main.h"
 #include <QCheckBox>
 #include <QLabel>
+#include <QPlainTextEdit>
 #include <QSpinBox>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -15,6 +16,7 @@
 #include "composer_session.h"
 #include "document.h"
 #include "midigenesis/workspace/session_record.h"
+#include "midigenesis/mgl/examples.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/orchestration/provider_handoff.h"
 #include "midigenesis/orchestration/resume_routing.h"
@@ -85,7 +87,9 @@ MainWindow::Options opts(QTemporaryDir& d) {
     return o;
 }
 // A run of the Session tab from a brief with this stand-in.
-void runWith(MainWindow& w, const std::shared_ptr<mgtest::RoleRecorder>& ai) {
+// Ruling 613: a lead composer set to offline by its own settings stages the offline plan and the run sends nothing (the chosen,
+// announced path, not a fallback), so `othersAsk` is false there.
+void runWith(MainWindow& w, const std::shared_ptr<mgtest::RoleRecorder>& ai, bool othersAsk = true) {
     ComposerSessionService* svc = w.composerSession()->service();
     svc->setProviderSupplier([ai] { return ComposerSessionService::ProviderAccess{ai, {}, {}}; });
     ComposerSessionService::StartParams p;
@@ -95,8 +99,12 @@ void runWith(MainWindow& w, const std::shared_ptr<mgtest::RoleRecorder>& ai) {
     p.roles.push_back("lead_composer");
     QVERIFY2(svc->startFromBrief(p), qPrintable(svc->statusText()));
     waitIdle(*svc);
-    QVERIFY2(!ai->sent().empty(), qPrintable(svc->statusText()));  // the other roles ask in any case
+    if (othersAsk)
+        QVERIFY2(!ai->sent().empty(), qPrintable(svc->statusText()));  // the other roles ask in any case
+    else
+        QVERIFY2(ai->sent().empty() && svc->statusText().contains(QStringLiteral("plan is staged")), qPrintable(svc->statusText()));
 }
+
 }  // namespace
 
 class TestRoleToolOption : public QObject {
@@ -213,7 +221,7 @@ void TestRoleToolOption::offlineRoleSendsNothing() {
         MainWindow w(opts(d));
         if (offline) QVERIFY(mgtest::saveOffline(w, QStringLiteral("lead_composer")));
         auto ai = std::make_shared<mgtest::RoleRecorder>();
-        runWith(w, ai);
+        runWith(w, ai, !offline);
         if (QTest::currentTestFailed()) return;
         const QString named = QStringLiteral("Lead composer (set to offline)");
         QCOMPARE(w.composerSession()->findChild<QLabel*>("sessionPlan")->text().contains(named), offline);
@@ -256,10 +264,29 @@ void TestRoleToolOption::handedOffRoleSendsNothing() {
         }
         w.composerSession()->service()->setDurableLoopSession(sid.value());
         auto ai = std::make_shared<mgtest::RoleRecorder>();
-        runWith(w, ai);
-        if (QTest::currentTestFailed()) return;
-        QVERIFY2(handedOff ? ai->of(bass) == 0 : ai->of(bass) > 0,
-                 qPrintable(QStringLiteral("handed off %1: %2 request(s) of the bass").arg(handedOff).arg(ai->of(bass))));
+        // A run on that session: a run from a brief makes a session of its own (MG-4749), so it is started from a plan here.
+        ComposerSessionService* svc = w.composerSession()->service();
+        svc->setProviderSupplier([ai] { return ComposerSessionService::ProviderAccess{ai, {}, {}}; });
+        ComposerSessionService::StartParams p;
+        p.useProvider = true;
+        p.providerCalls = 32;
+        p.roles = orch::aiSongSessionRoles();
+        std::string plan;
+        for (const auto& e : mgl::modelExamples())
+            if (e.id == "minimal_form") plan = e.text;
+        QVERIFY2(svc->startFromPlanText(QString::fromStdString(plan), p), qPrintable(svc->statusText()));
+        waitIdle(*svc);
+        // A request names the role that asks, which may be a review for another role's turn (MG-1375: "Orchestrator with its review
+        // Bass specialist"); the bass's own turn is what it handed over, so the requests of that turn are counted (outcome step).
+        int ofBass = 0;
+        QString all;
+        for (const auto& o : svc->coordinator()->roleOutcomes()) {
+            const std::string step = o.step.empty() ? o.role : o.step;
+            if (step == bass) ofBass += o.calls;
+            all += QString::fromStdString(step + "/" + o.role + " " + std::to_string(o.calls) + "; ");
+        }
+        QVERIFY2(handedOff ? ofBass == 0 : ofBass > 0,
+                 qPrintable(QStringLiteral("handed off %1: %2 request(s) of the bass's turn; %3").arg(handedOff).arg(ofBass).arg(all)));
     }
 }
 
