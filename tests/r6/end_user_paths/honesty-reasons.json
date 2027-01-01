@@ -1614,6 +1614,13 @@
       "reason": "MG-4283 the help of midigenesis_ws against what the commands do: each failed check is counted, and a count above 0 calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Read 2026-12-23 (integ/big-gate)."
     },
     {
+      "id": "lock-by-name-mg4479",
+      "programs": [
+        "lock_by_name.cmake"
+      ],
+      "reason": "MG-4479 a track locked by its name or id:N: each failed check is counted, and a count above 0 calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Written 2027-01-01 by its builder, not read by another reader yet."
+    },
+    {
       "id": "locked-bars-mg4112",
       "programs": [
         "merge_locked_bars.cmake",
