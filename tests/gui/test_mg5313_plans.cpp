@@ -584,7 +584,7 @@ private slots:
         QVERIFY(list && list->works());
         QCOMPARE(model->calls(), 1);
         const QString said = s.panel->resultText();
-        QVERIFY2(said.contains(QStringLiteral("Repair: refused, because ") + kPartRead), qPrintable(said));
+        QVERIFY2(said.contains(QStringLiteral("Repair: refused, because ") + kPartRead), qPrintable(said + s.panel->statusText()));
         QVERIFY2(said.contains(QStringLiteral("). The repair request was not sent.")), qPrintable(said));
         QVERIFY(s.panel->run() && s.panel->run()->songOnDraft);  // the paid answer is kept
     }

@@ -157,6 +157,22 @@ Result<std::string> runMarkOf(StoreReader& rd, const BranchRecord& b) {
     return std::string();
 }
 
+// MG-5313: the run mark of the line that a run writes its song on, read before the write. A branch gets it when it is made and keeps it, and a
+// damaged event read inside a write would stop the write, so the paid answer would be lost. One thread, as long as it lives.
+thread_local std::optional<std::pair<std::string, std::string>> runMarkBefore;  // branch id, run
+struct RunMarkRead {
+    RunMarkRead(WorkspaceStore& store, const ChangeRequest& req) {
+        runMarkBefore.reset();
+        if (!req.ownRun) return;
+        auto rd = store.read();
+        if (!rd.ok()) return;
+        const auto b = findBranch(*rd.value(), req.branch);
+        if (!b.ok()) return;
+        if (auto run = runMarkOf(*rd.value(), b.value()); run.ok()) runMarkBefore.emplace(b->id.str(), std::move(run).take());
+    }
+    ~RunMarkRead() { runMarkBefore.reset(); }
+};
+
 // MG-4447: only the person's own run marks a line; a script, an agent, the system or a file import never does.
 Status checkRunMark(const Actor& caller, const std::string& runId) {
     if (caller.kind != ActorKind::User || caller.nonInteractive || caller.fileImport)
@@ -729,7 +745,8 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
     // is the proposal the rule asks for (the main line changes only at the person's Apply).
     bool ownRunsFirstSong = false;
     if (req.ownRun && branch->kind == BranchKind::Draft && branch->forkedFrom && head->id == *branch->forkedFrom) {
-        auto marked = runMarkOf(rd, branch.value());
+        const auto& before = runMarkBefore;
+        auto marked = before && before->first == branch->id.str() ? Result<std::string>(before->second) : runMarkOf(rd, branch.value());
         if (!marked.ok()) return marked.error();
         ownRunsFirstSong = marked.value() == *req.ownRun;
     }
@@ -867,6 +884,7 @@ void WorkspaceService::forgetStoredHere() {
 Result<CommitResult> WorkspaceService::commit(const ChangeRequest& request, const Actor& caller) {
     using R = Result<CommitResult>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    const RunMarkRead runMark(*store_, request);
     return writeWithDamagedEvents(*store_, info_.id, false, [&]() -> R {
         auto tx = store_->write();
         if (!tx.ok()) {
