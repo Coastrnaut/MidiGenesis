@@ -6,9 +6,11 @@
 #include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <filesystem>
 #include <string>
 #include <thread>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/stop_request.h"
 #include "midigenesis/evolution/campaign.h"
 #include "midigenesis/evolution/evolution.h"
@@ -77,6 +79,9 @@ MG_TEST_MAIN_ARGS(campaign_stop_check, int argc, char** argv) {
     if (argc < 2) return 2;
     if (std::string(argv[1]) == "--child") return child();
     const std::string folder = argv[1];
+    // A folder of an earlier run would be resumed: each run starts without one.
+    std::error_code gone;
+    std::filesystem::remove_all(mg::pathFromUtf8(folder), gone);
 
     for (int generations : {0, 2}) {  // US1-3
         const auto s = stopAfter(1, 8, generations);
@@ -99,7 +104,7 @@ MG_TEST_MAIN_ARGS(campaign_stop_check, int argc, char** argv) {
     stop = false;
     opt.onJobDone = [&](const JobResult&, int done, int) { if (done == 1) stop = true; };
     const auto first = runCampaign(threeJobs(), folder + "/stopped", opt);
-    check(first && first->stopReason == "cancelled" && first->jobsCompleted == 1, "a stop after the first job keeps one job");
+    check(first && first->stopReason == "cancelled" && first->jobsCompleted == 1, "a stop after the first job keeps one job: " + (first ? first->stopReason + ", " + std::to_string(first->jobsCompleted) + " jobs" : first.error().code + " " + first.error().message));
     const auto rest = resumeCampaign(folder + "/stopped", {});
     check(rest && rest->status == "complete" && late && rest->jobs.size() == 3 && late->jobs.size() == 3, "resumed to the end");
     if (rest && late && rest->jobs.size() == late->jobs.size())
