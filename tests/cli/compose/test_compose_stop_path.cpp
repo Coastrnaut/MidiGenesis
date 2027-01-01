@@ -31,10 +31,6 @@ bool check(bool ok, const QString& what) {
     }
     return ok;
 }
-QByteArray read(const QString& path) {
-    QFile f(path);
-    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
-}
 struct Done {
     int code = -1;
     QString out, err;
