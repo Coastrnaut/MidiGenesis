@@ -470,6 +470,7 @@ void plantSending(Folder& f, const Arm& arm, const std::vector<std::string>& fil
                         {"started_at", Json(f.clock - 10)}, {"route_actual", Json("mock")}, {"mock", Json(true)},
                         {"request_sha256", pin["cells"].asArray()[0]["request_sha256"]}, {"run_id", Json("run-planted")}});
     writeFile(f.attempt(1) / "record.json", rec.dump());
+    writeFile(f.run / "events.log", "2027-01-15T08:00:00Z\tstart\t1\t1\tsending\t\n");  // the runner writes it before each send (MG-4833)
     for (const auto& name : files) writeFile(f.attempt(1) / name, "SONG \"part\"\nA1 B1\n");
 }
 void part4(const fs::path& root, const Arm& arm) {
