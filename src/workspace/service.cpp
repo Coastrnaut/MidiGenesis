@@ -1294,6 +1294,15 @@ Result<CheckpointRecord> WorkspaceService::writeCheckpoint(std::string_view bran
         const auto newest = w.draftCheckpoints(b->id, 1);  // an older version left records without a text after it
         if (!newest.ok()) return newest.error();
         if (!newest.value().empty()) rec.draftHash = newest.value().front().draftHash;
+        // MG-5023: a kept draft of an earlier version that holds an access key gives way to [secret] here too. A text that can't be
+        // read is kept by its name, as before (MG-4387).
+        if (rec.draftHash)
+            if (auto text = w.blobs().get(*rec.draftHash, BlobKind::Draft); text.ok())
+                if (std::string clean = checkpointDraftWithoutKeys(text.value()); clean != text.value()) {
+                    auto put = w.writeBlobs().put(BlobKind::Draft, std::move(clean));
+                    if (!put.ok()) return put.error();
+                    rec.draftHash = put->ref.hash;
+                }
     }
     if (auto s = w.insertCheckpoint(rec); !s.ok()) return s.error();
     EventRecord ev{evtId.value(), "checkpoint.created", rec.id.str(),
