@@ -15,7 +15,7 @@ The composition wizard has two sliders, Complexity and Creativity (MG-2791), eac
 
 - Q: Which section energies set the Complexity range? → A: The sections of the request the wizard would build now (the genre preset's form with the current length), before the dials are applied.
 - Q: When does a slider snap, on release or while dragging? → A: On every value change, so the request never reads a value off a stop.
-- Q: What does the reachable-range example look like with real numbers? → A: Section energies 0.85 to 0.9 give 0 to 75 (above 75 every section is at full energy); 0.4 to 0.9 give the full 0 to 100.
+- Q: What does the reachable-range example look like with real numbers? → A: Section energies 0.85 to 0.9 give 0 to 75 (above 75 every section is at full energy); 0.4 to 0.9 give the full 0 to 100; 0.0 to 0.1 give 30 to 100.
 - Q: Can the person move Complexity past the range ends? → A: No; the slider's own limits are the range ends, and the text names why.
 - Q: Does the prompt compiler's value keep its raw number anywhere? → A: No; it is snapped like any other value and the label names the raw value and the stop once.
 
@@ -39,7 +39,7 @@ A person moving the Creativity slider sees it rest on three stops, each named: "
 
 ### User Story 2 - Complexity snaps to steps and shows where it still changes the song (Priority: P1)
 
-A person moving Complexity sees it move in steps of 5 and sees, beside it, the range that still changes the song for the chosen genre's sections, for example "Changes the song from 0 to 85". The slider cannot go past either end of that range; the text says why ("beyond 85 every section is already at full energy").
+A person moving Complexity sees it move in steps of 5 and sees, beside it, the range that still changes the song for the chosen genre's sections, for example "Changes the song from 0 to 75". The slider cannot go past either end of that range; the text says why ("beyond 75 every section is already at full energy").
 
 **Why this priority**: moves beyond the range today do nothing and give no sign of it.
 
@@ -66,11 +66,11 @@ A person moving Complexity sees it move in steps of 5 and sees, beside it, the r
 - **FR-001**: Creativity MUST rest only on 30, 50 and 70; any raw value MUST map to the stop with the same engine outcome (0..30 -> 30, 31..69 -> 50, 70..100 -> 70).
 - **FR-002**: Each Creativity stop MUST be named in words beside the slider and in its accessible description ("Restate", "As planned", "Free lead").
 - **FR-003**: Complexity MUST move in steps of 5 (single step and page step), and any raw value MUST snap, on every value change, to the nearest multiple of 5 inside the reachable range; the slider's limits are the range ends.
-- **FR-004**: The reachable Complexity range for the section energies of the request the wizard would build now, before the dials, MUST be: low = max(0, 50 - (highest energy / 0.6) x 100), rounded up to a step of 5; high = min(100, 50 + ((1 - lowest energy) / 0.6) x 100), rounded down to a step of 5. Inside it, every stop changes at least one section's energy compared with the stop next to it; outside it, nothing changes.
-- **FR-005**: The range MUST be shown in words next to the slider and in its accessible description, and recomputed whenever an input of the plan changes (genre, tempo, duration, seed, the instrument checks) and after the prompt is applied; a value left outside is moved to the nearest end and the move is stated.
+- **FR-004**: The reachable Complexity range for the section energies of the request the wizard would build now, before the dials, MUST be: low = max(0, 50 - (highest energy / 0.6) x 100), rounded DOWN to a step of 5; high = min(100, 50 + ((1 - lowest energy) / 0.6) x 100), rounded UP to a step of 5, at most 100. Inside it, every stop changes at least one section's energy compared with the stop next to it; beyond the ends nothing changes. (Corrected 2027-01-01 from the research note RAB, checked against `applyWizardDials`.)
+- **FR-005**: The range MUST be shown in words next to the slider and in its accessible description, and recomputed whenever an input of the plan changes (genre, tempo, duration, seed, the instrument checks) and after the prompt is applied; a value left outside is moved to the nearest end and the move is stated. When some but not all sections are at a limit at the chosen value, the label says how many ("3 of 8 sections are at full energy").
 - **FR-006**: The engine rule (the wizard dials) MUST NOT change; the request built for any snapped value MUST equal today's request for that value; at 50 / 50 it MUST be byte-identical to today.
 - **FR-007**: The step and range rules MUST be a Qt-free function shared by the wizard and its test, so that the GUI and the check cannot disagree.
-- **FR-008**: A checker MUST reject a planted slider state that rests off a stop, or shows a range that differs from FR-004, or allows a value outside the range.
+- **FR-008** (decision 494: outside the five risk areas an ordinary test is enough; the three states are ordinary test cases): A checker MUST reject a planted slider state that rests off a stop, or shows a range that differs from FR-004, or allows a value outside the range.
 - **FR-009**: No menu, shortcut or mnemonic changes; no provider call; stored projects are not affected (the wizard only builds new requests).
 
 ### Key Entities
@@ -80,7 +80,7 @@ A person moving Complexity sees it move in steps of 5 and sees, beside it, the r
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: All 101 raw Creativity values end on the stop with their outcome (101 of 101).
-- **SC-002**: For three sets of section energies (0.85..0.9, 0.4..0.9, 0.0..0.1), the shown Complexity range equals FR-004, every stop inside it changes the energies, and values outside are refused.
+- **SC-002**: For four sets of section energies (0.85..0.9 gives 0..75, 0.86..0.9 gives 0..75, 0.4..0.9 gives 0..100, 0.0..0.1 gives 30..100), the shown Complexity range equals FR-004, every stop inside it changes the energies, and values outside are refused.
 - **SC-003**: The 50 / 50 request is byte-identical to today; for every Complexity stop, the request equals today's for that value.
 - **SC-004**: Three planted slider states (off a stop, a wrong range, a value outside the range) are each rejected.
 

@@ -500,13 +500,39 @@ std::string transactionRefusal(const std::vector<mgl::Diagnostic>& diagnostics) 
 
 std::string lockRefusal(const std::string& message) { return message + " " + kWhoUnlocks; }
 
+namespace {
+const Candidate* keepCandidate(Session& s, Candidate c) {
+    do c.id = newId("c_");
+    while (s.candidates.count(c.id));
+    const std::string id = c.id;
+    return &s.candidates.emplace(id, std::move(c)).first->second;
+}
+}  // namespace
+
+Status WorkspaceSessions::candidateRoom(const std::string& sessionId) {
+    const Session* s = session(sessionId);
+    if (!s) return Status::fail("mcp.workspace.unknown_session", "unknown or closed session");
+    if (s->candidates.size() + proposalCount(*s) >= limits_.maxCandidates) return Status::fail(storageFull().code, storageFull().message);
+    return okStatus();
+}
+
 Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& sessionId, const std::string& projectId,
                                                             const mgl::Transaction& tx, const std::string& fromCandidate) {
     Session* s = session(sessionId);
     if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
+    if (!s->open.count(projectId)) return Error{"mcp.workspace.not_open", "open the project in this session first"};
+    if (const auto room = candidateRoom(sessionId); !room.ok()) return room.error();
+    auto made = previewCandidate(sessionId, projectId, tx, fromCandidate);
+    if (!made.ok()) return made.error();
+    return keepCandidate(*s, std::move(made).take());
+}
+
+Result<Candidate> WorkspaceSessions::previewCandidate(const std::string& sessionId, const std::string& projectId, const mgl::Transaction& tx,
+                                                      const std::string& fromCandidate) {
+    Session* s = session(sessionId);
+    if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
     auto op = s->open.find(projectId);
     if (op == s->open.end()) return Error{"mcp.workspace.not_open", "open the project in this session first"};
-    if (s->candidates.size() + proposalCount(*s) >= limits_.maxCandidates) return storageFull();
     mgl::Project work = op->second.project;
     if (!fromCandidate.empty()) {
         auto c = s->candidates.find(fromCandidate);
@@ -523,8 +549,6 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
     if (const auto st = orch::checkLocksBeforeSaving(before, work.score); !st.ok())
         return Error{"mcp.workspace.transaction_refused", st.error().code + ": " + lockRefusal(st.error().message)};
     Candidate c;
-    do c.id = newId("c_");
-    while (s->candidates.count(c.id));
     c.projectId = projectId;
     c.baseRevision = receipt.beforeRevision;
     c.revision = receipt.afterRevision;
@@ -540,9 +564,7 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
     c.droppedNotes = receipt.droppedOverlaps;
     c.record = sessionCandidateRecord(before, c.project.score, c.baseRevision, "transaction",
                                       fromCandidate.empty() ? std::string() : s->candidates.at(fromCandidate).record.id);
-    auto [it, ok] = s->candidates.emplace(c.id, std::move(c));
-    (void)ok;
-    return &it->second;
+    return c;
 }
 
 Status WorkspaceSessions::discardCandidate(const std::string& sessionId, const std::string& candidateId) {
@@ -640,9 +662,19 @@ Result<const Candidate*> WorkspaceSessions::storeCandidate(const std::string& se
                                                            const std::string& fromCandidate, std::string origin, std::string replay) {
     Session* s = session(sessionId);
     if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
+    if (!s->open.count(projectId)) return Error{"mcp.workspace.not_open", "open the project in this session first"};
+    if (const auto room = candidateRoom(sessionId); !room.ok()) return room.error();
+    auto made = previewCandidate(sessionId, projectId, std::move(result), fromCandidate, std::move(origin), std::move(replay));
+    if (!made.ok()) return made.error();
+    return keepCandidate(*s, std::move(made).take());
+}
+
+Result<Candidate> WorkspaceSessions::previewCandidate(const std::string& sessionId, const std::string& projectId, mgl::Project result,
+                                                      const std::string& fromCandidate, std::string origin, std::string replay) {
+    Session* s = session(sessionId);
+    if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
     auto op = s->open.find(projectId);
     if (op == s->open.end()) return Error{"mcp.workspace.not_open", "open the project in this session first"};
-    if (s->candidates.size() + proposalCount(*s) >= limits_.maxCandidates) return storageFull();
     const mgl::Project* base = &op->second.project;
     std::string baseRevision = op->second.revision;
     if (!fromCandidate.empty()) {
@@ -653,8 +685,6 @@ Result<const Candidate*> WorkspaceSessions::storeCandidate(const std::string& se
         baseRevision = c->second.revision;
     }
     Candidate c;
-    do c.id = newId("c_");
-    while (s->candidates.count(c.id));
     c.projectId = projectId;
     c.baseRevision = baseRevision;
     c.diff = mgl::diffProjects(*base, result);
@@ -666,9 +696,7 @@ Result<const Candidate*> WorkspaceSessions::storeCandidate(const std::string& se
     c.replay = std::move(replay);
     c.record = sessionCandidateRecord(base->score, c.project.score, baseRevision, c.origin,
                                       fromCandidate.empty() ? std::string() : s->candidates.at(fromCandidate).record.id);
-    auto [it, ok] = s->candidates.emplace(c.id, std::move(c));
-    (void)ok;
-    return &it->second;
+    return c;
 }
 
 // ---------------- MG-3757: songs written by id ----------------

@@ -918,6 +918,13 @@ mg_apply_flags(context_section_routes_check)
 add_test(NAME core.context_section_routes COMMAND mg_core_tests context_section_routes_check)
 set_tests_properties(core.context_section_routes PROPERTIES PASS_REGULAR_EXPRESSION "context_section_routes_check: OK" TIMEOUT 300)
 
+# MG-3026: generator.preview lists the settings and the changes per note family of the reroll that generator.apply then makes.
+mg_test_program(mg_core_tests reroll_preview_check core_standalone/reroll_preview_check.cpp)
+target_link_libraries(reroll_preview_check PRIVATE mg_core mg_mcp)
+mg_apply_flags(reroll_preview_check)
+add_test(NAME backlog.cap_3026.ac01_preview_lists_parameters_and_families COMMAND mg_core_tests reroll_preview_check)
+set_tests_properties(backlog.cap_3026.ac01_preview_lists_parameters_and_families PROPERTIES PASS_REGULAR_EXPRESSION "reroll_preview_check: OK" TIMEOUT 300)
+
 # MG-622: Qt-free anti-gaming melody guards (core table, measures, guarded ranking, evolve tools; every preset incl. core-only).
 mg_test_program(mg_core_tests melody_guards_check core_standalone/melody_guards_check.cpp)
 target_link_libraries(melody_guards_check PRIVATE mg_mcp)
