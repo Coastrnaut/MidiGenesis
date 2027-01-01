@@ -37,7 +37,7 @@
 ## Phase 6: Polish
 
 - [X] T010 Register `cli.mg4180.{run,fault,resume}` in tests/cli/CMakeLists.txt beside cli.r6_campaign_guard_flag (TIMEOUT 600; each mode uses its own folder)
-- [ ] T011 Build from the combined drop (no own build); run the regexes; plant the three faults once each and record them caught
+- [x] T011 Build from the combined drop (no own build); run the regexes; plant the three faults once each and record them caught
 
 ## Dependencies
 
@@ -50,7 +50,7 @@ MVP = US1. Then the fault and resume modes, registration, the run from the combi
 
 ## Phase 7: Convergence
 
-- [ ] T012 Run `^cli\.mg4180\.` and the touched-area regex from the combined drop, plant the three faults of converge.md once each and record them caught; the no-candidate stop and the all-rejected case stay judged by reading, per FR-003 and SC-001..SC-004 (partial: written, not yet built or run)
+- [x] T012 Run `^cli\.mg4180\.` and the touched-area regex from the combined drop, plant the three faults of converge.md once each and record them caught; the no-candidate stop and the all-rejected case stay judged by reading, per FR-003 and SC-001..SC-004 (partial: written, not yet built or run)
 
 ## Gate 4c review (2026-12-25)
 
