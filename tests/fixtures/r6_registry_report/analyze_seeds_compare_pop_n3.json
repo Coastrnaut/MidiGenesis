@@ -4030,7 +4030,7 @@
   "registry_size": 153,
   "sample": {
    "interval": true,
-   "note": "3 seeds per side: seed spread (SD) and bootstrap intervals where a side has two or more known values",
+   "note": "3 seeds per side: seed spread (SD) and bootstrap intervals where a side has two or more known values; fewer than 10 seeds, the interval is too narrow to be read as 95 %; 153 metrics are compared, so some intervals leave out 0 by chance; a single row is no proof of a difference",
    "per_side": [
     3,
     3
