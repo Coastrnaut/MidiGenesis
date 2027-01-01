@@ -9,6 +9,7 @@
 // specs/689-mg-689-edit-op-and-lock-commands/contracts/studio-edit.md. Qt-free, offline.
 #include <algorithm>
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <optional>
 #include <set>
@@ -24,6 +25,8 @@
 #include "midigenesis/arrange/region_locks.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/generators/motif_develop.h"
+#include "midigenesis/core/lanes.h"
+#include "midigenesis/core/option_number.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/section_place.h"
@@ -379,27 +382,27 @@ Result<Json> cmdEditTuning(Invocation& inv) {
 }
 
 // ---------------- locks ----------------
-std::vector<StableId> idList(const std::string& text) {
+Error lockError(std::string message) { return Error{"studio.validation.lock", std::move(message) + "; nothing was written"}; }
+
+// The ids of a list "3,5"; blanks between them are passed. MG-4870: one item that is not an id refuses the list.
+Result<std::vector<StableId>> idList(const char* option, const std::string& text) {
     std::vector<StableId> out;
     std::string cur;
     for (char ch : text + ",") {
         if (ch == ',') {
+            while (!cur.empty() && (cur.back() == ' ' || cur.back() == '\r' || cur.back() == '\n')) cur.pop_back();
             if (!cur.empty()) {
-                try {
-                    out.push_back(static_cast<StableId>(std::stoull(cur)));
-                } catch (...) {
-                    return {};
-                }
+                const auto id = readWhole(option, cur, 0, static_cast<std::uint64_t>(std::numeric_limits<StableId>::max()));
+                if (!id.ok()) return lockError(std::string(option) + " must be ids: ID,ID,... (got '" + cur + "')");
+                out.push_back(static_cast<StableId>(id.value()));
             }
             cur.clear();
-        } else if (ch != ' ') {
+        } else if (ch != ' ' || !cur.empty()) {
             cur += ch;
         }
     }
     return out;
 }
-
-Error lockError(std::string message) { return Error{"studio.validation.lock", std::move(message) + "; nothing was written"}; }
 
 std::string str(const Json& params, const char* key) { return params[key].isString() ? params[key].asString() : std::string(); }
 
@@ -448,7 +451,18 @@ Result<std::string> editLock(Composition& c, const Json& params, bool add) {
     const std::string kind = str(params, "kind");
     const char* verb = add ? "lock" : "unlock";
     if (kind == "track") {
-        const auto ids = idList(str(params, "track"));
+        // MG-4479: what is not a whole number is a track's name or id:N, by the rules every other command uses (findLane).
+        if (const std::string ref = str(params, "track"); !ref.empty() && !readWhole("--track", ref, 0, std::numeric_limits<StableId>::max()).ok()) {
+            const auto at = findLane(c, ref);
+            if (!at.ok()) return R(lockError(at.error().message));
+            const std::string label = laneLabel(c, at.value());
+            if (c.tracks[at.value()].locked == add) return R(lockError("track " + label + " is already " + (add ? "locked" : "unlocked")));
+            if (const auto set = setLaneLock(c, ref, add); !set.ok()) return R(lockError(set.error().message));
+            return "track " + label;
+        }
+        const auto given = idList("--track", str(params, "track"));
+        if (!given.ok()) return R(given.error());
+        const auto& ids = given.value();
         if (ids.size() != 1) return R(lockError("--kind track needs --track ID"));
         for (auto& t : c.tracks)
             if (t.id == ids[0]) {
@@ -469,7 +483,9 @@ Result<std::string> editLock(Composition& c, const Json& params, bool add) {
         return "section '" + s.label + "' (bar " + std::to_string(s.startBar + 1) + ", " + std::to_string(s.bars) + " bars)";
     }
     if (kind == "note") {
-        const auto ids = idList(str(params, "notes"));
+        const auto given = idList("--notes", str(params, "notes"));
+        if (!given.ok()) return R(given.error());
+        const auto& ids = given.value();
         if (ids.empty()) return R(lockError("--kind note needs --notes ID,ID,..."));
         std::string list;
         for (StableId id : ids) {
@@ -537,7 +553,9 @@ Result<std::string> editLock(Composition& c, const Json& params, bool add) {
                 return R(lockError("--scope " + scope + " needs --tracks ID,ID,..."));
         }
         if (hasTracks) {
-            r.tracks = idList(str(params, "tracks"));
+            auto given = idList("--tracks", str(params, "tracks"));
+            if (!given.ok()) return R(given.error());
+            r.tracks = std::move(given).take();
             if (r.tracks.empty()) return R(lockError("--tracks must be track ids: ID,ID,..."));
         }
         r.reason = str(params, "reason");
@@ -657,7 +675,7 @@ const char* kCommitProps = R"js("revision": {"type": "string"}, "token": {"type"
 std::string lockParams() {
     return std::string(R"js({"type": "object", "additionalProperties": false, "required": ["kind"], "properties": {)js") + kBranchProp +
            R"js(, "kind": {"type": "string", "enum": ["track", "section", "region", "note", "chord"]},
-        "track": {"type": "string", "minLength": 1, "maxLength": 32, "description": "track id (kind track)"},
+        "track": {"type": "string", "minLength": 1, "maxLength": 256, "description": "track id, track name or id:N (kind track)"},
         "section": {"type": "string", "minLength": 1, "maxLength": 256, "description": "section label (kind section; kind region with scope section)"},
         "scope": {"type": "string", "enum": ["section", "track", "chord", "note", "range"], "description": "what a region lock protects, as the Region Lock panel (kind region, add; default range)"},
         "notes": {"type": "string", "minLength": 1, "maxLength": 65536, "description": "note ids ID,ID,... (kind note)"},

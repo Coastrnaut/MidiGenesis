@@ -2925,6 +2925,14 @@ if(TARGET midigenesis_ws)
     set_tests_properties(backlog.mg4112.plan_apply_locked_bars PROPERTIES PASS_REGULAR_EXPRESSION "plan_apply_locked_bars: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-4479: a track is locked by its name or id:N, and "2nd Guitar" is never track 2.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.studio_lock_by_name_mg4479
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4479_lock_by_name"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/edit/lock_by_name.cmake")
+    set_tests_properties(cli.studio_lock_by_name_mg4479 PROPERTIES PASS_REGULAR_EXPRESSION "lock_by_name: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-1256 / MG-1257: `studio auto run --novelty-guard on|off` (archive rows with novelty, absent = result unchanged, bad
 # value exit 2) and `studio auto curve` points with regressions_refused, on the MG-758 mock scripts.
 if(TARGET midigenesis_ws)
