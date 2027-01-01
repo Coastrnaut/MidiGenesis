@@ -308,6 +308,29 @@ std::vector<Note> resolveFreshNotes(const std::vector<Note>& retained, std::vect
     return kept;
 }
 
+std::string motifReportText(const RegenReport& rep) {
+    const auto count = [](int n, const char* one, const char* many) { return std::to_string(n) + " " + (n == 1 ? one : many); };
+    std::string t = "Motif of the bar before: ";
+    if (rep.motifPlaced > 0) {
+        t += count(rep.motifPlaced, "note", "notes") + " placed";
+        const int shift = rep.motifOctaveShift;
+        if (shift != 0) t += std::string(", moved ") + (shift > 0 ? "up " : "down ") + std::to_string(std::abs(shift)) + " semitones";
+    } else {
+        const std::string& why = rep.motifUnavailable;
+        t += "not placed";
+        if (why == "no_hook") t += ", because the bar before has fewer than two notes of the track";
+        if (why == "no_fresh_notes") t += ", because there was no new note to place it on";
+        if (why == "song_start") t += ", because there is no bar before the chosen bars";
+        if (why == "empty_window") t += ", because the bar before is empty";
+    }
+    if (rep.registerFolded > 0) t += "; " + count(rep.registerFolded, "new note", "new notes") + " moved by octaves into the register";
+    if (rep.leftOutRegister > 0) t += "; " + count(rep.leftOutRegister, "new note", "new notes") + " left out, because the motif or the register left no room";
+    if (rep.finalBeatRetargeted > 0) t += "; " + count(rep.finalBeatRetargeted, "last note", "last notes") + " moved to a chord tone";
+    const int kept = rep.leftOutForCollision + rep.leftOutProtected;
+    if (kept > 0) t += "; " + count(kept, "new note", "new notes") + " left out beside kept or locked notes";
+    return t + ".";
+}
+
 std::string canonicalEventHash(const Composition& c, const std::vector<StableId>& tracks) {
     std::vector<const Track*> ts;
     for (const auto& t : c.tracks)

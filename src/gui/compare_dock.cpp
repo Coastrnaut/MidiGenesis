@@ -324,17 +324,20 @@ bool CompareDock::makeFairPair() {
         return false;
     }
     refreshCandidates();
+    const QString motif = pair->motifReport.empty() ? QString() : QLatin1Char(' ') + q(pair->motifReport);  // MG-1062 FR-007
     if (pair->a == pair->b) {  // equal notes are stored once, so there is nothing to compare
         const bool opened = openCandidate(q(pair->b));
         fair_->setStatus(tr("With seed %1 the setting changed nothing: both sides have the same notes, so there is one candidate and no pair to compare. "
                             "Try another seed. Your song was not changed.")
-                             .arg(qulonglong(pair->seed)));
+                             .arg(qulonglong(pair->seed)) +
+                         motif);
         return opened;
     }
     const bool loaded = openCandidate(q(pair->b)) && setSideA(q(pair->a));
     QString text = loaded ? tr("The pair is ready and loaded as A and B, both with seed %1. Your song was not changed.").arg(qulonglong(pair->seed))
                           : tr("The pair was made, but it could not be loaded: %1").arg(statusText());
     if (pair->sameNotes) text += tr(" With this seed the setting changed nothing: both sides have the same notes.");
+    text += motif;
     if (!pair->plain.empty()) text += tr(" A plain version was needed on the way; it is kept as an ordinary candidate.");
     fair_->setStatus(text);
     return loaded;
