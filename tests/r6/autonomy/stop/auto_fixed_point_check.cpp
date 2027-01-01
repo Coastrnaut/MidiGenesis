@@ -316,7 +316,11 @@ MG_TEST_MAIN_ARGS(auto_fixed_point_check, int argc, char** argv) {
                 CHECK(r.mainBefore == r.mainAfter);
                 if (bestAt > 0) {
                     found = true;
-                    CHECK(count(r, "select", stopIteration(r)) == 1);  // staged once more at the stop
+                    // The stop's iteration has two: the selector's refusal of its candidate, then the best staged once more.
+                    CHECK(count(r, "select", stopIteration(r)) == 2);
+                    const auto& kept = r.steps[r.steps.size() - 3];  // before its stage step and the stop
+                    std::printf("step kinds at the end: %s, %s, %s\n", kept.kind.c_str(), r.steps[r.steps.size() - 2].kind.c_str(), r.steps.back().kind.c_str());
+                    CHECK(kept.kind == "select" && kept.reason.rfind("best objective of the run (", 0) == 0 && kept.revisionOut == r.finalRevision);
                     std::printf("refused best kept: seed %llu, candidate %zu of %zu is the best and is kept\n",
                                 static_cast<unsigned long long>(seed), bestAt, sel.seen.size() - 1);
                 }
