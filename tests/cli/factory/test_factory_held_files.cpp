@@ -70,6 +70,7 @@ int scan(const QString& run, const QStringList& holds) {
             mg::test::HeldFile lock(pathOf(run + "/runner.lock"), mg::test::Shares::Nothing, std::chrono::milliseconds(part[2].toInt()));
             log.release();
             if (!log.held() || !lock.held()) return 1;
+            lock.wait();  // the whole planned time: leaving the scope ends a hold at once
             continue;
         }
         if (!waitFor([&] { return QFileInfo::exists(record(run, song)); })) return 1;
@@ -79,6 +80,7 @@ int scan(const QString& run, const QStringList& holds) {
         if (!held.held()) return 1;
         std::printf("held\n");
         std::fflush(stdout);
+        held.wait();  // as above
     }
     return 0;
 }
