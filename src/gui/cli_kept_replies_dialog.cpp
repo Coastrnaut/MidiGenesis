@@ -109,7 +109,7 @@ void CliKeptRepliesDialog::showReplies(const QString& dataDir, const std::string
         const QSignalBlocker quiet(list_);
         list_->clear();
         for (const auto& r : replies_) list_->addItem(entryText(r, openSong));
-        list_->setCurrentRow(-1);
+        list_->setCurrentIndex(QModelIndex());  // through the view, so that its focus does not choose the first answer by itself
     }
     QStringList note;
     if (!replies_.empty()) note << tr("These answers of Claude Code are kept as files on this computer. Nothing is sent from here.");
