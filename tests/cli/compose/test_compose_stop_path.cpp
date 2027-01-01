@@ -186,6 +186,7 @@ QByteArray composeCall(int id, int size, int limit) {
 QString noteFault(const QJsonObject& a, const QString& reason, const QString& words) {
     qsizetype never = 0;
     for (const auto& w : a["windows"].toArray()) {
+        if (w.toObject()["nothing_planned"].toBool()) continue;  // MG-3020: a resting track has nothing to write
         const QString state = w.toObject()["attempt_state"].toString();
         if (state == "never_attempted" && w.toObject()["not_sent_reason"].toString() == reason) ++never;
         else if (state != "accepted") return "a part is neither written nor stopped";

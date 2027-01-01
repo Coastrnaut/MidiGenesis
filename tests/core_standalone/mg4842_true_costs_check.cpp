@@ -29,10 +29,12 @@ void check(bool ok, const std::string& what) {
 }
 bool near(double a, double b) { return std::abs(a - b) < 1e-9; }
 
-PriceTable priced(const std::string& model, double in, double out) {
+// Ruling 610: the long-prompt limit is part of the configured price row, as the person's table for Haiku 5.5 carries it.
+PriceTable priced(const std::string& model, double in, double out, std::int64_t maxPromptTokens = 0) {
     PriceTable t;
     ModelPrice p;
     p.model = model;
+    p.maxPromptTokens = maxPromptTokens;
     p.inputPerMTok = in;
     p.outputPerMTok = out;
     p.cacheWritePerMTok = in;
@@ -84,16 +86,16 @@ StructuredRequest request(const std::string& model, const std::string& text) {
 
 void haiku() {
     const std::string model = "claude-haiku-5-5", dated = model + "-20261001";
-    const PriceTable t = priced(model, 0.1, 0.5);
+    const PriceTable t = priced(model, 0.1, 0.5, kHaikuPromptLimit);
     const CostEstimate at = estimateCost(use(100000, 1000), t, model);
     check(at.known && near(at.amount, 0.0105), "100,000 prompt tokens are priced as entered");
     for (const TokenUsage& u : {use(100001, 1000), use(1, 1000, 100000, 0), use(1, 1000, 0, 100000)}) {
         const CostEstimate c = estimateCost(u, t, model);
         check(!c.known && c.reason == kLongPromptReason, "100,001 prompt tokens, cached or not, have no known cost");
     }
-    check(!estimateCost(use(100001, 1), priced(dated, 0.1, 0.5), dated).known, "the dated name has the same limit");
+    check(!estimateCost(use(100001, 1), priced(dated, 0.1, 0.5, kHaikuPromptLimit), dated).known, "the dated name's row has the same limit");
     for (const std::string other : {"claude-test-model", "claude-haiku-5-5-large"})
-        check(estimateCost(use(100001, 1), priced(other, 0.1, 0.5), other).known, other + " has no such limit");
+        check(estimateCost(use(100001, 1), priced(other, 0.1, 0.5), other).known, other + " has no such limit in its row");
 
     const std::string text(260000, 'a');  // about 130,000 tokens in the estimate
     for (const bool approved : {false, true}) {
@@ -122,7 +124,7 @@ void haiku() {
           "an unexpectedly long prompt is booked at the higher price: " + counted.reason);
     check(near(bookedCostOf(use(100000, 1000), t, model).amount, 0.0105) && !bookedCostOf(use(100001, 1), t, "claude-other").known, "nothing else changes");
     for (const bool dear : {false, true}) {  // dear: the output price makes the held amount the higher one
-        const PriceTable prices = dear ? priced(model, 0.1, 50) : t;
+        const PriceTable prices = dear ? priced(model, 0.1, 50, kHaikuPromptLimit) : t;
         ws::MemoryWorkspaceStore store;
         check(ws::WorkspaceService::create(store, "costs").ok(), "workspace");
         ws::ProviderBudgetLedger ledger(store);

@@ -714,7 +714,9 @@ int copy() {
         CHECK(ai::privateRefusal(y.s().privateMarksSource()()).has_value());
         auto idea = plain;
         idea.tracks[1].notes[0].pitch += 1;
-        CHECK(code(y.s().commit(request(y.s(), "main", idea, ChangeKind::AgentPatch), Actor::agent("bassist"))) == "private.unreadable");
+        // An agent proposes on a draft line (it may never change main: ws.service.not_permitted); there the closed copy refuses it.
+        CHECK(y.s().createBranch("Bassist draft", BranchKind::Draft, "main", Actor::user()).ok());
+        CHECK(code(y.s().commit(request(y.s(), "Bassist draft", idea, ChangeKind::AgentPatch), Actor::agent("bassist"))) == "private.unreadable");
         CHECK(code(y.s().changePrivateMarks(adding(pc::trackMark(plain, 2, "")), Actor::user())) == "private.unreadable");
         CHECK(y.s().commit(request(y.s(), "main", idea), Actor::user()).ok());
         CHECK(y.s().createBranch("Early", BranchKind::Alternative, "main", Actor::user()).ok());

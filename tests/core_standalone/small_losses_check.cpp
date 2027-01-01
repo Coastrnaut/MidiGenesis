@@ -172,9 +172,17 @@ int quietCase() {
     midi::ImportReport plainReport;
     const auto plain = midi::smfToComposition(many, plainReport).value();
     SL_CHECK(off.song.metadata == plain.metadata && off.song.metadata.at("licence") == kLatin);  // the bytes of the file, as before
-    for (const char* code : codes) SL_CHECK(lines(off, code).empty() && lines(open(many), code).empty() == (code == midi::kPedalAtNoteEnd));
+    // Ruling 631: `many` has a marker, so its last section reaches the file's end and keeps the silence: no silence line.
+    for (const char* code : codes)
+        SL_CHECK(lines(off, code).empty() &&
+                 lines(open(many), code).empty() == (code == midi::kPedalAtNoteEnd || code == midi::kSilenceAtEnd));
     const auto own = open(midi::compositionToSmf(open(song("Piano", {keyEvent(0, -3), textEvent(0, 0x06, "Verse")})).song, midi::SmfExportVersion::V3));
     for (const char* code : codes) SL_CHECK(lines(own, code).empty());
+    // Ruling 631: MidiGenesis's own export of a song whose last section ends with a silent bar gives no line on import.
+    const auto silentEnd = open(song("Piano", {textEvent(0, 0x06, "Verse"), event(3 * kBar, 0xFF, {}, 0x2F)}));
+    SL_CHECK(silentEnd.song.endTick() >= 3 * kBar);
+    const auto ownSilent = open(midi::compositionToSmf(silentEnd.song, midi::SmfExportVersion::V3));
+    for (const char* code : codes) SL_CHECK(lines(ownSilent, code).empty());
     return 0;
 }
 

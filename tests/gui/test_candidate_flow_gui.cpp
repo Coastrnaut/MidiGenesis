@@ -177,6 +177,9 @@ private slots:
 
         // a hand edit after the variations were made: variant.stale, nothing kept, nothing applied
         browser.setCandidates({v});
+        // MG-4931 US1 scenario 4 ("Given ... a waiting edit"): the edit waits for the autosave pause, as in the studio window; with the
+        // default pause 0 it would be stored at once and nothing would wait.
+        QVERIFY(doc.setAutosaveOptions({2000, 10000}).ok());
         QVERIFY(doc.apply("hand edit", [](Composition& c) {
             auto& vel = c.tracks[0].notes.front().velocity;
             vel = vel == 33 ? 34 : 33;

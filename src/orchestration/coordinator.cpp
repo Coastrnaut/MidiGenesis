@@ -530,7 +530,7 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
         return ctx;
     }
     if (own && own->maxRequests >= 0) calls = std::min(calls, own->maxRequests);
-    if (own && own->maxOutputTokens > 0) ctx.budget.maxOutputTokens = own->maxOutputTokens;
+    if (own && own->maxOutputTokens > 0) ctx.budget.maxOutputTokens = ctx.budget.roleOutputLimit = own->maxOutputTokens;
     ctx.provider = config_.provider;
     ctx.budget.maxCalls = std::max(1, calls);
     if (config_.resumed) ctx.budget.runCallLimit = tokens > 0 ? b.providerCallsPerSession : 0;

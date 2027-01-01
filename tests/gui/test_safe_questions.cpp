@@ -516,7 +516,17 @@ const Question kQuestions[] = {
     {"gui/mainwindow.cpp", "Replace files", "No", Kind::Risky, "test_planned_midi_export::questionBox"},  // MG-4754
     {"gui/mainwindow.cpp", "Start a new count", "No", Kind::Risky, "newCountOfTheComposeRecord"},  // MG-5309
     {"gui/mainwindow.cpp", "Compose with Claude", "message", Kind::Message, ""},  // MG-5309: requests that were cut off; OK only
+    {"gui/mainwindow.cpp", "Model on this computer", "message", Kind::Message, "", "auto"},  // a warning with OK only; it sends and stops nothing
+    {"gui/mainwindow.cpp", "Salvage report", "message", Kind::Message, "", "auto"},  // MG-5385: OK only, after the salvage is done
+    {"gui/mainwindow.cpp", "Salvage restore", "message", Kind::Message, "", "auto"},  // MG-5385: no song file; nothing was created
+    {"gui/mainwindow.cpp", "Salvage restore", "message", Kind::Message, "", "auto"},  // MG-5385: nothing was salvaged; OK only
+    // MG-4942: Go back keeps the window and the text; only "Close anyway (discard)" loses it.
+    {"gui/mainwindow.cpp", "Text not stored with the song", "back", Kind::Risky, "test_mg4942_brief_follows_branch::closingSaysWhereTheTextIs", "back"},
     {"gui/panels.cpp", "Delete composition", "No", Kind::Risky, "source only: no send, consent or paid work"},
+    // MG-5429: No means that the other Claude account does not pay and nothing is sent.
+    {"gui/panels.cpp", "Another Claude account", "No", Kind::Risky, "source only: No sends nothing and no other account pays", "No"},
+    // MG-5385: Close makes no new song and leaves the damaged one unchanged.
+    {"gui/salvage_dialog.cpp", "Salvage restore", "close", Kind::Risky, "source only: Close creates and changes nothing", "close"},
     {"gui/preference_feedback_panel.cpp", "Reset choices", "No", Kind::Risky, "source only: no send, consent or paid work"},
     {"gui/private_marks_panel.cpp", "windowTitle()", "no", Kind::Risky, "source only: sends nothing by itself", "no"},
     {"gui/prompt_history_panel.cpp", "Delete this request?", "No", Kind::Risky, "eraseRequest"},
@@ -538,7 +548,7 @@ const Question kQuestions[] = {
     {"gui/track_manager_panel.cpp", "Remove track", "no", Kind::Risky, "source only: no send, consent or paid work", "no"},
     {"gui/transcript_controls.cpp", "Delete transcripts", "No", Kind::Risky, "source only: no send, consent or paid work"},
 };
-const std::set<QString> kRefusing{"No", "Cancel", "cancel", "cancelButton", "keep", "deny", "back", "no", "dontOpen"};
+const std::set<QString> kRefusing{"No", "Cancel", "cancel", "cancelButton", "keep", "deny", "back", "no", "dontOpen", "close"};  // close: MG-5385 salvage question, Close creates nothing
 
 // The question boxes in one source file, as "file | title | preset | Escape answer".
 QStringList boxesIn(const QString& file, QString text) {
@@ -604,6 +614,7 @@ struct Dialog {
 };
 const Dialog kDialogs[] = {
     {"AiNewSongWindow", "enterInTheNewSongWindow"},
+    {"CliKeptRepliesDialog", "source only: MG-4903 lists kept answers and writes, deletes and sends nothing; no button is the default"},
     {"CliSendPreviewDialog", "enterInTheSendWindow"},
     {"CompositionWizard", "enterInAFieldOfCompose"},
     {"ConnectClaudeDialog", "test_connect_claude_dialog::layoutAndAccessibility"},
@@ -624,11 +635,13 @@ const Dialog kDialogs[] = {
     {"MidiDevicesDialog", "source only: lists MIDI devices"},
     {"PayloadInspectorDialog", "source only: 'Do not send' is preset"},
     {"PrivateMarksDialog", "source only: no button is preset"},
+    {"PromoteDialog", "source only: MG-5379 Cancel is the default button; the two ways to promote take a click or Space"},
     {"ProviderHandoffDialog", "source only: no button is preset, and nothing is sent until a task runs"},
     {"QuickStartWizard", "source only: makes a song folder and stores the choice of a provider; sends nothing"},
     {"RefusedPlanDialog", "source only: checks the typed plan on this computer"},
     {"RegisterPlannerDialog", "source only: applies a proposal to the song; Undo takes it back"},
     {"ResumeChoiceDialog", "resumeChoice"},
+    {"SalvageReportDialog", "source only: MG-5385 shows the report of a salvage that is done; Close only"},
     {"SettingsWindow", "test_settings_window::enterPressesNoButton"},
     {"StartScreenDialog", "source only: opens the page or window that connects an AI; sends nothing"},
     {"StorageDialog", "enterInTheStorageWindow"},

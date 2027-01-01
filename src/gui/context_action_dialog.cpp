@@ -337,12 +337,16 @@ QString ContextActionDialog::storedStatusText(const orch::ContextActionView& vie
                                              : QString();
     if (view.failure.empty())
         return tr("%n candidate(s) stored; they wait in Approvals. The song has not changed.", nullptr, n) + refused;
+    const QString more = view.unstored > 0 ? QLatin1Char(' ') + QString::fromStdString(view.unstoredText()) : QString();
+    if (view.failure == orch::kContextSwitchedOff)  // MG-4844
+        return tr("%1 of %2 alternatives stored; they wait in Approvals. AI was switched off; the rest was not asked for. The song has not changed.")
+                   .arg(n).arg(view.count) + more + refused;
     return tr("%1 of %2 alternatives stored; they wait in Approvals. The rest stopped: %3 after %4 request(s); nothing was sent again. "
               "The song has not changed.")
         .arg(n)
         .arg(view.count)
         .arg(QString::fromStdString(view.failure))
-        .arg(view.requests) + (view.unstored > 0 ? QLatin1Char(' ') + QString::fromStdString(view.unstoredText()) : QString()) + refused;
+        .arg(view.requests) + more + refused;
 }
 
 // MG-4443: the status after Cancel, when an alternative is missing because of it.
@@ -396,7 +400,7 @@ void ContextActionDialog::showElapsed() {
     elapsed_->setText(QStringLiteral("%1:%2").arg(s / 60).arg(s % 60, 2, 10, QLatin1Char('0')));
 }
 
-bool ContextActionDialog::paidRequestRuns() const { return asking_ && !stopped_ && !provider_.mock; }
+bool ContextActionDialog::paidRequestRuns() const { return asking_ && !stopped_ && !(provider_.mockNow ? provider_.mockNow() : provider_.mock); }
 
 void ContextActionDialog::cancelRequest() {
     if (!asking_ || stopped_) return;
@@ -665,7 +669,9 @@ bool ContextActionDialog::createCandidates() {
         status_->setText(tr("Not created: another AI action is asking the model. Wait until it has ended, or cancel it there. Nothing was sent."));
         return sayResult(false);
     }
-    if (takeOverNewModel()) return sayResult(false);
+    // Ruling 621: before the action is recorded the window compares with what the connection was told; a change only the stored
+    // settings know of is refused by the connection after the action is recorded (ctx.model_changed), and shown below.
+    if (takeOverNewModel(false)) return sayResult(false);
     if (QString why; !confirmRights(&why)) {
         status_->setText(tr("Not created: %1. Nothing was sent.").arg(why));
         return sayResult(false);
@@ -676,7 +682,8 @@ bool ContextActionDialog::createCandidates() {
         status_->setText(tr("Not created: %1. Nothing was sent.").arg(why));
         return sayResult(false);
     }
-    if (takeOverNewModel()) return sayResult(false);  // the questions took time
+    if (takeOverNewModel(false)) return sayResult(false);  // the questions took time
+    nameStandIn();
     showProviderName();
     // MG-4443: the model is asked. Before each request the window shows which one it is, unless the person has cancelled.
     startAsking();
@@ -720,11 +727,22 @@ bool ContextActionDialog::sayResult(bool stored) {
     return stored;
 }
 
+// Ruling 620 named the AI from the settings. The press has built the connection, so the record says whether a stand-in answers: a stand-in
+// never counts as a real model. The song must be as it was shown; else create() says what changed.
+void ContextActionDialog::nameStandIn() {
+    if (!provider_.mockNow || provider_.mockNow() == preview_->request.mock) return;
+    ContextActionRequest req = preview_->request;
+    req.mock = !req.mock;
+    SessionService sessions(song_->store());
+    auto p = ContextActionService(*song_, sessions).preview(branch_.toStdString(), req, true);
+    if (p.ok() && p.value().base == preview_->base && p.value().payloadHash == preview_->payloadHash) preview_ = std::move(p).take();
+}
+
 // MG-4844: the person agreed to the model that this window names. When another one is connected now, nothing is sent: the window
 // shows it, and the next press of Create asks it.
-bool ContextActionDialog::takeOverNewModel() {
+bool ContextActionDialog::takeOverNewModel(bool rebind) {
     const QString before = provider_.model;
-    if (!adoptProviderNow()) return false;
+    if (!adoptProviderNow(rebind)) return false;
     const bool ready = refreshPreview();
     if (!provider_.seam) {
         status_->setText(tr("Nothing was sent.") + QLatin1Char(' ') + noProviderStatus() + QLatin1Char(' ') +
@@ -748,9 +766,9 @@ bool ContextActionDialog::takeOverNewModel() {
     return true;
 }
 
-bool ContextActionDialog::adoptProviderNow() {
+bool ContextActionDialog::adoptProviderNow(bool rebind) {
     if (!providerNow_) return false;
-    ContextProviderInfo now = providerNow_();
+    ContextProviderInfo now = providerNow_(rebind);
     const bool same = static_cast<bool>(now.seam) == static_cast<bool>(provider_.seam) && now.profile == provider_.profile && now.model == provider_.model;
     if (same && provider_.seam) {  // MG-5429: the account that this window has named stays the one compared with
         now.seam = provider_.seam;

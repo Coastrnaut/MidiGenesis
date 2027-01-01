@@ -145,7 +145,11 @@ void movedSection() {
         const Answer a = song.studio({"proposals", "accept", id, "--base", reviewed, "--merge-stale"});
         if (swapped) {
             EXPECT(a.code == 7 && a.error() == "ws.proposal.context_stale" && a.out.find(moved_song::kSwapped) != std::string::npos, "it is refused: " + a.text());
-            EXPECT(song.head().revision.id.str() == head && song.versions() == versions && song.events() == events, "nothing is stored");
+            // MG-1260: the refusal itself is recorded (so its spend stays visible); the song has no new version.
+            const auto all = song.store->read().value()->events(100000).value();
+            EXPECT(song.head().revision.id.str() == head && song.versions() == versions && song.events() == events + 1 && !all.empty() &&
+                       all.front().kind == "studio.proposal.refused",
+                   "nothing is stored but the refusal");
         } else {
             EXPECT(a.code == 0 && a.result()["applied"].asBool() && song.notes().tracks.size() == 2, "a name is no reason: " + a.text());
         }

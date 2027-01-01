@@ -2912,6 +2912,7 @@ void TestVerbReplyKept::writeInAnAiSong() {
     QCOMPARE(dumpOf(*s.svc), before);
     QCOMPARE(mainVersions(*s.svc), versions);
     // A second run, then Apply: the main line takes the song as one new version.
+    if (claudeCode) QTest::qWait(1100);  // the send guard takes only a usage reading from a later second than the last send
     QVERIFY2(brief->write(), qPrintable(brief->statusText()));
     QVERIFY2(brief->confirmSend(), qPrintable(brief->statusText() + QStringLiteral(" | ") + QString::fromStdString(route.lastSend())));
     QCOMPARE(route.requests(), 2);
@@ -2943,6 +2944,7 @@ void TestVerbReplyKept::writeAndRepairInAnAiSong() {
     QStringList shown;
     brief->setRepairConfirm([&](const QString& request) {
         shown << request;
+        if (claudeCode) QTest::qWait(1100);  // the send guard takes only a usage reading from a later second than the last send
         return route.next(repair);
     });
     const std::string before = dumpOf(*s.svc);

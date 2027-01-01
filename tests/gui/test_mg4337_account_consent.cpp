@@ -136,10 +136,12 @@ struct Person {
         return out;
     }
     QByteArray consent() const { return consentFiles().size() == 1 ? bytesOf(consentFiles()[0]) : QByteArray(); }
-    // Every record that a request leaves: the calls and the amounts put aside for them.
+    // Every record that a request leaves: the calls and the amounts put aside for them (FR-007: calls, costs and rights; rights are
+    // consent()). The verbs' outcomes.jsonl is not one of them: a refused press writes its one outcome there since MG-4133, with no call.
     QByteArray records() const {
         QStringList files;
-        for (QDirIterator it(s.d.filePath("claude-api"), {"*.jsonl"}, QDir::Files, QDirIterator::Subdirectories); it.hasNext();) files << it.next();
+        for (QDirIterator it(s.d.filePath("claude-api"), {"calls.jsonl", "budget-journal.jsonl"}, QDir::Files, QDirIterator::Subdirectories); it.hasNext();)
+            files << it.next();
         files.sort();
         QByteArray all;
         for (const QString& f : files) all += f.toUtf8() + "\n" + bytesOf(f);

@@ -91,6 +91,12 @@ private:
     std::shared_ptr<SessionOnlyKey> session_;
 };
 
+// MG-5429 (ruling 639): how often this program has replaced or removed the key under this name since it started. In memory only, and
+// nothing of a key is in it. A window that has named the account without reading its key compares the number at the press. A key that is
+// stored again unchanged doesn't count. A change by another program isn't seen here. Any thread.
+std::uint64_t keyChanges(const QString& target);
+void noteKeyChange(const QString& target);  // beside every write or removal that doesn't go through writeClaudeKey
+
 // MG-4060: the one way to write a Claude key to a store. The full shape check comes first; on a refusal the store is not
 // touched, so the old key stays. On success the key is registered for masking and written once, trimmed. A store error
 // keeps its code; its text is masked. The only other write is the connect rollback, which puts the previous value back.

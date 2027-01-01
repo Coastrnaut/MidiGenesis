@@ -338,6 +338,15 @@ GestureResult RollGesture::release(const Scene& scene, const Viewport& vp, std::
         rememberLength(scene, pressNote_, r.edit);
     }
     r.chose = state_ == State::Pressed;  // MG-4079: a click without a drag chooses what is selected there
+    // MG-2888 (ruling 615, later spec; US1 "bars 1 and 2 chosen and note 3 clicked ... seven notes are unchanged"): a click
+    // without a drag on one of several selected notes chooses that note alone. A drag still moves all of them.
+    if (state_ == State::Pressed && selection_.size() > 1) {
+        const auto it = std::find_if(selection_.begin(), selection_.end(), [&](const NoteTarget& t) { return t.noteId == pressNote_; });
+        if (it != selection_.end()) {
+            selection_ = {*it};
+            r.kind = GestureResult::Kind::SelectionChanged;
+        }
+    }
     reset();
     return r;
 }

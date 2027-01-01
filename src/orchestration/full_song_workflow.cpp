@@ -730,6 +730,19 @@ public:
         now_.notAccepted = notAccepted;
         send(failed ? "failed" : deferred == 0 ? "done" : (written + notAccepted == 0 ? "deferred" : "partly deferred"));
     }
+    // MG-3028: a stage that a cancel skips is shown only as not run; it never reads as running.
+    void notRun(std::string name, std::size_t planned) {
+        if (!options_.onStage) return;
+        const int index = started_ ? now_.index + 1 : 1;
+        const int count = now_.count;
+        now_ = StageProgress{};
+        now_.name = std::move(name);
+        now_.index = index;
+        now_.count = count;
+        now_.planned = planned;
+        started_ = clock();
+        end(0, planned, 0);
+    }
 
 private:
     std::int64_t clock() const {
@@ -1217,10 +1230,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     } else if (report.cancelStop || cancel->ask()) {  // MG-3028
         report.critiqueStop = kCancelStopCritique;
         report.critiqueDetail = "the review stage did not run: the compose was cancelled";
-        if (options.critiqueRounds > 0) {
-            progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
-            progress.end(0, static_cast<std::size_t>(options.critiqueRounds), 0);
-        }
+        if (options.critiqueRounds > 0) progress.notRun("review", static_cast<std::size_t>(options.critiqueRounds));
     } else if (report.stop || report.draftMoved) {  // MG-1370, MG-5362: nothing more is asked; the review stage is shown as not run
         if (options.critiqueRounds > 0) {
             progress.start("review", static_cast<std::size_t>(options.critiqueRounds));

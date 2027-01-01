@@ -115,12 +115,28 @@ Run sendOk(const fs::path& dir) {
 Run send(const fs::path& dir) {
     return runWs({"studio", "provider", "send", "--project", q(dir), "--prompt", "hello", "--provider", QString::fromStdString(g_mock), "--json"});
 }
+// The person's "Open to AI" on a restored copy that is closed to AI (MG-4303).
+bool openToAi(const fs::path& dir) {
+    auto s = ws::SqliteWorkspaceStore::open(mg::pathToUtf8(dir / ws::kDatabaseFileName));
+    if (!s.ok()) return false;
+    auto svc = ws::WorkspaceService::open(*s.value());
+    if (!svc.ok()) return false;
+    ws::PrivateMarksChange step;
+    step.openCopy = true;
+    return svc->changePrivateMarks(step, ws::Actor::user()).ok();
+}
 // A copy: no consent, the note, a refused send that names the reason; and the original still has its consent.
 void expectNoConsent(const std::string& way, const fs::path& copy, const std::string& note, const fs::path& original) {
     const auto s = shown(copy);
     EXPECT(!s.first && s.second == note, way + ": the copy shows no consent with note '" + note + "' (got " + (s.first ? "recorded" : "none") +
                                              ", note '" + s.second + "')");
-    const Run r = send(copy);
+    Run r = send(copy);
+    // Ruling 609 (owner decision 499): a restored copy whose original isn't found stays closed to AI until the person opens it; the
+    // refusal names that first. The person's one step opens it, and then the consent rule of this test holds.
+    if (r.code == 7 && errCode(r) == "private.unreadable") {
+        EXPECT(openToAi(copy), way + ": the person opens the restored copy to AI");
+        r = send(copy);
+    }
     EXPECT(r.code == 8 && errCode(r) == "studio.consent.required" && r.out.find(ws::consentNoteSentence(note)) != std::string::npos,
            way + ": a send from the copy is refused with the reason: " + describe(r));
     if (!original.empty()) EXPECT(shown(original).first, way + ": the original keeps its consent");

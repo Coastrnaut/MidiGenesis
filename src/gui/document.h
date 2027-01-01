@@ -656,7 +656,8 @@ private:
     bool commitEdit(const Composition& next, const QString& label, QString* error);
     bool locksAllow(const Composition& next, QString* error);  // MG-3931
     void takeClassic(Composition c, const QString& label);     // legacy mode: `c` is the song now, one undo step
-    SongDamage checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer, bool cancellable = true) const;  // MG-4049
+    SongDamage checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer, bool cancellable = true,
+                             bool leaveFolderAsItIs = false) const;  // MG-4049; MG-2278: a declined recovery writes nothing
     Status recheckAfterUpgrade(WorkspaceLink& link, const ws::OpenObserver& observer);  // MG-4049
     static Status oldDamagedRefusal(const SongDamage& damage);                                    // MG-4049
     Status mayUpgrade(const QString& dir) const;                                                  // MG-5235

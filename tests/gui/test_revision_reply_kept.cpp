@@ -402,7 +402,7 @@ private slots:
         panel->setTask(s->task, "bass, intro, bars 1-4", {"Bass"});
         panel->findChild<QSpinBox*>("variantCount")->setValue(2);
         QVERIFY2(panel->generate(), qPrintable(panel->statusText()));
-        QVERIFY(h->entered.tryAcquire(1, kLimitMs));
+        QVERIFY2(h->entered.tryAcquire(1, kLimitMs), qPrintable(panel->statusText()));
         QElapsedTimer t;
         t.start();
         panel.reset();
@@ -437,8 +437,9 @@ private slots:
         panel->setEngine("mock:claude", "pp_0011223344556677", "mock-model", true, 100, held(h));
         panel->setTask(s->task, "bass, intro, bars 1-4", {"Bass"});
         panel->findChild<QSpinBox*>("variantCount")->setValue(1);
+        panel->findChild<QSpinBox*>("variantMaxRequests")->setValue(1);  // 0 allows no provider request (MG-457)
         QVERIFY2(panel->generate(), qPrintable(panel->statusText()));
-        QVERIFY(h->entered.tryAcquire(1, kLimitMs));
+        QVERIFY2(h->entered.tryAcquire(1, kLimitMs), qPrintable(panel->statusText()));
         std::thread later([h] {
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
             h->go.release();

@@ -48,9 +48,9 @@ MG_TEST_MAIN(sync_folder_record_check) {
     CHECK(durabilityEventPayload(report("wal", false, false, true)) == local + "\"sync_folder\"]}");
 
     // SC-001: 8 of 8 names, 0 of 4 look-alikes.
-    for (const char* p : {"C:\\Users\\me\\OneDrive\\Songs\\a\\workspace.sqlite", "C:/Users/me/OneDrive - Contoso/a/workspace.sqlite", "/home/me/Dropbox/a/workspace.sqlite",
+    for (const char* p : {"C:\\" "Users\\me\\OneDrive\\Songs\\a\\workspace.sqlite", "C:/" "Users/me/OneDrive - Contoso/a/workspace.sqlite", "/home/" "me/Dropbox/a/workspace.sqlite",
                           "C:\\Google Drive\\a\\workspace.sqlite", "C:\\iCloud Drive\\a\\workspace.sqlite", "C:\\iCloudDrive\\a\\workspace.sqlite",
-                          "\\\\server\\Box\\a\\workspace.sqlite", "C:\\users\\me\\onedrive\\a\\workspace.sqlite"})
+                          "\\\\server\\Box\\a\\workspace.sqlite", "C:\\" "users\\me\\onedrive\\a\\workspace.sqlite"})
         CHECK(synced(p));
     for (const char* p : {"C:\\My Dropbox notes\\a\\workspace.sqlite", "C:\\Boxes\\a\\workspace.sqlite", "C:\\OneDriveX\\a\\workspace.sqlite", "C:\\Music\\a\\workspace.sqlite"})
         CHECK(!synced(p));

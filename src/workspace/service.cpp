@@ -157,6 +157,22 @@ Result<std::string> runMarkOf(StoreReader& rd, const BranchRecord& b) {
     return std::string();
 }
 
+// MG-5313: the run mark of the line that a run writes its song on, read before the write. A branch gets it when it is made and keeps it, and a
+// damaged event read inside a write would stop the write, so the paid answer would be lost. One thread, as long as it lives.
+thread_local std::optional<std::pair<std::string, std::string>> runMarkBefore;  // branch id, run
+struct RunMarkRead {
+    RunMarkRead(WorkspaceStore& store, const ChangeRequest& req) {
+        runMarkBefore.reset();
+        if (!req.ownRun) return;
+        auto rd = store.read();
+        if (!rd.ok()) return;
+        const auto b = findBranch(*rd.value(), req.branch);
+        if (!b.ok()) return;
+        if (auto run = runMarkOf(*rd.value(), b.value()); run.ok()) runMarkBefore.emplace(b->id.str(), std::move(run).take());
+    }
+    ~RunMarkRead() { runMarkBefore.reset(); }
+};
+
 // MG-4447: only the person's own run marks a line; a script, an agent, the system or a file import never does.
 Status checkRunMark(const Actor& caller, const std::string& runId) {
     if (caller.kind != ActorKind::User || caller.nonInteractive || caller.fileImport)
@@ -375,6 +391,16 @@ struct WorkspaceService::Prepared {
 };
 
 namespace {
+
+// `work` is one whole write. When it fails at a damaged part of the song file, and the song's own events are damaged, it is done once more with
+// what could be read of them before the write. The failed write has stored nothing.
+template <class Work>
+auto writeWithDamagedEvents(WorkspaceStore& store, const WorkspaceId& workspace, bool onlyOpened, const Work& work) {
+    auto r = work();
+    if (r.ok() || r.error().code != "ws.store.corrupt") return r;
+    const DamagedEventsRead before(store, workspace);
+    return before.damaged() && (before.opened() || !onlyOpened) ? work() : r;
+}
 
 // MG-4303: the proposed score with every private mark it must keep, or nothing when it is right as it is. A role, an assistant
 // or an accepted answer of an AI may neither drop a mark nor change marked music (private.marks_changed, private.part).
@@ -719,7 +745,8 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
     // is the proposal the rule asks for (the main line changes only at the person's Apply).
     bool ownRunsFirstSong = false;
     if (req.ownRun && branch->kind == BranchKind::Draft && branch->forkedFrom && head->id == *branch->forkedFrom) {
-        auto marked = runMarkOf(rd, branch.value());
+        const auto& before = runMarkBefore;
+        auto marked = before && before->first == branch->id.str() ? Result<std::string>(before->second) : runMarkOf(rd, branch.value());
         if (!marked.ok()) return marked.error();
         ownRunsFirstSong = marked.value() == *req.ownRun;
     }
@@ -857,17 +884,20 @@ void WorkspaceService::forgetStoredHere() {
 Result<CommitResult> WorkspaceService::commit(const ChangeRequest& request, const Actor& caller) {
     using R = Result<CommitResult>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
-    auto tx = store_->write();
-    if (!tx.ok()) {
-        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
-        return tx.error();
-    }
-    auto& w = *tx.value();
-    auto c = writeCommit(w, request, caller);
-    if (!c.ok()) return c.error();
-    if (auto s = w.commit(); !s.ok()) return s.error();
-    noteStored(c.value());
-    return c;
+    const RunMarkRead runMark(*store_, request);
+    return writeWithDamagedEvents(*store_, info_.id, false, [&]() -> R {
+        auto tx = store_->write();
+        if (!tx.ok()) {
+            if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+            return tx.error();
+        }
+        auto& w = *tx.value();
+        auto c = writeCommit(w, request, caller);
+        if (!c.ok()) return c.error();
+        if (auto s = w.commit(); !s.ok()) return s.error();
+        noteStored(c.value());
+        return c;
+    });
 }
 
 // MG-342 amendment (owner decision 2026-12-01, "Separate undo steps"): ordered versions in one transaction.
@@ -1076,17 +1106,20 @@ Result<BranchRecord> WorkspaceService::branchAt(std::string name, BranchKind kin
                                                 const std::optional<NamedVersion>& version, const Actor& caller, const std::string& runId) {
     using R = Result<BranchRecord>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
-    auto tx = store_->write();
-    if (!tx.ok()) {
-        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
-        return tx.error();
-    }
-    auto& w = *tx.value();
-    auto rec = writeBranch(w, std::move(name), kind, from, version, caller, runId);
-    if (!rec.ok()) return rec.error();
-    if (auto s = writeMarksThatFollow(w, rec.value(), caller); !s.ok()) return s.error();
-    if (auto s = w.commit(); !s.ok()) return s.error();
-    return rec;
+    // An assistant makes no branch of a closed song whose events are damaged.
+    return writeWithDamagedEvents(*store_, info_.id, caller.kind == ActorKind::Agent, [&]() -> R {
+        auto tx = store_->write();
+        if (!tx.ok()) {
+            if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+            return tx.error();
+        }
+        auto& w = *tx.value();
+        auto rec = writeBranch(w, name, kind, from, version, caller, runId);
+        if (!rec.ok()) return rec.error();
+        if (auto s = writeMarksThatFollow(w, rec.value(), caller); !s.ok()) return s.error();
+        if (auto s = w.commit(); !s.ok()) return s.error();
+        return rec;
+    });
 }
 
 Status WorkspaceService::writeMarksThatFollow(StoreTransaction& w, BranchRecord& branch, const Actor& caller) {
@@ -1121,20 +1154,22 @@ Result<CommitResult> WorkspaceService::commitOnNewBranch(std::string name, Branc
         request.ownRun = step->id;
     }
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
-    auto tx = store_->write();
-    if (!tx.ok()) {
-        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
-        return tx.error();
-    }
-    auto& w = *tx.value();
-    auto rec = writeBranch(w, std::move(name), kind, from, std::nullopt, step ? step->person : caller, step ? step->id : std::string());
-    if (!rec.ok()) return rec.error();
-    request.branch = rec->name;
-    auto c = writeCommit(w, request, caller, StepKind::Change, true);
-    if (!c.ok()) return c.error();  // the transaction is rolled back: neither the branch nor the version is stored
-    if (auto s = w.commit(); !s.ok()) return s.error();
-    noteStored(c.value());
-    return c;
+    return writeWithDamagedEvents(*store_, info_.id, caller.kind == ActorKind::Agent, [&]() -> R {
+        auto tx = store_->write();
+        if (!tx.ok()) {
+            if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+            return tx.error();
+        }
+        auto& w = *tx.value();
+        auto rec = writeBranch(w, name, kind, from, std::nullopt, step ? step->person : caller, step ? step->id : std::string());
+        if (!rec.ok()) return rec.error();
+        request.branch = rec->name;
+        auto c = writeCommit(w, request, caller, StepKind::Change, true);
+        if (!c.ok()) return c.error();  // the transaction is rolled back: neither the branch nor the version is stored
+        if (auto s = w.commit(); !s.ok()) return s.error();
+        noteStored(c.value());
+        return c;
+    });
 }
 
 // MG-4256: as commitOnNewBranch, for a change that is stored as several versions.
@@ -1144,20 +1179,22 @@ Result<std::vector<CommitResult>> WorkspaceService::commitSequenceOnNewBranch(st
     using R = Result<std::vector<CommitResult>>;
     if (requests.empty()) return R::fail("ws.service.sequence", "no change to store");
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
-    auto tx = store_->write();
-    if (!tx.ok()) {
-        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
-        return tx.error();
-    }
-    auto& w = *tx.value();
-    auto rec = writeBranch(w, std::move(name), kind, from, std::nullopt, creator);
-    if (!rec.ok()) return rec.error();
-    for (auto& r : requests) r.branch = rec->name;
-    auto out = writeSequence(w, requests, caller, true);
-    if (!out.ok()) return out.error();  // the transaction is rolled back: neither the branch nor a version is stored
-    if (auto s = w.commit(); !s.ok()) return s.error();
-    noteStored(out->back());
-    return out;
+    return writeWithDamagedEvents(*store_, info_.id, caller.kind == ActorKind::Agent, [&]() -> R {
+        auto tx = store_->write();
+        if (!tx.ok()) {
+            if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+            return tx.error();
+        }
+        auto& w = *tx.value();
+        auto rec = writeBranch(w, name, kind, from, std::nullopt, creator);
+        if (!rec.ok()) return rec.error();
+        for (auto& r : requests) r.branch = rec->name;
+        auto out = writeSequence(w, requests, caller, true);
+        if (!out.ok()) return out.error();  // the transaction is rolled back: neither the branch nor a version is stored
+        if (auto s = w.commit(); !s.ok()) return s.error();
+        noteStored(out->back());
+        return out;
+    });
 }
 
 // The checks and writes of one new branch inside an open write transaction (no store commit).
@@ -1294,6 +1331,15 @@ Result<CheckpointRecord> WorkspaceService::writeCheckpoint(std::string_view bran
         const auto newest = w.draftCheckpoints(b->id, 1);  // an older version left records without a text after it
         if (!newest.ok()) return newest.error();
         if (!newest.value().empty()) rec.draftHash = newest.value().front().draftHash;
+        // MG-5023: a kept draft of an earlier version that holds an access key gives way to [secret] here too. A text that can't be
+        // read is kept by its name, as before (MG-4387).
+        if (rec.draftHash)
+            if (auto text = w.blobs().get(*rec.draftHash, BlobKind::Draft); text.ok())
+                if (std::string clean = checkpointDraftWithoutKeys(text.value()); clean != text.value()) {
+                    auto put = w.writeBlobs().put(BlobKind::Draft, std::move(clean));
+                    if (!put.ok()) return put.error();
+                    rec.draftHash = put->ref.hash;
+                }
     }
     if (auto s = w.insertCheckpoint(rec); !s.ok()) return s.error();
     EventRecord ev{evtId.value(), "checkpoint.created", rec.id.str(),

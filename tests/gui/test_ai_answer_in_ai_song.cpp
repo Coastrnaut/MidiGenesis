@@ -42,6 +42,7 @@
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/orchestration/approval_inbox.h"
 #include "midigenesis/orchestration/parallel_roles.h"
+#include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/variant_jobs.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/session_record.h"
@@ -76,6 +77,9 @@ std::size_t linesOf(StudioDocument& doc) { return doc.workspaceService()->branch
 const Track* bassOf(const Composition& song) {
     for (const auto& t : song.tracks)
         if (t.role == TrackRole::Bass) return &t;
+    // A chart's lanes have no bass role (chart_smf: drums or other): the lane named for the bass that plays.
+    for (const auto& t : song.tracks)
+        if (!t.notes.empty() && t.name.find("bass") != std::string::npos) return &t;
     return nullptr;
 }
 // The AI's notes of the bass in bars 5 and 6.
@@ -350,6 +354,10 @@ void TestAiAnswerInAiSong::session() {
         p.useTools = false;
         p.providerCalls = p.maxSteps = 32;
         p.durationSeconds = 30;
+        // The roles of "Compose with AI": the analysts of the default session may find nothing to change in the plan's song (MG-4378 scenario 5
+        // is about a role that changes something).
+        p.roles = orch::aiSongSessionRoles();
+        p.roles.insert(p.roles.begin(), orch::kLeadComposerRole);
         QVERIFY2(s.startFromBrief(p), qPrintable(s.statusText()));
         QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning(), 120000);
         settle();
@@ -381,6 +389,7 @@ void TestAiAnswerInAiSong::actions() {
     auto* connection = findStudioAiConnection(&w);
     QVERIFY(connection);
     connection->setDetectPorts({int(model.port())});
+    connection->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a model on this computer
     w.setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
     w.show();
     QVERIFY(QTest::qWaitForWindowExposed(&w));
@@ -452,7 +461,9 @@ void TestAiAnswerInAiSong::varyPanel() {
     VariantJobService jobs(song, sessions);
     VariantGenerationPanel panel(jobs);
     std::atomic<int> asked{0};
-    panel.setEngine("claude", "profile", "model", true, 10, [&](const VariantWork& w) -> Result<VariantProduct> {
+    // A provider engine names an opaque provider profile id ('pp_' and 16 lowercase hex digits, task_assignment.cpp), as in
+    // test_variant_generation_panel; "profile" is refused before anything runs (orch.variant.profile).
+    panel.setEngine("claude", "pp_0011223344556677", "model", true, 10, [&](const VariantWork& w) -> Result<VariantProduct> {
         ++asked;
         VariantProduct out;
         out.roleResult = roleResultDocument("stand-in answer", {}, otherNote(score, 1 + w.index));
@@ -462,6 +473,7 @@ void TestAiAnswerInAiSong::varyPanel() {
     panel.setProviderState(VariantGenerationPanel::ProviderState::Available, {});
     panel.setTask(mgtest::taskId(sessions, id.value(), "bass@s02"), "bass, verse, bars 5-12", {QString::fromStdString(bassOf(score)->name)});
     panel.findChild<QSpinBox*>("variantCount")->setValue(3);
+    panel.findChild<QSpinBox*>("variantMaxRequests")->setValue(3);  // the person's request limit: 0 until set, so nothing would be asked
     QVERIFY2(panel.generate(), qPrintable(panel.statusText()));
     QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 20000);
     QCOMPARE(asked.load(), 3);

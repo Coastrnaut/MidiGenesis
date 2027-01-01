@@ -76,6 +76,8 @@ struct ProviderBudget {
     bool storedOnly = false;          // MG-1313: only stored answers; nothing is sent (ToolLoopOptions::storedOnly)
     // MG-4749: sends a single request and records its answer, or returns the recorded one (sendRecorded). Null: send it directly.
     std::function<ai::StructuredResponse(ai::ModelProvider&, const ai::StructuredRequest&, const ProviderBudget&)> sendSingle;
+    // MG-1313: the role's own saved output limit (0: none). When set, maxOutputTokens holds it and replaces a step's default.
+    int roleOutputLimit = 0;
 };
 
 class RoleToolSession;  // MG-611, orchestration/role_tool_session.h

@@ -2,6 +2,7 @@
 #include "midigenesis/qt/credentials.h"
 
 #include <QByteArray>
+#include <QMap>
 #include <QSettings>
 #include <QtGlobal>
 #include <string>
@@ -61,10 +62,30 @@ Result<QString> validateClaudeApiKey(const QString& raw) {
     return key;
 }
 
+namespace {
+std::mutex keyChangesLock;
+QMap<QString, std::uint64_t>& keyChangeCounts() {
+    static QMap<QString, std::uint64_t> counts;
+    return counts;
+}
+}  // namespace
+
+std::uint64_t keyChanges(const QString& target) {
+    const std::lock_guard lock(keyChangesLock);
+    return keyChangeCounts().value(target);
+}
+
+void noteKeyChange(const QString& target) {
+    const std::lock_guard lock(keyChangesLock);
+    ++keyChangeCounts()[target];
+}
+
 Result<bool> writeClaudeKey(CredentialStore& store, const QString& target, const QString& key) {
     auto v = validateClaudeApiKey(key);
     if (!v) return Result<bool>::fail(v.error().code, v.error().message);
     mg::ai::registerSessionSecret(v.value().toStdString());
+    // Counted before the write: whoever reads the new key after it also sees the new number.
+    if (const auto before = store.read(target); !before || before->trimmed() != v.value()) noteKeyChange(target);
     auto w = store.write(target, v.value());
     if (!w) return Result<bool>::fail(w.error().code, redactSecrets(QString::fromStdString(w.error().message), {v.value()}).toStdString());
     return true;
@@ -83,6 +104,7 @@ std::optional<QString> SessionOnlyKey::held() const {
 bool SessionOnlyKey::forget() {
     const std::lock_guard lock(m_);
     const bool had = !key_.isEmpty();
+    if (had) noteKeyChange(QString::fromLatin1(kClaudeCredentialTarget));
     key_.fill(QChar(0));
     key_.clear();
     return had;
@@ -109,6 +131,7 @@ Result<bool> SessionOnlyKey::keep(const QString& key) {
     if (auto r = setRecord(true); !r.ok()) return r;
     mg::ai::registerSessionSecret(v.value().toStdString());
     (void)forget();
+    noteKeyChange(QString::fromLatin1(kClaudeCredentialTarget));
     const std::lock_guard lock(m_);
     key_ = QString(v.value().constData(), v.value().size());
     ++kept_;

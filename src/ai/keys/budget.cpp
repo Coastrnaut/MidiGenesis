@@ -34,7 +34,7 @@ std::string seconds(std::int64_t ms) { return std::to_string((ms + 999) / 1000) 
 // ---------------- prices ----------------
 Result<bool> PriceTable::set(ModelPrice p) {
     if (p.model.empty()) return Result<bool>::fail("budget.price_invalid", "a price needs the exact model id it applies to");
-    if (!validPrice(p.inputPerMTok) || !validPrice(p.outputPerMTok) || !validPrice(p.cacheWritePerMTok) || !validPrice(p.cacheReadPerMTok))
+    if (!validPrice(p.inputPerMTok) || !validPrice(p.outputPerMTok) || !validPrice(p.cacheWritePerMTok) || !validPrice(p.cacheReadPerMTok) || p.maxPromptTokens < 0)
         return Result<bool>::fail("budget.price_invalid", "prices must be finite numbers >= 0 per million tokens");
     prices_[p.model] = std::move(p);
     return true;
@@ -52,9 +52,10 @@ bool datedName(const std::string& served, const std::string& asked) {
     return !asked.empty() && served.size() == asked.size() + 9 && served.compare(0, asked.size(), asked) == 0 && served[asked.size()] == '-' &&
            std::all_of(served.end() - 8, served.end(), [](char c) { return c >= '0' && c <= '9'; });
 }
-bool aboveHaikuLimit(const TokenUsage& u, const std::string& model) {  // MG-4842; also under its dated name
-    const std::string haiku = "claude-haiku-5-5";
-    return (model == haiku || datedName(model, haiku)) && u.inputTokens + u.cacheCreationInputTokens + u.cacheReadInputTokens > kHaikuPromptLimit;
+// MG-4842 (ruling 610): the limit is the one of the model's own price row; no model id is written here (MG-5239).
+bool aboveStoredLimit(const TokenUsage& u, const PriceTable& prices, const std::string& model) {
+    const auto p = prices.find(model);
+    return p && p->maxPromptTokens > 0 && u.inputTokens + u.cacheCreationInputTokens + u.cacheReadInputTokens > p->maxPromptTokens;
 }
 
 CostEstimate costAtStoredPrice(const TokenUsage& u, const PriceTable& prices, const std::string& model) {
@@ -92,14 +93,14 @@ CostEstimate costAtStoredPrice(const TokenUsage& u, const PriceTable& prices, co
 }  // namespace
 
 CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const std::string& model) {
-    const auto price = aboveHaikuLimit(u, model) ? prices.find(model) : std::nullopt;
+    const auto price = aboveStoredLimit(u, prices, model) ? prices.find(model) : std::nullopt;
     if (price) return {false, 0, price->currency, kLongPromptReason};
     return costAtStoredPrice(u, prices, model);
 }
 
 CostEstimate bookedCostOf(const TokenUsage& u, const PriceTable& prices, const std::string& model) {
     CostEstimate c = costAtStoredPrice(u, prices, model);
-    if (c.known && aboveHaikuLimit(u, model)) {
+    if (c.known && aboveStoredLimit(u, prices, model)) {
         c.amount *= 5;
         c.reason = kLongPromptReason;
     }

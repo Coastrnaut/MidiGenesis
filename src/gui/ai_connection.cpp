@@ -433,6 +433,8 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
     o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
     o.entry = entry;
     if (r.kind == mg::ai::ProviderKind::Claude) {
+        const std::uint64_t changes = qt::keyChanges(QString::fromLatin1(qt::kClaudeCredentialTarget));
+        noKey_.reset();
         if (const auto k = qt::readClaudeKey(*store_, QString::fromLatin1(qt::kClaudeCredentialTarget));
             !k.ok() && (!accounts || accounts->credentialManagerChosen())) {
             r.unavailable = k.error().code == "cred.none"
@@ -440,6 +442,7 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
                             : qt::keyErrorIsItsOwnSentence(k.error().code)  // MG-4855: a key may well be stored; MG-1302: not confirmed
                                 ? QString::fromStdString(k.error().message)
                                 : tr("the stored value is not a usable Claude key (%1); connect Claude again").arg(QString::fromStdString(k.error().message));
+            noKey_ = NoKey{changes, r.unavailable};
             return r;
         }
         const qt::CredentialSource stored = qt::makeCredentialSource(store_, {});
@@ -840,7 +843,7 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         if (!self) return Status::fail(orch::kContextCancelled, "the window was closed");
         if (Status st = account.still(); !st.ok()) return st;
         if (self->providerSettings().provider == qt::ProviderChoice::Offline)
-            return Status::fail("ctx.provider_unavailable", "AI was switched off; the rest was not asked for");
+            return Status::fail(orch::kContextSwitchedOff, "AI was switched off; the rest was not asked for");
         return call.stillAllowed ? call.stillAllowed() : okStatus();
     };
     for (int i = 0; i < n; ++i) {
@@ -900,19 +903,22 @@ void StudioAiConnection::bindContextActions(ContextAiActions* actions) {
     actions_ = actions;
     boundTo_ = storedChoiceKey();
     if (!actions_) return;
-    const Route r = peek(qt::ProviderEntryPoint::StudioComposeClaude);
+    // Ruling 620: named from the stored settings only; the connection is built by the press (contextReply -> route()).
+    Route r = describe();
+    if (chain_ && r.unavailable.isEmpty() && chainRoute_.profileId == r.profileId && chainRoute_.model == r.model) r.mock = chainRoute_.mock;
     QPointer<StudioAiConnection> self(this);
     const auto bindAgain = [self] {  // MG-4844
         if (self && self->actions_) self->bindContextActions(self->actions_);
     };
     // MG-4281: with a chosen account that cannot be used the AI stays offered, so the action itself says why (and works again
     // once the key file is loaded).
-    if (!r.provider && (r.kind != mg::ai::ProviderKind::Claude || accountProblem().isEmpty())) {
+    if (!r.unavailable.isEmpty() && (r.kind != mg::ai::ProviderKind::Claude || accountProblem().isEmpty())) {
         actions_->setProviderSeam({}, {}, {}, false, r.unavailable);  // the offline engine is offered; MG-4165: with the reason
         actions_->setRouteWords({}, {}, bindAgain);
         return;
     }
-    const auto shown = std::make_shared<AccountInUse>(accountOf(r));
+    const ModelManager* accounts = window_ ? window_->models() : nullptr;
+    const auto shown = std::make_shared<AccountInUse>(r.kind == mg::ai::ProviderKind::Claude && accounts ? accounts->accountNamedOnly() : AccountInUse());
     actions_->setProviderSeam(
         [self, shown](const orch::ContextProviderCall& c) -> Result<orch::ContextProviderReply> {
             if (!self) return Error{"ctx.provider_unavailable", "the studio window is closing"};
@@ -920,7 +926,14 @@ void StudioAiConnection::bindContextActions(ContextAiActions* actions) {
         },
         r.profileId, r.model, r.mock);  // MG-4048: the profile id the request validation accepts (was the consent name)
     // Ruling 317: these actions use the stored connection also when Claude Code is chosen for the AI verbs (MG-4926).
-    actions_->setRouteWords(goesTo(r), chosenVerbRoute() == "cli" ? tr("Claude Code isn't used for this action.") : QString(), bindAgain, shown);
+    const auto mockNow = [self, profileId = r.profileId, model = r.model, mock = r.mock] {  // ruling 620: known once the press built it
+        if (!self) return mock;
+        const auto built = [&] { return self->chain_ && self->chainRoute_.profileId == profileId && self->chainRoute_.model == model; };
+        if (!built()) (void)self->peek(qt::ProviderEntryPoint::StudioComposeClaude);  // asked by a press only
+        return built() ? self->chainRoute_.mock : mock;
+    };
+    actions_->setRouteWords(goesTo(r), chosenVerbRoute() == "cli" ? tr("Claude Code isn't used for this action.") : QString(), bindAgain, shown,
+                            mockNow);
 }
 
 QString recipientWords(bool claude, const QString& address, const QString& model, bool mayCharge) {
@@ -931,7 +944,11 @@ QString recipientWords(bool claude, const QString& address, const QString& model
 }
 
 QString StudioAiConnection::whoGets(const Route& r) const {
-    return recipientWords(r.kind == mg::ai::ProviderKind::Claude, providerSettings().localEndpoint, r.model, r.provider && mg::ai::mayCharge(*r.provider));
+    const QString endpoint = providerSettings().localEndpoint;
+    const bool claude = r.kind == mg::ai::ProviderKind::Claude;
+    // Ruling 620: a route named from the settings has no provider; a Claude or another computer's server may charge.
+    const bool charges = r.provider ? mg::ai::mayCharge(*r.provider) : !r.mock && (claude || !qt::endpointIsLoopback(endpoint));
+    return recipientWords(claude, endpoint, r.model, charges);
 }
 
 QString StudioAiConnection::goesTo(const Route& r) const { return tr("Goes to: %1").arg(whoGets(r)); }
@@ -941,10 +958,42 @@ AccountInUse StudioAiConnection::accountOf(const Route& r) const {
     return r.kind == mg::ai::ProviderKind::Claude && accounts ? accounts->accountInUse() : AccountInUse();
 }
 
+StudioAiConnection::Route StudioAiConnection::describe() const {
+    Route r;
+    const qt::ProviderSettings ps = providerSettings();
+    if (ps.provider == qt::ProviderChoice::Offline) {
+        r.unavailable = tr("no AI model is connected; choose Compose with AI on the start screen or File > Connect AI... to connect one");
+        return r;
+    }
+    r.kind = ps.provider == qt::ProviderChoice::Claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible;
+    r.model = r.kind == mg::ai::ProviderKind::Claude ? ps.claudeModel : ps.localModel;
+    r.profile = qt::consentRequestFor(ps).providerName;
+    if (auto id = qt::profileFromSettings(ps); id.ok()) r.profileId = QString::fromStdString(id.value().id);
+    const ModelManager* accounts = window_ ? window_->models() : nullptr;
+    if (!window_) r.unavailable = tr("the studio window is closing");
+    else if (!qt::validateModelId(r.model).ok()) r.unavailable = tr("no model is selected for %1").arg(kindLabel(r.kind));
+    else if (const QString held = qt::savedModelHold(ps); !held.isEmpty()) r.unavailable = held;
+    else if (r.kind == mg::ai::ProviderKind::Claude && accounts) {
+        r.unavailable = accounts->claudeGateReason();  // the settings only
+        if (r.unavailable.isEmpty() && !accounts->credentialManagerChosen()) r.unavailable = accountProblem();  // the key file, in memory
+    } else if (r.kind != mg::ai::ProviderKind::Claude) {
+        const qt::NetworkSettings net = qt::loadNetworkSettings(*openSettings(settingsFile_));
+        if (net.mode == qt::NetworkMode::Offline)
+            r.unavailable = net.modeLost ? qt::networkModeLostText() : tr("networking is off (offline mode); choose Local only in the Models panel");
+    }
+    return r;
+}
+
 AiSongFlow::NamedAi StudioAiConnection::namedNow() {
-    const Route r = peek(qt::ProviderEntryPoint::StudioComposeClaude);
-    if (!r.provider) return {QString(), QString(), r.unavailable, {}};
-    return {r.profileId + QLatin1Char('|') + r.model, goesTo(r), {}, whoGets(r), accountOf(r)};
+    const Route r = describe();  // ruling 620: nothing is built or looked up to name it
+    if (!r.unavailable.isEmpty()) return {QString(), QString(), r.unavailable, {}};
+    const ModelManager* accounts = window_ ? window_->models() : nullptr;
+    // Ruling 639: the last press found no usable key. The page says so before anything runs offline; the next press looks again.
+    if (r.kind == mg::ai::ProviderKind::Claude && accounts && accounts->credentialManagerChosen() && noKey_ &&
+        noKey_->changes == qt::keyChanges(QString::fromLatin1(qt::kClaudeCredentialTarget)))
+        return {QString(), QString(), noKey_->why, {}};
+    return {r.profileId + QLatin1Char('|') + r.model, goesTo(r), {}, whoGets(r),
+            r.kind == mg::ai::ProviderKind::Claude && accounts ? accounts->accountNamedOnly() : AccountInUse()};
 }
 
 QString StudioAiConnection::storedChoiceKey() const {

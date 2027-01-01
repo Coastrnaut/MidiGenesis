@@ -296,7 +296,7 @@ int modeTogether(const fs::path& fixture, const fs::path& scratch) {
     added["five"] = five.result();
     // MG-5023: a plan file with an access key makes no song version and no track.
     const fs::path keyed = scratch / "keyed.mgl";
-    std::ofstream(keyed, std::ios::binary) << readFile(fixture / "four.mgl") << "\n# sk-ant-fake0123456789\n";
+    std::ofstream(keyed, std::ios::binary) << readFile(fixture / "four.mgl") << "\n// sk-ant-fake0123456789\n";  // an MGL comment line
     const auto before = p.head();
     auto six = p.run({"album", "add-track", "--mgl", keyed.generic_string(), "--id", "six"});
     const auto after = p.head();

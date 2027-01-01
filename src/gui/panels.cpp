@@ -1316,6 +1316,7 @@ void ModelManager::removeApiKey() {
         refreshProvider();
         return;
     }
+    qt::noteKeyChange(credentialTarget_);
     const auto removed = store_->remove(credentialTarget_);
     const bool left = store_->read(credentialTarget_).has_value();
     applyKeySelection();
@@ -1491,23 +1492,33 @@ std::function<mg::ai::PayingAccount()> ModelManager::chosenAccount(qt::Credentia
     };
 }
 
-AccountInUse ModelManager::accountInUse() const {
-    return {chosenAccount(qt::makeCredentialSource(store_, {credentialTarget_, false})), [self = QPointer<const ModelManager>(this)](const QString& question) {
-                if (!self) return false;
-                if (self->accountAsk_) return self->accountAsk_(question);
-                QMessageBox box(QMessageBox::Question, tr("Another Claude account"), question, QMessageBox::Yes | QMessageBox::No, self->window());
-                box.setAccessibleName(tr("Question about the Claude account that pays"));
-                box.setTextFormat(Qt::PlainText);
-                box.setDefaultButton(QMessageBox::No);
-                box.setEscapeButton(QMessageBox::No);
-                return box.exec() == QMessageBox::Yes;
-            },
-            [pool = pool_, stored = qt::makeCredentialSource(store_, {credentialTarget_, false})](const std::string& mark) {
-                if (const std::string name = pool->nameOf(mark); !name.empty()) return QString::fromStdString(name);
-                const auto key = stored();
-                return key && mg::ai::sameAccount(mark, {storedKeyName().toStdString(), key->trimmed().toStdString()}) ? storedKeyName() : QString();
-            }};
+AccountInUse ModelManager::makeAccount(bool namedOnly) const {
+    AccountInUse::Read read = chosenAccount(qt::makeCredentialSource(store_, {credentialTarget_, false}));
+    AccountInUse::Ask ask = [self = QPointer<const ModelManager>(this)](const QString& question) {
+        if (!self) return false;
+        if (self->accountAsk_) return self->accountAsk_(question);
+        QMessageBox box(QMessageBox::Question, tr("Another Claude account"), question, QMessageBox::Yes | QMessageBox::No, self->window());
+        box.setAccessibleName(tr("Question about the Claude account that pays"));
+        box.setTextFormat(Qt::PlainText);
+        box.setDefaultButton(QMessageBox::No);
+        box.setEscapeButton(QMessageBox::No);
+        return box.exec() == QMessageBox::Yes;
+    };
+    AccountInUse::NameOf nameOf = [pool = pool_, stored = qt::makeCredentialSource(store_, {credentialTarget_, false})](const std::string& mark) {
+        if (const std::string name = pool->nameOf(mark); !name.empty()) return QString::fromStdString(name);
+        const auto key = stored();
+        return key && mg::ai::sameAccount(mark, {storedKeyName().toStdString(), key->trimmed().toStdString()}) ? storedKeyName() : QString();
+    };
+    if (namedOnly)
+        return AccountInUse::namedOnly(std::move(read), std::move(ask), std::move(nameOf), storedKeyName().toStdString(),
+                                       [target = credentialTarget_] { return qt::keyChanges(target); });
+    return {std::move(read), std::move(ask), std::move(nameOf)};
 }
+
+AccountInUse ModelManager::accountInUse() const { return makeAccount(false); }
+
+// Ruling 620: the key file's accounts are in memory, so only the Credential Manager key waits for the press.
+AccountInUse ModelManager::accountNamedOnly() const { return makeAccount(credentialManagerChosen()); }
 
 bool ModelManager::reloadKeyFile() {
     keyFileIssues_.clear();

@@ -149,7 +149,8 @@ void rejectMode() {
     const Answer none = s.studio({"proposals", "reject", same.id});
     const std::string noneFault = fault(none.result()["note_difference"], "reject", false, same.base, same.id, listsOf(base, base));
     EXPECT(none.code == 0 && noneFault.empty(), "a proposal without a changed note has three empty lists: " + noneFault);
-    EXPECT(s.versions() == versions && s.events() == events + 2, "the song has no new version, only the two decisions");
+    // MG-4888: each rejection also writes the window's record of the rejected candidate, so two decisions are four records.
+    EXPECT(s.versions() == versions && s.events() == events + 4, "the song has no new version, only the two decisions");
     EXPECT(s.studio({"proposals", "reject", changed.id}).text().find("studio.proposals.not_staged") != std::string::npos, "a second rejection is refused as before");
 }
 

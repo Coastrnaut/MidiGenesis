@@ -1632,7 +1632,8 @@ void TestComposerSession::roleWithLittleBudgetAnswersWithoutTools() { littleBudg
 
 // MG-4950 (backlog.mg_4950.ac01): the first tool round reports 6500 of the 8192 tokens, so more than one turn (1024) and less
 // than two are left: the next request asks for the answer, without tools and with a whole turn as its limit.
-void TestComposerSession::roleWithOneTurnLeftAnswersWithoutTools() { littleBudget(6500, 1024, 1024); }
+// MG-4950: the music theorist's allowance is 400 tokens (theorist.cpp); 692 left is one allowance but not two.
+void TestComposerSession::roleWithOneTurnLeftAnswersWithoutTools() { littleBudget(7500, 400, 400); }
 
 void TestComposerSession::littleBudget(std::int64_t firstRoundTokens, int leastLimit, int mostLimit) {
     QTemporaryDir dir;

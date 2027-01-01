@@ -97,6 +97,7 @@ struct StudioDocument::WorkspaceLink {
     std::unique_ptr<ws::ProjectLock> lock;  // null when opened read-only (another instance holds it)
     std::unique_ptr<ws::SqliteWorkspaceStore> store;
     std::string dbPath;  // MG-611: the database file, for stores opened on other threads (one store per thread)
+    bool leaveFolderAsItIs = false;  // MG-2278 (FR-002): a declined recovery; no read-only open leaves helper files in the folder
     std::optional<ws::WorkspaceService> service;
     std::optional<ws::DocumentBridge> bridge;
     std::optional<ws::RevisionId> mainSeen;    // MG-5308: while another branch is shown
@@ -1383,9 +1384,11 @@ StudioDocument::WorkerStoreFactory StudioDocument::workerStoreFactory(int waitMs
 StudioDocument::WorkerStoreFactory StudioDocument::readStoreFactory() const {
     if (!ws_ || ws_->dbPath.empty()) return {};
     const std::string db = ws_->dbPath;
-    return [db]() -> Result<std::unique_ptr<ws::WorkspaceStore>> {
+    const bool leave = ws_->leaveFolderAsItIs;
+    return [db, leave]() -> Result<std::unique_ptr<ws::WorkspaceStore>> {
         ws::SqliteOptions o;
         o.readOnly = true;  // never modifies the file
+        o.leaveFolderAsItIs = leave;  // MG-2278
         auto s = ws::SqliteWorkspaceStore::open(db, o);
         if (!s.ok()) return s.error();
         return std::unique_ptr<ws::WorkspaceStore>(std::move(s).take());
@@ -2117,14 +2120,15 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     if (!attempt.ok()) return attempt.error();
     link->lock = std::move(attempt.value().lock);
     if (forceReadOnly && link->lock) {  // MG-346: the person chose to look without writing
-        link->lock->release();
+        (void)link->lock->releaseAsFound();  // MG-2278 (FR-002): the session marker keeps its bytes
         link->lock.reset();
     }
+    link->leaveFolderAsItIs = forceReadOnly;
     // MG-4049: the song file's integrity report, before anything is stored; damage opens the song read-only. An old
     // file that is damaged cannot be shown read-only (that needs the upgrade): it is refused, neither upgraded nor changed.
     // The check is part of the database phase, reported once before it (MG-550: each phase once, in order).
     if (!proceed(ws::OpenPhase::Database)) return cancelled;  // the link releases the lock
-    damage_ = checkSongFile((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), observer);
+    damage_ = checkSongFile((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), observer, true, forceReadOnly);
     if (damage_.unreadable) return *damage_.unreadable;  // MG-4909
     if (damage_.cancelRequested) return cancelled;  // Cancel during the check: nothing was stored (the link releases the lock)
     if (!damage_.problems.isEmpty() && damage_.beforeUpgrade) return oldDamagedRefusal(damage_);
@@ -2137,6 +2141,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         if (auto song = requireSongIn(dir); !song.ok()) return song;
     ws::SqliteOptions opt;
     opt.readOnly = link->lock == nullptr;  // another instance holds the project: read-only second opener (MG-325)
+    opt.leaveFolderAsItIs = forceReadOnly && opt.readOnly;  // MG-2278 (FR-002): a declined recovery writes nothing in the song folder
     // MG-5235: every way to open a song in the studio comes through here; nothing has written to the song file yet.
     if (damage_.olderVersion > 0 && !opt.readOnly)
         if (auto st = mayUpgrade(dir); !st.ok()) return st;  // the link releases the lock
@@ -2229,7 +2234,11 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
                     else recoveryExportNote_ = rescueText(*link->service, scan_->head.revision.id);  // MG-1624
                 }
                 auto keep = scan_;
-                link.reset();  // nothing was written; the lock is released before the read-only open
+                // nothing was written; the lock is released before the read-only open. MG-2278 (FR-002): after the song file is
+                // closed, the lock file gets back the bytes it had, so the session marker stays as the declined session left it.
+                auto held = std::move(link->lock);
+                link.reset();
+                if (held) (void)held->releaseAsFound();
                 auto st = attachImpl(dir, title, true, false, observer);
                 scan_ = keep;
                 return st;
@@ -2376,7 +2385,7 @@ void StudioDocument::setSongCheckHoldForTest(std::function<void()> hold) {
 }
 
 StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer,
-                                                         bool cancellable) const {
+                                                         bool cancellable, bool leaveFolderAsItIs) const {
     SongDamage out;
     if (!QFileInfo::exists(QString::fromStdString(dbPath))) {
         out.checkRan = true;
@@ -2394,13 +2403,14 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
     };
     const auto windowThread = std::this_thread::get_id();
     const std::function<void()> hold = songCheckHold();
-    auto task = std::async(std::launch::async, [dbPath, windowThread, hold]() {
+    auto task = std::async(std::launch::async, [dbPath, windowThread, hold, leaveFolderAsItIs]() {
         Report r;
         r.offThread = std::this_thread::get_id() != windowThread;
         if (hold) hold();
         ws::SqliteOptions ro;
         ro.readOnly = true;
         ro.integrityCheckOnly = true;  // an old or empty file is checked as it is; the real open upgrades it
+        ro.leaveFolderAsItIs = leaveFolderAsItIs;  // MG-2278
         auto store = ws::openSongFile(dbPath, ro);  // MG-4859
         if (!store.ok()) {
             if (ws::songFileNotReadable(store.error().code)) r.notReadable = store.error();

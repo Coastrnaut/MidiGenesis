@@ -367,7 +367,11 @@ struct Studio {
         } else if (way == "compose") {
             if (const auto c = conn->songConnection(); c.provider) (void)c.provider->send(smallRequest());
         } else {
-            (void)conn->contextReply(partCall());
+            orch::ContextProviderCall call = partCall();  // MG-4844: for the model that the window names, as its action window does
+            const auto named = conn->peek(qt::ProviderEntryPoint::StudioComposeClaude);
+            call.providerProfile = named.profileId.toStdString();
+            call.model = named.model.toStdString();
+            (void)conn->contextReply(call);
         }
         return claude->calls == before + 1;
     }
@@ -1029,7 +1033,7 @@ void TestMg4353Revoke::openBatchStaysReachable() {
     const QString done = b.press(name.constData());
     QCOMPARE(b.asked, 2);
     QVERIFY(b.server.connections > connections);
-    QVERIFY2(done.contains(button == "studioBatchCollect" ? "\"OK\"" : "Answered: status-check"), qPrintable(done));
+    QVERIFY2(done.contains("\"OK\"") && (button == "studioBatchCollect" || done.contains("had ended before the stop")), qPrintable(done));  // MG-4316: the state says ended
     QVERIFY(!b.studio->costText().contains("An open batch"));
 }
 

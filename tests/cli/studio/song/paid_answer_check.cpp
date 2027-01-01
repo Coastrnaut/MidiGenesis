@@ -151,12 +151,14 @@ struct Project {
     std::shared_ptr<FaultStore> store;
 };
 std::map<std::string, Project> g_projects;
+std::map<std::string, std::string> g_dryTwins;  // project -> the song a --dry-run of it gets (the program gives it a scratch copy)
 
 st::Host testHost() {
     st::Host h;
     h.program = "mg4363_paid_answer_check";
-    h.openProject = [](const std::string& dir, bool, bool) -> mg::Result<st::ProjectAccess> {
-        auto k = g_projects.find(dir);
+    h.openProject = [](const std::string& dir, bool, bool dryRun) -> mg::Result<st::ProjectAccess> {
+        const auto twin = dryRun ? g_dryTwins.find(dir) : g_dryTwins.end();
+        auto k = g_projects.find(twin == g_dryTwins.end() ? dir : twin->second);
         if (k == g_projects.end()) return mg::Error{"ws.cli.not_found", "no such test project"};
         st::ProjectAccess a;
         a.store = k->second.store;
@@ -235,10 +237,11 @@ std::string mockScript(const std::string& name, const std::vector<std::string>& 
     return "mock:" + writeFile(name + ".mock.json", d.dump());
 }
 
+std::string g_maxRequests = "10";  // of the budget session "studio"; a session keeps its limits once it is open (MG-685)
 void consentAndBudget(const std::string& name) {
     auto c = run({"consent", "record", "--project", name, "--scope", "mock", "--i-agree"});
     EXPECT(c.code == 0, "consent: " + describe(c));
-    auto b = run({"budget", "set", "--project", name, "--session", "studio", "--max-requests", "10"});
+    auto b = run({"budget", "set", "--project", name, "--session", "studio", "--max-requests", g_maxRequests});
     EXPECT(b.code == 0, "budget: " + describe(b));
 }
 
@@ -1085,6 +1088,9 @@ void takenUpMode() {
     {  // A dry run shows the same (the program gives it a scratch copy of the song; here it has a song of its own).
         const std::string name = "taken-dry";
         const auto w = waitingSong(name);
+        const auto copy = waitingSong(name + "-copy");  // its scratch copy: the same song, made the same way
+        EXPECT(copy.id == w.id, name + ": the copy waits with the same request");
+        g_dryTwins[name] = name + "-copy";
         const auto dry = run(again(name, "plan", {"--dry-run"}));
         EXPECT(dry.env["dry_run"].asBool(), name + ": a dry run: " + dry.out);
         expectTakenUp(dry, name, w.id, 1, true);
@@ -1179,9 +1185,9 @@ void secondPaymentMode() {
     for (const NoPlan& c : {NoPlan{"budget", "", "failed"}, NoPlan{"prose", "", "failed"}, NoPlan{"refused", "", "refused"},
                             NoPlan{"uncertain", "uncertain_delivery", "its outcome is unknown"}}) {
         const std::string name = std::string("second-") + c.name;
+        if (std::string(c.name) == "budget") g_maxRequests = "1";  // the request of the waiting plan is the only one: no request is left
         const auto w = waitingSong(name);
-        if (std::string(c.name) == "budget")
-            EXPECT(run({"budget", "set", "--project", name, "--session", "studio", "--max-requests", "1"}).code == 0, name + ": no request is left");
+        g_maxRequests = "10";
         const std::string answer = std::string(c.name) == "prose"     ? std::string("a song in words")
                                    : std::string(c.name) == "refused" ? std::string(R"({"mgl":"MG4416 this is not a plan"})")
                                                                       : otherPlan();

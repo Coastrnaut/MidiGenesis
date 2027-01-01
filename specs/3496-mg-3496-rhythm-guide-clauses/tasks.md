@@ -19,15 +19,15 @@
 
 ## Phase 3: research's sentences of 2026-12-25 (built 2026-12-31 on feat/night-group-4)
 
-- [ ] T010 [US3] Part `lag` of tests/core_standalone/rhythm_guide_clauses_check.cpp: the three cases of FR-005, a bass before the kick, straight
+- [x] T010 [US3] Part `lag` of tests/core_standalone/rhythm_guide_clauses_check.cpp: the three cases of FR-005, a bass before the kick, straight
   sixteenths, no kick. Wrong programs they catch: only half of the bass notes counted (eighth-note bass: none); ms taken at the first
   kick alone (25.0 instead of 25.0 to 50.0); ticks only (30 ms over two tempos: none); a bass before the kick called no lag.
-- [ ] T011 [US3] Part `regions`: a region with one locked eighth and one with all locked. Wrong program they catch: "nothing to swing" for a
+- [x] T011 [US3] Part `regions`: a region with one locked eighth and one with all locked. Wrong program they catch: "nothing to swing" for a
   region that is locked.
-- [ ] T012 [US2] tests/cli/beat_feel.cmake: `bass-lag` on an eighth-note bass 24 ticks late and on one before the kick (the words a person
+- [x] T012 [US2] tests/cli/beat_feel.cmake: `bass-lag` on an eighth-note bass 24 ticks late and on one before the kick (the words a person
   sees); the drum part with and without `--bass-budget` is the same.
-- [ ] T013 `measureBassLag` and `swingRegions` in src/generators/textures/rhythm_guide.cpp, the lines in src/cli/main.cpp.
-- [ ] T014 Run the feature regex in a build. No golden changes (beat_feel.cmake reads the lines by their start); lists to renew: one row for the new
+- [x] T013 `measureBassLag` and `swingRegions` in src/generators/textures/rhythm_guide.cpp, the lines in src/cli/main.cpp.
+- [x] T014 Run the feature regex in a build. No golden changes (beat_feel.cmake reads the lines by their start); lists to renew: one row for the new
   sort in tests/core_standalone/order_sites.tsv (done).
 
 T010 to T013 are in the code; no gate has run them yet, and they stay open until an outside reader has read them.

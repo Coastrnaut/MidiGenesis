@@ -252,7 +252,7 @@ const Row kRows[] = {
      "shadowed for text input: the JSON parser refuses invalid UTF-8 and unpaired surrogates first (mgl.schema.json_parse)"},
     {"mgl.schema.enum", 'e', 'a', "", ""},
     {"mgl.schema.identifier", 'e', 'a', "", ""},
-    {"mgl.schema.json_parse", 'e', 'n', "", ""},
+    {"mgl.schema.json_parse", 'e', 'a', "", ""},  // MG-4674: readPlanJson always gives the hint
     {"mgl.schema.missing_field", 'e', 'n', "", ""},
     {"mgl.schema.missing_version", 'e', 'a', "", ""},
     {"mgl.schema.not_object", 'e', 'a', "", ""},

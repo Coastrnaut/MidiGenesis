@@ -1,12 +1,12 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 134,
-    "ia": 164,
+    "cli": 141,
+    "ia": 168,
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 467,
+    "schema": 470,
     "sidecar": 1,
     "studio": 222,
     "trace": 2
@@ -794,6 +794,26 @@
     },
     {
       "kind": "cli",
+      "name": "nollm generate",
+      "owner": "MG-3674",
+      "owner_source": "map",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/3674-mg-3674-nollm-companion",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "nollm run",
+      "owner": "MG-3674",
+      "owner_source": "map",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/3674-mg-3674-nollm-companion",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
       "name": "occurrences join",
       "owner": "MG-3677",
       "owner_source": "map",
@@ -870,6 +890,56 @@
       "program": "midigenesis",
       "registry": "audit",
       "spec_path": "specs/256-mg-256-generator-ux",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "recipes compose",
+      "owner": "MG-1068",
+      "owner_source": "map",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/1068-mg-1068-recipes-interface-validation-cli-mcp",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "recipes list",
+      "owner": "MG-1068",
+      "owner_source": "map",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/1068-mg-1068-recipes-interface-validation-cli-mcp",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "recipes show",
+      "owner": "MG-1068",
+      "owner_source": "map",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/1068-mg-1068-recipes-interface-validation-cli-mcp",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "recipes status",
+      "owner": "MG-1068",
+      "owner_source": "map",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/1068-mg-1068-recipes-interface-validation-cli-mcp",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "recipes validate",
+      "owner": "MG-1068",
+      "owner_source": "map",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/1068-mg-1068-recipes-interface-validation-cli-mcp",
       "support": "supported"
     },
     {
@@ -1418,6 +1488,15 @@
     },
     {
       "kind": "ia",
+      "name": "action:actionCliKeptReplies",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
       "name": "action:actionCommandPalette",
       "owner": "MG-584",
       "owner_source": "registry",
@@ -1922,6 +2001,24 @@
     },
     {
       "kind": "ia",
+      "name": "action:actionSalvageReport",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
+      "name": "action:actionSalvageSong",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
       "name": "action:actionSave",
       "owner": "MG-584",
       "owner_source": "registry",
@@ -2103,6 +2200,15 @@
     {
       "kind": "ia",
       "name": "action:actionViewForward",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
+      "name": "dialog:CliKeptRepliesDialog",
       "owner": "MG-584",
       "owner_source": "registry",
       "registry": "audit",
@@ -5058,6 +5164,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.composer.resume/2",
+      "owner": "MG-221",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/221-mg-221-composer-session-ui",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.composer.session/1",
       "owner": "MG-330",
       "owner_source": "source-header",
@@ -7057,6 +7172,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.run_timeline/1",
+      "owner": "MG-3034",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3034-mg-3034-cap-workspace-locks-run-timeline-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.scoped.request/1",
       "owner": "MG-1109",
       "owner_source": "source-header",
@@ -8178,6 +8302,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/332-mg-332-cli-bridge",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.ws.recovery_report/1",
+      "owner": "MG-3054",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3054-mg-3054-cap-workspace-locks-workspace-recovery-report-eng",
       "support": "supported"
     },
     {

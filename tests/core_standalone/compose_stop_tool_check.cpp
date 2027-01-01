@@ -131,7 +131,14 @@ Json song(const char* form) {
 }
 std::size_t inState(const Json& answer, const std::string& state, const std::string& reason = {}) {
     std::size_t n = 0;
-    for (const auto& w : answer["windows"].asArray()) n += w["attempt_state"].asString() == state && w["not_sent_reason"].asString() == reason;
+    for (const auto& w : answer["windows"].asArray())
+        if (!w["nothing_planned"].asBool()) n += w["attempt_state"].asString() == state && w["not_sent_reason"].asString() == reason;
+    return n;
+}
+// MG-3020: a window whose track rests in those bars has nothing to write; it is counted apart from the parts.
+std::size_t resting(const Json& answer) {
+    std::size_t n = 0;
+    for (const auto& w : answer["windows"].asArray()) n += w["nothing_planned"].asBool();
     return n;
 }
 std::size_t count(const std::string& text, const std::string& part) {
@@ -236,7 +243,7 @@ void wholeMode() {
     const Json a = r["result"]["structuredContent"];
     check(a["complete"].asBool(false) && a["outcome"].asString() == "complete", "the song is complete: " + r.dump().substr(0, 400));
     check(!a.contains("cancelled") && !a.contains("time_stop"), "no field of a stop");
-    check(!a["windows"].asArray().empty() && inState(a, "accepted") == a["windows"].asArray().size(), "every part is accepted");
+    check(!a["windows"].asArray().empty() && inState(a, "accepted") + resting(a) == a["windows"].asArray().size(), "every part is accepted");
     for (const auto& w : a["windows"].asArray()) check(w["source_response"]["source"].asString() == "offline_engine", "its source is the offline engine");
     check(h.asked > 2, "the cancel is asked for before the parts: " + std::to_string(h.asked));
     check(count(a["note"].asString(), "attempted: ") == 0, "no line about a part that is there");

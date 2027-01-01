@@ -86,6 +86,7 @@ class TestWsCliComposeStops : public QObject {
     static QString statesFault(const mg::Json& j, const char* record, const std::string& reason) {
         std::size_t never = 0, accepted = 0;
         for (const auto& w : j["windows"].asArray()) {
+            if (w["nothing_planned"].asBool()) continue;  // MG-3020 R6: its track rests there; counted apart, never missing
             const std::string state = w["attempt_state"].asString();
             if (state == "never_attempted" && w["not_sent_reason"].asString() == reason) ++never;
             else if (state == "accepted" && w["source_response"]["source"].asString() == "offline_engine") ++accepted;
@@ -265,7 +266,8 @@ private slots:
             const mg::Json j = r.json();
             QVERIFY(j["ok"].asBool() && !j.contains("cancelled") && !j.contains("time_stop") && !j.contains("error"));
             QVERIFY(!j["windows"].asArray().empty());
-            for (const auto& w : j["windows"].asArray()) QCOMPARE(w["attempt_state"].asString(), std::string("accepted"));
+            for (const auto& w : j["windows"].asArray())
+                if (!w["nothing_planned"].asBool()) QCOMPARE(w["attempt_state"].asString(), std::string("accepted"));  // MG-3020 R6
         } else {
             QVERIFY2(r.out.rfind("  parts: ", 0) == 0 && r.out.find(" accepted, 0 attempted, 0 never attempted") != std::string::npos, r.out.c_str());
             QVERIFY(r.out.find("attempted: ") == std::string::npos && r.out.find("cancelled") == std::string::npos);

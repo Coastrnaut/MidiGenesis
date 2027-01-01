@@ -364,6 +364,7 @@ schema	mcp:memory.check:in/question	data-only	mcp-args	-
 schema	mcp:memory.check:in/title	data-only	mcp-args	-
 schema	mcp:metrics.catalog:in/family	data-only	mcp-args	-
 schema	mcp:mgl.compile_candidate:in/base_revision	data-only	mcp-args	-
+schema	mcp:mgl.compile_candidate:in/made_from	data-only	mcp-args	-
 schema	mcp:mgl.compile_candidate:in/project_id	data-only	mcp-args	-
 schema	mcp:mgl.compile_candidate:in/reason	data-only	mcp-args	-
 schema	mcp:mgl.compile_candidate:in/session_id	data-only	mcp-args	-
@@ -710,6 +711,13 @@ tool-result	mcp:evaluate.diagnose:out/motif_check/entries/*/skip_reason	data-onl
 tool-result	mcp:evaluate.diagnose:out/motif_check/entries/*/source	data-only	mcp-results	-
 tool-result	mcp:evaluate.diagnose:out/motif_check/note	data-only	mcp-results	-
 tool-result	mcp:evaluate.diagnose:out/revision	data-only	mcp-results	-
+tool-result	mcp:evaluate.diagnose:out/motif_check/entries/*/also_matches/*	data-only	mcp-results	-
+tool-result	mcp:evaluate.diagnose:out/motif_check/entries/*/id	data-only	mcp-results	-
+tool-result	mcp:evaluate.diagnose:out/motif_check/entries/*/lineage	data-only	mcp-results	-
+tool-result	mcp:evaluate.diagnose:out/motif_check/entries/*/relation	data-only	mcp-results	-
+tool-result	mcp:evaluate.diagnose:out/motif_check/entries/*/skip_reason	data-only	mcp-results	-
+tool-result	mcp:evaluate.diagnose:out/motif_check/entries/*/source	data-only	mcp-results	-
+tool-result	mcp:evaluate.diagnose:out/motif_check/note	data-only	mcp-results	-
 tool-result	mcp:evaluate.gate:out/branch	data-only	mcp-results	-
 tool-result	mcp:evaluate.gate:out/diagnostics/*/code	data-only	mcp-results	-
 tool-result	mcp:evaluate.gate:out/diagnostics/*/message	data-only	mcp-results	-

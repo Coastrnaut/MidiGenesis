@@ -216,6 +216,8 @@ int exitCodeFor(std::string_view codeView) {
     if (startsWith(code, "orch.form.")) return kExitValidation;
     // MG-3852: region regeneration context refusals keep their library code (part alternatives --context-section).
     if (code == "regen.context_section" || code == "regen.context_required") return kExitValidation;
+    // MG-4918 (contracts/part-alternatives-options.md: "Refusals (exit 5, ...)"): the register and motif refusals keep their code.
+    if (code == "regen.bad_register" || code == "regen.context_conflict") return kExitValidation;
     // MG-1140: studio listen packet|unblind (contracts/studio-listen.md).
     if (startsWith(code, "listen.")) {
         if (code == "listen.usage") return kExitUsage;
@@ -942,7 +944,7 @@ int run(const std::vector<std::string>& line, const Host& host, std::ostream& ou
         if (help) {
             if (!json) {
                 const CommandRow* named = registry.match(p.words);
-                if (named && !named->details.empty()) out << host.program << " studio " << named->name << "\n" << named->summary << "\n\n" << named->details;
+                if (named && !named->details.empty()) out << "usage: " << host.program << " studio " << named->name << "\n" << named->summary << "\n\n" << named->details;
                 else out << usageText(host, registry);
                 out.flush();  // MG-4363 FR-011: the help page too is never lost silently
                 if (!out) {

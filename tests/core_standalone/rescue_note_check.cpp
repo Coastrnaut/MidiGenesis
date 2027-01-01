@@ -27,7 +27,7 @@ const std::string kOnly = "This file holds only this version's music. ";
 const std::string kArchive = " only in the song folder; export a whole-song archive (.mgarchive) to keep everything.";
 const std::string kUnsure = " There may be more than was counted: keep the song folder.";
 const std::string kNothing = "This file holds this version's music. No other versions with music, saved song-text drafts or pending proposals were found in "
-                             "the song workspace; anything else there (briefs, prompts, settings) is not in this file.";
+                             "the song folder; anything else there (briefs, prompts, settings) is not in this file.";
 
 Composition song(int pitch) {
     Composition c;

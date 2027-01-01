@@ -731,9 +731,9 @@ void TestPrivateRoutes::closed_copy_window() {
     QVERIFY(notes() > before && !hasPrivateMarks(doc->comp()));  // within the closed song itself: no new mark
     const auto plan = doc->planStatus().planText;
     QVERIFY(plan.isEmpty() || isPrivateText(plan.toStdString()));
-    // Another song: the same notes are marked where they are pasted.
-    QVERIFY(doc->attachWorkspace(d.filePath("another.mgworkspace")).ok());
-    QVERIFY(s.set(chartSong()) && !doc->presentPrivateMarks().any());
+    // Another song: the same notes are marked where they are pasted. A document holds one song for its life (doc.ws.attached), so the
+    // roll is told that it now shows another song, as the window tells it when a song is opened (another song number, no marks).
+    roll->setPresentPrivateMarks([] { return PrivateMarks{}; }, [] { return std::uint64_t{987654321}; });
     const auto there = notes();
     QVERIFY2(roll->pasteAtBar(4), qPrintable(roll->statusText()));
     QVERIFY(notes() > there);

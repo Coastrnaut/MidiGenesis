@@ -1171,6 +1171,7 @@ void ProviderStudio::refresh() {
         if (models_->hasApiKey()) accounts_->addItem(ModelManager::storedKeyName(), QString(mg::ai::kCredentialManagerAccount));
         const int active = pool->activeIndex();
         if (active >= 0) accounts_->setCurrentIndex(active);
+        else if (models_->credentialManagerChosen() && models_->hasApiKey()) accounts_->setCurrentIndex(accounts_->count() - 1);  // MG-4337: the stored key is the one in use
     }
     accounts_->setEnabled(m == Mode::Claude);
     switch_->setEnabled(m == Mode::Claude && accounts_->count() > 0);

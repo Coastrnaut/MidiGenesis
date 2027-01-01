@@ -24,6 +24,7 @@ set(STARTERS
     .github/workflows/linux-ci.yml
     cmake/check_package.cmake
     tests/gui/studio_missing_runtime_test.cpp
+    tests/cli/help_does_nothing.cmake
     tests/gui/studio_own_profile.cmake
     tests/macos/bundle_smoke.cmake
     tests/qt/CMakeLists.txt
@@ -36,6 +37,7 @@ set(MENTIONS
     cmake/MidiGenesisInstall.cmake
     cmake/drop_match.cmake
     cmake/release_regression.cmake
+    tests/cli/CMakeLists.txt
     tests/governance/gate_build_manifest_test.cmake
     tests/gui/test_studio_own_profile.cpp
     tests/gui/window_user_flows.cmake
@@ -77,6 +79,8 @@ set(KNOWN_PLACES
     "src/workspace/consent_store.cpp|if (auto base = environmentPath(\"APPDATA\"))"
     "src/workspace/consent_store.cpp|if (auto base = environmentPath(\"HOME\"))"
     "src/qt/lmstudio_log.cpp|USERPROFILE"                                  # another program's settings, only read
+    "src/qt/private_work_folder.cpp|FOLDERID_ProgramData"                  # MG-4816: the common program data folder, no person's place
+    "src/qt/private_work_folder.cpp|pathNamesUser(root, currentUser(), QDir::homePath())"  # MG-4816: only to refuse a path that names the user
     "src/qt/usersettings.cpp|s.format() == QSettings::NativeFormat")       # asks for the kind of a settings object
 
 set(KEY_TEXT "\"[^\"]*Credential Manager")

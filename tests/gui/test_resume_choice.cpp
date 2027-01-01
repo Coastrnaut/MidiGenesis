@@ -182,6 +182,14 @@ private slots:
             QVERIFY(bar.start());
             QVERIFY(mgtest::moveTask(*p.sessions, sid, "form@song", TaskState::Ready, orch::TaskActor::systemActor()).ok());
             QVERIFY(mgtest::moveTask(*p.sessions, sid, "form@song", TaskState::Running, orch::TaskActor::systemActor()).ok());
+            // MG-4951 scenario 4 ("a saved session with an uncertain item"): the request may have gone out (the send intent is
+            // recorded), so the restart rule (MG-357) makes it uncertain; a running task without one would only be interrupted.
+            {
+                const auto form = mgtest::taskId(*p.sessions, sid, "form@song");
+                const auto v = p.sessions->load(sid);
+                QVERIFY(v.ok() && v.value().task(form));
+                QVERIFY(p.sessions->markDispatchIntent(form, v.value().task(form)->transitionCount()).ok());
+            }
             bar.refresh();
             QVERIFY(bar.saveAndClose());
         }

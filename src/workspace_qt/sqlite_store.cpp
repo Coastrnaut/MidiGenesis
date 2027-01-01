@@ -16,6 +16,7 @@
 #include <QVariant>
 
 #include <algorithm>
+#include <cstdio>
 #include <atomic>
 #include <filesystem>
 #include <fstream>
@@ -217,6 +218,9 @@ int versionNumber(const std::string& v) {
 
 // ---------------- blobs ----------------
 
+// Ruling 611: the diagnostic line of a damaged stored copy that the same content repaired.
+static void logBlobRepaired(const std::string& hash) { std::fprintf(stderr, "ws.blob.repaired %s\n", hash.c_str()); }
+
 class SqlBlobStore final : public BlobStore {
 public:
     SqlBlobStore(const Impl& impl, bool writable) : impl_(impl), writable_(writable) {}
@@ -233,8 +237,14 @@ public:
             const QByteArray data = q.value().value(1).toByteArray();
             const std::string stored(data.constData(), static_cast<std::size_t>(data.size()));
             auto k = blobKindFromName(storedKind);
-            if (!k || contentHash(*k, stored) != h)
-                return Result<PutResult>::fail("ws.blob.corrupt", "stored copy of " + h + " no longer matches its hash");
+            if (!k || contentHash(*k, stored) != h) {  // ruling 611: these bytes are the blob; they repair the damaged copy
+                auto up = runSql(impl_, "UPDATE blobs SET kind = ?, size = ?, data = ? WHERE hash = ?",
+                                 {text(std::string(blobKindName(kind))), integer(static_cast<long long>(bytes.size())),
+                                  QVariant(QByteArray(bytes.data(), static_cast<qsizetype>(bytes.size()))), text(h)});
+                if (!up.ok()) return up.error();
+                logBlobRepaired(h);
+                return PutResult{ref, true};
+            }
             if (*k != kind || stored != bytes) return Result<PutResult>::fail("ws.blob.collision", "different content under " + h);
             return PutResult{ref, false};
         }
@@ -2239,6 +2249,17 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const s
     // MG-4167: the normal open runs first; the song file is looked at only after a read-only open failed. The planted
     // fault (test only) restores the order before MG-4167: the header read with a plain handle before every read-only open.
     if (options.readOnly && options.headerReadFirstForTest) (void)walWithoutSidecarsHeaderFirst(path);
+    // MG-2278 (FR-002): no writer is active, so the song is read as unchangeable and no helper file is made; the same checks as the
+    // MG-2784 retry below. When they don't hold (a writer came meanwhile), the normal read-only open follows.
+    const bool plantedReadOnlyFault = options.simulateMissingSidecarFailureForTest || !options.simulatedReadOnlyOpenFailureForTest.empty() ||
+                                      options.headerReadFirstForTest;  // the MG-2784/4167 tests prove the retry below
+    if (options.readOnly && options.leaveFolderAsItIs && !plantedReadOnlyFault && walWithoutSidecars(path)) {
+        const FileStamp stamp = fileStamp(path);
+        if (stamp.ok) {
+            auto still = openImpl(path, options, true, false);
+            if (still.ok() && walWithoutSidecars(path) && fileStamp(path) == stamp) return still;
+        }
+    }
     const bool simulate = options.readOnly && options.simulateMissingSidecarFailureForTest &&
                           !sidecarByName(QString::fromUtf8(path.c_str(), static_cast<qsizetype>(path.size())));
     Result<std::unique_ptr<SqliteWorkspaceStore>> first =
@@ -2961,6 +2982,7 @@ StoreOpener sqliteStoreOpener() {
     return [](const std::string& path, bool readOnly) -> Result<std::unique_ptr<WorkspaceStore>> {
         SqliteOptions o;
         o.readOnly = readOnly;
+        o.leaveFolderAsItIs = readOnly;  // ruling 619: a read leaves the song folder as it is (MG-2278 way, when no writer is active)
         auto s = SqliteWorkspaceStore::open(path, o);
         if (!s.ok()) return s.error();
         return std::unique_ptr<WorkspaceStore>(std::move(s).take());

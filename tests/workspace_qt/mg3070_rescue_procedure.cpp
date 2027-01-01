@@ -258,7 +258,19 @@ int run(const QString& tmp, const QString& guide, const std::string& plant) {
             CHECK_MSG(one.code == 0 && notKept(one.json()["not_kept"]), one.all());
             CHECK_MSG(one.err.find("not_kept: This file holds only this version's music. " + counted) != std::string::npos, one.err);
         }
-        CHECK(mg::ws::contentHash(mg::ws::BlobKind::Score, bytesOf(QDir(tmp).filePath("copy.json")).toStdString()) == now.scoreHash.at(now.order.front()));
+        // Ruling 609 (owner decision 499): the original isn't found beside the restored song, so the copy stays closed to AI until the
+        // person opens it, and its export says so (metadata privacy.marks "unreadable", with schemaVersion 2). Without that line the
+        // export is the stored newest content.
+        {
+            auto exportedCopy = mg::Json::parse(bytesOf(QDir(tmp).filePath("copy.json")).toStdString());
+            CHECK(exportedCopy.ok());
+            mg::Json exportedSong = exportedCopy.value();
+            if (exportedSong["metadata"]["privacy.marks"].asString() == "unreadable") {
+                exportedSong.mutObject()["metadata"].mutObject().erase("privacy.marks");
+                exportedSong.mutObject()["schemaVersion"] = mg::Json(1);
+            }
+            CHECK(mg::ws::contentHash(mg::ws::BlobKind::Score, exportedSong.dump()) == now.scoreHash.at(now.order.front()));
+        }
         const Out studio = runCli({"studio", "snapshot", "--project", u8(restored), "--out", u8(QDir(tmp).filePath("studio.mid")), "--json"});
         CHECK_MSG(studio.code == 0 && notKept(studio.json()["result"]["output"]["not_kept"]), studio.all());
         const Out fromFile = runCli({"studio", "snapshot", "--input", u8(QDir(tmp).filePath("copy.mgproj")), "--out", u8(QDir(tmp).filePath("file.mid")), "--json"});

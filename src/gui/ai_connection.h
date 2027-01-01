@@ -174,7 +174,10 @@ public:
     // Keeps the contextual AI actions' seam and labels current (re-bound on every configuration change).
     void bindContextActions(ContextAiActions* actions);
     // MG-4844: the AI that the stored settings lead to now, for a window that names it before a send. Asks nobody.
+    // Ruling 620: from the stored settings only: no connection, adapter or key lookup before the person presses.
     AiSongFlow::NamedAi namedNow();
+    // Ruling 620: the route that the stored settings name (no provider; the reason when the settings already rule it out).
+    Route describe() const;
 
     // ---- MG-587 key check ----
     AiConnectionWiring::Checker claudeChecker() const;  // MG-590 Retry (configured model must be listed)
@@ -247,6 +250,8 @@ private:
     std::shared_ptr<mg::ai::ModelProvider> chain_;  // cached per configuration (one budget ledger per session)
     QString chainKey_;
     Route chainRoute_;
+    struct NoKey { std::uint64_t changes; QString why; };
+    std::optional<NoKey> noKey_;  // ruling 639: a press found no usable stored key; until one is stored the Compose page names no AI
     std::shared_ptr<std::timed_mutex> chainTurn_ = std::make_shared<std::timed_mutex>();  // MG-4443: held by the one request that chain_ is sending
     QString chainNetKey_;  // MG-4071: the network settings the kept chain was built with
     // MG-3655: the verb chain (entry studio_verb_api) is cached apart from the compose chain.

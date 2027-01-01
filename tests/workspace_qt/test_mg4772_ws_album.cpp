@@ -39,8 +39,14 @@ struct Folder {
     std::string error;  // the code and message of the last refusal
 
     Folder() {
-        auto opened = ws::openWorkspaceDirectory(dir, "test-mg4772").take();
-        (void)ws::WorkspaceService::create(*opened.store, "Album").take();
+        QDir().mkpath(QString::fromStdString(dir));  // a song folder is a folder that is there (ws.lock.dir)
+        auto opened = ws::openWorkspaceDirectory(dir, "test-mg4772");
+        if (!opened.ok()) {
+            error = "open: " + opened.error().code + ": " + opened.error().message;
+            return;
+        }
+        auto made = ws::WorkspaceService::create(*opened.value().store, "Album");
+        if (!made.ok()) error = "create: " + made.error().code + ": " + made.error().message;
     }
     // Stores `a`; the token of the new revision, empty when it was refused.
     std::string set(const album::Album& a, const std::string& base, const std::vector<std::string>& more = {}) {
@@ -74,6 +80,7 @@ class TestMg4772WsAlbum : public QObject {
 private slots:
     void olderAlbumIsRefused() {
         Folder f;
+        QVERIFY2(f.error.empty(), f.error.c_str());
         const std::string first = f.set(small("Evening", 1), {});
         QVERIFY2(!first.empty(), f.error.c_str());
         const std::string second = f.set(small("Night", 2), first);

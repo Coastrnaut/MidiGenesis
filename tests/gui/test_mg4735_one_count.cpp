@@ -178,6 +178,7 @@ void interruptedFlowRun(StudioWindow& s, int n, Durable* made = nullptr) {
     p.useProvider = p.useTools = true;
     p.providerCalls = 32;
     p.roles = orch::aiSongSessionRoles();
+    p.account = s.w->models()->accountInUse();  // MG-5429: as the AI song flow passes the account that its page named
     const QString plan = QStringLiteral(
         "MGL 1\nCOMPOSITION \"One count\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nHARMONY { C | Am | F | G }\n"
         "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\nTRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n");

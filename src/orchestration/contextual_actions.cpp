@@ -126,6 +126,18 @@ RegionInstruction instructionFor(const Composition& song, const ContextActionReq
     return in;
 }
 
+// MG-4378 (US2 scenario 3, the offline Revise): the correction changes only the selected notes, each whole, so a selected
+// note that rings on past its bar stays inside what was chosen (checked up to its last sounding bar).
+RegionInstruction withWholeNotes(const Composition& base, const RegionInstruction& in) {
+    RegionInstruction whole = in;
+    for (StableId id : in.notes) {
+        const Note* n = nullptr;
+        if (trackOfNote(base, id, &n) && n && n->duration > 0)
+            whole.toBar = std::max(whole.toBar, base.timeMap.tickToBar(n->start + n->duration - 1).bar + 1);
+    }
+    return whole;
+}
+
 std::string engineFor(const ContextActionRequest& r) {
     if (r.route == ContextRoute::Provider) return "provider role result through the host's provider chain (MG-453 payload)";
     switch (r.action) {
@@ -540,6 +552,14 @@ std::string ContextActionPreview::text() const {
     return t;
 }
 
+namespace {
+// Codes that say too little by themselves: the action's record keeps the sentence, and the action window shows it. MG-4844 (ruling 639): no
+// usable AI, and AI switched off, are told with the reason.
+bool toldWithReason(const std::string& code) {
+    return code == ai::kPrivacyTextTooLong || code == "ctx.locked" || code == kContextModelChanged || code == kContextNoProvider || code == kContextSwitchedOff;
+}
+}  // namespace
+
 std::string ContextActionView::stateText() const {
     switch (state) {
         case ContextActionState::Interrupted: return "interrupted: the request was saved but no outcome was recorded; nothing continues without you";
@@ -556,7 +576,7 @@ std::string ContextActionView::stateText() const {
         case ContextActionState::Failed:
             return "failed (" + code + "): no candidate was stored" +
                    (refused > 0 ? ". " + refusedText()
-                    : (code == ai::kPrivacyTextTooLong || code == "ctx.locked" || code == kContextModelChanged) && !reason.empty() ? ": " + reason  // MG-4314: what to do is in the reason
+                    : toldWithReason(code) && !reason.empty() ? ": " + reason  // MG-4314: what to do is in the reason
                                                                          : std::string()) +
                    (unstored > 0 ? (refused > 0 ? " " : ". ") + unstoredText() : std::string());
     }
@@ -653,7 +673,7 @@ Result<ContextActionPreview> ContextActionService::preview(std::string_view bran
                 if (patch.value().patch.empty()) {
                     a.outcome = "no_change";
                 } else {
-                    classify(base, patch.value().patch, checkInstructionPatch(base, instruction, patch.value().patch), a);
+                    classify(base, patch.value().patch, checkInstructionPatch(base, withWholeNotes(base, instruction), patch.value().patch), a);
                 }
             }
             p.alternatives.push_back(std::move(a));
@@ -815,7 +835,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             code = patch.error().code;
             reason = patch.error().message;
         } else {
-            IngestResult accepted = checkInstructionPatch(base, instruction, patch.value().patch);
+            IngestResult accepted = checkInstructionPatch(base, withWholeNotes(base, instruction), patch.value().patch);
             if (accepted.outcome != IngestOutcome::Accepted) {
                 code = accepted.issues.empty() ? "ingest.refused" : accepted.issues.front().code;
                 reason = refusalText(refusalReasons(base, &patch.value().patch, accepted.issues));
@@ -922,7 +942,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
         } else if (!reply.ok()) {
             outcome = "failed";
             code = reply.error().code;
-            if (code == kContextModelChanged) reason = reply.error().message;  // MG-4844
+            if (toldWithReason(code)) reason = reply.error().message;  // MG-4844
             tokensKnown = false;
         } else {
             requests = reply.value().requests;
@@ -947,7 +967,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
                 if (stored.empty()) {
                     outcome = "failed";
                     code = failure;
-                    if ((failure == ai::kPrivacyTextTooLong || failure == "ctx.locked") && reason.empty()) reason = reply.value().failure->message;  // MG-4314
+                    if (toldWithReason(failure) && reason.empty()) reason = reply.value().failure->message;  // MG-4314
                 }
             }
             if (judged == 0 && code.empty()) {

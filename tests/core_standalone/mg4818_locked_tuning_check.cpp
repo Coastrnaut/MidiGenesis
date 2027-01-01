@@ -239,6 +239,9 @@ int rule() {
         Track t = named(full, "CHORDS");
         t.id = full.allocateId();
         for (auto& n : t.notes) n.id = full.allocateId();
+        // MG-3916 T010 and MG-5363: a key is tuned by message only when no other part sounds on it, so one copy plays two octaves up.
+        if (i == 7)
+            for (auto& n : t.notes) n.pitch = std::min(127, n.pitch + 24);
         t.name = "P" + std::to_string(i);
         t.channel = 3 + i + (3 + i >= 9 ? 1 : 0);
         full.tracks.push_back(t);

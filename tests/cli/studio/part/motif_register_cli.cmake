@@ -79,14 +79,25 @@ if(NOT _rc EQUAL 0 OR NOT _rc2 EQUAL 0 OR _hmot STREQUAL "")
 elseif(_hmot STREQUAL _harm1)
     fail("--motif did not reach the library (same notes as --context alone)")
 endif()
-alternatives(_both _rc 8 12 --context --motif --register-low 72 --register-high 79)
+# The hook of bar 7 spans two octaves (placed: pitches 41-65), so 72..79 holds it in no octave (spec scenario 5, refused
+# below); a register two octaves wide holds it (48..84, one octave up).
+alternatives(_both _rc 8 12 --context --motif --register-low 48 --register-high 84)
 if(NOT _rc EQUAL 0)
     fail("--motif with a register exited ${_rc}: ${_both}")
 endif()
 # 3. Without the options: the rows are as before and repeat.
+# Each --input call stores the song afresh, so its revision ids are new each time; the rows are compared without them.
+function(without_revisions out_var json)
+    string(JSON _j ERROR_VARIABLE _e REMOVE "${json}" revision)
+    string(JSON _j ERROR_VARIABLE _e REMOVE "${_j}" result base_revision)
+    string(JSON _j ERROR_VARIABLE _e REMOVE "${_j}" result versions 0 id)
+    set(${out_var} "${_j}" PARENT_SCOPE)
+endfunction()
 alternatives(_plain _rc 8 12)
 alternatives(_plain2 _rc2 8 12)
-if(NOT _rc EQUAL 0 OR NOT _plain STREQUAL _plain2)
+without_revisions(_plainRows "${_plain}")
+without_revisions(_plainRows2 "${_plain2}")
+if(NOT _rc EQUAL 0 OR _plainRows STREQUAL "" OR NOT _plainRows STREQUAL _plainRows2)
     fail("plain alternatives exited ${_rc} or does not repeat")
 endif()
 foreach(_member motif register_low register_high)
@@ -101,7 +112,8 @@ foreach(_case "regen.context_required|8|12|--motif" "regen.context_required|8|12
               "regen.bad_register|8|12|--context|--register-low|79|--register-high|72" "regen.bad_register|8|12|--context|--register-low|72"
               "regen.bad_register|8|12|--context|--register-low|72|--register-high|128"
               "studio.validation.part|8|12|--context|--register-low|C4|--register-high|79"
-              "regen.context_conflict|1|4|--context|--motif|--register-low|60|--register-high|60")
+              "regen.context_conflict|1|4|--context|--motif|--register-low|60|--register-high|60"
+              "regen.context_conflict|8|12|--context|--motif|--register-low|72|--register-high|79")
     string(REPLACE "|" ";" _parts "${_case}")
     list(POP_FRONT _parts _code _start _end)
     alternatives(_err_out _rc ${_start} ${_end} ${_parts})

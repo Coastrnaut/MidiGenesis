@@ -51,7 +51,7 @@ std::function<void(Composition&)> bars(const char* aspect) {
         l.start = 1920;
         l.end = 3840;
         l.aspect = aspect;
-        if (std::string(aspect) == "time") l.kinds = kRegionNotes;
+        if (std::string(aspect) != "all") l.kinds = kRegionNotes;  // time and edit locks protect notes only (region.bad_aspect)
         l.reason = "approved riff";
         l.tracks = {c.tracks[0].id};
         (void)setRegionLocks(c, {l});
@@ -84,7 +84,7 @@ bool sameLockedNotes(const Composition& a, const Composition& b) {
     return true;
 }
 template <class R> std::string answer(const R& r) { return r.ok() ? "ok" : r.error().code + " " + r.error().message; }
-bool acceptedOrNothingToDo(const std::string& said) { return said == "ok" || has(said, "ws.service.noop"); }
+bool acceptedOrNothingToDo(const std::string& said) { return said == "ok" || has(said, "ws.service.noop") || has(said, "ws.bridge.noop"); }
 
 int rule() {
     for (const auto& k : locks()) {
@@ -183,7 +183,7 @@ int commands(const std::string& exe, const std::string& work) {
         check(j.ok(), name + ": info: " + info.out + info.err);
         if (!j.ok()) continue;
         const Json head = j.value()["result"]["head"];
-        const std::string token = "w1-" + std::to_string(head["sequence"].asInt()) + "-" + head["content_hash"].asString();
+        const std::string token = head["revision"].asString();  // --base-revision names the head revision id (studio compare-and-run)
         const auto applied = run({"studio", "plan", "apply", "--project", folder, "--mgl", file("plan.mgl"), "--seed", "7", "--replace", "--base-revision", token, "--json"});
         check(applied.exitCode == 0 || has(applied.out + applied.err, "ws.service.noop"), name + ": plan apply: exit " + std::to_string(applied.exitCode) + " " + applied.out + applied.err);
         const auto exported = run({"export", folder, "--branch", "main", "--format", "mgproj", "--out", after, "--overwrite", "--json"});

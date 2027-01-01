@@ -65,6 +65,19 @@ Composition withPresentPrivateMarks(Composition song, const PrivateMarks& presen
 // `present` is read from. Error: ws.store.io.
 Result<std::optional<Composition>> withMarksThatFollow(StoreReader& present, const WorkspaceId& workspace, const Composition& song, const std::string& at);
 
+// MG-5313 with MG-4303: a write that reads a damaged list of the song's events fails as a whole, whatever else it does (SQLite takes no more
+// of it). While this lives, this thread's reads of the marks take what was read of that list before the write instead. Work without an AI goes
+// on then. A song that the person hasn't opened stays closed to every AI, and a new branch of it holds a mark that closes it.
+class DamagedEventsRead {
+public:
+    DamagedEventsRead(WorkspaceStore& store, const WorkspaceId& workspace);  // not inside a write
+    ~DamagedEventsRead();
+    DamagedEventsRead(const DamagedEventsRead&) = delete;
+    DamagedEventsRead& operator=(const DamagedEventsRead&) = delete;
+    bool damaged() const;  // false: the list can be read, or it can't be read for another reason; then nothing changes
+    bool opened() const;   // damaged, and the person has opened the song all the same
+};
+
 // After a backup or an archive was restored to `restoredDatabase`: takes over the marks that the original song holds now, when it can be found:
 // `openSong` (may be null), and the song folder that `source`, the backup, lies in. Only a song with the same identity counts. Only after that
 // the copy is open to an AI again. On an error (kMarksNotTaken) and without an original (kOriginalNotFound) it stays closed until the person

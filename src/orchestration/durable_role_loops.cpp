@@ -405,7 +405,7 @@ ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_vi
     opts.newCallLimit = newCallLimit;
     opts.storedOnly = storedOnly;
     const ai::ToolLoopResult r = runner(role, once, req, {}, opts);
-    if (once.answer) {
+    if (once.answer && !storedOnly) {  // MG-1313: with stored answers only, nothing is sent; a refused try is not the answer
         once.answer->earlierCalls = r.earlierCalls;
         once.answer->heldInRecord = r.lastAnswer.held;
         return *once.answer;

@@ -116,6 +116,8 @@ int pedalsAtNoteEnds(const SmfFile& file) {
 // MG-4869: the whole bars after the last event that the song keeps; 0 for a song without notes.
 int silentBarsAtEnd(const Composition& song, const SmfFile& file) {
     if (std::all_of(song.tracks.begin(), song.tracks.end(), [](const Track& t) { return t.notes.empty(); })) return 0;
+    // Ruling 631 (takes back ruling 614): the song's end counts as kept, since a section is a kept event (contracts/lines.md, rule 2),
+    // and silence inside the last section is kept and named nowhere (spec.md edge case).
     Tick kept = song.endTick(), end = 0;
     for (const RawTrack& t : file.tracks)
         for (const RawEvent& e : t.events) {

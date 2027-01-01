@@ -908,7 +908,7 @@ AiSongFlow::NamedAi AiSongFlow::nameAnew() {
     NamedAi ai = namedNow_();
     if (ai.account.text().isEmpty()) return ai;  // no Claude account
     if (knownAccount_) ai.account = *knownAccount_;
-    else if (!ai.account.mark().empty()) knownAccount_ = ai.account;
+    else if (ai.account.named()) knownAccount_ = ai.account;
     return ai;
 }
 
@@ -932,7 +932,7 @@ bool AiSongFlow::anotherPlanAi(const QString& button) {
         named_ = before;
         return accountRefused(before.account);
     }
-    if (!now.account.mark().empty()) knownAccount_ = now.account;  // the refused press names it
+    if (now.account.named()) knownAccount_ = now.account;  // the refused press names it
     setStatus(tr("Nothing was asked or sent: the AI has changed since this page named it. Before: %1 Now: %2 Press %3 again to go on with it.")
                   .arg(planText(before), planText(now), button));
     return true;
@@ -955,7 +955,8 @@ bool AiSongFlow::accountRefused(AccountInUse account, const QString& earlier) {
     std::optional<NamedAi> shown = named_;  // the window may name it anew while the question is open
     QString why;
     const bool yes = account.agreed(&why, earlier);
-    if (yes) knownAccount_ = account;
+    if (yes && !account.mark().empty()) knownAccount_ = account;
+    else if (yes && account.named()) knownAccount_.reset();  // ruling 639: no key is stored at all, which the connection tells; the page names it anew
     if (yes && shown) shown->account = std::move(account);
     named_ = std::move(shown);
     if (!yes) setStatus(tr("Nothing was started or sent: %1.").arg(why));
@@ -968,7 +969,7 @@ bool AiSongFlow::anotherAi(const QString& button) {
     if (now.key == named_->key) return !now.key.isEmpty() && accountRefused(named_->account);
     const QString before = namedText(*named_);
     named_ = now;
-    if (!now.account.mark().empty()) knownAccount_ = now.account;
+    if (now.account.named()) knownAccount_ = now.account;
     setStatus(tr("Nothing was started or sent: the AI has changed since this plan was shown. Before: %1 Now: %2 Press %3 again to go on with it.")
                   .arg(before, namedText(now), button));
     return true;
@@ -1291,6 +1292,7 @@ bool AiSongFlow::startGeneration() {
         return false;
     }
     (void)rolesGoTo();  // names the AI and its account, if the page hasn't yet
+    if (named_) named_->account.readAtPress();  // ruling 620: named from the settings; its key is read by this press
     const std::string shownAccount = named_ ? named_->account.mark() : std::string();
     if (anotherAi(tr("Start generation"))) return false;  // MG-4844: up to 32 requests go to the AI that the page names, or none
     const Connection connection = connectionFor(v.provenance.source);
@@ -1697,7 +1699,9 @@ void AiSongFlowPanel::refreshGoesTo() {
     // A page out of sight names nothing yet: the AI may change before the person comes to it.
     const QString plan = isVisible() ? flow_->planGoesTo() : QString();
     goesTo_->setText(plan.isEmpty() ? flow_->rolesGoTo() : plan);
-    goesTo_->setAccessibleName(plan.isEmpty() ? tr("The AI that the roles ask") : tr("The AI that is asked for the plan"));
+    const QString what = plan.isEmpty() ? tr("The AI that the roles ask") : tr("The AI that is asked for the plan");
+    // The spoken name holds the shown text too, so a screen reader hears which AI it is (accessibility rule label.hidden).
+    goesTo_->setAccessibleName(goesTo_->text().isEmpty() ? what : what + QStringLiteral(": ") + goesTo_->text());
     goesTo_->setVisible(!goesTo_->text().isEmpty());
 }
 

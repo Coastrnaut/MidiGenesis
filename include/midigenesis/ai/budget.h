@@ -33,6 +33,9 @@ struct ModelPrice {
     std::optional<double> cacheWritePerMTok;   // needed only when the usage has cache-creation tokens
     std::optional<double> cacheReadPerMTok;    // needed only when the usage has cache-read tokens
     std::string currency = "USD";              // label only; no conversion
+    // MG-4842 (ruling 610): the price holds up to this many prompt tokens, cached input included; 0 = any size. Above it the
+    // model has a second, higher price that this row can't hold. It comes from the configured table, never from a model id in code.
+    std::int64_t maxPromptTokens = 0;
 };
 
 class PriceTable {
@@ -52,12 +55,12 @@ struct CostEstimate {
     std::string currency;
     std::string reason;  // why unknown, or how the estimate was made
 };
-// The cost of one request (never of a total). MG-4842: above kHaikuPromptLimit prompt tokens, cached input included, Claude Haiku 5.5 has a
-// second, higher price that one price row can't hold; the cost is then unknown with kLongPromptReason.
+// The cost of one request (never of a total). MG-4842: above its row's maxPromptTokens (kHaikuPromptLimit for Claude Haiku 5.5), cached input
+// included, a model has a second, higher price that one price row can't hold; the cost is then unknown with kLongPromptReason.
 // https://platform.claude.com/docs/en/about-claude/pricing, read 2026-12-25 (USD per million tokens in, 5-minute cache write, cache read, out):
 // 0.10, 0.125, 0.01, 0.50 up to the limit; 0.50, 0.625, 0.05, 2.50 for the whole request above it.
 CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const std::string& model);
-// What the counts of an answer are booked with, so that never less is booked than they cost. As estimateCost, but a Haiku prompt above the
+// What the counts of an answer are booked with, so that never less is booked than they cost. As estimateCost, but a prompt above the row's
 // limit is known: five times the stored price, the step between the two prices above. The reason stays kLongPromptReason.
 CostEstimate bookedCostOf(const TokenUsage& u, const PriceTable& prices, const std::string& model);
 inline constexpr std::int64_t kHaikuPromptLimit = 100000;

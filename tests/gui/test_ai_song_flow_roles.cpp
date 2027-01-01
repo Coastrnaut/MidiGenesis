@@ -210,7 +210,9 @@ void TestAiSongFlowRoles::offlineRoleSendsNothing() {
         w->composerSession()->service()->waitForRun();
         settle();
         const auto sent = ai->sent();
-        QVERIFY(sent.size() > planned);  // the other roles ask in any case
+        // Ruling 613: a lead composer set to offline by its own settings stages the offline plan and sends nothing; otherwise the other
+        // roles ask in any case.
+        QVERIFY2(offline ? sent.size() == planned : sent.size() > planned, qPrintable(flow->statusText()));
         int lead = 0;
         for (std::size_t i = planned; i < sent.size(); ++i) lead += sent[i].role == "lead_composer" ? 1 : 0;
         QVERIFY2(offline ? lead == 0 : lead > 0, qPrintable(QStringLiteral("offline %1: %2 request(s) of the lead composer").arg(offline).arg(lead)));

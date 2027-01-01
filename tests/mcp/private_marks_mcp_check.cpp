@@ -201,7 +201,9 @@ private slots:
             if (!kNoSong.count(t)) QVERIFY2(refused(s.tool(t)), t.c_str());
         for (const auto& uri : s.list("resources/list", "resources", "uri")) {
             const Json page = s.ask("resources/read", "{\"uri\":\"" + uri + "\"}");
-            QVERIFY2(!page["result"]["contents"].isArray(), uri.c_str());
+            // MG-4339: the fixed pages about MidiGenesis (catalogs, guides) hold no song, as the tools of kNoSong; a session's page is refused.
+            if (uri.rfind("midigenesis://session/", 0) != 0) QVERIFY2(page["result"]["contents"].isArray() && pc::foundIn(page.dump()).empty(), uri.c_str());
+            else QVERIFY2(!page["result"]["contents"].isArray(), uri.c_str());
         }
     }
 

@@ -46,7 +46,8 @@ private slots:
             QVERIFY(t.elapsed() < 60000);
             QThread::msleep(1);
         }
-        QVERIFY(saveKeyFileAccount(dir + "/accounts.keys.txt", who + "@example.com", kKey).ok());
+        // each account its own key: a key that repeats another is skipped (keyfile.duplicate_key)
+        QVERIFY(saveKeyFileAccount(dir + "/accounts.keys.txt", who + "@example.com", kKey.chopped(1) + who).ok());
     }
 
     void everyAccountIsKept() {

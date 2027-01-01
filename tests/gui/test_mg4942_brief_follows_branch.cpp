@@ -292,6 +292,8 @@ private slots:
                 QCOMPARE(w->document()->draft(QStringLiteral("mgl.source")), std::optional<QString>(typedPlan));  // as after typing
                 QCOMPARE(w->mglEditor()->textAside(), plan);
             }
+            QStringList shownAtClosing;  // every status line of the close: a later one (the saved layout) may follow it
+            QObject::connect(w->statusBar(), &QStatusBar::messageChanged, w.get(), [&shownAtClosing](const QString& m) { shownAtClosing << m; });
             QVERIFY(w->close());
             QCOMPARE(s.files("plan-text-typed-before-opening-*.mgl").size(), 1);
             const QStringList atClosing = s.files("plan-text-not-stored-*.mgl");
@@ -299,7 +301,7 @@ private slots:
             if (!taken) continue;
             QCOMPARE(s.textOf(atClosing.front()), plan);
             // The song had stored that text before the person took the typed one: nothing failed, and nothing says so.
-            const QString said = w->statusBar()->currentMessage();
+            const QString said = shownAtClosing.join(QLatin1Char('\n'));
             QVERIFY2(said.contains(QStringLiteral("You typed a different plan text before; it is kept in ") + atClosing.front()), qPrintable(said));
             QVERIFY2(!said.contains(QStringLiteral("could not be stored")), qPrintable(said));
         }
@@ -372,6 +374,10 @@ private slots:
         Song s;
         s.make(kMain, kIdea);
         s.fill("main");
+        {  // a normal close after the texts were stored, so that opening asks no recovery question (the last record is a close)
+            auto first = s.window();
+            QVERIFY(first->close());
+        }
         auto w = s.window(true, true);
         typePlan(*w, QStringLiteral("MGL 1\n# ") + kKey);  // goes into no file
         {
@@ -392,6 +398,10 @@ private slots:
     void closingWithNothingLeftOverAsksNothing() {
         Song s;
         s.make(kMain, kIdea);
+        {  // a normal close first, so that opening asks no recovery question (the last record is a close)
+            auto first = s.window();
+            QVERIFY(first->close());
+        }
         auto w = s.window(true, true);
         typePlan(*w, QStringLiteral("MGL 1\n"));
         type(*w, QStringLiteral(" softly"));

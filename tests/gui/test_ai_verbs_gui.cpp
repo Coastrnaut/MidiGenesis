@@ -209,6 +209,24 @@ private:
     std::function<void()> asked_;
 };
 
+// Runs `then` in the window's thread after the AI got the request and before its answer reaches the panel.
+class AfterSendTransport : public VerbTransport {
+public:
+    AfterSendTransport(std::shared_ptr<VerbTransport> inner, std::function<void()> then) : inner_(std::move(inner)), then_(std::move(then)) {}
+    QString label() const override { return inner_->label(); }
+    bool isMock() const override { return inner_->isMock(); }
+    VerbSendResult send(const v::VerbRequest& r) override {
+        VerbSendResult out = inner_->send(r);
+        QMetaObject::invokeMethod(qApp, then_, Qt::BlockingQueuedConnection);
+        return out;
+    }
+    void cancel() override { inner_->cancel(); }
+
+private:
+    std::shared_ptr<VerbTransport> inner_;
+    std::function<void()> then_;
+};
+
 std::string bytesOf(const QString& path) {
     QFile f(path);
     return f.open(QIODevice::ReadOnly) ? f.readAll().toStdString() : std::string("(no file)");
@@ -1175,13 +1193,13 @@ private slots:
         const std::string before = s.hash();
         std::shared_ptr<ai::ScriptedModelProvider> provider;
         AiVerbPanel panel(*s.svc, "main");
-        panel.setTransport(counted(sectionReply(s, "section_valid.txt"), provider));
+        // The records fail after the AI got the request (ruling 636); before it, see storeThatFailsBeforeTheSend.
+        panel.setTransport(std::make_shared<AfterSendTransport>(counted(sectionReply(s, "section_valid.txt"), provider), [&] { s.store.failSubjectReadsForTest(); }));
         panel.setVerb(v::Verb::SectionEdit);
         panel.setSelection(drums(s));
         panel.setSentence("make the drums half-time here");
         QVERIFY(panel.prepare());
-        s.store.failSubjectReadsForTest();
-        QVERIFY(!orch::CandidateFlow::open(*s.svc, "main").ok());
+        QVERIFY(orch::CandidateFlow::open(*s.svc, "main").ok());
         QVERIFY(panel.confirmSend());
         QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
         QVERIFY(!panel.keptCandidate().has_value());
@@ -1195,6 +1213,27 @@ private slots:
         QCOMPARE(panel.outcomes().size(), std::size_t{1});
         QCOMPARE(panel.outcomes()[0].kind, std::string("refused"));
         QCOMPARE(provider->calls(), 1);
+    }
+
+    // MG-4303 (ruling 636): the song's records can't be read before the send, so nobody can tell what is private: nothing is sent.
+    void storeThatFailsBeforeTheSend() {
+        Song s;
+        const std::string before = s.hash();
+        std::shared_ptr<ai::ScriptedModelProvider> provider;
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(counted(sectionReply(s, "section_valid.txt"), provider));
+        panel.setVerb(v::Verb::SectionEdit);
+        panel.setSelection(drums(s));
+        panel.setSentence("make the drums half-time here");
+        QVERIFY(panel.prepare());
+        s.store.failSubjectReadsForTest();
+        (void)panel.confirmSend();
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+        QVERIFY2(panel.statusText().contains("private.unreadable"), qPrintable(panel.statusText()));
+        QCOMPARE(provider->calls(), 0);
+        QVERIFY(!panel.keptCandidate().has_value());
+        QVERIFY(!panel.applyResult());
+        QCOMPARE(s.hash(), before);
     }
 
     // MG-4132 FR-007 (the person's way): in the studio window, the AI's reply is ready, the person changes a note and

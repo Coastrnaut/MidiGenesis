@@ -29,6 +29,7 @@
 #include <QPushButton>
 #include <QSqlDatabase>
 #include <QSqlQuery>
+#include <QSqlError>
 #include <QSpinBox>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -1053,10 +1054,12 @@ void TestAiSongFlow::damagedPlan() {
         c.setDatabaseName(folder + "/workspace.sqlite");
         QVERIFY(c.open());
         QSqlQuery q(c);
-        q.prepare(QStringLiteral("UPDATE blobs SET data = ? WHERE hash = ?"));
+        // The table checks that the size names the bytes, so a damage keeps both in step.
+        q.prepare(QStringLiteral("UPDATE blobs SET data = ?, size = ? WHERE hash = ?"));
         q.addBindValue(QByteArray("MGL 1\n"));
+        q.addBindValue(6);
         q.addBindValue(QString::fromStdString(hash));
-        QVERIFY(q.exec() && q.numRowsAffected() == 1);
+        QVERIFY2(q.exec() && q.numRowsAffected() == 1, qPrintable(q.lastError().text()));
     }
     QSqlDatabase::removeDatabase(QStringLiteral("mg4416_damage"));
 
@@ -1074,15 +1077,15 @@ void TestAiSongFlow::damagedPlan() {
     QVERIFY2(panel->statusLabel()->text().contains("The stored plan can't be read in this copy of the song; nothing was sent. Ask for a plan when you are ready."),
              qPrintable(panel->statusLabel()->text()));
     QCOMPARE(mock->calls(), 0);
-    // The page still answers: the person asks, and gets a plan.
+    // The page still answers. MG-5015: the song check finds the damaged stored copy, so this window holds the song read-only;
+    // asking again names that and sends nothing (the command line's repair of the same bytes, ruling 611, is core.mg4416.damaged_plan).
     composer::SongBrief brief;
     brief.prompt = "A calm song, once more.";
     qobject_cast<BriefPanel*>(tab(*w, "brief"))->setBrief(brief);
-    QVERIFY(panel->triggerPrimary());
-    flow->waitForIdle();
-    settle();
-    QCOMPARE(mock->calls(), 1);
-    QCOMPARE(flow->step(), composer::AiFlowStep::Review);
+    QVERIFY(w->document()->workspaceReadOnly());
+    QVERIFY(!panel->triggerPrimary());
+    QVERIFY2(panel->statusLabel()->text().contains("this song is open read-only in this window"), qPrintable(panel->statusLabel()->text()));
+    QCOMPARE(mock->calls(), 0);
 }
 
 // MG-4043: a lock that no plan from the brief can keep is told before anything is asked or paid.

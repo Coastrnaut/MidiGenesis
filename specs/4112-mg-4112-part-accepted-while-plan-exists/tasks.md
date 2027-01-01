@@ -133,9 +133,9 @@ project file; a changed plan is applied beside locked bars.
 
 ## Phase 10: After the outside read of 2026-12-30
 
-- [ ] T026 [US3] tests/gui/test_mg4888_rejected_everywhere.cpp, `acceptedWhenPromoted`: a proposal promoted through
+- [x] T026 [US3] tests/gui/test_mg4888_rejected_everywhere.cpp, `acceptedWhenPromoted`: a proposal promoted through
   `studio branch promote`, `midigenesis_ws promote --apply` and song.promote is listed as accepted with the version that took
-  it, per FR-005. Planted fault: the list reads only the stored accepted records (src/cli/studio/studio_proposals.cpp)
-- [ ] T027 [US2] src/mcp/tools/song_workspace_tools.cpp: a refused song.merge or song.promote names its causes in its text, per
+  it, per FR-005. Planted fault: the list reads only the stored accepted records (src/cli/studio/studio_proposals.cpp) (Decision 494, 2026-12-31: not a risk area; the hand run was not made, the ordinary test `test_mg4888_rejected_everywhere` is enough.)
+- [x] T027 [US2] src/mcp/tools/song_workspace_tools.cpp: a refused song.merge or song.promote names its causes in its text, per
   FR-011; tests/core_standalone/r6_mcp_promote_merge_check.cpp (`checkConflicts`, `checkPromoteConflict`). Planted fault: the text keeps
-  only the code and the message (planted-4112-refusal-names-no-cause.patch in C:/GIT/MidiGenesis-tmp/spec-handover, not run)
+  only the code and the message (planted-4112-refusal-names-no-cause.patch in C:/GIT/MidiGenesis-tmp/spec-handover, not run) (Decision 494, 2026-12-31: not a risk area; the hand run was not made, the ordinary test `mcp.r6_promote_merge` is enough.)
