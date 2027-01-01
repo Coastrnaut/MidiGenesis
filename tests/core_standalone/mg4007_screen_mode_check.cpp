@@ -59,10 +59,22 @@ Json reference(const std::string& label, const Composition& c) {
     return mgtest::args({{"label", Json(label)}, {"provenance", Json("original")}, {"notes", notes}});
 }
 
+// The same song as a plan: the tool's workspace opens plans only.
+std::string planOf(const std::vector<std::vector<int>>& voices) {
+    static const char* const kNames[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+    std::string notes;
+    for (std::size_t i = 0; i < kTune.size(); ++i)
+        for (const auto& v : voices)
+            notes += "NOTE " + std::string(kNames[v[i] % 12]) + std::to_string(v[i] / 12 - 1) + " AT BAR " + std::to_string(i / 4 + 1) + " BEAT " +
+                     std::to_string(i % 4 + 1) + " LENGTH 1/4; ";
+    return "MGL 1\nCOMPOSITION \"Mode study\"\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 2 BARS\nTRACK LEAD { ROLE LEAD }\n"
+           "PATCH TRACK LEAD BARS 1..2 { " + notes + "}\n";
+}
+
 struct Tool {
     mgtest::McpWorkspaceFixture f;
     mgtest::McpWorkspaceFixture::Opened o;
-    explicit Tool(const Composition& song) : f({{"song.mgproj", projectText(song)}}), o(f.open("song.mgproj")) {}
+    explicit Tool(const std::vector<std::vector<int>>& voices) : f({{"song.mgl", planOf(voices)}}), o(f.open("song.mgl")) {}
     mgtest::ToolCall screen(const Json& ref, const std::optional<std::string>& mode) {
         Json a = mgtest::args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"references", Json(JsonArray{ref})}});
         if (mode) a["mode"] = Json(*mode);
@@ -72,7 +84,7 @@ struct Tool {
 
 int tool() {
     const Composition tune = songOf({kTune}), covered = songOf({kAbove, kTune});
-    Tool inSong(covered), inReference(tune);
+    Tool inSong({kAbove, kTune}), inReference({kTune});
     const struct { const char* name; Tool& tool; Json ref; } sides[] = {{"in the song", inSong, reference("tune", tune)},
                                                                        {"in the reference", inReference, reference("chords", covered)}};
     for (const auto& side : sides) {
