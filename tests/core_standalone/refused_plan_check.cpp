@@ -159,6 +159,8 @@ MG_TEST_MAIN(refused_plan_check) {
         RP_CHECK(!empty.ok() && empty.error().code == "orch.llmplan.repair_text");
         auto huge = planner.repairRefused(refused, good + std::string(kMaxLlmPlanReplyBytes, ' '), base, TaskActor::user());
         RP_CHECK(!huge.ok() && huge.error().code == "orch.llmplan.repair_text");
+        auto key = planner.repairRefused(refused, good + "\n# sk-ant-fake0123456789\n", base, TaskActor::user());  // MG-5023; made up
+        RP_CHECK(!key.ok() && key.error().message.find("access key") != std::string::npos && key.error().message.find("sk-ant") == std::string::npos);
         RP_CHECK(countEvents(store, "") == before);
         ++scenarios;
     }

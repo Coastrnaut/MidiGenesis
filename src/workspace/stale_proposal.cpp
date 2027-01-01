@@ -9,6 +9,7 @@
 #include "midigenesis/core/owned_bars.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/merge_conflicts.h"
+#include "midigenesis/workspace/moved_section.h"
 #include "midigenesis/workspace/scoped_accept.h"
 #include "midigenesis/workspace/selective_merge.h"
 
@@ -126,7 +127,11 @@ std::vector<ContextFinding> contextFindings(const Composition& base, const Compo
     const int last = lastBarOf(head, ctx);
     auto add = [&](ContextKind k, std::vector<int> bars, std::vector<StableId> tracks = {}) {
         if (bars.empty()) return;
-        out.push_back(ContextFinding{k, std::move(bars), std::move(tracks)});
+        ContextFinding f;
+        f.kind = k;
+        f.bars = std::move(bars);
+        f.tracks = std::move(tracks);
+        out.push_back(std::move(f));
     };
     std::vector<int> bars;
     for (int b = first; b <= last; ++b)
@@ -151,7 +156,20 @@ std::vector<ContextFinding> contextFindings(const Composition& base, const Compo
         for (int b : diff)
             if (b >= 0 && b <= last) bars.push_back(b + 1);
     }
-    add(ContextKind::Form, bars);
+    {  // MG-4967: after a swap of sections of equal length every border is as before
+        std::set<int> written;
+        for (int b = first; b <= last; ++b) written.insert(b);
+        const auto moved = movedSections(base, head, written);
+        const bool onlyMoved = bars.empty();
+        if (onlyMoved)
+            for (const MovedSection& m : moved)
+                for (int b = m.firstBar; b <= m.lastBar; ++b) bars.push_back(b);
+        add(ContextKind::Form, bars);
+        if (!moved.empty()) {
+            out.back().onlyMoved = onlyMoved;
+            for (const MovedSection& m : moved) out.back().moved.push_back(describeMovedSection(m));
+        }
+    }
 
     auto trackFindings = [&](ContextKind k, const std::vector<StableId>& tracks) {
         for (StableId id : tracks) {
@@ -175,6 +193,12 @@ std::string describeFindings(const std::vector<ContextFinding>& findings) {
     std::string out;
     for (const auto& f : findings) {
         if (!out.empty()) out += "; ";
+        std::string moved;
+        for (const std::string& m : f.moved) moved += (moved.empty() ? "" : "; ") + m;
+        if (f.onlyMoved) {
+            out += moved;
+            continue;
+        }
         out += contextKindName(f.kind);
         for (StableId t : f.tracks) out += " T" + std::to_string(t);
         out += " bars ";
@@ -186,6 +210,7 @@ std::string describeFindings(const std::vector<ContextFinding>& findings) {
             if (j > i) out += "-" + std::to_string(f.bars[j]);
             i = j + 1;
         }
+        if (!moved.empty()) out += "; " + moved;
     }
     return out;
 }

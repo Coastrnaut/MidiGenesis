@@ -34,6 +34,7 @@
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/server.h"
 #include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/core/help_request.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/mcp/workspace.h"
 
@@ -54,8 +55,8 @@ void logLine(mg::mcp::LogLevel level, const std::string& text) {
     std::fflush(stderr);
 }
 
-void usage() {
-    std::fprintf(stderr,
+void usage(std::FILE* to = stderr) {
+    std::fprintf(to,
                  "usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--memory-root DIR] [--grant candidate.write] [--grant export.render]\n"
                  "       midigenesis_mcp --print-config claude-code|mcp-json|claude-desktop|all [--name NAME] [--exe PATH]\n"
                  "                       [--scope local|project|user] [--root DIR]... [--grant CAP]...\n"
@@ -110,6 +111,11 @@ bool writeMessage(const std::string& line) {
 
 int main(int argc, char** argv) {
     namespace mcp = mg::mcp;
+    std::vector<std::string> words(argv + 1, argv + argc);
+    if (mg::takeHelp(words, 0)) {  // MG-4144: before a folder, a permission or the input is looked at
+        usage(stdout);
+        return 0;
+    }
     mcp::ServerOptions options;
     options.log = logLine;
     options.logLevel = mcp::LogLevel::Info;  // executable default: startup/shutdown lines; --verbose adds per-message lines
@@ -123,9 +129,6 @@ int main(int argc, char** argv) {
         const std::string a = argv[i];
         if (a == "--version") {
             std::printf("midigenesis_mcp %s (MCP %s, %s)\n", mcp::serverVersion().c_str(), mcp::kModernRevision, mcp::kLegacyRevision);
-            return 0;
-        } else if (a == "--help" || a == "-h") {
-            usage();
             return 0;
         } else if (a == "--print-catalog") {  // MG-200: the generated tool catalog (tests/resources/generated/mcp/tool-catalog.md)
             const std::string md = mcp::toolCatalogMarkdown(mcp::toolCatalog(mcp::builtinRegistry()));

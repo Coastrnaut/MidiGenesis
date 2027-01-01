@@ -12,7 +12,7 @@
 
 | File under a fixed name | Same content | Other content |
 |---|---|---|
-| `results.csv`, `counts.json` of `listen unblind` | left alone | refused; replaced with `--overwrite`; never an input |
+| `results.csv`, `counts.json` of `listen unblind` | left alone | refused, also with `--overwrite` (MG-5012); never an input |
 | variant of `range variants` | left alone | refused; replaced with `--overwrite`; never an input |
 | `cell.json` and mix copies of `audibility plan` | left alone | refused |
 | `plan.json`, `jobs.tsv` | left alone | an earlier plan is kept as `plan-earlier-N.json` or `jobs-earlier-N.tsv` and then replaced, and only replaced when nothing but the permit differs; a file that has not the form of a plan is refused |

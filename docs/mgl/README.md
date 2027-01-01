@@ -201,6 +201,9 @@ midigenesis mgl scaffold --template ID [--key KEY] [--out FILE]
 **The length with `--base`.** The sections of the plan set the length of the song, not those of the base: a `PATCH` after the last bar of the
 plan is refused (`mgl.patch.beyond_song`), even when the base has that bar.
 
+Each command takes the options of its own lines. Any other option is refused (exit 2) and nothing is written:
+`mgl compile --dry-run` and `mgl compile --lint` replace no file. Only `patch` and `fill` have a practice run (`--dry-run`).
+
 **The pad and bass guard.** `mgl compile` of a new song repairs a pad or bass line of an engine that stays on one pitch for more
 than four bars, and prints one line for each repair. Engines made for long held notes, such as `bass_pedal`, are left alone.
 `THEME`, `PATCH` and locked notes are not changed. So a plan that was compiled
@@ -400,6 +403,13 @@ tuning: each part gets its own channels, and before each note its channel is ben
   the usual semitones (note `mgl.compile.tuning_export_only`).
 
 A plan without `TUNING` exports the same bytes as before.
+
+A plan compiled over a song (MG-4818):
+
+- Without `TUNING` the song keeps its tuning, and the note `mgl.compile.tuning_kept` says so. For the usual semitones write
+  `TUNING EQUAL 0 100 200 300 400 500 600 700 800 900 1000 1100`.
+- While pitched music is locked (a track, notes, a section or a region lock on notes), another tuning is refused, because every
+  note would sound at another pitch. In a song with a tuning this includes another `KEY`. Drums and chord names are not tuned.
 
 ### Anchor notes (MG-3812)
 

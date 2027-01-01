@@ -5,7 +5,9 @@
 #   4. a missing observation leaves the joint unresolved: exit 7, inspect lists it; a changed plan in the same
 #      workspace is refused as stale (exit 7);
 #   5. report over the runs: one title, zero first-time strict titles, forecast withheld;
-#   6. credit without a proposal is refused (exit 7).
+#   6. credit without a proposal is refused (exit 7);
+#   7. MG-4144: an option that a verb doesn't have, a missing value and a repeated option are refused (exit 2) by name,
+#      and `cancel W --dry-run` leaves W as it was.
 #   cmake -DEXE=<midigenesis> -DWORK=<scratch dir> -P lifecycle_cli.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(_v EXE WORK)
@@ -111,6 +113,40 @@ file(WRITE "${WORK}/verdict.json" "{\"schema\":\"mg.accept.verdict/1\",\"title\"
 lc(rc out credit "${WORK}/w1" "${WORK}/verdict.json")
 if(NOT rc EQUAL 7)
     fail("credit without a proposal: rc=${rc} ${out}")
+endif()
+# 7
+function(refused option)  # refused(OPTION args...): exit 2, OPTION named, nothing made
+    execute_process(COMMAND "${EXE}" lifecycle ${ARGN} RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+    string(FIND "${err}" "${option}" at)
+    if(NOT rc EQUAL 2 OR at EQUAL -1 OR EXISTS "${WORK}/w7")
+        message("FAIL lifecycle ${ARGN}: exit ${rc}, wanted 2 and ${option}: ${out}${err}")
+        math(EXPR n "${_failures} + 1")
+        set(_failures ${n} PARENT_SCOPE)
+    endif()
+endfunction()
+file(REMOVE_RECURSE "${WORK}/w6")
+file(COPY "${WORK}/w4/" DESTINATION "${WORK}/w6")
+function(files var)
+    file(GLOB_RECURSE all RELATIVE "${WORK}/w6" "${WORK}/w6/*")
+    list(SORT all)
+    foreach(f IN LISTS all)
+        file(SHA256 "${WORK}/w6/${f}" h)
+        list(APPEND state "${f}=${h}")
+    endforeach()
+    set(${var} "${state}" PARENT_SCOPE)
+endfunction()
+files(before)
+refused("--dry-run" cancel "${WORK}/w6" --dry-run)
+refused("--force" status "${WORK}/w6" --force)
+refused("--json" inspect "${WORK}/w6" --json)
+refused("--budgett" run "${WORK}/plan.json" --workspace "${WORK}/w7" --observations "${WORK}/obs" --budgett 5)
+refused("--cache" run "${WORK}/plan.json" --workspace "${WORK}/w7" --observations "${WORK}/obs" --cache)
+refused("--workers" run "${WORK}/plan.json" --workspace "${WORK}/w7" --observations "${WORK}/obs" --workers 1 --workers 2)
+refused("--rules" credit "${WORK}/w6" "${WORK}/verdict.json" --rules X)
+refused("--hours" report "${WORK}/w6" --hours 1)
+files(after)
+if(NOT before STREQUAL after)
+    fail("a refused line changed the workspace: ${before} / ${after}")
 endif()
 if(_failures GREATER 0)
     message(FATAL_ERROR "lifecycle_cli: ${_failures} failure(s)")

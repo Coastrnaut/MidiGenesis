@@ -260,8 +260,9 @@ Json userOrderProfileJson(const UserOrderProfile& p);
 std::vector<std::size_t> userOrderProfileBreaks(const UserOrderProfile& p, const std::vector<TrackReadings>& ordered);
 
 // ---------------- arc template ----------------
-enum class Outcome { Pass, Fail, NotApplicable };
-std::string_view outcomeName(Outcome o);  // pass | fail | not_applicable
+// MG-4798: NotCounted = an order rule that ran and is shown, and that doesn't fail the album (checkArcForPerson).
+enum class Outcome { Pass, Fail, NotApplicable, NotCounted };
+std::string_view outcomeName(Outcome o);  // pass | fail | not_applicable | not_counted
 
 struct RuleResult {
     std::string id;
@@ -282,6 +283,7 @@ struct ArcReport {
     std::size_t findings = 0;                 // order-independent failures
     int keyFlow = 0;
     bool pass = true;                         // violations == 0 && findings == 0
+    std::string orderNote;                    // MG-4798: why the order doesn't count, or that no order passes; empty from checkArc
 };
 
 std::vector<std::string> templateSlots(std::size_t n);  // opener, down, up, down, ..., closer
@@ -290,6 +292,13 @@ std::vector<std::string> templateSlots(std::size_t n);  // opener, down, up, dow
 // arc_template other than classic-v1 (MG-695) the six order-dependent rules are replaced by one rule
 // "<profile>_order" whose failures are the profile score.
 ArcReport checkArc(const Album& a, const std::vector<TrackReadings>& readings);
+inline constexpr const char* kOrderNotCountedText =
+    "the order isn't counted: classic-v1 is shown for information and never fails an album";
+// MG-4798: the profile that the person chose (order_profile), else the arc_template.
+const std::string& orderProfileInForce(const Album& a);
+// The report of the two `album check` commands: checkArc under orderProfileInForce. classic-v1 (the default, or named)
+// never fails an album: its order rules are not_counted. When the order fails and no other order would pass, it says so.
+ArcReport checkArcForPerson(const Album& a, const std::vector<TrackReadings>& readings);
 Json arcReportToJson(const ArcReport& r);
 
 struct SequenceResult {
@@ -298,7 +307,7 @@ struct SequenceResult {
     std::size_t evaluated = 0;       // orders evaluated
     ArcReport report;                // of the chosen order
 };
-// Deterministic: fewest order-dependent violations (the arc_template's profile score), then smallest key flow, then the earliest order in input-index
+// Deterministic: fewest order-dependent violations (the score of orderProfileInForce, MG-4798), then smallest key flow, then the earliest order in input-index
 // lexicographic order. Exhaustive for <= 8 tracks; above, best-improvement pairwise swaps from a constructive order.
 SequenceResult sequenceAlbum(const Album& a, const std::vector<TrackReadings>& readings);
 Album applySequence(const Album& a, const SequenceResult& s);  // reordered, slots assigned by position

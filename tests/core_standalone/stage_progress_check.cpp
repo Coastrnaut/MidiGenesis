@@ -132,13 +132,19 @@ MG_TEST_MAIN(stage_progress_check) {
     };
     CHECK(endOf(*late, "rhythm").state == "done" && endOf(*late, "orchestration").state == "partly deferred" && endOf(*late, "review").state == "deferred");
 
-    // A stop in the first song stage: every later stage is deferred with nothing written.
+    // A stop in the first song stage: every later song stage keeps deferred parts; the review is deferred with nothing written.
+    // Ruling 618: where MG-3020's time stop meets passed MG-3028, MG-3028 stands: parts with nothing to write are never missing,
+    // whichever stop reaches them, so a later stage may write those and is then "partly deferred" instead of "deferred".
     const auto early = compose(20, 1, true);
     CHECK(early && early->report.timeStop);
     print("stopped early", early->events);
     CHECK(judge(early->events, early->report, windows, 1).empty());
     CHECK(endOf(*early, "foundation").state == "partly deferred");
-    for (const char* name : {"rhythm", "orchestration", "review"}) CHECK(endOf(*early, name).state == "deferred" && endOf(*early, name).written == 0);
+    for (const char* name : {"rhythm", "orchestration"}) {
+        const StageProgress p = endOf(*early, name);
+        CHECK((p.state == "deferred" || p.state == "partly deferred") && p.deferred > 0 && p.written < p.planned);
+    }
+    CHECK(endOf(*early, "review").state == "deferred" && endOf(*early, "review").written == 0);
 
     // Not asked for: no clock reading more than the budget's own, and the same song.
     const auto quiet = compose(0, 1, false);

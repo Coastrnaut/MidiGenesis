@@ -63,7 +63,7 @@ mg::cli::HostRoutes factoryHostRoutes() {
                                     {"FAKE_CLAUDE_FIXTURE", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_RECORD", "FAKE_CLAUDE_CHILD_PID",
                                      "FAKE_CLAUDE_HELP", "FAKE_CLAUDE_SECOND_REPLY", "FAKE_CLAUDE_FIXTURE_SEQ",
                                      "FAKE_CLAUDE_SEQ_COUNTER", "FAKE_CLAUDE_VERSION_MARK", "FAKE_CLAUDE_WAIT_FOR",
-                                     "FAKE_CLAUDE_REQUESTS"});  // MG-3909: per-call fixtures; MG-4462; MG-4698: starts and requests
+                                     "FAKE_CLAUDE_REQUESTS", "FAKE_CLAUDE_ONE_WRITE"});  // MG-3909: per-call fixtures; MG-4462; MG-4698: starts and requests
             // Test seam (the fake only): a wall limit in milliseconds, so a test can see a hung call ended in seconds.
             if (const auto t = opt.find("--fake-wall-limit-ms"); t != opt.end()) {
                 try {
@@ -93,10 +93,11 @@ mg::cli::HostRoutes factoryHostRoutes() {
             }
         } else {
             auto given = opt.find("--claude");
-            auto prog = CliStudioRoute::findProgram(given == opt.end() ? QString() : QString::fromStdString(given->second));
+            auto prog = CliStudioRoute::lookForProgram(given == opt.end() ? QString() : QString::fromStdString(given->second));
             if (platform::StopKey::endNow()) return R::fail("cli.ended_now", kCliEndedBeforeStart);  // MG-4848
-            if (!prog) return R::fail("factory.cli_missing", "Claude Code was not found or did not answer --version; nothing was sent");
-            f.program = *prog;
+            if (!prog.ok() && prog.error().code == "cli.private_folder") return R::fail(prog.error().code, prog.error().message);  // MG-4816
+            if (!prog.ok()) return R::fail("factory.cli_missing", "Claude Code was not found or did not answer --version; nothing was sent");
+            f.program = prog.value();
         }
         // MG-4462 FR-004: the login's stored usage hold, read by the studio route's own reader (the usage state and its notes in the
         // login's share folder; no credential is read), asked before each song and again right before the program starts.
@@ -179,7 +180,9 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
                 r->resolved = true;
                 if (!fake) {
                     // A missing program stays unset: readUsage then logs cli.usage.reader_failed and the run pauses.
-                    r->route->setProgram(CliStudioRoute::findProgram(given ? QString::fromStdString(*given) : QString()));
+                    auto found = CliStudioRoute::lookForProgram(given ? QString::fromStdString(*given) : QString());
+                    if (found.ok()) r->route->setProgram(found.value());
+                    else r->route->setProgram(std::nullopt, found.error().message);
                 }
             }
             // FR-005/FR-006 (MG-3908: exactly `-p /usage`, no other argument) with the route's child environment; only its

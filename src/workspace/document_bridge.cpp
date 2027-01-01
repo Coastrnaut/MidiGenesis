@@ -196,7 +196,7 @@ Result<CommitResult> DocumentBridge::commitEnvelope(RevisionEnvelope proposed, C
 
 Result<CommitResult> DocumentBridge::commitCompiled(RevisionEnvelope proposed, std::string_view baseToken, std::string label,
                                                     const std::optional<PlanOrigin>& planOrigin,
-                                                    const std::optional<CompileRecall>& recall) {
+                                                    const std::optional<CompileRecall>& recall, bool personAccepts) {
     if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
         return refuse<CommitResult>(Error{"ws.bridge.token", "the change has no valid base revision token"});
     ChangeRequest req;
@@ -206,6 +206,7 @@ Result<CommitResult> DocumentBridge::commitCompiled(RevisionEnvelope proposed, s
     req.reason = std::move(label);
     req.planOrigin = planOrigin;  // MG-1236
     req.recall = recall;          // MG-3053
+    req.personAccepts = personAccepts;  // MG-4378
     return submitRequest(std::move(req));
 }
 

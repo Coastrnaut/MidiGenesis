@@ -50,6 +50,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | Object | Kind | Current location | Workspace | Level | Discovery path | Steps | Notes |
 |---|---|---|---|---|---|---|---|
 | `actionTranscriptControls` | action | Tools > Transcripts | Global | Professional | Tools menu > Transcripts; command search | 2 | MG-492: opens the transcript controls for the open workspace project |
+| `actionCliKeptReplies` | action | Tools > Claude Code replies... | Global | Both | Tools menu > Claude Code replies; command search | 2 | MG-4903: lists, shows and copies the kept answers of Claude Code; sends nothing |
 | `MidiGenesisMainWindow` | window | Main window | Global | Both | Always open; hosts header, workspace tabs and transport | 0 | Shell; layout saved per workspace and level (S383) |
 | `actionAbout` | action | Help > About | Global | Both | Help menu > About | 2 |  |
 | `actionKeyboardReference` | action | Help > Keyboard reference (F1) | Global | Both | F1 or Help menu > Keyboard reference | 1 | MG-538: searchable reference from the live key map; native, translated key names |
@@ -66,6 +67,12 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionBackupNow` | action | File > Back Up Now | Global | Both | File menu > Back Up Now | 1 | MG-348: verified backup of the song workspace (MG-347 snapshot) |
 | `actionBackupNamed` | action | File > Create Named Backup... | Global | Both | File menu > Create Named Backup | 1 | MG-348: named backups are never removed automatically |
 | `actionRestoreBackup` | action | File > Restore Backup as New Workspace... | Global | Both | File menu > Restore Backup as New Workspace | 2 | MG-349: complete check before opening; restores into a new folder only, the open song is unchanged |
+| `actionSalvageSong` | action | File > Salvage Damaged Song... | Global | Both | File menu > Salvage Damaged Song | 2 | MG-5385: makes a new song from the versions of a damaged song that can still be read; the damaged song is unchanged |
+| `actionSalvageReport` | action | File > Salvage Report... | Global | Both | File menu > Salvage Report | 2 | MG-5385: shows what a salvage restore saved and what was lost |
+| `salvageQuestion` | control | Message box before a salvage restore | Global | Both | File menu > Salvage Damaged Song | 2 | MG-5385: says why a backup is the better way and that the damaged song isn't changed |
+| `salvageYes` | control | Message box before a salvage restore: Salvage restore button | Global | Both | File menu > Salvage Damaged Song | 3 | MG-5385: starts the salvage restore; Enter stays with Close |
+| `salvageReportDialog` | control | Salvage report dialog | Global | Both | File menu > Salvage Report | 2 | MG-5385 |
+| `salvageReportText` | control | Salvage report dialog: report text | Global | Both | File menu > Salvage Report | 2 | MG-5385: what was saved and what was lost, text only |
 | `actionExportArchive` | action | File > Export Portable Archive... | Global | Both | File menu > Export Portable Archive | 2 | MG-353: one verified .mgarchive of the whole song (snapshot, manifest, hashes); transcripts excluded; never replaces a file |
 | `actionImportMidi` | action | File > Import MIDI... | Global | Both | File menu > Import MIDI (Alt+F, P); Compose page > Develop an idea > Import MIDI idea | 2 | MG-1075: reads a standard MIDI file into the song as one undoable change; refusals in words; asks first about unsaved changes; the second file type in the dialog also estimates sections and chords (MG-1602) |
 | `actionSongTuning` | action | Edit > Tuning... | Global | Both | Edit menu > Tuning (Alt+E, G) | 1 | MG-3549: how low the bass and the guitars of the song may play; set from the lowest notes when a song text or MIDI file is opened; one undo step, no note changes |
@@ -84,6 +91,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `privateList` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > Private parts of this song | 2 | MG-4341: every mark in words |
 | `privateRemove` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > Remove the mark | 2 | MG-4341: asks first and names what AI features can see afterwards |
 | `privateSettle` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > Settle as private song | 2 | MG-4341: shown when marks lost their place or cannot be read; makes the whole song private |
+| `privateOpenCopy` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > Open to AI | 2 | MG-4303: opens a restored copy whose original isn't found to AI; its own private marks stay (ruling 598) |
 | `privateClose` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > Close | 2 | MG-4341: closes the dialog |
 | `privateStatus` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) (status) | 2 | MG-4341: the last result in words |
 | `privateRemoveBox` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > Remove the mark (question) | 2 | MG-4341: names what AI features can see afterwards |
@@ -143,6 +151,11 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionMergeFromBranch` | action | Edit > Merge from branch... | History | Both | Edit menu > Merge from branch; opens the merge dialog | 2 | MG-385: prepare writes nothing; conflicts default to keep current |
 | `actionRestoreVersion` | action | Edit > Restore version... (Ctrl+Alt+R) | History | Both | Edit menu or Ctrl+Alt+R: list, preview summary, confirm | 3 | MG-386: restores as a new version; nothing deleted |
 | `actionPromoteCandidate` | action | Edit > Promote candidate... | History | Both | Edit menu > Promote candidate: list, keep as named alternative or stage into the active branch | 3 | MG-388: main unchanged until accepted; candidate hash retained |
+| `promoteDialog` | control | Promote candidate dialog | History | Both | Edit menu > Promote candidate | 2 | MG-5379 |
+| `promoteAbout` | control | Promote candidate dialog: the candidate and why it is asked again | History | Both | Edit menu > Promote candidate | 2 | MG-5379, text only |
+| `promoteChanges` | control | Promote candidate dialog: changed notes and conflicts | History | Both | Edit menu > Promote candidate | 2 | MG-5379: made again when the branch moves on |
+| `promoteAsAlternative` | control | Promote candidate dialog: Keep as a named alternative | History | Both | Edit menu > Promote candidate | 3 | MG-5379 |
+| `promoteIntoBranch` | control | Promote candidate dialog: Stage into the active branch | History | Both | Edit menu > Promote candidate | 3 | MG-5379 |
 | `actionCandidateDecisions` | action | Edit > Candidate decisions... | History | Both | Edit menu > Candidate decisions: opens the candidate decisions window | 2 | MG-507..MG-510: decisions on compared candidates |
 | `candidateDecisionsWindow` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-507 window holding the candidate decisions panel |
 | `candidateDecisionsPanel` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-507 candidate decisions panel |
@@ -289,6 +302,9 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `mergeScope` | control | Merge dialog: Scope (whole song, active track, bar range) | History | Both | Edit menu > Merge from branch | 1 | MG-385 |
 | `mergeSource` | control | Merge dialog: Merge from (branch or named version) | History | Both | Edit menu > Merge from branch | 1 | MG-385 |
 | `mergeStatus` | control | Merge dialog: Status text (changes taken, conflicts left) | History | Both | Edit menu > Merge from branch | 0 | MG-385 |
+| `mergeFindingsText` | control | Merge dialog: text above the findings of the merged song | History | Both | Edit menu > Merge from branch | 1 | MG-4773 |
+| `mergeFindings` | control | Merge dialog: findings of the merged song, one box each | History | Both | Edit menu > Merge from branch | 2 | MG-4773: Merge stores the song when every finding is ticked |
+| `mergeNewerNotes` | control | Merge dialog: newer notes the merge takes out | History | Both | Edit menu > Merge from branch | 1 | MG-4929: names them before the merge |
 | `registerPlannerApply` | control | Register planner dialog: Apply proposal button (one undoable step) | Analyze | Both | Tools menu > Register planner | 2 | MG-638: person only; stale and locked changes refused |
 | `registerPlannerClose` | control | Register planner dialog: Close without changing the song | Analyze | Both | Tools menu > Register planner | 1 | MG-638 |
 | `registerPlannerDialog` | control | Register planner dialog: whole-mix register planner root | Analyze | Both | Tools menu > Register planner | 1 | MG-638: proposal only |
@@ -502,6 +518,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `quickStartTitle` | control | File > New song... (wizard dialog, MG-448) | Compose | Both | File menu > New song... | 1 | MG-448 song title |
 | `quickStartProviders` | control | File > New song... (wizard dialog, MG-448) | Compose | Both | File menu > New song... | 1 | MG-448 offline (default) or a configured provider profile; choosing sends nothing |
 | `quickStartProviderNote` | control | File > New song... (wizard dialog, MG-448) | Compose | Both | File menu > New song... | 1 | MG-448 explains that requests need consent later |
+| `quickStartKeyNote` | control | File > New song... (wizard dialog, MG-448) | Compose | Both | File menu > New song... | 1 | MG-4498 note about a key in the typed text |
 | `quickStartParent` | control | File > New song... (wizard dialog, MG-448) | Compose | Both | File menu > New song... | 1 | MG-448 folder in which the song folder is created |
 | `quickStartBrowse` | control | File > New song... (wizard dialog, MG-448) | Compose | Both | File menu > New song... | 1 | MG-448 browse for the parent folder |
 | `quickStartFolder` | control | File > New song... (wizard dialog, MG-448) | Compose | Both | File menu > New song... | 1 | MG-448 proposed song folder path |
@@ -784,8 +801,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `compareMetricsFilter` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-502 filter metrics by id |
 | `compareMetricsRun` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-502 measure the chosen candidates side by side (no score, nothing written) |
 | `compareMetricsTable` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-502 raw value, units, normalized value, confidence, target fit and difference per metric and column; unknown kept unknown |
+| `compareMetricsSample` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-2630 how many versions each column rests on |
 | `compareMetricsSectionNote` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-1385 which metrics are shown by section |
-| `compareMetricsSample` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-2630 the line under the table: one version of each is compared, without a spread between seeds |
 | `compareMetricsSections` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-1385 values of the chosen metrics by section and version |
 | `compareMetricsSectionDrawing` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-1385 drawing of the focused metric by section, with a gap where nothing was measured |
 | `compareMetricsFindings` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-502 localized findings (bar, track, phrase), advisory |
@@ -858,6 +875,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `contextActionRegister` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-2582 steering: lower, same or higher register |
 | `contextActionContour` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-2582 steering: same, rising, falling or arch contour |
 | `contextActionRoute` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 offline engine or connected model (unavailable without a provider) |
+| `contextActionRouteNote` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-4844 names the route and the AI of now |
 | `contextActionPreview` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 read-only preview text: counts, locked tracks, route, engine |
 | `contextActionRefresh` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 preview again |
 | `contextActionCreate` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 stores the request and candidates for approval; the song does not change |
@@ -919,6 +937,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `mglApplyFix` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-1397: applies the suggested fix of the selected problem as one undoable edit |
 | `mglPreviewFix` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-2708: shows what the suggested fix of the selected problem would change; changes nothing |
 | `mglPlanState` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-328: accepted, detached or draft plan state as text |
+| `mglAside` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 2 | MG-4469: a plan text laid aside for this song, text only |
+| `mglAsideUse` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-4469: Use that text here |
 | `mglSaveDraft` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-328: saves the editor text as a workspace draft, never the accepted plan |
 | `mglDiagnostics` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglEditor` | control | MGL plan dock content | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 2 |  |
@@ -1071,6 +1091,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `sessionStartPlan` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
 | `sessionStatus` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
 | `sessionUseProvider` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 | Off by default; consent dialog before any request |
+| `sessionGoesTo` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 | MG-4844 the AI that the roles ask |
 | `sessionUseTools` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 | MG-611 on by default; roles of a tool-capable provider use their musical tools; cost note in the label |
 | `soundFontApprove` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |
 | `soundFontApprover` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |
@@ -1802,6 +1823,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `aiVerbSend` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 sends the shown text once |
 | `aiVerbCancelSend` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 cancels a running send; nothing is written |
 | `aiVerbAnswerText` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 the Ask answer with links to bars |
+| `aiVerbWaiting` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-4958 answers that wait for other branches |
 | `aiVerbStatus` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 what happened, with the outcome code |
 | `aiVerbOpenNetworkMode` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-4279: shown when "Local only" refused the request; opens the network mode list, changes nothing |
 | `aiVerbDifference` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3781 what an applied but unverified edit changed |
@@ -1899,6 +1921,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `albumLoopStatus` | control | Studio 2.0 shell, Roles dock, tab Album loop (MG-1596) | Compose | Both | View > Roles > Album loop | 2 | MG-1596 run state |
 | `aiSongRoleChoices` | control | Studio 2.0 AI composer dock, tab Compose with AI | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 3 | MG-1589 the 20 role checkboxes; approval runs the chosen roles |
 | `aiSongRolesTitle` | control | Studio 2.0 AI composer dock, tab Compose with AI | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 3 | MG-3985 heading of the role checkboxes; says when the roles are those of the approval, or when the approval names none |
+| `aiSongRolesGoTo` | control | Studio 2.0 AI composer dock, tab Compose with AI | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 3 | MG-4844 the AI that the roles ask |
 | `roleChoice_` | control | Studio 2.0 AI composer dock, tab Compose with AI (one per role, `roleChoice_<role>`) | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 3 | MG-1589 one role's checkbox |
 | `sessionToolTurns` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 3 | MG-1593 provider turns per role while role tools are on; tools off makes one turn per role |
 | `recoveryConfirmDiscard` | control | Discard recovery journal confirmation > Discard | Global | Both | Recovery prompt > Discard... | 2 | MG-1632: the only control that deletes the journal |
@@ -1951,6 +1974,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `transcriptDeleteRecordsButton` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | MG-4207 deletes the records of AI exchanges; asks first |
 | `transcriptEmptyLabel` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | MG-4207 why the list is empty |
 | `transcriptRecordsLabel` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | MG-4207 how many records of AI exchanges the song holds |
+| `transcriptOutsideLabel` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | MG-5040 records outside the song that Delete all records leaves |
 | `workspaceTranscriptExpiryTimer` | control | Main window (no visible widget) | Global | Both | Runs while the window is open | 0 | MG-4207 not a visible control: removes expired song transcripts every hour |
 | `aiLocalGrammarServer` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, then Tab | 1 | the person says that the local server accepts a GBNF grammar; the program does not test it |
 | `aiLocalGrammarPlans` | control | AI settings window, local model group | Global | Both | Status bar > AI settings, then Tab | 1 | the local model may only write plans that follow the MGL grammar; a model that takes no grammar is refused |
@@ -1973,3 +1997,10 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `rollKeepDragDirection` | control | Studio 2.0 shell, Edit workspace > Layered roll, right end of the editor tab row > More menu | Edit | Both | Edit tab > More > Keep the first drag direction | 2 | MG-1564 a dragged note keeps the direction it was moved in first, on or off |
 | `rollVoiceFindings` | control | Studio 2.0 shell, Edit workspace > Layered roll, right end of the editor tab row > More menu | Edit | Both | Edit tab > More > List voice-leading findings | 2 | shows the list of voice-leading findings, on or off |
 | `openApiCallsBox` | control | Message box when a song opens and earlier Claude API requests have no closed record | Global | Both | Shown once the song has finished opening (every song-opening step), before the AI panels accept input | 0 | MG-4716: names the requests whose record wasn't closed, by group; OK only; nothing is sent again |
+| `textOnlyHereBox` | control | Message box when a typed text has no song or could not be stored with it | Global | Both | Shown when the song closes or another song opens | 0 | MG-4942: names the file the text went into, or asks about it |
+| `cliKeptReplies` | control | Claude Code replies dialog | Global | Both | Tools menu > Claude Code replies; command search | 2 | MG-4903 |
+| `cliKeptRepliesNote` | control | Claude Code replies dialog: note | Global | Both | Tools menu > Claude Code replies; command search | 2 | MG-4903, text only |
+| `cliKeptRepliesList` | control | Claude Code replies dialog: kept answers, newest first | Global | Both | Tools menu > Claude Code replies; command search | 2 | MG-4903 |
+| `cliKeptRepliesPlace` | control | Claude Code replies dialog: where the answers are kept | Global | Both | Tools menu > Claude Code replies; command search | 2 | MG-4903, text only |
+| `cliKeptRepliesText` | control | Claude Code replies dialog: text of the chosen answer | Global | Both | Tools menu > Claude Code replies; command search | 3 | MG-4903 |
+| `cliKeptRepliesCopy` | control | Claude Code replies dialog: Copy | Global | Both | Tools menu > Claude Code replies; command search | 3 | MG-4903 copies the chosen answer |

@@ -10,7 +10,9 @@
 #include <utility>
 
 #include "midigenesis/core/provenance_rights.h"
+#include "midigenesis/core/reference_licence.h"
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/midi/tuning_table.h"
 #include "midigenesis/core/section_place.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/orchestration/lock_check.h"
@@ -441,6 +443,47 @@ std::string trackLockKey(const Composition& c, std::size_t index) {
     return "track:" + name + "#" + std::to_string(index + 1);
 }
 
+std::vector<std::string> pitchLocks(const Composition& song, const std::vector<std::string>& exempt) {
+    std::vector<std::string> out;
+    const auto isExempt = [&](const std::string& k) { return std::find(exempt.begin(), exempt.end(), k) != exempt.end(); };
+    const auto pitched = [](const Track& t) { return t.channel != kPercussionChannel; };
+    for (std::size_t i = 0; i < song.tracks.size(); ++i) {
+        const Track& t = song.tracks[i];
+        if (!pitched(t) || t.notes.empty()) continue;
+        const std::string key = trackLockKey(song, i);
+        if (t.locked && !isExempt(key) && !isExempt(trackIdentityKey(song, i))) out.push_back(key);
+        for (const auto& n : t.notes)
+            if (const std::string k = "note:" + std::to_string(n.id); n.locked && !isExempt(k)) out.push_back(k);
+    }
+    const auto soundsIn = [&](const RegionLock& bars) {
+        for (const auto& t : song.tracks)
+            if (pitched(t) && regionLockCovers(bars, t.id))
+                for (const auto& n : t.notes)
+                    if (noteSoundsIn(n, bars)) return true;
+        return false;
+    };
+    for (const auto& s : song.sections) {
+        const std::string key = "section:" + s.label;
+        if (!s.locked || isExempt(key) || isExempt(sectionLockKey(s))) continue;
+        if (s.startBar < 0 || s.bars <= 0 || s.startBar > std::numeric_limits<int>::max() - s.bars) continue;
+        RegionLock bars;
+        bars.start = song.timeMap.barToTick(s.startBar);
+        bars.end = song.timeMap.barToTick(s.startBar + s.bars);
+        if (soundsIn(bars)) out.push_back(key);
+    }
+    const auto regions = regionLocksOf(song);
+    if (!regions.ok()) {  // what they protect cannot be read, so they protect everything
+        const auto keys = regionLockSummaryKeys(song);
+        if (std::none_of(keys.begin(), keys.end(), [&](const std::string& k) { return isExempt("region:" + k); })) out.push_back("region:malformed");
+        return out;
+    }
+    for (const auto& l : regions.value()) {
+        if (!(l.kinds & kRegionNotes) || l.aspect == "time" || isExempt("region:" + l.id + "#" + regionLockDigest(l))) continue;
+        if (soundsIn(l)) out.push_back("region:" + l.id);
+    }
+    return out;
+}
+
 std::vector<std::string> lockViolations(const Composition& before, const Composition& after, const std::vector<std::string>& exempt) {
     std::vector<std::string> out;
     auto isExempt = [&](const std::string& k) { return std::find(exempt.begin(), exempt.end(), k) != exempt.end(); };
@@ -454,10 +497,12 @@ std::vector<std::string> lockViolations(const Composition& before, const Composi
         const Track* a = counterpart(before, i, after);
         if (!a || !(*a == t)) out.push_back(key);
     }
-    std::map<StableId, const Note*> afterNotes;
-    for (const auto& t : after.tracks)
-        for (const auto& n : t.notes) afterNotes.emplace(n.id, &n);
-    for (const auto& t : before.tracks)
+    for (std::size_t i = 0; i < before.tracks.size(); ++i) {
+        const Track& t = before.tracks[i];
+        if (std::none_of(t.notes.begin(), t.notes.end(), [](const Note& n) { return n.locked; })) continue;
+        std::map<StableId, const Note*> afterNotes;  // MG-4820: of the same track only; in another track the note plays another sound
+        if (const Track* now = counterpart(before, i, after))
+            for (const auto& n : now->notes) afterNotes.emplace(n.id, &n);
         for (const auto& n : t.notes) {
             if (!n.locked) continue;
             const std::string k = "note:" + std::to_string(n.id);
@@ -465,6 +510,7 @@ std::vector<std::string> lockViolations(const Composition& before, const Composi
             auto it = afterNotes.find(n.id);
             if (it == afterNotes.end() || !(*it->second == n)) out.push_back(k);
         }
+    }
     for (std::size_t i = 0; i < before.chords.size(); ++i) {
         const auto& ch = before.chords[i];
         const std::string k = "chord:" + std::to_string(i);
@@ -490,6 +536,7 @@ std::vector<std::string> lockViolations(const Composition& before, const Composi
         if (regionMaterialChanged(before, after, span)) out.push_back(k);
     }
     for (auto& v : regionLockViolations(before, after, exempt)) out.push_back(std::move(v));  // MG-443
+    if (!midi::sameTuning(before, after) && !pitchLocks(before, exempt).empty()) out.push_back(kTuningLockKey);  // MG-4818
     return out;
 }
 
@@ -604,6 +651,7 @@ StageResult CompositionState::stage(const ChangeRequest& request) {
             next.plan = *request.plan;
             next.score = std::move(*c.composition);
             keepImportOrigin(next.score, cur->project.score);  // MG-4036: also when compiled fresh
+            keepSongRights(next.score, cur->project.score);  // MG-4351
             break;
         }
         case ChangeKind::ConstraintUpdate:

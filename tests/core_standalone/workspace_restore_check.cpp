@@ -13,6 +13,8 @@
 #include <memory>
 #include <string>
 
+#include <optional>
+
 #include "midigenesis/workspace/restore.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -51,7 +53,11 @@ public:
         std::ofstream(fs::path(path), std::ios::binary) << "placeholder copy";
         return mg::okStatus();
     }
-    mg::Result<std::vector<std::string>> integrityProblems() override { return std::vector<std::string>{}; }
+    mg::Result<std::vector<std::string>> integrityProblems() override {
+        if (checkError) return *checkError;
+        return std::vector<std::string>{};
+    }
+    std::optional<mg::Error> checkError;  // MG-5015: damage stopped the check
     MemoryWorkspaceStore* inner_;
 };
 
@@ -76,9 +82,12 @@ int run() {
     for (int i = 0; i < 3; ++i) CHECK(b->edit(seed(i), "edit").ok());
     ScriptedStore live(mem);
     bool openFails = false;
+    std::optional<mg::Error> checkError;
     StoreOpener opener = [&](const std::string&, bool) -> mg::Result<std::unique_ptr<WorkspaceStore>> {
         if (openFails) return mg::Result<std::unique_ptr<WorkspaceStore>>::fail("ws.store.corrupt", "not a database");
-        return std::unique_ptr<WorkspaceStore>(std::make_unique<ScriptedStore>(mem));
+        auto s = std::make_unique<ScriptedStore>(mem);
+        s->checkError = checkError;
+        return std::unique_ptr<WorkspaceStore>(std::move(s));
     };
     const fs::path root = fs::temp_directory_path() / "mg_restore_check";
     const mgtest::TempGuard tempGuard(root);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
@@ -107,6 +116,14 @@ int run() {
     auto events = mem.read().value()->events(1000000);  // the scripted "copy" is this memory store
     CHECK(events.ok() && events->size() == eventsBefore + 1 && events->front().kind == "workspace.restored");
     CHECK(events->front().payload.find(backup->manifest.backupId) != std::string::npos);
+
+    // MG-5015: a check that damage stopped still refuses the restore, and nothing is created.
+    for (const char* code : {"ws.store.corrupt", "ws.store.sql"}) {
+        checkError = mg::Error{code, "the check stopped"};
+        auto stopped = restoreBackupAsNewWorkspace(backup->directory, (root / "stopped").string(), "song.db", opener);
+        CHECK(!stopped.ok() && stopped.error().code == code && !fs::exists(root / "stopped"));
+        checkError.reset();
+    }
 
     // Newer schema in the manifest: refused before opening anything.
     {

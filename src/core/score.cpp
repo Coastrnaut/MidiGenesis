@@ -28,10 +28,21 @@ void Track::sortEvents() {
         if (a.pitch != b.pitch) return a.pitch < b.pitch;
         return a.id < b.id;
     });
-    std::stable_sort(controls.begin(), controls.end(), [](const ControlEvent& a, const ControlEvent& b) {
-        if (a.tick != b.tick) return a.tick < b.tick;
-        return static_cast<int>(a.type) < static_cast<int>(b.type);  // program before CC before bend
-    });
+    std::stable_sort(controls.begin(), controls.end(), [](const ControlEvent& a, const ControlEvent& b) { return a.tick < b.tick; });
+    const auto isProgram = [](const ControlEvent& e) { return e.type == ControlType::ProgramChange; };
+    const auto isBank = [](const ControlEvent& e) { return e.type == ControlType::ControlChange && (e.a == 0 || e.a == 32); };
+    for (auto first = controls.begin(); first != controls.end();) {
+        const auto last = std::find_if(first, controls.end(), [first](const ControlEvent& e) { return e.tick != first->tick; });
+        // MG-4868: after tick 0 a bank select given before a program change stays before it, or the program comes from the old
+        // bank. Every other tick, and so every song stored before this rule: program before CC before bend.
+        const auto bank = first->tick > 0 ? std::find_if(first, last, isBank) : last;
+        const bool bankFirst = std::any_of(bank, last, isProgram);
+        std::stable_sort(first, last, [&](const ControlEvent& a, const ControlEvent& b) {
+            const auto place = [&](const ControlEvent& e) { return bankFirst && (isBank(e) || isProgram(e)) ? -1 : static_cast<int>(e.type); };
+            return place(a) < place(b);
+        });
+        first = last;
+    }
 }
 
 int Composition::totalBars() const {

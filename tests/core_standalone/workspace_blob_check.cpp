@@ -46,8 +46,10 @@ int checkCorruption() {
     const auto problems = s.verifyAll();
     CHECK(problems.size() == 1 && problems[0].hash == a.ref.hash && problems[0].code == "ws.blob.corrupt");
     CHECK(s.get(b.ref.hash).ok());
-    // Re-putting the original over a corrupt copy is refused rather than silently "deduplicated".
-    CHECK(s.put(BlobKind::Score, "original").error().code == "ws.blob.corrupt");
+    // Ruling 611: re-putting the original over a corrupt copy repairs it (never silently "deduplicated").
+    const auto again = s.put(BlobKind::Score, "original");
+    CHECK(again.ok() && again->inserted);
+    CHECK(s.get(a.ref.hash).value() == "original" && s.verifyAll().empty());
     return 0;
 }
 

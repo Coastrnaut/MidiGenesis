@@ -26,6 +26,7 @@ inline constexpr const char* kModeLostKey = "network/modeLost";        // after 
 inline constexpr const char* kUnconfirmedKey = "studio/unconfirmed";   // names (see studioprefs.h) the person must confirm
 inline constexpr const char* kUntoldCopyKey = "damage/copy";           // a copy of a damaged file the person was not told of yet
 inline constexpr const char* kSessionKeyBatches = "sessionKeyBatches";  // MG-1302: a group; the open batches sent with a key of one session
+inline constexpr const char* kBatchNotesLostKey = "damage/batchNotes";  // MG-1302: notes of kSessionKeyBatches may be gone; no confirmation takes it away
 inline constexpr const char* kStoredRecordKey = "protectionStored";    // the record in the registry or a property list
 // The names in the record.
 inline constexpr const char* kStoredMode = "mode";
@@ -40,6 +41,12 @@ std::unique_ptr<QSettings> openUserSettings(const QString& file = {});
 // Do these settings lie in a text file that exists and is not whole: a line that cannot be read, a last line without an end, a
 // zero byte? Also true for the settings of the last resort (no copy and no temporary file possible). Reads, writes nothing.
 bool settingsTextDamaged(const QSettings& s);
+// Are these the settings of this run only, in place of a damaged file that could not be written anew? The next start won't have them.
+bool settingsForThisRunOnly(const QSettings& s);
+
+// These settings are the temporary file of a damaged one that could not be written: its name; empty otherwise. What is taken out
+// of these settings is still in that file.
+QString damagedFileBehind(const QSettings& s);
 
 // What was ever stored, by name. A record that cannot be read names everything. Call these outside a settings group.
 QStringList storedRecord(const QSettings& s);

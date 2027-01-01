@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <set>
+#include <utility>
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/resume_routing.h"
@@ -37,8 +38,8 @@ Result<std::string> newApprovalId(ws::IdGenerator& ids) {
     return id;
 }
 
-// MG-2518: one orch.handoff.applied event for the tasks that moved, in its own write transaction.
-Result<HandoffApproval> recordApproval(ws::WorkspaceService& song, ws::IdGenerator& ids, const HandoffScope& scope, const HandoffTarget& target,
+// MG-2518: one orch.handoff.applied event for the tasks that moved. MG-4854: in the transaction that moves them; `event` is its id.
+Result<HandoffApproval> recordApproval(ws::StoreTransaction& tx, ws::EventId& event, ws::IdGenerator& ids, const HandoffScope& scope, const HandoffTarget& target,
                                        const std::string& budgetLabel, const std::vector<HandoffTaskPlan>& plans,
                                        const std::vector<AssignmentRecord>& switched) {
     HandoffApproval a;
@@ -68,12 +69,9 @@ Result<HandoffApproval> recordApproval(ws::WorkspaceService& song, ws::IdGenerat
     a.scopeSha256 = sha256Hex(handoffScopeJson(a).dump());
     auto evt = ids.next<ws::IdKind::Event>();
     if (!evt.ok()) return evt.error();
-    auto w = song.store().write();
-    if (!w.ok()) return w.error();
-    if (auto s = w.value()->appendEvent(ws::EventRecord{evt.value(), kHandoffAppliedEvent, scope.session.str(), handoffApprovalToJson(a).dump(), a.at});
-        !s.ok())
+    event = evt.value();
+    if (auto s = tx.appendEvent(ws::EventRecord{event, kHandoffAppliedEvent, scope.session.str(), handoffApprovalToJson(a).dump(), a.at}); !s.ok())
         return s.error();
-    if (auto s = w.value()->commit(); !s.ok()) return s.error();
     return a;
 }
 
@@ -228,22 +226,30 @@ Result<HandoffResult> applyHandoff(ws::WorkspaceService& song, SessionService& s
     if (p.switching == 0) return fail("orch.handoff.nothing", "no unfinished task can move; nothing was changed");
     HandoffResult r;
     r.checked = p;
+    // MG-4854: one decision of the person, one transaction. The checks that read the request journal come first.
     ResumeRouter router(song.store(), ids);
+    std::vector<std::pair<std::string, PreparedSwitch>> moves;  // with the task's key
     for (const auto& t : p.tasks) {
         if (t.action != HandoffAction::Switch) {
             r.kept.push_back(t);
             continue;
         }
-        auto rec = router.switchProvider(t.task, target.profile, consentConfirmed, ws::Actor::user());
-        if (!rec.ok()) {
-            // MG-2518: the tasks already moved keep their approval record; the error still names the failing task.
-            if (!r.switched.empty()) (void)recordApproval(song, ids, scope, target, budgetLabel, p.tasks, r.switched);
-            return Error{rec.error().code, t.key + ": " + rec.error().message};
-        }
-        r.switched.push_back(rec.value());
+        auto prepared = router.prepareSwitch(t.task, target.profile, consentConfirmed, ws::Actor::user());
+        if (!prepared.ok()) return Error{prepared.error().code, t.key + ": " + prepared.error().message};
+        moves.emplace_back(t.key, std::move(prepared).take());
     }
-    auto approval = recordApproval(song, ids, scope, target, budgetLabel, p.tasks, r.switched);
+    auto tx = song.store().write();
+    if (!tx.ok()) return tx.error();
+    AssignmentService assignments(song.store(), ids);
+    for (auto& [key, sw] : moves) {
+        auto rec = assignments.reassignIn(*tx.value(), sw.task, sw.expectedVersion, std::move(sw.next), TaskActor::user(), sw.reason);
+        if (!rec.ok()) return Error{rec.error().code, key + ": " + rec.error().message};
+        r.switched.push_back(std::move(rec).take());
+    }
+    ws::EventId event;
+    auto approval = recordApproval(*tx.value(), event, ids, scope, target, budgetLabel, p.tasks, r.switched);
     if (!approval.ok()) return approval.error();
+    if (auto s = commitDecision(std::move(tx).take(), song.store(), event, scope.session.str()); !s.ok()) return s.error();
     r.approval = approval.value();
     return r;
 }

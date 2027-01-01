@@ -54,3 +54,10 @@ if(MIDIGENESIS_BUILD_QT)
     mg_add_qtest(mg_qt_tests test_candidate_feedback_sqlite workspace_qt/test_candidate_feedback_sqlite.cpp)
     target_link_libraries(test_candidate_feedback_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
 endif()
+
+# MG-1457 part A: a failed compose stage keeps the drafts written before it and names the failure (salvage on).
+mg_test_program(mg_core_tests salvage_plan_check core_standalone/salvage_plan_check.cpp)
+target_link_libraries(salvage_plan_check PRIVATE mg_core)
+mg_apply_flags(salvage_plan_check)
+add_test(NAME core.candidate.salvage_plan_on_arrangement_failure COMMAND mg_core_tests salvage_plan_check)
+set_tests_properties(core.candidate.salvage_plan_on_arrangement_failure PROPERTIES PASS_REGULAR_EXPRESSION "salvage_plan_check: OK" TIMEOUT 600)

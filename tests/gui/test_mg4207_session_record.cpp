@@ -630,6 +630,13 @@ void TestMg4207SessionRecord::recordsWithoutTextAreToldAndDeleted() {
     for (const char* name : {"api-call-1.used.txt", "api-call-2.txt"}) std::ofstream(answers / name, std::ios::binary) << "a stored answer";
     const auto answersKept = [&] { return int(std::filesystem::exists(answers / "api-call-1.used.txt")) + int(std::filesystem::exists(answers / "api-call-2.txt")); };
     QCOMPARE(answersKept(), 2);
+    // MG-5040: a kept answer of Claude Code outside the song is named by the window, and it stays.
+    const QString cliAnswers = s.dir.filePath("claude-cli/projects/" + QString::fromStdString(songId) + "/provider/claude-cli/replies");
+    QVERIFY(QDir().mkpath(cliAnswers));
+    QFile answer(cliAnswers + "/call-1.txt");
+    QVERIFY(answer.open(QIODevice::WriteOnly) && answer.write("an answer") == 9);
+    answer.close();
+    QString outside;
     const auto holdsTitle = [](const QString& path) {
         QFile f(path);
         const QByteArray all = f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("song.json: can't be read");
@@ -654,6 +661,7 @@ void TestMg4207SessionRecord::recordsWithoutTextAreToldAndDeleted() {
         auto* button = d.findChild<QPushButton*>("transcriptDeleteRecordsButton");
         if (!label || !button || !label->isVisible()) return;
         told = label->text();
+        if (auto* o = d.findChild<QLabel*>("transcriptOutsideLabel"); o && o->isVisible()) outside = o->text();
         offered = button->isEnabled();
         d.setConfirmer([&](const QString& q) {
             asked = q;
@@ -682,6 +690,8 @@ void TestMg4207SessionRecord::recordsWithoutTextAreToldAndDeleted() {
     QVERIFY(!offeredAfter);
     QCOMPARE(int(s.rows().size()), 0);
     QVERIFY(!QFile::exists(titleFile));
+    QVERIFY2(outside.contains("Claude Code: ") && outside.contains(QString::fromStdString(songId)) && !outside.contains("Claude API: "), qPrintable(outside));
+    QVERIFY(QFile::exists(answer.fileName()));
     const auto after = s.svc().snapshot("main").value().revision;
     QCOMPARE(after.id.str(), before.id.str());
     QCOMPARE(after.scoreHash, before.scoreHash);

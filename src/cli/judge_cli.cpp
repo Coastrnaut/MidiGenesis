@@ -10,23 +10,29 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/option_number.h"
 #include "midigenesis/orchestration/pairwise_judge.h"
 #include "midigenesis/workspace/store.h"
 #include "option_table.h"
+#include "command_usage.h"
 
 using namespace mg;
+
+void writeJudgeUsage(std::ostream& os) {
+    os << "usage:\n"
+                 "  midigenesis judge flip --set SET.json (--mock KIND[,KIND...] | --verdicts FILE.jsonl) [--policy tie|escalate]\n"
+                 "                         [--escalate-to NAME] [--threshold X] [--seed N] [--text]\n"
+                 "  KIND: consistent | first_position | second_position | mixed | malformed | all\n"
+                 "  Runs every pair in both orders (fresh labels); disagreement -> tie (or escalation, which only names the\n"
+                 "  target). Mock judges are labelled mock and are not model results. Never contacts a model.\n";
+}
 
 namespace {
 
 constexpr std::size_t kMaxJudgeFileBytes = 16u * 1024u * 1024u;
 
 int judgeUsage() {
-    std::cout << "usage:\n"
-                 "  midigenesis judge flip --set SET.json (--mock KIND[,KIND...] | --verdicts FILE.jsonl) [--policy tie|escalate]\n"
-                 "                         [--escalate-to NAME] [--threshold X] [--seed N] [--text]\n"
-                 "  KIND: consistent | first_position | second_position | mixed | malformed | all\n"
-                 "  Runs every pair in both orders (fresh labels); disagreement -> tie (or escalation, which only names the\n"
-                 "  target). Mock judges are labelled mock and are not model results. Never contacts a model.\n";
+    writeJudgeUsage(std::cout);
     return 2;
 }
 
@@ -79,11 +85,17 @@ int runJudgeCommand(int argc, char** argv) {
         else return judgeFail(2, "--policy must be tie or escalate");
     }
     if (opts.count("escalate-to")) policy.escalateTo = opts["escalate-to"];
-    if (opts.count("seed")) policy.labelSeed = std::stoull(opts["seed"]);
+    if (opts.count("seed")) {  // MG-4870: a number is read whole
+        const auto n = readWhole("--seed", opts["seed"]);
+        if (!n.ok()) return judgeFail(2, n.error().message);
+        policy.labelSeed = n.value();
+    }
     double threshold = orch::kDefaultFlipThreshold;
     if (opts.count("threshold")) {
-        threshold = std::stod(opts["threshold"]);
-        if (!(threshold >= 0.0 && threshold <= 1.0)) return judgeFail(2, "--threshold must be in [0, 1]");
+        const auto t = readNumber("--threshold", opts["threshold"]);
+        if (!t.ok()) return judgeFail(2, t.error().message);
+        threshold = t.value();
+        if (!(threshold >= 0.0 && threshold <= 1.0)) return judgeFail(2, "--threshold must be in [0, 1] (got '" + opts["threshold"] + "')");
     }
 
     std::string text;

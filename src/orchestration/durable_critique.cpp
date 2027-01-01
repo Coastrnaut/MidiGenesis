@@ -508,6 +508,10 @@ Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& con
                 return s.error();
             break;
         }
+        if (config.cancelRequested && config.cancelRequested()) {  // MG-3028
+            if (auto s = writeStop(stopName(IterationStop::Cancelled), "cancelled before round " + std::to_string(r), round, kept); !s.ok()) return s.error();
+            break;
+        }
         IterationOptions step = config.options;
         step.maxRounds = 1;
         step.patience = 1;

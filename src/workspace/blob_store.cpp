@@ -1,6 +1,13 @@
 // Content-addressed blob layer (MG-321).
 #include "midigenesis/workspace/blob_store.h"
 
+#include <cstdio>
+
+namespace {
+// Ruling 611: the diagnostic line of a damaged stored copy that the same content repaired.
+void logBlobRepaired(const std::string& hash) { std::fprintf(stderr, "ws.blob.repaired %s\n", hash.c_str()); }
+}  // namespace
+
 #include "midigenesis/core/project.h"
 
 namespace mg::ws {
@@ -30,8 +37,11 @@ Result<PutResult> MemoryBlobStore::put(BlobKind kind, std::string_view bytes) {
     const std::string h = hashOf(kind, bytes);
     std::lock_guard lock(mutex_);
     if (auto it = blobs_.find(h); it != blobs_.end()) {
-        if (hashOf(it->second.kind, it->second.bytes) != h)
-            return Result<PutResult>::fail("ws.blob.corrupt", "the stored copy of this blob is corrupt");
+        if (hashOf(it->second.kind, it->second.bytes) != h) {  // ruling 611: the new bytes are the blob; they repair the damaged copy
+            it->second = Entry{kind, std::string(bytes)};
+            logBlobRepaired(h);
+            return PutResult{BlobRef{h, kind, bytes.size()}, true};
+        }
         if (it->second.kind != kind || it->second.bytes != bytes)
             return Result<PutResult>::fail("ws.blob.collision", "a different blob is stored under the same hash; refusing to merge");
         return PutResult{BlobRef{h, kind, bytes.size()}, false};

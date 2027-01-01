@@ -159,7 +159,8 @@ gui::MainWindow::Options Harness::options(bool withWorkspace) const {
     o.autosaveMs = 0;
     o.audioDevice = false;
     o.credentialStore = credentials_ ? credentials_ : std::make_shared<CountingCredentialStore>();
-    o.credentialTarget = QStringLiteral("MidiGenesis/task-harness");
+    // Ruling 623: no target of its own. The store is this run's memory store, and the Models panel reads the key from the record that a
+    // pasted key is stored under (the studio's Claude target), as in the studio; a name of its own hid that key from the paying account.
     o.shell = QStringLiteral("studio2");
     o.workspaceDir = withWorkspace ? songFolder() : QString();  // empty: the default first launch (legacy song)
     return o;

@@ -78,6 +78,18 @@ mg_apply_flags(workspace_recovery_core_check)
 add_test(NAME core.workspace_recovery_standalone COMMAND mg_core_tests workspace_recovery_core_check)
 set_tests_properties(core.workspace_recovery_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_recovery_check: OK")
 
+# MG-3054: the recovery report - which version the song resumes from, read again from the store and compared, and what is kept
+# beside it; an older head, another content and damage after the scan never read as a match.
+mg_test_program(mg_core_tests recovery_report_check core_standalone/recovery_report_check.cpp)
+target_link_libraries(recovery_report_check PRIVATE mg_core)
+mg_apply_flags(recovery_report_check)
+foreach(_mg3054 IN ITEMS "recovered_equals_last_committed;recovered" "clean_reopen_report;clean" "planted_mismatch_rejected;planted")
+    list(GET _mg3054 0 _name)
+    list(GET _mg3054 1 _mode)
+    add_test(NAME backlog.mg_3054.ac01_${_name} COMMAND mg_core_tests recovery_report_check ${_mode})
+    set_tests_properties(backlog.mg_3054.ac01_${_name} PROPERTIES PASS_REGULAR_EXPRESSION "recovery_report_check: OK ${_mode}" TIMEOUT 300)
+endforeach()
+
 # MG-351: process termination at every statement boundary of a save (helper terminates itself from the statement
 # hook), repeated kills between saves, and simulated write failures at every statement; acknowledged saves are never
 # lost. Process-level evidence only: no hardware power cut is performed or claimed.
@@ -227,6 +239,13 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
              COMMAND mg_qt_tests test_workspace_archive_import crossMachineRoundtrip missingSchemaVersionRefused)
     get_test_property(test_workspace_archive_import ENVIRONMENT _mg1832_env)
     set_tests_properties(workspace.archive_cross_machine_roundtrip PROPERTIES ENVIRONMENT "${_mg1832_env}" RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-1639: a moved archive opens offline with every linked asset; missing and changed assets are named.
+    mg_add_qtest(mg_qt_tests test_moved_archive_assets workspace_qt/test_moved_archive_assets.cpp)
+    target_link_libraries(test_moved_archive_assets PRIVATE mg_workspace_qt)
+    set_tests_properties(test_moved_archive_assets PROPERTIES RUN_SERIAL TRUE)
+    add_test(NAME backlog.cap_0229.ac04_moved_archive_opens_offline COMMAND mg_qt_tests test_moved_archive_assets)
+    set_tests_properties(backlog.cap_0229.ac04_moved_archive_opens_offline PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3850: a real song workspace past 4 GiB exports and imports with the default limits (full scope; skips
     # with the free and needed space when under 14 GiB is free; removes every file it made).
     mg_add_qtest(mg_qt_tests test_workspace_archive_large workspace_qt/test_workspace_archive_large.cpp)
@@ -291,6 +310,18 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     target_include_directories(test_workspace_persistence_e2e PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
     target_compile_definitions(test_workspace_persistence_e2e PRIVATE MG_E2E_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_E2E_CHILD_PROGRAM="workspace_e2e_child")
     # MG-4181: not RUN_SERIAL; own temporary folder, own helper processes (killed by handle, never by name), no time judged.
+
+    # MG-2462: a normal close and a killed process leave the same song (head, notes, undo, queues), stage by stage, and the
+    # notes are read back from the file by a reader of its own (SQLite and JSON only). Same child, same rules as above.
+    mg_add_qtest(mg_qt_tests test_workspace_persistence_equivalence workspace_qt/test_workspace_persistence_equivalence.cpp)
+    target_link_libraries(test_workspace_persistence_equivalence PRIVATE mg_workspace_qt)
+    target_include_directories(test_workspace_persistence_equivalence PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
+    target_compile_definitions(test_workspace_persistence_equivalence PRIVATE MG_E2E_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_E2E_CHILD_PROGRAM="workspace_e2e_child")
+    set_tests_properties(test_workspace_persistence_equivalence PROPERTIES TIMEOUT 600)
+    get_test_property(test_workspace_persistence_equivalence ENVIRONMENT _mg2462_env)
+    add_test(NAME backlog.r8_189.ac02 COMMAND mg_qt_tests test_workspace_persistence_equivalence closedAndKilledAreEqual comparisonNoticesDifferences)
+    add_test(NAME backlog.r8_189.ac03 COMMAND mg_qt_tests test_workspace_persistence_equivalence notesReadBackFromTheFile readerNoticesOneChangedNote)
+    set_tests_properties(backlog.r8_189.ac02 backlog.r8_189.ac03 PROPERTIES ENVIRONMENT "${_mg2462_env}" TIMEOUT 600)
 endif()
 
 # MG-1632 (CAP-0228 AC-3): Escape keeps the recovery journal, and discarding it asks for confirmation
@@ -301,6 +332,14 @@ if(TARGET test_recovery_journal_kept)
     add_test(NAME backlog.cap_0228.ac03_recovery_journal_kept_until_confirmed COMMAND mg_studio_tests test_recovery_journal_kept)
     set_tests_properties(backlog.cap_0228.ac03_recovery_journal_kept_until_confirmed PROPERTIES
         ENVIRONMENT "${_mg1632_env}" TIMEOUT 300)
+endif()
+# MG-2278 (R8-005): every decline of recovery keeps the journal or the song workspace byte for byte, and only a confirmed
+# Discard removes the journal (tests/gui/test_recovery_decline_keeps.cpp, offscreen).
+if(TARGET test_recovery_decline_keeps)
+    set_tests_properties(test_recovery_decline_keeps PROPERTIES TIMEOUT 300)
+    get_test_property(test_recovery_decline_keeps ENVIRONMENT _mg2278_env)
+    add_test(NAME backlog.r8_005.ac01 COMMAND mg_studio_tests test_recovery_decline_keeps)
+    set_tests_properties(backlog.r8_005.ac01 PROPERTIES ENVIRONMENT "${_mg2278_env}" TIMEOUT 300)
 endif()
 # MG-3913: a failed classic autosave is shown once per failure streak (tests/gui/test_autosave_failure_notice.cpp, offscreen).
 if(TARGET test_autosave_failure_notice)

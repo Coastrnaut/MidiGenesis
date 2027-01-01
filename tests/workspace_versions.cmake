@@ -39,6 +39,16 @@ mg_apply_flags(workspace_persistent_undo_core_check)
 add_test(NAME core.workspace_persistent_undo_standalone COMMAND mg_core_tests workspace_persistent_undo_core_check)
 set_tests_properties(core.workspace_persistent_undo_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_persistent_undo_check: OK")
 
+# MG-2474: after a restart Undo goes back one gesture at a time, also through gestures stored together, and gives the song
+# that is played and exported at the target version, across the person, an assistant and a second window.
+mg_test_program(mg_core_tests undo_boundaries_check core_standalone/undo_boundaries_check.cpp)
+target_link_libraries(undo_boundaries_check PRIVATE mg_core)
+mg_apply_flags(undo_boundaries_check)
+add_test(NAME backlog.r8_201.ac01 COMMAND mg_core_tests undo_boundaries_check ac01)
+add_test(NAME backlog.r8_201.ac02 COMMAND mg_core_tests undo_boundaries_check ac02)
+set_tests_properties(backlog.r8_201.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "undo_boundaries_check: OK \\(ac01\\)" TIMEOUT 300)
+set_tests_properties(backlog.r8_201.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "undo_boundaries_check: OK \\(ac02\\)" TIMEOUT 300)
+
 # MG-380: named versions - bookmarks on any retained version that persist and resolve to the recorded content; no
 # silent move of an active name; remove-then-name kept in history; name rules; person only; damage reported.
 mg_test_program(mg_core_tests workspace_named_versions_core_check core_standalone/workspace_named_versions_check.cpp)

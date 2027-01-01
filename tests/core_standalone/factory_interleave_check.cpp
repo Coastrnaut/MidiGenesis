@@ -529,6 +529,17 @@ MG_TEST_MAIN(factory_interleave_check) {
         check(refused("o6", extra), "an extra key is refused");
     }
 
+    // --- MG-4916: a progress line that can't be written (a folder has its name) is told, and the batch goes on
+    {
+        fs::create_directories(root / "unwritable/il/progress.tsv");
+        std::vector<std::string> told;
+        auto r = f.go(11, "unwritable", false, std::nullopt, [&](InterleaveOptions& o) {
+            o.base.print = [&told](const std::string& line) { told.push_back(line); };
+        });
+        const auto missing = std::count_if(told.begin(), told.end(), [](const std::string& l) { return l.find(") is missing in progress.tsv: the line could not be written") != std::string::npos; });
+        check(r.ok() && r.value().sends == 6 && missing == 6, "every position is sent and every missing progress line is told");
+    }
+
     std::error_code ec;
     fs::remove_all(root, ec);
     if (failures == 0) std::printf("factory_interleave_check: OK\n");

@@ -178,9 +178,16 @@ Result<Json> cmdRecord(Invocation& inv) {
     const std::string outDir = inv.params["out"].isString() && !inv.params["out"].asString().empty() ? inv.params["out"].asString()
                                                                                                        : std::string("out/proof-d");
     const fs::path target = pathFromUtf8(outDir) / pathFromUtf8(run);
-    fs::create_directories(target, ec);
-    if (ec) return R::fail("studio.io.proofd", "the run folder cannot be created");
-    auto w = inv.writeOutput(pathToUtf8(target / "record.json"), rec.dump(2) + "\n", "json");
+    const std::string file = pathToUtf8(target / "record.json"), text = rec.dump(2) + "\n";
+    // MG-5008: a practice run makes no folder. The real run makes it, so a missing one is no fault.
+    const bool wouldMakeFolder = inv.dryRun && !fs::is_directory(target, ec);
+    if (!inv.dryRun) fs::create_directories(target, ec);
+    if (!inv.dryRun && ec) return R::fail("studio.io.proofd", "the run folder cannot be created");
+    if (wouldMakeFolder)
+        if (auto place = inv.checkOutputPlace(file); !place.ok() && place.error().code != "studio.io.output") return R(place.error());
+    auto w = wouldMakeFolder ? R(Json(JsonObject{{"format", "json"}, {"bytes", Json(static_cast<std::uint64_t>(text.size()))},
+                                                 {"sha256", sha256Hex(text)}, {"written", false}}))
+                             : inv.writeOutput(file, text, "json");
     if (!w.ok()) return R(w.error());
 
     Json j = Json::object();

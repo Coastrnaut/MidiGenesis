@@ -13,5 +13,8 @@
 - Decision: a locked section of `before` is changed when its own fields differ or `lockedSectionNoteChanges` lists it.
 - Rationale: the MG-655 grain.
 
+- Changed 2026-12-30 (research's sentences): `lockedSectionNoteChanges` merges two sections of one name into one entry and compares by id, so this
+  report no longer uses it. The commit path keeps it.
+
 ## R4 Options
 - Decision: `--request-tracks 3,5` (StableId numbers, as `branch merge --track`) and `--request-bars 9-16` parsed by `parseMergeBars`; errors `studio.usage.request` with nothing compared; `validateDeclaredScope` errors map to the same code.

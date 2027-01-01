@@ -18,6 +18,7 @@
 #include "mainwindow.h"
 #include "midigenesis/generators/motif_develop.h"
 #include "midigenesis/shell/develop_idea.h"
+#include "midigenesis/workspace/answer_source.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/scoped_accept.h"
 
@@ -229,6 +230,7 @@ bool DevelopIdeaPanel::accompany() {
     answerReport_->clear();
     newTracks_ = added;
     readTracks_ = hook.value().sourceTracks;
+    source_.reset();
     madeOn_ = versionName();
     placedOn_.clear();
     showProposal();
@@ -264,6 +266,7 @@ bool DevelopIdeaPanel::answerMotif() {
     proposalLabel_ = tr("Answer motif (%1)").arg(QString::fromStdString(made->report.relation));
     newTracks_.clear();
     readTracks_ = {request.track};
+    source_ = edit::RegenScope{{request.track}, base.timeMap.barToTick(request.startBar), base.timeMap.barToTick(request.endBar)};
     madeOn_ = versionName();
     placedOn_.clear();
     showProposal();
@@ -288,7 +291,7 @@ QString DevelopIdeaPanel::versionName() const {
 
 Result<ws::Reapplication> DevelopIdeaPanel::prepareAgain(const std::string& headToken) const {
     if (w_->document()->workspaceReadOnly()) return Result<ws::Reapplication>::fail("ws.service.read_only", "the project is open read-only");
-    return ws::prepareReapplication(*proposal(), newTracks_, readTracks_, w_->document()->comp(), headToken);
+    return ws::prepareReapplication(*proposal(), newTracks_, readTracks_, w_->document()->comp(), headToken, source_);
 }
 
 bool DevelopIdeaPanel::reapply() {
@@ -324,6 +327,8 @@ void DevelopIdeaPanel::refuseOutOfDate(const edit::ScopedProposal& p) {
     if (doc->revisionToken().toStdString() == p.baseToken) (void)doc->followCommittedHead();  // another window made the change
     std::string text = shell::staleMessage(p.baseToken, doc->revisionToken().toStdString()).value_or(std::string());
     if (const auto harmony = ws::harmonyWarning(p.base, doc->comp(), p.scope.begin, p.scope.end); !harmony.empty()) text += " " + harmony;
+    if (source_)  // MG-4968
+        if (const auto changed = ws::changedAnswerSource(p.base, doc->comp(), *source_); !changed.empty()) text += " T" + changed.substr(1) + ".";
     offered_ = prepareAgain({}).ok();
     if (offered_) text += " Or prepare the same part on the current song: nothing it was made around has changed.";
     status_->setText(QString::fromStdString(text));

@@ -247,6 +247,44 @@ Output schema (`result`):
         "format": {
           "type": "string"
         },
+        "not_kept": {
+          "description": "with --project: what stays only in the song workspace; complete is false when there may be more than was counted, MG-1624",
+          "properties": {
+            "complete": {
+              "type": "boolean"
+            },
+            "error": {
+              "type": "string"
+            },
+            "other_branches": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "other_versions": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "pending_proposals": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "saved_drafts": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "text": {
+              "type": "string"
+            },
+            "unreadable_drafts": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "type": "object"
+        },
         "overlap_rewrites": {
           "description": "SMF output: same-pitch overlaps the writer shortened, so the file differs from the realised notes there",
           "minimum": 0,
@@ -4533,6 +4571,10 @@ Output schema (`result`):
           "candidate_hash": {
             "type": "string"
           },
+          "change": {
+            "description": "MG-3014 (list and show only): what the candidate changes against its base, apart from the decision: kind (notes, sound, both, other, nothing, unknown), base, notes, sound_tracks (track, fields), other, song_fields, reason (unknown only)",
+            "type": "object"
+          },
           "id": {
             "type": "string"
           },
@@ -4647,6 +4689,10 @@ Output schema (`result`):
     },
     "candidate_hash": {
       "type": "string"
+    },
+    "change": {
+      "description": "MG-3014 (list and show only): what the candidate changes against its base, apart from the decision: kind (notes, sound, both, other, nothing, unknown), base, notes, sound_tracks (track, fields), other, song_fields, reason (unknown only)",
+      "type": "object"
     },
     "id": {
       "type": "string"
@@ -4881,6 +4927,10 @@ Output schema (`result`):
         "candidate_hash": {
           "type": "string"
         },
+        "change": {
+          "description": "MG-3014 (list and show only): what the candidate changes against its base, apart from the decision: kind (notes, sound, both, other, nothing, unknown), base, notes, sound_tracks (track, fields), other, song_fields, reason (unknown only)",
+          "type": "object"
+        },
         "id": {
           "type": "string"
         },
@@ -5007,6 +5057,10 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "note_difference": {
+      "description": "MG-5376: what the proposal would have changed, against the version it was made on; applied is false: action, before, after, applied, and the ids of the added, removed and changed notes; when a version can't be read, action and an error with code and message",
+      "type": "object"
+    },
     "proposal": {
       "properties": {
         "accepted_revision": {
@@ -5026,6 +5080,10 @@ Output schema (`result`):
         },
         "candidate_hash": {
           "type": "string"
+        },
+        "change": {
+          "description": "MG-3014 (list and show only): what the candidate changes against its base, apart from the decision: kind (notes, sound, both, other, nothing, unknown), base, notes, sound_tracks (track, fields), other, song_fields, reason (unknown only)",
+          "type": "object"
         },
         "id": {
           "type": "string"
@@ -7636,6 +7694,57 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "archive_estimate": {
+      "description": "archive only (dry run too): the size worked out before anything is written; parts largest first add up to bytes; dominant names the parts with at least a fifth (at most three), else the largest; when the size could not be worked out, error and text say so instead and the export goes on",
+      "properties": {
+        "bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "compact_may_be_smaller": {
+          "type": "boolean"
+        },
+        "dominant": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "error": {
+          "type": "string"
+        },
+        "parts": {
+          "items": {
+            "properties": {
+              "bytes": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "text",
+              "bytes"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "type": "object"
+    },
     "engine_version": {
       "type": "string"
     },
@@ -7678,6 +7787,44 @@ Output schema (`result`):
         "name",
         "bytes",
         "sha256"
+      ],
+      "type": "object"
+    },
+    "not_kept": {
+      "description": "mgproj, once the file is written: what stays only in the song workspace; complete is false when there may be more than was counted, MG-1624",
+      "properties": {
+        "complete": {
+          "type": "boolean"
+        },
+        "error": {
+          "type": "string"
+        },
+        "other_branches": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "other_versions": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "pending_proposals": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "saved_drafts": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "text": {
+          "type": "string"
+        },
+        "unreadable_drafts": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "text"
       ],
       "type": "object"
     },
@@ -11398,6 +11545,18 @@ Parameter schema:
       "description": "also list every changed note and a note F1 per bar (MG-1789, --notes)",
       "type": "boolean"
     },
+    "request_bars": {
+      "description": "MG-3017: the requested bars FROM-TO (from 1, both included)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "request_tracks": {
+      "description": "MG-3017: the requested tracks, track numbers separated by commas (as branch merge --track)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "to": {
       "description": "revision id, branch name or id (its head) or named version",
       "maxLength": 256,
@@ -11462,6 +11621,65 @@ Output schema (`result`):
     "from_hash": {
       "type": "string"
     },
+    "locks": {
+      "description": "MG-3017: every track, note, chord and section locked in the older version; region locks are only counted. state speaks of notes and controller events, and of a chord's or section's own fields; subject then identity ascending",
+      "items": {
+        "properties": {
+          "controls_changed": {
+            "type": "integer"
+          },
+          "identity": {
+            "type": "string"
+          },
+          "notes_changed": {
+            "type": "integer"
+          },
+          "settings_changed": {
+            "description": "tracks only: the changed track settings",
+            "items": {
+              "enum": [
+                "locked",
+                "muted",
+                "solo",
+                "group",
+                "name",
+                "program",
+                "channel",
+                "other"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "identical",
+              "changed",
+              "removed"
+            ],
+            "type": "string"
+          },
+          "subject": {
+            "enum": [
+              "track",
+              "note",
+              "chord",
+              "section"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "identity",
+          "state",
+          "notes_changed",
+          "controls_changed"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "notes": {
       "items": {
         "description": "also before and after: the note's track, start, pitch, duration and velocity, or null for an added (before) or removed (after) note",
@@ -11500,6 +11718,84 @@ Output schema (`result`):
       },
       "type": "array"
     },
+    "region_locks_not_checked": {
+      "description": "MG-3017: the number of region locks of the older version, or null when they can't be read",
+      "type": "integer"
+    },
+    "request": {
+      "description": "MG-3017, only with --request-tracks or --request-bars; bars null when only tracks were named",
+      "properties": {
+        "bars": {
+          "description": "[FROM, TO], or null when only tracks were named",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "changed_inside": {
+          "type": "integer"
+        },
+        "changed_outside": {
+          "description": "notes and controller events only; other_changes names what else changed",
+          "type": "integer"
+        },
+        "more": {
+          "type": "integer"
+        },
+        "other_changes": {
+          "items": {
+            "enum": [
+              "tempo",
+              "metre",
+              "key",
+              "chords",
+              "sections",
+              "tracks"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "outside": {
+          "items": {
+            "properties": {
+              "bar": {
+                "type": "integer"
+              },
+              "track": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "track",
+              "bar"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "took_effect": {
+          "type": "boolean"
+        },
+        "tracks": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tracks",
+        "bars",
+        "changed_inside",
+        "took_effect",
+        "changed_outside",
+        "outside",
+        "more",
+        "other_changes"
+      ],
+      "type": "object"
+    },
     "summary": {
       "type": "string"
     },
@@ -11517,7 +11813,9 @@ Output schema (`result`):
     "to_hash",
     "empty",
     "counts",
-    "summary"
+    "summary",
+    "locks",
+    "region_locks_not_checked"
   ],
   "type": "object"
 }
@@ -11619,6 +11917,10 @@ Output schema (`result`):
       },
       "type": "object"
     },
+    "changed_since_draft": {
+      "description": "MG-4737, MG-4929: the findings above in words; for a promotion with stale_parts, for a merge only the newer notes",
+      "type": "string"
+    },
     "conflicts": {
       "items": {
         "properties": {
@@ -11644,6 +11946,13 @@ Output schema (`result`):
     "incoming_revision": {
       "type": "string"
     },
+    "interference": {
+      "description": "MG-1240, promotions, only when there are any: parts written over chords that have changed since",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "left_out": {
       "items": {
         "properties": {
@@ -11662,12 +11971,49 @@ Output schema (`result`):
       },
       "type": "array"
     },
+    "moved_sections": {
+      "description": "MG-4967, promotions, only when there are any: the bars the draft writes in where another section stands now",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "newer_notes": {
+      "description": "MG-4737 (promotions), MG-4929 (merges), only when there are any: newer notes of the song that the draft or the merge takes out",
+      "properties": {
+        "parts": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "since_revision": {
+          "type": "string"
+        },
+        "since_version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "since_version",
+        "since_revision",
+        "parts"
+      ],
+      "type": "object"
+    },
     "operation": {
       "enum": [
         "merge",
         "promote"
       ],
       "type": "string"
+    },
+    "plan_changes": {
+      "description": "MG-4737, promotions, only when there are any: what changed in the song's plan since the draft",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     },
     "renumbered": {
       "items": {
@@ -11840,6 +12186,13 @@ Output schema (`result`):
         "token"
       ],
       "type": "object"
+    },
+    "unread_versions": {
+      "description": "MG-4930, only when newer notes were looked for and a version of the song could not be read: its number",
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
     }
   },
   "required": [
@@ -11940,6 +12293,10 @@ Output schema (`result`):
       },
       "type": "object"
     },
+    "changed_since_draft": {
+      "description": "MG-4737, MG-4929: the findings above in words; for a promotion with stale_parts, for a merge only the newer notes",
+      "type": "string"
+    },
     "conflicts": {
       "items": {
         "properties": {
@@ -11965,6 +12322,13 @@ Output schema (`result`):
     "incoming_revision": {
       "type": "string"
     },
+    "interference": {
+      "description": "MG-1240, promotions, only when there are any: parts written over chords that have changed since",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "left_out": {
       "items": {
         "properties": {
@@ -11983,12 +12347,49 @@ Output schema (`result`):
       },
       "type": "array"
     },
+    "moved_sections": {
+      "description": "MG-4967, promotions, only when there are any: the bars the draft writes in where another section stands now",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "newer_notes": {
+      "description": "MG-4737 (promotions), MG-4929 (merges), only when there are any: newer notes of the song that the draft or the merge takes out",
+      "properties": {
+        "parts": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "since_revision": {
+          "type": "string"
+        },
+        "since_version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "since_version",
+        "since_revision",
+        "parts"
+      ],
+      "type": "object"
+    },
     "operation": {
       "enum": [
         "merge",
         "promote"
       ],
       "type": "string"
+    },
+    "plan_changes": {
+      "description": "MG-4737, promotions, only when there are any: what changed in the song's plan since the draft",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     },
     "renumbered": {
       "items": {
@@ -12161,6 +12562,13 @@ Output schema (`result`):
         "token"
       ],
       "type": "object"
+    },
+    "unread_versions": {
+      "description": "MG-4930, only when newer notes were looked for and a version of the song could not be read: its number",
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
     }
   },
   "required": [
@@ -12353,6 +12761,10 @@ Output schema (`result`):
     },
     "edited": {
       "type": "boolean"
+    },
+    "note_difference": {
+      "description": "MG-5376: only for a version made by undo or redo: action, before, after, applied, and the ids of the added, removed and changed notes; when a version can't be read, action and an error with code and message",
+      "type": "object"
     },
     "notes": {
       "type": "integer"
@@ -13508,6 +13920,12 @@ Parameter schema:
     "guard_pad_bass": {
       "description": "MG-1544: repair a stuck pad or bass line and list each repair; stored with the song, so later versions keep it. On for a song that has no note yet, else the stored setting (--guard-pad-bass, or --guard-pad-bass false)",
       "type": "boolean"
+    },
+    "made_from": {
+      "description": "MG-4772: the version (id or token) the plan was made from; when the song has changed since, nothing is written and the changes are named (--made-from)",
+      "maxLength": 160,
+      "minLength": 1,
+      "type": "string"
     },
     "mgl": {
       "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
@@ -14715,7 +15133,7 @@ Output schema (`result`):
 
 ## studio private remove
 
-remove a private mark (--mark ID, see studio private list); --confirm-visible-to-ai says that AI features may get the part again; refused in a session of an assistant
+remove a private mark (--mark ID, see studio private list); --confirm-visible-to-ai says that AI features may get the part again; asks for a typed yes at a terminal, refused without one
 
 - Side effect: write
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -14833,7 +15251,7 @@ Output schema (`result`):
 
 ## studio private settle
 
-settle marks that can't be read or lost their place: they become one mark on the whole song; refused in a session of an assistant
+settle marks that can't be read or lost their place: they become one mark on the whole song; --open-to-ai instead opens a restored copy that is closed to AI, and marks of its own stay; asks for a typed yes at a terminal, refused without one
 
 - Side effect: write
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -14855,6 +15273,10 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
+    },
+    "open_to_ai": {
+      "description": "open a restored copy that is closed to AI",
+      "type": "boolean"
     }
   },
   "type": "object"
@@ -15215,7 +15637,7 @@ Output schema (`result`):
 
 ## studio part alternatives
 
-write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N] [--context] [--context-section N]); everything outside the bars stays as it is (needs --base-revision unless --dry-run)
+write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N] [--context] [--context-section N] [--motif] [--register-low N --register-high N]); everything outside the bars stays as it is (needs --base-revision unless --dry-run)
 
 - Side effect: write
 - Needs: consent no, budget no, base revision required, persistent project no
@@ -15254,8 +15676,24 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "motif": {
+      "description": "--motif: with --context, carry on the hook of the bar before the bars (MG-1062)",
+      "type": "boolean"
+    },
     "n": {
       "description": "--n 1 to 5 versions, default 3",
+      "maxLength": 8,
+      "minLength": 1,
+      "type": "string"
+    },
+    "register_high": {
+      "description": "--register-high N: with --context and --register-low, the highest MIDI note (0 to 127) a new note may have (MG-1062)",
+      "maxLength": 8,
+      "minLength": 1,
+      "type": "string"
+    },
+    "register_low": {
+      "description": "--register-low N: with --context and --register-high, the lowest MIDI note (0 to 127) a new note may have (MG-1062)",
       "maxLength": 8,
       "minLength": 1,
       "type": "string"
@@ -15706,6 +16144,68 @@ Output schema (`result`):
     },
     "file": {
       "type": "string"
+    },
+    "first_difference": {
+      "description": "MG-4748: where the replay first parts from the recorded music (the first event of the first part that differs); absent when every event is equal or no music was given",
+      "properties": {
+        "bar": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "beat": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "recorded": {
+          "properties": {
+            "event": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            },
+            "tick": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "tick",
+            "event"
+          ],
+          "type": "object"
+        },
+        "replayed": {
+          "properties": {
+            "event": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            },
+            "tick": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "tick",
+            "event"
+          ],
+          "type": "object"
+        },
+        "text": {
+          "type": "string"
+        },
+        "track": {
+          "type": "integer"
+        },
+        "track_name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "type": "object"
     },
     "hosted_variability": {
       "description": "MG-3832: other recorded plans beside the replayed one, under the same seed, settings and build",
@@ -16263,6 +16763,35 @@ Output schema (`result`):
         "workspace"
       ],
       "type": "string"
+    },
+    "source_commit": {
+      "description": "MG-4748 (workspace source): the source commit of the build that saved the version beside this program's; build_match is same only when both are known, equal and without changes",
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "recorded": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "same",
+            "different",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "this_build": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "recorded",
+        "this_build",
+        "reason"
+      ],
+      "type": "object"
     },
     "tracks": {
       "items": {
@@ -19965,7 +20494,7 @@ Parameter schema:
       "type": "string"
     },
     "overwrite": {
-      "description": "write into a non-empty <out>/dev/ (same-named files are replaced, others left alone)",
+      "description": "write into a non-empty <out>/dev/ (same-named files are replaced, others left alone) and replace <out>/manifest.json",
       "type": "boolean"
     },
     "root": {
@@ -20340,6 +20869,12 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "abandon_stored_plan": {
+      "description": "--abandon-stored-plan ID: give up the paid plan ID that waits in this song and ask for a new one; the new one costs again",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
     "abandon_uncertain": {
       "description": "--abandon-uncertain: record an uncertain plan request as abandoned and ask again",
       "type": "boolean"
@@ -20587,7 +21122,7 @@ Output schema (`result`):
       "type": "array"
     },
     "plan": {
-      "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); from_plan (the tempo or metre that nobody chose and that the plan decided), flags (no notes, silent section, ...; no flag is no proof of a good song) repair (failed checks, changed and dropped statements) length_fit (the plan's length against the brief's, only when it is outside the allowed range) and rejected_turns (each model reply the checks rejected: turn, codes, text_sha256 = the local draft content hash, text = present | not_in_copy | no_plan; never the text) when there are any",
+      "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); from_plan (the tempo or metre that nobody chose and that the plan decided), flags (no notes, silent section, ...; no flag is no proof of a good song) repair (failed checks, changed and dropped statements) length_fit (the plan's length against the brief's, only when it is outside the allowed range) and rejected_turns (each model reply the checks rejected: turn, codes, text_sha256 = the local draft content hash, text = present | not_in_copy | no_plan; never the text) when there are any; taken_up true: a stored plan that waited was used and nothing was sent, with reply_count (a number, or unknown when it was not stored)",
       "type": "object"
     },
     "plan_output": {
@@ -20795,6 +21330,10 @@ Output schema (`result`):
     "step": {
       "description": "the last step reached, empty when none",
       "type": "string"
+    },
+    "waiting_plan": {
+      "description": "when a plan by a model is stored and not used yet: attempt (the ID of its request), readable (false: its text or its parts are missing or changed)",
+      "type": "object"
     }
   },
   "required": [
@@ -24690,6 +25229,7 @@ Output schema (`result`):
       "type": "integer"
     },
     "repairs": {
+      "description": "per repair: pass, track, code and name of the fault, accepted, reason, branch, score_before (satisfied album checks, faults left); when a new song was tried also score_after, score_difference (after minus before) and kept (before or after)",
       "items": {
         "type": "object"
       },
@@ -25997,7 +26537,7 @@ Output schema (`result`):
 
 ## studio listen unblind
 
-experimental research command: join a locked listening sheet with the key; counts only (no test statistic)
+experimental research command: join a locked listening sheet with the key; counts only (no test statistic); an earlier different result is never replaced (--overwrite is refused); --save-as NAME keeps a second result
 
 - Side effect: write
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -26037,12 +26577,17 @@ Parameter schema:
       "type": "boolean"
     },
     "overwrite": {
-      "description": "replace earlier results.csv and counts.json with other content",
+      "description": "refused here (MG-5012, ruling 363): listen unblind never replaces a result; use save_as",
       "type": "boolean"
     },
     "packet_id": {
       "maxLength": 64,
       "minLength": 1,
+      "type": "string"
+    },
+    "save_as": {
+      "description": "MG-5012: 1 to 40 letters, digits, - or _; write results-NAME.csv and counts-NAME.json instead of results.csv and counts.json (not results or counts)",
+      "maxLength": 4096,
       "type": "string"
     },
     "sheet": {
@@ -26061,6 +26606,9 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "counts_file": {
+      "type": "string"
+    },
     "counts_sha256": {
       "type": "string"
     },
@@ -26068,6 +26616,9 @@ Output schema (`result`):
       "type": "string"
     },
     "packet_id": {
+      "type": "string"
+    },
+    "results_file": {
       "type": "string"
     },
     "results_sha256": {
@@ -26080,6 +26631,10 @@ Output schema (`result`):
       "type": "string"
     },
     "synthetic": {
+      "type": "boolean"
+    },
+    "written": {
+      "description": "MG-5012: false when the key folder already held this same result",
       "type": "boolean"
     }
   },

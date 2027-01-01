@@ -312,6 +312,50 @@ private slots:
         QVERIFY(panel.brief() == b);
         QCOMPARE(child<QDoubleSpinBox>(panel, "briefTempo")->value(), 118.0);
     }
+    // MG-4498: a text with something that looks like an API key isn't kept; what was kept before stays.
+    void pastedKeyIsNotStored() {
+        QTemporaryDir dir;
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(dir.path(), "Brief").ok());
+        BriefPanel panel(&doc);
+        auto* prompt = child<QPlainTextEdit>(panel, "briefPrompt");
+        prompt->setPlainText(QStringLiteral("a slow evening song"));
+        QVERIFY(doc.checkpointStage().ok());
+        QVERIFY(storedBrief(doc).value_or("").find("a slow evening song") != std::string::npos);
+        prompt->setPlainText(QStringLiteral("a slow evening song sk-ant-fake0123456789"));  // made up
+        QVERIFY(doc.checkpointStage().ok());
+        const std::string kept = storedBrief(doc).value_or("");
+        QVERIFY2(kept.find("sk-ant") == std::string::npos, kept.c_str());
+        QVERIFY(kept.find("a slow evening song") != std::string::npos);
+        const auto* issues = child<QLabel>(panel, "briefIssues");
+        QVERIFY2(issues->text().contains(QStringLiteral("cannot be kept")), qPrintable(issues->text()));
+        QVERIFY(!issues->text().contains(QStringLiteral("sk-ant")));  // the message doesn't repeat it
+        QVERIFY(prompt->toPlainText().endsWith(QStringLiteral("sk-ant-fake0123456789")));  // the field stays as typed
+        // without the key the brief is kept again, and the notice goes
+        prompt->setPlainText(QStringLiteral("a slow evening song in autumn"));
+        QVERIFY(!issues->text().contains(QStringLiteral("cannot be kept")));
+        QVERIFY(doc.checkpointStage().ok());
+        QVERIFY(storedBrief(doc).value_or("").find("in autumn") != std::string::npos);
+        // the other text fields too, and a description over the size limit, which has another message
+        const QString key = QStringLiteral("sk-ant-fake0123456789");
+        const std::string before = storedBrief(doc).value_or("");
+        auto refused = [&] { return issues->text().contains(QStringLiteral("cannot be kept")) && doc.checkpointStage().ok() && storedBrief(doc).value_or("") == before; };
+        child<QLineEdit>(panel, "briefMood")->setText(key);
+        QVERIFY(refused());
+        child<QLineEdit>(panel, "briefMood")->clear();
+        for (const char* field : {"briefInstruments", "briefConstraints"}) {
+            child<QPlainTextEdit>(panel, field)->setPlainText(key);
+            QVERIFY2(refused(), field);
+            child<QPlainTextEdit>(panel, field)->clear();
+        }
+        prompt->setPlainText(QStringLiteral("a slow song") + key);  // pasted directly behind a word
+        QVERIFY(refused());
+        prompt->setPlainText(QStringLiteral("in the style of ") + key);  // the line about an artist would repeat it
+        QVERIFY(refused());
+        QVERIFY2(!issues->text().contains(key), qPrintable(issues->text()));
+        prompt->setPlainText(QString(20000, QLatin1Char('a')) + QLatin1Char(' ') + key);
+        QVERIFY(refused());
+    }
 };
 
 MG_QTEST_MAIN(test_brief_panel, TestBriefPanel)

@@ -20,6 +20,7 @@
 #include "midigenesis/qt/claude_cli.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/llm.h"
+#include "midigenesis/qt/private_work_folder.h"
 #include "midigenesis/qt/transport_counters.h"
 #include "mock_http_server.h"
 
@@ -172,6 +173,55 @@ private slots:
         QVERIFY(!plantedStarted(tmp));
     }
 
+    // MG-5149: a program that is gone (an update may be replacing it) gets its own reason, never the live-call refusal, in the
+    // send and in the studio's check of the program; nothing is recorded for the path. A present file without the marker and a
+    // folder are refused by the guard as before, and the stand-in put back at the missing path is accepted.
+    void missingProgramIsNotALiveCallRefusal() {
+        for (const bool on : {true, false}) {
+            Switch s(on);
+            QTemporaryDir tmp;
+            ClaudeCliConfig c = fakeConfig(tmp.filePath("rec.json"));
+            c.program = tmp.filePath("never-there.exe");
+            const CliRunResult r = runClaudeCli(c, invocation(), "a prompt that must never be sent");
+            QCOMPARE(QString::fromStdString(r.failure.code), QString("cli.binary_unreadable"));
+            QVERIFY(!r.started && r.binarySha256.empty());
+            const QString said = QString::fromStdString(r.failure.message);
+            QVERIFY2(said.contains("wasn't found") && said.contains("may be updating") && !said.contains(tmp.path()), r.failure.message.c_str());
+
+            CliProgram p;
+            p.program = c.program;
+            p.cliVersion = "9.9.9";
+            p.environmentSource = cleanEnvironment;
+            auto refusal = CliStudioRoute::confirmProgram(p, false);
+            QVERIFY(refusal);
+            QCOMPARE(QString::fromStdString(refusal->code), QString("cli.binary_unreadable"));
+            QCOMPARE(QString::fromStdString(refusal->message), said);
+            QVERIFY(!p.helpProbed && p.support.programSha256.empty() && p.cliVersion == "9.9.9");
+        }
+        Switch on(true);
+        QTemporaryDir tmp;
+        CliProgram p;
+        p.cliVersion = "9.9.9";
+        p.environmentSource = cleanEnvironment;
+        const QString folder = tmp.filePath("program-folder.exe");
+        QVERIFY(QDir().mkpath(folder));
+        for (const QString& present : {folder, plantedProgram(tmp)}) {
+            p.program = present;
+            const auto refusal = CliStudioRoute::confirmProgram(p, false);
+            QVERIFY(refusal);
+            QCOMPARE(QString::fromStdString(refusal->code), QString("provider.live_refused"));
+        }
+        QVERIFY(!plantedStarted(tmp));
+        p.program = tmp.filePath("back.exe");
+        auto gone = CliStudioRoute::confirmProgram(p, false);
+        QVERIFY(gone && gone->code == "cli.binary_unreadable");
+        QVERIFY(QFile::copy(fakeProgram(), p.program));
+        p.prefixArgs = {fakeName()};
+        p.fake = true;  // no stored help
+        const auto back = CliStudioRoute::confirmProgram(p, false);
+        QVERIFY(!back || (back->code != "cli.binary_unreadable" && back->code != "provider.live_refused"));
+    }
+
     // AC-1 / AC-4: the fake (a planted stand-in) runs the same with the switch on and off.
     void fakeSendUnchangedInBothSettings() {
         std::string outOn, outOff;
@@ -215,6 +265,34 @@ private slots:
         QVERIFY(found);
         QCOMPARE(QString::fromStdString(found->cliVersion), QString("9.9.9"));
         QVERIFY(plantedStarted(tmp));
+    }
+
+    // MG-4816: no private folder: Claude Code is found but not started for --version, and the reason comes back instead of
+    // "not found"; the studio's own look (ensureProgram) shows it too. Planted fault: 4816-reason-dropped.
+    void noFolderIsNotReportedAsNotFound() {
+        Switch off(false);
+        RouteRig rig;
+        const QString path = plantedProgram(rig.tmp), place = QFileInfo(rig.tmp.path()).canonicalFilePath() + "/common";
+        QVERIFY(QDir().mkpath(place + "/.claude"));
+        PrivateWorkFolder::setCommonPlaceForTest(place);
+        const auto realPlaceAgain = qScopeGuard([] { PrivateWorkFolder::setCommonPlaceForTest({}); });
+        const auto found = CliStudioRoute::lookForProgram(path);
+        QVERIFY(!found.ok());
+        QCOMPARE(QString::fromStdString(found.error().code), QString("cli.private_folder"));
+        const QString said = QString::fromStdString(found.error().message);
+        QVERIFY2(said.startsWith("Claude Code was found but not started: ") && said.contains(".claude"), qPrintable(said));
+        QVERIFY(!CliStudioRoute::findProgram(path) && !plantedStarted(rig.tmp));
+        CliProgram gone;  // the path is kept, the program is not: as after a restart
+        gone.program = path;
+        rig.open(gone);
+        rig.route->setProgram(std::nullopt);
+        QVERIFY(!rig.route->ensureProgram() && !plantedStarted(rig.tmp));
+        QCOMPARE(rig.route->announcement(), said);
+        const auto usage = rig.route->readUsage();
+        QVERIFY(!usage.ok());
+        QCOMPARE(QString::fromStdString(usage.error().message), said);
+        const auto missing = CliStudioRoute::lookForProgram(rig.tmp.filePath("no-such-program"));
+        QCOMPARE(QString::fromStdString(missing.error().message), QString::fromUtf8(kCliNotConnectedText));
     }
 
     // MG-3915 FR-001 (re-check G2): findProgram itself fills the effort support from the program's --help (the real

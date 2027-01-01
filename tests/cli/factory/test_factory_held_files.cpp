@@ -70,6 +70,7 @@ int scan(const QString& run, const QStringList& holds) {
             mg::test::HeldFile lock(pathOf(run + "/runner.lock"), mg::test::Shares::Nothing, std::chrono::milliseconds(part[2].toInt()));
             log.release();
             if (!log.held() || !lock.held()) return 1;
+            lock.wait();  // the whole planned time: leaving the scope ends a hold at once
             continue;
         }
         if (!waitFor([&] { return QFileInfo::exists(record(run, song)); })) return 1;
@@ -79,6 +80,7 @@ int scan(const QString& run, const QStringList& holds) {
         if (!held.held()) return 1;
         std::printf("held\n");
         std::fflush(stdout);
+        held.wait();  // as above
     }
     return 0;
 }
@@ -264,7 +266,7 @@ MG_TEST_MAIN_ARGS(factory_held_files, int argc, char** argv) {
         const Out again = e.command(e.runArguments());
         e.ok(again.code == 3 && e.songsSent() == 1, "the next start sends song 2 alone, exit " + std::to_string(again.code) + "\n" + again.text.toStdString());
         e.ok(e.command({"factory", "status", "--run", e.run}).text.contains("uncertain"), "song 1 is listed, not lost");
-        const Out rerun = e.command(e.runArguments() << "--cell" << "1", "rerun");
+        const Out rerun = e.command(e.runArguments() << "--cell" << "1" << "--pay-again", "rerun");  // MG-4409: nobody knows whether it was sent
         e.ok(rerun.code == 0 && e.songsSent() == 2, "the rerun sends song 1 once, exit " + std::to_string(rerun.code) + "\n" + rerun.text.toStdString());
     }
     {

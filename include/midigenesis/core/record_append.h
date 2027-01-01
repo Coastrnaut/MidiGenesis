@@ -20,6 +20,9 @@ struct RecordAppendOptions {
     std::chrono::milliseconds lockWait{10000};
     std::string lockName;             // empty: recordLockName(file)
     platform::AppendOptions append;   // test faults and the flush of appendDurable
+    // MG-4916, only for a log where a line out of turn is better than none, and only for a plain line (not for a check): when the
+    // lock isn't free in time, the line is added without it, after an extra line end so that it never joins a cut-off line.
+    bool addWithoutLock = false;
 };
 
 // Runs while the lock is held. Returns the text to add without its last line end (more than one line is added in one

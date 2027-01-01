@@ -110,7 +110,13 @@ struct CandidateStoreOptions {
     // MG-5278: stored in the same commit as a new candidate's record and event (the argument is the record hash). When it
     // fails, nothing of that commit is stored. Not called for a candidate that exists already.
     std::function<Status(ws::StoreTransaction&, const std::string& recordHash)> alsoInTransaction;
+    // MG-4378: the person's AI step this result belongs to (ws::saveCandidate). Unset: the result is no answer of a step the
+    // person started, and a change of AI-written notes is refused.
+    std::optional<ws::PersonsStep> step{};
 };
+// MG-4378: true when `e` says that the song could not be written or read (a full disk, a song open read-only), false when the
+// song refused the result itself. Such a refusal is an answer: the result is kept as a refused one and is not asked for again.
+bool isStoringTrouble(const Error& e);
 
 // Errors: cand.not_accepted, cand.task, cand.provenance, cand.base, ws.service.*, ws.store.*, ws.blob.*.
 Result<StoredCandidate> storeIngestedCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const ws::TaskId& task,

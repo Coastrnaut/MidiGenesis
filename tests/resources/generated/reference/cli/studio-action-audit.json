@@ -197,6 +197,14 @@
     },
     {
       "coverage": "none",
+      "id": "action:actionCliKeptReplies",
+      "kind": "action",
+      "name": "Claude Code replies",
+      "task": "song",
+      "value": "lists the answer files of the studio's opt-in Claude Code route; headless runs have no such route, and the files are plain text at the place named in docs/guides/privacy-security.md"
+    },
+    {
+      "coverage": "none",
       "id": "action:actionCommandPalette",
       "kind": "action",
       "name": "Command palette",
@@ -645,6 +653,22 @@
     },
     {
       "coverage": "none",
+      "id": "action:actionSalvageReport",
+      "kind": "action",
+      "name": "Salvage report",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionSalvageSong",
+      "kind": "action",
+      "name": "Salvage damaged song",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
+      "coverage": "none",
       "id": "action:actionSave",
       "kind": "action",
       "name": "Save",
@@ -810,6 +834,14 @@
       "name": "Next view",
       "task": "navigate",
       "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:CliKeptRepliesDialog",
+      "kind": "dialog",
+      "name": "Claude Code replies",
+      "task": "song",
+      "value": "lists the answer files of the studio's opt-in Claude Code route; headless runs have no such route, and the files are plain text at the place named in docs/guides/privacy-security.md"
     },
     {
       "coverage": "none",
@@ -1924,6 +1956,18 @@
       "value": "export"
     },
     {
+      "command": "nollm generate",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
+    },
+    {
+      "command": "nollm run",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
+    },
+    {
       "command": "occurrences join",
       "coverage": "legacy",
       "program": "midigenesis",
@@ -1970,6 +2014,36 @@
       "coverage": "legacy",
       "program": "midigenesis",
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "recipes compose",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "recipes list",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "read-only listing of engines, presets, prompt aliases or strategies; stays available"
+    },
+    {
+      "command": "recipes show",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "read-only listing of engines, presets, prompt aliases or strategies; stays available"
+    },
+    {
+      "command": "recipes status",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "read-only listing of engines, presets, prompt aliases or strategies; stays available"
+    },
+    {
+      "command": "recipes validate",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "read-only listing of engines, presets, prompt aliases or strategies; stays available"
     },
     {
       "command": "render",
@@ -2894,11 +2968,11 @@
         "studio": 17
       },
       "ia": {
-        "none": 110,
+        "none": 114,
         "studio": 54
       },
       "legacy": {
-        "legacy": 108,
+        "legacy": 115,
         "planned": 5,
         "studio": 21
       },
@@ -2909,8 +2983,8 @@
       }
     },
     "experiments": 18,
-    "ia": 164,
-    "legacy": 134,
+    "ia": 168,
+    "legacy": 141,
     "mcp": 103,
     "unmapped": 0,
     "violations": 0

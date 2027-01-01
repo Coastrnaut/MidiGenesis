@@ -21,6 +21,7 @@
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/help_request.h"
 #include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
@@ -127,6 +128,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.song.plan", kExitValidation},     // MG-696: the reviewed or refused plan does not validate
         {"studio.song.attempts_failed", kExitValidation},  // MG-5330: no attempt of the plan gave a song
         {"studio.song.uncertain", kExitRefused},   // MG-696: an uncertain plan request on resume
+        {"studio.song.plan_stored", kExitRefused}, // MG-4416: a paid plan waits, or none with the given ID
         {"studio.song.exists", kExitRefused},      // MG-696: the brief's draft flow exists; add --resume
         {"studio.theory.realisation_unknown", kExitRefused},  // MG-757: --humanize off on a recorded song
         {"studio.report.false", kExitValidation},  // MG-3039, MG-2992, MG-3048: a report that does not match the song is not shown
@@ -171,7 +173,7 @@ int exitCodeFor(std::string_view codeView) {
         if (code == "studio.internal" || startsWith(code, "studio.registry.")) return kExitInternal;
         if (code == "studio.output.exists" || code == "studio.output.inside_project" || code == "studio.host.no_persistent_store" ||
             code == "studio.replay.start" || code == "studio.replay.build" || code == "studio.provider.unavailable_in_cli" || code == "studio.song.uncertain" ||
-            code == "studio.song.exists" || code == "studio.host.no_key_store" || code == "studio.keys.combined_cap_fixed" ||
+            code == "studio.song.exists" || code == "studio.song.plan_stored" || code == "studio.host.no_key_store" || code == "studio.keys.combined_cap_fixed" ||
             code == "studio.role.provider_required" || code == "studio.role.tool_refused" || code == "studio.proposals.not_staged" ||
             code == "studio.theory.realisation_unknown" ||  // MG-757 red-team M1
             code == "studio.critique.provider_required" || code == "studio.critique.no_facts" ||  // MG-1196
@@ -210,6 +212,8 @@ int exitCodeFor(std::string_view codeView) {
     if (startsWith(code, "orch.form.")) return kExitValidation;
     // MG-3852: region regeneration context refusals keep their library code (part alternatives --context-section).
     if (code == "regen.context_section" || code == "regen.context_required") return kExitValidation;
+    // MG-4918 (contracts/part-alternatives-options.md: "Refusals (exit 5, ...)"): the register and motif refusals keep their code.
+    if (code == "regen.bad_register" || code == "regen.context_conflict") return kExitValidation;
     // MG-1140: studio listen packet|unblind (contracts/studio-listen.md).
     if (startsWith(code, "listen.")) {
         if (code == "listen.usage") return kExitUsage;
@@ -247,7 +251,9 @@ int exitCodeFor(std::string_view codeView) {
     static const std::set<std::string> refused = {"ws.service.stale",    "ws.service.locked",  "ws.service.not_permitted", "ws.service.read_only",
                                                   // RP-179 C07-R3 / C07 #6 lock refusals
                                                   "ws.service.lock_override_required", "ws.service.lock_change_content",
+                                                  "ws.service.ai_notes_protected",  // MG-4378: a rule of the song refused, as a lock does
                                                   "ws.service.noop",     "ws.service.exists",  "ws.store.read_only",       "ws.store.busy",
+                                                  "ws.open.held",  // MG-4859
                                                   "ws.cli.in_use",       "ws.cli.exists",      "ws.cli.inside_workspace",  "ws.service.merge",
                                                   "ws.import.not_empty",
                                                   // MG-654 merge / promote (mappings only, no new exit code)
@@ -395,9 +401,6 @@ std::string Invocation::branch() const {
 
 namespace {
 
-// MG-1025: the shared containment rule (component prefix after weakly_canonical(absolute), exact case).
-bool insideDir(const fs::path& target, const fs::path& dir) { return mg::isInsideDir(target, dir, mg::CaseRule::Exact); }
-
 }  // namespace
 
 void Invocation::warnFolderNotFlushed(const std::string& reason) {
@@ -410,10 +413,27 @@ void Invocation::warnFolderNotFlushed(const std::string& reason) {
 
 Status Invocation::keepInputs(const std::vector<std::string>& outputs) const {
     std::error_code ec;
+    if (outputs.size() > 1 && outputs.size() <= 16) {  // MG-4870: two outputs of one name, also when neither exists yet. A longer list is a set with names of its own
+        std::vector<NamedFile> named;
+        std::set<std::string> taken;
+        for (const auto& output : outputs) {
+            std::string what = "an output";
+            for (const auto& [key, value] : params.asObject())
+                if (outputOptions.count(key) && value.isString() && value.asString() == output && taken.insert(key).second) {
+                    what = "--" + key;
+                    std::replace(what.begin(), what.end(), '_', '-');
+                    break;
+                }
+            named.push_back({what, output});
+        }
+        if (const std::string why = outputClash(named, {}); !why.empty()) return Status::fail("studio.usage.output_is_input", why);
+    }
     for (const auto& output : outputs) {
         if (output.empty() || !fs::exists(pathFromUtf8(output), ec)) continue;  // a new file replaces nothing
         std::vector<NamedFile> inputs;
-        const auto add = [&](const std::string& what, const std::string& text) {
+        const auto add = [&](const std::string& what, std::string text) {
+            for (const std::string kind : {"mock:", "replay:"})  // MG-4870: --provider replay:FILE reads FILE
+                if (startsWith(text, kind)) text.erase(0, kind.size());
             if (!text.empty() && text.size() <= 4096 && text.find('\n') == std::string::npos && fs::is_regular_file(pathFromUtf8(text), ec))
                 inputs.push_back({what, text});
         };
@@ -443,7 +463,7 @@ Status Invocation::keepInputs(const std::vector<std::string>& outputs) const {
         }
         for (const auto& file : alsoReads) add("a file that this command reads", file);
         if (const std::string why = outputClash({{"the output", output}}, inputs); !why.empty())
-            return Status::fail("studio.usage.output_is_input", why + "; choose another name");
+            return Status::fail("studio.usage.output_is_input", why.find("choose another") == std::string::npos ? why + "; choose another name" : why);
     }
     return okStatus();
 }
@@ -451,9 +471,10 @@ Status Invocation::keepInputs(const std::vector<std::string>& outputs) const {
 Status Invocation::checkOutputPlace(const std::string& path, bool probe, const OutputSave* save) const {
     const fs::path target = pathFromUtf8(path);
     std::error_code ec;
-    if (!projectDir.empty() && insideDir(target, pathFromUtf8(projectDir)))
+    if (const fs::path project = pathFromUtf8(projectDir); !projectDir.empty() && isInsideDir(target, project, CaseRule::Exact))  // MG-1025, MG-4870
         return Status::fail("studio.output.inside_project",
-                            "outputs are copies and are never written inside the project directory; choose a path outside it");
+                            placeText(compareInside(target, project, CaseRule::Exact), target,
+                                      "outputs are copies and are never written inside the project directory; choose a path outside it"));
     if (auto kept = keepInputs({path}); !kept.ok()) return kept;
     if (fs::exists(target, ec) && !params["overwrite"].asBool())
         return Status::fail("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it");
@@ -620,6 +641,14 @@ std::string ArrivedReplies::blocks() const {
     return o;
 }
 
+std::string ArrivedReplies::storedNote() const {
+    return storedPlan.empty() ? "" : "; the plan made from it is stored in the song on " + storedPlan + ": --resume takes it up and sends nothing";
+}
+
+std::string ArrivedReplies::returnedNote() const {
+    return "; the provider's reply is returned with this error" + (storedPlan.empty() ? std::string(" and is not stored in the song") : storedNote());
+}
+
 std::string ArrivedReplies::arrivedNote() const {
     if (replies.empty()) return "";
     const bool several = replies.size() > 1;
@@ -627,7 +656,7 @@ std::string ArrivedReplies::arrivedNote() const {
         return std::string("the plan made from the provider's ") + (several ? "replies" : "reply") + " is kept in the song on draft branch " + keptDraft +
                "; it was booked once and nothing was resent";
     return std::string("the provider's ") + (several ? "replies had arrived and are" : "reply had arrived and is") +
-           " returned with this error; " + (several ? "each was" : "it was") + " booked once and nothing was resent";
+           " returned with this error; " + (several ? "each was" : "it was") + " booked once and nothing was resent" + storedNote();
 }
 
 std::string ArrivedReplies::lostNote() const {
@@ -636,7 +665,7 @@ std::string ArrivedReplies::lostNote() const {
     for (const auto& r : replies) facts += (facts.empty() ? "" : "; ") + std::to_string(r.text.size()) + " bytes, SHA-256 " + r.sha256;
     const bool several = replies.size() > 1;
     return std::string("; the provider's ") + (several ? "replies (" : "reply (") + facts + ") could not be shown anywhere and " +
-           (several ? "are" : "is") + " not stored; " + (several ? "each was" : "it was") + " booked once and nothing was resent";
+           (several ? "are" : "is") + " not stored; " + (several ? "each was" : "it was") + " booked once and nothing was resent" + storedNote();
 }
 
 // ---------------- run ----------------
@@ -803,7 +832,7 @@ int emit(const Outcome& o, bool json, std::ostream& out, std::ostream& err) {
     if (o.error) {
         std::string message = o.error->message;
         if (shows && message.find("returned once with this error") == std::string::npos && message.find("returned with this error") == std::string::npos)
-            message += "; the provider's reply is returned with this error and is not stored in the song";  // MG-4363
+            message += a->returnedNote();  // MG-4363
         err << "error: " << o.error->code << ": " << message << "\n";
         if (!json && a && !a->keptDraft.empty() && !a->replies.empty())  // MG-4363 FR-013
             err << "the plan made from the provider's reply is kept in the song on draft branch " << a->keptDraft << "; studio song status shows it\n";
@@ -819,7 +848,7 @@ int emit(const Outcome& o, bool json, std::ostream& out, std::ostream& err) {
             e["code"] = o.error->code;
             std::string message = o.error->message;
             if (shows && message.find("returned once with this error") == std::string::npos && message.find("returned with this error") == std::string::npos)
-                message += "; the provider's reply is returned with this error and is not stored in the song";  // MG-4363
+                message += a->returnedNote();  // MG-4363
             e["message"] = message;
             j["error"] = e;
             if (result) j["result"] = *result;  // MG-690: details of a refusal (the merge conflict report); MG-4363: received
@@ -861,8 +890,20 @@ void fillHead(WorkspaceService& svc, const std::string& branch, Outcome& o) {
 
 }  // namespace
 
-int run(const std::vector<std::string>& args, const Host& host, std::ostream& out, std::ostream& err, std::istream& in,
+int run(const std::vector<std::string>& line, const Host& host, std::ostream& out, std::ostream& err, std::istream& in,
         const Registry& registry) {
+    // MG-4144: asked first, so help never runs a command, wherever it stands. -h after an option that takes a value is
+    // that value.
+    std::vector<std::string> args = line;
+    const bool help = takeHelp(args, 0, [&](const std::string& option) {
+        const CommandRow* named = registry.match(parse(line).words);
+        if (kFlags.count(option)) return false;
+        if (!named) return true;
+        const auto yesNo = yesNoOptions(*named);
+        return std::find(named->flags.begin(), named->flags.end(), option) == named->flags.end() &&
+               std::find(yesNo.begin(), yesNo.end(), option) == yesNo.end();
+    });
+    if (help && args.empty()) args.push_back("studio");
     Outcome o;
     ArrivedReplies arrived;  // MG-4363: outside the try, so no way the command ends loses a reply
     o.arrived = &arrived;
@@ -896,10 +937,10 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 return emit(o, json || std::find(args.begin(), args.end(), std::string("--json")) != args.end(), out, err);
             }
         if (auto v = registry.validate(); !v.ok()) return fail(v.error().code, v.error().message);
-        if (p.has("help")) {
+        if (help) {
             if (!json) {
                 const CommandRow* named = registry.match(p.words);
-                if (named && !named->details.empty()) out << host.program << " studio " << named->name << "\n" << named->summary << "\n\n" << named->details;
+                if (named && !named->details.empty()) out << "usage: " << host.program << " studio " << named->name << "\n" << named->summary << "\n\n" << named->details;
                 else out << usageText(host, registry);
                 out.flush();  // MG-4363 FR-011: the help page too is never lost silently
                 if (!out) {
@@ -1029,6 +1070,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("mgl")) params["mgl"] = p.get("mgl");  // MG-686: plan commands
             if (p.has("replace")) params["replace"] = true;
             if (p.has("plan-audit-id")) params["plan_audit_id"] = p.get("plan-audit-id");  // MG-1236: plan apply
+            if (p.has("made-from")) params["made_from"] = p.get("made-from");              // MG-4772: plan apply
             for (const char* k : {"ops", "track", "tracks", "notes", "chord", "lock"})  // MG-689: edit and lock commands
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("start-bar")) params["start_bar"] = p.get("start-bar");
@@ -1092,6 +1134,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("approve")) params["approve"] = true;
             if (p.has("resume")) params["resume"] = true;
             if (p.has("abandon-uncertain")) params["abandon_uncertain"] = true;
+            if (p.has("abandon-stored-plan")) params["abandon_stored_plan"] = p.get("abandon-stored-plan");  // MG-4416
             if (p.has("accept-plan-value")) {  // MG-1279: song create, one field per flag, repeatable
                 Json fields = Json::array();
                 for (const auto& v : p.all["accept-plan-value"]) fields.push(v);
@@ -1230,7 +1273,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             }
             if (row->name.rfind("listen ", 0) == 0)  // MG-1140: listen packet|unblind
                 for (const char* k : {"config", "packet", "key-dir", "bin-manifest", "build-branch", "build-commit", "renderer",
-                                      "packet-id", "sheet", "locked-sha256"})
+                                      "packet-id", "sheet", "locked-sha256", "save-as"})  // MG-5012: save-as
                     if (p.has(k)) {
                         std::string name(k);
                         std::replace(name.begin(), name.end(), '-', '_');

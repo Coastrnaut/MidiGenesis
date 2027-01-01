@@ -19,14 +19,14 @@
 - [x] Success criteria are technology-agnostic (no implementation details) - counts and records only.
 - [x] All acceptance scenarios are defined - US1 1-5, US2 1-2.
 - [x] Edge cases are identified - Edge Cases (look-alikes, no probing, no path, reopen, quick start).
-- [x] Scope is clearly bounded - FR-006 marks the studio part as split MG-1309b.
+- [x] Scope is clearly bounded - FR-006: the studio warning is met by MG-1315; this feature adds none.
 - [x] Dependencies and assumptions identified - Assumptions (quick start list, platforms).
 
 ## Feature Readiness
 
 - [x] All functional requirements have clear acceptance criteria - FR-001..005 by US1, FR-006 by US2.
 - [x] User scenarios cover primary flows - open writable, read-only, network plus sync, moved, studio.
-- [x] Feature meets measurable outcomes defined in Success Criteria - SC-001..003 map to US1.
+- [ ] Feature meets measurable outcomes defined in Success Criteria - opened 2026-12-31: nothing was built or run yet; closeout/converge-group-3-outside.md.
 - [x] No implementation details leak into specification - no function names.
 
 ## Notes

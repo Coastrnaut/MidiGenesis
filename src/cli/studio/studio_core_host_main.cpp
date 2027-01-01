@@ -17,12 +17,17 @@
 
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/help_request.h"
 #include "studio_core.h"
 #include "studio_request_read.h"
 
 namespace {
 
-int hostMain(const std::vector<std::string>& args) {
+int hostMain(std::vector<std::string> args) {
+    if (!args.empty() && args[0] == "--version") {
+        std::vector<std::string> words = args;
+        if (mg::takeHelp(words, 0)) args = {"studio", "--help"};  // MG-4144
+    }
     if (!args.empty() && args[0] == "--version") {
         if (args.size() == 1) {
             std::cout << "midigenesis_studio_core " MIDIGENESIS_VERSION "\n";

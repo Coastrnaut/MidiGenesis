@@ -98,6 +98,7 @@ Result<BatchReport> run(World& w, const std::vector<RoleJob>& jobs, bool storeEa
     ParallelOptions o;
     o.workers = 1;
     o.storeJobCandidates = storeEach;
+    o.allowDeclaredOverlap = true;  // MG-4768: one group below declares the same bars twice on purpose
     return runParallelBatch(*w.svc, ws::processIdGenerator(), w.plan, w.base, jobs, budget, o);
 }
 

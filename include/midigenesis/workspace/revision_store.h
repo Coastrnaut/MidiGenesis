@@ -15,6 +15,7 @@
 // A selection takes these durable steps, each a crash boundary: receipts re-verified, journal prepared, pointer
 // swapped (atomic replace), pair read back, journal verified. Recovery restores the last verified pair or reports an
 // explicit error with the pointer unavailable; it never picks a sibling by time.
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <functional>
@@ -60,10 +61,13 @@ struct Scanned {
 };
 
 struct StoreOptions {
-    // Crash injection: called at each durable boundary ("receipts", "journal", "swap", "readback", "verified"); true
+    // Crash injection: called at each durable boundary ("receipts", "journal", "swap", "readback", "verified";
+    // when going back: "rollback_swap"); true
     // stops the operation there as if the process died (revision.crash_injected), leaving the files as they are.
     std::function<bool(const std::string& boundary)> crashAt;
     double leaseTtlSeconds = 3600;
+    // MG-4916: the last moment to wait for another program that holds the journal; none: each entry waits as long as the shared step does.
+    std::optional<std::chrono::steady_clock::time_point> journalUntil;
 };
 
 class RevisionStore {

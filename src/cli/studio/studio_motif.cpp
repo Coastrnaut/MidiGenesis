@@ -10,13 +10,14 @@
 #include "studio_proposal_records.h"
 
 #include "midigenesis/generators/motif_develop.h"
+#include "midigenesis/workspace/answer_source.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
 namespace mg::studio {
 
 namespace {
 
-constexpr const char* kAuthor = "arranger";  // made by the app, so an agent is the author, as for `studio part`
+constexpr const char* kAuthor = ws::kAnswerRole;  // made by the app, so an agent is the author, as for `studio part`
 
 std::string text(const Json& params, const char* key) { return params[key].isString() ? params[key].asString() : std::string(); }
 
@@ -69,8 +70,8 @@ Result<Json> cmdMotifAnswer(Invocation& inv) {
     for (const auto& w : made->report.warnings) inv.warnings.push_back(w);
     Json out = Json::object();
     if (!inv.dryRun) {
-        const std::string what = "answer of bars " + std::to_string(request.startBar + 1) + "-" + std::to_string(request.endBar) + " at bar " +
-                                 std::to_string(request.atBar + 1) + " (" + made->report.relation + ")";
+        // MG-4968: the text names the source bars; the acceptance reads them back.
+        const std::string what = ws::answerScope(request.startBar + 1, request.endBar, request.atBar + 1, made->report.relation);
         auto envelope = ws::candidateEnvelope(head->envelope, made->proposal.result, what);
         if (!envelope.ok()) return envelope.error();
         auto saved = ws::saveCandidate(inv.service, head.value(), "motif", envelope.value(), kAuthor, what, what, std::nullopt);

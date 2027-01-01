@@ -29,6 +29,10 @@ QString startMissingOrDamaged(const QString& path);
 QString startNewer(const QString& path);
 QString startNotNow(const QString& path);
 
+// ---- MG-4878: a model on this computer ----
+QString localMayBeLost(const std::vector<Asked>& all);  // the oldest first; at most 10 lines
+QString localNotNoted(const QString& path);
+
 // ---- Start a new count ----
 QString newCountQuestion(const QString& path, const std::vector<Asked>& open, bool complete);
 QString nothingChanged();

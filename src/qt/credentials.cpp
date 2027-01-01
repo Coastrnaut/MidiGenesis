@@ -2,6 +2,7 @@
 #include "midigenesis/qt/credentials.h"
 
 #include <QByteArray>
+#include <QMap>
 #include <QSettings>
 #include <QtGlobal>
 #include <string>
@@ -38,6 +39,19 @@ Result<QString> validateApiKey(const QString& raw) {
     return key;
 }
 
+Result<QString> validateCompatibleToken(const QString& raw) {
+    const QString token = raw.trimmed();
+    bool allowed = !token.isEmpty() && token.size() <= kMaxCompatibleTokenLength;
+    for (const QChar c : token) allowed = allowed && c.unicode() >= 0x21 && c.unicode() <= 0x7e;
+    if (!allowed)
+        return Result<QString>::fail("cred.token_invalid", "a server token has 1 to 512 characters from ! to ~, without spaces");
+    return token;
+}
+
+Result<QString> validateStoredSecret(const QString& target, const QString& secret) {
+    return target.startsWith(QLatin1String(kCompatibleTokenPrefix)) ? validateCompatibleToken(secret) : validateApiKey(secret);
+}
+
 Result<QString> validateClaudeApiKey(const QString& raw) {
     std::string utf8 = raw.trimmed().toStdString();
     auto v = mg::ai::validateClaudeKey(utf8);
@@ -48,10 +62,30 @@ Result<QString> validateClaudeApiKey(const QString& raw) {
     return key;
 }
 
+namespace {
+std::mutex keyChangesLock;
+QMap<QString, std::uint64_t>& keyChangeCounts() {
+    static QMap<QString, std::uint64_t> counts;
+    return counts;
+}
+}  // namespace
+
+std::uint64_t keyChanges(const QString& target) {
+    const std::lock_guard lock(keyChangesLock);
+    return keyChangeCounts().value(target);
+}
+
+void noteKeyChange(const QString& target) {
+    const std::lock_guard lock(keyChangesLock);
+    ++keyChangeCounts()[target];
+}
+
 Result<bool> writeClaudeKey(CredentialStore& store, const QString& target, const QString& key) {
     auto v = validateClaudeApiKey(key);
     if (!v) return Result<bool>::fail(v.error().code, v.error().message);
     mg::ai::registerSessionSecret(v.value().toStdString());
+    // Counted before the write: whoever reads the new key after it also sees the new number.
+    if (const auto before = store.read(target); !before || before->trimmed() != v.value()) noteKeyChange(target);
     auto w = store.write(target, v.value());
     if (!w) return Result<bool>::fail(w.error().code, redactSecrets(QString::fromStdString(w.error().message), {v.value()}).toStdString());
     return true;
@@ -70,6 +104,7 @@ std::optional<QString> SessionOnlyKey::held() const {
 bool SessionOnlyKey::forget() {
     const std::lock_guard lock(m_);
     const bool had = !key_.isEmpty();
+    if (had) noteKeyChange(QString::fromLatin1(kClaudeCredentialTarget));
     key_.fill(QChar(0));
     key_.clear();
     return had;
@@ -96,6 +131,7 @@ Result<bool> SessionOnlyKey::keep(const QString& key) {
     if (auto r = setRecord(true); !r.ok()) return r;
     mg::ai::registerSessionSecret(v.value().toStdString());
     (void)forget();
+    noteKeyChange(QString::fromLatin1(kClaudeCredentialTarget));
     const std::lock_guard lock(m_);
     key_ = QString(v.value().constData(), v.value().size());
     ++kept_;
@@ -107,21 +143,25 @@ std::uint64_t SessionOnlyKey::number() const {
     return key_.isEmpty() ? 0 : kept_;
 }
 
-Result<bool> SessionOnlyKey::noteBatch(const QString& recordKey, bool on) const {
+Result<bool> SessionOnlyKey::noteBatch(const QString& recordKey, BatchKey sentWith) const {
     const auto s = openUserSettings(settingsFile_);
     const QString name = QLatin1String(kSessionKeyBatches) + QLatin1Char('/') + recordKey;
-    if (s->contains(name) != on && !settingsLeftAlone()) {
-        if (on) s->setValue(name, true);
+    const bool on = sentWith != BatchKey::None, session = sentWith == BatchKey::Session;
+    const auto written = [&] { return s->contains(name) == on && (!on || s->value(name).toBool() == session); };
+    if (!written() && !settingsLeftAlone()) {
+        if (on) s->setValue(name, session);
         else s->remove(name);
     }
     s->sync();
-    if (s->status() == QSettings::NoError && s->contains(name) == on) return true;
+    if (s->status() == QSettings::NoError && written() && !(session && settingsForThisRunOnly(*s))) return true;
     return Result<bool>::fail("cred.record_failed", "the note about the batch's key can't be written in the settings " + s->fileName().toStdString());
 }
 
-bool SessionOnlyKey::sentBatch(const QString& recordKey) const {
+SessionOnlyKey::BatchKey SessionOnlyKey::batchKey(const QString& recordKey) const {
     const auto s = openUserSettings(settingsFile_);
-    return s->contains(QLatin1String(kSessionKeyBatches) + QLatin1Char('/') + recordKey) || s->status() != QSettings::NoError || settingsTextDamaged(*s);
+    const QString name = QLatin1String(kSessionKeyBatches) + QLatin1Char('/') + recordKey;
+    if (s->contains(name)) return s->value(name).toBool() ? BatchKey::Session : BatchKey::Other;
+    return s->contains(kBatchNotesLostKey) || s->status() != QSettings::NoError || settingsTextDamaged(*s) ? BatchKey::Unknown : BatchKey::None;
 }
 
 bool SessionOnlyKey::storedKeyMayBeUsed() const { return !storedRecord(*openUserSettings(settingsFile_)).contains(kStoredSessionKey); }
@@ -238,7 +278,7 @@ Result<bool> WindowsCredentialStore::holds(const QString& target) const {
 
 Result<bool> WindowsCredentialStore::write(const QString& target, const QString& secret) {
     if (!api_) return Result<bool>::fail("cred.unsupported", "secure credential storage is only available on Windows");
-    auto v = validateApiKey(secret);
+    auto v = validateStoredSecret(target, secret);
     if (!v) return Result<bool>::fail(v.error().code, v.error().message);
     if (const auto refused = mg::ai::credentialRefusal(target.toStdString())) return *refused;
     if (const unsigned long err = api_->write(target, v.value()))

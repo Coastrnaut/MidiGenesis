@@ -6,6 +6,7 @@
 #include "midigenesis/workspace/revision_provenance.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <cstdint>
 #include <functional>
 #include <limits>
@@ -205,6 +206,9 @@ namespace {
 
 using State = MemoryWorkspaceStore::State;
 
+// Ruling 611: the diagnostic line of a damaged stored copy that the same content repaired.
+static void logBlobRepaired(const std::string& hash) { std::fprintf(stderr, "ws.blob.repaired %s\n", hash.c_str()); }
+
 // Verified BlobStore view over a blob map (read-only when `writable` is null).
 class MapBlobStore final : public BlobStore {
 public:
@@ -215,8 +219,11 @@ public:
         const std::string h = contentHash(kind, bytes);
         BlobRef ref{h, kind, bytes.size()};
         if (auto it = write_->find(h); it != write_->end()) {
-            if (contentHash(it->second.kind, *it->second.bytes) != h)
-                return Result<PutResult>::fail("ws.blob.corrupt", "stored copy of " + h + " no longer matches its hash");
+            if (contentHash(it->second.kind, *it->second.bytes) != h) {  // ruling 611: repair the damaged copy with the same content
+                it->second = StoredBlob{kind, std::make_shared<const std::string>(bytes)};
+                logBlobRepaired(h);
+                return PutResult{ref, true};
+            }
             if (it->second.kind != kind || *it->second.bytes != bytes)
                 return Result<PutResult>::fail("ws.blob.collision", "different content under " + h);
             return PutResult{ref, false};
@@ -512,6 +519,35 @@ Result<std::vector<EventRecord>> subjectEvents(const State& s, std::string_view 
         return std::optional<PromptRecord>{};                                                                          \
     }
 
+}  // namespace
+
+Result<ReadableHistory> StoreReader::readableHistory() {
+    ReadableHistory out;
+    auto all = branches();
+    if (!all.ok()) return all.error();
+    out.branches = std::move(all).take();
+    auto stock = inventory();
+    if (!stock.ok()) return stock.error();
+    for (const auto& id : stock->revisions) {
+        auto r = revision(id);
+        ReadableHistory::VersionRow row;
+        row.id = id.str();
+        if (r.ok() && r.value()) {
+            row.sequence = r.value()->sequence;
+            row.branch = r.value()->branch.str();
+            row.createdAt = r.value()->createdAt;
+        }
+        out.versions.push_back(std::move(row));
+    }
+    auto events = this->events(std::max<std::size_t>(stock->events, 1));
+    if (events.ok())
+        for (auto e = events->rbegin(); e != events->rend(); ++e) out.records.push_back({e->kind, e->subject.value_or(""), e->payload, e->createdAt});
+    out.recordsToEnd = out.whole = events.ok() && whole().ok();
+    return out;
+}
+
+namespace {
+
 class MemoryReader final : public StoreReader {
 public:
     MG_MEMORY_READ_METHODS
@@ -519,6 +555,15 @@ public:
     MG_MEMORY_SESSION_READ_METHODS
     Status whole() override { return okStatus(); }  // MG-5313
     explicit MemoryReader(std::shared_ptr<const State> s) : s_(std::move(s)), blobs_(&s_->blobs, nullptr) {}
+    // MG-1624
+    Result<std::vector<CheckpointRecord>> checkpointDrafts() override {
+        std::map<std::string, CheckpointRecord> drafts;  // stored oldest first, so the last one stays
+        for (const auto& c : st().checkpoints)
+            if (c.draftHash) drafts.insert_or_assign(*c.draftHash, c);
+        std::vector<CheckpointRecord> out;
+        for (auto& [hash, c] : drafts) out.push_back(std::move(c));
+        return out;
+    }
     // MG-347
     Result<SnapshotInventory> inventory() override {
         SnapshotInventory inv;
@@ -1199,6 +1244,15 @@ std::optional<std::string> MemoryWorkspaceStore::storedBlobBytesForTest(std::str
     const auto it = state->blobs.find(hash);
     if (it == state->blobs.end()) return std::nullopt;
     return *it->second.bytes;
+}
+
+bool MemoryWorkspaceStore::loseRevisionForTest(const RevisionId& id) {
+    std::lock_guard w(writer_);
+    std::lock_guard g(published_->mutex);
+    auto next = std::make_shared<State>(*published_->state);
+    if (next->revisions.erase(id) == 0) return false;
+    published_->state = std::move(next);
+    return true;
 }
 
 Result<std::uint64_t> pinnedRunOrdinal(StoreReader& reader, UtcTime clock) {

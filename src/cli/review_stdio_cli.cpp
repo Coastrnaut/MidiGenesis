@@ -13,11 +13,15 @@
 #endif
 
 #include "midigenesis/orchestration/review_stdio.h"
+#include "command_usage.h"
 
 namespace mg::cli {
 
+void writeReviewStdioUsage(std::ostream& os) {
+    os << "usage: midigenesis review-stdio tools [--handoff] | check TOOL [--handoff]   (JSON on stdin)\n";
+}
+
 int runReviewStdioCommand(const std::vector<std::string>& args) {
-    const char* help = "usage: midigenesis review-stdio tools [--handoff] | check TOOL [--handoff]   (JSON on stdin)\n";
     std::vector<std::string> words;
     bool handoff = false;
     for (const auto& a : args) {
@@ -27,7 +31,7 @@ int runReviewStdioCommand(const std::vector<std::string>& args) {
     const bool isTools = words.size() == 1 && words[0] == "tools";
     const bool isCheck = words.size() == 2 && words[0] == "check";
     if (!isTools && !isCheck) {
-        std::fputs(help, stderr);
+        writeReviewStdioUsage(std::cerr);
         return 1;
     }
 #ifdef _WIN32

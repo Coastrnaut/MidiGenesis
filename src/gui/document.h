@@ -41,6 +41,7 @@
 #include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/unreadable_drafts.h"
+#include "midigenesis/workspace/salvage_restore.h"
 #include "midigenesis/pianoroll/scoped_undo.h"
 
 class QTimer;
@@ -64,6 +65,7 @@ struct MaintenanceReport;
 struct RecoveryScan;
 enum class RecoveryAction;
 class WorkspaceService;
+struct DraftReopenReport;
 class WorkspaceStore;  // MG-611
 struct WorkbenchPreview;
 }
@@ -213,6 +215,8 @@ public:
         bool cancelRequested = false;  // Cancel was pressed while the check ran (the open then ends, nothing stored)
     };
     const SongDamage& songDamage() const { return damage_; }
+    // MG-5385: the stored report of the salvage that made the open song; none for any other song or without one. Reads only.
+    Result<std::optional<ws::SalvageReport>> salvageReport() const;
     // MG-4049 (FR-007): called about every 20 ms while the open's integrity check runs; the window shows its progress
     // ("Checking the song file", Cancel) and handles input there. Returning true asks to cancel: the open ends after the
     // check as doc.open.cancelled, nothing stored. The open phases are still reported once each (MG-550).
@@ -271,14 +275,17 @@ public:
     // MG-4303: the private marks that hold for this song now, on every branch of its folder. Never fails: what can't be read is
     // private.
     PrivateMarks presentPrivateMarks() const;
+    // Another number for every song folder that is opened, also when the same one is opened again; 0 without a folder.
+    std::uint64_t openedSongNumber() const;
     // The same question for later and for any thread, about the song that is shown now, also after another one is opened.
     std::function<PrivateMarks()> privateMarksSource() const;
     // MG-4341, MG-5354: the recorded sends of this song from every place (ws::earlierSends). A song without a folder has no record.
     ws::EarlierSends earlierSends() const;
     // MG-5354: the folder that holds claude-cli and claude-api, set by the window; empty: not known.
     void setStudioDataFolder(const QString& folder) { studioDataFolder_ = folder; }
+    void setLastLocalSend(std::function<std::optional<ws::EarlierSend>()> source) { lastLocalSend_ = std::move(source); }  // MG-4878
     QString studioDataFolder() const { return studioDataFolder_; }
-    // The person sets one mark, removes marks, or settles marks that can't be read or lost their place. `present`: the marks
+    // The person sets one mark, removes marks, or settles marks that can't be read or lost their place, or opens a restored copy to AI. `present`: the marks
     // that hold afterwards. Pending edits are stored first. Errors: those of WorkspaceService::changePrivateMarks.
     bool changePrivateMarks(ws::PrivateMarksChange change, QString* error = nullptr);
 
@@ -330,8 +337,13 @@ public:
     // pending edit is stored first; the staged target must be the active branch (ws.bridge.branch). Refusals:
     // ws.merge.*, ws.bridge.*, ws.service.{stale,locked,read_only}.
     // `newNumbers`: what got a new number in the stored version, for the person (MG-5351); empty when nothing did.
+    // MG-4773: `approvedFindings` holds the findings (ws::semanticFindings) that the person accepted; one of the stored song that is not
+    // among them with the same key and the same sentence is ws.merge.semantic (the key of a chord fit drop does not hold its amount).
+    struct ApprovedFinding {
+        std::string key, sentence;  // SemanticFinding::key, semanticFindingText
+    };
     bool commitMerge(const ws::StagedMerge& staged, const std::vector<ws::ConflictResolution>& resolutions, const QString& label,
-                     QString* error = nullptr, QString* newNumbers = nullptr);
+                     QString* error = nullptr, QString* newNumbers = nullptr, const std::vector<ApprovedFinding>& approvedFindings = {});
     QStringList versionNames() const;  // MG-380 named versions in naming order
 
     // ---- MG-386 restore ----
@@ -370,6 +382,8 @@ public:
     QString lastPromotionNote() const { return promotionNote_; }
     // Test seam: the next accepted records fail to be written while set.
     static void setAcceptedRecordFailsForTest(bool fails);
+    // Test seam (MG-1835): the wall clock (Unix milliseconds) that notes when a save was confirmed; empty = the real one.
+    static void setWallClockForTest(std::function<qint64()> now);
 
     // ---- MG-328 plan semantics ----
     struct PlanStatus {
@@ -380,7 +394,9 @@ public:
     PlanStatus planStatus() const;
     // Explicit compile of `source` prepared against `baseToken` (attached mode only): one mgl_compile version with the
     // plan attached. Refusals: ws.plan.*, ws.bridge.*, ws.service.{stale,locked,read_only}; doc.ws.no_workspace in legacy.
-    bool commitPlan(const QString& source, std::uint64_t seed, const QString& baseToken, const QString& label, QString* error = nullptr);
+    // MG-4378: `personAccepts` is given by the plan editor's Apply only (ws::CompileRequest::personAccepts).
+    bool commitPlan(const QString& source, std::uint64_t seed, const QString& baseToken, const QString& label, QString* error = nullptr,
+                    bool personAccepts = false);
     // Unsaved drafts kept in the workspace checkpoint (never the accepted plan). doc.ws.no_workspace in legacy mode.
     // MG-343: written at once through the periodic checkpoint scheduler, reason manual, or stage when `stage` is true
     // (composer session stage transitions). Reserved AI-outcome keys are refused (ws.checkpoint.kind).
@@ -471,6 +487,12 @@ public:
     using UpgradeDecider = std::function<bool(const QString& copyFolder)>;
     void setUpgradeDecider(UpgradeDecider d) { upgradeDecider_ = std::move(d); }
     const ws::RecoveryScan* recoveryScan() const;  // the scan of this attach (null in legacy mode or when not scanned)
+    // MG-1638: the saved song text as it was before this session (or this switch of branch) wrote anything; null once another
+    // version than the one it names is shown, and without a song folder.
+    const ws::DraftReopenReport* reopenedDraft() const;
+    // MG-1624: what stays only in the song folder when the version shown is written to one file; empty without a song folder.
+    QString rescueNoteText() const;
+    const QString& recoveryExportNote() const { return recoveryExportNote_; }  // the same for the file Export in the recovery question wrote
     QString recoverySummary() const;               // plain sentences: condition, last approved take, next task, pending proposals
     // MG-3816: the last approved take and what changed since, and one line per changed note. Set before the decider is
     // asked; empty when no recovery question was due.
@@ -522,12 +544,19 @@ public:
     std::optional<bool> stepGuard() const;
     // One line for every repair of the last plan this document compiled (empty without the guard).
     const std::vector<gen::PadBassRepair>& padBassRepairs() const { return padBassRepairs_; }
+    const std::string& tuningKept() const { return tuningKept_; }  // MG-4818: said by the last commitPlan; empty when no tuning was kept
     // MG-4278: the parts of the last plan this document compiled that another engine wrote, or that are silent.
     const std::vector<gen::EngineSwap>& engineSwaps() const { return engineSwaps_; }
     bool retrySave(QString* error = nullptr);
     // Save status badge: attached = the MG-337 tracker view (saved names the stored head); legacy = unsaved/no unsaved
     // changes, never a version.
     ws::SaveBadge saveBadge() const;
+    // MG-1835: when this window last stored a version on the branch shown (Unix milliseconds, wall clock): the moment at which
+    // the automatic save was confirmed, or the time of a version stored past it (Undo, accept, restore, merge). A failed or
+    // running save changes nothing here, nor does another program's version (ruling 584). Empty: nothing on this branch since
+    // the opening, or a classic song.
+    std::optional<qint64> lastSavedAtMs() const;
+    bool savedSinceOpening() const;  // on any branch
     // MG-397: the MG-337 tracker view (attached); legacy: a default (clean) view - legacy mode has no tracker.
     ws::SaveView saveView() const;
 
@@ -548,6 +577,8 @@ public:
     // MG-353: stores pending edits, then writes one verified portable archive of the song to the new file `target`
     // (never over an existing file; transcripts excluded). Errors: doc.ws.no_workspace, ws.archive.*, ws.backup.*.
     Result<ws::ArchiveReport> exportArchive(const QString& target);
+    // MG-1629: how large that archive would be and what takes the most room, for people; nothing is written.
+    Result<QString> archiveSizeText() const;
 
     // ---- MG-350 disk failures ----
     // The unresolved save failure of the attached workspace, classified (kind, plain message, action); nullopt otherwise.
@@ -587,6 +618,7 @@ public:
 
 signals:
     void changed();
+    void classicMarksChanged();  // MG-4303: the person changed the private marks of a song without a song folder
     void saveStateChanged();  // MG-342: the save badge may have changed
     void projectOpened();     // MG-404: a song workspace was attached or a .mgproj file was opened (legacy)
     // MG-1562: another song took the place of the one shown (new, composed, imported, library; also by undo, redo or an
@@ -606,11 +638,13 @@ signals:
 private:
     Composition songForCopy(const Composition& song) const;  // MG-4340: for a file outside the song folder, with the present private marks
     QString studioDataFolder_;
+    std::function<std::optional<ws::EarlierSend>()> lastLocalSend_;
     LockWarningConfirm lockWarningConfirm_;  // MG-2213
     OtherSongQuestion otherSongQuestion_;    // MG-4349
     std::optional<bool> padBassGuard_;  // MG-1544
     bool guardNewSongs_ = true;
     std::vector<gen::PadBassRepair> padBassRepairs_;
+    std::string tuningKept_;
     OpenWait openWait_;  // MG-4049
     bool opening_ = false;         // MG-4049: an open runs (a second one is refused, doc.open.busy)
     bool upgradedInOpen_ = false;  // MG-4049: this open upgraded the song file; Cancel is no longer offered
@@ -622,7 +656,8 @@ private:
     bool commitEdit(const Composition& next, const QString& label, QString* error);
     bool locksAllow(const Composition& next, QString* error);  // MG-3931
     void takeClassic(Composition c, const QString& label);     // legacy mode: `c` is the song now, one undo step
-    SongDamage checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer, bool cancellable = true) const;  // MG-4049
+    SongDamage checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer, bool cancellable = true,
+                             bool leaveFolderAsItIs = false) const;  // MG-4049; MG-2278: a declined recovery writes nothing
     Status recheckAfterUpgrade(WorkspaceLink& link, const ws::OpenObserver& observer);  // MG-4049
     static Status oldDamagedRefusal(const SongDamage& damage);                                    // MG-4049
     Status mayUpgrade(const QString& dir) const;                                                  // MG-5235
@@ -711,11 +746,13 @@ private:
     struct ShowsSong;
     std::map<int, std::shared_ptr<const midi::ImportReport>> importReports_;  // MG-3794: by song number
     std::unique_ptr<WorkspaceLink> ws_;
+    std::function<std::int64_t()> saveClock(WorkspaceLink& link);  // MG-1835
     SongDamage damage_;  // MG-4049: the integrity report of the attached song
     RecoveryDecider recoveryDecider_;                 // MG-346
     UpgradeDecider upgradeDecider_;                   // MG-5235
     QString recoveryTake_, recoveryTakeNotes_;        // MG-3816
     QString recoveryExportFailure_;                   // MG-4350
+    QString recoveryExportNote_;                      // MG-1624
     std::shared_ptr<const ws::RecoveryScan> scan_;    // MG-346: the last startup scan
     std::shared_ptr<const mg::tl::CarriedSelection> lastCarry_;  // MG-382: selection carried by the last switch
     QElapsedTimer clock_;           // MG-342: monotonic milliseconds for the autosave deadline

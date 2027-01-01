@@ -11,6 +11,7 @@
 
 #include <string>
 
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 #include "midigenesis/workspace_qt/project_lock.h"
@@ -54,8 +55,10 @@ inline QVariant sql(const QString& song, const QString& statement, bool* worked 
     return all.isEmpty() ? QVariant() : QVariant(all.first());
 }
 
-// `n` entries about `subject` that no part of the program reads.
-inline void addNotes(const QString& song, const std::string& subject, int n) {
+// `n` entries about `subject` that no part of the program reads. MG-4303: the program doesn't know their kind, so it closes a song with them,
+// or one whose own list breaks off, to every AI until the person opens it. That is private.events.* and private.copies.history_cut; here the
+// person has opened the song, so that these tests reach what they are about. With another `kind` nothing is opened.
+inline void addNotes(const QString& song, const std::string& subject, int n, const char* kind = "test.note") {
     auto store = ws::SqliteWorkspaceStore::open(database(song).toStdString(), ws::SqliteOptions{});
     QVERIFY(store.ok());
     auto tx = store.value()->write();
@@ -63,25 +66,26 @@ inline void addNotes(const QString& song, const std::string& subject, int n) {
     for (int i = 0; i < n; ++i) {
         auto id = ws::processIdGenerator().next<ws::IdKind::Event>();
         QVERIFY(id.ok());
-        QVERIFY(tx.value()->appendEvent(ws::EventRecord{id.value(), "test.note", subject, "{\"text\":\"" + std::string(300, 'x') + "\"}", ws::UtcTime{1'766'826'000'000 + i}}).ok());
+        QVERIFY(tx.value()->appendEvent(ws::EventRecord{id.value(), kind, subject, "{\"text\":\"" + std::string(300, 'x') + "\"}", ws::UtcTime{1'766'826'000'000 + i}}).ok());
     }
+    if (std::string(kind) == "test.note") QVERIFY(tx.value()->putViewPreference(ws::kDamagedOpenScope, ws::kDamagedOpenKey, "2026-12-31T00:00:00.000Z", ws::utcNow()).ok());
     QVERIFY(tx.value()->commit().ok());
 }
 
 // The newest entry of `kind`, moved with all later ones behind `notes` notes about the same subject, so that a page of its own holds it and
 // the list can be read up to there. Its id.
-inline void setApart(const QString& song, const QString& kind, QString* id, int notes = 40) {
+inline void setApart(const QString& song, const QString& kind, QString* id, int notes = 40, const char* noteKind = "test.note") {
     const QString newest = QStringLiteral(" FROM events WHERE kind = '%1' ORDER BY seq DESC LIMIT 1").arg(kind);
     *id = sql(song, "SELECT id" + newest).toString();
     QVERIFY(!id->isEmpty());
     const auto subject = sql(song, "SELECT subject" + newest).toString().toStdString();
     const qint64 from = sql(song, "SELECT seq" + newest).toLongLong(), last = sql(song, QStringLiteral("SELECT max(seq) FROM events")).toLongLong();
-    addNotes(song, subject, notes);
+    addNotes(song, subject, notes, noteKind);
     if (QTest::currentTestFailed()) return;
     bool ok = false;
     sql(song, QStringLiteral("UPDATE events SET seq = seq + 100000 WHERE seq BETWEEN %1 AND %2").arg(from).arg(last), &ok);
     QVERIFY(ok);
-    addNotes(song, subject, notes);
+    addNotes(song, subject, notes, noteKind);
 }
 
 // While it lives, the list of entries that holds the entry `id` can be read only up to a point before it. The song may be open meanwhile.

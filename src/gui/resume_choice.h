@@ -45,6 +45,10 @@ QString sizeClassName(SizeClass c);                              // compact | re
 
 QImage drawThumbnail(const ResumeItem& item, QSize size);
 
+// MG-4951: how many items are not finished, and how many of them continue. An uncertain item is never sent again without the
+// person's decision, so it isn't counted among those. (specs/4951-mg-4951-resume-count-uncertain/contracts/count-line.md)
+QString resumeCountText(const std::vector<ResumeItem>& items);
+
 class ResumeChoiceDialog : public QDialog {
     Q_OBJECT
 public:

@@ -10,16 +10,19 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/made_from.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 #include "tool_support.h"
@@ -132,6 +135,8 @@ ToolOutcome compileSession(const Json& a, ToolContext& ctx, const std::string& s
         if (const auto st = orch::checkLocksBeforeSaving(*base, *compiled.composition, orch::ControllerSource::PlanOnly); !st.ok())  // MG-3558
             return fail("mcp.compile.locked", lockRefusal(clip(st.error().message)));
     }
+    // MG-4820: read before a new candidate or project can move what `base` points to.
+    const std::string droppedWords = base ? midi::droppedWordsText(midi::fittedWordsText(*base), "the opened project") : std::string();
     bool sessionProject = false;
     if (pid.empty()) {
         auto pe = ctx.workspace->createSessionProject(sid, parsed.document->title.value_or(""));
@@ -164,7 +169,7 @@ ToolOutcome compileSession(const Json& a, ToolContext& ctx, const std::string& s
     r["sections"] = Json(sections);
     r["notes"] = Json(notes);
     r["warnings"] = Json(warnings(compiled.diagnostics));
-    addHeard(r, compiled.diagnostics);
+    addHeard(r, compiled.diagnostics, droppedWords);
     noteEngineSwaps(r, mgl::engineSwaps(compiled));
     r["project_changed"] = Json(false);
     for (const auto& [key, value] : reports.asObject()) r[key] = value;
@@ -180,6 +185,8 @@ ToolOutcome compileSong(const Json& a, ToolContext& ctx, const std::string& sour
     const std::string base = a["base_revision"].asString();
     if (base != head->token.str())
         return fail("ws.service.stale", "the song changed since " + base + "; read it again and compile against " + head->token.str());
+    if (a.contains("made_from"))  // MG-4772
+        if (const auto current = ws::checkMadeFrom(svc, head.value(), a["made_from"].asString(), nullptr); !current.ok()) return fail(current.error());
     auto loaded = orch::wb::loadPlan(source, seed, &head->envelope.score, gen::newSongGuard(&head->envelope.score, askedGuard(a)));  // existing compiler; locks kept or refused
     if (!loaded.ok()) return compileRefusal(loaded.diagnostics);
     auto st = orch::wb::planState(*loaded.composition);
@@ -203,7 +210,7 @@ ToolOutcome compileSong(const Json& a, ToolContext& ctx, const std::string& sour
     r["base_revision"] = Json(base);
     r["approval"] = Json("pending");
     r["warnings"] = Json(warnings(loaded.diagnostics));
-    addHeard(r, loaded.diagnostics);
+    addHeard(r, loaded.diagnostics, midi::droppedWordsText(midi::fittedWordsText(head->envelope.score), "the version it was made from"));  // MG-4820
     noteEngineSwaps(r, loaded.engineSwaps);
     addSongReports(r, *loaded.composition, {});
     r["note"] = Json("stored as a candidate on a draft branch; only the person can approve it in the studio; song.export returns it once approved");
@@ -216,7 +223,10 @@ ToolOutcome compileCandidate(const Json& a, ToolContext& ctx) {
         return fail("mcp.compile.target", "give exactly one target: session_id (optionally with project_id) or base_revision (song workspace)");
     if (a.contains("project_id") && !session) return fail("mcp.compile.target", "project_id needs session_id");
     if (a.contains("reason") && !song) return fail("mcp.compile.target", "reason is only used with base_revision");
+    if (a.contains("made_from") && !song) return fail("mcp.compile.target", "made_from is only used with base_revision");
     const std::string source = a["source"].asString();
+    // MG-5023: the song's candidate would keep it, and song.propose can bring a session's candidate into the song.
+    if (planTextHoldsKey(source)) return fail("ws.plan.key_text", keyIssueText("plan text"));
     const auto seed = static_cast<std::uint64_t>(a["seed"].asInt(1));
     return session ? compileSession(a, ctx, source, seed) : compileSong(a, ctx, source, seed);
 }
@@ -227,11 +237,15 @@ void registerAuthoringTools(ToolRegistry& r) {
     Json sid = parse(kSessionIdSchema), pid = parse(kProjectIdSchema);
     sid["description"] = Json("session target: opaque session id from workspace.open_session");
     pid["description"] = Json("optional with session_id: an opened project whose locks the compiled plan must keep; absent = a new session-only project");
+    Json madeFrom = parse(kSongTokenSchema);
+    madeFrom["description"] = Json("song target: the revision token that came with the plan you changed. If the song has changed since, nothing is stored and "
+                                   "the changes are named");
     Json in = objectSchema({{"source", stringSchema(1, 262144, "MGL plan as text or canonical JSON")},
                             {"seed", intSchema(1, 2147483647, "compile seed (default 1); the same text, seed and base give the same revision")},
                             {"session_id", sid},
                             {"project_id", pid},
                             {"base_revision", parse(kSongTokenSchema)},
+                            {"made_from", madeFrom},
                             {"guard_pad_bass", parse(R"({"type":"boolean","description":"Repair a pad or bass line that stays on one pitch or one held note. Stored with the song. Default true for a new song, else the stored setting"})")},
                             {"reason", stringSchema(1, 500, "song target: one line describing the change")}},
                            {"source"});

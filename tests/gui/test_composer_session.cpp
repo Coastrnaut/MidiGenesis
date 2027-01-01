@@ -81,6 +81,7 @@ public:
     // MG-4044: what the person does in the window while the n-th request (from 1) is under way; `says`: it names locks.
     std::function<void(int request, bool says)> during;
     std::vector<bool> told;  // by request; read it when the run has ended
+    std::string answer = R"({"commentary":"Symbolic findings summarized."})";
     std::string name() const override { return "mock-remote"; }
     bool isMock() const override { return true; }
     ai::ProviderCapabilities capabilities() const override {
@@ -99,7 +100,7 @@ public:
         ai::StructuredResponse r;
         r.ok = true;
         r.isMock = true;
-        r.text = R"({"commentary":"Symbolic findings summarized."})";
+        r.text = answer;
         r.stopReason = ai::StopReason::EndTurn;
         r.usage.reported = true;
         r.usage.outputTokens = 8;
@@ -289,6 +290,7 @@ class TestComposerSession : public QObject {
     Q_OBJECT
 private slots:
     void accessibleNames();
+    void sessionNamesItsAi();
     void offlineJourneyFromPlan();
     void briefJourney();
     void sessionFromABriefHasNoFile();
@@ -314,6 +316,7 @@ private slots:
     void approveStopsWhenAnEditIsRefused_data();
     void approveStopsWhenAnEditIsRefused();
     void roleWithLittleBudgetAnswersWithoutTools();  // MG-4554
+    void roleWithOneTurnLeftAnswersWithoutTools();   // MG-4950
     void modelChangeShownBeforeSend();               // MG-4558
     void melodyScoreSaysWhatItIs();  // MG-2370
     void otherModelAnswerListed();                   // MG-4969
@@ -323,6 +326,9 @@ private slots:
     void goingOnAfterThePlanWaitsWhileSavingFails(); // MG-4707 FR-002 (research SWEEP-E3)
     void cancelWhileTheRunWaitsForASave();  // MG-4707 FR-007
     void unwritableFolderEndsTheRun();               // MG-4707 FR-007/FR-009 (research second read)
+
+private:
+    void littleBudget(std::int64_t firstRoundTokens, int leastLimit, int mostLimit);
 };
 
 // MG-4822: while a request of the session is held back, the status says for how long and that it has not been sent; when it leaves, the
@@ -1491,6 +1497,62 @@ void TestComposerSession::rejectAndCancel() {
     QVERIFY(p3.statusText().contains("no MGL plan"));
 }
 
+// MG-4844 amendment 001: the Session tab names the AI when its use is ticked. An AI chosen since then, also while the question about an
+// unused answer is open, is not asked before the page has named it.
+void TestComposerSession::sessionNamesItsAi() {
+    QTemporaryDir dir;
+    qt::ConsentStore store(dir.filePath("consent.ini"));
+    StudioDocument doc;
+    ComposerSessionPanel p(&doc);
+    auto mock = std::make_shared<MockRemote>();
+    mock->answer = "OK";  // no usable answer, so it waits in the box and the next start asks whether it may go
+    int built = 0, asked = 0;
+    ComposerSessionService::NamedAi now{"a", "Claude API, model-a (paid)", {}};
+    p.setNamedAiSource([&now] { return now; });
+    p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    p.setProviderSupplier([&] { return ++built, ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+    p.setConsent(&store, [&](const qt::ConsentRequest&) { return ++asked, qt::ConsentScope::Session; });
+    auto* line = p.findChild<QLabel*>("sessionGoesTo");
+    QVERIFY(line && !line->isVisibleTo(&p));
+    p.providerCheck()->setChecked(true);
+    QVERIFY(line->isVisibleTo(&p));
+    QCOMPARE(line->text(), QString("Goes to: Claude API, model-a (paid)."));
+
+    const std::vector<std::function<bool()>> starts{[&] { return p.startFromPlan(); }, [&] { return p.startFromBrief(); }};
+    for (const auto& start : starts) {
+        now.key += "x";
+        now.who = "Claude API, model-" + now.key + " (paid)";
+        QVERIFY(!start());
+        QVERIFY2(p.statusText().startsWith("Nothing was started or sent: ") && p.statusText().contains(now.who), qPrintable(p.statusText()));
+        QCOMPARE(line->text(), "Goes to: " + now.who + ".");
+        QCOMPARE(built + asked + mock->requests->load(), 0);
+    }
+    p.callsBox()->setValue(2);
+    QVERIFY2(p.startFromPlan(), qPrintable(p.statusText()));  // unchanged since
+    WAIT_IDLE(p);
+    QVERIFY(built == 1 && asked == 1 && mock->requests->load() >= 1);
+
+    // The AI changes while the start asks its own question.
+    QVERIFY(p.service()->unstoredAnswer());
+    const int sent = mock->requests->load();
+    int questions = 0;
+    p.answerBox()->setQuestionRunner([&](const QString&) {
+        now = {"q", "Claude API, model-q (paid)", {}};
+        return ++questions, true;
+    });
+    QVERIFY(!p.startFromPlan());
+    QCOMPARE(questions, 1);
+    QVERIFY2(p.statusText().startsWith("Nothing was started or sent: ") && p.statusText().contains("model-q (paid)"), qPrintable(p.statusText()));
+    QCOMPARE(line->text(), QString("Goes to: Claude API, model-q (paid)."));
+    QVERIFY(built == 1 && asked == 1 && mock->requests->load() == sent);
+
+    now = {{}, {}, "networking is off"};
+    p.providerCheck()->setChecked(false);
+    QVERIFY(!line->isVisibleTo(&p));
+    p.providerCheck()->setChecked(true);
+    QCOMPARE(line->text(), QString("No AI can be used (networking is off), so the roles run offline."));
+}
+
 void TestComposerSession::mockRemoteConsentDenied() {
     QTemporaryDir dir;
     qt::ConsentStore store(dir.filePath("consent.ini"));
@@ -1566,12 +1628,20 @@ void TestComposerSession::dockInStudio() {
 // MG-4554 (backlog.mg_4554.ac01): the first tool round of a role reports 7900 of the session's 8192 output tokens, so 292 are
 // left, less than one turn (1024): the role's next request goes without tools and with the 292 as its limit, the role's answer
 // comes from it, nothing is cut off, and the session's role record and log say tools were withheld. Nothing is resent.
-void TestComposerSession::roleWithLittleBudgetAnswersWithoutTools() {
+void TestComposerSession::roleWithLittleBudgetAnswersWithoutTools() { littleBudget(7900, 1, 292); }
+
+// MG-4950 (backlog.mg_4950.ac01): the first tool round reports 6500 of the 8192 tokens, so more than one turn (1024) and less
+// than two are left: the next request asks for the answer, without tools and with a whole turn as its limit.
+// MG-4950: the music theorist's allowance is 400 tokens (theorist.cpp); 692 left is one allowance but not two.
+void TestComposerSession::roleWithOneTurnLeftAnswersWithoutTools() { littleBudget(7500, 400, 400); }
+
+void TestComposerSession::littleBudget(std::int64_t firstRoundTokens, int leastLimit, int mostLimit) {
     QTemporaryDir dir;
     qt::ConsentStore store(dir.filePath("consent.ini"));
     StudioDocument doc;
     ComposerSessionPanel p(&doc);
     auto mock = std::make_shared<ToolRoundRemote>();
+    mock->firstRoundTokens = firstRoundTokens;
     p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
     p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
     p.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
@@ -1590,7 +1660,7 @@ void TestComposerSession::roleWithLittleBudgetAnswersWithoutTools() {
     QVERIFY2(round + 1 < seen.size(), "a tool round and a request after it were sent");
     const auto& next = seen[round + 1];
     QVERIFY2(next.tools.empty(), "the request after the round goes without tools");
-    QVERIFY2(next.maxTokens > 0 && next.maxTokens <= 8192 - mock->firstRoundTokens, qPrintable(QString::number(next.maxTokens)));
+    QVERIFY2(next.maxTokens >= leastLimit && next.maxTokens <= mostLimit, qPrintable(QString::number(next.maxTokens)));
     QCOMPARE(next.role, seen[round].role);  // the same role, not a resend by another one
     bool withheld = false, cut = false;
     for (const auto& o : p.coordinator()->roleOutcomes()) {

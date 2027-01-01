@@ -295,7 +295,7 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
         finalEnv = std::move(with).take();
     }
     const auto violations = orch::lockViolations(staged.current.score, finalEnv.score);
-    if (!violations.empty()) return Error{"ws.merge.locked", "the choices would change locked material: " + violations.front()};
+    if (!violations.empty()) return Error{"ws.merge.locked", "the choices would change locked material: " + orch::lockKeyInWords(staged.current.score, finalEnv.score, violations.front())};
     if (auto st = orch::checkHeardAsBefore(staged.current.score, finalEnv.score); !st.ok()) return Error{"ws.merge.locked", st.error().message};  // MG-3561
     out.proposed = std::move(finalEnv);
     out.conflicts.clear();
@@ -375,6 +375,7 @@ std::map<std::string, SemanticFinding> voiceFindings(const Composition& c) {
     for (const auto& m : theory::checkVoiceLeadingMetric(c).findings) {
         const std::string kind = semanticKind(m.ruleId);
         if (kind.empty()) continue;
+        if (m.witness["by_part"].asBool(false)) continue;  // MG-5031: reported by the theory check only; MG-5107 waits for the owner
         SemanticFinding f;
         f.kind = kind;
         f.rule = m.ruleId;

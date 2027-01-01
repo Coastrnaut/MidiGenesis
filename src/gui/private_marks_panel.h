@@ -2,7 +2,7 @@
 // MG-4341: Edit > Private parts... The person marks a track, bars, a section or the whole song as private, sees the present marks in
 // words, and takes one away after a question whose preset answer keeps it. A mark is one step of the song, stored at once. Contract:
 // specs/4303-mg-4303-private-marks/contracts/private-marks.md. Tab order: what, tracks, section, first bar, last bar, Mark, list,
-// Remove, Settle, Close. Offline, no provider.
+// Remove, Settle, Open to AI (only for a restored copy that is closed to AI), Close. Offline, no provider.
 #include <QDialog>
 
 #include "midigenesis/core/private_marks.h"
@@ -32,6 +32,7 @@ public:
     QListWidget* marksList() const { return list_; }
     QPushButton* removeButton() const { return remove_; }
     QPushButton* settleButton() const { return settle_; }
+    QPushButton* openCopyButton() const { return openCopy_; }
     QLabel* stateLabel() const;
     QLabel* noticeLabel() const { return notice_; }
 
@@ -41,6 +42,7 @@ private:
     void mark();
     void removeChosen();
     void settle();
+    void openCopy();
     std::vector<StableId> chosenTracks() const;
 
     StudioDocument* doc_;
@@ -54,6 +56,7 @@ private:
     QListWidget* list_;
     QPushButton* remove_;
     QPushButton* settle_;
+    QPushButton* openCopy_;
     QPushButton* close_;
     QLabel* notice_;
     QLabel* status_;

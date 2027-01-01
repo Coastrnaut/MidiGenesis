@@ -161,6 +161,7 @@ void countsDown() {
     u.reportUsage = false;
     ToolLoopOptions o3 = o;
     o3.withholdOnUnreportedUsage = false;
+    o3.outputBudgetTokens = 10000;  // MG-4950: a reply without a count counts its whole 4,000, so a second request needs room for it
     (void)runToolLoop(u, request(), tools(), o3);
     expect(u.sent.size() >= 2 && lastText(u.sent[1]) == "Budget: 3 of 4 calls left; output tokens left unknown.", "unreported usage: unknown");
     // The budget left is below the least a tool call needs: the request goes without tools and still states its counts.

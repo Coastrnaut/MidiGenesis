@@ -1207,6 +1207,7 @@ void LayeredRollWidget::handle(const GestureResult& r) {
             break;
         }
     }
+    if (r.chose) emit selectionChosen();  // MG-4079
     if (!gesture_.pressed()) selectionHistory_.record(gesture_.selection());  // MG-1575
     syncPickList();
     updateAccessibleText();
@@ -1339,12 +1340,13 @@ bool LayeredRollWidget::copySelection() {
         showRefusal({"pianoroll.no_song", "No song is connected."});
         return false;
     }
-    auto clip = copyNotes(*song_, gesture_.selection());
+    auto clip = copyNotes(*song_, gesture_.selection(), presentMarks_ ? presentMarks_() : PrivateMarks{});
     if (!clip.ok()) {
         showRefusal(clip.error());
         return false;
     }
     clipboard_ = std::move(clip).take();
+    clipboardSong_ = songNumber_ ? songNumber_() : 0;
     nextPasteBar_ = clipboard_.lastBar + 1;
     statusText_ = tr("Copied %1.").arg(QString::fromStdString(clipboard_.describe()));
     updateAccessibleText();
@@ -1389,7 +1391,9 @@ bool LayeredRollWidget::pasteAtBar(int bar, const TrackMapping& mapping) {
         showRefusal({"pianoroll.no_song", "No song is connected."});
         return false;
     }
-    auto edit = pasteEdit(*song_, clipboard_, bar, mapping, gesture_.scope(), pasteMode_);  // MG-3777: in the current mode
+    NoteClipboard clip = clipboard_;
+    if (clipboardSong_ != 0 && songNumber_ && songNumber_() == clipboardSong_) clip.fromClosedSong = false;  // MG-4303: its own song needs no new mark
+    auto edit = pasteEdit(*song_, clip, bar, mapping, gesture_.scope(), pasteMode_);  // MG-3777: in the current mode
     if (!edit.ok()) {
         showRefusal(edit.error());
         return false;

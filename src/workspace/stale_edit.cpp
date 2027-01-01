@@ -12,6 +12,7 @@
 
 #include "midigenesis/core/engine_record.h"
 #include "midigenesis/core/owned_bars.h"
+#include "midigenesis/workspace/answer_source.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 
 namespace mg::ws {
@@ -68,6 +69,12 @@ std::string describeForPerson(const std::vector<ContextFinding>& findings, const
     std::string out;
     for (const auto& f : findings) {
         if (!out.empty()) out += "; ";
+        std::string moved;  // MG-4967
+        for (const std::string& m : f.moved) moved += (moved.empty() ? "" : "; ") + m;
+        if (f.onlyMoved) {
+            out += moved;
+            continue;
+        }
         const Track* t = f.tracks.empty() ? nullptr : trackOf(base, f.tracks.front());
         if (t) out += "track \"" + t->name + "\"";
         else if (f.kind == ContextKind::Form) out += "sections";
@@ -76,6 +83,7 @@ std::string describeForPerson(const std::vector<ContextFinding>& findings, const
         out += " bars ";
         const auto ranges = barRanges(f.bars);
         for (std::size_t i = 0; i < ranges.size(); ++i) out += (i ? ", " : "") + ranges[i];
+        if (!moved.empty()) out += "; " + moved;
     }
     return out;
 }
@@ -209,8 +217,11 @@ std::string harmonyWarning(const Composition& base, const Composition& head, con
 
 Result<Reapplication> prepareReapplication(const edit::ScopedProposal& stale, const std::vector<StableId>& newTracks,
                                            const std::vector<StableId>& readTracks, const Composition& head,
-                                           const std::string& headToken) {
+                                           const std::string& headToken, const std::optional<edit::RegenScope>& source) {
     using R = Result<Reapplication>;
+    if (source)
+        if (const std::string changed = changedAnswerSource(stale.base, head, *source); !changed.empty())
+            return R::fail("ws.proposal.context_stale", changed);
     ProposalContext read;
     read.begin = stale.scope.begin;
     read.end = stale.scope.end;

@@ -11,8 +11,14 @@
 ### Session 2026-12-22
 
 - Q: Which path is checked: the path as typed or the full path the song is opened from? → A: The full (absolute) database path the open uses, every folder from the drive or share root down; a song under `C:\Users\me\OneDrive\Documents\Songs` counts.
-- Q: Does the studio show the warning at every open, or only once? → A: At every open whose report lists `sync_folder`; nothing is stored about having seen it, because the risk stays while the song stays there.
-- Q: Do other readers (CLI, MCP) show the warning in this feature? → A: No; they can read the record. Only the record (US1) and the studio warning (US2, split) are in scope.
+- Q: Does the studio show the warning at every open, or only once? → A: Replaced on 2026-12-31, see below.
+- Q: Do other readers (CLI, MCP) show the warning in this feature? → A: No; they can read the record. Only the record (US1) and the studio warning (US2) are in scope.
+
+### Session 2026-12-31
+
+- Q: Who shows the studio warning? → A: MG-1315, which is built: one notice per song and session, from the same path rule. This feature adds no second notice; the earlier answer "at every open" gives way to it.
+- Q: Where does the one rule for folder names live? → A: In the shared location rule that MG-1315 and the new-song quick start already use; no second list.
+- Q: What if the song is named by a relative path? → A: The full path is judged, so a song opened from inside a synced folder counts.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -43,20 +49,19 @@ that song lists `sync_folder` among its warnings; the same song at a local path 
 
 ---
 
-### User Story 2 - The studio shows the warning when the song opens (Priority: P2, GUI split)
+### User Story 2 - The studio shows the warning when the song opens (Priority: P2, met by MG-1315)
 
 When the opened song's durability record lists `sync_folder`, the studio shows one warning: the folder name, why it is a
 risk, and what to do ("prefer a local folder and archive export"). The song still opens and works normally.
 
-**Why this priority**: it is what the musician sees, but it only reads the record of User Story 1. It is studio-window work
-and so a proposed split (MG-1309b).
+**Why this priority**: it is what the musician sees. MG-1315 shows it, once per song and session, from the same path rule as the record.
 
 **Independent Test**: open a song in a `Dropbox` folder in the studio (offscreen); one warning naming `Dropbox` appears
 in the notification area; the song is editable; a song at a local path shows no warning.
 
 **Acceptance Scenarios**:
 
-1. **Given** the record lists `sync_folder`, **When** the song opens in the studio, **Then** one warning is shown and
+1. **Given** the record lists `sync_folder`, **When** the song opens in the studio, **Then** one warning is shown (once per session) and
    the song opens normally.
 2. **Given** a local song, **When** it opens, **Then** no sync warning is shown.
 
@@ -85,9 +90,9 @@ in the notification area; the song is editable; a song at a local path shows no 
 - **FR-004**: Records already stored MUST stay unchanged; a song whose report changes gets one new record at its next
   writable open, as for any other change today. Songs and projects replay unchanged: no musical data is read or written.
 - **FR-005**: The warning MUST NOT block, slow or change the open, the save path or any later edit.
-- **FR-006** (GUI split MG-1309b): when the opened song's report lists `sync_folder`, the studio MUST show one warning
-  naming the risk and the advice (local folder plus archive export) at every such open, with nothing stored about it
-  having been seen, and nothing when the report does not list it.
+- **FR-006** (met by MG-1315): when the opened song's report lists `sync_folder`, the studio MUST show one warning
+  naming the risk and the advice (archive export) once per song and session, with nothing stored about it
+  having been seen, and nothing for a local song. The record and the notice MUST judge a path by the same rule.
 - **FR-007**: Tests use temporary folders on the local disk only; no network, provider, or spend.
 
 ### Key Entities
@@ -106,7 +111,7 @@ in the notification area; the song is editable; a song at a local path shows no 
 
 ## Assumptions
 
-- The new-song quick start's current list of 7 folder names is the agreed list; this feature moves it into one shared
-  rule and neither adds nor removes a name.
+- The new-song quick start's current list of 7 folder names is the agreed list; MG-1315 holds it as
+  the one shared rule, and this feature neither adds nor removes a name.
 - Mac and Linux paths with these folder names (for example `~/Dropbox`) count the same way; the check is text only.
-- No metric registry rows. No provider calls. The studio warning is a GUI split (MG-1309b).
+- No metric registry rows. No provider calls. No new text: the studio warning is MG-1315's.

@@ -321,6 +321,16 @@ NameList names(std::string_view text) {
 // MG-3620 step 2: set while a CHART 3 document is read (one reader per thread at a time); a leading '+' is a number.
 thread_local bool gPlusNumbers = false;
 
+// MG-4869: a number without a range of its own lies in -1000000..1000000, so that no later sum wraps around.
+constexpr double kLargestNumber = 1000000;
+std::int64_t whole(std::string_view x) {
+    const auto digits = std::count_if(x.begin(), x.end(), isDigit);
+    const std::int64_t v = digits > 18 ? 0 : py::toInt(x);
+    if (digits > 18 || v > static_cast<std::int64_t>(kLargestNumber) || v < -static_cast<std::int64_t>(kLargestNumber))
+        bad("a number above 1000000 is too large for a chart: " + std::string(x));
+    return v;
+}
+
 // number(): '3', '0.5' or '4/3' (CHART 3 also '+3')
 double number(std::string_view x) {
     std::size_t i = 0;
@@ -345,6 +355,7 @@ double number(std::string_view x) {
     const double a = py::toFloat(x.substr(0, slash == std::string_view::npos ? x.size() : slash));
     const double b = slash == std::string_view::npos ? 1.0 : py::toFloat(x.substr(slash + 1));
     if (b == 0) py::raise("ZeroDivisionError", "float division by zero");
+    if (std::fabs(a / b) > kLargestNumber) bad("a number above 1000000 is too large for a chart: " + std::string(x));
     return a / b;
 }
 
@@ -375,6 +386,7 @@ Metre metreOf(std::string_view x) {
             sum += s;
             if (s % 2 != 0) even = false;
         }
+        if (sum > 16 * static_cast<std::int64_t>(kLargestNumber)) bad("a number above 1000000 is too large for a chart: " + std::string(x));
         return Metre{static_cast<int>(py::floorDivInt(sum, even ? 2 : 1)), even ? 8 : 16};
     }
     const auto slash = x.find('/');
@@ -383,7 +395,7 @@ Metre metreOf(std::string_view x) {
         for (std::size_t i = 0; i < slash; ++i) okM = okM && isDigit(x[i]);
     const std::string_view den = okM ? x.substr(slash + 1) : std::string_view();
     if (!okM || !(den == "2" || den == "4" || den == "8" || den == "16")) bad("metre should look like 7/8: " + std::string(x));
-    return Metre{static_cast<int>(py::toInt(x.substr(0, slash))), static_cast<int>(py::toInt(den))};
+    return Metre{static_cast<int>(whole(x.substr(0, slash))), static_cast<int>(py::toInt(den))};
 }
 
 struct Place {
@@ -418,8 +430,8 @@ Place place(std::string_view text, int bars, double size) {
     if (!okP || i != text.size()) bad("cannot read the place '" + std::string(text) + "'");
     const std::int64_t a = py::toInt(m1), b = py::toInt(m2.empty() ? m1 : m2);
     if (!(1 <= a && a <= b && b <= bars)) bad("bars " + std::to_string(a) + "-" + std::to_string(b) + ", but there are only " + std::to_string(bars));
-    const std::int64_t s = m3.empty() ? 1 : py::toInt(m3);
-    const double end = !m4.empty() ? py::toFloat(m4) : (m3.empty() ? size : 999.0);
+    const std::int64_t s = m3.empty() ? 1 : whole(m3);
+    const double end = !m4.empty() ? number(m4) : (m3.empty() ? size : 999.0);
     return Place{static_cast<int>(a - 1), static_cast<int>(b - 1), static_cast<int>(s - 1), end};
 }
 
@@ -849,9 +861,9 @@ void Reader::doSound(int n, const std::string& r) {  // preview sounds only: che
     if (!isLane(w[0]) && w[0] != "KIT") bad("unknown lane " + w[0]);
     std::vector<std::int64_t> values;
     bool program = false;
-    if (w.size() > 1 && w[1].find('=') == std::string::npos) values.push_back(py::toInt(w[1])), program = true;
+    if (w.size() > 1 && w[1].find('=') == std::string::npos) values.push_back(whole(w[1])), program = true;
     const std::vector<std::string> rest(w.begin() + (program ? 2 : 1), w.end());
-    for (const auto& [k, v] : options(rest, {"vol", "pan", "rev", "cho"})) values.push_back(py::toInt(v));
+    for (const auto& [k, v] : options(rest, {"vol", "pan", "rev", "cho"})) values.push_back(whole(v));
     for (auto v : values)
         if (v < 0 || v > 127) bad("values go from 0 to 127");
     if (program) d_.soundPrograms[w[0]] = {static_cast<int>(values.front()), n};  // MG-3747
@@ -876,8 +888,8 @@ void Reader::doPart(int n, const std::string& r) {
         auto it = o.find(k);
         return it == o.end() ? std::nullopt : std::optional<std::string>(it->second);
     };
-    const std::int64_t g = get("program") ? py::toInt(*get("program")) : get("open") ? py::toInt(*get("open")) : 81;
-    const std::int64_t pan = get("pan") ? py::toInt(*get("pan")) : 64;  // the builder's dict literal evaluates it for every kind
+    const std::int64_t g = get("program") ? whole(*get("program")) : get("open") ? whole(*get("open")) : 81;
+    const std::int64_t pan = get("pan") ? whole(*get("pan")) : 64;  // the builder's dict literal evaluates it for every kind
     std::vector<std::string> want;
     if (kind == "drums") want = {"KIT"};
     else if (kind == "anvil") want = {"ANVIL"};
@@ -931,8 +943,8 @@ void Reader::doPart(int n, const std::string& r) {
     d_.aliasKind[w[0]] = kind;
     if (kind == "anvil") return;
     // the preview sound values (not kept); their int() calls can still refuse the line after the lane is taken
-    if (kind == "drums") (void)(get("kit") ? py::toInt(*get("kit")) : 16);
-    else if (kind == "guitar") (void)(get("open") ? py::toInt(*get("open")) : 30);
+    if (kind == "drums") (void)(get("kit") ? whole(*get("kit")) : 16);
+    else if (kind == "guitar") (void)(get("open") ? whole(*get("open")) : 30);
 }
 
 void Reader::doLayer(int n, const std::string& r) {
@@ -1032,7 +1044,7 @@ void Reader::doPat(int n, const std::string& r) {
     }
     if (o.count("metre")) p.metre = metreOf(o.at("metre"));
     if (o.count("unit")) p.unit = number(o.at("unit"));
-    if (o.count("vel")) p.vel = static_cast<int>(py::toInt(o.at("vel")));
+    if (o.count("vel")) p.vel = static_cast<int>(whole(o.at("vel")));
     if (o.count("len")) p.length = number(o.at("len"));
     if (p.unit <= 0 || p.length <= 0) bad("unit and len must be above 0");
     p.span = spanOf(n);
@@ -1043,8 +1055,9 @@ void Reader::doPat(int n, const std::string& r) {
 void Reader::advance(int n, Pattern& p, double steps, const std::string& what) {
     const int size = p.size();
     const double used = steps * p.unit;
+    if (std::fabs(used) > kLargestNumber || p.bar > kLargestNumber) bad("more than 1000000 steps in one line");  // MG-4869
     const auto r = static_cast<std::int64_t>(std::nearbyint(used * 1000));
-    const std::int64_t bars = std::max<std::int64_t>(1, -py::floorDivInt(-r, static_cast<std::int64_t>(size * 1000)));
+    const std::int64_t bars = std::max<std::int64_t>(1, -py::floorDivInt(-r, static_cast<std::int64_t>(size) * 1000));
     if (std::fabs(used - static_cast<double>(bars * size)) > 0.01)
         say(n, what + " is " + py::formatG(steps) + " steps long, bars here have " + py::formatG(size / p.unit));
     p.bar += static_cast<int>(bars);
@@ -1053,6 +1066,7 @@ void Reader::advance(int n, Pattern& p, double steps, const std::string& what) {
 
 void Reader::put(Pattern& p, double pos, double length, std::vector<int> pitches, int vel, const std::string& voice, const std::string& marks, int n) {
     pos = pos * p.unit;
+    if (std::fabs(pos) > kLargestNumber || std::fabs(length * p.unit) > kLargestNumber) bad("more than 1000000 steps in one line");  // MG-4869
     const int size = p.size();
     const int bar = p.bar + static_cast<int>(std::trunc(py::floorDiv(pos, size) + 1e-9));
     WrittenEvent e;
@@ -1071,11 +1085,11 @@ void Reader::put(Pattern& p, double pos, double length, std::vector<int> pitches
 void Reader::patternLine(int n, const std::string& word, const std::string& rest) {
     Pattern& p = pat();
     if (word == "BAR") {
-        p.bar = static_cast<int>(py::toInt(rest) - 1);
+        p.bar = static_cast<int>(whole(rest) - 1);
         if (!(0 <= p.bar && p.bar < 64)) bad("bar out of range");
         p.bars = std::max(p.bars, p.bar + 1);
     } else if (word == "BARS") {
-        p.bars = static_cast<int>(py::toInt(rest));
+        p.bars = static_cast<int>(whole(rest));
         if (!(1 <= p.bars && p.bars <= 64)) bad("BARS out of range");
         std::erase_if(p.events, [&](const WrittenEvent& e) { return !(e.bar < p.bars); });
     } else if (word == "CLEAR") {
@@ -1101,7 +1115,7 @@ void Reader::patternLine(int n, const std::string& word, const std::string& rest
         const std::size_t placeAt = word == "CC" ? 1 : 0;  // CHART 3: the place may be bar:step inside the pattern
         if (v3() && words.size() > placeAt && words[placeAt].find(':') != std::string::npos) {
             const auto bs = py::partition(words[placeAt], ":");
-            at = static_cast<int>(py::toInt(bs.head) - 1);
+            at = static_cast<int>(whole(bs.head) - 1);
             if (!(0 <= at && at < 64)) bad("bar out of range");
             words[placeAt] = bs.tail;
         }
@@ -1120,7 +1134,7 @@ void Reader::patternLine(int n, const std::string& word, const std::string& rest
         say(n, "note: sound changes are not used in the album files");
         if (v3()) say(n, "warning: PROGRAM writes nothing into the MIDI (no program change)");  // MG-3695
     } else if (word == "PUMP") {
-        p.pump = static_cast<int>(py::toInt(rest));
+        p.pump = static_cast<int>(whole(rest));
         if (!(0 <= *p.pump && *p.pump <= 127)) bad("PUMP is 0 to 127");
     } else if (p.kind == "drums") {
         const auto dp = info_.drum(word);
@@ -1200,7 +1214,7 @@ void Reader::melody(int n, Pattern& p, const std::string& rest) {
     std::size_t k = 0;
     while (k < w.size()) {
         if (w[k][0] == '@') {
-            vel = static_cast<int>(py::toInt(w[k].substr(1)));
+            vel = static_cast<int>(whole(w[k].substr(1)));
             if (v3()) carryVel_ = vel;
             k += 1;
             continue;
@@ -1271,7 +1285,7 @@ void Reader::exact(int n, Pattern& p, const std::string& restIn) {
                     if (first) marks = got[0]->marks, first = false;
                 }
             }
-            const int vel = static_cast<int>(py::toInt(f[3]));
+            const int vel = static_cast<int>(whole(f[3]));
             const std::string voice = p.kind != "guitar" ? "main" : length * p.unit < 0.9 ? "mute" : "open";
             put(p, at, length, ps, vel, voice, p.kind != "drums" ? marks : "", n);
         } catch (const PyError& e) {
@@ -1439,9 +1453,9 @@ void Reader::sectionLine(int n, const std::string& word, const std::string& rest
         u.over = flags.count("over") != 0;
         u.loop = flags.count("loop") != 0;
         u.once = flags.count("once") != 0;
-        u.up = o.count("up") ? static_cast<int>(py::toInt(o.at("up"))) : 0;
-        u.vel = o.count("vel") ? static_cast<int>(py::toInt(o.at("vel"))) : 0;
-        u.start = (o.count("from") ? static_cast<int>(py::toInt(o.at("from"))) : 1) - 1;
+        u.up = o.count("up") ? static_cast<int>(whole(o.at("up"))) : 0;
+        u.vel = o.count("vel") ? static_cast<int>(whole(o.at("vel"))) : 0;
+        u.start = (o.count("from") ? static_cast<int>(whole(o.at("from"))) : 1) - 1;
         u.line = n;
         u.id = "s" + std::to_string(sec_ + 1) + ".l" + std::to_string(statement) + ".p" + std::to_string(position);
         s.uses.push_back(std::move(u));

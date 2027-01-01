@@ -18,7 +18,7 @@
     {"command": "edit hook", "script": "edit-hook.jsonl", "exit": 0, "files": []},
     {"command": "lyric fit", "script": "lyric-fit.jsonl", "exit": 0, "files": []},
     {"command": "private add", "script": "private-add.jsonl", "exit": 0, "files": []},
-    {"command": "private remove", "script": "private-remove.jsonl", "exit": 0, "files": []},
+    {"command": "private remove", "script": "private-remove.jsonl", "exit": 7, "files": []},
     {"command": "private settle", "script": "private-settle.jsonl", "exit": 7, "files": []},
     {"command": "lock add", "script": "lock-add.jsonl", "exit": 0, "files": []},
     {"command": "lock remove", "script": "lock-remove.jsonl", "exit": 7, "files": []}

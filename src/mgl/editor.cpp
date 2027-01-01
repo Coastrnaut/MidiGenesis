@@ -337,15 +337,12 @@ PlanLoad loadPlanSource(std::string_view text) {
     std::size_t i = text.rfind("\xEF\xBB\xBF", 0) == 0 ? 3 : 0;
     while (i < text.size() && (text[i] == ' ' || text[i] == '\t' || text[i] == '\r' || text[i] == '\n')) ++i;
     if (i < text.size() && text[i] == '{') {
-        auto j = Json::parse(text);
-        if (!j.ok()) {
-            Diagnostic d;
-            d.code = "mgl.schema.json_parse";
-            d.message = j.error().message;
-            out.diagnostics.push_back(d);
+        PlanJson read = readPlanJson(text);
+        if (!read.json) {
+            out.diagnostics = std::move(read.diagnostics);
             return out;
         }
-        auto m = migrateJson(j.value());
+        auto m = migrateJson(*read.json);
         out.diagnostics.insert(out.diagnostics.end(), m.diagnostics.begin(), m.diagnostics.end());
         if (!m.ok()) return out;
         auto l = fromJson(*m.json);

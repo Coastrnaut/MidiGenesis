@@ -5,6 +5,7 @@
 #include <cctype>
 
 #include "midigenesis/core/provenance_rights.h"
+#include "midigenesis/core/reference_licence.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/orchestration/lock_check.h"
@@ -123,6 +124,7 @@ DryRun planDryRun(const mgl::Project& base, const mgl::Document& plan, std::uint
     out.project.plan = plan;
     out.project.score = std::move(*c.composition);
     keepImportOrigin(out.project.score, base.score);  // MG-4036: also when compiled fresh
+    keepSongRights(out.project.score, base.score);  // MG-4351
     out.locks = lockViolations(base.score, out.project.score);
     if (!out.locks.empty()) {
         out.failure = "the dry run would alter locked material (" + out.locks.front() + ")";
@@ -156,7 +158,7 @@ std::string providerCommentary(const RoleContext& ctx, const std::string& roleTi
     schema["required"] = reqd;
     schema["additionalProperties"] = false;
     req.outputSchema = schema;
-    req.maxTokens = std::min(ctx.budget.maxOutputTokens, 400);
+    req.maxTokens = ctx.budget.roleOutputLimit > 0 ? ctx.budget.maxOutputTokens : std::min(ctx.budget.maxOutputTokens, 400);  // MG-1313: a saved role limit replaces the default
     const ProviderAnswer ans = askProvider(*ctx.provider, std::move(req), ctx.budget, prov, ctx.tools.get());
     std::string why, text;
     if (!ans.ok) {

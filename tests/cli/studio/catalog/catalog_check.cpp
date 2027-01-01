@@ -4,6 +4,7 @@
 //   r6_studio_catalog_check help_json   <midigenesis_ws> <midigenesis_studio_core> <work dir>        cli.r6_studio_help_json
 //   r6_studio_catalog_check docs        <tests/resources/generated/reference/cli/command-catalog.md> [--write]                      governance.r6_studio_catalog_docs
 //   r6_studio_catalog_check covers      <repo root> <planted dir> [--report FILE]                    governance.r6_studio_catalog_covers_entries
+//   r6_studio_catalog_check practice <midigenesis_ws> <song> <work dir>             cli.practice_run_studio (MG-5008)
 //   r6_studio_catalog_check sufficiency <midigenesis_ws> <midigenesis_studio_core> <song> <work dir> cli.r6_studio_catalog_sufficiency
 //   r6_studio_catalog_check cli_reference <tests/resources/generated/reference/cli/cli-reference.md> [--write]
 //                                       (MG-916: the current studio CLI reference; governance.r6_studio_cli_reference).
@@ -29,6 +30,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/mcp/schema_validator.h"
 #include "studio_catalog.h"
 #include "../case_tally.h"
@@ -1088,12 +1090,107 @@ int modeSufficiency(const std::string& ws, const std::string& core, const std::s
     return 0;
 }
 
+// ---------------- mode: practice (MG-5008) ----------------
+// Every file and folder below DIR with its hash.
+std::map<std::string, std::string> folderState(const fs::path& dir) {
+    std::map<std::string, std::string> s;
+    for (const auto& e : fs::recursive_directory_iterator(dir))
+        s[fs::relative(e.path(), dir).generic_string()] = e.is_directory() ? "folder" : mg::sha256Hex(readFile(e.path()));
+    return s;
+}
+
+// Every example of every command, with --dry-run, in a folder of its own that is also the working folder: no file or folder is
+// made, changed or removed, the result says dry_run, and a command that only reads ends as it does without the option.
+int modePractice(const std::string& ws, const std::string& song, const fs::path& work) {
+    std::error_code ec;
+    fs::remove_all(work, ec);
+    fs::create_directories(work, ec);
+    const Proc help = runProc(ws, {"studio", "--help", "--json"});
+    EXPECT(help.exit == 0 && help.parsed, "catalog readable");
+    if (!help.parsed) return 0;
+    const Json cat = help.env["result"];
+    const fs::path tmpl = work / "project-template";
+    for (const auto& p : cat["placeholders"].asArray()) {
+        if (p["name"].asString() != "{project}") continue;
+        std::vector<std::string> setup;
+        for (const auto& a : p["setup"].asArray()) setup.push_back(fill(a.asString(), {{"{project}", tmpl.generic_string()}}));
+        EXPECT(runProc(ws, setup).exit == 0, "project setup from the catalog recipe");
+    }
+    struct Case {
+        std::string id;
+        std::vector<std::string> args;
+        fs::path dir;
+        bool project = false, reads = false, same = false;
+        int want = 0;
+        mg::platform::BoundedResult result;
+        std::string changed;
+    };
+    std::vector<Case> cases;
+    for (const auto& e : cat["commands"].asArray())
+        for (const auto& ex : e["examples"].asArray()) {
+            Case c;
+            c.id = e["id"].asString();
+            c.dir = work / ("p" + std::to_string(cases.size() + 1));
+            c.reads = e["side_effect"].asString() == "read";
+            c.want = static_cast<int>(ex["exit"].asInt(-1));
+            bool dry = false;
+            for (const auto& a : ex["args"].asArray()) {
+                c.project = c.project || a.asString().find("{project}") != std::string::npos;
+                dry = dry || a.asString() == "--dry-run";
+                c.args.push_back(fill(a.asString(), {{"{song}", song}, {"{outdir}", (c.dir / "out").generic_string()},
+                                                     {"{project}", (c.dir / "project").generic_string()}}));
+            }
+            if (!dry) c.args.push_back("--dry-run");
+            cases.push_back(std::move(c));
+        }
+    std::atomic<std::size_t> next{0};
+    std::vector<std::thread> pool;
+    for (int w = 0; w < 4; ++w)
+        pool.emplace_back([&] {
+            for (std::size_t i; (i = next++) < cases.size();) {
+                Case& c = cases[i];
+                std::error_code e2;
+                fs::create_directories(c.dir / "out", e2);
+                if (c.project) fs::copy(tmpl, c.dir / "project", fs::copy_options::recursive, e2);
+                const auto before = folderState(c.dir);
+                mg::platform::BoundedOptions o;
+                o.timeoutSeconds = 600.0;
+                o.cwd = c.dir;
+                c.result = mg::platform::runBounded(ws, c.args, o);
+                const auto after = folderState(c.dir);
+                c.same = before == after;
+                for (const auto& [name, hash] : after)
+                    if (!before.count(name) || before.at(name) != hash) c.changed += " " + name;
+                for (const auto& [name, hash] : before)
+                    if (!after.count(name)) c.changed += " " + name + " (removed)";
+            }
+        });
+    for (auto& t : pool) t.join();
+    std::set<std::string> commands, succeeded;
+    for (const auto& c : cases) {
+        std::string line;
+        for (const auto& a : c.args) line += " " + a;
+        const int exit = c.result.kind == mg::platform::RunKind::Exited ? c.result.exitCode.value_or(-1) : -1;
+        commands.insert(c.id);
+        if (exit == 0) succeeded.insert(c.id);
+        EXPECT(exit >= 0 && exit < 16, c.id + ": exit " + std::to_string(exit) + ":" + line);
+        EXPECT(c.same, c.id + ": the practice run changed" + c.changed + ":" + line);
+        if (c.reads) EXPECT(exit == c.want, c.id + ": exit " + std::to_string(exit) + " want " + std::to_string(c.want) + ":" + line);
+        const auto env = Json::parse(c.result.out);
+        EXPECT(env.ok() && (exit != 0 || env.value()["dry_run"].asBool()), c.id + ": the result does not say dry_run:" + line);
+    }
+    EXPECT(commands.size() == static_cast<std::size_t>(cat["command_count"].asInt()), "every command has a practice run");
+    std::printf("practice runs: %zu of %zu commands, %zu lines, %zu commands with a run that succeeds\n", commands.size(),
+                static_cast<std::size_t>(cat["command_count"].asInt()), cases.size(), succeeded.size());
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_studio_catalog_check, int argc, char** argv) {
     const std::vector<std::string> a(argv + 1, argv + argc);
     if (a.empty()) {
-        std::printf("r6_studio_catalog_check: FAIL usage: schema|help_json|docs|covers|sufficiency|cli_reference ...\n");
+        std::printf("r6_studio_catalog_check: FAIL usage: schema|help_json|docs|covers|sufficiency|practice|cli_reference ...\n");
         return 2;
     }
     const std::string mode = a[0];
@@ -1103,6 +1200,7 @@ MG_TEST_MAIN_ARGS(r6_studio_catalog_check, int argc, char** argv) {
     else if (mode == "docs" && (a.size() == 2 || (a.size() == 3 && a[2] == "--write"))) rc = modeDocs(a[1], a.size() == 3);
     else if (mode == "covers" && (a.size() == 3 || (a.size() == 5 && a[3] == "--report"))) rc = modeCovers(a[1], a[2], a.size() == 5 ? a[4] : "");
     else if (mode == "sufficiency" && a.size() == 5) rc = modeSufficiency(a[1], a[2], a[3], a[4]);
+    else if (mode == "practice" && a.size() == 4) rc = modePractice(a[1], a[2], a[3]);
     else if (mode == "cli_reference" && (a.size() == 2 || (a.size() == 3 && a[2] == "--write"))) rc = modeCliReference(a[1], a.size() == 3);
     else {
         std::printf("r6_studio_catalog_check: FAIL usage for mode '%s'\n", mode.c_str());

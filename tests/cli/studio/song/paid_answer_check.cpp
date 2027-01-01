@@ -1,7 +1,7 @@
 // MG-4363: from the moment a provider's answer has arrived, no way a studio command ends may lose it. The person sees
 // the text (with --json in the one field `received`, without it between two marker lines on standard output) or the
 // song keeps the plan it made (song status names it); the cost is booked once; the exit code tells of the error; nothing
-// is sent again by itself, and a rerun of song create after such an end is refused as uncertain. The raw text is never
+// is sent again by itself: a rerun of song create takes a stored plan up (MG-4416) or is refused as uncertain. The raw text is never
 // stored by itself (MG-4131 FR-014): no file and no record gets it, only its stop reason, length and SHA-256.
 // Qt-free checks on in-memory songs (a test host maps a project name to a store), modes:
 //   throw   core.mg4363.answer_after_exception: provider send and song create wrapped so that they throw after the
@@ -24,7 +24,12 @@
 //   stdout  core.mg4363.answer_stdout_fails: a failed standard output gives exit 3 and one sentence on standard error
 //           that says the answer could not be shown anywhere; no file is written.
 // Each block names the fault it catches as [planted: ...]; on the code before MG-4363 every mode fails.
-// Usage: mg4363_paid_answer_check <throw|sweep|out|prose|stdout> <repo root> <work dir>. Prints "mg4363_paid_answer_check: OK".
+// MG-4416: a plan that was paid for and stored, but that the flow never took up (its record failed):
+//   takenup core.mg4416.taken_up: every store write fails once; where the plan was stored, --resume uses it with 0 sends and 0 bookings.
+//   second  core.mg4416.second_payment: no new request while a plan waits, unless its ID is given; a new one that brings no plan
+//           leaves the first one waiting.
+//   damaged core.mg4416.damaged_plan: a plan whose text or parts were changed is never used; refused and unknown requests as before.
+// Usage: mg4363_paid_answer_check <throw|sweep|out|prose|stdout|takenup|second|damaged> <repo root> <work dir>. Prints "mg4363_paid_answer_check: OK".
 #include "mg_test_main.h"
 
 #include <cstdint>
@@ -41,10 +46,15 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/composer/brief.h"
+#include "midigenesis/composer/ai_song_flow.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/provider_budget.h"
@@ -141,12 +151,14 @@ struct Project {
     std::shared_ptr<FaultStore> store;
 };
 std::map<std::string, Project> g_projects;
+std::map<std::string, std::string> g_dryTwins;  // project -> the song a --dry-run of it gets (the program gives it a scratch copy)
 
 st::Host testHost() {
     st::Host h;
     h.program = "mg4363_paid_answer_check";
-    h.openProject = [](const std::string& dir, bool, bool) -> mg::Result<st::ProjectAccess> {
-        auto k = g_projects.find(dir);
+    h.openProject = [](const std::string& dir, bool, bool dryRun) -> mg::Result<st::ProjectAccess> {
+        const auto twin = dryRun ? g_dryTwins.find(dir) : g_dryTwins.end();
+        auto k = g_projects.find(twin == g_dryTwins.end() ? dir : twin->second);
         if (k == g_projects.end()) return mg::Error{"ws.cli.not_found", "no such test project"};
         st::ProjectAccess a;
         a.store = k->second.store;
@@ -193,7 +205,7 @@ RunOut runWith(std::vector<std::string> args, bool json, const st::Registry& reg
 }
 RunOut run(const std::vector<std::string>& args, bool json = true) { return runWith(args, json, st::builtinRegistry()); }
 
-std::string mockScript(const std::string& name, const std::vector<std::string>& replies, const std::vector<std::string>& stops = {}) {
+std::string mockScript(const std::string& name, const std::vector<std::string>& replies, const std::vector<std::string>& stops = {}, const std::string& fault = {}) {
     Json rs = Json::array();
     for (std::size_t i = 0; i < replies.size(); ++i) {
         Json r = Json::object();
@@ -210,13 +222,26 @@ std::string mockScript(const std::string& name, const std::vector<std::string>& 
     d["version"] = 1;
     d["name"] = name;
     d["replies"] = authored;
+    if (!fault.empty()) {  // at the first call
+        Json f = Json::object();
+        f["call"] = 1;
+        f["fault"] = fault;
+        Json faults = Json::object();
+        faults["format"] = "mg.fault_schedule";
+        faults["version"] = 1;
+        faults["id"] = name;
+        faults["faults"] = Json::array();
+        faults["faults"].push(f);
+        d["faults"] = faults;
+    }
     return "mock:" + writeFile(name + ".mock.json", d.dump());
 }
 
+std::string g_maxRequests = "10";  // of the budget session "studio"; a session keeps its limits once it is open (MG-685)
 void consentAndBudget(const std::string& name) {
     auto c = run({"consent", "record", "--project", name, "--scope", "mock", "--i-agree"});
     EXPECT(c.code == 0, "consent: " + describe(c));
-    auto b = run({"budget", "set", "--project", name, "--session", "studio", "--max-requests", "10"});
+    auto b = run({"budget", "set", "--project", name, "--session", "studio", "--max-requests", g_maxRequests});
     EXPECT(b.code == 0, "budget: " + describe(b));
 }
 
@@ -874,11 +899,392 @@ void stdoutMode() {
     }
 }
 
+// ---------------- MG-4416: a paid plan that is stored in the song, but that the flow never took up ----------------
+// The person's plan has another tempo than the brief (124), so what is taken up can be told from every other plan.
+std::string paidPlan(const std::string& marker) {
+    auto reply = Json::parse(planReply(marker));
+    std::string mgl = reply.value()["mgl"].asString();
+    const auto at = mgl.find("TEMPO ");
+    EXPECT(at != std::string::npos, "the scripted plan states a tempo");
+    if (at != std::string::npos) mgl.replace(at, mgl.find('\n', at) - at, "TEMPO 90");
+    Json j = Json::object();
+    j["mgl"] = mgl;
+    j["note"] = marker;
+    return j.dump();
+}
+// Another plan that a new request brings.
+std::string otherPlan() { return planReply("MG4416-OTHER"); }
+
+std::vector<std::string> again(const std::string& name, const std::string& until, const std::vector<std::string>& more = {}) {
+    std::vector<std::string> a{"song", "create", "--brief", brief("01"), "--until", until, "--seed", kSeed, "--clock", kClock, "--project", name, "--resume"};
+    a.insert(a.end(), more.begin(), more.end());
+    return a;
+}
+RunOut status(const std::string& name) { return run({"song", "status", "--project", name, "--brief", brief("01")}); }
+std::string waits(const std::string& name) { return status(name).result()["waiting_plan"]["attempt"].asString(); }
+bool warned(const RunOut& r, const std::string& text) {
+    if (!r.env["warnings"].isArray()) return false;
+    for (const auto& w : r.env["warnings"].asArray())
+        if (w.asString().find(text) != std::string::npos) return true;
+    return false;
+}
+bool says(const RunOut& r, const std::string& text) { return r.env["error"]["message"].asString().find(text) != std::string::npos; }
+bool lists(const Json& ids, const std::string& id) {
+    if (!ids.isArray()) return false;
+    for (const auto& a : ids.asArray())
+        if (a.asString() == id) return true;
+    return false;
+}
+std::string draftsOf(const std::string& name, const std::string& draft) {
+    auto svc = WorkspaceService::open(*g_projects[name].inner);
+    if (!svc.ok()) return "not opened";
+    auto d = latestDrafts(svc.value(), draft);
+    return d.ok() ? d->dump() : d.error().message;
+}
+
+// A run without a fault: how often it writes, and what its plan is.
+struct Straight {
+    int writes = 0;
+    Json plan;
+};
+const Straight& straight() {
+    static const Straight s = [] {
+        Straight made;
+        const std::string name = "waiting-straight";
+        FaultStore& store = project(name);
+        consentAndBudget(name);
+        const int before = store.writes;
+        auto r = run(create(name, mockScript(name, {paidPlan("MG4416-STRAIGHT")})));
+        EXPECT(r.code == 0, "the run without a fault: " + describe(r));
+        made.writes = store.writes - before;
+        made.plan = r.result()["plan"];
+        EXPECT(made.plan["divergences"].size() > 0, "the plan differs from the brief: " + made.plan.dump());
+        return made;
+    }();
+    return s;
+}
+
+// song create on a new project; store write N of the command fails.
+RunOut failAt(const std::string& name, Fault fault, int n) {
+    FaultStore& store = project(name);
+    consentAndBudget(name);
+    store.fault = fault;
+    store.at = store.writes + n;
+    auto r = run(create(name, mockScript(name, {paidPlan("MG4416-" + name)})));
+    store.fault = Fault::None;
+    return r;
+}
+
+// A song in which a paid plan waits: the last write that leaves one behind fails.
+struct Waiting {
+    std::string id, draft;
+};
+Waiting waitingSong(const std::string& name) {
+    static int at = 0;
+    for (int n = at ? at : straight().writes; n > 0; --n) {
+        (void)failAt(name, Fault::FailFrom, n);
+        auto s = status(name);
+        if (const std::string id = s.result()["waiting_plan"]["attempt"].asString(); !id.empty()) {
+            at = n;
+            return {id, s.result()["draft"].asString()};
+        }
+    }
+    EXPECT(false, name + ": a write fails between the arrival of the plan and the record of the flow");
+    return {};
+}
+
+// The plan of the stored request is used, and nothing is sent or booked for it.
+void expectTakenUp(const RunOut& r, const std::string& name, const std::string& id, std::size_t booked, bool dryRun = false) {
+    const Json& plan = r.result()["plan"];
+    EXPECT(r.code == 0 && r.result()["calls"].asInt() == 0 && attempts(name).size() == booked, name + ": taken up without a send: " + describe(r));
+    EXPECT(plan["taken_up"].asBool() && plan["attempt"].asString() == id && plan["source"].asString() == "model", name + ": the plan of the stored request: " + plan.dump());
+    EXPECT(plan["reply_count"].isInt() ? plan["reply_count"].asInt() > 0 : plan["reply_count"].asString() == "unknown", name + ": the number of replies is known or said to be unknown: " + plan.dump());
+    if (dryRun) {
+        EXPECT(warned(r, "the stored plan of request " + id + " would be taken up; nothing is sent"), name + ": the person is told: " + r.env["warnings"].dump());
+        return;
+    }
+    EXPECT(warned(r, "the stored plan of request " + id + " was taken up; nothing was sent"), name + ": the person is told: " + r.env["warnings"].dump());
+    EXPECT(!status(name).result().contains("waiting_plan"), name + ": no plan waits any more");
+}
+
+// Repairs the refused plan of the flow as the studio's "Show refused plan" does.
+std::string repairInTheStudio(const std::string& name, const std::string& draft) {
+    auto svc = WorkspaceService::open(*g_projects[name].inner);
+    if (!svc.ok()) return {};
+    auto b = mg::composer::loadBriefDraft(svc.value(), draft);
+    mg::orch::SongSessionPlanner planner(svc.value());
+    auto h = planner.history();
+    if (!b.ok() || !b.value() || !h.ok() || h.value().empty()) return {};
+    const std::string id = h.value().back().attempt;
+    auto fixed = planner.repairRefused(id, g_plan, mg::composer::planDraftFromBrief(*b.value()), mg::orch::TaskActor::user());
+    return fixed.ok() && fixed.value().status == mg::orch::LlmPlanStatus::Proposed ? id : std::string();
+}
+// "Approve plan" in the studio's AI song flow.
+bool approveInTheStudio(const std::string& name, const Waiting& w) {
+    auto svc = WorkspaceService::open(*g_projects[name].inner);
+    if (!svc.ok()) return false;
+    mg::orch::SongSessionPlanner planner(svc.value());
+    auto v = planner.attempt(w.id);
+    if (!v.ok() || !v.value() || !v.value()->draft) return false;
+    mg::orch::SessionService sessions(svc->store());
+    mg::orch::DurableSessionConfig cfg;
+    cfg.branch = w.draft;
+    cfg.brief = "MG-4416";
+    return planner.adoptAndStart(w.id, *v.value()->draft, cfg, sessions, mg::orch::TaskActor::user(), false).ok();
+}
+
+// core.mg4416.taken_up: FR-001, FR-002, FR-008, FR-009.
+void takenUpMode() {
+    // Every write of the command fails once; where the plan was stored before, a rerun uses it (SC-001, SC-003).
+    // [planted: today's refusal -> exit 7] [planted: a new offline plan without --provider -> source offline_fallback]
+    int waited = 0;
+    for (const Fault f : {Fault::FailFrom, Fault::ThrowAt})
+        for (int n = 1; n <= straight().writes; ++n) {
+            const std::string name = std::string(f == Fault::FailFrom ? "taken-fail-" : "taken-throw-") + std::to_string(n);
+            const auto failed = failAt(name, f, n);
+            const auto s = status(name);
+            const std::string id = s.result()["waiting_plan"]["attempt"].asString(), draft = s.result()["draft"].asString();
+            if (id.empty()) continue;
+            ++waited;
+            // [planted: today's sentence -> "is not stored in the song"]
+            EXPECT(failed.code != 0 && says(failed, "the plan made from it is stored in the song on " + draft + ": --resume takes it up and sends nothing") &&
+                       !says(failed, "is not stored in the song"),
+                   name + ": the error says that the plan is stored: " + describe(failed));
+            EXPECT(failed.result()["received"].isObject(), name + ": the reply is shown as before");
+            // [planted: status without the sentence]
+            EXPECT(s.result()["waiting_plan"]["readable"].asBool() &&
+                       s.result()["note"].asString().find("A paid plan waits (request " + id + "): song create --resume takes it up; nothing is sent.") != std::string::npos,
+                   name + ": song status says so: " + s.result().dump());
+            std::vector<std::string> more;
+            if (n % 2) more = {"--provider", mockScript(name + "-again", {otherPlan()})};  // named, but not asked
+            const auto r = run(again(name, "generate", more));
+            expectTakenUp(r, name, id, 1);
+            EXPECT(r.result()["step"].asString() == "generate" && r.result()["plan"]["text_sha256"] == straight().plan["text_sha256"] &&
+                       r.result()["plan"]["divergences"] == straight().plan["divergences"],
+                   name + ": the same plan with the same differences from the brief: " + r.result()["plan"].dump());
+            EXPECT(r.result()["abandoned"].size() == 0, name + ": nothing was given up");
+        }
+    EXPECT(waited > 0, "some faults leave a plan that waits");
+
+    {  // The record fails again; the plan goes on waiting. Then the calls that leave it where it is.
+        const std::string name = "taken-again";
+        const auto w = waitingSong(name);
+        FaultStore& store = *g_projects[name].store;
+        store.fault = Fault::FailFrom;
+        store.at = store.writes + 1;
+        const auto r = run(again(name, "plan"));
+        store.fault = Fault::None;
+        EXPECT(r.code != 0 && waits(name) == w.id && attempts(name).size() == 1, name + ": the plan goes on waiting: " + describe(r));
+        EXPECT(says(r, "Nothing was sent and the plan stays in the song: give the same command with --resume again"), name + ": and says so: " + describe(r));
+
+        const auto prompt = run(again(name, "plan", {"--provider", mockScript(name, {otherPlan()}), "--plan-prompt", "4"}));
+        EXPECT(prompt.code == 2 && prompt.errCode() == "studio.usage.plan_prompt" && waits(name) == w.id, name + ": --plan-prompt can't change it: " + describe(prompt));
+        EXPECT(run(again(name, "brief")).code == 0 && waits(name) == w.id, name + ": --until brief takes nothing up");
+        const auto fresh = run(create(name, mockScript(name, {otherPlan()})));
+        EXPECT(fresh.code == 7 && fresh.errCode() == "studio.song.exists" && waits(name) == w.id, name + ": without --resume as before: " + describe(fresh));
+        EXPECT(attempts(name).size() == 1, name + ": none of these sent anything");
+        expectTakenUp(run(again(name, "plan")), name, w.id, 1);
+    }
+    {  // A dry run shows the same (the program gives it a scratch copy of the song; here it has a song of its own).
+        const std::string name = "taken-dry";
+        const auto w = waitingSong(name);
+        const auto copy = waitingSong(name + "-copy");  // its scratch copy: the same song, made the same way
+        EXPECT(copy.id == w.id, name + ": the copy waits with the same request");
+        g_dryTwins[name] = name + "-copy";
+        const auto dry = run(again(name, "plan", {"--dry-run"}));
+        EXPECT(dry.env["dry_run"].asBool(), name + ": a dry run: " + dry.out);
+        expectTakenUp(dry, name, w.id, 1, true);
+        EXPECT(waits(name) == w.id, name + ": the song itself is unchanged");
+    }
+    {  // A refused plan that the person repaired in the studio is a stored plan now.
+        const std::string name = "taken-repaired";
+        project(name);
+        consentAndBudget(name);
+        (void)planReply("MG4416");  // fills g_plan
+        const std::string bad = R"({"mgl":"MG4416 this is not a plan"})";
+        const auto refused = run(create(name, mockScript(name, {bad, bad})));
+        EXPECT(refused.errCode() == "studio.song.plan" && waits(name).empty(), name + ": a refused plan doesn't wait: " + describe(refused));
+        const std::string id = repairInTheStudio(name, status(name).result()["draft"].asString());
+        EXPECT(!id.empty() && waits(name) == id, name + ": repaired in the studio");
+        expectTakenUp(run(again(name, "generate")), name, id, attempts(name).size());
+    }
+    {  // Approved in the studio: taken up, and not approved a second time.
+        const std::string name = "taken-approved";
+        const auto w = waitingSong(name);
+        EXPECT(approveInTheStudio(name, w), name + ": approved in the studio");
+        expectTakenUp(run(again(name, "generate")), name, w.id, 1);
+    }
+    {  // The song has got notes by an AI (MG-4378): the song can't be made there, but the paid plan can be had as a file.
+        const std::string name = "taken-ai-notes";
+        const auto w = waitingSong(name);
+        auto svc = WorkspaceService::open(*g_projects[name].inner);
+        EXPECT(svc.ok() && chartproj::importChart(svc.value(), w.draft, slurp(g_root / "tests/fixtures/chart/industrial-035.mgchart"), mg::chart::Dialect::Industrial,
+                                                  "claude-test-writer", Actor::user())
+                               .ok(),
+               name + ": the draft holds notes that an AI wrote");
+        const auto song = run(again(name, "generate"));
+        EXPECT(song.errCode() == chartproj::kProtectedCode && says(song, "--until review --plan-out FILE --resume") && waits(name) == w.id,
+               name + ": refused, and the way to the plan is named: " + describe(song));
+        const std::string file = mg::pathToUtf8(g_work / "waiting.mgl");
+        const auto plan = run(again(name, "review", {"--plan-out", file, "--overwrite", "--provider", mockScript(name, {otherPlan()})}));
+        expectTakenUp(plan, name, w.id, 1);
+        EXPECT(!slurp(mg::pathFromUtf8(file)).empty(), name + ": the plan is in the file");
+    }
+}
+
+// core.mg4416.second_payment: FR-005, FR-006, FR-007.
+void secondPaymentMode() {
+    {  // [planted: today's second request -> 2 attempts] [planted: the ID isn't compared]
+        const std::string name = "second";
+        const auto w = waitingSong(name);
+        const std::string before = draftsOf(name, w.draft);
+        const std::vector<std::string> ask{"--provider", mockScript(name + "-ask", {otherPlan()})};
+        const auto with = [&](std::vector<std::string> more) {
+            more.insert(more.end(), ask.begin(), ask.end());
+            return run(again(name, "plan", more));
+        };
+        const auto blind = with({"--abandon-uncertain"});
+        const std::string text = blind.env["error"]["message"].asString();
+        EXPECT(blind.code == 7 && blind.errCode() == "studio.song.plan_stored" && blind.result()["attempt"].asString() == w.id, name + ": refused: " + describe(blind));
+        EXPECT(text.find("--resume alone") != std::string::npos && text.find("--resume alone") < text.find("--abandon-stored-plan " + w.id) &&
+                   text.find("costs again") != std::string::npos,
+               name + ": the free way first, then the one that costs: " + text);
+        const auto wrong = with({"--abandon-stored-plan", "evt_other"});
+        EXPECT(wrong.code == 7 && wrong.errCode() == "studio.song.plan_stored" && says(wrong, "the one that waits is " + w.id), name + ": another ID: " + describe(wrong));
+        EXPECT(attempts(name).size() == 1 && draftsOf(name, w.draft) == before, name + ": 0 requests and the song unchanged");
+
+        const auto paid = with({"--abandon-stored-plan", w.id});
+        EXPECT(paid.code == 0 && paid.result()["calls"].asInt() == 1 && attempts(name).size() == 2, name + ": one new request: " + describe(paid));
+        const std::string line = "the stored paid plan of request " + w.id + " is not used: a new request follows, which is booked and paid again. The stored plan stays in the song\n";
+        EXPECT(paid.err.find(line) != std::string::npos && blind.err.find(line) == std::string::npos, name + ": said on standard error, also with --json: " + paid.err);
+        EXPECT(lists(paid.result()["abandoned"], w.id) && paid.result()["plan"]["attempt"].asString() != w.id && waits(name).empty(),
+               name + ": the first plan is listed as given up: " + paid.out);
+        const auto late = with({"--abandon-stored-plan", w.id});
+        EXPECT(late.code == 7 && says(late, "no stored plan waits in this song") && attempts(name).size() == 2, name + ": it waits no more: " + describe(late));
+    }
+    {  // Without a provider: the built-in planner, free and named as such.
+        const std::string name = "second-offline";
+        const auto w = waitingSong(name);
+        const auto r = run(again(name, "plan", {"--abandon-stored-plan", w.id}));
+        EXPECT(r.code == 0 && r.result()["calls"].asInt() == 0 && r.result()["plan"]["source"].asString() == "offline_fallback" && lists(r.result()["abandoned"], w.id),
+               name + ": the built-in planner: " + describe(r));
+    }
+    {  // No flow at all.
+        const std::string name = "second-none";
+        project(name);
+        const auto r = run(again(name, "plan", {"--abandon-stored-plan", "evt_other"}));
+        EXPECT(r.code == 7 && says(r, "no stored plan waits in this song; nothing was sent") && status(name).result()["step"].asString().empty(),
+               name + ": refused, and no flow is started: " + describe(r));
+    }
+    // The new request brings no plan: the first one goes on waiting and is taken up. [planted: the first plan is forgotten]
+    struct NoPlan {
+        const char* name;
+        const char* fault;
+        const char* told;
+    };
+    for (const NoPlan& c : {NoPlan{"budget", "", "failed"}, NoPlan{"prose", "", "failed"}, NoPlan{"refused", "", "refused"},
+                            NoPlan{"uncertain", "uncertain_delivery", "its outcome is unknown"}}) {
+        const std::string name = std::string("second-") + c.name;
+        if (std::string(c.name) == "budget") g_maxRequests = "1";  // the request of the waiting plan is the only one: no request is left
+        const auto w = waitingSong(name);
+        g_maxRequests = "10";
+        const std::string answer = std::string(c.name) == "prose"     ? std::string("a song in words")
+                                   : std::string(c.name) == "refused" ? std::string(R"({"mgl":"MG4416 this is not a plan"})")
+                                                                      : otherPlan();
+        const auto asked = run(again(name, "plan", {"--abandon-stored-plan", w.id, "--provider", mockScript(name + "-ask", {answer, answer}, {}, c.fault)}));
+        EXPECT(asked.code != 0, name + ": the new request brings no plan: " + describe(asked));
+        const std::size_t booked = attempts(name).size();
+        EXPECT(waits(name) == w.id, name + ": the first plan waits again: " + status(name).out);
+        const auto r = run(again(name, "plan"));
+        expectTakenUp(r, name, w.id, booked);
+        EXPECT(warned(r, std::string("brought no plan (") + c.told + ") and was not resent"), name + ": the newer request is named: " + r.env["warnings"].dump());
+        EXPECT(r.result()["abandoned"].size() == 1 && !lists(r.result()["abandoned"], w.id), name + ": only the newer request is given up: " + r.result()["abandoned"].dump());
+    }
+}
+
+// Changes the stored bytes of the plan's text or of its parts, as a damaged disk does.
+bool damage(const std::string& name, const std::string& id, bool parts) {
+    auto svc = WorkspaceService::open(*g_projects[name].inner);
+    if (!svc.ok()) return false;
+    auto v = mg::orch::SongSessionPlanner(svc.value()).attempt(id);
+    if (!v.ok() || !v.value()) return false;
+    return g_projects[name].inner->corruptBlobForTest(parts ? v.value()->provenance.draftHash : v.value()->provenance.mglHash, "MGL 1\n");
+}
+
+// core.mg4416.damaged_plan: FR-003, FR-004.
+void damagedPlanMode() {
+    for (const bool parts : {false, true}) {  // [planted: no check for damage -> a song from a broken plan]
+        const std::string name = parts ? "damaged-parts" : "damaged-text";
+        const auto w = waitingSong(name);
+        EXPECT(damage(name, w.id, parts), name + ": damaged");
+        const auto s = status(name);
+        EXPECT(s.result()["waiting_plan"]["attempt"].asString() == w.id && !s.result()["waiting_plan"]["readable"].asBool(true) &&
+                   s.result()["note"].asString().find("The stored plan of request " + w.id + " can't be read.") != std::string::npos,
+               name + ": song status: " + s.out);
+        const auto r = run(again(name, "generate"));
+        EXPECT(r.code == 7 && r.errCode() == "studio.song.uncertain" && says(r, "the stored plan of request " + w.id + " can't be used: " + (parts ? "its parts are" : "its text is")) && says(r, "nothing was sent") &&
+                   says(r, "Use a copy of the song that still holds it") && says(r, "--abandon-uncertain"),
+               name + ": refused with the ways on: " + describe(r));
+        EXPECT(attempts(name).size() == 1, name + ": nothing was sent");
+        const auto paid = run(again(name, "plan", {"--abandon-uncertain", "--provider", mockScript(name + "-ask", {otherPlan()})}));
+        EXPECT(paid.code == 0 && attempts(name).size() == 2 && lists(paid.result()["abandoned"], w.id) &&
+                   paid.err.find("the stored paid plan of request " + w.id + " is not used") != std::string::npos,
+               name + ": asked again on the person's word: " + describe(paid));
+    }
+    {  // Two stored plans; the newer one is damaged: the first one is used and the damaged one named.
+        const std::string name = "damaged-newer";
+        const auto w = waitingSong(name);
+        FaultStore& store = *g_projects[name].store;
+        std::string newer;
+        for (int n = 1; n < 200 && newer.empty(); ++n) {  // the first failing write that leaves the newer plan behind
+            store.fault = Fault::FailFrom;
+            store.at = store.writes + n;
+            const auto r = run(again(name, "plan", {"--abandon-stored-plan", w.id, "--provider", mockScript(name + "-ask", {otherPlan()})}));
+            store.fault = Fault::None;
+            if (r.code == 0 || attempts(name).size() > 8) break;
+            if (const std::string id = waits(name); id != w.id) newer = id;
+        }
+        EXPECT(!newer.empty() && damage(name, newer, false) && waits(name) == w.id, name + ": the newer plan waits, then it is damaged and the first one waits");
+        const std::size_t booked = attempts(name).size();
+        const auto r = run(again(name, "plan"));
+        expectTakenUp(r, name, w.id, booked);
+        EXPECT(warned(r, "the newer request " + newer + " brought no plan (its plan can't be read) and was not resent"), name + ": the damaged one is named: " + r.env["warnings"].dump());
+    }
+    {  // Today's words where no plan was stored. [planted: every outcome counts as a waiting plan]
+        const std::string name = "damaged-none";
+        project(name);
+        consentAndBudget(name);
+        (void)run(create(name, mockScript(name, {otherPlan()}, {}, "uncertain_delivery")));
+        EXPECT(waits(name).empty(), name + ": an unknown outcome is no plan");
+        const auto r = run(again(name, "plan"));
+        EXPECT(r.code == 7 && r.errCode() == "studio.song.uncertain" &&
+                   says(r, "was recorded but its outcome is unknown; nothing was resent. Add --abandon-uncertain to record it as abandoned and ask again"),
+               name + ": word for word as before: " + describe(r));
+        bool refusedSeen = false;
+        const std::string bad = R"({"mgl":"MG4416 this is not a plan"})";
+        for (int n = 1; n <= 60 && !refusedSeen; ++n) {  // the refusal is stored and the flow can't record it
+            const std::string one = "damaged-refused-" + std::to_string(n);
+            FaultStore& store = project(one);
+            consentAndBudget(one);
+            store.fault = Fault::FailFrom;
+            store.at = store.writes + n;
+            (void)run(create(one, mockScript(one, {bad, bad})));
+            store.fault = Fault::None;
+            const std::size_t booked = attempts(one).size();
+            const auto rerun = run(again(one, "plan"));
+            if (!says(rerun, "was answered with a plan that was refused, and this song flow could not record that; nothing was resent.")) continue;
+            refusedSeen = true;
+            EXPECT(rerun.code == 7 && rerun.errCode() == "studio.song.uncertain" && waits(one).empty() && attempts(one).size() == booked, one + ": refused as before: " + describe(rerun));
+        }
+        EXPECT(refusedSeen, "a refusal that the flow couldn't record is told as before");
+    }
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mg4363_paid_answer_check, int argc, char** argv) {
     if (argc < 4) {
-        std::printf("usage: mg4363_paid_answer_check <throw|sweep|out|prose|stdout> <repo root> <work dir>\n");
+        std::printf("usage: mg4363_paid_answer_check <throw|sweep|out|prose|stdout|takenup|second|damaged> <repo root> <work dir>\n");
         return 2;
     }
     std::setvbuf(stdout, nullptr, _IONBF, 0);
@@ -899,6 +1305,12 @@ MG_TEST_MAIN_ARGS(mg4363_paid_answer_check, int argc, char** argv) {
         proseMode();
     } else if (mode == "stdout") {
         stdoutMode();
+    } else if (mode == "takenup") {
+        takenUpMode();
+    } else if (mode == "second") {
+        secondPaymentMode();
+    } else if (mode == "damaged") {
+        damagedPlanMode();
     } else {
         std::printf("unknown mode %s\n", mode.c_str());
         return 2;

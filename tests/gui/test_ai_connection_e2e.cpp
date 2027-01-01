@@ -58,6 +58,7 @@
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/qt/studioprefs.h"
 #include "start_screen.h"
 #include "studio_shell.h"
 
@@ -271,6 +272,9 @@ private slots:
     void localFailureOffersClaudeOnce();
     void sharedRouteWaitsWhileSavingFails();  // MG-4707 FR-002
     void grammarOptionReachesTheSongFlow();   // MG-1254 FR-010
+    void earlierUnknownPriceIsNamed();        // MG-4316 FR-013
+    void changedLimitKeepsTheCountOnCreate();  // MG-4316 FR-014, with the count of MG-4354
+    void actionGoesOnlyToItsModel();
 };
 
 void TestAiConnectionE2e::installedInStudioShell() {
@@ -466,6 +470,11 @@ void TestAiConnectionE2e::claudeJourney() {
     call.role = "melody";
     call.payload = R"({"schema":"test"})";
     call.count = 1;
+    {  // the route holds the window's provider chain: it must not outlive the window (it ended the test with an access violation)
+        const auto connected = conn->peek(qt::ProviderEntryPoint::StudioComposeClaude);
+        call.providerProfile = connected.profileId.toStdString();
+        call.model = connected.model.toStdString();
+    }
     auto rep = conn->contextReply(call);
     QCOMPARE(adapter->calls(), before + 1);  // one request through the chain (the MOCK refuses it)
     // MG-4048: the reply carries the failure and the real request count instead of an error; nothing was stored or resent.
@@ -941,6 +950,15 @@ struct TwoRecipients {
         return resp;
     }
     std::shared_ptr<ai::ModelProvider> last;
+
+    // What the person enters in the Provider studio (Cost and budget).
+    void enter(const std::function<void(qt::StudioProviderPrefs&)>& change) {
+        QSettings s(d.filePath("settings.ini"), QSettings::IniFormat);
+        auto p = qt::loadStudioProviderPrefs(s);
+        change(p);
+        qt::saveStudioProviderPrefs(s, p);
+        s.sync();
+    }
 };
 }  // namespace
 
@@ -1037,6 +1055,9 @@ void TestAiConnectionE2e::localFailureOffersClaudeOnce() {
     QCOMPARE(t.claude->calls(), 1);
     QCOMPARE(QString::fromStdString(t.claude->requests().back().model), QString("claude-opus-mock-8"));
     ai::StructuredRequest again = t.claude->requests().back();
+    // MG-5429: only the account that the offer named may pay: the adapter asks with the key that it is about to send.
+    QVERIFY(again.keyCheck);
+    QCOMPARE(QString::fromStdString(again.keyCheck("another-key").error().code), QString("ai.account_changed"));
     QCOMPARE(QString::fromStdString(t.last->send(again).failure.code), QString("offer.decision_needed"));
     QCOMPARE(t.claude->calls(), 1);
     // The AI settings still name the model on this computer, and the next request goes there.
@@ -1095,6 +1116,113 @@ void TestAiConnectionE2e::grammarOptionReachesTheSongFlow() {
         }
     }
     QCOMPARE(t.claude->calls() + t.local->calls(), 0);
+}
+
+// MG-4316 FR-013 on the Create page: the first plan was made without a price; then a price and a cost limit are entered.
+void TestAiConnectionE2e::earlierUnknownPriceIsNamed() {
+    TwoRecipients t;
+    t.claude = std::make_shared<RecordingMock>(exampleMgl());
+    t.open(qt::ProviderChoice::Claude);
+    QVERIFY(t.conn);
+    t.enter([](qt::StudioProviderPrefs& p) { p.allowUnpricedBillable = true; });
+    composer::SongBrief brief;
+    brief.prompt = "A calm piece for piano and bass.";
+    qobject_cast<BriefPanel*>(tab(*t.w, "brief"))->setBrief(brief);
+    AiSongFlow* flow = t.w->studioShell()->aiSongFlow();
+    QVERIFY2(flow->askForPlan(), qPrintable(flow->statusText()));
+    flow->waitForIdle();
+    settle();
+    QCOMPARE(t.claude->calls(), 1);
+    t.enter([](qt::StudioProviderPrefs& p) {
+        p.priceModel = "claude-opus-mock-8";
+        p.inputPerMTok = 3.0;
+        p.outputPerMTok = 15.0;
+        p.budgetMaxCost = 5.0;
+    });
+    (void)flow->askForPlan();
+    flow->waitForIdle();
+    settle();
+    QCOMPARE(t.claude->calls(), 1);
+    const QString said = flow->statusText() + " | " + flow->fallbackReason();
+    QVERIFY2(said.contains("cannot be checked: an earlier request") && said.contains("has no known price") && said.contains("Remove the limit in") &&
+                 !said.contains("this model has no price"),
+             qPrintable(said));
+}
+
+// MG-4316 FR-014: two requests are allowed; between them the other limits, the price and the connection change.
+void TestAiConnectionE2e::changedLimitKeepsTheCountOnCreate() {
+    TwoRecipients t;
+    t.open(qt::ProviderChoice::Claude);
+    QVERIFY(t.conn);
+    t.enter([](qt::StudioProviderPrefs& p) {
+        p.priceModel = "claude-opus-mock-8";
+        p.inputPerMTok = 3.0;
+        p.outputPerMTok = 15.0;
+        p.budgetMaxRequests = 2;
+    });
+    QString why;
+    QVERIFY2(t.ask(&why).ok, qPrintable(why));
+    t.enter([](qt::StudioProviderPrefs& p) {
+        p.budgetMaxCost = 5.0;
+        p.outputPerMTok = 16.0;
+    });
+    auto ps = t.settings(qt::ProviderChoice::Claude);
+    ps.limits.maxOutputTokens = 2048;
+    t.use(ps);
+    (void)t.ask(&why);  // the MOCK answers its second request with a refusal; it left the computer and counts
+    QCOMPARE(t.claude->calls(), 2);
+    t.enter([](qt::StudioProviderPrefs& p) { p.budgetMaxTotalTokens = 900000; });
+    const auto refused = t.ask(&why);
+    QVERIFY2(!refused.ok && refused.failure.code == "budget.requests", (refused.failure.code + ": " + refused.failure.message).c_str());
+    QCOMPARE(t.claude->calls(), 2);
+}
+
+// MG-4844: an AI action goes only to the model it was made for; an accepted cloud offer, which names its own model, still goes through.
+void TestAiConnectionE2e::actionGoesOnlyToItsModel() {
+    TwoRecipients t;
+    t.open(qt::ProviderChoice::LocalCompatible);
+    QVERIFY(t.conn);
+    orch::ContextProviderCall call;
+    call.content = ai::SongContent::noSong();
+    call.action = "vary";
+    call.role = "melody";
+    call.payload = R"({"schema":"test"})";
+    const auto local = t.conn->peek(qt::ProviderEntryPoint::StudioComposeClaude);
+    call.providerProfile = local.profileId.toStdString();
+    call.model = local.model.toStdString();
+    // Claude is connected meanwhile, and its consent isn't on record: no question and no request.
+    t.use(t.settings(qt::ProviderChoice::Claude));
+    const auto refused = t.conn->contextReply(call);
+    QVERIFY(!refused.ok());
+    QCOMPARE(QString::fromStdString(refused.error().code), QString("ctx.model_changed"));
+    const QString why = QString::fromStdString(refused.error().message);
+    QVERIFY2(why.contains("test/mock-local-27b") && why.contains("claude-opus-mock-8") && why.contains("nothing was sent"), qPrintable(why));
+    QCOMPARE(t.claude->calls() + t.local->calls(), 0);
+    QCOMPARE(t.prompts.size(), std::size_t{0});
+    // The same model at another address is another recipient too.
+    auto moved = t.settings(qt::ProviderChoice::LocalCompatible);
+    moved.localEndpoint = "http://127.0.0.1:2/v1";
+    t.use(moved);
+    QVERIFY(!t.conn->contextReply(call).ok());
+    QCOMPARE(t.claude->calls() + t.local->calls(), 0);
+    // Changed back: nothing differs.
+    t.use(t.settings(qt::ProviderChoice::LocalCompatible));
+    (void)t.conn->contextReply(call);
+    QCOMPARE(t.local->calls(), 1);
+    // The server goes away; the person accepts the offer of Claude for one request.
+    t.w->consentStore().grant(qt::consentRequestFor(t.settings(qt::ProviderChoice::Claude)), qt::ConsentScope::Persistent);
+    int offers = 0;
+    t.conn->setCloudOfferAsk([&](const ai::CloudOffer&) {
+        ++offers;
+        return true;
+    });
+    t.localDown = true;
+    (void)t.conn->contextReply(call);
+    QCOMPARE(t.claude->calls(), 0);
+    settle();
+    (void)t.conn->contextReply(call);
+    QCOMPARE(offers, 1);
+    QCOMPARE(t.claude->calls(), 1);
 }
 
 MG_QTEST_MAIN(test_ai_connection_e2e, TestAiConnectionE2e)

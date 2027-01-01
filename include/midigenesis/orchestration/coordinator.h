@@ -64,6 +64,22 @@ struct SessionBudget {
     int findingsPerSession = 256;              // 1..1024
 };
 
+// MG-1313: what the person saved for one role, as a run applies it. It never raises a limit of the run or of the connection.
+struct RoleRunLimit {
+    bool offline = false;  // the role sends nothing
+    std::string reason;    // kRoleOffline...; empty when not offline
+    int maxRequests = -1;  // requests of the role in this run; -1 = nothing saved
+    int maxOutputTokens = 0;  // of one answer; 0 = the role's own first value
+    std::string savedModel = {}, runModel = {};  // only with kRoleOfflineOtherModel
+    bool operator==(const RoleRunLimit&) const = default;
+};
+inline constexpr const char* kRoleOfflineSet = "set_offline";      // saved as offline
+inline constexpr const char* kRoleOfflineNoRequests = "no_requests";  // saved with 0 requests
+inline constexpr const char* kRoleOfflineOtherAi = "other_ai";     // saved with another AI than the one of the run
+inline constexpr const char* kRoleOfflineOtherModel = "other_model";  // the same, and both models have a name
+inline constexpr const char* kRoleOfflineHandedOver = "handed_offline";  // its tasks were handed to offline
+using RoleRunLimits = std::map<std::string, RoleRunLimit, std::less<>>;  // role id -> limit; a role that isn't here follows the run
+
 struct SessionProposal;
 struct Snapshot;
 // MG-4103: called on the run's thread after a role without tools has added proposals and before the next role runs, with
@@ -95,6 +111,7 @@ struct SessionConfig {
     // MG-4044: the open song beside the session (none = none to follow, or null for now). Asked on the run's thread before
     // each role and before the review; the session's score then takes over its locks. Never asks a model.
     std::function<std::shared_ptr<const Composition>()> openSong;
+    RoleRunLimits roleLimits;   // MG-1313 (empty = every role follows the run)
     KeepAnswerHook keepAnswer;  // MG-4103 (empty = proposals are kept only by the caller at the end of the run)
     // MG-4749: asked on the run's thread before each role and each new tool turn; it may wait while the run is paused.
     // False: the run ends as cancelled and nothing more starts. Empty = no question.
@@ -304,6 +321,10 @@ private:
     // roles from next_ on that may still use the provider (rounded up), so the first roles cannot spend the whole budget.
     void logProviderSpent(const std::string& role, SessionStage stage);  // once per session
     int fairCallShare() const;
+    const RoleRunLimit* roleLimit(std::string_view role) const;  // MG-1313: null = nothing saved
+    // MG-1313: what a resumed run holds of an offline role's review; null = no answer.
+    std::optional<StoredRequest> answeredBefore(const std::string& role, int review) const;
+    void recordSingles(const std::string& role, RoleContext& ctx) const;
     void attachTools(const std::string& role, SessionStage stage, const SnapshotPtr& snap, RoleContext& ctx);  // MG-611
     void account(const std::string& role, SessionStage stage, const std::vector<Provenance>& provs);
     void collect(const std::string& role, SessionStage stage, StepOutput&& out);
@@ -326,6 +347,7 @@ private:
     std::size_t next_ = 0;  // next role index in order_
     bool budgetHit_ = false;
     bool providerSpentLogged_ = false;
+    std::shared_ptr<ai::ModelProvider> storedOnly_;  // MG-1313
     std::string planPending_;
     std::atomic<bool> cancelRequested_{false};
     SessionStatus status_ = SessionStatus::Idle;

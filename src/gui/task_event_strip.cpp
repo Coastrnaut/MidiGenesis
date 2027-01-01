@@ -104,7 +104,7 @@ bool TaskEventStrip::activateEvent(int i) {
         auto scope = orch::taskEventScope(e, *view_->timeline(), doc_->comp());
         if (scope.ok()) {
             lastScope_ = scope.value();
-            if (selection_) selection_->setRange(scope.value());
+            if (selection_) selection_->chooseRange(scope.value());
             status_ = tr("Selected %1: %2").arg(q(e.key), q(tl::scopeText(scope.value(), *view_->timeline())));
         } else {
             status_ = tr("The region of %1 cannot be selected (%2): %3").arg(q(e.key), q(scope.error().code), q(scope.error().message));

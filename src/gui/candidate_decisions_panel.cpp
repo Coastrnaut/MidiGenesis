@@ -23,6 +23,7 @@
 #include "accessible_naming.h"
 #include "changed_branch.h"
 #include "compare_dock.h"
+#include "promotion_notice.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/orchestration/candidate_branch.h"
 #include "midigenesis/orchestration/candidate_export.h"
@@ -579,7 +580,7 @@ bool CandidateDecisionsPanel::previewSelected() {
         return false;
     }
     preview_ = std::move(p).take();
-    detail_->setPlainText(q(preview_->summary()));
+    detail_->setPlainText(q(preview_->summary()) + changedSinceDraftBelow(preview_->staged.changed));  // MG-4737
     status_->setText(preview_->safe() ? tr("Preview ready: nothing has been saved. Accept part (Alt+A) to take exactly this.")
                                       : tr("This part cannot be accepted safely; see the problems in the details."));
     updateButtons();
@@ -660,7 +661,8 @@ bool CandidateDecisionsPanel::acceptPreviewed() {
         if (!previewAgain(seen)) return false;  // another version came meanwhile
     }
     detail_->setPlainText(tr("Accepted part of candidate %1 as version %2 (content %3). The candidate itself is unchanged.")
-                              .arg(q(preview_->staged.candidate.str()), q(accepted.revision.str()), q(preview_->previewHash)));
+                              .arg(q(preview_->staged.candidate.str()), q(accepted.revision.str()), q(preview_->previewHash)) +
+                          changedSinceDraftBelow(preview_->staged.changed));  // MG-4737
     preview_.reset();
     status_->setText(tr("Part accepted as a new version; the rest of the candidate is still available."));
     updateButtons();

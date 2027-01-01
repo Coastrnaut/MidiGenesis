@@ -211,7 +211,8 @@ int checkUniqueHoldersKept() {
 }
 
 int checkEdges() {
-    // Future-dated backup (clock moved back) is age 0: tier 1, kept; the newest scheduled always stays.
+    // Future-dated backup (clock moved back) is age 0: tier 1, kept; the newest scheduled always stays, and that is
+    // the newest one not dated ahead of the clock (MG-4084).
     RotationInput in;
     in.policy = tieredPolicy();
     in.policy.tiers = {{1, 1}};
@@ -221,7 +222,7 @@ int checkEdges() {
                   listing("future", BackupReason::Scheduled, kNow + 5 * kDay, {"r1"}),
                   listing("older", BackupReason::Scheduled, kNow - 20 * kDay, {"r1"})};
     RotationPlan plan = planRotation(in);
-    CHECK((plan.remove == std::vector<std::string>{"older", "old"}));
+    CHECK((plan.remove == std::vector<std::string>{"older"}));
     // All backups older than the only tier: the newest still stays.
     in.backups.erase(in.backups.begin() + 1);
     plan = planRotation(in);

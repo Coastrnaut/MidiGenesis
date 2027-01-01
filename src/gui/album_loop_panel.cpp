@@ -148,7 +148,7 @@ bool AlbumLoopPanel::start() {
     StoreFactory factory = workerStore_;
     const auto given = std::make_shared<const composer::AlbumRunOptions>(std::move(opts));
     runOptions_ = given;
-    thread_ = QThread::create([this, factory, given] {
+    thread_ = QThread::create([this, factory, given, notes = song_->storedHereNotes()] {  // MG-1835: saves of this window
         bool ok = false;
         int run = 0;
         QString outcome, error;
@@ -157,7 +157,7 @@ bool AlbumLoopPanel::start() {
             if (!st.ok()) {
                 error = q(st.error().code + ": " + st.error().message);
             } else {
-                auto r = composer::runAlbumOnStore(*st.value(), *given);
+                auto r = composer::runAlbumOnStore(*st.value(), *given, notes);
                 if (r.ok()) {
                     ok = true;
                     run = r.value().run;

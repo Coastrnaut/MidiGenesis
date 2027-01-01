@@ -34,6 +34,18 @@ std::vector<std::string> lines(const QString& text) {
     }
     return out;
 }
+// Chooses the entry of a stored value. One that the list doesn't have gets an entry of its own until the next load, so that it is
+// seen and stays (MG-4942). The first entry means "not set".
+void choose(QComboBox* list, const std::optional<std::string>& stored, const QString& notInList) {
+    if (const int extra = list->findData(true, Qt::UserRole + 1); extra >= 0) list->removeItem(extra);
+    int at = stored ? list->findData(qs(*stored), Qt::UserRole, Qt::MatchFixedString) : 0;  // capitals don't matter
+    if (at < 0) {
+        list->addItem(notInList.arg(qs(*stored)), qs(*stored));
+        at = list->count() - 1;
+        list->setItemData(at, true, Qt::UserRole + 1);
+    }
+    list->setCurrentIndex(at);
+}
 QString joined(const std::vector<std::string>& v) {
     QStringList l;
     for (const auto& s : v) l << qs(s);
@@ -147,17 +159,17 @@ BriefPanel::BriefPanel(StudioDocument* doc, QWidget* parent) : QWidget(parent), 
     root->addWidget(status_);
     exposeLabelTextTree(this);
 
-    connect(prompt_, &QPlainTextEdit::textChanged, this, &BriefPanel::edited);
-    connect(genre_, &QComboBox::currentIndexChanged, this, &BriefPanel::edited);
-    connect(mood_, &QLineEdit::textChanged, this, &BriefPanel::edited);
-    connect(tempo_, &QDoubleSpinBox::valueChanged, this, &BriefPanel::edited);
-    connect(meterNum_, &QSpinBox::valueChanged, this, &BriefPanel::edited);
-    connect(meterDen_, &QComboBox::currentIndexChanged, this, &BriefPanel::edited);
-    connect(seconds_, &QDoubleSpinBox::valueChanged, this, &BriefPanel::edited);
-    connect(layers_, &QSpinBox::valueChanged, this, &BriefPanel::edited);
-    connect(tuning_, &QComboBox::currentIndexChanged, this, &BriefPanel::edited);
-    connect(instruments_, &QPlainTextEdit::textChanged, this, &BriefPanel::edited);
-    connect(constraints_, &QPlainTextEdit::textChanged, this, &BriefPanel::edited);
+    connect(prompt_, &QPlainTextEdit::textChanged, this, [this] { fieldChanged(prompt_); });
+    connect(genre_, &QComboBox::currentIndexChanged, this, [this] { fieldChanged(genre_); });
+    connect(mood_, &QLineEdit::textChanged, this, [this] { fieldChanged(mood_); });
+    connect(tempo_, &QDoubleSpinBox::valueChanged, this, [this] { fieldChanged(tempo_); });
+    connect(meterNum_, &QSpinBox::valueChanged, this, [this] { fieldChanged(meterNum_); });
+    connect(meterDen_, &QComboBox::currentIndexChanged, this, [this] { fieldChanged(meterDen_); });
+    connect(seconds_, &QDoubleSpinBox::valueChanged, this, [this] { fieldChanged(seconds_); });
+    connect(layers_, &QSpinBox::valueChanged, this, [this] { fieldChanged(layers_); });
+    connect(tuning_, &QComboBox::currentIndexChanged, this, [this] { fieldChanged(tuning_); });
+    connect(instruments_, &QPlainTextEdit::textChanged, this, [this] { fieldChanged(instruments_); });
+    connect(constraints_, &QPlainTextEdit::textChanged, this, [this] { fieldChanged(constraints_); });
     connect(plan_, &QPushButton::clicked, this, [this] { planSong(); });
     if (doc_)
         for (auto signal : {&StudioDocument::changed, &StudioDocument::saveStateChanged}) connect(doc_, signal, this, &BriefPanel::followDraft);
@@ -165,22 +177,27 @@ BriefPanel::BriefPanel(StudioDocument* doc, QWidget* parent) : QWidget(parent), 
 }
 
 composer::SongBrief BriefPanel::brief() const {
-    composer::SongBrief b;
-    b.prompt = prompt_->toPlainText().toStdString();
-    const QString g = genre_->currentData().toString();
-    if (!g.isEmpty()) b.genre = g.toStdString();
-    const QString m = mood_->text().trimmed();
-    if (!m.isEmpty()) b.mood = m.toStdString();
-    if (tempo_->value() > 0) b.tempo = tempo_->value();
-    if (meterNum_->value() > 0) b.meter = composer::Meter{meterNum_->value(), meterDen_->currentData().toInt()};
-    if (seconds_->value() > 0) b.durationSeconds = seconds_->value();
-    if (layers_->value() >= orch::kMinSongLayers) b.layers = layers_->value();
-    const QString tuning = tuning_->currentData().toString();
-    if (!tuning.isEmpty()) b.tuning = tuning.toStdString();
-    b.instruments = lines(instruments_->toPlainText());
-    b.constraints = lines(constraints_->toPlainText());
-    b.reading = loadedReading_;  // MG-3948: an opened text keeps its reading
-    if (b.prompt != loadedPrompt_) composer::markNewBrief(b);  // a new or changed text is read as a new request
+    composer::SongBrief b = loaded_;  // MG-4942: what no changed field replaces stays as it was, an opened text's reading too (MG-3948)
+    const auto changed = [this](const QWidget* field) { return changed_.count(field) > 0; };
+    const auto textOr = [](const QString& text) { return text.isEmpty() ? std::nullopt : std::optional<std::string>(text.toStdString()); };
+    if (changed(genre_)) b.genre = textOr(genre_->currentData().toString());
+    if (changed(mood_)) b.mood = textOr(mood_->text().trimmed());
+    if (changed(tempo_)) b.tempo = tempo_->value() > 0 ? std::optional<double>(tempo_->value()) : std::nullopt;
+    if (changed(meterNum_) || changed(meterDen_)) {
+        b.meter.reset();
+        if (meterNum_->value() > 0) b.meter = composer::Meter{meterNum_->value(), meterDen_->currentData().toInt()};
+    }
+    if (changed(seconds_)) b.durationSeconds = seconds_->value() > 0 ? std::optional<double>(seconds_->value()) : std::nullopt;
+    if (changed(layers_)) b.layers = layers_->value() >= orch::kMinSongLayers ? std::optional<int>(layers_->value()) : std::nullopt;
+    if (changed(tuning_)) b.tuning = textOr(tuning_->currentData().toString());
+    if (changed(instruments_)) b.instruments = lines(instruments_->toPlainText());
+    if (changed(constraints_)) b.constraints = lines(constraints_->toPlainText());
+    if (const std::string text = prompt_->toPlainText().toStdString(); text != loadedPrompt_) {
+        b.prompt = text;
+        // A new or changed text is read as a new request. MG-4932: one over the limit can't be used until it is shortened, so the
+        // readers don't search it (a pasted 1 MiB would be searched again at each key).
+        if (text.size() <= composer::kMaxPromptBytes) composer::markNewBrief(b);
+    }
     return b;
 }
 
@@ -193,20 +210,19 @@ void BriefPanel::showBrief(const composer::SongBrief& b) {
     loading_ = true;
     prompt_->setPlainText(qs(b.prompt));
     loadedPrompt_ = prompt_->toPlainText().toStdString();  // as read back from the widget (Qt normalises line ends)
-    loadedReading_ = b.reading;
-    int gi = 0;
-    if (b.genre) {
-        for (int i = 1; i < genre_->count(); ++i)
-            if (genre_->itemData(i).toString().compare(qs(*b.genre), Qt::CaseInsensitive) == 0) gi = i;
-    }
-    genre_->setCurrentIndex(gi);
+    loaded_ = b;
+    for (auto* text : {&loaded_.genre, &loaded_.mood, &loaded_.tuning})
+        if (*text && (*text)->empty()) text->reset();  // an empty text is "not set"
+    changed_.clear();
+    const QString notInList = tr("%1 (not in this list)");
+    choose(genre_, loaded_.genre, notInList);
     mood_->setText(b.mood ? qs(*b.mood) : QString());
     tempo_->setValue(b.tempo ? *b.tempo : 0.0);
     meterNum_->setValue(b.meter ? b.meter->numerator : 0);
-    if (b.meter) meterDen_->setCurrentText(QString::number(b.meter->denominator));
+    meterDen_->setCurrentText(QString::number(b.meter ? b.meter->denominator : 4));
     seconds_->setValue(b.durationSeconds ? *b.durationSeconds : 0.0);
     setLayers(b.layers.value_or(0));
-    tuning_->setCurrentIndex(std::max(0, tuning_->findData(qs(b.tuning.value_or(std::string())))));
+    choose(tuning_, loaded_.tuning, notInList);
     instruments_->setPlainText(joined(b.instruments));
     constraints_->setPlainText(joined(b.constraints));
     loading_ = false;
@@ -216,6 +232,7 @@ void BriefPanel::setLayers(int layers) { layers_->setValue(layers); }
 
 void BriefPanel::reload() {
     status_->clear();
+    refused_ = false;
     if (!doc_ || !doc_->workspaceService()) {
         updateIssues();
         return;
@@ -248,32 +265,75 @@ void BriefPanel::followDraft() {
     const bool otherBranch = sameSong && branch_ != doc_->activeBranchId();
     const auto stored = doc_->draft(QString::fromLatin1(composer::kBriefDraftKey));
     if (sameSong && !otherBranch && stored == seen_) return;
-    if (otherBranch && unstored_) return noteStored();  // typed in a read-only song: kept only here
-    if (otherBranch || stored) showBrief(composer::SongBrief{});  // no brief of the other branch stays behind an unreadable one
+    // MG-4942: typed before this song was open. The window makes it the song's when the song has none; otherwise it gives way
+    // to the song's own and the window keeps it, also when that one comes a moment later (the New song window).
+    if (!sameSong) typedBefore_ = unstored_ && !composer::briefIsEmpty(brief());
+    if (typedBefore_ && stored) {
+        const QString typed = qs(composer::canonicalBriefText(brief()));
+        if (typed != *stored) emit typedGaveWay(typed);
+        typedBefore_ = false;
+    }
+    // Typed in a read-only song: kept only here. MG-4498: a text that isn't kept because of a key doesn't go along to the other
+    // branch, where it would replace that branch's brief as soon as the key is gone.
+    if (otherBranch && unstored_ && !composer::briefHoldsKey(brief())) return noteStored();
+    // No brief of the other branch or song stays behind an unreadable one, or where there is none.
+    if (otherBranch || stored || !unstored_) showBrief(composer::SongBrief{});
     reload();
 }
 
 Status BriefPanel::storeTyped() {
     if (!unstored_ || !doc_ || !doc_->workspaceService() || doc_->workspaceReadOnly()) return okStatus();
-    auto st = doc_->setDraftDirty(QString::fromLatin1(composer::kBriefDraftKey), qs(composer::canonicalBriefText(brief())));
+    const composer::SongBrief b = brief();
+    if (const std::string key = composer::briefKeyIssue(b); !key.empty()) return Status::fail("composer.brief.key", key);  // MG-4498
+    if (!unreadableKept()) return Status::fail("composer.brief.unreadable", status_->text().toStdString());  // MG-4942
+    auto st = doc_->setDraftDirty(QString::fromLatin1(composer::kBriefDraftKey), qs(composer::canonicalBriefText(b)));
     unstored_ = !st.ok();
     noteStored();
     return st;
 }
 
+std::optional<QString> BriefPanel::textOnlyHere() const {
+    if (!doc_ || !unstored_) return std::nullopt;
+    const composer::SongBrief b = brief();
+    return composer::briefIsEmpty(b) ? std::nullopt : std::optional<QString>(qs(composer::canonicalBriefText(b)));
+}
+
+// `seen_` never holds a key: latestDrafts takes it out (MG-5023).
+bool BriefPanel::unreadableKept() {
+    if (!seen_ || !keepUnreadable_ || composer::parseBrief(seen_->toStdString()).ok()) return true;
+    const QString said = keepUnreadable_(*seen_);
+    status_->setText(!said.isEmpty() ? said : tr("The brief cannot be kept: the stored brief could not be read, and no file could be written for it."));
+    return !said.isEmpty();
+}
+
+void BriefPanel::fieldChanged(const QWidget* field) {
+    if (loading_) return;
+    changed_.insert(field);
+    edited();
+}
+
 void BriefPanel::edited() {
     if (loading_) return;
     updateIssues();
+    emit briefEdited();
     unstored_ = true;
+    if (doc_ && doc_->workspaceService()) typedBefore_ = false;  // typed on in the song: the draft takes it below
     if (!doc_ || !doc_->workspaceService()) return;
     // Typing only marks the draft dirty: the periodic checkpoint keeps it. Nothing is sent or started here.
-    const QString text = qs(composer::canonicalBriefText(brief()));
+    const composer::SongBrief b = brief();
+    if (composer::briefHoldsKey(b)) return;  // MG-4498: a pasted key never reaches the disk; the last draft without one stays
+    const QString text = qs(composer::canonicalBriefText(b));
     if (doc_->draft(QString::fromLatin1(composer::kBriefDraftKey)) == text) {
         unstored_ = false;
+        if (std::exchange(refused_, false)) status_->clear();
+    } else if (!unreadableKept()) {
+        return;
     } else if (auto st = doc_->setDraftDirty(QString::fromLatin1(composer::kBriefDraftKey), text); !st.ok()) {
+        refused_ = true;
         status_->setText(tr("The brief cannot be kept: %1").arg(qs(st.error().message)));
     } else {
         unstored_ = doc_->workspaceReadOnly();
+        if (std::exchange(refused_, false)) status_->clear();
     }
     noteStored();
 }
@@ -283,10 +343,16 @@ void BriefPanel::updateIssues() {
     const auto is = composer::briefIssues(b);
     QStringList l;
     for (const auto& i : is) l << qs(i.message);
+    const std::string key = composer::briefKeyIssue(b);  // MG-4498: while a text holds one, no line that quotes the brief is shown
     // The text stays as typed, but a request to imitate an artist or a work is flagged now and refused at Plan song.
-    if (const auto ref = composer::briefArtistReference(b))
+    if (const auto ref = composer::briefArtistReference(b); ref && key.empty())
         l << tr("The brief asks to imitate an artist or a work ('%1'); describe genre, mood and form instead.").arg(qs(ref->substr(0, 80)));
     issueCount_ = static_cast<int>(l.size());
+    if (!key.empty()) l << tr("The brief cannot be kept: %1").arg(qs(key));
+    if (!key.empty() || b.prompt.size() > composer::kMaxPromptBytes) {  // MG-4932: it has to be shortened first; no notes about how it is read
+        issues_->setText(l.join(QLatin1Char('\n')));
+        return;
+    }
     // MG-4134, MG-4136: what the text says that the plan does not take (a refused part, a corrected or refused tempo, a length
     // the plan does not follow) is shown here too, as notes: never counted as issues, never blocking Plan song.
     for (const auto& n : composer::requestNotes(b)) l << tr("Note: %1").arg(qs(n));
@@ -303,6 +369,7 @@ bool BriefPanel::planSong() {
         status_->setText(tr("Open or create a song workspace first: the brief is saved there before anything starts. Nothing was started."));
         return false;
     }
+    if (!unreadableKept()) return false;
     const std::string branch = doc_->bridge() ? doc_->bridge()->branch() : std::string("main");
     auto saver = [this](const std::string& key, const std::string& text) -> Result<ws::CheckpointRecord> {
         auto st = doc_->saveDraft(qs(key), qs(text), true);

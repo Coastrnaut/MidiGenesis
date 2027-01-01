@@ -108,7 +108,7 @@ Counts are reported per kind and never summed.
 | `memory.check` | Check a question against the title memory (9A) | read_only | catalog.read | parent_midi_sha256, parent_source_sha256, question | attempt, evidence_sha256, follow_up, observation, title |
 | `metrics.catalog` | Browse the metric catalog | read_only | catalog.read | - | family, kind, limit, offset |
 | `metrics.styles` | List interpretation styles | read_only | catalog.read | - | - |
-| `mgl.compile_candidate` | Compile MGL text into a candidate | candidate_write | candidate.write, score.read | source | base_revision, guard_pad_bass, project_id, reason, seed, session_id |
+| `mgl.compile_candidate` | Compile MGL text into a candidate | candidate_write | candidate.write, score.read | source | base_revision, guard_pad_bass, made_from, project_id, reason, seed, session_id |
 | `mgl.format` | Format an MGL plan canonically | read_only | mgl.read | source | form |
 | `mgl.grammar` | MGL grammar and diagnostic codes | read_only | mgl.read | - | code |
 | `mgl.lint` | Lint an MGL plan before compiling | read_only | mgl.read | source | - |

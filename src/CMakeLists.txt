@@ -54,19 +54,20 @@ list(APPEND MG_CORE_SOURCES "${MG_WORKSPACE_SCHEMA_SOURCE}")
 # net_isolation_macos.cpp (sandbox-exec), every other target net_isolation_none.cpp.
 if(WIN32)
     set(_mg_platform_impl platform/platform_windows.cpp platform/tree_runner_windows.cpp platform/nofollow_passthrough.cpp
-        platform/net_isolation_none.cpp platform/file_identity_windows.cpp)
+        platform/net_isolation_none.cpp platform/file_identity_windows.cpp platform/stop_request_windows.cpp)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(_mg_platform_impl platform/platform_posix.cpp platform/named_lock_posix.cpp platform/process_life_posix.cpp platform/tree_runner_posix.cpp platform/host_info_linux.cpp
-        platform/nofollow_passthrough.cpp platform/net_isolation_linux.cpp platform/file_identity_posix.cpp)
+        platform/nofollow_passthrough.cpp platform/net_isolation_linux.cpp platform/file_identity_posix.cpp platform/stop_request_posix.cpp)
 elseif(APPLE)
     set(_mg_platform_impl platform/platform_posix.cpp platform/named_lock_posix.cpp platform/process_life_posix.cpp platform/tree_runner_posix.cpp platform/host_info_macos.cpp
-        platform/nofollow_macos.cpp platform/net_isolation_macos.cpp platform/file_identity_posix.cpp)
+        platform/nofollow_macos.cpp platform/net_isolation_macos.cpp platform/file_identity_posix.cpp platform/stop_request_posix.cpp)
 else()
     set(_mg_platform_impl platform/platform_posix.cpp platform/named_lock_posix.cpp platform/process_life_posix.cpp platform/tree_runner_posix.cpp platform/host_info_unavailable.cpp
-        platform/nofollow_passthrough.cpp platform/net_isolation_none.cpp platform/file_identity_posix.cpp)
+        platform/nofollow_passthrough.cpp platform/net_isolation_none.cpp platform/file_identity_posix.cpp platform/stop_request_posix.cpp)
 endif()
 add_library(mg_platform STATIC platform/platform.cpp ${_mg_platform_impl}
-    "${PROJECT_SOURCE_DIR}/include/midigenesis/core/platform.h" "${PROJECT_SOURCE_DIR}/include/midigenesis/core/file_identity.h")
+    "${PROJECT_SOURCE_DIR}/include/midigenesis/core/platform.h" "${PROJECT_SOURCE_DIR}/include/midigenesis/core/file_identity.h"
+    "${PROJECT_SOURCE_DIR}/include/midigenesis/core/stop_request.h")
 target_include_directories(mg_platform PUBLIC
     $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>)
@@ -106,12 +107,30 @@ else()
         COMPILE_OPTIONS "-fno-fast-math;-ffp-contract=off")
 endif()
 
-# MG-645 (R6-003): build provenance. The header (compiler id and version, configured /fp flag, Qt flag, source commit)
-# is generated at configure time and read only by src/core/build_provenance.cpp, which also gets the build type of the
-# configuration being built ($<CONFIG>; multi-config generators decide it at build time).
+# MG-645 (R6-003): build provenance. The header (compiler id and version, configured /fp flag, Qt flag) is generated at
+# configure time and read only by src/core/build_provenance.cpp, which also gets the build type of the configuration
+# being built ($<CONFIG>; multi-config generators decide it at build time).
+# MG-4111: the source commit is taken at every build by mg_build_commit into build_commit.h, which is rewritten only when
+# its bytes change; only build_provenance.cpp includes it, so a new commit compiles that one file.
 include(MidiGenesisBuildProvenance)
 mg_build_provenance_header("${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_include_directories(mg_core PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+set(_mg_commit_git "")
+if(GIT_EXECUTABLE)
+    set(_mg_commit_git "-DGIT_EXECUTABLE=${GIT_EXECUTABLE}")
+endif()
+add_custom_target(mg_build_commit
+    COMMAND "${CMAKE_COMMAND}" ${_mg_commit_git} "-DMG_PROVENANCE_DIR=${PROJECT_SOURCE_DIR}"
+            "-DMG_COMMIT_HEADER=${CMAKE_CURRENT_BINARY_DIR}/generated/midigenesis/build_commit.h"
+            -P "${PROJECT_SOURCE_DIR}/cmake/MidiGenesisBuildProvenance.cmake"
+    BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/generated/midigenesis/build_commit.h"
+    COMMENT "MidiGenesis source commit (MG-4111)"
+    VERBATIM)
+# build_provenance.cpp is compiled in one of the OBJECT units, so each unit waits for the header (ordering only).
+add_dependencies(mg_core mg_build_commit)
+foreach(_unit IN LISTS MG_CORE_UNIT_TARGETS)
+    add_dependencies(${_unit} mg_build_commit)
+endforeach()
 set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/core/build_provenance.cpp" PROPERTIES
     COMPILE_DEFINITIONS "MG_BUILD_TYPE=\"$<CONFIG>\"")
 

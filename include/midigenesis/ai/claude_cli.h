@@ -216,6 +216,11 @@ bool cliOverloaded(std::string_view errorText);
 // id or time has the same key. It tells whether two errors are the same; the words themselves are not kept.
 std::string cliErrorKey(std::string_view errorText);
 Json cliLimitJson(const CliLimit& limit);  // {kind, source, words, model, reset_text, resets_at (null when unknown)}
+CliLimit cliLimitFromJson(const Json& limit);  // the way back; kind "" when it is no such object
+// MG-4745: "the weekly usage limit", "a spend or credit limit", "the usage limit of the model family opus", "the usage limit".
+std::string cliLimitName(const CliLimit& limit);
+// The failure of a send that this limit ended: kind spend limit, code cli.<kind>_limit (cli.usage_limit when unknown), not retryable.
+ProviderFailure cliLimitFailure(const CliLimit& limit);
 
 // MG-4369: one `system/api_retry` line of Claude Code (its own repeat of a failed request).
 struct CliRepeatLine {
@@ -247,6 +252,7 @@ struct CliStreamRecord {
     std::string errorKey;  // MG-4047: cliErrorKey of an error result that no rule knows (code cli.error_result); MG-5006 FR-011: also of an
                            // error during execution and of a call that wrote nothing; else ""
     std::string unknownErrorClass;  // MG-5006: the error class that made this reply cli.uncertain, because no rule knows it; else ""
+    std::string limitBefore;  // MG-4745: no result line, and an answer came after the limit's sign: the end of the failure message, else ""
     // MG-4119: Claude's safety check. refusalRetries counts Claude Code's own retry lines (isSynthetic and
     // refusal_retry) in any stream; safetyStop is true when the result is an error with stop_reason "refusal".
     int refusalRetries = 0;

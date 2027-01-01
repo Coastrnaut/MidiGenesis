@@ -251,7 +251,13 @@ Result<std::vector<Json>> readToolResultRows(const fs::path& log) {
 
 bool windowAccepted(const WindowReport& w) { return w.outcome == JobOutcome::Merged; }
 
-std::string windowClass(const WindowReport& w) {
+std::string windowClass(const WindowReport& w, const std::vector<RequestRecord>& requests) {
+    // The offline engine sends nothing, so its part is never more than not sent.
+    const auto notSent = [&]() -> std::string {
+        if (!w.provider) return "not_sent";
+        const WindowAttemptState s = windowAttemptState(w, requests).state;
+        return s == WindowAttemptState::Attempted ? "stopped_after_sending" : s == WindowAttemptState::Unknown ? "unknown" : "not_sent";
+    };
     if (windowAccepted(w)) return "accepted";
     if (w.outcome == JobOutcome::Conflict) return "conflict";
     const std::string& code = w.errorCode;
@@ -263,12 +269,63 @@ std::string windowClass(const WindowReport& w) {
     if (code == "response.truncated" || code == "tool.truncated" || code == "tool.arguments_truncated") return "truncated";  // MG-1954
     if (kind == ai::FailureKind::Refusal) return "refused";
     if (code == "tool.loop_limit" || code == "tool.final_turn_invalid") return "loop_limit";
-    if (w.outcome == JobOutcome::BudgetExhausted || w.outcome == JobOutcome::Cancelled) return "not_sent";
-    if (kind != ai::FailureKind::None) return w.attempts.back().beforeSending ? "not_sent" : "provider_error";
+    if (w.outcome == JobOutcome::BudgetExhausted || w.outcome == JobOutcome::Cancelled) return notSent();
+    if (kind != ai::FailureKind::None) return w.attempts.back().beforeSending ? notSent() : "provider_error";
     return anyText ? "rejected_answer" : "provider_error";
 }
 
-Json windowOutcomesJson(const std::vector<WindowReport>& windows) {
+std::string_view windowAttemptStateName(WindowAttemptState s) {
+    switch (s) {
+        case WindowAttemptState::Accepted: return "accepted";
+        case WindowAttemptState::Attempted: return "attempted";
+        case WindowAttemptState::NeverAttempted: return "never_attempted";
+        case WindowAttemptState::Unknown: return "unknown";
+    }
+    return "attempted";
+}
+
+bool nothingPlanned(const WindowReport& w) {
+    return w.outcome == JobOutcome::Analysis && !w.provider && w.attempts.empty() && w.patch.add.empty();
+}
+
+WindowState windowAttemptState(const WindowReport& w, const std::vector<RequestRecord>& requests, const TimeStop* timeStop) {
+    WindowState s;
+    if (windowAccepted(w)) {
+        s.state = WindowAttemptState::Accepted;
+        return s;
+    }
+    // The offline engine sends nothing: its window was tried unless the run ended before its turn.
+    if (!w.provider && w.outcome != JobOutcome::BudgetExhausted && w.outcome != JobOutcome::Cancelled) return s;
+    // Anything that left counts, whatever came after it: a recorded request, an answer, a tool call, a failure on the wire,
+    // or a request that an earlier process sent and never got an answer to.
+    const auto sent = [](const WindowAttempt& a) {
+        if (a.failureCode == "real.uncertain" || !a.text.empty() || !a.checkedReply.empty() || a.toolCalls > 0) return true;
+        if (a.requestsSent) return *a.requestsSent > 0;
+        return !a.beforeSending && a.failureCode != kSongStoppedCode;
+    };
+    if (w.errorCode == "real.uncertain" || std::any_of(w.attempts.begin(), w.attempts.end(), sent) ||
+        std::any_of(requests.begin(), requests.end(), [&w](const RequestRecord& r) { return r.window == w.window.key; }))
+        return s;
+    // Every attempt here ended in a refusal before sending. An earlier request of the same attempt may still have left.
+    if (&requests == &kNoRequestLog && std::any_of(w.attempts.begin(), w.attempts.end(), [](const WindowAttempt& a) { return !a.requestsSent; })) {
+        s.state = WindowAttemptState::Unknown;
+        return s;
+    }
+    s.state = WindowAttemptState::NeverAttempted;
+    const std::string& code = w.attempts.empty() || w.attempts.back().failureCode.empty() ? w.errorCode : w.attempts.back().failureCode;
+    const auto starts = [&code](const char* p) { return code.rfind(p, 0) == 0; };
+    const bool timed = timeStop && std::any_of(timeStop->remaining.begin(), timeStop->remaining.end(),
+                                               [&w](const RemainingWindow& r) { return r.key == w.window.key; });
+    if (timed || code == "orch.parallel.budget_time") s.notSentReason = "time_stop";
+    else if (w.outcome == JobOutcome::BudgetExhausted) s.notSentReason = "budget";
+    else if (w.outcome == JobOutcome::Cancelled && code != kSongStoppedCode) s.notSentReason = "cancel";
+    // The run's own stops (real.*, budget.*), a song that stopped, and a window whose turn never came.
+    else if (starts("real.") || starts("budget.") || code == kSongStoppedCode || code.empty()) s.notSentReason = "halt";
+    else s.notSentReason = "before_sending";
+    return s;
+}
+
+Json windowOutcomesJson(const std::vector<WindowReport>& windows, const std::vector<RequestRecord>& requests, const TimeStop* timeStop) {
     Json out = Json::array();
     int index = 0;
     for (const auto& w : windows) {
@@ -277,7 +334,7 @@ Json windowOutcomesJson(const std::vector<WindowReport>& windows) {
         j["index"] = ++index;
         j["route"] = w.provider ? "provider" : "offline";
         j["status"] = windowAccepted(w) ? "complete" : "missing";
-        j["class"] = windowClass(w);
+        j["class"] = windowClass(w, requests);
         j["attempts"] = static_cast<std::int64_t>(w.attempts.size());
         std::int64_t calls = 0;
         for (const auto& a : w.attempts) calls += a.toolCalls;
@@ -287,6 +344,33 @@ Json windowOutcomesJson(const std::vector<WindowReport>& windows) {
         for (const auto& a : w.attempts) limited += a.stoppedAtToolLimit ? 1 : 0;
         j["stopped_at_tool_limit"] = limited;
         j["notes_added"] = windowAccepted(w) ? static_cast<std::int64_t>(w.patch.add.size()) : std::int64_t(0);
+        if (nothingPlanned(w)) j["nothing_planned"] = true;
+        const WindowState st = windowAttemptState(w, requests, timeStop);  // MG-3020
+        j["attempt_state"] = std::string(windowAttemptStateName(st.state));
+        if (st.state == WindowAttemptState::NeverAttempted) {
+            j["not_sent_reason"] = st.notSentReason;
+        } else if (st.state != WindowAttemptState::Unknown) {
+            Json src = Json::object();
+            if (!w.provider) {
+                src["source"] = "offline_engine";
+            } else {
+                src["source"] = "provider";
+                const RequestRecord* last = nullptr;
+                const int passed = acceptedAttempt(w);
+                if (passed >= 0) last = requestOf(requests, w.window.key, w.attempts[static_cast<std::size_t>(passed)]);
+                else
+                    for (const auto& r : requests)
+                        if (r.window == w.window.key) last = &r;
+                src["recorded"] = last != nullptr;
+                if (last) {
+                    src["request_id"] = last->requestId;
+                    src["text_sha256"] = last->textSha256;
+                    src["stop_reason"] = last->stopReason;
+                    src["failure_code"] = last->failureCode;
+                }
+            }
+            j["source_response"] = src;
+        }
         out.push(j);
     }
     return out;
@@ -709,6 +793,26 @@ Json fullsongSummary(const std::vector<SummaryCell>& cells, const std::optional<
         w["complete"] = complete;
         w["missing"] = missing;
         j["windows"] = w;
+        // MG-3020: the three attempt states, when every outcome carries one. Records from before them, and a run that ended
+        // with an error and lists no window, say not_recorded: zeros would say that nothing was sent.
+        std::int64_t accepted = 0, attempted = 0, never = 0;
+        bool recorded = !r["window_outcomes"].asArray().empty();
+        for (const auto& o : r["window_outcomes"].asArray()) {
+            const std::string st = o["attempt_state"].asString();
+            if (st == "accepted") ++accepted;
+            else if (st == "attempted") ++attempted;
+            else if (st == "never_attempted") ++never;
+            else recorded = false;
+        }
+        if (recorded) {
+            Json states = Json::object();
+            states["accepted"] = accepted;
+            states["attempted"] = attempted;
+            states["never_attempted"] = never;
+            j["attempt_states"] = states;
+        } else {
+            j["attempt_states"] = "not_recorded";
+        }
         const FileCheck check = checkRecordFiles(c.folder, songsRoot);
         j["check"] = check.result;
         if (!check.detail.empty()) j["check_detail"] = check.detail;

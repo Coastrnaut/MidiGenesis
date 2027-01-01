@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <string>
 
+#include "midigenesis/workspace/document_bridge.h"
 #include "song_outcome_mocks.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -132,10 +133,81 @@ int caseText() {
     return 0;
 }
 
+// MG-4933: a stale conflict, planted through the real merge by putting a harmony and a lead range into one batch (a full song
+// keeps them apart), names the other part and the shared bars in the line the person reads and in the data.
+int caseStaleBars() {
+    const Song song;
+    const StudyWindow *piano = song.find("piano@1-8"), *lead = song.find("lead@1-8");
+    CHECK(piano && lead);
+    ws::MemoryWorkspaceStore store;
+    auto svc = ws::WorkspaceService::create(store, "stale").take();
+    {
+        Composition empty = song.reference;
+        for (auto& t : empty.tracks) t.notes.clear();
+        auto person = ws::DocumentBridge::attach(svc).take();
+        CHECK(person.edit(empty, "seed").ok());
+    }
+    const auto base = svc.snapshot("main").take();
+    const auto plan = studyPlan(song.windows);
+    CHECK(plan.ok());
+    // One note in each bar: Piano in bars 5 to 8, Lead in bars 1 to 8.
+    const auto job = [&](const StudyWindow& w, int from, int pitch) {
+        RoleJob j;
+        j.key = w.key;
+        j.task = ws::processIdGenerator().next<ws::IdKind::Task>().take();
+        j.role = w.role;
+        j.scope = IngestScope::bars(w.role, w.fromBar, w.toBar, {w.track});
+        j.mock = true;
+        j.work = [track = w.track, from, pitch, map = base.envelope.score.timeMap](const ws::Snapshot&, SharedBudget&) -> Result<Json> {
+            NotePatch p;
+            for (int b = from; b <= 8; ++b) p.add.push_back(NoteAdd{track, pitch, map.barToTick(b - 1), 240, 90});
+            return roleResultDocument("adds notes", {}, p);
+        };
+        return j;
+    };
+    SharedBudget budget;
+    auto batch = runParallelBatch(svc, ws::processIdGenerator(), plan.value(), base, {job(*piano, 5, 57), job(*lead, 1, 72)}, budget);
+    CHECK(batch.ok() && batch->jobs.size() == 2 && batch->jobs[1].conflictKind == "context_stale");
+    FullSongReport r;
+    r.missing = {missingPartOf(*lead, "A", batch->jobs[1], song.windows)};
+    const std::string wanted = lead->track + ", bars 1-8: held back, it clashes with " + piano->track + " in bars 5-8 (context_stale)";
+    if (missingPartLines(r) != std::vector<std::string>{wanted}) std::fprintf(stderr, "%s\n", missingPartLines(r)[0].c_str());
+    CHECK(missingPartLines(r) == std::vector<std::string>{wanted});
+    CHECK(songOutcomeDetails(r)[0] == "missing: " + wanted);  // as the compose command and the song tool print it
+    Json j = Json::object();
+    addSongOutcome(j, r);
+    const Json part = j["missing_parts"].asArray()[0];
+    CHECK(part["clash_with"].asString() == piano->track && part["clash_bars"].dump() == "[5,6,7,8]");
+
+    const auto stale = [](int from, int to, const char* with, std::vector<int> bars) {
+        MissingPart p{"lead@" + std::to_string(from), "Lead", "A", from, to, "clash", "context_stale"};
+        p.clashWith = with;
+        p.clashBars = std::move(bars);
+        return p;
+    };
+    r.missing = {stale(1, 8, "Piano", {5, 6}), stale(9, 16, "Piano", {9}), stale(17, 24, "Organ", {20}), stale(25, 32, "", {25, 26})};
+    const auto lines = missingPartLines(r);
+    CHECK(lines.size() == 3);
+    CHECK(lines[0] == "Lead, bars 1-16: held back, it clashes with Piano in bars 5-6 and 9 (context_stale)");
+    CHECK(lines[1] == "Lead, bars 17-24: held back, it clashes with Organ in bar 20 (context_stale)");
+    CHECK(lines[2] == "Lead, bars 25-32: held back, it clashes with another part in bars 25-26 (context_stale)");
+    // Another kind of conflict has no shared bars: its line and data are as before.
+    JobReport overlap;
+    overlap.outcome = JobOutcome::Conflict;
+    overlap.conflictKind = "overlap";
+    overlap.conflictWith = piano->key;
+    r.missing = {missingPartOf(*lead, "A", overlap, song.windows)};
+    CHECK(missingPartLines(r)[0] == lead->track + ", bars 1-8: held back, it clashes with another part (overlap)");
+    Json k = Json::object();
+    addSongOutcome(k, r);
+    CHECK(!k["missing_parts"].asArray()[0].contains("clash_with") && !k["missing_parts"].asArray()[0].contains("clash_bars"));
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(missing_parts_check) {
-    if (caseComplete() || caseOneRange() || caseBudget() || caseEmpty() || caseTwoKeyboards() || caseText()) return 1;
+    if (caseComplete() || caseOneRange() || caseBudget() || caseEmpty() || caseTwoKeyboards() || caseText() || caseStaleBars()) return 1;
     std::printf("missing_parts_check: OK (every missing bar range named; a song with a hole is never complete; two keyboards both kept)\n");
     return 0;
 }

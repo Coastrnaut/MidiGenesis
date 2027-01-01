@@ -1,6 +1,7 @@
 // Platform seam, portable part (MG-986): newline conversion and the program runner built on runShellPipe; the
 // portable steps of the atomic writer and the bounded reader (MG-1025).
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/checked_replace.h"
 
 #include <algorithm>
 #include <atomic>
@@ -198,9 +199,14 @@ int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path
 // Flushes a file's naming to the device after it was renamed or linked (MG-1282). 0 ok or not supported by this disk,
 // 2 failed. Windows: flushes the file itself, which is needed only after a hard link (its renames are write-through).
 int flushNaming(const std::filesystem::path& target, std::string& sys);
+FileState fileStateNow(const std::filesystem::path& path, bool forWriting);  // MG-4859: what the system says
 // Renames `tmp` to `target` unless that name is taken, in one system step. 0 ok, 1 the name is taken, 2 not supported
 // here, 3 failed (MG-1282).
 int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys);
+// MG-4880: opens `path` so that no other program can open it for writing while the result lives (Windows: read,
+// sharing read only); null when that is not possible now (another program has it open for writing). POSIX has no such
+// hold: a non-null token.
+std::shared_ptr<void> holdWithoutWriters(const std::filesystem::path& path, std::string& sys);
 // Appends bytes at the end of `path` (created when missing) and flushes to the device. 0 ok, 1 open failed, 2 write
 // failed or short, 3 flush or close failed, 4 disk full (MG-1079 amendment 003).
 int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys, AppendReport& report);
@@ -218,6 +224,24 @@ thread_local std::chrono::milliseconds heldFileWait{2500};
 }  // namespace
 
 std::chrono::milliseconds setHeldFileWait(std::chrono::milliseconds limit) { return std::exchange(heldFileWait, limit); }
+
+PersonFileWait::PersonFileWait() : HeldFileWait(std::chrono::milliseconds(heldFileWait < std::chrono::milliseconds(2500) ? 1000 : 5000)) {}
+
+namespace {
+std::mutex onlineOnlyMutex;
+std::filesystem::path onlineOnlyFile;
+}  // namespace
+void setOnlineOnlyForTest(const std::filesystem::path& path) {
+    const std::lock_guard<std::mutex> hold(onlineOnlyMutex);
+    onlineOnlyFile = path;
+}
+FileState fileStateNow(const std::filesystem::path& path, bool forWriting) {
+    {
+        const std::lock_guard<std::mutex> hold(onlineOnlyMutex);
+        if (!onlineOnlyFile.empty() && onlineOnlyFile == path) return FileState::OnlineOnly;
+    }
+    return detail::fileStateNow(path, forWriting);
+}
 
 namespace {
 // `renames`: the step renames a folder, so a hold that no look at its files shows counts, too. For every other step a folder without an open
@@ -402,9 +426,13 @@ std::filesystem::path temporaryName(const std::filesystem::path& target, const s
 bool backUp(const std::filesystem::path& target, const std::filesystem::path& copy, const std::filesystem::path& bak, std::string& sys) {
     namespace fs = std::filesystem;
     std::error_code ec;
-    fs::copy_file(target, copy, ec);
+    (void)tryWhileHeld({target}, [&] {  // MG-4859: also a file that another program doesn't let be read
+        fs::copy_file(target, copy, ec);
+        return ec != std::errc::permission_denied;
+    });
+    const bool held = ec == std::errc::permission_denied && !heldFile(target).empty();
     if (!ec) fs::permissions(copy, fs::perms::owner_write, fs::perm_options::add, ec);  // the copy of a read-only file must be replaceable later
-    if (ec) sys = ec.message();
+    if (ec) sys = held ? std::string(kHeldText) : ec.message();
     else if (detail::flushFileDurably(copy, sys) == 0 && detail::replaceDurably(copy, bak, sys) != 1) return true;
     fs::remove(copy, ec);
     return false;
@@ -633,6 +661,51 @@ mg::Status checkPlaceNewFile(const std::filesystem::path& probe, const std::file
     if (s.ok()) std::filesystem::remove(probe2, ec);  // only what this call made: probe2 may be another program's file
     std::filesystem::remove(probe, ec);
     return s.ok() || s.error().code != "io.no_exclusive_rename" ? mg::okStatus() : s;
+}
+
+// MG-4880: the old file is moved aside under a name of its own, checked there (held without writers), and the new file
+// is given the name without replacing anything, so a file another program put there after the check is never replaced.
+Status checkedPlace(const std::filesystem::path& tmp, const std::filesystem::path& target,
+                      const std::function<void(const std::filesystem::path&)>& check) {
+    namespace fs = std::filesystem;
+    static std::atomic<unsigned> asideCounter{0};
+    std::error_code ec;
+    std::string sys;
+    fs::path aside = target;
+    aside += "." + std::to_string(currentProcessId()) + "-" + std::to_string(++asideCounter) + ".old";
+    const std::string asideName = utf8Path(aside), targetName = utf8Path(target);
+    const bool had = fs::exists(fs::symlink_status(target, ec));
+    if (had) switch (detail::renameExclusive(target, aside, sys)) {
+            case 0: break;
+            case 1: return Status::fail("io.changed", asideName + " already exists; nothing was changed");
+            default: return Status::fail("io.rename", withSystem("the old file could not be set aside", sys));
+        }
+    // the old file back under its name, never over a file that took the name meanwhile
+    const auto putBack = [&] { return !had || detail::renameExclusive(aside, target, sys) == 0; };
+    const auto lost = [&] {
+        return Status::fail("io.changed", "another program wrote " + targetName + " during the save; that file was kept, and this save was not stored" +
+                                            (had ? ". The file that was there before is now " + asideName : std::string()));
+    };
+    std::shared_ptr<void> held;
+    if (had) {
+        held = detail::holdWithoutWriters(aside, sys);
+        if (!held) return putBack() ? Status::fail("io.rename", withSystem("the old file is open for writing", sys)) : lost();
+    }
+    try {
+        if (check) check(had ? aside : fs::path());
+    } catch (...) {
+        held.reset();
+        if (putBack()) throw;
+        return lost();
+    }
+    const Status placed = placeNewFile(tmp, target);
+    held.reset();
+    if (placed.ok() || placed.error().code == "io.folder_flush") {
+        if (had) fs::remove(aside, ec);
+        return placed;
+    }
+    if (placed.error().code == "io.exists") return lost();
+    return putBack() ? placed : lost();
 }
 
 bool folderFlushUnsupported(int error) {

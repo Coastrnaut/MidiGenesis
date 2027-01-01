@@ -2,7 +2,9 @@
 #include "revision_request_panel.h"
 
 #include <memory>
+#include <mutex>
 #include <optional>
+#include <set>
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -34,6 +36,44 @@ namespace mg::gui {
 namespace {
 QString q(const std::string& s) { return QString::fromStdString(s); }
 ws::UtcTime now() { return ws::UtcTime{QDateTime::currentMSecsSinceEpoch()}; }
+
+// MG-4956: the requests whose answer this program still awaits. The entry goes with its last holder: the worker, or the
+// open panel that has to store the outcome.
+class RunningRequest {
+public:
+    explicit RunningRequest(std::string id) : id_(std::move(id)) {
+        std::lock_guard lock(mutex());
+        ids().insert(id_);
+    }
+    ~RunningRequest() {
+        std::lock_guard lock(mutex());
+        ids().erase(id_);
+    }
+    RunningRequest(const RunningRequest&) = delete;
+    RunningRequest& operator=(const RunningRequest&) = delete;
+    static bool has(const std::string& id) {
+        std::lock_guard lock(mutex());
+        return ids().count(id) > 0;
+    }
+
+private:
+    static std::mutex& mutex() {
+        static std::mutex m;
+        return m;
+    }
+    static std::set<std::string>& ids() {
+        static std::set<std::string> s;
+        return s;
+    }
+    std::string id_;
+};
+
+// What one send leaves behind; shared by the worker and the panel.
+struct SendResult {
+    Result<orch::RevisionReply> reply = Error{"orch.revision.sender", "no reply"};
+    std::optional<orch::RevisionRequestView> stored;  // set when the worker stored the outcome
+    std::shared_ptr<RunningRequest> running;
+};
 }  // namespace
 
 RevisionRequestPanel::RevisionRequestPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(parent), song_(&song) {
@@ -141,6 +181,7 @@ RevisionRequestPanel::RevisionRequestPanel(ws::WorkspaceService& song, QWidget* 
 }
 
 void RevisionRequestPanel::setSender(Sender sender) { sender_ = std::move(sender); }
+void RevisionRequestPanel::setStoreOpener(std::function<StoreOpener()> opener) { storeOpener_ = std::move(opener); }
 void RevisionRequestPanel::setConsentCheck(ConsentCheck check) { consent_ = std::move(check); }
 void RevisionRequestPanel::setChargeAcknowledgement(ChargeAcknowledgement ack) { ack_ = std::move(ack); }
 
@@ -292,6 +333,10 @@ bool RevisionRequestPanel::submit() {
 }
 
 bool RevisionRequestPanel::resend(const QString& requestId) {
+    if (RunningRequest::has(requestId.toStdString())) {  // MG-4956: before any question
+        status_->setText(tr("A request is being sent; wait for its outcome."));
+        return false;
+    }
     auto v = orch::loadRevisionRequest(*song_, requestId.toStdString());
     if (!v.ok()) {
         status_->setText(tr("Not sent: %1").arg(q(v.error().message)));
@@ -324,21 +369,25 @@ bool RevisionRequestPanel::send(const QString& requestId, bool acknowledge) {
         status_->setText(tr("The request is saved; nothing was sent: %1").arg(q(d.error().message)));
         return false;
     }
-    // The send is recorded; the provider call runs on a worker thread and the outcome is stored back on this thread.
+    // The send is recorded. The provider call runs on a worker thread, which also stores the outcome (MG-4956); without a
+    // store of its own, or when storing failed, this panel stores it.
     busy_ = true;
     submit_->setEnabled(false);
     refreshList();
     status_->setText(tr("Sending... The request is recorded as sent; its outcome will be stored when it arrives."));
     auto dispatch = std::make_shared<orch::RevisionDispatch>(d.value());
-    auto reply = std::make_shared<std::optional<Result<orch::RevisionReply>>>();
+    auto result = std::make_shared<SendResult>();
+    result->running = std::make_shared<RunningRequest>(d.value().request);
     auto sender = sender_;
+    const StoreOpener open = storeOpener_ ? storeOpener_() : StoreOpener{};
     auto* watcher = new QFutureWatcher<void>(this);
-    connect(watcher, &QFutureWatcher<void>::finished, this, [this, watcher, dispatch, reply] {
+    connect(watcher, &QFutureWatcher<void>::finished, this, [this, watcher, dispatch, result] {
         watcher->deleteLater();
         busy_ = false;
         submit_->setEnabled(true);
-        const Result<orch::RevisionReply> outcome = reply->has_value() ? **reply : Result<orch::RevisionReply>(Error{"orch.revision.sender", "no reply"});
-        auto r = orch::finishRevisionDispatch(*song_, ws::processIdGenerator(), *dispatch, outcome, now());
+        auto r = result->stored ? Result<orch::RevisionRequestView>(*result->stored)
+                                : orch::finishRevisionDispatch(*song_, ws::processIdGenerator(), *dispatch, result->reply, now());
+        result->running.reset();
         refreshList();
         if (!r.ok()) {
             status_->setText(tr("The reply could not be stored: %1. The request shows as sent with an unknown outcome.").arg(q(r.error().message)));
@@ -350,11 +399,22 @@ bool RevisionRequestPanel::send(const QString& requestId, bool acknowledge) {
         if (stored) lastChild_ = q(r.value().child);
         emit revisionFinished(stored);
     });
-    watcher->setFuture(QtConcurrent::run([sender, dispatch, reply] {
+    // The worker touches neither this panel nor its song: both may be gone when the answer arrives.
+    watcher->setFuture(QtConcurrent::run([sender, dispatch, result, open] {
         try {
-            *reply = sender(*dispatch);
+            result->reply = sender(*dispatch);
         } catch (const std::exception& e) {
-            *reply = Result<orch::RevisionReply>(Error{"orch.revision.sender", e.what()});
+            result->reply = Result<orch::RevisionReply>(Error{"orch.revision.sender", e.what()});
+        }
+        if (!open) return;
+        try {
+            auto store = open();
+            if (!store.ok() || !store.value()) return;
+            auto song = ws::WorkspaceService::open(*store.value());
+            if (!song.ok()) return;
+            auto r = orch::finishRevisionDispatch(song.value(), ws::processIdGenerator(), *dispatch, result->reply, now());
+            if (r.ok()) result->stored = r.value();
+        } catch (const std::exception&) {  // not stored here: the panel, when it is open, stores the reply
         }
     }));
     return true;

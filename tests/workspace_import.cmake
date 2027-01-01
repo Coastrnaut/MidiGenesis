@@ -38,6 +38,24 @@ set_tests_properties(backlog.cap_0593.ac01_infer_bass_role_from_register backlog
                      backlog.cap_0222.ac06_limit_messages_give_values
                      PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "song_open_check: [a-z0-9_]+ OK")
 
+# MG-4724: program reading v2 (the program in force at each part's first note, from the whole file); program_v1 and
+# names_v2 output pinned from the build before the change.
+mg_test_program(mg_core_tests program_v2_check core_standalone/program_v2_check.cpp)
+target_link_libraries(program_v2_check PRIVATE mg_core)
+mg_apply_flags(program_v2_check)
+add_test(NAME midi.program_v2.v1_pinned COMMAND mg_core_tests program_v2_check v1_pinned)
+add_test(NAME midi.program_v2.causes COMMAND mg_core_tests program_v2_check causes)
+add_test(NAME midi.program_v2.edges COMMAND mg_core_tests program_v2_check edges)
+add_test(NAME midi.program_v2.warning COMMAND mg_core_tests program_v2_check warning)
+set_tests_properties(midi.program_v2.v1_pinned midi.program_v2.causes midi.program_v2.edges midi.program_v2.warning
+                     PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "program_v2_check: [a-z0-9_]+ OK")
+# MG-4724: --role-reading on `midigenesis analyze` and `midigenesis_ws import`.
+if(TARGET midigenesis AND TARGET midigenesis_ws)
+add_test(NAME cli.role_reading_flag COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+    "-DWRITER=$<TARGET_FILE:mg_core_tests>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/role_reading_flag" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/role_reading_flag.cmake")
+set_tests_properties(cli.role_reading_flag PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "role_reading_flag: OK")
+endif()
+
 # MG-3550: a MIDI file near the event limit becomes a song without hanging; changes set at once equal changes one by one.
 mg_test_program(mg_core_tests import_scale_check core_standalone/import_scale_check.cpp)
 target_link_libraries(import_scale_check PRIVATE mg_core)

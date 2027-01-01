@@ -56,7 +56,7 @@ struct Song {
                      ws::ChangeKind kind = ws::ChangeKind::ManualEdit) {
         auto svc = service();
         ws::ChangeRequest req{branch, svc.snapshot(branch).value().token.str(), e, kind, reason, "song", {}};
-        const auto done = svc.commit(req, ws::Actor::user());
+        const auto done = svc.commit(req, kind == ws::ChangeKind::AgentPatch ? ws::Actor::agent("lead_specialist") : ws::Actor::user());  // the service takes agent_patch only from an agent
         EXPECT(done.ok(), "the change '" + reason + "' is stored" + (done.ok() ? std::string() : ": " + done.error().code + " " + done.error().message));
         return done.ok() ? done->revision.str() : std::string();
     }

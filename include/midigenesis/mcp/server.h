@@ -59,6 +59,8 @@ struct ServerOptions {
     // code and words and "Nothing was run.". songSaveState returns the last result (empty = saving works) for song.info.
     std::function<Status()> songWriteCheck;
     std::function<std::optional<Error>()> songSaveState;
+    // MG-3028: whether the client has cancelled the running request with this id. Asked by song.compose_draft between two parts.
+    std::function<bool(const Json& request)> cancelAsked;
 };
 
 // MG-4339: tools that look up MidiGenesis itself (metrics, engines, templates) and never a song. Every other tool counts as one that
@@ -84,7 +86,7 @@ private:
     Json dispatch(const Message& m, const std::string& revision, bool modern, std::optional<ProtocolError>& error);
     Json discoverResult() const;
     Json initializeResult(const std::string& revision) const;
-    Json toolsCall(const Json& params, std::optional<ProtocolError>& error);
+    Json toolsCall(const Json& request, const Json& params, std::optional<ProtocolError>& error);
     // MG-4339: why the call isn't answered for private marks: the real code, or nothing. `sessionId` as the call gives it.
     std::optional<std::string> refusedAsPrivate(const Json& sessionId) const;
     void log(LogLevel level, const std::string& text) const;

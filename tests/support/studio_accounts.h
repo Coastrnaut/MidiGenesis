@@ -91,6 +91,7 @@ struct MockRequests {
     std::string answer = "OK";
     std::atomic<bool> rejectKeys{false};  // answers every request like a provider that does not accept the key (401)
     std::atomic<bool> rateLimited{false};  // answers every request with "too many requests" (429)
+    std::function<void()> beforeKey;  // MG-5429: runs on the sending thread after every check, directly before the key is read
     std::function<void()> onSend;   // runs on the sending thread while the request is "on its way"
     std::function<void(const mg::ai::StructuredRequest&, mg::ai::StructuredResponse&)> shape;  // MG-4735: changes an accepted answer
     QStringList list() {
@@ -110,7 +111,10 @@ struct MockRequests {
             return c;
         }
         mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override {
+            if (requests.beforeKey) requests.beforeKey();
             const auto k = key ? key() : std::nullopt;
+            if (k)
+                if (auto f = mg::ai::refusedKey(req, k->trimmed().toStdString())) return mg::ai::failedResponse(*this, *f);  // as the real adapter
             {
                 std::lock_guard<std::mutex> l(requests.m);
                 requests.owners << (k ? ownerIn(*k) : QStringLiteral("nobody"));
@@ -268,6 +272,7 @@ struct StudioWindow {
         });
         const auto yes = [](const mg::qt::ConsentRequest&) { return mg::qt::ConsentScope::Session; };
         w->setConsentPrompter(yes);
+        w->models()->setAccountAsk([](const QString&) { return false; });  // MG-5429: a test that changes the account answers it itself
         w->providerStudio()->setConsentPrompter(yes);
         w->consentStore().grant(mg::qt::consentRequestFor(stored()), mg::qt::ConsentScope::Session);
         if (how.way == Way::Local) {  // the Models panel's fields of the local server
@@ -291,7 +296,8 @@ struct StudioWindow {
         }
         return note;
     }
-    // The Composer session dock: "use the provider" ticked, then "start from the plan". Waits for the end of the run.
+    // The Composer session dock: "use the provider" ticked, then "start from the plan". Waits for the end of the run. After another AI was
+    // chosen the page still names the old one, and this fails: the test says so first with sessionNoticesTheNewAi().
     void runSession(int providerCalls = 1) {
         auto* session = w->composerSession();
         w->mglEditor()->setPlanText(QStringLiteral(
@@ -304,6 +310,17 @@ struct StudioWindow {
         QVERIFY2(session->startFromPlan(), qPrintable(session->statusText()));
         QTRY_VERIFY_WITH_TIMEOUT(!session->isRunning(), 60000);
         for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+    }
+
+    // MG-4844: the first press after a change of the AI sends nothing and names the new one; the next runSession() goes on with it.
+    // MG-5429: after a change of the account the question is asked at each press until it is answered with Yes.
+    void sessionNoticesTheNewAi() {
+        auto* session = w->composerSession();
+        session->answerBox()->setQuestionRunner([](const QString&) { return true; });
+        const int before = requests.count();
+        QVERIFY(!session->startFromPlan());
+        QVERIFY2(session->statusText().startsWith(QStringLiteral("Nothing was started or sent: ")), qPrintable(session->statusText()));
+        QCOMPARE(requests.count(), before);
     }
 
     // The song's cost record of this window, read over a connection of its own (any thread).

@@ -11,7 +11,12 @@
 //   without it (the member removed from the written text) still reproduces.
 // Offline: local processes and a local temporary git repository only. JSON is read with the test-only reader of
 // tests/harness. Prints "r6_version_json_check: OK" on success; exits 1 with "FAIL: ..." lines otherwise.
+// - MG-4111: the commit is taken at every build. The header mode (-DMG_COMMIT_HEADER) writes the clean commit, keeps
+//   the file's bytes and time when run again at the same commit, writes `-dirty` after a change and the new commit
+//   after a second commit, and `unknown` outside git. `midigenesis --version` (and `mg_evidence --version` when given)
+//   names the same commit as its JSON form: `commit <first 10>`, ` with changes` for `-dirty`, or `commit unknown`.
 // Usage: mg_core_tests r6_version_json_check MIDIGENESIS CMAKE SOURCE_DIR WORK_DIR [MIDIGENESIS_WS MIDIGENESIS_WS_MCP]
+//        [--mg-evidence MG_EVIDENCE]
 // Assertion map: specs/969-mg-969-convert-cli-checks/evidence/r6_version_json_check.assertion-map.md
 #include "files.h"
 #include "json_canon.h"
@@ -318,6 +323,28 @@ std::string capture(const std::string& cmake, const fs::path& source, const fs::
     return found ? m[1].str() : std::string();
 }
 
+// MG-4111: the header mode; returns the header's text ("" when it was not written).
+std::string captureHeader(const std::string& cmake, const fs::path& source, const fs::path& directory,
+                          const fs::path& header, const Env& env) {
+    const std::string git = gitProgram();
+    std::vector<std::string> args;
+    if (!git.empty()) {
+        args.push_back("-DGIT_EXECUTABLE=" + git);
+    }
+    args.push_back("-DMG_PROVENANCE_DIR=" + text(directory));
+    args.push_back("-DMG_COMMIT_HEADER=" + text(header));
+    args.push_back("-P");
+    args.push_back(text(source / "cmake" / "MidiGenesisBuildProvenance.cmake"));
+    const Out r = run(cmake, args, fs::path(), env);
+    check(r.code == 0, "VJ-030", "header mode failed: " + std::to_string(r.code) + " " + head(strip(r.err), 200));
+    std::error_code ec;
+    return fs::exists(header, ec) ? mgh::readBytes(header) : std::string();
+}
+
+bool namesCommit(const std::string& headerText, const std::string& commit) {
+    return headerText.find("#define MG_BUILD_SOURCE_COMMIT \"" + commit + "\"") != std::string::npos;
+}
+
 void checkCapture(const std::string& cmake, const fs::path& source, const fs::path& work) {
     const std::string git = gitProgram();  // MG_GIT: the git CMake found (ctest PATH may not list it)
     const fs::path base = makeTemp(work, "r6vj-").make_preferred();
@@ -330,6 +357,10 @@ void checkCapture(const std::string& cmake, const fs::path& source, const fs::pa
                      {"GIT_AUTHOR_EMAIL", "t@invalid"},  {"GIT_COMMITTER_NAME", "t"},
                      {"GIT_COMMITTER_EMAIL", "t@invalid"}, {"GIT_CEILING_DIRECTORIES", text(base)}};
     check(capture(cmake, source, outside, env) == "unknown", "VJ-017", "outside git -> unknown");
+    const fs::path header = base / "gen" / "midigenesis" / "build_commit.h";  // outside the repository
+    check(namesCommit(captureHeader(cmake, source, outside, header, env), "unknown"), "VJ-031",
+          "header mode outside git -> unknown");
+    fs::remove(header, ec);
     if (git.empty()) {
         check(false, "VJ-018", "git not found: clean and -dirty capture cannot be checked");
         return;
@@ -343,10 +374,64 @@ void checkCapture(const std::string& cmake, const fs::path& source, const fs::pa
     const std::string headCommit = strip(run(git, {"rev-parse", "HEAD"}, repo, env).out);
     const std::string clean = capture(cmake, source, repo, env);
     check(clean == headCommit && headCommit.size() == 40, "VJ-020", "clean capture " + clean + " != " + headCommit);
+    // MG-4111: the header names the clean commit; a second run at the same commit leaves the file untouched.
+    const std::string h1 = captureHeader(cmake, source, repo, header, env);
+    check(namesCommit(h1, headCommit), "VJ-032", "header does not name the clean commit: " + head(h1, 200));
+    const auto old = fs::file_time_type::clock::now() - std::chrono::hours(1);
+    fs::last_write_time(header, old, ec);
+    const auto before = fs::last_write_time(header, ec);
+    const std::string h2 = captureHeader(cmake, source, repo, header, env);
+    check(h2 == h1 && fs::last_write_time(header, ec) == before, "VJ-033",
+          "a second run at the same commit rewrote the header");
     writeText(repo / "a.txt", "two\n");
     const std::string dirty = capture(cmake, source, repo, env);
     check(dirty == headCommit + "-dirty", "VJ-021", "dirty capture " + dirty + " != " + headCommit + "-dirty");
+    check(namesCommit(captureHeader(cmake, source, repo, header, env), headCommit + "-dirty"), "VJ-034",
+          "header after a change does not name " + headCommit + "-dirty");
+    // MG-4111 planted fault: a second commit after the last header write must reach the header (the old capture kept
+    // the commit of the last configure).
+    run(git, {"add", "a.txt"}, repo, env);
+    r = run(git, {"commit", "-q", "-m", "two"}, repo, env);
+    const std::string second = strip(run(git, {"rev-parse", "HEAD"}, repo, env).out);
+    check(r.code == 0 && second.size() == 40 && second != headCommit, "VJ-035", "second commit in temp repo");
+    check(namesCommit(captureHeader(cmake, source, repo, header, env), second), "VJ-036",
+          "header after a second commit does not name " + second);
     std::printf("capture: clean=%s dirty=%s outside=unknown\n", clean.c_str(), dirty.c_str());
+}
+
+// MG-4111: the text form names the commit of the JSON form. <prefix> is the fixed start of the line.
+void checkText(const std::string& exe, const std::string& prefix, const std::string& commit) {
+    const std::string name = text(u8path(exe).stem());
+    const Out r = run(exe, {"--version"});
+    const std::string line = strip(r.out);
+    static const std::regex tail(" commit ([0-9a-f]{10}( with changes)?|unknown)$");
+    std::string want = " commit unknown";
+    static const std::regex full("^([0-9a-f]{40})(-dirty)?$");
+    std::smatch m;
+    if (std::regex_match(commit, m, full)) {
+        want = " commit " + m[1].str().substr(0, 10) + (m[2].matched ? " with changes" : "");
+    }
+    check(r.code == 0 && line.rfind(prefix, 0) == 0 && std::regex_search(line, tail), "VJ-037",
+          name + " --version text form: " + head(line, 120));
+    check(line.size() >= want.size() && line.compare(line.size() - want.size(), want.size(), want) == 0, "VJ-038",
+          name + " --version names '" + line + "', its JSON form gives" + want);
+}
+
+// MG-4111: mg_evidence's `--version --json` envelope carries result.sourceCommit, the same as midigenesis's.
+void checkEvidence(const std::string& exe, const std::string& commit) {
+    const Out r = run(exe, {"--version", "--json"});
+    std::string got;
+    try {
+        const JsonValue env = mgh::parseJson(r.out);
+        const JsonValue* res = env.find("result");
+        const JsonValue* sc = res ? res->find("sourceCommit") : nullptr;
+        if (sc && sc->kind == JsonValue::Kind::String) {
+            got = sc->text;
+        }
+    } catch (const mgh::JsonError&) {
+    }
+    check(r.code == 0 && got == commit, "VJ-039", "mg_evidence result.sourceCommit '" + got + "' != " + commit);
+    checkText(exe, "mg_evidence/1 (MG-906) commit ", commit);
 }
 
 // Offsets [start, end) of the top-level member `key` of a JSON object text, with one neighbouring comma.
@@ -482,19 +567,28 @@ void checkManifest(const std::string& midigenesis, const fs::path& work, const J
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_version_json_check, int argc, char** argv) {
-    if (argc != 5 && argc != 7) {
+    std::vector<std::string> given;
+    std::string evidence;
+    for (int i = 1; i < argc; ++i) {
+        if (std::string(argv[i]) == "--mg-evidence" && i + 1 < argc) {
+            evidence = argv[++i];
+        } else {
+            given.push_back(argv[i]);
+        }
+    }
+    if (given.size() != 4 && given.size() != 6) {
         std::printf("usage: mg_core_tests r6_version_json_check MIDIGENESIS CMAKE SOURCE_DIR WORK_DIR "
-                    "[MIDIGENESIS_WS MIDIGENESIS_WS_MCP]\n");
+                    "[MIDIGENESIS_WS MIDIGENESIS_WS_MCP] [--mg-evidence MG_EVIDENCE]\n");
         return 2;
     }
     std::vector<std::string> a;
-    for (int i = 1; i < argc; ++i) {
+    for (const std::string& g : given) {
         std::error_code ec;
-        const fs::path p = u8path(argv[i]);
+        const fs::path p = u8path(g);
         if (fs::exists(p, ec)) {
             a.push_back(text(fs::weakly_canonical(fs::absolute(p, ec), ec).make_preferred()));
         } else {
-            a.push_back(argv[i]);
+            a.push_back(g);
         }
     }
     const std::string midigenesis = a[0], cmake = a[1];
@@ -511,6 +605,16 @@ MG_TEST_MAIN_ARGS(r6_version_json_check, int argc, char** argv) {
     if (a.size() == 6) {
         const JsonValue* qt = base.find("qt");
         check(qt && qt->kind == JsonValue::Kind::Bool && qt->boolean, "VJ-029", "Qt programs built: qt must be true");
+    }
+    const JsonValue* own = base.find("sourceCommit");
+    const std::string ownCommit = own && own->kind == JsonValue::Kind::String ? own->text : std::string();
+    checkText(midigenesis, "midigenesis ", ownCommit);
+    if (a.size() == 6) {
+        checkText(a[4], "midigenesis_ws ", ownCommit);
+        checkText(a[5], "midigenesis_ws_mcp ", ownCommit);
+    }
+    if (!evidence.empty()) {
+        checkEvidence(evidence, ownCommit);
     }
     checkCapture(cmake, source, work);
     checkManifest(midigenesis, work, base);

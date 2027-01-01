@@ -69,6 +69,9 @@ struct EditorContext {
     std::vector<StableId> tracks;  // selected tracks
     StableId activeTrack = 0;      // 0 = none
     int fromBar = 0, toBar = 0;    // 1-based inclusive section / range; 0 = none
+    // MG-4079: which part the person chose last, and the range's own tracks. Neither is written to the stored request.
+    tl::SelectionPart newest = tl::SelectionPart::None;
+    std::vector<StableId> rangeTracks;
     bool widened = false;          // MG-1584: the selected range did not start and end on bar lines (not serialized)
 };
 // MG-1584: the shared selection as an editor context, the same for every editor surface: notes, tracks, the active track
@@ -88,10 +91,14 @@ struct TargetAvailability {
     ContextTargetKind kind = ContextTargetKind::Selection;
     bool available = false;
     std::string code, reason;  // why not (ctx.empty, ctx.locked, ...)
+    std::string bars;          // MG-4079: "bar 20", "bars 4-6"; empty when not available
+    bool chosen = false;       // MG-4079: the target of the part that the person chose last
 };
 // Errors: ctx.empty (nothing to act on), ctx.locked (every target track locked), ctx.bars (outside 1..100000).
 Result<ContextTarget> resolveContextTarget(const Composition& song, const EditorContext& context, ContextTargetKind kind);
-std::vector<TargetAvailability> contextTargets(const Composition& song, const EditorContext& context);  // selection, section, track
+// Selection, section, track; with the bars chosen last (MG-4079) section, selection, track. The section target of bars
+// chosen last works on the range's tracks that have a note starting there, or on all of them when none has.
+std::vector<TargetAvailability> contextTargets(const Composition& song, const EditorContext& context);
 // MG-1584: the target's span [start of fromBar, end of toBar) through the song's meter-aware time map, and the line that
 // confirms it as a musical range, e.g. "bars 4-6 (bar 4 in 4/4, bars 5-6 in 3/4), from bar 4 beat 1 to the end of bar 6"
 // (plus "; the selection was widened to whole bars" when `widened`).
@@ -111,10 +118,15 @@ struct ContextActionRequest {
     std::string providerProfile = "offline";  // provider: "pp_" + 16 hex
     std::string model;                        // provider: display label (<= 128 bytes)
     bool mock = false;                        // provider: the host's adapter is a scripted mock
+    // MG-4378: set by the studio's window when the person presses its button: the answers are then proposals of this action
+    // and may change notes that an AI wrote. A program that calls the service leaves it out, and the song refuses such an
+    // answer. Not part of the record, the payload or the digest.
+    std::optional<ws::Actor> person{};
 };
 // MG-1581 AC-3: the one request builder of the editor menu and the toolbar (vary: 3 alternatives, otherwise 1; revise
 // offline: transpose up 2 semitones), and the toolbar's target: the first available target in the menu's order
-// (selection, section, track); nullopt when none is available.
+// (see contextTargets); nullopt when none is available, or when what the person chose last is refused (locked, MG-4079):
+// another target would be one that the person didn't ask for.
 ContextActionRequest contextActionRequest(const EditorContext& context, ContextActionKind action, ContextTargetKind target, std::uint64_t seed);
 std::optional<ContextTargetKind> toolbarTarget(const std::vector<TargetAvailability>& availability);
 // MG-3551 FR-006 (amendment 001): the words a right-click action starts with when the person has written none: the
@@ -185,6 +197,10 @@ struct ContextProviderCall {
     std::vector<ai::TrackAlias> songTracks;
 };
 inline constexpr const char* kContextCancelled = "ctx.cancelled";  // MG-4443: not asked for, because the person had cancelled
+// MG-4844: the action was made for another model than the one that is connected now; nothing was sent.
+inline constexpr const char* kContextModelChanged = "ctx.model_changed";
+inline constexpr const char* kContextNoProvider = "ctx.provider_unavailable";
+inline constexpr const char* kContextSwitchedOff = "ctx.switched_off";  // MG-4844: AI was switched off while the alternatives were asked for
 // MG-4131: the failures of an answer that was received, and so paid for, but cannot be read.
 inline constexpr const char* kContextReplyCutOff = "ctx.reply_cut_off";
 inline constexpr const char* kContextReplyMalformed = "ctx.reply_malformed";
@@ -206,6 +222,7 @@ struct ContextProviderReply {
     std::optional<std::int64_t> tokens;  // nullopt = unknown
     std::vector<std::string> servedModels;  // MG-3798: the model name of each answer, as roleResults; may be shorter
     std::size_t delivered = 0;      // MG-4048: answers already handed to onAnswer
+    int planned = 0;                // MG-4378: requests that the seam meant to send; 0 = one for each alternative
     std::optional<ContextProviderFailure> failure;  // MG-4048: set when a request failed, was cut off or was malformed
 };
 // The host's provider path (provider factory chain and the MG-590 fallback). Empty = no provider available.
@@ -238,7 +255,8 @@ struct ContextActionView {
     // and kept (refused_answer.h), with or without readable notes; empty and 0 in older records.
     std::string reason;
     int refused = 0, refusedWithNotes = 0;
-    std::string refusedText() const;  // the reason and where the answers are kept; "" when none was kept
+    int notRequested = 0;  // MG-4378: alternatives that were not requested, because the song refused an answer; 0 in older records
+    std::string refusedText() const;  // the reason, where the answers are kept, and notRequested; "" when none was kept
     std::int64_t requests = 0;
     std::optional<std::int64_t> tokens;
     ws::UtcTime at;
@@ -280,7 +298,9 @@ struct UnfinishedAction {
     PlannedTask plan;                     // for a task of its own, once the first one is decided
     std::string branch;
     std::uint64_t seed = 0;
+    std::string title;                    // MG-4378: what was asked for, as a refused answer names it
     std::optional<ws::Snapshot> base;
+    std::optional<ws::PersonsStep> step;  // MG-4378: whose proposals the late answers are, as for those stored at once
     std::string refusedText() const;      // where its refused answers are kept, for the window that still holds another answer; "" for none
 };
 

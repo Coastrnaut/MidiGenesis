@@ -78,12 +78,9 @@ struct Studio {
         if (!setPitch(*song, "alt", 2, 50)) return false;
         QObject::connect(&boxes, &QTimer::timeout, w.get(), [this] {
             QWidget* front = QApplication::activeModalWidget();
-            if (auto* pick = qobject_cast<QInputDialog*>(front)) {  // Promote candidate: the candidate, then the way
-                const QString stage = QStringLiteral("Stage into the active branch");
-                if (pick->comboBoxItems().contains(stage)) pick->setTextValue(stage);
-                pick->accept();
-                return;
-            }
+            if (auto* pick = qobject_cast<QInputDialog*>(front)) return pick->accept();  // Promote candidate: the candidate
+            if (front && front->objectName() == "promoteDialog")  // then the way
+                return front->findChild<QPushButton*>("promoteIntoBranch")->click();
             auto* box = qobject_cast<QMessageBox*>(front);
             if (!box || box == pressed) return;  // Escape once: on macOS QMessageBox answers it with animateClick, which a second press restarts
             asked << box->text();

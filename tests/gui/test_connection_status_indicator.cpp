@@ -244,10 +244,10 @@ void TestConnectionStatusIndicator::uncertainCountShown() {
             QVERIFY(ledger.openSession(label, limits).ok());
             auto a = ledger.reserve(reservation(label));
             QVERIFY(a.ok());
-            // the journal links only a fresh reservation (RequestJournal::recordIntent), so the receipt is kept first
+            // A request of the journal is linked only to a fresh reservation; its dispatch marks the ledger row dispatched too.
             if (QByteArray(label) == kProved) keepAnswerReceipt(*w.document(), *store.value(), a.value().id);
+            else QVERIFY(ledger.markDispatched(a.value().id).ok());
             if (QTest::currentTestFailed()) return;
-            QVERIFY(ledger.markDispatched(a.value().id).ok());
         }
     }  // the studio stops with both requests dispatched and no result
     for (int opening = 1; opening <= 2; ++opening) {  // open, then close and reopen (KILL): the same text

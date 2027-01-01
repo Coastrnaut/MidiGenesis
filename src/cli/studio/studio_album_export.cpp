@@ -24,6 +24,8 @@
 
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/core/key_text.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/analysis/groove_baseline.h"
 #include "midigenesis/analysis/lead_repetition.h"
@@ -49,6 +51,8 @@
 #include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/workspace/album_store.h"
 #include "midigenesis/workspace/archive.h"
+#include "midigenesis/workspace/archive_estimate.h"
+#include "midigenesis/workspace/rescue_note.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/history_replay.h"
@@ -108,9 +112,6 @@ Json revisionJson(const ws::Snapshot& s) {
 }
 
 // ---------------- output helpers ----------------
-// MG-1025: the shared containment rule (component prefix after weakly_canonical(absolute), exact case).
-bool insideDir(const fs::path& target, const fs::path& dir) { return mg::isInsideDir(target, dir, mg::CaseRule::Exact); }
-
 // The --out folder: must exist; never inside the project.
 Result<fs::path> outFolder(Invocation& inv) {
     const std::string out = str(inv.params, "out");
@@ -118,9 +119,10 @@ Result<fs::path> outFolder(Invocation& inv) {
     const fs::path dir = pathFromUtf8(out);
     std::error_code ec;
     if (!fs::is_directory(dir, ec)) return Result<fs::path>::fail("studio.io.output", "the output folder does not exist; create it first");
-    if (!inv.projectDir.empty() && insideDir(dir, pathFromUtf8(inv.projectDir)))
-        return Result<fs::path>::fail("studio.output.inside_project",
-                                      "outputs are copies and are never written inside the project directory; choose a folder outside it");
+    if (!inv.projectDir.empty())
+        if (const auto place = mg::compareInside(dir, pathFromUtf8(inv.projectDir), mg::CaseRule::Exact); place != mg::SameFile::No)
+            return Result<fs::path>::fail("studio.output.inside_project",
+                                          mg::placeText(place, dir, "outputs are copies and are never written inside the project directory; choose a folder outside it"));
     return dir;
 }
 
@@ -370,6 +372,8 @@ Result<Json> cmdExport(Invocation& inv) {
     const std::string manifestName = std::string(kSongStem) + "." + format + ".manifest.json";
     const ManifestPlace place = manifestPlace(inv, dir.value(), manifestName);
     std::vector<Json> files;
+    Json archiveEstimate;  // MG-1629: archive only
+    std::vector<ws::HeadWithoutCopy> withoutCopy;  // MG-4921: branches of an archive without readable copies
     Json bundleNotes = Json::array();  // MG-1041 amendment 001: BundleResult::notes of a package; MG-2246: chords left out, rewritten notes
     const auto noteMuted = [&bundleNotes](const exporter::ExportDropReport& report) {  // MG-1529: also without --export-report
         for (const auto& d : report.items)
@@ -543,10 +547,15 @@ Result<Json> cmdExport(Invocation& inv) {
         const std::string name = std::string(kSongStem) + ws::kArchiveExtension;
         if (auto s = checkTargets(inv, dir.value(), {name, manifestName}); !s.ok()) return Result<Json>(s.error());
         const fs::path target = dir.value() / pathFromUtf8(name);
+        ws::ArchiveRequest request;  // transcripts and local-only drafts excluded (the studio's only policy)
+        {  // MG-1629: the size with the same choices, before anything is written (dry run and real export)
+            auto rd = inv.store->read();
+            if (!rd.ok()) return Result<Json>(rd.error());
+            archiveEstimate = ws::archiveEstimateJson(ws::estimateArchive(*rd.value(), request));  // a failure never stops the export
+        }
         if (inv.dryRun) {
             files.push_back(fileEntry(name, std::nullopt, std::nullopt));
         } else {
-            ws::ArchiveRequest request;  // transcripts and local-only drafts excluded (the studio's only policy)
             request.target = pathToUtf8(target);
             // MG-1282: --overwrite replaces the old archive only after the new one is written and read back.
             request.replace = inv.params["overwrite"].asBool();
@@ -558,6 +567,7 @@ Result<Json> cmdExport(Invocation& inv) {
             if (!a.ok()) return Result<Json>(a.error());
             if (!a->folderNotFlushed.empty()) inv.warnFolderNotFlushed(a->folderNotFlushed);
             files.push_back(fileEntry(name, a->bytes, a->sha256));
+            withoutCopy = std::move(a->withoutCopy);
         }
     }
 
@@ -605,7 +615,15 @@ Result<Json> cmdExport(Invocation& inv) {
         }
         j["notices"] = n;
     }
+    // MG-1624: the project file is written, and it is easily taken for the whole song. Not in the written manifest.
+    if (format == "mgproj" && written && !inv.projectDir.empty()) j["not_kept"] = ws::rescueNoteResultJson(ws::rescueNote(inv.service, snap->revision.id));
+    if (format == "archive") {  // MG-4921: what the archive does not hold
+        j["left_out"] = std::string(ws::kArchiveLeftOut);
+        if (!withoutCopy.empty()) j["without_readable_copy"] = ws::headsWithoutCopyJson(withoutCopy);
+        for (const auto& line : ws::headsWithoutCopyLines(withoutCopy)) inv.warnings.push_back("studio.export.left_out: " + line);
+    }
     if (bundleNotes.size() > 0) j["notes"] = bundleNotes;  // only when there is something to say
+    if (format == "archive") j["archive_estimate"] = archiveEstimate;  // MG-1629: not in the written manifest
     if (format == "mid" || format == "musicxml" || format == "package" || format == "production") {  // MG-4292: each muted part
         Json muted = Json::array();
         for (const auto& line : exporter::mutedPartLines(whole, excludeMuted, true, format == "musicxml" ? "the score" : "the MIDI files")) muted.push(line);
@@ -1111,6 +1129,7 @@ Result<Json> cmdAlbumAddTrack(Invocation& inv) {
     const std::string& path = mglPath.empty() ? songPath : mglPath;
     auto read = ws::readLegacy(path, format, compileSeed);
     if (!read.ok()) return Result<Json>(read.error());
+    if (read->planHoldsKey) return Result<Json>::fail("ws.plan.key_text", keyIssueText("plan text"));  // MG-5023: the track is a version
     const ws::RevisionEnvelope& env = read->envelope;
     album::Track t;
     t.id = id;
@@ -1165,7 +1184,7 @@ Result<Json> cmdAlbumOrder(Invocation& inv) {
     j["applied"] = false;
     j["album"] = albumRevisionJson(head.value());
     if (inv.params["apply"].asBool()) {
-        auto r = albums.commit(album::applySequence(al, s), baseToken(inv, head.value()), reasonOr(inv, "sequence by " + al.arcTemplate), person());
+        auto r = albums.commit(album::applySequence(al, s), baseToken(inv, head.value()), reasonOr(inv, "sequence by " + album::orderProfileInForce(al)), person());
         if (!r.ok()) return Result<Json>(r.error());
         j["applied"] = true;
         j["album"] = albumRevisionJson(r.value());
@@ -1227,7 +1246,7 @@ Result<Json> cmdAlbumCheck(Invocation& inv) {
     if (!readings.ok()) return Result<Json>(readings.error());
     auto inputs = albums.exportInputs(al);
     if (!inputs.ok()) return Result<Json>(inputs.error());
-    const album::ArcReport report = album::checkArc(al, readings.value());
+    const album::ArcReport report = album::checkArcForPerson(al, readings.value());  // MG-4798
     bool paletteFailed = false;
     Json palette = paletteJson(al, inputs.value(), &paletteFailed);
     Json j = Json::object();
@@ -1542,6 +1561,16 @@ CatalogInfo exportCatalog() {
         "manifest": {"type": "object", "required": ["name", "bytes", "sha256"], "properties": {"name": {"type": "string"},
             "bytes": {"type": "integer", "minimum": 0}, "sha256": {"type": "string"}}},
         "engine_version": {"type": "string"}, "written": {"type": "boolean"},
+        "archive_estimate": {"type": "object", "required": ["text"], "description": "archive only (dry run too): the size worked out before anything is written; parts largest first add up to bytes; dominant names the parts with at least a fifth (at most three), else the largest; when the size could not be worked out, error and text say so instead and the export goes on", "properties": {
+            "error": {"type": "string"},
+            "bytes": {"type": "integer", "minimum": 0}, "text": {"type": "string"}, "compact_may_be_smaller": {"type": "boolean"},
+            "parts": {"type": "array", "items": {"type": "object", "required": ["kind", "text", "bytes"], "properties": {
+                "kind": {"type": "string"}, "text": {"type": "string"}, "bytes": {"type": "integer", "minimum": 0}}}},
+            "dominant": {"type": "array", "items": {"type": "string"}}}},
+        "not_kept": {"type": "object", "required": ["text"], "description": "mgproj, once the file is written: what stays only in the song workspace; complete is false when there may be more than was counted, MG-1624", "properties": {
+            "other_versions": {"type": "integer", "minimum": 0}, "other_branches": {"type": "integer", "minimum": 0},
+            "pending_proposals": {"type": "integer", "minimum": 0}, "saved_drafts": {"type": "integer", "minimum": 0},
+            "unreadable_drafts": {"type": "integer", "minimum": 0}, "complete": {"type": "boolean"}, "text": {"type": "string"}, "error": {"type": "string"}}},
         "ai_provenance": {"type": "object", "required": ["requested", "marked"], "properties": {
             "requested": {"type": "boolean"}, "marked": {"type": "boolean"},
             "text": {"type": "string", "description": "the mark text (present only when a mark was written)"},

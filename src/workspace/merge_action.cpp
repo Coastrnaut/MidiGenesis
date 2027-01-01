@@ -99,6 +99,7 @@ Json mergeActionReport(const StagedMerge& s, const StagedPromotion* promotion, b
         if (const auto stale = staleParts(s); !stale.empty()) j["stale_parts"] = stalePartsJson(stale);  // MG-3050: a warning, never a refusal
     }
     if (promotion) {
+        addChangedSinceDraft(j, promotion->changed);  // MG-4737: advice, never a refusal
         Json cand = Json::object();
         cand["revision"] = Json(promotion->candidate.str());
         cand["hash"] = Json(promotion->candidateHash);
@@ -262,6 +263,7 @@ MergeActionOutcome runMergeAction(WorkspaceService& svc, const MergeActionReques
     } else {
         out.report = mergeActionReport(staged, promotion ? &*promotion : nullptr, r.promote, r.acceptSemantic);
     }
+    if (!promotion) addChangedSinceDraft(*out.report, newerNotesOfMerge(svc, staged));  // MG-4929: advice, never a refusal
     const bool nothingTaken = !promotion && staged.applied.empty() && staged.clean() && !answeredAny;
     if (out.report) (*out.report)["nothing_taken"] = Json(nothingTaken);
     if (!r.apply) return out;

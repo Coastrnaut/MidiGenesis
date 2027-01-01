@@ -21,13 +21,20 @@ Composition oneBar() {
 }
 
 // The first two tracks of the clean-4 album fixture.
-fs::path twoTrackBrief(const fs::path& root, const fs::path& dir) {
+fs::path twoTrackBrief(const fs::path& root, const fs::path& dir, const std::string& inTitle = {}) {
     Json brief = Json::parse(readFile(root / "tests/r6/autonomy/album/albums/clean-4.json")).value();
     Json tracks = Json::array(), plans = Json::object();
     for (std::size_t i = 0; i < 2; ++i) {
         const Json track = brief["album"]["tracks"].asArray()[i];
         tracks.push(track);
         plans[track["id"].asString()] = Json(brief["plans"][track["id"].asString()].asString());
+    }
+    if (!inTitle.empty()) {  // the second song's title
+        const std::string id = tracks.asArray()[1]["id"].asString();
+        std::string plan = plans[id].asString();
+        const auto at = plan.find("COMPOSITION \"");
+        EXPECT(at != std::string::npos, "the plan has a title");
+        if (at != std::string::npos) plans[id] = Json(plan.insert(at + 13, inTitle + " "));
     }
     brief["album"]["tracks"] = tracks;
     brief["plans"] = plans;
@@ -43,6 +50,13 @@ void record(const fs::path& root, const fs::path& dir) {
     EXPECT(r.code == 0 && r.result()["outcome"].asString() == "no_album" && r.result()["places"].size() == 0 && !r.result().contains("album_id"), "no album: " + r.text());
     EXPECT(song.studio({"branch", "list"}).out.find("album") == std::string::npos, "the branch list does not speak of an album");
     EXPECT(song.studio({"revision", "show"}).out.find("album") == std::string::npos, "nor does the version view");
+
+    // MG-5023: a (made-up) access key in one song's title: nothing is written, and the answer doesn't repeat the key.
+    const std::size_t versionsBefore = song.versions(), eventsBefore = song.events();
+    r = song.studio({"auto", "album", "--album-brief", twoTrackBrief(root, dir, "sk-ant-fake0123456789").generic_string(), "--provider", "offline", "--stop",
+                     "{\"max_iterations\":1}", "--seed", "1", "--clock", "2026-01-01T00:00:00Z"});
+    EXPECT(r.code != 0 && r.text().find("ws.plan.key_text") != std::string::npos && r.text().find("fake0123456789") == std::string::npos, "a plan with a key: " + r.text());
+    EXPECT(song.versions() == versionsBefore && song.events() == eventsBefore, "a plan with a key writes nothing");
 
     r = song.studio({"auto", "album", "--album-brief", twoTrackBrief(root, dir).generic_string(), "--provider", "offline", "--stop", "{\"max_iterations\":1}", "--seed", "1",
                      "--clock", "2026-01-01T00:00:00Z"});

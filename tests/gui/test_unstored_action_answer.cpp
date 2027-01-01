@@ -368,7 +368,7 @@ void TestUnstoredActionAnswer::onlyAnswerStaysAndIsStoredLater() {
     if (QTest::currentTestFailed()) return;
     const std::string before = head();
     const QString said = dlg_->statusText();
-    QVERIFY2(said.startsWith("The AI's answer arrived but is not stored in the song: ") && said.contains("no space left") &&
+    QVERIFY2(said.startsWith("1 request was sent to the AI and may be charged. The AI's answer arrived but is not stored in the song: ") && said.contains("no space left") &&
                  said.endsWith("It is only in this window. Store the answer tries again; nothing is sent again."), qPrintable(said));
     QVERIFY2(answerText().contains("scripted mock answer"), qPrintable(answerText()));
     QCOMPARE(waiting(), std::size_t(0));

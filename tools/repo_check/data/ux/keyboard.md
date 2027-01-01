@@ -35,6 +35,8 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionBackupNow` | File > Back Up Now | window | none | Alt+F, U |
 | `actionBackupNamed` | File > Create Named Backup... | window | none | Alt+F, C |
 | `actionRestoreBackup` | File > Restore Backup as New Workspace... | window | none | Alt+F, R |
+| `actionSalvageSong` | File > Salvage Damaged Song... (MG-5385) | window | none | Alt+F, V |
+| `actionSalvageReport` | File > Salvage Report... (MG-5385) | window | none | Alt+F, L |
 | `actionExportArchive` | File > Export Portable Archive... | window | none | Alt+F, A |
 | `actionImportMidi` | File > Import MIDI... (MG-1075) | window | none | Alt+F, P |
 | `actionImportArchive` | File > Import Portable Archive as New Workspace... | window | none | Alt+F, I |
@@ -64,6 +66,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionExtensions` | Tools > Extensions... | window | none | Alt+T, E |
 | `actionGenerateExtension` | Tools > Generate into selected track (extension) | window | none | Alt+T, G |
 | `actionTranscriptControls` | Tools > Transcripts... | window | none | Alt+T, T |
+| `actionCliKeptReplies` | Tools > Claude Code replies... (MG-4903) | window | none | Alt+T, C |
 | `actionStorageCleanup` | Tools > Storage and cleanup... | window | none | Alt+T, S |
 | `actionRegisterPlanner` | Tools > Register planner... | window | none | Alt+T, R |
 | `actionSettings` | Tools > Settings... | window | Ctrl+, | Ctrl+, or Alt+T, I |

@@ -19,14 +19,14 @@
 - [x] Success criteria are technology-agnostic (no implementation details) (met: SC wording names sizes and counts, no tools)
 - [x] All acceptance scenarios are defined (met: Scenarios 1-4)
 - [x] Edge cases are identified (met: Edge Cases: transcripts, compact, no dominant part, no copies, unreadable file)
-- [x] Scope is clearly bounded (met: FR-005 export unchanged; Assumptions: workspace songs, window slot)
+- [x] Scope is clearly bounded (met: FR-005 export unchanged; FR-006 the window; Assumptions: workspace songs)
 - [x] Dependencies and assumptions identified (met: Assumptions; On main paragraph names MG-3813 and MG-3851)
 
 ## Feature Readiness
 
 - [x] All functional requirements have clear acceptance criteria (met: FR-001..FR-005 map to Scenarios 1-4 and Edge Cases)
 - [x] User scenarios cover primary flows (met: Scenarios 1-2 primary flows)
-- [x] Feature meets measurable outcomes defined in Success Criteria (met: SC-001..SC-003)
+- [ ] Feature meets measurable outcomes defined in Success Criteria (opened 2026-12-31: nothing was built or run yet; closeout/converge-group-3-outside.md)
 - [x] No implementation details leak into specification (met: Checked again: no code names in the spec)
 
 ## Notes

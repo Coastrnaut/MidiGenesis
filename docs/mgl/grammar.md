@@ -77,7 +77,8 @@ to picture): 0 < n <= 3600 with at most 3 decimals, at most once, before the fir
 the first bar of the last section so that the last bar ends within 1 ms of the cue; bar counts, meters and every earlier tempo stay.
 With a TEMPO change inside the last section only the part before that change is rescaled. A cue that needs a tempo more than 15%
 away from the tempo there (or outside 20..400 BPM), or that comes before the last section starts, is refused with
-`mgl.cue.unreachable`, which names the tempo needed and a bar count of the last section that would fit. `midigenesis mgl inspect`
+`mgl.cue.unreachable`, which names the tempo needed and a bar count of the last section that would fit, or says that none would.
+`midigenesis mgl inspect`
 then also lists each section's start and end in seconds and a `cue` object (`seconds`, `end_seconds`, `tempo_bpm`, `bar`).
 
 `ARRANGE ENERGY` (MG-3756) lets section `ENERGY` change the arrangement as well as the loudness. With it, each ENGINE cell of a

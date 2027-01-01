@@ -3,11 +3,11 @@
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/save-confirm-time.md
 **Feature test regex**: `^backlog\.cap_0330\.ac01_` (ledger test `backlog.cap_0330.ac01_measure_confirmed_save_time_during_a`).
 Reruns: `^core\.workspace_autosave_standalone$|^core\.workspace_durability_standalone$|^core\.mg2447_lost_save$`.
-**Planted faults** (each must fail the test): (a) the ledger's fault: `confirmedAt` never called after a commit (the
+**Planted faults** (patches in closeout/plants-g3, not run without the owner's yes, decision 484): (a) the ledger's fault: `confirmedAt` never called after a commit (the
 measure step skipped) → no confirmed time; (b) the delay measured from the newest edit instead of the oldest → 900
 becomes 500; (c) `failed()` clears the previous confirmed time; (d) the writer-thread path (`finishAsync`) does not
 record the time; (e) the autosave calls the transport (any change to the snapshot or event list fails).
-**Split**: MG-1835-gui (show the time in the studio status bar; passes the studio's monotonic clock to `setClock`).
+**Shown in the window**: part of this feature (ruling 583), on its own branch until the owner's yes to the two sentences.
 **Song kinds**: workspace songs; classic `.mgproj` has no save status (not covered).
 
 ## Phase 1: Setup
@@ -44,7 +44,7 @@ record the time; (e) the autosave calls the transport (any change to the snapsho
   kept; `resolveLostSave` with `LostSaveQuery::nowMs` (add the optional field in
   `include/midigenesis/workspace/save_resolution.h`, used in `src/workspace/save_resolution.cpp`) → time = nowMs,
   delay 0, `confirmedByReadBack` true; no clock set → both fields empty throughout.
-- [ ] T006 Register in `tests/workspace_saving.cmake` after the MG-342 block:
+- [ ] T006 Register in `tests/workspace/CMakeLists.txt`:
   `mg_test_program(mg_core_tests save_confirm_time_check core_standalone/save_confirm_time_check.cpp)`,
   `target_link_libraries(... mg_core)`, `mg_apply_flags`, `add_test(NAME
   backlog.cap_0330.ac01_measure_confirmed_save_time_during_a COMMAND mg_core_tests save_confirm_time_check)` with
@@ -53,12 +53,29 @@ record the time; (e) the autosave calls the transport (any change to the snapsho
 ## Phase 5: Polish
 
 - [ ] T007 Build `mg_core_tests`; run the feature regex, `^core\.workspace_autosave_standalone$` and the durability and
-  lost-save (MG-2447) checks; apply planted faults (a)-(e) one at a time in a scratch copy and confirm each fails.
+  lost-save (MG-2447) checks.
+
+- [ ] T008 [US1] `src/gui/document.cpp`: pass the studio's clock to the autosave at all three places where one is made (song
+  opened, new autosave options, switch of branch); `tests/gui/test_mg1835_save_time.cpp` stores an edit after each of them.
+
+## Phase 6: User Story 3 - the time in the window (P1)
+
+- [ ] T009 [US3] Tests first: `tests/gui/test_mg1835_time_shown.cpp`, through the window: nothing saved yet (new song and reopened
+  song), saved by itself while the song plays, a failed save after a good one and its retry, Undo, a time of its own for each
+  branch, another program's version, a classic song.
+- [ ] T010 [US3] `StudioDocument::lastSavedAtMs()` in `src/gui/document.{h,cpp}` (FR-008 to FR-011), with what
+  the workspace service itself stored on each branch (`WorkspaceService::lastStoredHere`, in memory only).
+- [ ] T011 [US3] `MainWindow::updateSaveBadge` in `src/gui/mainwindow.cpp`: the sentence in the tooltip and the accessible
+  description; a paragraph in `docs/guides/professional.md`.
+
+- [ ] T012 [US3] After the outside converge of 2026-12-31, test first (`theAlbumLoopSaves` in `tests/gui/test_mg1835_time_shown.cpp`): the
+  versions of an album run count (FR-010). `WorkspaceService::storedHereNotes`, `runAlbumOnStore`, `src/gui/album_loop_panel.cpp`,
+  `src/gui/role_views_host.cpp`.
 
 ## Dependencies
 
-T001 → T002 → T003 → T004 → T005 → T006 → T007.
+T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008 → T009 → T010 → T011 → T012.
 
 ## Implementation strategy
 
-Core first (status fields, autosave clock), then the check; the status-bar display is MG-1835-gui.
+Core first (status fields, autosave clock), then the check; the window last.

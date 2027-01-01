@@ -74,7 +74,8 @@ AiNewSongWindow::AiNewSongWindow(StudioDocument* doc, std::function<QString()> s
     setModal(false);
     svc_.emplace(ws::WorkspaceService::create(staging_, "New song with AI").take());  // in memory: nothing on disk
     auto* lay = new QVBoxLayout(this);
-    status_ = new QLabel(tr("The new song is kept in memory until you apply the AI's song; nothing is saved before that."), this);
+    status_ = new QLabel(tr("The new song is kept in memory until you apply the AI's song; no song is saved before that. An answer of Claude or Claude Code "
+                               "is kept as readable text in your application data folder."), this);
     status_->setObjectName(QStringLiteral("aiNewSongStatus"));
     status_->setWordWrap(true);
     status_->setAccessibleName(tr("New song status"));
@@ -390,8 +391,12 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
             return c.ok() ? okStatus() : Status(c.error());
         }, false, storing);
     }();
-    if (stored.ok() && !storedId.empty())
+    if (stored.ok() && !storedId.empty()) {
         for (const auto& [folder, k] : marks) (void)ai::apiroute::markSongStored(folder, k, storedId, ownTaken);
+        // MG-4440: the yes was given for the song of this window. An answer brought back from another window belongs to another one.
+        const std::string back = panel_->answerBox()->applied() ? panel_->broughtBackKey() : std::string();
+        if (back.empty() || back == ai::apiroute::projectKey(panel_->songId())) panel_->consentsGoTo(storedId);
+    }
     if (!stored.ok()) {
         unsaved_ = Unsaved{sentence, wholeChart, panel_->answerBox()->applied()};
         notStored(QString::fromStdString(stored.error().message));

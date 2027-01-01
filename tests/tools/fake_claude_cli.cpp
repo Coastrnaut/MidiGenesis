@@ -22,6 +22,8 @@
 //                        record or reply, so a test sees whether a started program got a request (amendment 002 of specs/1205)
 //   FAKE_CLAUDE_REPLAYED file created once every fixture line has been written and flushed (before a hang or the exit), so
 //                        a test can act on that moment instead of a fixed wait (amendment 001 of specs/1205)
+//   FAKE_CLAUDE_ONE_WRITE  MG-4745: any text: the fixture is written at once, so what follows the line at which the caller
+//                        ends this program is already in the output
 //   FAKE_CLAUDE_MODE=usage  MG-3662: prints FAKE_CLAUDE_FIXTURE as the usage report, exit FAKE_CLAUDE_USAGE_EXIT.
 //                        MG-3773: FAKE_CLAUDE_USAGE_ONCE (first call only), FAKE_CLAUDE_USAGE_BUSY (a clash marker).
 //                        MG-3929: FAKE_CLAUDE_USAGE_DELAY_MS delays the report ("MS@N": only the Nth start counted
@@ -274,6 +276,12 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     binaryStdio();
     std::vector<std::string> args;
     for (int i = 1; i < argc; ++i) args.emplace_back(argv[i]);
+    // MG-4816: FAKE_CLAUDE_FOLDERS names a file that gets one line per start: what was asked and the working folder.
+    if (const std::string folders = envOr("FAKE_CLAUDE_FOLDERS"); !folders.empty()) {
+        const auto asked = [&](const char* a) { return std::find(args.begin(), args.end(), a) != args.end(); };
+        std::ofstream(folders, std::ios::binary | std::ios::app)
+            << (asked("--version") ? "version" : asked("--help") ? "help" : asked("/usage") ? "usage" : "send") << "\t" << currentDir() << "\n";
+    }
     // MG-4369: FAKE_CLAUDE_QUESTION_ENV names a file that gets one line per --version or --help start: the question, the
     // value of CLAUDE_CODE_MAX_RETRIES ("unset" when absent) and how many credential-named variables were set. These two
     // questions write no record (fakeHelpAndVersionWriteNoRecord), so this is how a test reads their environment.
@@ -494,6 +502,8 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
             std::cerr << "fake_claude_cli: fixture not found: " << replay << "\n";
             return 3;
         }
+        if (!envOr("FAKE_CLAUDE_ONE_WRITE").empty())  // MG-4745
+            std::cout << std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>()) << std::flush;
         std::string line;
         while (std::getline(in, line)) {
             if (delayMs > 0) std::this_thread::sleep_for(std::chrono::milliseconds(delayMs));

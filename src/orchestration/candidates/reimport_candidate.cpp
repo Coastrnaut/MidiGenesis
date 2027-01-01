@@ -43,10 +43,10 @@ bool hasLock(const LockSummary& l) {
 }
 
 // The version's own MIDI export read back by the same reader as the file, so only what a MIDI file holds is compared.
-std::optional<Composition> exportedAndRead(const Composition& score) {
-    auto own = midi::openSong(midi::writeSmf(midi::compositionToSmf(score)));
+std::optional<Composition> exportedAndRead(const Composition& score, const std::string& path, const midi::OpenOptions& open) {
+    auto own = ws::readLegacyMidiBytes(midi::writeSmf(midi::compositionToSmf(score)), path, open);
     if (!own.ok()) return std::nullopt;
-    return std::move(own->song);
+    return std::move(own->envelope.score);
 }
 
 void countNotes(const Track* a, const Track* b, ReimportCounts& out) {
@@ -161,13 +161,15 @@ Result<ReimportCandidate> reimportAsCandidate(ws::WorkspaceService& song, const 
                                                "Name the version the file was exported from");
     auto at = resolveOrigin(song, *origin);
     if (!at.ok()) return at.error();
-    auto read = ws::readLegacy(path, ws::LegacyFormat::Midi);
+    midi::OpenOptions open;
+    open.keepFileSounds = true;  // MG-4868
+    auto read = ws::readLegacy(path, ws::LegacyFormat::Midi, 1, gen::EngineMode::Default, gen::EngineFamily::Declared, open);
     if (!read.ok()) return read.error();
     const ws::RevisionEnvelope& base = at->envelope;
     if (hasLock(base.locks))
         return R::fail("cand.reimport.locked", "version #" + std::to_string(at->revision.sequence) +
                                                    " has locked material, and a MIDI file holds no locks; nothing was stored");
-    const auto own = exportedAndRead(base.score);
+    const auto own = exportedAndRead(base.score, path, open);
     if (own && ws::sameMidiMusic(*own, read->envelope.score))
         return R::fail("cand.reimport.unchanged", "'" + read->fileName + "' holds the same music as version #" +
                                                       std::to_string(at->revision.sequence) + "; nothing was stored");
@@ -183,9 +185,11 @@ Result<ReimportCandidate> reimportAsCandidate(ws::WorkspaceService& song, const 
     const std::string stem = pathToUtf8(pathFromUtf8(read->fileName).stem());
     auto branch = song.createBranch(freeBranchName(branches.value(), stem), ws::BranchKind::Draft, at->revision.id.str(), person);
     if (!branch.ok()) return branch.error();
+    auto start = song.snapshot(branch->id.str());  // the origin, or a version of its own that adds private marks (MG-4303)
+    if (!start.ok()) return start.error();
     ws::ChangeRequest request;
     request.branch = branch->id.str();
-    request.baseToken = at->token.str();
+    request.baseToken = start->token.str();
     request.proposed = std::move(next).take();
     request.kind = ws::ChangeKind::ManualEdit;
     request.reason = reason;

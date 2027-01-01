@@ -5,6 +5,9 @@
 #include <QFileInfo>
 #include <QSaveFile>
 
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/record_append.h"
+
 namespace mg::qt {
 
 Result<mg::ai::KeyFileParse> loadKeyFile(const QString& path) {
@@ -24,6 +27,11 @@ Result<mg::ai::KeyFileParse> loadKeyFile(const QString& path) {
 Result<bool> saveKeyFileAccount(const QString& path, const QString& email, const QString& key) {
     if (path.trimmed().isEmpty()) return Result<bool>::fail("keyfile.path_empty", "choose a key file first");
     const QString p = QFileInfo(path.trimmed()).absoluteFilePath();
+    // MG-4916: read, change and replace in one turn, so that two windows never save over each other's account.
+    platform::NamedProcessLock turn(recordLockName(pathFromUtf8(p.toStdString())));
+    if (!waitForLock(turn, kWindowRecordWait))
+        return Result<bool>::fail("keyfile.busy", turn.createFailed() ? "the key file could not be locked on this computer; the file is unchanged"
+                                                                      : "another program is using the key file; the file is unchanged. Enter the key again and save");
     QByteArray existing;
     if (QFileInfo::exists(p)) {
         QFile f(p);

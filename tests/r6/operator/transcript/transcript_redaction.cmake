@@ -4,6 +4,10 @@
 # the argument position is added; the planted value is in no file of the sessions folder; hashes and long paths pass.
 # MG-5348: a key-shaped value (all made up) in a program's output or in a placed file is not kept in blobs/, in `op` and in the
 # client of studio.py alike; both write the same files, and the sessions still replay.
+# Ruling 624: a planted song whose text holds an access key the way MG-5023 recognises it (ws.plan.key_text) is refused by the
+# program; that refusal is the safer behaviour. Each planted song is therefore refused with ws.plan.key_text (its kept output then
+# names the refusal and holds no key) or completed with its output withheld. The snapshot and the script use song 2, which MG-5023
+# does not refuse, so the withholding of a completed output stays tested. Nothing is loosened: no key may be kept anywhere.
 # Redaction, not access control. `cmake -P` with -DPYTHON (or -DOP_EXE: then without the client) -DREPO -DBIN -DWORK; offline.
 cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/transcript_common.cmake")
@@ -138,7 +142,7 @@ endfunction()
 # mg_kept_check(<who>): the finished session of `op` or of the client: no key in it, the right outputs kept, and it replays.
 function(mg_kept_check who)
     mg_no_key("${who}" "${session}")
-    # Six recorded programs: info on the ordinary song, info on the four planted ones, snapshot.
+    # Six recorded programs: info on the ordinary song, info on the four planted ones, snapshot (song 2).
     file(STRINGS "${session}/transcript.jsonl" records REGEX "\"template\":\"studio\"")
     list(LENGTH records n)
     if(NOT n EQUAL 6)
@@ -159,8 +163,19 @@ function(mg_kept_check who)
             if(NOT text MATCHES "Original Study")
                 mg_op_fail("${who}: the output with the ordinary title is not kept")
             endif()
-        elseif(at LESS 5 AND EXISTS "${session}/blobs/${digest}")
-            mg_op_fail("${who}: the output of planted song ${at} is kept")
+        elseif(at LESS 5)
+            math(EXPR planted "${at} - 1")
+            if(planted IN_LIST planted_refused)  # ruling 624: refused; the kept output names the refusal (mg_no_key: no key)
+                set(text "")
+                if(EXISTS "${session}/blobs/${digest}")
+                    file(READ "${session}/blobs/${digest}" text)
+                endif()
+                if(NOT text MATCHES "ws\\.plan\\.key_text")
+                    mg_op_fail("${who}: the refusal of planted song ${planted} is not named in its kept output")
+                endif()
+            elseif(EXISTS "${session}/blobs/${digest}")
+                mg_op_fail("${who}: the output of planted song ${planted} is kept")
+            endif()
         endif()
         math(EXPR at "${at} + 1")
     endforeach()
@@ -179,11 +194,20 @@ mg_op_expect(r 0 completed "info on the ordinary song")
 foreach(i RANGE 3)
     file(COPY "${kept}/song${i}.json" DESTINATION "${session}/scratch")
 endforeach()
+set(planted_refused "")
 foreach(i RANGE 3)
     mg_op(r studio info --input song${i}.json ${MG_TR_CLOCK} ${K})
-    mg_op_expect(r 0 completed "info on planted song ${i}")
+    string(JSON outcome ERROR_VARIABLE jerr GET "${r_OUT}" result outcome)
+    if(r_CODE EQUAL 0 AND outcome STREQUAL "step_unexpected_exit")
+        list(APPEND planted_refused ${i})  # ruling 624: checked in mg_kept_check (the refusal is named, no key kept)
+    else()
+        mg_op_expect(r 0 completed "info on planted song ${i}")
+    endif()
 endforeach()
-mg_op(r studio snapshot --input song0.json --out x.mid ${MG_TR_CLOCK} ${K})
+if(NOT planted_refused STREQUAL "0;1")
+    mg_op_fail("planted songs refused by the key rule: '${planted_refused}', expected the two sk- keys (0;1)")
+endif()
+mg_op(r studio snapshot --input song2.json --out x.mid ${MG_TR_CLOCK} ${K})
 mg_op_expect(r 0 completed "snapshot of a planted song")
 file(COPY "${session}/" DESTINATION "${kept}/op")
 mg_kept_check(op)
@@ -205,12 +229,12 @@ set(R --session r --sessions "${kept}/sessions" --root "${WORK}")
 set(script_session "${kept}/sessions/r")
 mg_op(r studio info --input "${WORK}/song.json" ${MG_TR_CLOCK} ${R} --bin "${BIN}")
 mg_op_expect(r 0 completed "info in the script session")
-file(COPY "${kept}/song0.json" DESTINATION "${script_session}/scratch")
+file(COPY "${kept}/song2.json" DESTINATION "${script_session}/scratch")
 # A script's transcript keeps each line as it was given and of an answer only its hash, so the key is planted in the line: in a
 # field that no command reads.
 list(GET keys 0 key)
 file(WRITE "${script_session}/scratch/script.jsonl" "{\"command\":\"info\",\"note\":\"${key}\"}\n")
-mg_op(r studio run --script script.jsonl --transcript t.jsonl --input song0.json ${MG_TR_CLOCK} ${R})
+mg_op(r studio run --script script.jsonl --transcript t.jsonl --input song2.json ${MG_TR_CLOCK} ${R})
 mg_op_expect(r 0 completed "a script on a planted song")
 file(READ "${script_session}/scratch/t.jsonl" text)
 string(FIND "${text}" "${key}" at)
@@ -239,9 +263,12 @@ def client():
 api.info(client(), input=kept.parent / "song.json", **pin)
 for i in range(4):
     shutil.copyfile(kept / f"song{i}.json", session / "scratch" / f"song{i}.json")
-for i in range(4):
-    api.info(client(), input=f"song{i}.json", **pin)
-api.snapshot(client(), input="song0.json", out="x.mid", **pin)
+for i in range(4):  # ruling 624: the songs with an sk- key are refused (ws.plan.key_text), as with `op`
+    try:
+        api.info(client(), input=f"song{i}.json", **pin)
+    except StudioError as e:
+        print(f"planted {i} refused: {e.code}")
+api.snapshot(client(), input="song2.json", out="x.mid", **pin)
 try:  # an unknown command with a key: refused for the key, and its words are not written down
     client().call("no.such", "sk-ant-api03-FAKEplantedVALUE000000000000")
 except StudioError as e:
@@ -254,6 +281,9 @@ print("differ: " + ", ".join(sorted(k for k in op.keys() | mine.keys() if op.get
 ]=])
     execute_process(COMMAND "${PYTHON}" -I "${WORK}/kept_bytes.py" "${kept}" "${BIN}" "${REPO}/scripts/experiments"
                     RESULT_VARIABLE code OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 300)
+    if(NOT out MATCHES "planted 0 refused: [^\n]*key_text" OR NOT out MATCHES "planted 1 refused: [^\n]*key_text" OR out MATCHES "planted [23] refused")
+        mg_op_fail("the client's planted songs were not refused as with op (ruling 624): ${out}${err}")
+    endif()
     if(NOT out MATCHES "refused: op\\.validation\\.secret_like")
         mg_op_fail("the client did not refuse an unknown command with a key as a key: ${out}${err}")
     endif()

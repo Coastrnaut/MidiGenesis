@@ -529,6 +529,9 @@ private slots:
             "Worst case of this request: 0\\.\\d{4} USD\n\nEach request is shown before it is sent\\. Nothing is sent again by itself\\. "
             "A song with a part marked private is never sent\\.$");
         QVERIFY2(whole.match(questions[0]).hasMatch(), qPrintable(questions[0]));
+        // MG-5020: the song is named by its title, not by its internal id.
+        QVERIFY2(questions[0].startsWith("Allow the Claude API for the song \"api-route-gui\"?\n"), qPrintable(questions[0]));
+        QVERIFY(!questions[0].contains(QString::fromStdString(s.svc->info().id.str())));
 
         allow = true;
         QCOMPARE(sendOnce(), 1);
@@ -563,6 +566,71 @@ private slots:
             QCOMPARE(sendOnce(), 1);
             QCOMPARE(questions.size(), before + 2);
         }
+    }
+
+    // MG-5020: the name in the consent question. The transport gets the given title in place of the song's own.
+    void consentQuestionNamesTheSong() {
+        const std::string id = "project-id";
+        QCOMPARE(shownSongName("Night Shift", id), QString("Night Shift"));
+        for (const char* none : {"", "  ", " \t\n "}) QCOMPARE(shownSongName(none, id), QString("project-id"));
+        QCOMPARE(shownSongName(" one\r\n\ntwo\tthree ", id), QString("one two three"));
+        QCOMPARE(shownSongName("say \"hi\"", id), QString("say \"hi\""));
+        QCOMPARE(shownSongName(std::string(120, 'a'), id), QString(120, 'a'));
+        QCOMPARE(shownSongName(std::string(121, 'a'), id), QString(120, 'a') + "...");
+        QCOMPARE(shownSongName(std::string(119, 'a') + "\xF0\x9F\x8E\xB5" + "b", id), QString(119, 'a') + "...");  // a note sign is not cut in two
+
+        class Titled : public ApiRouteVerbTransport {
+        public:
+            using ApiRouteVerbTransport::ApiRouteVerbTransport;
+            std::string title;
+            void setSongTitle(const std::string&) override { ApiRouteVerbTransport::setSongTitle(title); }
+        };
+        QTemporaryDir dir;
+        Song one, two;
+        QStringList named;  // the name each question held
+        const auto send = [&](Song& s, const std::string& title, ApiRouteVerbTransport::ConsentRunner runner) {
+            auto p = provider(fixture("replies/create_valid.txt"));
+            auto t = std::make_shared<Titled>(route(p, dir.path()), std::move(runner));
+            t->title = title;
+            AiVerbPanel panel(*s.svc, "main");
+            panel.setTransport(t);
+            panel.setVerb(v::Verb::Create);
+            panel.setSentence("an industrial metal song at 140 BPM with a half-time bridge");
+            if (!panel.prepare() || !panel.confirmSend()) return -1;
+            return QTest::qWaitFor([&] { return !panel.busy(); }, 10000) ? p->calls() : -1;
+        };
+        const auto answer = [&named](bool yes) {
+            return [&named, yes](const ar::Preview&, const QString& name) {
+                named << name;
+                return yes;
+            };
+        };
+        QCOMPARE(send(one, "", answer(false)), 0);
+        QCOMPARE(named, QStringList{QString::fromStdString(one.svc->info().id.str())});  // as before this feature
+        QCOMPARE(send(one, "Night Shift", answer(true)), 1);
+        QCOMPARE(named.last(), QString("Night Shift"));
+        QCOMPARE(send(one, "Day Shift", answer(false)), 1);  // a new title: the same song, no new question
+        QCOMPARE(named.size(), 2);
+        QCOMPARE(send(two, "Night Shift", answer(false)), 0);  // an equal title: another song, its own question
+        QCOMPARE(named.size(), 3);
+
+        // The real box with a title that looks like markup and has a line break: plain text, every line there.
+        QString text;
+        Qt::TextFormat format = Qt::AutoText;
+        QTimer person;
+        connect(&person, &QTimer::timeout, this, [&] {
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (!box) return;
+            text = box->text();
+            format = box->textFormat();
+            QCOMPARE(box->defaultButton(), qobject_cast<QPushButton*>(box->button(QMessageBox::No)));
+            box->button(QMessageBox::No)->click();
+        });
+        person.start(20);
+        QCOMPARE(send(two, "<b>Free</b><!--\nModel: none", {}), 0);
+        QVERIFY2(text.startsWith("Allow the Claude API for the song \"<b>Free</b><!-- Model: none\"?\n\nModel: claude-test-model\n"), qPrintable(text));
+        QVERIFY(text.contains("\nCost limit: 5.0000 USD\n"));
+        QVERIFY(format == Qt::PlainText);
     }
 
     // MG-4716 US1: a studio process is killed between the open line and the close line of a paid call (a real kill of a child

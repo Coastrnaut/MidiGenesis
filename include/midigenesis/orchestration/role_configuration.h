@@ -23,6 +23,7 @@
 #include "midigenesis/ai/provider_profile.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/service.h"
@@ -95,10 +96,23 @@ RoleConfigPreview previewRoleConfiguration(const RoleConfiguration& config, cons
 Json roleConfigurationToJson(const RoleConfiguration& c);
 // orch.roleconfig.json (shape, or a key that looks like a secret)
 Result<RoleConfiguration> roleConfigurationFromJson(const Json& j);
-// The per-task provider budget runners read (maxCalls = maxRequests; maxOutputTokens when set).
+// The per-task provider budget a run reads through runLimitsFor (maxCalls = maxRequests; maxOutputTokens when set).
 ProviderBudget roleProviderBudget(const RoleConfiguration& c);
 // MG-1375: role id -> input-growth multiple, for the roles that have one (RoleToolPolicy::inputMultiples).
 std::map<std::string, int> roleInputMultiples(const std::vector<StoredRoleConfiguration>& saved);
+
+// MG-1313: the saved settings of the roles as a run with the AI `connection` (its provider profile id; "" = unknown) applies them.
+// A role is offline when it is saved as offline, with 0 requests, or with another AI. Nothing is ever sent to that other AI.
+// `model`: the name of the run's model ("" = unknown); it only makes the reason clearer.
+RoleRunLimits runLimitsFor(const std::vector<StoredRoleConfiguration>& stored, std::string_view connection, std::string_view model = {});
+// MG-1313: adds the roles of the session `session` that the person handed to offline and that no later handoff gave an AI again.
+Status addHandedOffline(ws::WorkspaceStore& store, const ws::SessionId& session, RoleRunLimits& limits);
+// The stricter of both for each role: what held at the start of a run, and what the person has saved since.
+RoleRunLimits stricterLimits(RoleRunLimits a, const RoleRunLimits& b);
+// "set to offline" and so on, for the reason of an offline role.
+std::string roleOfflineText(const RoleRunLimit& limit);
+// "Lead composer (set to offline)", one per offline role among `roles`, in their order; empty when none is.
+std::string offlineRolesText(const RoleRunLimits& limits, const std::vector<std::string>& roles);
 
 class RoleConfigService {
 public:

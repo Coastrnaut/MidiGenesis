@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "repo_check.h"
+#include "midigenesis/core/help_request.h"
 
 namespace rc = mg::repo_check;
 
@@ -82,9 +83,12 @@ int main(int argc, char** argv) {
         for (const auto& d : dups) std::cout << "duplicate subcommand registration: " << d << "\n";
         return rc::kExitError;
     }
-    if (args.empty() || args[0] == "--help" || args[0] == "-h") {
+    // MG-4144: help never runs a check. Words after "--" belong to the program that a check starts.
+    std::vector<std::string> own(args.begin(), std::find(args.begin(), args.end(), "--"));
+    const bool help = mg::takeHelp(own, 0);
+    if (args.empty() || help) {
         usage();
-        return args.empty() ? rc::kExitError : rc::kExitOk;
+        return help ? rc::kExitOk : rc::kExitError;
     }
     const std::string sub = args[0];
     if (sub == "list") {

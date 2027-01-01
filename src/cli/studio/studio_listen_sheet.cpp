@@ -154,6 +154,12 @@ namespace {
 using namespace listen;
 using R = Result<Json>;
 
+// MG-5012 test only: the result file (by its name) whose final put-in-place fails as if the system call had failed.
+std::function<bool(const std::string& fileName)>& unblindWriteFault() {
+    static std::function<bool(const std::string&)> f;
+    return f;
+}
+
 constexpr const char* kCountsLabel = "one listener's preferences (owner), exploratory; garbage screen";
 
 std::string csvCell(const std::string& v) {
@@ -170,6 +176,15 @@ Json halfCounts() {
 }
 void bump(Json& o, const std::string& k) { o[k] = o[k].asInt() + 1; }
 
+// MG-5012 (ruling 363): --save-as NAME is 1 to 40 letters, digits, '-' or '_', and not "results" or "counts".
+bool saveAsNameOk(const std::string& n) {
+    if (n.empty() || n.size() > 40 || n == "results" || n == "counts") return false;
+    return std::all_of(n.begin(), n.end(), [](char c) {
+        return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_';
+    });
+}
+
+
 }  // namespace
 
 R cmdUnblind(Invocation& inv) {
@@ -179,6 +194,16 @@ R cmdUnblind(Invocation& inv) {
     const bool ofRecord = p["of_record"].asBool(false);
     if (packetId.empty() || keyDir.empty() || sheetPath.empty() || locked.empty())
         return R::fail("listen.usage", "give --packet-id, --key-dir, --sheet and --locked-sha256");
+    // MG-5012: the result pair's names (checked before anything is read).
+    if (p["overwrite"].asBool(false))
+        return R::fail("listen.usage", "listen unblind never replaces a result, so --overwrite is refused here; nothing was read. To keep "
+                                       "a second result, run with --save-as NAME (it writes results-NAME.csv and counts-NAME.json).");
+    const bool saveAs = p.contains("save_as");
+    const std::string saveAsName = s("save_as");
+    if (saveAs && !saveAsNameOk(saveAsName))
+        return R::fail("listen.usage", "--save-as takes 1 to 40 letters, digits, - or _ (not results or counts)");
+    const std::string resultsName = saveAs ? "results-" + saveAsName + ".csv" : std::string("results.csv");
+    const std::string countsName = saveAs ? "counts-" + saveAsName + ".json" : std::string("counts.json");
     for (const auto& a : {keyDir, sheetPath})
         if (forbiddenPath(a)) return R::fail("listen.forbidden_path", "a given path names a forbidden folder; nothing was read");
     auto sheetBytes = readBytes(sheetPath, 4u * 1024u * 1024u);
@@ -346,24 +371,38 @@ R cmdUnblind(Invocation& inv) {
     counts["limitation"] = limitationText;
 
     const std::string countsText = counts.dump(1) + "\n";
-    // MG-4917: earlier results with other content need --overwrite; what this run read is never replaced; both files or none.
-    const std::vector<FileToWrite> files = {{pathToUtf8(pathFromUtf8(keyDir) / "results.csv"), results},
-                                            {pathToUtf8(pathFromUtf8(keyDir) / "counts.json"), countsText}};
+    // MG-4917, MG-5012 (ruling 363): what this run read is never replaced, and a different earlier result is never replaced
+    // either: `listen unblind` is the named exception to --overwrite, and --save-as NAME keeps a second result under its own
+    // name. The same result again writes nothing. Both files or none (written as one set).
+    const std::vector<FileToWrite> files = {{pathToUtf8(pathFromUtf8(keyDir) / resultsName), results},
+                                            {pathToUtf8(pathFromUtf8(keyDir) / countsName), countsText}};
     std::vector<FileToWrite> changed;
     for (const auto& f : files) {
         std::error_code ec;
         const bool exists = fs::exists(pathFromUtf8(f.path), ec);
+        const std::string name = pathToUtf8(pathFromUtf8(f.path).filename());
+        if (ec)
+            return R::fail("listen.io", "cannot tell whether " + name + " is in the key folder (" + ec.message() + "); nothing was written");
+        if (exists && !fs::is_regular_file(pathFromUtf8(f.path), ec))
+            return R::fail("listen.io", name + " in the key folder is not a file; nothing was written");
         const auto now = exists ? readBytes(f.path, 64u * 1024u * 1024u) : Result<std::string>(std::string());
         if (exists && now && now.value() == f.bytes) continue;
         inv.alsoReads.insert(inv.alsoReads.end(), {h["limitation_text_file"].asString(), h["report_table_file"].asString()});
         if (auto kept = inv.keepInputs({f.path}); !kept.ok()) return kept.error();
-        if (exists && !p["overwrite"].asBool())
-            return R::fail("studio.output.exists", pathToUtf8(pathFromUtf8(f.path).filename()) +
-                                                       " in the key folder holds other results and was not changed; nothing was written; pass --overwrite to replace the earlier results");
+        if (exists)
+            return R::fail("studio.output.exists", name + " in the key folder already holds a different result; nothing was written. "
+                                                          "To keep this result as well, run again with --save-as NAME (it writes "
+                                                          "results-NAME.csv and counts-NAME.json).");
         changed.push_back(f);
     }
-    if (!changed.empty())
-        if (auto w = writeFilesTogether(changed); !filesInPlace(w)) return R::fail("listen.io", withFileNames(w.error(), changed));
+    if (!changed.empty() && !inv.dryRun)  // MG-5008
+        if (auto w = writeFilesTogether(changed, [](const std::string& path, bool puttingBack) {
+                const auto& fails = unblindWriteFault();
+                return !puttingBack && fails && fails(pathToUtf8(pathFromUtf8(path).filename())) ? platform::SaveStep::Replace
+                                                                                                 : platform::SaveStep::None;
+            });
+            !filesInPlace(w))
+            return R::fail("listen.io", withFileNames(w.error(), changed));
     Json out = Json::object();
     out["schema"] = "mg.listen.unblind/1";
     out["label"] = kCountsLabel;
@@ -371,7 +410,12 @@ R cmdUnblind(Invocation& inv) {
     out["packet_id"] = packetId;
     out["counts_sha256"] = sha256Hex(countsText);
     out["results_sha256"] = sha256Hex(results);
+    out["written"] = !changed.empty();  // MG-5012: false when the same result was already there
+    out["results_file"] = resultsName;
+    out["counts_file"] = countsName;
     return out;
 }
+
+void setUnblindWriteFaultForTest(std::function<bool(const std::string& fileName)> failsAt) { unblindWriteFault() = std::move(failsAt); }
 
 }  // namespace mg::studio

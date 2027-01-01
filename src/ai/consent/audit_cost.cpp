@@ -24,7 +24,7 @@ AuditCostReview auditCostReview(const SessionAudit& a, const PriceTable& prices,
         if (cls == "mock" || cls == "replay" || cls == "offline") {
             cell.usd = 0.0;
         } else if (r->usage.reported) {
-            const auto est = estimateCost(r->usage, prices, r->model);
+            const auto est = estimateCost(r->usage, prices, billedModel(prices, r->requestedModel, r->model));  // MG-4842
             if (est.known) cell.usd = est.amount;
         }
         const auto ceiling = ceilings.find(r->seq);

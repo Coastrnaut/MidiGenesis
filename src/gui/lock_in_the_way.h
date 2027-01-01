@@ -1,6 +1,7 @@
 #pragma once
-#include <QObject>
 #include <QString>
+
+#include "midigenesis/core/region_locks.h"
 
 namespace mg::gui {
 
@@ -12,7 +13,7 @@ struct LockInTheWay {
     bool isEmpty() const { return why.isEmpty(); }
     // What the person can do when the locks cannot be read; `then` ends the sentence ("ask again").
     static QString wayOut(const QString& then) {
-        return QObject::tr("Remove them in the Region locks panel, or go back to a version whose locks can be read, then %1.").arg(then);
+        return QString::fromStdString(regionLocksWayOut(then.toStdString())) + QLatin1Char('.');
     }
 };
 

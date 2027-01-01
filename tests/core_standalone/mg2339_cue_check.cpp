@@ -4,7 +4,7 @@
 //        times, bar counts and meters stay; unreachable cues are refused with mgl.cue.unreachable; the inspect report
 //        lists section times and the fit. The byte identity of a plan without CUE (format, JSON, song.mid, inspect) is
 //        asserted against pre-feature hashes by tests/mgl/mg2339_cue.cmake, which runs this check afterwards.
-// Planted faults (tasks.md PF-1..PF-3) were each applied by hand, seen to fail here and reverted.
+// Planted faults (tasks.md PF-1..PF-3): judged by reading (reads-494-c.md); no log of a run is kept.
 // Original inline plans; offline, Qt-free.
 #include "mg_test_main.h"
 
@@ -132,6 +132,37 @@ void ac01() {
                    "the refusal names the tempo and a bar count");
         else
             expect(msg.find("comes before the last section 'chorus' starts (24.000 s)") != std::string::npos, "the refusal names the late start");
+    }
+
+    // the bar count in the refusal is one that compiles; where none does, the refusal says so (FR-003)
+    {
+        auto shortPlan = [](const std::string& cueLine, int bars, const std::string& tempo = "") {
+            return "MGL 1\nTEMPO 120\n" + tempo + cueLine + "SECTION intro 4 BARS\nSECTION tail " + std::to_string(bars) + " BARS\n";
+        };
+        struct Case {
+            const char* cue;
+            int bars;
+            const char* tempo;
+            int fits;  // 0: none
+        };
+        // One bar lasts 2 s. 2.8 s are 1 bar at 86 or 2 at 171 BPM, 1 s is 1 bar at 240 BPM: none fits. 6 s are 3 bars at 120 BPM.
+        // With TEMPO 60 from bar 6 the tail has 2 s before the change and 4 s for each bar after it: 6 s are 2 bars.
+        for (const Case& c : {Case{"CUE 10.8 SECONDS\n", 1, "", 0}, Case{"CUE 9 SECONDS\n", 1, "", 0}, Case{"CUE 14 SECONDS\n", 1, "", 3},
+                              Case{"CUE 14 SECONDS\n", 4, "TEMPO 60 AT BAR 6\n", 2}}) {
+            const auto r = compileText(shortPlan(c.cue, c.bars, c.tempo));
+            std::string msg;
+            expect(!r.song && has(r.diagnostics, "mgl.cue.unreachable", &msg), "a cue that this tail can't reach is refused");
+            std::printf("ac01 short tail: %s\n", msg.c_str());
+            const std::string want = c.fits ? "; " + std::to_string(c.fits) + " bars in 'tail' would fit" : std::string("; no bar count of 'tail' would fit");
+            expect(msg.size() >= want.size() && msg.compare(msg.size() - want.size(), want.size(), want) == 0, "the refusal names a bar count only if it fits");
+            for (int n = 1; n <= 6; ++n) {
+                if (*c.tempo && n < 2) continue;  // the change at bar 6 needs a second bar
+                const auto fit = compileText(shortPlan(c.cue, n, c.tempo));
+                const std::vector<mgl::Diagnostic>& ds = fit.diagnostics;
+                expect(c.fits != n || !has(ds, "mgl.cue.unreachable"), "the bar count it names compiles");
+                expect(c.fits != 0 || has(ds, "mgl.cue.unreachable"), "where it names none, none compiles");
+            }
+        }
     }
 
     // a tempo change inside the last section: only the span before it is rescaled

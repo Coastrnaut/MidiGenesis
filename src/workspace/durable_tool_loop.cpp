@@ -664,7 +664,7 @@ Result<DurableLoopRun> runDurableToolLoop(WorkspaceStore& store, const TaskId& t
     }
     if (store.readOnly()) return fail<DurableLoopRun>("ws.service.read_only", "workspace is open read-only; the loop is not run");
     const std::string digest = loopRequestDigest(request, tools);
-    if (log.started && log.digest != digest)
+    if (log.started && log.digest != digest && !options.anyRequest)
         return fail<DurableLoopRun>("ws.toolloop.changed",
                                     "loop '" + loopId + "' was started with another request or tool set; start a new loop instead");
     const bool wasStarted = log.started;
@@ -696,7 +696,7 @@ Result<DurableLoopRun> runDurableToolLoop(WorkspaceStore& store, const TaskId& t
     run.recomputedToolResults = journal.recomputed;
     run.recomputeMismatches = journal.mismatches;
     run.priorSends = journal.priorSends;
-    if ((!wasFinished || journal.sent) && finalOutcome(run.result, options.openWithoutAnswer)) {
+    if (!options.anyRequest && (!wasFinished || journal.sent) && finalOutcome(run.result, options.openWithoutAnswer)) {
         Json p = Json::object();
         p["ok"] = run.result.ok;
         p["code"] = run.result.ok ? std::string() : run.result.failure.code.substr(0, 64);

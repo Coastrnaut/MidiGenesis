@@ -12,13 +12,12 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/workspace/title_memory.h"
 #include "option_table.h"
+#include "command_usage.h"
 
 using namespace mg;
 
-namespace {
-
-int memoryUsage() {
-    std::cout << "usage (ROOT is --root DIR, else the MG_ROOT environment variable; digests are lower-case SHA-256):\n"
+void writeMemoryUsage(std::ostream& os) {
+    os << "usage (ROOT is --root DIR, else the MG_ROOT environment variable; digests are lower-case SHA-256):\n"
                  "  midigenesis memory check [TITLE] --question TEXT --parent-source SHA --parent-midi SHA [--evidence SHA] [--follow-up --observation TEXT] [--attempt NAME]\n"
                  "      (may this question run? allowed, resume or refused; writes nothing)\n"
                  "  midigenesis memory open [TITLE] --question TEXT --parent-source SHA --parent-midi SHA [--evidence SHA] [--follow-up --observation TEXT] [--attempt NAME]\n"
@@ -35,6 +34,12 @@ int memoryUsage() {
                  "  midigenesis memory import-steps DIR   (read Music's step ledger: steps.tsv, revoked.tsv, store/; never writes DIR)\n"
                  "  A private step never becomes the trusted original. After zero gain a title gets one follow-up question, then rotates\n"
                  "  until a new input digest (--evidence) reopens it; a closed question is never retried under a new name.\n";
+}
+
+namespace {
+
+int memoryUsage() {
+    writeMemoryUsage(std::cout);
     return exitcode::kUsage;
 }
 

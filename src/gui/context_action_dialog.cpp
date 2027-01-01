@@ -38,6 +38,7 @@ using namespace mg::orch;
 namespace {
 // MG-4443: the one action window that asks a model now. A second action would have to end before the first could go on.
 QPointer<ContextActionDialog> askingWindow;
+constexpr int kReadFirstMs = 1000;  // MG-4844: Create stays off for this time after the window has named another model
 }  // namespace
 
 ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString branch, ContextActionRequest request, ContextProviderInfo provider,
@@ -119,13 +120,22 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     route_ = new QComboBox(this);
     route_->setObjectName(QStringLiteral("contextActionRoute"));
     route_->addItem(tr("Offline engine (no model)"), int(ContextRoute::Offline));
-    const QString providerLabel = provider_.seam ? tr("Connected model: %1%2").arg(provider_.model.isEmpty() ? provider_.profile : provider_.model,
-                                                                                 provider_.mock ? tr(" (mock)") : QString())
-                                                 : noProviderLabel();
-    route_->addItem(providerLabel, int(ContextRoute::Provider));
+    route_->addItem(providerLabel(), int(ContextRoute::Provider));
     route_->setCurrentIndex(base_.route == ContextRoute::Provider ? 1 : 0);
     route_->setAccessibleName(tr("Route"));
     form->addRow(tr("&Route:"), route_);
+    routeNote_ = new QLabel(this);
+    routeNote_->setObjectName(QStringLiteral("contextActionRouteNote"));
+    routeNote_->setAccessibleName(tr("About the route"));
+    routeNote_->setWordWrap(true);
+    lay->addWidget(routeNote_);
+    const auto showNote = [this] {
+        routeNote_->setText(provider_.note);
+        routeNote_->setVisible(!provider_.note.isEmpty() && route_->currentData().toInt() == int(ContextRoute::Provider));
+    };
+    showNote();
+    connect(route_, &QComboBox::currentIndexChanged, this, showNote);
+    connect(this, &ContextActionDialog::providerShown, this, showNote);
 
     previewBox_ = new QPlainTextEdit(this);
     previewBox_->setObjectName(QStringLiteral("contextActionPreview"));
@@ -229,7 +239,10 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     lay->addWidget(buttons);
     // MG-4864, ruling 345: no button is preset, so Enter in a field starts no request. Creation keeps the dialog open.
     for (QPushButton* b : {refresh_, create_, approvals_, close}) b->setAutoDefault(false);
-    connect(refresh_, &QPushButton::clicked, this, [this] { (void)refreshPreview(); });
+    connect(refresh_, &QPushButton::clicked, this, [this] {
+        (void)adoptProviderNow();  // MG-4844: also the way on after AI was switched off and connected again
+        (void)refreshPreview();
+    });
     connect(create_, &QPushButton::clicked, this, [this] { (void)createCandidates(); });
     connect(approvals_, &QPushButton::clicked, this, &ContextActionDialog::openApprovals);
     connect(close, &QPushButton::clicked, this, &ContextActionDialog::reject);
@@ -283,6 +296,7 @@ ContextActionRequest ContextActionDialog::request() const {
 bool ContextActionDialog::refreshPreview() {
     if (answerWaits()) return false;  // MG-4448: no new request is prepared, and the status keeps saying what waits
     preview_.reset();
+    createWaits_ = false;
     create_->setEnabled(false);
     const ContextActionRequest req = request();
     if (req.route == ContextRoute::Provider && !provider_.seam) {
@@ -323,12 +337,16 @@ QString ContextActionDialog::storedStatusText(const orch::ContextActionView& vie
                                              : QString();
     if (view.failure.empty())
         return tr("%n candidate(s) stored; they wait in Approvals. The song has not changed.", nullptr, n) + refused;
+    const QString more = view.unstored > 0 ? QLatin1Char(' ') + QString::fromStdString(view.unstoredText()) : QString();
+    if (view.failure == orch::kContextSwitchedOff)  // MG-4844
+        return tr("%1 of %2 alternatives stored; they wait in Approvals. AI was switched off; the rest was not asked for. The song has not changed.")
+                   .arg(n).arg(view.count) + more + refused;
     return tr("%1 of %2 alternatives stored; they wait in Approvals. The rest stopped: %3 after %4 request(s); nothing was sent again. "
               "The song has not changed.")
         .arg(n)
         .arg(view.count)
         .arg(QString::fromStdString(view.failure))
-        .arg(view.requests) + (view.unstored > 0 ? QLatin1Char(' ') + QString::fromStdString(view.unstoredText()) : QString()) + refused;
+        .arg(view.requests) + more + refused;
 }
 
 // MG-4443: the status after Cancel, when an alternative is missing because of it.
@@ -382,7 +400,7 @@ void ContextActionDialog::showElapsed() {
     elapsed_->setText(QStringLiteral("%1:%2").arg(s / 60).arg(s % 60, 2, 10, QLatin1Char('0')));
 }
 
-bool ContextActionDialog::paidRequestRuns() const { return asking_ && !stopped_ && !provider_.mock; }
+bool ContextActionDialog::paidRequestRuns() const { return asking_ && !stopped_ && !(provider_.mockNow ? provider_.mockNow() : provider_.mock); }
 
 void ContextActionDialog::cancelRequest() {
     if (!asking_ || stopped_) return;
@@ -444,6 +462,12 @@ void ContextActionDialog::showUnfinished() {
 QString ContextActionDialog::refusedText() const {  // MG-4400: beside an answer that isn't in the song
     const std::string text = unfinished_->refusedText();
     return text.empty() ? QString() : QLatin1Char(' ') + QString::fromStdString(text);
+}
+
+// MG-4998: what the action has cost at most, before anything about its answers.
+QString ContextActionDialog::sentText(const QString& end) const {
+    if (sent_ == 0) return {};
+    return (sent_ == 1 ? tr("1 request was sent to the AI and may be charged") : tr("%1 requests were sent to the AI and may be charged").arg(sent_)) + end + QLatin1Char(' ');
 }
 
 QString ContextActionDialog::waitingText(int n) const {
@@ -634,18 +658,33 @@ bool ContextActionDialog::createCandidates() {
     if (answerWaits()) return sayResult(false);  // MG-4448: the status says what waits; nothing new is asked for
     if (!preview_) return false;
     if (!listUnfinished()) return sayResult(false);  // MG-4400: nothing new is asked for before the paid answers are listed
+    createWaits_ = false;
+    notRecorded_.clear();
     stopped_ = false;
     candidatesStored_ = false;
     asked_ = 0;
+    sent_ = 0;
     if (preview_->request.route != ContextRoute::Provider) return sayResult(storeCandidates(provider_.seam));
     if (askingWindow) {
         status_->setText(tr("Not created: another AI action is asking the model. Wait until it has ended, or cancel it there. Nothing was sent."));
         return sayResult(false);
     }
+    // Ruling 621: before the action is recorded the window compares with what the connection was told; a change only the stored
+    // settings know of is refused by the connection after the action is recorded (ctx.model_changed), and shown below.
+    if (takeOverNewModel(false)) return sayResult(false);
     if (QString why; !confirmRights(&why)) {
         status_->setText(tr("Not created: %1. Nothing was sent.").arg(why));
         return sayResult(false);
     }
+    // MG-5429: asked before the action is recorded, so a crash while the question is open leaves nothing that may have been sent. Why no
+    // account can be used at all is told by the connection.
+    if (QString why; provider_.account && provider_.account->canPay() && !provider_.account->agreed(&why)) {
+        status_->setText(tr("Not created: %1. Nothing was sent.").arg(why));
+        return sayResult(false);
+    }
+    if (takeOverNewModel(false)) return sayResult(false);  // the questions took time
+    nameStandIn();
+    showProviderName();
     // MG-4443: the model is asked. Before each request the window shows which one it is, unless the person has cancelled.
     startAsking();
     const bool stored = storeCandidates([this](const ContextProviderCall& call) {
@@ -666,11 +705,18 @@ bool ContextActionDialog::createCandidates() {
             if (beforeRead_) beforeRead_();
             return asked ? asked() : okStatus();
         };
-        return provider_.seam(shown);
+        auto reply = provider_.seam(shown);
+        // MG-4998: a request that a limit or a lock stopped before it left isn't in the reply's count. An error names none: then all count.
+        sent_ = reply.ok() ? reply.value().requests : asked_;
+        return reply;
     });
     (void)sayResult(stored);
     emit requestEnded(answersKept_);
     if (closesWhenEnded_ && answersKept_) QDialog::reject();
+    else if (asked_ == 0 && takeOverNewModel()) {  // MG-4844: the connection refused, because only it knew of the change
+        if (!notRecorded_.isEmpty()) status_->setText(status_->text() + QLatin1Char(' ') + notRecorded_);  // a fault of the storage is not hidden
+        (void)sayResult(false);
+    }
     closesWhenEnded_ = false;
     return stored;
 }
@@ -681,6 +727,63 @@ bool ContextActionDialog::sayResult(bool stored) {
     return stored;
 }
 
+// Ruling 620 named the AI from the settings. The press has built the connection, so the record says whether a stand-in answers: a stand-in
+// never counts as a real model. The song must be as it was shown; else create() says what changed.
+void ContextActionDialog::nameStandIn() {
+    if (!provider_.mockNow || provider_.mockNow() == preview_->request.mock) return;
+    ContextActionRequest req = preview_->request;
+    req.mock = !req.mock;
+    SessionService sessions(song_->store());
+    auto p = ContextActionService(*song_, sessions).preview(branch_.toStdString(), req, true);
+    if (p.ok() && p.value().base == preview_->base && p.value().payloadHash == preview_->payloadHash) preview_ = std::move(p).take();
+}
+
+// MG-4844: the person agreed to the model that this window names. When another one is connected now, nothing is sent: the window
+// shows it, and the next press of Create asks it.
+bool ContextActionDialog::takeOverNewModel(bool rebind) {
+    const QString before = provider_.model;
+    if (!adoptProviderNow(rebind)) return false;
+    const bool ready = refreshPreview();
+    if (!provider_.seam) {
+        status_->setText(tr("Nothing was sent.") + QLatin1Char(' ') + noProviderStatus() + QLatin1Char(' ') +
+                         tr("Or connect an AI and press Preview again."));
+        return true;
+    }
+    if (ready && create_->isEnabled()) {  // the second press of a double click must not ask a model whose name nobody has read yet
+        if (create_->hasFocus()) previewBox_->setFocus();
+        create_->setEnabled(false);
+        createWaits_ = true;
+        QTimer::singleShot(kReadFirstMs, this, [this] {
+            if (createWaits_) create_->setEnabled(true);
+            createWaits_ = false;
+        });
+    }
+    const QString change = before == provider_.model
+        ? tr("Nothing was sent: the connection to %1 has changed since this window was opened.").arg(before)
+        : tr("Nothing was sent: the AI has changed since this window was opened. It was %1; now it is %2.").arg(before, provider_.model);
+    status_->setText(change + QLatin1Char(' ') + (createWaits_ ? tr("Press Create candidate again to ask %1.").arg(provider_.model)
+                                                                                : status_->text()));
+    return true;
+}
+
+bool ContextActionDialog::adoptProviderNow(bool rebind) {
+    if (!providerNow_) return false;
+    ContextProviderInfo now = providerNow_(rebind);
+    const bool same = static_cast<bool>(now.seam) == static_cast<bool>(provider_.seam) && now.profile == provider_.profile && now.model == provider_.model;
+    if (same && provider_.seam) {  // MG-5429: the account that this window has named stays the one compared with
+        now.seam = provider_.seam;
+        now.account = provider_.account;
+    }
+    provider_ = std::move(now);
+    showProviderName();
+    return !same;
+}
+
+void ContextActionDialog::showProviderName() {
+    route_->setItemText(route_->findData(int(ContextRoute::Provider)), providerLabel());
+    emit providerShown();
+}
+
 bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
     SessionService sessions(song_->store());
     ContextActionService svc(*song_, sessions);
@@ -688,7 +791,8 @@ bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
         const auto ended = qScopeGuard([this] {
             if (asking_) stopAsking();
         });
-        const ContextActionPreview p = *preview_;  // a copy: the window handles events meanwhile
+        ContextActionPreview p = *preview_;  // a copy: the window handles events meanwhile
+        p.request.person = ws::Actor::user();  // MG-4378: the person pressed the button, so the answers are proposals of this action
         return svc.create(branch_.toStdString(), p.request, p.digest, TaskActor::user(), seam, &unfinished_);
     }();
     // An answer that arrived and is nowhere in the song: the window stays open and says so (MG-4443).
@@ -697,7 +801,7 @@ bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
     if (!v.ok() && answerWaits() && unfinished_->candidates.empty()) {  // no usable answer is in the song
         const int n = static_cast<int>(unfinished_->unstored.size());
         const QString why = QString::fromStdString(unfinished_->unstoredReason);
-        status_->setText((n == 1 ? tr("The AI's answer arrived but is not stored in the song: %1.").arg(why)
+        status_->setText(sentText(tr(".")) + (n == 1 ? tr("The AI's answer arrived but is not stored in the song: %1.").arg(why)
                                  : tr("%1 answers of the AI arrived but are not stored in the song: %2.").arg(n).arg(why)) + waitingText(n) + refusedText());
         return false;
     }
@@ -708,7 +812,10 @@ bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
         return true;
     }
     if (!v.ok()) {
-        status_->setText(tr("Not created: %1").arg(QString::fromStdString(v.error().message)));
+        const QString why = QString::fromStdString(v.error().message);
+        notRecorded_ = sent_ == 0 ? tr("Not created: %1").arg(why)
+                                  : sentText(tr("; nothing is sent again by itself.")) + tr("The action's result could not be stored: %1").arg(why);
+        status_->setText(notRecorded_);
         if (v.error().code == "ctx.stale" || v.error().code == "ctx.locked") (void)refreshPreview();  // MG-4740: nothing to send any more
         return false;
     }
@@ -728,6 +835,13 @@ bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
 
 QString ContextActionDialog::previewText() const { return previewBox_->toPlainText(); }
 QString ContextActionDialog::statusText() const { return status_->text(); }
+
+QString ContextActionDialog::providerLabel() const {
+    if (!provider_.seam) return noProviderLabel();
+    const QString account = provider_.account ? provider_.account->text() : QString();  // read anew: it follows a Yes to another account
+    if (!provider_.goesTo.isEmpty()) return provider_.goesTo + (account.isEmpty() ? account : QLatin1Char('.') + account) + (provider_.mock ? tr(" (mock)") : QString());
+    return tr("Connected model: %1%2").arg(provider_.model.isEmpty() ? provider_.profile : provider_.model, provider_.mock ? tr(" (mock)") : QString());
+}
 
 QString ContextActionDialog::noProviderLabel() const {
     if (provider_.unavailable.isEmpty()) return tr("Connected model (none available)");

@@ -4,8 +4,8 @@
 
 ## Summary
 
-`orch::windowAttemptState(const WindowReport&, const TimeStop*)` decides accepted | attempted | never_attempted and the
-not-sent reason from the window's own record (`windowAccepted`, `WindowAttempt::beforeSending`, `JobOutcome`,
+`orch::windowAttemptState(const WindowReport&, const std::vector<RequestRecord>&, const TimeStop*)` decides accepted | attempted | never_attempted and the
+not-sent reason from the window's request records and its own record (`windowAccepted`, `WindowAttempt::beforeSending`, `JobOutcome`,
 `errorCode`, time-stop membership). `windowOutcomesJson` gains two optional inputs (the run's `RequestRecord`s and the
 time stop) with defaults, so every existing caller and output field stays as is; with them it adds `attempt_state`,
 `not_sent_reason` (never attempted only) and `source_response` per window. real_validation passes its request records and
@@ -51,6 +51,8 @@ src/orchestration/fullsong_records.cpp                 # state rule, source resp
 tests/tools/real_validation.cpp                        # ~line 5418: pass the run's request records and time stop
 tests/core_standalone/window_state_check.cpp           # planted run, oracle, summary
 tests/workspace/CMakeLists.txt                         # backlog.mg_3020.* registration
+src/orchestration/song_outcome.cpp                     # windowStateLines, composeDetailLines
+src/cli_ws/ws_cli.cpp, src/mcp/tools/song_workspace_tools.cpp   # the two answers (after group 3 and feat/chart4)
 ```
 
 **Structure Decision**: extend the one writer of window outcomes instead of adding a second record.

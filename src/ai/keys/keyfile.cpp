@@ -4,11 +4,14 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <cstring>
+#include <random>
 
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/core/project.h"
 
 namespace mg::ai {
 
@@ -99,6 +102,39 @@ void wipeString(std::string& s) {
     for (std::size_t i = 0; i < s.size(); ++i) p[i] = 0;
     s.clear();
     s.shrink_to_fit();
+}
+
+namespace {
+constexpr std::size_t kSaltLength = 32;
+std::string newSalt() {
+    std::random_device source;
+    std::string out;
+    while (out.size() < kSaltLength) {
+        char part[9];
+        std::snprintf(part, sizeof part, "%08x", static_cast<unsigned>(source()));
+        out += part;
+    }
+    return out;
+}
+std::string accountSum(const std::string& salt, const PayingAccount& a) {
+    std::string all;
+    for (const std::string* part : {&salt, &a.name, &a.key}) all += std::to_string(part->size()) + ":" + *part;
+    const std::string sum = sha256Hex(all);
+    wipeString(all);
+    return sum;
+}
+}  // namespace
+
+std::string accountMark(const PayingAccount& a) {
+    const std::string salt = newSalt();
+    return salt + ":" + accountSum(salt, a);
+}
+
+ShownAccount shownAccount(const PayingAccount& a) { return {a.name, a.key.empty() ? std::string() : accountMark(a)}; }
+
+bool sameAccount(const std::string& mark, const PayingAccount& now) {
+    if (now.key.empty() || mark.size() <= kSaltLength || mark[kSaltLength] != ':') return false;
+    return mark.substr(kSaltLength + 1) == accountSum(mark.substr(0, kSaltLength), now);
 }
 
 KeyFileParse parseKeyFile(std::string_view text) {
@@ -326,10 +362,33 @@ std::string AccountPool::activeEmail() const {
     std::lock_guard lock(m_);
     return active_ >= 0 ? accounts_[static_cast<std::size_t>(active_)].email : std::string();
 }
+std::string AccountPool::nameOf(const std::string& mark) const {
+    std::lock_guard lock(m_);
+    for (const KeyAccount& a : accounts_) {
+        PayingAccount p{a.email, a.key};
+        const bool fits = sameAccount(mark, p);
+        wipeString(p.key);
+        if (fits) return p.name;
+    }
+    return {};
+}
+
+std::optional<PayingAccount> AccountPool::activeAccount() const {
+    std::lock_guard lock(m_);
+    if (active_ < 0) return std::nullopt;
+    const KeyAccount& a = accounts_[static_cast<std::size_t>(active_)];
+    return PayingAccount{a.email, a.key};
+}
 std::optional<std::string> AccountPool::activeKey() const {
     std::lock_guard lock(m_);
     if (active_ < 0) return std::nullopt;
     return accounts_[static_cast<std::size_t>(active_)].key;
+}
+std::optional<std::string> AccountPool::keyFor(std::string_view email) const {
+    std::lock_guard lock(m_);
+    for (const auto& a : accounts_)
+        if (sameEmail(a.email, trim(email))) return a.key;
+    return std::nullopt;
 }
 bool AccountPool::isUnusable(int index) const {
     std::lock_guard lock(m_);

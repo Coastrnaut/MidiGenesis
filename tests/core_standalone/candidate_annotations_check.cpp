@@ -56,6 +56,7 @@ MG_TEST_MAIN(candidate_annotations_check) {
         {{std::string(kMaxAnnotationNoteBytes + 1, 'a'), false, {}}, "orch.annotation.note"},
         {{"bell\x07", false, {}}, "orch.annotation.note"},
         {{"my key sk-ant-fake12345678", false, {}}, "orch.annotation.note"},
+        {{"my keysk-ant-fake12345678", false, {}}, "orch.annotation.note"},
         {{"", false, {""}}, "orch.annotation.tag"},
         {{"", false, {"   "}}, "orch.annotation.tag"},
         {{"", false, {std::string(kMaxAnnotationTagChars + 1, 'x')}}, "orch.annotation.tag"},

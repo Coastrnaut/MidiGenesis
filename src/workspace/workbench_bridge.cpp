@@ -58,7 +58,8 @@ std::optional<ProviderRef> makeProviderRef(std::string_view profile, std::string
 
 Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& head, const std::string& stem,
                                      const RevisionEnvelope& candidate, const std::string& agentRole, const std::string& reason,
-                                     const std::string& scope, const std::optional<ProviderRef>& provider) {
+                                     const std::string& scope, const std::optional<ProviderRef>& provider,
+                                     const std::optional<PersonsStep>& step) {
     const Actor agent = Actor::agent(agentRole);
     // Refuse before creating a branch what the commit would refuse anyway (MG-331: refusals leave nothing behind): an
     // invalid envelope, a lock change by an agent, or changed locked material. The commit re-checks all of it.
@@ -70,13 +71,14 @@ Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& 
     if (orch::lockSummaryToJson(head.envelope.locks).dump() != orch::lockSummaryToJson(candidate.locks).dump())
         return Result<SavedCandidate>::fail("ws.service.not_permitted", "only the person can lock or unlock material");
     if (auto v = orch::lockViolations(head.envelope.score, candidate.score); !v.empty())
-        return Result<SavedCandidate>::fail("ws.service.locked", "change alters locked material: " + v.front());
+        return Result<SavedCandidate>::fail("ws.service.locked", "change alters locked material: " + orch::lockKeyInWords(head.envelope.score, candidate.score, v.front()));
     if (auto st = orch::checkHeardAsBefore(head.envelope.score, candidate.score); !st.ok())  // MG-3561
         return Result<SavedCandidate>::fail("ws.service.locked", st.error().message);
     // MG-560 (finding F3): a process that stopped between creating the draft branch and committing the candidate left an
     // empty draft of this stem forked at `head`; reuse it rather than leaving it behind and creating another.
+    // MG-4378: a line that exists never gets the mark of a step, so an answer of a step always has a new line.
     std::optional<std::string> leftover;
-    {
+    if (!step) {
         auto all = service.branches();
         if (!all.ok()) return all.error();
         const std::string base = sanitize(stem) + "-" + std::to_string(head.revision.sequence);
@@ -104,7 +106,7 @@ Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& 
     req.provider = provider;  // MG-378: the software agent the role acted through (labels only)
     // MG-4109: a new draft and its first version in one transaction; a refused or failed version leaves no branch behind.
     auto c = leftover ? service.commit(req, agent)
-                      : service.commitOnNewBranch(branchName, BranchKind::Draft, head.revision.id.str(), req, agent);
+                      : service.commitOnNewBranch(branchName, BranchKind::Draft, head.revision.id.str(), req, agent, step);
     if (!c.ok()) return c.error();
     return SavedCandidate{branchName, c->revision, c->token.contentHash, head.branch.id};
 }

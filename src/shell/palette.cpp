@@ -298,6 +298,7 @@ const std::map<std::string, std::vector<std::string>, std::less<>>& paletteAlias
         {"actionSongTuning", {"temperament", "concert pitch", "a440"}},
         {"actionMarkHook", {"catchy part", "main riff"}},
         {"actionPrivateParts", {"hide from ai", "confidential", "privacy"}},
+        {"actionCliKeptReplies", {"earlier answers", "claude answers", "lost answer"}},
         {"actionPadBassGuard", {"stuck note", "held note repair"}},
         {"actionKeptPlans", {"lost ai answer", "paid plan"}},  // MG-4802
         {"actionUseComposedSong", {"place kept song", "song not in place"}},  // MG-4843

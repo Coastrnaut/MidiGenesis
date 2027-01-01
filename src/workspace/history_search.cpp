@@ -165,14 +165,44 @@ bool matches(const HistoryEntry& e, const HistoryQuery& q, const Parsed& p) {
     return true;
 }
 
-// Sections of `score` whose bar range contains `tick`.
-void sectionsAt(const Composition& score, Tick tick, std::vector<TouchedSection>& out) {
+// MG-1619: sections of `score` whose bar range [start, end) overlaps [from, to) (to > from).
+void sectionsOverlapping(const Composition& score, Tick from, Tick to, std::vector<TouchedSection>& out) {
     for (const auto& s : score.sections) {
         if (s.bars <= 0) continue;
         const Tick a = score.timeMap.barToTick(s.startBar);
         const Tick b = score.timeMap.barToTick(s.startBar + s.bars);
-        if (tick >= a && tick < b) out.push_back({s.label, s.startBar});
+        if (from < b && to > a) out.push_back({s.label, s.startBar});
     }
+}
+
+// Sections of `score` whose bar range contains `tick`.
+void sectionsAt(const Composition& score, Tick tick, std::vector<TouchedSection>& out) { sectionsOverlapping(score, tick, tick + 1, out); }
+
+// MG-1619: sections of `score` that start in [from, to) (to < 0: to the end of the song).
+void sectionsStartingIn(const Composition& score, Tick from, Tick to, std::vector<TouchedSection>& out) {
+    for (const auto& s : score.sections) {
+        if (s.bars <= 0) continue;
+        const Tick a = score.timeMap.barToTick(s.startBar);
+        if (a >= from && (to < 0 || a < to)) out.push_back({s.label, s.startBar});
+    }
+}
+
+// MG-1619: a tempo or key change present on one side only (added, removed or changed) touches the sections it lies in, on
+// both sides, and the sections of its own side whose first beat it governs (those starting before that side's next change).
+template <class Change, class TickOf, class Same>
+void changedSpans(const Composition& older, const Composition& newer, const std::vector<Change>& olderList,
+                  const std::vector<Change>& newerList, TickOf tickOf, Same same, std::vector<TouchedSection>& out) {
+    auto sideOnly = [&](const std::vector<Change>& mine, const std::vector<Change>& other, const Composition& side) {
+        for (std::size_t i = 0; i < mine.size(); ++i) {
+            if (std::any_of(other.begin(), other.end(), [&](const Change& o) { return same(o, mine[i]); })) continue;
+            const Tick t = tickOf(side, mine[i]);
+            sectionsAt(older, t, out);
+            sectionsAt(newer, t, out);
+            sectionsStartingIn(side, t, i + 1 < mine.size() ? tickOf(side, mine[i + 1]) : Tick(-1), out);
+        }
+    };
+    sideOnly(olderList, newerList, older);
+    sideOnly(newerList, olderList, newer);
 }
 
 void addTrack(const Composition* score, StableId id, std::vector<TouchedTrack>& out) {
@@ -269,11 +299,34 @@ HistoryEntry historyFacts(const RevisionMetadata& meta, const RevisionEnvelope* 
         sectionsAt(*older, tick, sections);
         sectionsAt(*newer, tick, sections);
     };
+    // MG-1619: a changed note counts for every section it sounds in, on the older and the newer side.
+    auto sounding = [&](const Note& n) {
+        const Tick to = n.start + std::max<Tick>(n.duration, 1);
+        sectionsOverlapping(*older, n.start, to, sections);
+        sectionsOverlapping(*newer, n.start, to, sections);
+    };
     for (const auto& n : d.notes) {
-        if (n.before) at(n.before->start);
-        if (n.after) at(n.after->start);
+        if (n.before) sounding(*n.before);
+        if (n.after) sounding(*n.after);
     }
     for (const auto& c : d.chords) at(c.start);
+    auto songChanged = [&](std::string_view what) { return std::find(d.song.begin(), d.song.end(), what) != d.song.end(); };
+    if (songChanged("tempos"))  // MG-1619 FR-002
+        changedSpans(*older, *newer, older->timeMap.tempos(), newer->timeMap.tempos(),
+                     [](const Composition&, const TempoChange& c) { return c.tick; },
+                     [](const TempoChange& a, const TempoChange& b) { return a.tick == b.tick && a.microsPerQuarter == b.microsPerQuarter; },
+                     sections);
+    if (songChanged("key_changes")) {  // MG-1619 FR-003
+        changedSpans(*older, *newer, older->keyChanges, newer->keyChanges,
+                     [](const Composition& side, const KeyChange& c) { return side.timeMap.barToTick(c.bar); },
+                     [](const KeyChange& a, const KeyChange& b) { return a == b; }, sections);
+    }
+    if (songChanged("key")) {  // MG-1619 FR-003: the opening key governs every section before the first key change
+        for (const Composition* side : {older, newer}) {
+            const Tick firstChange = side->keyChanges.empty() ? Tick(-1) : side->timeMap.barToTick(side->keyChanges.front().bar);
+            sectionsStartingIn(*side, 0, firstChange, sections);
+        }
+    }
     for (const auto& s : d.sections) {
         if (s.before) sections.push_back({s.before->label, s.before->startBar});
         if (s.after) sections.push_back({s.after->label, s.after->startBar});

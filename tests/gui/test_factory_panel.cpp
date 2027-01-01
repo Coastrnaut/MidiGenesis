@@ -721,6 +721,102 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
         QVERIFY(box->button(QMessageBox::Yes) && box->button(QMessageBox::No));
     }
 
+    // MG-4745: a song that a usage limit stopped after an answer, or when that can't be read, is sent again only after a yes;
+    // a request that was refused before it answered needs no question.
+    {
+        const int held = fac::cellStates(run).value()[1].attempt;
+        const fs::path recPath = fac::attemptFolder(run, 2, held) / "record.json";
+        std::string before;
+        {
+            std::ifstream in(recPath, std::ios::binary);
+            before.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        }
+        const auto plant = [&](std::optional<int> answers, bool seen = true) {
+            Json r = Json::parse(before).value();
+            r["state"] = Json("refused");
+            r["class"] = Json("spend");
+            r["code"] = Json("cli.weekly_limit");
+            r["limit"] = Json(mg::JsonObject{{"kind", Json("weekly")}});
+            if (answers) r["limit_answers"] = Json(static_cast<std::int64_t>(*answers));
+            std::ofstream(recPath, std::ios::binary | std::ios::trunc) << r.dump();
+            if (!seen) return;  // the table stays older than the folder
+            page->refresh();
+            table->selectRow(1);
+        };
+        const auto bytes = [](const fs::path& p) {
+            std::ifstream in(p, std::ios::binary);
+            return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        };
+        const std::string log = bytes(run / "events.log");
+        const auto takeBack = [&] {  // the new try and its lines, so that no try counts as lost
+            std::error_code gone;
+            fs::remove_all(fac::attemptFolder(run, 2, held + 1), gone);
+            std::ofstream(run / "events.log", std::ios::binary | std::ios::trunc) << log;
+        };
+        answer = false;
+        for (const std::optional<int> answers : {std::optional<int>(1), std::optional<int>()}) {
+            plant(answers);
+            const int was = asked;
+            QVERIFY(!page->rerunSelected());
+            QCOMPARE(asked, was + 1);
+            QCOMPARE(page->lastCode(), QStringLiteral("factory.rerun_cancelled"));
+            QVERIFY(!fs::exists(fac::attemptFolder(run, 2, held + 1)));
+            const QString next = page->cells()->item(1, 5)->text();
+            QVERIFY2(next.startsWith(QStringLiteral("Wait until")) && !next.contains(QStringLiteral("rerun")), qPrintable(next));
+        }
+        // MG-4409 amendment 001: an output that can't be read to its end is a failed song, and may be paid for: the page asks here too.
+        for (const char* code : {"cli.malformed", "cli.uncertain"}) {
+            Json r = Json::parse(before).value();
+            r["state"] = Json("failed");
+            r["class"] = Json("malformed");
+            r["code"] = Json(code);
+            std::ofstream(recPath, std::ios::binary | std::ios::trunc) << r.dump();
+            page->refresh();
+            table->selectRow(1);
+            QCOMPARE(page->cells()->item(1, 3)->text(), QStringLiteral("failed"));
+            const int was = asked;
+            QVERIFY(!page->rerunSelected());
+            QCOMPARE(asked, was + 1);
+            QCOMPARE(page->lastCode(), QStringLiteral("factory.rerun_cancelled"));
+            QVERIFY(!fs::exists(fac::attemptFolder(run, 2, held + 1)));
+        }
+        plant(0);
+        QVERIFY(!fac::cellStates(run).value()[1].usageLimit->answers);
+        for (const bool paid : {true, false}) {
+            auto box = FactoryRunPage::makeLimitRerunQuestion(page, 2, paid);
+            QVERIFY(box->text().contains(paid ? QStringLiteral("Part of cell 2 was already paid before the usage limit.") : QStringLiteral("can't be read")));
+            QVERIFY(box->text().contains(QStringLiteral("Send it again and use allowance again?")));
+            QVERIFY(box->defaultButton() == box->button(QMessageBox::No));
+        }
+        const int was = asked;  // refused before it answered: no question, one new attempt
+        QVERIFY2(page->rerunSelected(), qPrintable(page->runStateText()));
+        QCOMPARE(asked, was);
+        QVERIFY(fs::exists(fac::attemptFolder(run, 2, held + 1) / "record.json"));
+        takeBack();
+        // MG-5423: the page's yes goes to the runner, which has the same rule: one question, one send, no second refusal.
+        answer = true;
+        for (const std::optional<int> answers : {std::optional<int>(1), std::optional<int>()}) {
+            plant(answers);
+            const int before2 = asked;
+            QVERIFY2(page->rerunSelected(), qPrintable(page->runStateText()));
+            QCOMPARE(asked, before2 + 1);
+            QVERIFY(fs::exists(fac::attemptFolder(run, 2, held + 1) / "record.json"));
+            QVERIFY(!fs::exists(fac::attemptFolder(run, 2, held + 2)));
+            QVERIFY(bytes(run / "events.log").find("\tpaid_part_accepted\t2\t" + std::to_string(held) + "\trefused\t") != std::string::npos);
+            takeBack();
+        }
+        // The table is older than the folder: the page looks at the folder, so it asks all the same.
+        plant(0);
+        plant(1, false);
+        answer = false;
+        const int older = asked;
+        QVERIFY(!page->rerunSelected());
+        QCOMPARE(asked, older + 1);
+        QVERIFY(!fs::exists(fac::attemptFolder(run, 2, held + 1)));
+        std::ofstream(recPath, std::ios::binary | std::ios::trunc) << before;
+        page->refresh();
+    }
+
     // MG-4369 T042: a cell whose record names Claude Code's own repeats says so in plain words in the Run page's table;
     // a cell without them (an old record, or none measured) shows its next action as before.
     {
@@ -766,6 +862,31 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     fac::releaseRunnerLock(run, owner);
     page->refresh();
     QCOMPARE(page->cells()->item(0, 3)->text(), QStringLiteral("uncertain"));
+
+    // MG-4409 FR-009: the table is older than the folder. It says failed, the send has no known end by now: the runner refuses,
+    // the page shows why and reads the folder again, and the next press asks.
+    const auto plantState = [&](const char* state) {
+        std::ofstream(fac::attemptFolder(run, 1, next) / "record.json", std::ios::binary | std::ios::trunc) << R"({"schema":"mg.factory.attempt/1","state":")" << state << R"("})";
+    };
+    plantState("failed");
+    page->refresh();
+    QCOMPARE(page->cells()->item(0, 3)->text(), QStringLiteral("failed"));
+    plantState("sending");
+    asked = 0;
+    answer = true;
+    table->selectRow(0);
+    QVERIFY(!page->rerunSelected());
+    QCOMPARE(asked, 0);
+    QCOMPARE(page->lastCode(), QStringLiteral("factory.rerun_uncertain"));
+    QVERIFY2(page->runStateText().contains(QStringLiteral("may already have been paid for")) && !page->runStateText().contains(QStringLiteral("--pay-again")),
+             qPrintable(page->runStateText()));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 1, next + 1)));
+    QCOMPARE(page->cells()->item(0, 3)->text(), QStringLiteral("uncertain"));
+    table->selectRow(0);
+    QVERIFY2(page->rerunSelected(), qPrintable(page->runStateText()));  // the yes counts: one new try
+    QCOMPARE(asked, 1);
+    QVERIFY(fs::exists(fac::attemptFolder(run, 1, next + 1) / "record.json"));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 1, next + 2)));
 }
 
 void TestFactoryPanel::runRouteUnavailableAndFlags() {

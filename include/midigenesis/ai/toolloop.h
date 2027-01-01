@@ -80,6 +80,8 @@ struct ToolLoopOptions {
     std::optional<int> runCallLimit;
     // MG-4765: how many new requests this loop may still send, because its role sent others before it. Stored answers are used all the same. Empty: no limit.
     std::optional<int> newCallLimit;
+    // MG-1313: a recording runner uses what the song holds for this role, whatever it was asked with, and sends nothing.
+    bool storedOnly = false;
     int maxToolCallsPerTurn = 8;     // more calls in one assistant turn are refused
     int maxInvalidInputs = 2;        // schema-invalid inputs answered with is_error before the loop gives up
     std::size_t maxResultChars = 16000;
@@ -101,8 +103,9 @@ struct ToolLoopOptions {
     long long outputBudgetTokens = 0;
     long long minToolCallTokens = 0;
     // MG-4554: when false, a reply that did not report usage no longer withholds the tools by itself; only a budget left
-    // below minToolCallTokens does (the role path, whose own guard counts such a reply as its whole allowance). Default
-    // true: MG-1954 as built for every other caller.
+    // below minToolCallTokens does (the role path, whose own guard counts such a reply as its whole allowance; MG-4950: so does
+    // the budget here). Default true: MG-1954 as built for every other caller. A saved reply that holds tool calls is always
+    // used, whatever the budget says now.
     bool withholdOnUnreportedUsage = true;
     // MG-1953: when set, called after each executed call of a turn; true ends the loop after that turn's results,
     // ok and stoppedByTool, without another provider request (text stays empty; the caller owns the answer).

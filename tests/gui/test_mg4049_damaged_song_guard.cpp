@@ -279,6 +279,7 @@ private slots:
             const auto notes = damageNotices(w);
             QCOMPARE(notes.size(), std::size_t(1));
             QVERIFY2(has(notes[0], "The newest version is damaged; showing version"), notes[0].c_str());
+            QVERIFY2(has(notes[0], "File > Salvage Damaged Song"), notes[0].c_str());  // MG-5385
         }
         QCOMPARE(songBytes(song), before);
     }

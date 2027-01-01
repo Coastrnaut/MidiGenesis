@@ -24,7 +24,7 @@ src/cli/studio/studio_commands.cpp	2	silent	-	studio snapshot --out: answers the
 src/cli/studio/studio_lab.cpp	2	silent	-	studio lab: output of an experiment tool
 src/cli/studio/studio_reproduce.cpp	2	other	-	compares a song with its recipe, no file
 src/cli/studio/studio_song.cpp	2	silent	-	studio song create --out: a stored song
-src/cli_ws/ws_cli.cpp	2	report	printMidiExportReport( 2	midigenesis_ws export and album export
+src/cli_ws/ws_cli.cpp	2	report	printMidiExportReport( 3	midigenesis_ws export (one file, or one per port: MG-4868) and album export
 src/composer/album.cpp	2	forward	std::move(midiReport) 1	the album export command prints it
 src/composer/album_bible_arm.cpp	2	other	-	hash only
 src/evolution/campaign.cpp	2	silent	-	campaign: best.mid of each job

@@ -53,10 +53,13 @@ struct SavedCandidate {
 // Persists `candidate` as one agent_patch revision by agent:<agentRole> on a new draft branch "<stem>-<base sequence>"
 // (suffix -2, -3, ... when taken) forked at `head`. MG-560: an empty draft of this stem already forked at `head` (left by
 // a process that stopped between creating the branch and committing) is reused instead of creating another.
+// MG-4378: `step` names the person's AI step this answer belongs to. The line is then always a new one, marked with the
+// step, and the answer is stored on it as a proposal although it changes notes that an AI wrote.
 // Errors: ws.service.*, ws.store.*, ws.workbench.name.
 Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& head, const std::string& stem,
                                      const RevisionEnvelope& candidate, const std::string& agentRole, const std::string& reason,
-                                     const std::string& scope = {}, const std::optional<ProviderRef>& provider = std::nullopt);
+                                     const std::string& scope = {}, const std::optional<ProviderRef>& provider = std::nullopt,
+                                     const std::optional<PersonsStep>& step = std::nullopt);
 // The stored candidate, verified against `hash`. Errors: ws.workbench.hash, ws.service.*, ws.blob.*, ws.envelope.*.
 Result<RevisionEnvelope> loadStoredCandidate(WorkspaceService& service, const RevisionId& revision, const std::string& hash);
 // Commits the stored candidate as the person's approval prepared against `baseToken`, then verifies the committed hash.

@@ -70,6 +70,7 @@
 #include "plan_card_panel.h"
 #include "plan_editor_panel.h"
 #include "prompt_history_panel.h"
+#include "promotion_notice.h"
 #include "proposal_detail_panel.h"
 #include "region_instruction_panel.h"
 #include "run_policy_panel.h"
@@ -106,6 +107,8 @@
 #include <QToolButton>
 #include "keymap.h"
 #include <algorithm>
+#include <memory>
+#include <utility>
 
 #include "accessible_naming.h"
 #include "editors.h"
@@ -580,6 +583,8 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
     rollRow->setContentsMargins(0, 0, 0, 0);
     rollRow->setSpacing(0);
     roll_ = new LayeredRollWidget(rollHost);
+    roll_->setPresentPrivateMarks([w = w_] { return w->document() ? w->document()->presentPrivateMarks() : PrivateMarks{}; },
+                                  [w = w_] { return w->document() ? w->document()->openedSongNumber() : 0; });  // MG-4303
     roll_->setAccessibleName(tr("Layered piano roll"));
     keys_ = new PianoKeyboardWidget(rollHost);
     keys_->attachRoll(roll_);
@@ -1081,7 +1086,7 @@ void StudioShell::buildShellDocks() {
             if (!range) return;
             if (rollEditor_) (void)rollEditor_->setActiveTrack(StableId(track));
             (void)selection_.selectTrack(StableId(track));
-            (void)selection_.setRange(std::move(range.value()));
+            (void)selection_.chooseRange(std::move(range.value()));
         });
     }
     // MG-1679: the Energy curve panel's "Request generation" opens the Energy candidate box (offline candidate).
@@ -1251,6 +1256,16 @@ void StudioShell::consolidateDocks() {
         auto host = [provider, composer](const QString& what, WorkspacePanelHost::Factory f) {
             return new WorkspacePanelHost(what, std::move(f), provider, composer);
         };
+        // MG-4958: a tab that works on the branch in front gets it when it is built and after every switch. A tab of the song
+        // before never gets a branch of the song that is open now.
+        auto followBranch = [this](ws::WorkspaceService& song, QObject* tab, std::function<void(const StudioDocument&)> setBranch) {
+            StudioDocument* doc = w_->document();
+            const auto tell = [doc, of = &song, set = std::move(setBranch)] {
+                if (doc->workspaceService() == of) set(*doc);
+            };
+            tell();
+            connect(doc, &StudioDocument::changed, tab, tell);
+        };
         // MG-592: the AI song creation flow's step tab comes first among the composer tabs; it guides through the
         // existing panels below (Brief, Plan card, Plan editor, Session, Approvals) and owns no musical state.
         ComposerSessionService* composerService = w_->composerSession() ? w_->composerSession()->service() : nullptr;
@@ -1265,6 +1280,8 @@ void StudioShell::consolidateDocks() {
         if (w_->composerSession())
             connect(w_->composerSession()->answerBox(), &AiAnswerBox::aboutToAsk, this, [this] { showComposerTab("session"); });
         auto* brief = new BriefPanel(w_->document(), composer);
+        brief->setUnreadableKeeper([this](const QString& text) { return w_->keepUnreadableBrief(text); });  // MG-4942
+        connect(brief, &BriefPanel::typedGaveWay, w_, [this](const QString& text) { w_->textGaveWay(QString::fromLatin1(composer::kBriefDraftKey), text); });
         addTab(brief, "brief", tr("Brief"));
         addTab(new TemplatePanel(brief, composer), "templates", tr("Templates"));
         addTab(new PromptHistoryPanel(w_->document(), brief, composer), "history", tr("History"));
@@ -1272,8 +1289,9 @@ void StudioShell::consolidateDocks() {
         addTab(planCard, "plan_card", tr("Plan card"));
         // MG-466 follow-up: a new plan editor starts from the brief written in the Brief tab (MG-447 -> MG-452 field
         // mapping; the brief stays the saved source and the plan is not stored until the person saves it).
-        auto* planHost = host(tr("the plan editor"), [brief, flow](ComposerServices& s, QWidget* p) -> QWidget* {
+        auto* planHost = host(tr("the plan editor"), [brief, flow, followBranch](ComposerServices& s, QWidget* p) -> QWidget* {
             auto* editor = new PlanEditorPanel(s.song, &s.sessions, p);
+            followBranch(s.song, editor, [editor](const StudioDocument& d) { editor->setBranch(d.activeBranch()); });
             const composer::SongBrief b = brief->brief();
             if (!composer::briefIsEmpty(b)) editor->openDraft(composer::planDraftFromBrief(b), tr("the brief"));
             // MG-3985: an editor that is made while an AI plan is in review shows that plan, and the page's line follows it.
@@ -1319,9 +1337,9 @@ void StudioShell::consolidateDocks() {
         // the plan editor's form. A stored proposal is shown in the plan card and opened in the plan editor.
         flow->setBriefSource([brief] { return brief->brief(); });
         flow->setLayersControl([brief](int layers) { brief->setLayers(layers); },
-                               [w = w_](int layers) {
+                               [w = w_](int layers, const ai::StructuredRequest& request) {
                                    const StudioAiConnection* c = findStudioAiConnection(w);
-                                   return c ? c->planLimitsText(layers) : QString();
+                                   return c ? c->planLimitsText(layers, request) : QString();
                                });
         flow->setProviderSource([w = w_]() -> AiSongFlow::Connection {
             // Round 4 integration: the studio's connection (the configured Claude or local profile through the MG-482
@@ -1329,9 +1347,13 @@ void StudioShell::consolidateDocks() {
             if (StudioAiConnection* c = findStudioAiConnection(w)) return c->songConnection();
             return AiSongFlow::Connection{nullptr, QObject::tr("no AI connection is set up"), {}};
         });
-        flow->setConnectedSource([w = w_] {  // MG-5313: reads the settings and builds the connection; asks nothing and counts nothing
+        flow->setConnectedSource([w = w_] {  // MG-5313: reads the settings only (ruling 620); asks nothing and counts nothing
             StudioAiConnection* c = findStudioAiConnection(w);
-            return c && c->peek(qt::ProviderEntryPoint::StudioComposeClaude).provider != nullptr;
+            return c && c->describe().unavailable.isEmpty();
+        });
+        flow->setNamedAiSource([w = w_] {  // MG-4844
+            StudioAiConnection* c = findStudioAiConnection(w);
+            return c ? c->namedNow() : AiSongFlow::NamedAi{{}, {}, QObject::tr("no AI connection is set up"), {}};
         });
         flow->setSessionsSource([provider]() -> orch::SessionService* {
             auto* s = provider->services();
@@ -1386,13 +1408,14 @@ void StudioShell::consolidateDocks() {
         // MG-3589/MG-3590: the AI verbs over the song's chart and the kept candidates they and other tools leave; every
         // write is the person's Apply. The backend is the one chosen in the AI settings (none: nothing can be sent).
         auto* verbsHost = host(tr("the AI verbs"),
-                    [this](ComposerServices& s, QWidget* p) -> QWidget* {
+                    [this, followBranch](ComposerServices& s, QWidget* p) -> QWidget* {
                         // A scroll area keeps the dock's minimum width small at large text sizes (the edit views keep
                         // their room, test_access_task_paths layoutCells).
                         auto* scroll = new QScrollArea(p);
                         scroll->setWidgetResizable(true);
                         scroll->setFrameShape(QFrame::NoFrame);
-                        auto* verbs = new AiVerbPanel(s.song, "main", scroll);
+                        auto* verbs = new AiVerbPanel(s.song, w_->document()->activeBranchId().toStdString(), scroll);
+                        followBranch(s.song, verbs, [verbs](const StudioDocument& d) { verbs->setBranch(d.activeBranchId().toStdString()); });
                         verbs->setBeforeWrite([this] { return storePendingEdits(); });  // MG-4132 FR-007
                         verbs->setRightsRecorder([w = w_](ws::WorkspaceService& song, const std::string& origin, bool yes) {
                             return w->consentStore().recordRightsAnswer(song, origin, yes);  // MG-1290
@@ -1480,11 +1503,12 @@ void StudioShell::consolidateDocks() {
             });
         }
         addTab(host(tr("the kept candidates"),
-                    [this](ComposerServices& s, QWidget* p) -> QWidget* {
+                    [this, followBranch](ComposerServices& s, QWidget* p) -> QWidget* {
                         auto* scroll = new QScrollArea(p);
                         scroll->setWidgetResizable(true);
                         scroll->setFrameShape(QFrame::NoFrame);
-                        auto* kept = new CandidateFlowPanel(s.song, "main", scroll);
+                        auto* kept = new CandidateFlowPanel(s.song, w_->document()->activeBranchId().toStdString(), scroll);
+                        followBranch(s.song, kept, [kept](const StudioDocument& d) { kept->setBranch(d.activeBranchId().toStdString()); });
                         // MG-4132: pending edits are stored before Apply or Undo writes the song (as the compare dock)
                         kept->setBeforeWrite([this] { return storePendingEdits(); });
                         connect(kept, &CandidateFlowPanel::songChanged, this, [this] { followStoredSong(); });
@@ -1552,7 +1576,8 @@ void StudioShell::consolidateDocks() {
                         }, Qt::QueuedConnection);
                         // MG-369 follow-up: the person's explicit promotion of the session's draft (autonomous or
                         // collaborative) into main, through the mode authority (one merge version, decision recorded).
-                        b->setPromoter([this, &s, b](const ws::SessionId& sid) -> Result<QString> {
+                        auto shown = std::make_shared<std::optional<orch::PromotionShown>>();  // MG-4737: what the question was about
+                        b->setPromoter([this, &s, b, shown](const ws::SessionId& sid) -> Result<QString> {
                             // MG-4132 FR-007: the merge writes main, so an edit made just before is stored first
                             if (const QString why = storePendingEdits(); !why.isEmpty())
                                 return Error{"ws.edits.unsaved", why.toStdString() + " Nothing was promoted."};
@@ -1566,6 +1591,10 @@ void StudioShell::consolidateDocks() {
                             // MG-5308: a main with other content than the window last showed is named and asked before anything is stored.
                             auto* doc = w_->document();
                             std::optional<ws::RevisionId> seen = doc->mainSeen();
+                            // MG-4737: the yes counts for the draft and the main that the question was about.
+                            std::optional<orch::PromotionShown> asked = std::exchange(*shown, std::nullopt);
+                            if (!asked) return Error{"ws.service.stale", "nothing was shown for this promotion"};
+                            if (seen && *seen == mainPerson->head().revision.id) seen = asked->main;  // the window followed main while it asked
                             const auto takesMain = [&]() -> bool {
                                 const ws::Snapshot& now = mainPerson->head();
                                 if (s.song.readOnly() || (seen && *seen == now.revision.id)) return true;
@@ -1592,24 +1621,26 @@ void StudioShell::consolidateDocks() {
                             const std::string why = "promoted by the person in Run controls";
                             Result<orch::ModeDecision> r = Error{"orch.session.mode", "not promoted"};
                             orch::PromotionSummary merged;  // MG-834: the draft is merged into main (three-way)
-                            const auto promote = [&](const orch::AcceptedFindings& accepted) -> Result<orch::ModeDecision> {
+                            // `about`: null once the person said yes to findings, which name the draft version themselves.
+                            const auto promote = [&](const orch::AcceptedFindings& accepted, const orch::PromotionShown* about) -> Result<orch::ModeDecision> {
                                 if (mode == ws::SessionMode::Autonomous)
                                     return orch::AutonomousMode(s.song, s.sessions, s.journal)
-                                        .promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged, accepted);
+                                        .promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged, accepted, about);
                                 return orch::CollaborativeMode(s.song, s.sessions)
-                                    .promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged, accepted);
+                                    .promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged, accepted, about);
                             };
                             for (;;) {
                                 if (!takesMain()) return keptMain();
-                                r = promote({});
+                                asked->main = mainPerson->head().revision.id;  // MG-5308: a newer main was asked about just now
+                                r = promote({}, &*asked);
                                 // MG-4704 FR-011: musical findings hold the draft until the person says yes to exactly these, in this version of the draft.
                                 if (!r.ok() && r.error().code == "ws.merge.semantic") {
-                                    const auto shown = merged.held;
+                                    const auto findings = merged.held;
                                     QStringList found;
                                     for (const auto& t : merged.findingTexts) found << QString::fromStdString(t);
                                     if (!b->askFindings(found))
                                         return Error{r.error().code, "you kept main as it is because of the places that may sound wrong"};
-                                    r = promote(shown);
+                                    r = promote(findings, nullptr);
                                     if (!r.ok() && r.error().code == "ws.merge.semantic")
                                         return Error{r.error().code, "the draft changed meanwhile, so your yes does not count for it; promote again to see its places now"};
                                 }
@@ -1623,18 +1654,39 @@ void StudioShell::consolidateDocks() {
                             followStoredSong();
                             auto draft = s.song.snapshot(view.value().record.branch.str());
                             const QString name = QString::fromStdString(draft.ok() ? draft.value().branch.name : view.value().record.branch.str());
-                            if (merged.fastForward) return tr("main has one new version equal to draft %1; the draft is kept.").arg(name);
+                            const QString changed = changedSinceDraftBelow(merged.changed);  // MG-4737
+                            if (merged.fastForward) return tr("main has one new version equal to draft %1; the draft is kept.").arg(name) + changed;
                             if (!merged.leftOut.empty()) {  // MG-4704 (owner wording, draft): name every part not taken
                                 QStringList left;
                                 for (const auto& l : merged.leftOut) left << QString::fromStdString(l);
                                 return tr("main has one new version: draft %1 merged (%2 change(s) taken; main edits kept; left out: %3); the draft is kept.")
-                                    .arg(name)
-                                    .arg(static_cast<qulonglong>(merged.taken))
-                                    .arg(left.join(QStringLiteral("; ")));
+                                           .arg(name)
+                                           .arg(static_cast<qulonglong>(merged.taken))
+                                           .arg(left.join(QStringLiteral("; "))) +
+                                       changed;
                             }
                             return tr("main has one new version: draft %1 merged (%2 change(s) taken; main edits kept); the draft is kept.")
-                                .arg(name)
-                                .arg(static_cast<qulonglong>(merged.taken));
+                                       .arg(name)
+                                       .arg(static_cast<qulonglong>(merged.taken)) +
+                                   changed;
+                        });
+                        b->setPromotionNotes([this, &s, shown](const ws::SessionId& sid) -> Result<SessionControlsBar::Notes> {
+                            const auto* openSong = w_->document();
+                            const QString storedBefore = openSong ? openSong->committedRevisionToken() : QString();
+                            // The person's own waiting edits are part of the song they are asked about.
+                            if (const QString why = storePendingEdits(); !why.isEmpty())
+                                return Error{"ws.edits.unsaved", why.toStdString() + " Nothing was promoted."};
+                            const bool waiting = openSong && openSong->committedRevisionToken() != storedBefore;  // a version was stored for the question
+                            // MG-4931: after the save, a refusal says what stays; the bar adds "Main is unchanged" only to the others.
+                            const auto refused = [waiting](const Error& e) {
+                                return waiting ? Error{"ws.edits.saved", e.message + ". " + savedEditsStay().toStdString()} : e;
+                            };
+                            auto view = s.sessions.load(sid);
+                            if (!view.ok()) return refused(view.error());
+                            auto found = orch::draftChanges(s.song, view.value());
+                            if (!found.ok()) return refused(found.error());
+                            *shown = found.value().shown;
+                            return SessionControlsBar::Notes{changedSinceDraftBelow(found.value().changed) + (waiting ? editsSavedForQuestion() : QString()), waiting};
                         });
                         return b;
                     }),
@@ -1742,6 +1794,9 @@ void StudioShell::consolidateDocks() {
         cmp->servicesProvider()->setSaveTrackerSource(  // MG-4707 FR-003 (converge T018)
             [this]() -> const ws::SaveTracker* { return w_->document() ? w_->document()->saveTracker() : nullptr; });
         compare_ = cmp;
+        cmp->setWorkerStore([this]() -> CompareDock::WorkerStore {  // MG-4956
+            return w_->document() ? w_->document()->workerStoreFactory() : StudioDocument::WorkerStoreFactory{};
+        });
         if (findingAb_) {  // MG-3794
             cmp->abController()->setBeforeLoad([other = QPointer<AbAuditionController>(findingAb_)] { if (other && other->loaded()) other->cancel(); });
             findingAb_->setBeforeLoad([other = QPointer<AbAuditionController>(cmp->abController())] { if (other && other->loaded()) other->cancel(); });

@@ -5,7 +5,8 @@
 // BackupScheduler creates one scheduled MG-347 backup when the interval has passed since the newest scheduled backup,
 // manual and named backups on request, and rotates scheduled backups afterwards: beyond the keep count or over the
 // quota, oldest first, and only when every version id of the backup is present in the live song or in a backup that
-// stays. Manual, named and unreadable backups are never removed. The status keeps the last success, a sticky last
+// stays. Manual, named and unreadable backups are never removed; MG-4084: the quota rule counts readable backups' bytes
+// only, and a failed or unreadable scheduled backup holds the next attempt for kBackupRetryHours. The status keeps the last success, a sticky last
 // failure (until a later success), the next due time, counts, bytes, quota and what the last rotation did. The scheduler
 // has no timer and no thread: the host calls tick(now). It never writes the live song. Part of mg_core: no Qt, no network.
 #include <cstddef>
@@ -25,6 +26,9 @@ inline constexpr int kMinBackupIntervalHours = 1, kMaxBackupIntervalHours = 168;
 inline constexpr int kMinBackupKeep = 1, kMaxBackupKeep = 365;
 inline constexpr std::uint64_t kMinBackupQuotaBytes = 16ull << 20, kMaxBackupQuotaBytes = 1ull << 40;
 inline constexpr std::uint64_t kDefaultBackupQuotaBytes = 1ull << 30;
+// MG-4084: after a failed scheduled backup, or an unreadable folder named with time T, the next scheduled attempt is
+// this many hours later at the earliest (the window checks every 60 seconds).
+inline constexpr int kBackupRetryHours = 1;
 
 // MG-2180 (specs/2180-mg-2180-song-workspace-system-create-part-3/contracts/tiered-thinning.md): optional retention
 // tiers. A scheduled backup belongs to the first tier whose window (hours back from the planning time) covers its age;
@@ -56,7 +60,7 @@ struct RotationInput {
     std::map<std::string, std::uint64_t> folderBytes;  // by directory
     std::set<std::string> liveRevisions;               // version ids of the live song
     BackupPolicy policy;
-    UtcTime now;  // MG-2180: planning time for tier ages (the scheduler's tick time); unused without tiers
+    UtcTime now;  // MG-2180: planning time for tier ages (the scheduler's tick time); MG-4084: dates ahead of it count as the oldest
 };
 struct RotationPlan {
     std::vector<std::string> remove;  // directories, oldest first
@@ -75,6 +79,8 @@ struct BackupStatus {
     std::optional<UtcTime> nextDue;    // empty when scheduling is off
     std::size_t backups = 0, invalid = 0;
     std::uint64_t bytesUsed = 0, quotaBytes = 0;
+    std::uint64_t invalidBytes = 0;   // MG-4084: bytes of the unreadable folders (part of bytesUsed)
+    bool lastHistoryLeftOut = false;  // MG-4084: the last successful backup was written without its history description
     bool overQuota = false;
     std::vector<std::string> prunedLastRun;  // backup ids removed by the last rotation
     std::size_t keptUnique = 0;
@@ -107,6 +113,7 @@ private:
     BackupPolicy policy_;
     BackupStatus status_;
     std::optional<UtcTime> newestScheduled_;
+    std::optional<UtcTime> retryNotBefore_;  // MG-4084: set by a failed scheduled tick, cleared by a success
 };
 
 }  // namespace mg::ws

@@ -5,7 +5,7 @@
 #   (place: one unlisted place; order: a song command that asks its planner first; both must be found)
 cmake_minimum_required(VERSION 3.25)
 set(places
-    "src/workspace/service.cpp|2"           # the functions themselves
+    "src/workspace/service.cpp|3"           # the functions themselves
     "src/workspace/writer_queue.cpp|2"      # hands the call on
     "src/workspace/commands.cpp|1"          # the person asked for a branch
     "src/cli/studio/studio_branch.cpp|2"    # the person asked for a branch
@@ -18,6 +18,7 @@ set(places
     "src/composer/autonomous_album.cpp|1"   # the place of a run, before its work
     "src/cli/studio/studio_script.cpp|1"    # the place of a script, before its lines
     "src/mcp/workspace.cpp|1"               # a song in memory
+    "src/workspace/salvage_restore.cpp|1"   # a branch of a salvaged song at a version already copied into the new song (MG-1641)
     "src/arrange/template_alternative.cpp|1"  # two steps, MG-4684
     "src/orchestration/candidates/reimport_candidate.cpp|1")  # two steps, MG-4684
 set(failures 0)
@@ -34,7 +35,7 @@ foreach(source IN LISTS sources)
         string(REGEX REPLACE "//[^\n]*" "" text "${text}")
     endif()
     string(REGEX REPLACE "[][;]" "," text "${text}")
-    string(REGEX MATCHALL "createBranch(FromVersion)?\\(" found "${text}")
+    string(REGEX MATCHALL "create(Run)?Branch(FromVersion)?\\(" found "${text}")
     list(LENGTH found count)
     set(want 0)
     foreach(place IN LISTS places)

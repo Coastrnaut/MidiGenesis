@@ -74,7 +74,7 @@ private slots:
             const std::string subject = song.info().id.str();
             for (int i = 0; i < 100001; ++i) {
                 std::optional<std::string> s = (i % 2 == 0) ? std::optional<std::string>(subject) : std::nullopt;
-                QVERIFY(tx->appendEvent(ws::EventRecord{ids.next<ws::IdKind::Event>().take(), "test.filler", s, "{}",
+                QVERIFY(tx->appendEvent(ws::EventRecord{ids.next<ws::IdKind::Event>().take(), "judge.pair.result", s, "{}",
                                                         ws::UtcTime{1800000000000 + i}})
                             .ok());
             }

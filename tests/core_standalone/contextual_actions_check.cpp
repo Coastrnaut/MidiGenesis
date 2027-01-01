@@ -11,6 +11,7 @@
 #include <cstdio>
 #include <string>
 
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/orchestration/approval_inbox.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/contextual_actions.h"
@@ -437,6 +438,28 @@ ContextProviderSeam addingSeam(World& w, int& calls, bool& dispatchFirst, int ba
     };
 }
 
+// MG-5098: region locks that cannot be read; with every chosen track locked too, an earlier refusal answers. Planted faults:
+// 5098-part-says-unlock, 5098-locked-tracks-say-unlock.
+std::string unreadableRegionLocks() {
+    const std::string words = "the region locks of this song cannot be read, so nobody can tell what is protected. Remove them in the Region locks panel, or go back to a "
+                              "version whose locks can be read, then ask again";
+    World w;
+    auto person = DocumentBridge::attach(*w.song).take();
+    Composition broken = w.base;
+    broken.metadata[kRegionLocksKey] = "{";
+    CA_CHECK(person.edit(broken, "damaged").ok());
+    const auto p = w.actions->preview("main", providerRequest(w), true);
+    CA_CHECK(!p.ok() && p.error().code == "ctx.locked" && p.error().message == words);
+
+    EditorContext keys;
+    keys.activeTrack = trackNamed(broken, "Keys").id;
+    const auto locked = resolveContextTarget(broken, keys, ContextTargetKind::Track);
+    CA_CHECK(!locked.ok() && locked.error().code == "ctx.locked" && locked.error().message == words);
+    const auto readable = resolveContextTarget(w.base, keys, ContextTargetKind::Track);
+    CA_CHECK(!readable.ok() && readable.error().message.find("unlock one to use AI actions") != std::string::npos);
+    return {};
+}
+
 std::string providerRoute() {
     World w;
     auto r = providerRequest(w);
@@ -541,6 +564,7 @@ MG_TEST_MAIN(contextual_actions_check) {
         {"revise selection", reviseSelection},
         {"early first note", earlyFirstNote},
         {"provider route (mock seam)", providerRoute},
+        {"unreadable region locks", unreadableRegionLocks},
         {"replay", replay},
     };
     int failed = 0;

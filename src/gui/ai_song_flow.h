@@ -27,6 +27,7 @@
 #include <optional>
 #include <vector>
 
+#include "account_in_use.h"
 #include "ai_answer_box.h"
 #include "lock_in_the_way.h"
 #include "midigenesis/ai/provider.h"
@@ -60,6 +61,7 @@ public:
         QString model;  // "" = provider default
         int maxTokens = 0;  // output limit of the plan request; 0 = the planner's default (4096)
         bool constrainToGrammar = false;  // MG-1254: the saved option; refused when the provider takes no grammar
+        QString profile;  // MG-1313: the provider profile id ("" = unknown)
     };
     // MG-4871: asked before a generation with a model when the song doesn't say whether this plan's generation has already run. Without a
     // prompter such a generation isn't started.
@@ -67,6 +69,12 @@ public:
     void setStartAgainPrompter(StartAgainPrompter f) { startAgainPrompter_ = std::move(f); }
     bool hasStartAgainPrompter() const { return static_cast<bool>(startAgainPrompter_); }
     using ProviderSource = std::function<Connection()>;
+    // MG-4844: the AI that the roles would ask now, named without asking anybody. key: "" = none can be used.
+    struct NamedAi {
+        QString key, goesTo, unavailable;
+        QString who;  // goesTo without "Goes to: "; kept with an approval
+        AccountInUse account;  // MG-5429
+    };
     using BriefSource = std::function<composer::SongBrief()>;
     using SessionsSource = std::function<orch::SessionService*()>;
     using ReviewSource = std::function<std::optional<ReviewedPlan>()>;
@@ -78,9 +86,20 @@ public:
     // MG-5313: is a model connected? Asked at each refresh, so it asks the person nothing and counts nothing. Without it: yes, when there is a
     // provider source.
     void setConnectedSource(std::function<bool()> f) { connected_ = std::move(f); }
+    void setNamedAiSource(std::function<NamedAi()> f) { namedNow_ = std::move(f); named_.reset(); }
+    // The line beside Approve and beside Start generation: which AI the roles ask, and at Start generation also when the plan was
+    // approved with another one. It is named when the plan is shown and changes only at a refused press, so that the person sees the
+    // change. Empty elsewhere and for an offline plan.
+    QString rolesGoTo();
+    // MG-4844 amendment 002: the line beside "Ask AI for a plan": which AI is asked. Empty at the other steps.
+    QString planGoesTo();
+    // The page is shown (`anew`), or another AI was chosen: the line of the plan request names the AI of now. While the page stays in
+    // sight a name in it changes only at a refused press; "no AI" gives way at once.
+    void nameThePlansAi(bool anew);
     void setBriefSource(BriefSource f) { brief_ = std::move(f); }
     // MG-3538: writes the chosen number of layers into the brief (0 = none), and tells the limits and cost of such a plan.
-    void setLayersControl(std::function<void(int)> write, std::function<QString(int)> limits) {
+    // `limits` gets the plan request that would be sent now, so that its cost is the one that is set aside (MG-4842).
+    void setLayersControl(std::function<void(int)> write, std::function<QString(int, const ai::StructuredRequest&)> limits) {
         writeLayers_ = std::move(write);
         layerLimits_ = std::move(limits);
     }
@@ -88,7 +107,7 @@ public:
     void chooseLayers(int layers) {
         if (writeLayers_) writeLayers_(layers);
     }
-    QString layerLimits() const { return layerLimits_ && layers() != 0 ? layerLimits_(layers()) : QString(); }
+    QString layerLimits() const;
     // MG-4149: the window's own settings file; the person's name list lies beside it ("" = the usual settings folder).
     void setSettingsFile(const QString& path) { settingsFile_ = path; }
     void setSessionsSource(SessionsSource f) { sessions_ = std::move(f); }
@@ -222,7 +241,7 @@ private:
     // (MG-1316) alike: busy, song, private marks and words, the saved brief, locks (MG-4043), the connection with its consent,
     // the name list (MG-4149) and the grammar (MG-1254). A new check belongs here. The answer is the connection to send with;
     // nullopt = nothing is sent or recorded, and the status line says why. Budget and limits are the connection's own.
-    std::optional<Connection> clearedToSend(const std::function<std::optional<PlanQuestion>(ws::WorkspaceService&)>& question,
+    std::optional<Connection> clearedToSend(const QString& button, const std::function<std::optional<PlanQuestion>(ws::WorkspaceService&)>& question,
                                             QString* namesNote = nullptr);
     void announceFallback(const QString& reason);
     void sayNotAsked(const LockInTheWay& lock);  // MG-4740, MG-4043
@@ -247,6 +266,10 @@ private:
     std::string branch() const;
     orch::PlanDraft repairBase() const;
     void refreshAdoptedPlan(bool showPlan);  // MG-3775
+    bool anotherAi(const QString& button);   // MG-4844: the AI of now isn't the named one; says so and names it
+    bool anotherPlanAi(const QString& button);  // the same for the plan request
+    bool accountRefused(AccountInUse account, const QString& earlier = {});  // MG-5429: another account of the same AI would pay, and there is no yes
+    QString approvedWith() const;            // MG-4844: "" when the plan was approved with the named AI
     std::optional<orch::CompositionBrief> leadBriefFor(const std::vector<std::string>& roles) const;
     // MG-4871: the generation from an adoption, shared by the approval and by Start generation.
     Connection connectionFor(const std::string& planSource);  // may ask for consent; empty for a plan that was made offline
@@ -262,7 +285,7 @@ private:
     BriefSource brief_;
     QString settingsFile_;  // MG-4149
     std::function<void(int)> writeLayers_;
-    std::function<QString(int)> layerLimits_;
+    std::function<QString(int, const ai::StructuredRequest&)> layerLimits_;
     SessionsSource sessions_;
     // MG-3988: the value that each differing field of the proposal gets with the choices as they are, put into `draft`.
     Result<std::vector<orch::PlanValueDecision>> decideValues(orch::PlanDraft& draft) const;
@@ -288,6 +311,18 @@ private:
     LockInTheWay repairLock_;  // MG-4740: why the repair request of the last answer was not sent
     LockInTheWay sendLock_;    // MG-4362: what the last check before a send found; the failure that comes back holds only its text
     std::shared_ptr<ai::ModelProvider> inFlight_;
+    std::function<NamedAi()> namedNow_;  // MG-4844
+    // MG-5429: the Claude account last named, agreed to or used in this song's session. A page that is shown again goes on naming it, so
+    // the next press asks about another one.
+    std::optional<AccountInUse> knownAccount_;
+    std::string knownAccountSong_;
+    // The plan and the account of a Yes at Start generation; a start that fails after it doesn't ask again.
+    std::string agreedPlan_;
+    AccountInUse agreedAccount_;
+    NamedAi nameAnew();  // the AI of now with that account
+    std::optional<NamedAi> named_;       // MG-4844: the one that the person sees beside Approve or Start generation
+    std::string startSource_, startAuthor_;  // MG-4844: of the approved plan: its source and the model that wrote it
+    std::optional<orch::ApprovedRun::NamedAi> approvedAi_;
     std::optional<orch::PlanAsk> ask_;
     bool requestLeft_ = false;  // MG-4784: a request of this question has gone out
     bool cancelled_ = false;  // MG-4749: the person cancelled the plan request; no repair is asked for
@@ -343,6 +378,7 @@ public:
     RefusedPlanDialog* openRefusedPlan();
     // Runs the action the primary button offers for the current step.
     bool triggerPrimary();
+    void showConnection();  // MG-4844: the cost line and the named AI, after another AI was chosen
 
 protected:
     void showEvent(QShowEvent* e) override;
@@ -353,6 +389,7 @@ private:
     void refreshLayers();
     void refreshReviewLine();  // MG-3985
     void refreshRoles();
+    void refreshGoesTo();  // MG-4844
     void refreshSections();  // MG-3775
     QListWidget* sections_ = nullptr;
     AiSongFlow* flow_;
@@ -371,6 +408,7 @@ private:
     QLabel* reviewLine_ = nullptr;  // MG-3985
     QLabel* unusedLine_ = nullptr;  // MG-3987
     NetworkModeButton* openNetworkMode_;  // MG-4279: under a "Local only" refusal
+    QLabel* goesTo_;  // MG-4844
     QPushButton* primary_;
     QPushButton* offline_;
     QPushButton* refused_;

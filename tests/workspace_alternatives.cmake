@@ -79,6 +79,13 @@ mg_apply_flags(workspace_history_search_core_check)
 add_test(NAME core.workspace_history_search_standalone COMMAND mg_core_tests workspace_history_search_core_check)
 set_tests_properties(core.workspace_history_search_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_history_search_check: OK" TIMEOUT 600)
 
+# MG-1619 (CAP-0225 AC-1): the history's section filter finds sustained notes, tempo and key changes that sound in a section.
+mg_test_program(mg_core_tests take_filter_check core_standalone/take_filter_check.cpp)
+target_link_libraries(take_filter_check PRIVATE mg_core)
+mg_apply_flags(take_filter_check)
+add_test(NAME backlog.cap_0225.ac01_take_filter_finds_sustained_changes COMMAND mg_core_tests take_filter_check)
+set_tests_properties(backlog.cap_0225.ac01_take_filter_finds_sustained_changes PROPERTIES PASS_REGULAR_EXPRESSION "take_filter_check: OK" TIMEOUT 300)
+
 # MG-388: candidate promotion - named alternative in one save (world of every other branch, name and stored content
 # unchanged, candidate hash retained, promote decision and record), staged patch writes nothing and its acceptance adds
 # one version with the candidate as second parent; stale, locked, contained and nine refusal cases write nothing.
@@ -151,6 +158,14 @@ target_link_libraries(clip_form_check PRIVATE mg_core)
 mg_apply_flags(clip_form_check)
 add_test(NAME backlog.cap_0223.ac02_clips_arranged_into_form COMMAND mg_core_tests clip_form_check)
 set_tests_properties(backlog.cap_0223.ac02_clips_arranged_into_form PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "clip_form_check: OK")
+
+# MG-1610 (CAP-0223 AC-3): a lock is cleared by the person's own lock change, then the material is edited in a second
+# version; a combined clear-and-edit, an agent's clear and an ordinary edit that clears are refused with nothing stored.
+mg_test_program(mg_core_tests lock_clear_edit_check core_standalone/lock_clear_edit_check.cpp)
+target_link_libraries(lock_clear_edit_check PRIVATE mg_core)
+mg_apply_flags(lock_clear_edit_check)
+add_test(NAME backlog.cap_0223.ac03_lock_clear_then_edit_two_commits COMMAND mg_core_tests lock_clear_edit_check)
+set_tests_properties(backlog.cap_0223.ac03_lock_clear_then_edit_two_commits PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "lock_clear_edit_check: OK")
 
 # MG-1611 (CAP-0223 AC-4): parts of several draft takes are comped, edited and auditioned; accept needs an audition of the
 # current comp and stores exactly one version with every edit; nothing is written before accept.

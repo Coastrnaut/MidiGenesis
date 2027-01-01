@@ -124,6 +124,8 @@ std::vector<Write> storeWrites(const std::string& file, const std::string& text)
 }
 bool allowed(const Write& w) {
     if (w.file == "credentials.cpp") return w.line.find("auto w = store.write(target, v.value());") != std::string::npos;  // writeClaudeKey
+    // MG-4613: writeCompatibleToken, the one write step of a local server's token (another credential than the Claude key)
+    if (w.file == "localserver.cpp") return w.line.find("auto w = store.write(target, t);") != std::string::npos;
     return w.file == "claude_connect_service.cpp" && w.line.find("*previousKey_);  // MG-4060: puts the previous value back") != std::string::npos;
 }
 
@@ -140,7 +142,7 @@ void sources(const fs::path& src) {
             for (auto& w : storeWrites(e.path().filename().string(), text)) seen.push_back(std::move(w));
         }
     check(files > 200, "the sources were read: " + std::to_string(files));
-    check(std::count_if(seen.begin(), seen.end(), allowed) == 2, "the common write step and the one restore line are found");
+    check(std::count_if(seen.begin(), seen.end(), allowed) == 3, "the common write step, the token write step and the one restore line are found");
     for (const auto& w : seen) check(allowed(w), "a write around writeClaudeKey in " + w.file + ": " + w.line);
     const auto plant = storeWrites("panels.cpp", "    auto r = store_->write(credentialTarget_, key);\n    auto tx = store_->write();\n    // store_->write(a, b)\n");
     check(plant.size() == 1 && !allowed(plant.front()), "PLANT a route that writes to the store itself is noticed");

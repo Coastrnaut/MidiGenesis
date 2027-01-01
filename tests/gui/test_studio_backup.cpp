@@ -17,6 +17,7 @@
 #include "mainwindow.h"
 #include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 
@@ -45,7 +46,39 @@ private slots:
     void restoreFromTheStudio();  // MG-349
     void exportArchiveFromTheStudio();  // MG-353
     void importArchiveFromTheStudio();  // MG-354
+    void exportNamesBranchesWithoutCopies();  // MG-4921
 };
+
+// MG-4921: a song with 70 branches, opened in the window and exported there: the message names the 6 without readable copies.
+void TestStudioBackup::exportNamesBranchesWithoutCopies() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    const QString ws = d.filePath("song");
+    QVERIFY(QDir().mkpath(ws));
+    {
+        auto opened = mg::ws::openWorkspaceDirectory(ws.toUtf8().toStdString(), "test-studio-backup");
+        QVERIFY(opened.ok() && !opened->readOnly);
+        auto svc = mg::ws::WorkspaceService::create(*opened->store, "Many branches");
+        QVERIFY(svc.ok());
+        for (int i = 0; i < 70; ++i) {
+            const std::string name = i ? "b" + std::to_string(100 + i) : "main";
+            if (i) QVERIFY(svc->createBranch(name, mg::ws::BranchKind::Alternative, "main", mg::ws::Actor::user()).ok());
+            Composition score;
+            score.title = name;
+            mg::ws::ChangeRequest change;
+            change.branch = name;
+            change.baseToken = svc->snapshot(name)->token.str();
+            change.proposed = mg::ws::envelopeFromScore(score).value();
+            change.reason = name;
+            QVERIFY(svc->commit(change, mg::ws::Actor::user()).ok());
+        }
+    }
+    MainWindow w(opts(d, ws));
+    QVERIFY(w.document()->attached());
+    const QString msg = w.exportArchive(d.filePath("many.mgarchive"));
+    QVERIFY2(msg.contains("Also left out: the readable copies (MIDI file and list of notes) of 6 branches, because an archive has room for 64: 'b"), qPrintable(msg));
+    QVERIFY2(!msg.contains("'main'"), qPrintable(msg));
+}
 
 // MG-354: File > Import Portable Archive as New Workspace... creates a new song folder from an exported archive; an
 // existing folder is refused with nothing changed; messages carry no paths; the open song is unchanged.
@@ -84,6 +117,9 @@ void TestStudioBackup::exportArchiveFromTheStudio() {
     const QString msg = w.exportArchive(target);
     QVERIFY2(msg.startsWith("Exported"), qPrintable(msg));
     QVERIFY(QFile::exists(target));
+    // MG-4921: everything that the archive never holds is named, the unaccepted drafts too; no branch lacks its files here.
+    QVERIFY2(msg.contains("left out: stored AI transcripts, the records of AI exchanges, and AI drafts that were refused or not accepted)"), qPrintable(msg));
+    QVERIFY(!msg.contains("Also left out"));
     QVERIFY(!msg.contains(QDir::toNativeSeparators(d.path())) && !msg.contains(d.path()));
     const qint64 size = QFileInfo(target).size();
     const QString again = w.exportArchive(target);

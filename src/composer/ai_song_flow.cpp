@@ -131,6 +131,11 @@ Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view
         case orch::LlmPlanStatus::Proposed:
         case orch::LlmPlanStatus::OfflineFallback:
         case orch::LlmPlanStatus::NeedsRepair:
+            if (!v.adoptedPlan && (!v.draft || (v.status == orch::LlmPlanStatus::Proposed && v.mgl.empty()))) {  // MG-4416 FR-010: its text or its parts are missing or changed in this copy
+                snap.step = AiFlowStep::Plan;
+                snap.note = "The stored plan can't be read in this copy of the song; nothing was sent. Ask for a plan when you are ready.";
+                break;
+            }
             snap.step = v.adoptedPlan ? AiFlowStep::Generate : AiFlowStep::Review;
             // Research mismatch item 11b: a plan tempo or metre that differs from the brief is announced, never adopted silently.
             if (!v.adoptedPlan) {

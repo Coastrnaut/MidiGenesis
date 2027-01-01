@@ -9,8 +9,10 @@
 #include <set>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/name_rules.h"
@@ -19,6 +21,7 @@
 #include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/merge_numbers.h"
@@ -121,6 +124,7 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
     using R = Result<CommitResult>;
     if (req.engineSwaps) req.engineSwaps->clear();
     if (req.source.size() > kMaxDraftTextBytes) return R::fail("ws.plan.too_large", "the plan text exceeds 1 MiB");
+    if (planTextHoldsKey(req.source)) return R::fail("ws.plan.key_text", keyIssueText("plan text"));  // MG-5023: a version can't be changed later
     // MG-1236: the named audit row must exist, be completed and name a model; resolved before anything is written.
     std::optional<PlanOrigin> origin;
     if (req.planAuditId) {
@@ -139,6 +143,7 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
     const Composition& current = bridge.score();
     auto loaded = orch::wb::loadPlan(req.source, req.seed, &current, req.guardPadBass);  // existing compiler; locks kept or refused
     if (req.padBassRepairs) *req.padBassRepairs = loaded.padBassRepairs;
+    if (req.tuningKept) *req.tuningKept = mgl::tuningKeptText(loaded.diagnostics);
     if (!loaded.ok()) {
         std::string msg = "the plan was not compiled";
         for (const auto& d : loaded.diagnostics)
@@ -150,6 +155,9 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
     }
     auto st = orch::wb::planState(*loaded.composition);
     if (!st.project) return R::fail("ws.plan.compile", "the compiled plan could not be read back");
+    if (req.personAccepts)  // MG-4378: the notes no longer come from the chart's text, but the AI writer stays named
+        if (const auto writer = current.metadata.find(chartproj::kWriterKey); writer != current.metadata.end())
+            loaded.composition->metadata[chartproj::kWriterKey] = writer->second;
     // MG-1970: an invisible code point in the title or a reserved entry name is refused before anything is written,
     // unless the song's plan already has it (an older song stays editable).
     {
@@ -213,13 +221,13 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
         return told(stored.value().back());
     }
     if (lockKeyText(base.locks) == lockKeyText(env.value().locks))
-        return told(bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall));
+        return told(bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall, req.personAccepts));
     Composition music = withLocksOf(env.value().score, base.score);
     if (lockKeyText(orch::lockSummaryOf(music)) != lockKeyText(base.locks))  // a lock the song had is gone: the service decides
-        return told(bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall));
+        return told(bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall, req.personAccepts));
     auto first = compiledEnvelope(base, st.project->plan, std::move(music));
     if (!first.ok()) return first.error();
-    auto compiled = bridge.commitCompiled(std::move(first).take(), req.baseToken, req.label, origin, recall);
+    auto compiled = bridge.commitCompiled(std::move(first).take(), req.baseToken, req.label, origin, recall, req.personAccepts);
     if (!compiled.ok()) return compiled;
     auto locked = bridge.commitEnvelope(std::move(env).take(), ChangeKind::LockChange, compiled.value().token.str(),
                                         lockLabel);
@@ -231,9 +239,17 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
 
 // ---------------- drafts ----------------
 
+static constexpr const char* kDraftKeyRule = "draft keys are 1..64 characters [a-z0-9._-]";
+static constexpr const char* kDraftTextRule = "a draft is limited to 1 MiB";
+
+// One entry of the bundle as dump() writes it: "<key>":"<text>".
+static std::size_t entryBytes(std::string_view key, std::string_view text) {
+    return Json(std::string(key)).dump().size() + 1 + Json(std::string(text)).dump().size();
+}
+
 Result<DraftBundle> DraftBundle::parse(std::string_view json) {
     using R = Result<DraftBundle>;
-    if (json.size() > kMaxDraftBundleBytes) return R::fail("ws.draft.limit", "the draft bundle exceeds 4 MiB");
+    if (json.size() > kMaxReadableDraftBundleBytes) return R::fail("ws.draft.limit", "the draft bundle exceeds 25 MiB");
     auto j = Json::parse(std::string(json));
     if (!j || !j.value().isObject()) return R::fail("ws.draft.schema", "the draft is not a draft bundle");
     const auto& o = j.value();
@@ -244,7 +260,10 @@ Result<DraftBundle> DraftBundle::parse(std::string_view json) {
         if (!o["drafts"].isObject()) return R::fail("ws.draft.schema", "drafts must be an object");
         for (const auto& [k, v] : o["drafts"].asObject()) {
             if (!v.isString()) return R::fail("ws.draft.schema", "draft values must be text");
-            if (auto s = b.set(k, v.asString()); !s.ok()) return s.error();
+            if (!validKey(k)) return R::fail("ws.draft.key", kDraftKeyRule);
+            if (v.asString().size() > kMaxDraftTextBytes) return R::fail("ws.draft.limit", kDraftTextRule);
+            b.entryBytes_ += entryBytes(k, v.asString());
+            b.drafts_[k] = v.asString();
         }
     }
     return b;
@@ -259,25 +278,71 @@ std::string DraftBundle::dump() const {
     return o.dump();
 }
 
+// The bundle around its entries: the names of the format, and a comma between two entries.
+static std::size_t bundleBytes(std::size_t entries, std::size_t count) {
+    static const std::size_t empty = DraftBundle{}.dump().size();
+    return empty + entries + (count > 1 ? count - 1 : 0);
+}
+
 Status DraftBundle::set(std::string key, std::string text) {
-    if (!validKey(key)) return Status::fail("ws.draft.key", "draft keys are 1..64 characters [a-z0-9._-]");
-    if (text.size() > kMaxDraftTextBytes) return Status::fail("ws.draft.limit", "a draft is limited to 1 MiB");
-    std::size_t total = text.size();
-    for (const auto& [k, v] : drafts_)
-        if (k != key) total += v.size();
-    if (total > kMaxDraftBundleBytes) return Status::fail("ws.draft.limit", "all drafts together are limited to 4 MiB");
+    if (!validKey(key)) return Status::fail("ws.draft.key", kDraftKeyRule);
+    if (text.size() > kMaxDraftTextBytes) return Status::fail("ws.draft.limit", kDraftTextRule);
+    const std::size_t before = drafts_.count(key) ? entryBytes(key, drafts_.find(key)->second) : 0;
+    const std::size_t entries = entryBytes_ - before + entryBytes(key, text);
+    const std::size_t after = bundleBytes(entries, drafts_.size() + (before ? 0 : 1));
+    if (after > kMaxDraftBundleBytes && after > storedBytes())
+        return Status::fail("ws.draft.limit", "the texts of this branch would need more than 4 MiB when stored (a quote or a line break counts twice); shorten one of them");
+    entryBytes_ = entries;
     drafts_[std::move(key)] = std::move(text);
     return okStatus();
 }
 
+std::size_t DraftBundle::storedBytes() const { return bundleBytes(entryBytes_, drafts_.size()); }
+
 void DraftBundle::erase(std::string_view key) {
-    if (auto it = drafts_.find(key); it != drafts_.end()) drafts_.erase(it);
+    auto it = drafts_.find(key);
+    if (it == drafts_.end()) return;
+    entryBytes_ -= entryBytes(it->first, it->second);
+    drafts_.erase(it);
 }
 
 std::optional<std::string> DraftBundle::get(std::string_view key) const {
     auto it = drafts_.find(key);
     if (it == drafts_.end()) return std::nullopt;
     return it->second;
+}
+
+namespace {
+constexpr std::string_view kPlanTextDraftKey = "mgl.source";
+constexpr std::string_view kTextDraftKeys[] = {kPlanTextDraftKey, "composer.brief", "composer.resume"};  // the last two are JSON texts
+
+std::string draftWithoutKeys(std::string_view key, std::string_view text) { return key == kPlanTextDraftKey ? planTextWithoutKeys(text) : jsonTextWithoutKeys(text); }
+
+// True when a text of the bundle held a key.
+Result<bool> takeKeysOut(DraftBundle& bundle) {
+    bool removed = false;
+    for (const std::string_view key : kTextDraftKeys) {
+        const auto text = bundle.get(key);
+        if (!text) continue;
+        std::string clean = draftWithoutKeys(key, *text);
+        if (clean == *text) continue;
+        if (auto st = bundle.set(std::string(key), std::move(clean)); !st.ok()) return st.error();  // never longer: a key has more characters than the mark
+        removed = true;
+    }
+    return removed;
+}
+}  // namespace
+
+std::string checkpointDraftWithoutKeys(std::string draft) {
+    auto b = DraftBundle::parse(draft);
+    if (!b.ok()) return planTextWithoutKeys(draft);
+    const auto removed = takeKeysOut(b.value());
+    return removed.ok() && removed.value() ? b->dump() : draft;
+}
+
+Status draftHoldsNoKey(std::string_view key, std::string_view text) {
+    if (std::find(std::begin(kTextDraftKeys), std::end(kTextDraftKeys), key) == std::end(kTextDraftKeys) || draftWithoutKeys(key, text) == text) return okStatus();
+    return Status::fail("ws.draft.key_text", keyIssueText(key == "composer.brief" ? "song brief" : "plan text"));
 }
 
 bool typedText(const DraftBundle& bundle) {
@@ -309,6 +374,9 @@ Result<StoredDrafts> storedDrafts(WorkspaceService& service, std::string_view br
                 out.unreadable.push_back({r, bundle.error()});
                 continue;
             }
+            const auto removed = takeKeysOut(bundle.value());  // MG-5023
+            if (!removed.ok()) return removed.error();
+            out.keysRemoved = removed.value();
             out.bundle = std::move(bundle).take();
             out.record = r;
             out.first = r;
@@ -357,6 +425,8 @@ Result<std::map<std::string, CheckpointRecord>> firstRecords(WorkspaceService& s
                     blank = r.draftHash;
                     continue;
                 }
+                // MG-5023: `stored` was read without its keys. A record with the key still in its place holds the same text.
+                if (const auto removed = takeKeysOut(bundle.value()); !removed.ok()) return removed.error();
                 hash = r.draftHash;
                 for (auto key = open.begin(); key != open.end();)
                     key = bundle->get(*key) == stored.bundle.get(*key) ? std::next(key) : open.erase(key);
@@ -446,11 +516,13 @@ Result<DraftBundle> latestDrafts(WorkspaceService& service, std::string_view bra
     return std::move(s.value().bundle);
 }
 
-Result<DraftBundle> draftsToExtend(WorkspaceService& service, std::string_view branch) {
+Result<DraftBundle> draftsToExtend(WorkspaceService& service, std::string_view branch, bool* keysRemoved) {
+    if (keysRemoved) *keysRemoved = false;
     auto s = storedDrafts(service, branch);
     if (!s.ok()) return s.error();
     for (const auto& u : s->unreadable)
         if (isDamageCode(u.why.code)) return u.why;
+    if (keysRemoved) *keysRemoved = s->keysRemoved;
     return std::move(s.value().bundle);
 }
 
@@ -458,6 +530,7 @@ Result<CheckpointRecord> saveDraft(WorkspaceService& service, std::string_view b
                                    CheckpointReason reason) {
     auto b = draftsToExtend(service, branch);
     if (!b.ok()) return b.error();
+    if (auto s = draftHoldsNoKey(key, text); !s.ok()) return s.error();
     if (auto s = b->set(std::move(key), std::move(text)); !s.ok()) return s.error();
     return service.checkpoint(branch, reason, b->dump(), Actor::user());
 }
