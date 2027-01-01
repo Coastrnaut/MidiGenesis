@@ -172,7 +172,7 @@ void TestMglWorkspace::aPlanKeepsTheRights() {
                 MglEditorPanel ed(&doc);
                 ed.setPlanText(other);
                 QVERIFY2(ed.previewPlan(), what.c_str());
-                QVERIFY2(ed.applyPlan(), qPrintable(ed.statusText()));
+                QVERIFY2(ed.applyPlan() || ed.applyPlan(), qPrintable(ed.statusText()));  // MG-4123: the song was edited since the plan; the second Apply confirms
             } else {
                 QVERIFY2(wbPanel.loadPlanText(other, 3), what.c_str());
             }
