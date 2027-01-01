@@ -197438,7 +197438,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-31T15:26:52+00:00",
+      "updated_utc": "2027-01-01T12:38:48+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -197455,7 +197455,8 @@
         "Research 2026-12-25 (outside read, group YWW, READY AFTER THESE SENTENCES): AC-1: Complexity and section energy each move notes per bar in each of three presets, or the report names the preset where they do not; Creativity is listed as 'not swept: it acts as steps'. A planted control that does nothing is inert [planted: constant cells left out of the median] | AC-2: Complexity on 5 settings x 8 seeds x 3 presets; key, tempo, metre and sections stay the same [planted: a control that adds an accelerando after bar 1]",
         "Research 2026-12-25 (outside read, group YWW, READY AFTER THESE SENTENCES): The full design is made once and the cases read that one result; the repeat case uses 2 seeds and 1 preset. Quickstart step 2: on the full design. Plan: --presets techno.",
         "Research 2026-12-25 (outside read, group YWW, READY AFTER THESE SENTENCES): --out refuses an existing file with exit 2 and names it.",
-        "Research ruling 457 (2026-12-31): the six verdicts are recorded as measured. \"Reversed\" is the direction, not the size: jazz falls from 34.30 to 33.94 notes per bar on average, about 1%; in practice neither control changes how busy jazz is. Jazz does respond in loudness: mean velocity rises from 66.9 to 83.4 with complexity and from 60.5 to 87.9 with energy; this is reported beside the verdict and does not change it. All 8 seeds give the same rho within each preset, so \"8 of 8 seeds\" shows that the pattern is built into the preset; it is not eight independent confirmations."
+        "Research ruling 457 (2026-12-31): the six verdicts are recorded as measured. \"Reversed\" is the direction, not the size: jazz falls from 34.30 to 33.94 notes per bar on average, about 1%; in practice neither control changes how busy jazz is. Jazz does respond in loudness: mean velocity rises from 66.9 to 83.4 with complexity and from 60.5 to 87.9 with energy; this is reported beside the verdict and does not change it. All 8 seeds give the same rho within each preset, so \"8 of 8 seeds\" shows that the pattern is built into the preset; it is not eight independent confirmations.",
+        "T005 (lead, 01-01): of the six control/preset verdicts, jazz is not responsive: complexity weak (-0.63), energy reversed (-0.87). Both go to research with the report and the reading (MidiGenesis-tmp night-group-4 L/sweep-1.json and L/mg3362-reading.txt; reader closeout/reads-g41-b.md 59d21d82d9). Techno and synthwave responsive."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -276911,7 +276912,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2027-01-01T12:37:56+00:00",
+  "updated_utc": "2027-01-01T12:39:17+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
