@@ -86,6 +86,7 @@ class TestMg1629ArchiveSize : public QObject {
             dialog->reject();
         });
         look.start(10);
+        QTest::qWait(50);  // the opening says its own words first (MG-4049, MG-4743: a damaged song is announced once the window runs)
         if (auto* action = w.findChild<QAction*>("actionExportArchive")) action->trigger();
         w.setCloseDecider([] { return 1; });
         w.close();
