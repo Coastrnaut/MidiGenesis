@@ -10802,7 +10802,7 @@ near-literal originality screen against labelled reference sources, not a judgem
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project no
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `hit`, `clear`
+- Outcomes (`result.outcome`): `hit`, `clear`, `not_all_compared`, `not_compared`, `not_screened`
 
 Examples:
 
@@ -10918,6 +10918,13 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "left_out": {
+      "items": {
+        "description": "MG-5009, only when a reference could not be compared: source, reason (song_no_pitched_notes, reference_no_pitched_notes, song_too_short, reference_too_short or no_common_rule), text",
+        "type": "object"
+      },
+      "type": "array"
+    },
     "local_summary": {
       "items": {
         "description": "combined (MG-3382): one per reference: source, global {value, threshold, threshold_status, note without top-line rows}, status (local_under_global, global_and_local, global_only or no_local_match), maximum_run {notes_equal, notes_changed, beats, song_bars, reference_bars} when a passage was found, places, total_equal_notes, places_listed [{song_bars, reference_bars, notes_equal}], places_dropped, statement",
@@ -10946,7 +10953,10 @@ Output schema (`result`):
     "outcome": {
       "enum": [
         "hit",
-        "clear"
+        "clear",
+        "not_all_compared",
+        "not_compared",
+        "not_screened"
       ],
       "type": "string"
     },
