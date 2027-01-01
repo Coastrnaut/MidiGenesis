@@ -290,8 +290,13 @@ int picks(const fs::path& root) {
     return 0;
 }
 
-int theoryFixtures(const fs::path& d, const fs::path& repo) {
-    const auto args = [&](const char* out) { return std::vector<std::string>{"theory", "fixtures", "generate", "--split", "dev", "--out", (d / out).string(), "--json"}; };
+// The first file of the set by name; theoryFixtures checks it. So each part below needs no run of the others.
+const fs::path kFirstFixture = "cd.dc-chorale-k03min-0199.label.json";
+
+std::vector<std::string> fixtureArgs(const fs::path& out) { return {"theory", "fixtures", "generate", "--split", "dev", "--out", out.string(), "--json"}; }
+
+int theoryFixtures(const fs::path& d) {
+    const auto args = [&](const char* out) { return fixtureArgs(d / out); };
     fs::create_directories(d / "good");
     fs::create_directories(d / "fail");
     const Ran good = studio(args("good"));
@@ -300,14 +305,7 @@ int theoryFixtures(const fs::path& d, const fs::path& repo) {
     fs::path name;
     for (const auto& e : fs::recursive_directory_iterator(d / "good"))
         if (e.is_regular_file() && (name.empty() || e.path().filename() < name)) name = e.path().filename();
-    CHECK(!name.empty());
-    {
-        const FailingWrite unconfirmed(name.string().c_str(), platform::SaveStep::FolderFlush);
-        fs::create_directories(d / "noted");
-        const Ran r = studio(args("noted"));
-        CHECK(r.code == 0);
-        CHECK(r.says(kNotConfirmed));
-    }
+    CHECK(name == kFirstFixture);
     {  // a file that another program makes under a fixture's name while the set is written stays
         fs::create_directories(d / "meanwhile");
         const fs::path theirs = d / "meanwhile" / "dev" / name;
@@ -319,6 +317,29 @@ int theoryFixtures(const fs::path& d, const fs::path& repo) {
         CHECK(bytes(theirs) == "theirs");
         CHECK(noLeftovers(d / "meanwhile"));
     }
+    const FailingWrite failing(name.string().c_str());
+    const Ran r = studio(args("fail"));
+    CHECK(r.code == 3);
+    CHECK(r.says("studio.io.output"));
+    CHECK(r.says(name.string() + " could not be written"));
+    for (const auto& e : fs::recursive_directory_iterator(d)) CHECK(e.path().filename() != name || e.path().string().find("fail") == std::string::npos);
+    CHECK(noLeftovers(d));
+    return 0;
+}
+
+// The set is written, but the disk doesn't confirm the folder of one file: it counts as written, with a remark.
+int theoryFixturesNoted(const fs::path& d) {
+    const FailingWrite unconfirmed(kFirstFixture.string().c_str(), platform::SaveStep::FolderFlush);
+    fs::create_directories(d / "noted");
+    const Ran r = studio(fixtureArgs(d / "noted"));
+    CHECK(r.code == 0);
+    CHECK(r.says(kNotConfirmed));
+    CHECK(fs::exists(d / "noted" / "dev" / kFirstFixture));
+    CHECK(noLeftovers(d));
+    return 0;
+}
+
+int theoryManifest(const fs::path& d, const fs::path& repo) {
     const std::vector<std::string> manifest = {"theory", "fixtures", "write-manifest", "--root", repo.string(), "--definitions",
                                                (repo / "docs/lab/engineering/rounds/round6/contracts/theory-definitions.md").string(), "--out", (d / "manifest").string(), "--json"};
     fs::create_directories(d / "manifest");
@@ -330,13 +351,6 @@ int theoryFixtures(const fs::path& d, const fs::path& repo) {
         CHECK(!fs::exists(d / "manifest" / "manifest.json"));
         CHECK(noLeftovers(d / "manifest"));
     }
-    const FailingWrite failing(name.string().c_str());
-    const Ran r = studio(args("fail"));
-    CHECK(r.code == 3);
-    CHECK(r.says("studio.io.output"));
-    CHECK(r.says(name.string() + " could not be written"));
-    for (const auto& e : fs::recursive_directory_iterator(d)) CHECK(e.path().filename() != name || e.path().string().find("fail") == std::string::npos);
-    CHECK(noLeftovers(d));
     return 0;
 }
 
@@ -416,10 +430,10 @@ int audibilityPlan(const fs::path& d) {
 }  // namespace
 
 MG_TEST_MAIN_ARGS(checked_writes_check, int argc, char** argv) {
-    // <repository> <part>: three tests run the parts side by side, because one test took up to 294 s of its 300 s on the CI machines.
+    // <repository> <part>: five tests run the parts side by side, because one test took up to 294 s of its 300 s on the CI machines.
     if (argc != 3) return 2;
     const std::string part = argv[2];
-    if (part != "commands" && part != "fixtures" && part != "audibility") return 2;
+    if (part != "commands" && part != "fixtures" && part != "fixtures-noted" && part != "manifest" && part != "audibility") return 2;
     const mgtest::ScopedTempDir tmp("mg4760_");
     CHECK(tmp.ok());
     int failed = 0;  // every writer of the part runs, so that a plant shows all the cases it turns red
@@ -429,7 +443,9 @@ MG_TEST_MAIN_ARGS(checked_writes_check, int argc, char** argv) {
         failed += provenance(tmp.path() / "provenance");
         failed += picks(tmp.path() / "picks");
     }
-    if (part == "fixtures") failed += theoryFixtures(tmp.path() / "theory", argv[1]);
+    if (part == "fixtures") failed += theoryFixtures(tmp.path() / "theory");
+    if (part == "fixtures-noted") failed += theoryFixturesNoted(tmp.path() / "theory");
+    if (part == "manifest") failed += theoryManifest(tmp.path() / "theory", argv[1]);
     if (part == "audibility") failed += audibilityPlan(tmp.path() / "audibility");
     if (failed == 0) std::printf("checked_writes_check: OK\n");
     return failed == 0 ? 0 : 1;

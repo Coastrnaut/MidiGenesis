@@ -3274,8 +3274,11 @@ target_link_libraries(checked_writes_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(checked_writes_check)
 add_test(NAME core.checked_writes COMMAND mg_core_tests checked_writes_check "${PROJECT_SOURCE_DIR}" commands)
 add_test(NAME core.checked_writes_fixtures COMMAND mg_core_tests checked_writes_check "${PROJECT_SOURCE_DIR}" fixtures)
+add_test(NAME core.checked_writes_fixtures_noted COMMAND mg_core_tests checked_writes_check "${PROJECT_SOURCE_DIR}" fixtures-noted)
+add_test(NAME core.checked_writes_manifest COMMAND mg_core_tests checked_writes_check "${PROJECT_SOURCE_DIR}" manifest)
 add_test(NAME core.checked_writes_audibility COMMAND mg_core_tests checked_writes_check "${PROJECT_SOURCE_DIR}" audibility)
-set_tests_properties(core.checked_writes core.checked_writes_fixtures core.checked_writes_audibility PROPERTIES
+set_tests_properties(core.checked_writes core.checked_writes_fixtures core.checked_writes_fixtures_noted core.checked_writes_manifest
+    core.checked_writes_audibility PROPERTIES
     PASS_REGULAR_EXPRESSION "checked_writes_check: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests factory_record_check core/test_factory_record.cpp)
 target_link_libraries(factory_record_check PRIVATE mg_core)
