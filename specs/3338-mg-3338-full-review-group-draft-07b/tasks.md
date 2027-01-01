@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Plant fixtures in tests/fixtures/r6/album-reuse (README entry): three songs A, B, C where C repeats A's lead bars 1-4 at bars 17-20, B holds an unmarked copy of A's bars 9-12, and C2 (variant) repeats it at bars 21-24 instead
+- [ ] T001 Plant fixtures in tests/r6/autonomy/album_duplicates/fixtures (all songs declare 4-bar sections; one copy has none): three songs A, B, C where C repeats A's lead bars 1-4 at bars 17-20, B holds an unmarked copy of A's bars 9-12, and C2 (variant) repeats it at bars 21-24 instead
 
 ## Phase 2: Foundational
 
@@ -17,7 +17,7 @@
 ## Phase 3: User Story 1 - mark a flagged pair (P1)
 
 - [ ] T003 [US1] New src/cli/studio/studio_album_reprise.cpp (`addAlbumRepriseCommand` in src/cli/studio/studio_core.h, parity row in tests/cli/studio/parity/parity-map.json): list; `--mark --from T:PART:A-B --to T:PART:A-B [--note] --base TOKEN`; `--unmark N --base TOKEN`; writes through `ws::AlbumService::commit` (stale base and assistant refusals unchanged)
-- [ ] T004 [US1] In src/analysis/album/album_duplicates.cpp and include/midigenesis/analysis/album_duplicates.h, `albumDuplicates(songs, motifs, marks = {})`: per mark statuses honoured / unused / stale; covered span flags (both spans on the mark's parts and inside its bars) move to the mark; whole-song flags only by the Edge Case rule; `albumDuplicatesJson` adds `reprise_marks` only when marks are given
+- [ ] T004 [US1] In src/analysis/album/album_duplicates.cpp and include/midigenesis/analysis/album_duplicates.h, `albumDuplicates(songs, motifs, marks = {})`: per mark statuses honoured / unused / stale; flags no longer raised without the passages move to the mark; too_short and not_covering as in FR-006; whole-song flags only by the Edge Case rule; `albumDuplicatesJson` adds `reprise_marks` only when marks are given
 - [ ] T005 [US1] Pass `al.repriseMarks` in src/cli/studio/studio_album_duplicates.cpp
 - [ ] T006 [US1] tests/r6/autonomy/album_duplicates/album_reprise.cmake: mark A-C, pair A-C clear with mark honoured, A-B still flagged; unmark, A-C flagged again; list mode read-only; stale base exit 7; 17th mark refused; a mark on an unflagged pair is `unused`; after removing
   track C from the album the mark is `stale` and the album stays valid; the song files' bytes are unchanged by every

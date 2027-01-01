@@ -45,6 +45,7 @@ export.lanes	yes	base64	the MIDI file holds names of the song
 export.midi	yes	files/*/name	track names
 export.musicxml	yes	xml	names of the song
 generator.apply	yes	dropped_notes/*/track	section and track names
+generator.preview	yes	families/*/tracks/*	section and track names
 generator.arpeggio	no	-	notes and engine names
 generator.bass	no	-	notes and engine names
 generator.chords	no	-	notes and engine names

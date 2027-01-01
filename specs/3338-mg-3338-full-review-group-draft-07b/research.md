@@ -14,6 +14,6 @@
 - Alternatives: trust the mark (rejected: AC-2); only the masking test (a mark over a whole song would always pass).
 
 ## R3 Span boundaries
-- Decision: guard spans are sections (or 8-bar spans); a span flag is covered only when both flagged spans lie inside
-  the marked bars.
+- Decision (corrected 2027-01-01, research's reading ZAA): guard spans are sections (or 8-bar spans), so a flagged span may
+  be longer than the marked passage. A flag is covered when it is no longer raised once the passages' notes are out.
 - Rationale: the guard's spans are its unit of evidence; a narrower mark cannot clear a wider flag.

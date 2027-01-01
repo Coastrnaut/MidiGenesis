@@ -10,7 +10,7 @@ constexpr auto kTools = std::to_array<std::string_view>({  // sorted
     "candidate.create", "chart.analyze", "chart.check", "chart.export_midi", "chart.extract", "chart.format_preview",
     "chart.from_score", "chart.identity_check", "chart.import_midi", "chart.morph", "chart.patch", "chart.write", "edit.apply",
     "edit.compare", "edit.preview", "evaluate.adherence", "evaluate.critique_support", "evaluate.diagnose", "evaluate.gate", "evaluate.metrics",
-    "evolve.mutate", "evolve.recombine", "evolve.search", "export.lanes", "export.midi", "export.musicxml", "generator.apply",
+    "evolve.mutate", "evolve.recombine", "evolve.search", "export.lanes", "export.midi", "export.musicxml", "generator.apply", "generator.preview",
     "harmony.apply", "melody.apply_motif", "melody.harmonize", "memory.check", "mgl.compile_candidate", "mgl.format", "mgl.lint",
     "mgl.registers", "mgl.validate", "plan.replay", "rhythm.apply", "score.form", "score.harmony", "score.motifs", "score.notes", "score.screen", "score.sections",
     "score.summary", "song.compose_draft", "song.export", "song.history", "song.info", "song.merge", "song.promote", "song.read",

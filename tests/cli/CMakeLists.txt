@@ -2836,6 +2836,13 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake")
     set_tests_properties(cli.r6_album_duplicates PROPERTIES PASS_REGULAR_EXPRESSION "r6_album_duplicates: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3338: `studio album reprise` and the marks that `studio album duplicates` checks against the notes.
+    add_test(NAME cli.album_reprise_marks
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_reprise"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates/album_reprise.cmake")
+    set_tests_properties(cli.album_reprise_marks PROPERTIES PASS_REGULAR_EXPRESSION "album_reprise: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2704: `studio album duplicates --controls` (default output unchanged, controls section, read-only, rerun).
     add_test(NAME cli.album_dup_controls
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>"
