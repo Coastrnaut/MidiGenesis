@@ -208,3 +208,71 @@ those at or above the theme track's entry energy, so that three statements remai
   route (`themeBelowEntryEnergy = true`). Measured with the new route, its `longform.theme_recurrence` would go from 0.5
   to 0.333 and about 25 other metric values would move slightly.
 - No lock-r2 or Music folder is touched.
+
+## Goldens and pins changed after the gate-2 join (T015, written 2026-12-31)
+
+Read from the diffs of the MG-3844 commits after fef55f1646; nothing was run. Hashes are the first 16 digits of the SHA-256;
+the named files hold them in full. The earlier versions of the census and library files stay in the repository.
+
+### d08c6b7c28: censuses
+
+tests/fixtures/x1_census: old in hashes_v2.tsv, new in hashes_v3.tsv. 21 of 132 outputs change (`generate`, brief and seed).
+
+| Brief, seed | Old | New |
+|---|---|---|
+| B04, 1 | c3011cef61d15967 | 555df2872b869720 |
+| B04, 2 | d4e0686356cea18a | 591d99c11aa0be7d |
+| B04, 3 | 2937521137c93dc0 | 9773d9ff423dacd7 |
+| B05, 1 | ca330f95a7491882 | 54bcbcdbd5332b6e |
+| B05, 2 | 53784015ab8aeff9 | b89e90d4df522469 |
+| B05, 3 | 7c0a3261615b1ba4 | eb2e61c1dc088532 |
+| B07, 1 | 66cbabed8103bb42 | 529894a4429e977b |
+| B07, 2 | 4ec671edec070830 | aa705f11f7edf9bd |
+| B07, 3 | 9a80a661f9f2f712 | c09ba42b1e40e8b1 |
+| B10, 1 | 4d698cb88be30e47 | 4510fb429daed77e |
+| B10, 2 | 2acc6c0ff06cfd8e | fb03b51f4db4a1d5 |
+| B10, 3 | 4b8dc204e4fe432f | b162583c18fbade3 |
+| B12, 1 | cb907ae59a0e1459 | d9c6cd54724146f0 |
+| B12, 2 | 7b7ecfa25ccf775c | 478d99954067fc69 |
+| B12, 3 | fe883c5ec959da06 | 6818ae94188f7ce5 |
+| B19, 1 | 22d5385924f0a270 | e3d54486cdf4dd0b |
+| B19, 2 | 1e609746e592e1d8 | 6f4a32a1165f6bdd |
+| B19, 3 | c5c5716b744d9518 | 0a5c3da9c69a82db |
+| B24, 1 | ca3fbe072ee39c95 | fb4788a24b45dcc1 |
+| B24, 2 | cccd6d785708f209 | c9c3317dbfe19cdf |
+| B24, 3 | 3fe32b7a514fa67e | e9d23c534594b457 |
+
+tests/fixtures/x8_census: old in contour_wave_v1.tsv, new in contour_wave_v2.tsv. 6 of 9 outputs change.
+
+| Preset, seed | Old | New |
+|---|---|---|
+| progressive_trance, 1 | 2c163fb67bb3c4db | 819755fa158f6156 |
+| progressive_trance, 2 | 115dd5b182c6b341 | 5ddaa9463696b3c2 |
+| progressive_trance, 3 | e23dbca3191ec906 | 9e61a2b7dd4bb070 |
+| ambient, 1 | 723403bdb477c78b | b072c5094a32bf1f |
+| ambient, 2 | 8b9e6bd39bc1b3e1 | 9fab2ed7c3495bf2 |
+| ambient, 3 | 22ca62bafba85af1 | b179f76c995cf732 |
+
+### The other commits
+
+| Commit | Golden or pin | Old | New |
+|---|---|---|---|
+| 26c7172e37 | tests/fixtures/regression: library_v6.txt, now library_v7.txt; gen.synthwave_short midi_sha256 | c9416f7fd85e67da | da9b3fd11774b304 |
+| same | gen.synthwave_short notes | 1037 | 1031 |
+| same | evo.evolve_small best_midi_sha256 | b899306bf0e99157 | 1301a0e1f661162d |
+| same | evo.evolve_small best_score | 0.652061856 | 0.659803922 |
+| 6bfef70223 | compose_route_check.cpp, journey song, 948 and 942 lead notes (new pin pair, both kept) | 58b4b84fb023b5a4 | 621b47bea0c49d90 |
+| 435f93c435 | tests/journeys/r6/goldens/cli.txt and mcp.txt: promote envelope and content hash | 0977027fa6bb82d2 | bae5f3ba25409171 |
+| same | promote score hash | 4c6ceea7589a4533 | ea9b7f2d7009cdb6 |
+| d4af551c24 | musicxml_fidelity_check.cpp (both kept) | 77f53ff827e417b8 | 391e17fbfa31bb0b |
+| same | rhythm_guide_check.cpp, techno, 1 (both kept, as in the next three rows) | d8ddcb2d7a0325bb | f3a62a14f383ffdb |
+| same | techno, 7 | 105c8668d12efcb4 | 1b960dd22f2c6ea5 |
+| same | progressive_trance, 1 | ec6225cd8d59440a | c4fb82931b420afe |
+| same | progressive_trance, 7 | c50e980fb64e0d0b | 7ef1957ee7788f8f |
+| 9d9f64f4f9 | r6_studio_analyze_composite.cmake: the --all report by the earlier rule (`_pin_all`; before, it held the new song's report) | 096a9c0e91b6588e | ef8983b51a25ff13 |
+| same | the --all report of the new song (`_pin_all_new_rule_windows`, Windows only; the value `_pin_all` had) | none | 096a9c0e91b6588e |
+| same | the file analyze_composite_all_report.json (SHA-256 of the file) | c99443ea4f2dc747 | 51eaceb4dfacef30 |
+
+The journeys' promote hashes in the table further up (2cf7cf4ac06a3b17 and 84b9a139139a0b31) had already been replaced before
+the join by c9c5aafa9d (MG-4159 and MG-4120), so the old values here are that commit's. Commits 2d85f483fe and 4945ab88c6
+change no pinned value.

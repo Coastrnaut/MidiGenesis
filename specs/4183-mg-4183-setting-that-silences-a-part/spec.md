@@ -22,7 +22,10 @@ last onsets of a short cell. `mgl validate` says nothing either.
 - Q: What exact text does the note carry? → A: "track T in section S: DENSITY 0 leaves it without notes" on every surface;
   the compile-only cases add the count: "track T in section S: DENSITY d leaves it without notes (the engine wrote N)"; for ENERGY "ARRANGE ENERGY e leaves it
   without notes"; hint "raise DENSITY, or MUTE the track in this section if it is meant to rest". The path is the track's, the
-  line the track's line.
+  line the track's line. For ARRANGE ENERGY the hint reads "give the section ENERGY 0.5 or more, or MUTE the track in this
+  section if it is meant to rest" (research, 2026-12-25).
+- Q: What if a PATCH adds notes to the track in that section? → A: the part is not named, since it is not silent (research,
+  2026-12-25).
 - Q: Should the note be a warning or a note? → A: a note (severity "note"), like `mgl.compile.density_strong_beats`, so no
   exit code and no `--strict` style refusal changes (AC-2).
 - Q: When validate and compile both see a DENSITY 0 cell, is it named twice in a compile? → A: once: compile's own check names
@@ -97,7 +100,7 @@ the same before and after.
   cell whose DENSITY is 0, the one case known without running an engine. Compile reports such a cell once.
 - **FR-003**: The note's severity is "note": no exit code, no note of the song, no MIDI byte and no metric value changes.
 - **FR-004**: A cell that is muted, not played in the section, rested by the ENERGY entry rule or not driven by an engine MUST NOT
-  be named. Under a DENSITY above 0 or the ARRANGE ENERGY thinning, a cell whose engine wrote no note MUST NOT be named either. A
+  be named, nor one where a PATCH adds a NOTE to the track in that section. Under a DENSITY above 0 or the ARRANGE ENERGY thinning, a cell whose engine wrote no note MUST NOT be named either. A
   DENSITY 0 cell is named by FR-002 whatever its engine writes, since that setting alone leaves it without notes, and compile and
   validate name it alike.
 - **FR-005**: The MCP tool and the studio show the note through the existing shared check, unchanged in shape.
