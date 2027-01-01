@@ -298,12 +298,14 @@ private slots:
                                     "SECTION B 4 BARS { TYPE CHORUS }\\nHARMONY main { G | Em | C | D }\\n"
                                     "TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER C2..C3 }\\n"
                                     "TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C5 }\\n";
-            const std::string text = R"js({"schema": "mg.auto.album_brief/1", "album": {"schema": "mg.album/1", "title": "Two", "concept": "made up",
-                "bible": {"motifs": [], "harmonic_signature": "", "palette": [], "tempo_band": {"min": 60, "max": 180}, "keys": ["G major"]},
-                "arc_template": "classic-v1", "margin": 0.05, "tracks": [
-                {"id": "t1", "title": "First", "key": "G major", "tempo": 120, "energy": 0.5},
-                {"id": "t2", "title": "Second", "key": "G major", "tempo": 120, "energy": 0.5}]}, "plans": {"t1": ")js" +
-                                     one + R"js(", "t2": ")js" + one + R"js("}})js";
+            // Ordinary strings: moc miscounts the braces of raw strings here and then finds no test class.
+            const std::string text =
+                "{\"schema\": \"mg.auto.album_brief/1\", \"album\": {\"schema\": \"mg.album/1\", \"title\": \"Two\", \"concept\": \"made up\",\n"
+                "                \"bible\": {\"motifs\": [], \"harmonic_signature\": \"\", \"palette\": [], \"tempo_band\": {\"min\": 60, \"max\": 180}, \"keys\": [\"G major\"]},\n"
+                "                \"arc_template\": \"classic-v1\", \"margin\": 0.05, \"tracks\": [\n"
+                "                {\"id\": \"t1\", \"title\": \"First\", \"key\": \"G major\", \"tempo\": 120, \"energy\": 0.5},\n"
+                "                {\"id\": \"t2\", \"title\": \"Second\", \"key\": \"G major\", \"tempo\": 120, \"energy\": 0.5}]}, \"plans\": {\"t1\": \"" +
+                one + "\", \"t2\": \"" + one + "\"}}";
             QFile f(brief);
             QVERIFY(f.open(QIODevice::WriteOnly) && f.write(QByteArray::fromStdString(text)) == qint64(text.size()));
         }
