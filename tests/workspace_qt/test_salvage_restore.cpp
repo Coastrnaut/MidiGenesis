@@ -510,7 +510,9 @@ private slots:
             const std::string two = s.add(scoreWith(61)), three = s.add(scoreWith(62));
             QVERIFY(s.svc->createBranch("idea", BranchKind::Alternative, two, Actor::user()).ok());
             const std::string idea = s.add(scoreWith(70), ChangeKind::ManualEdit, "idea");
-            const std::vector<std::string> wantMain{s.hash(two), s.hash(three)}, wantIdea{s.hash(idea)};
+            // MG-1641 FR-004: only a damaged fork point moves a branch; here the fork point (two) is intact, so the idea line runs
+            // through the copy of two as in the damaged song (compare branchWithoutIntactAncestor, where two is lost and idea starts empty).
+            const std::vector<std::string> wantMain{s.hash(two), s.hash(three)}, wantIdea{s.hash(two), s.hash(idea)};
             const QString v = QString::fromStdString(three), record = QStringLiteral("kind = 'revision.committed' AND subject = '%1'").arg(v);
             const QStringList how = which == EventTime      ? QStringList{QStringLiteral("UPDATE events SET created_at = 'not a time of day at' WHERE ") + record}
                                     : which == EventId      ? QStringList{QStringLiteral("UPDATE events SET id = 'evt_damaged' WHERE kind = 'branch.created'")}
