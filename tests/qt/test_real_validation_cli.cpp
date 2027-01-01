@@ -971,7 +971,7 @@ void TestRealValidationCli::aRefusedAnswerIsNeverSentAgain() {
         QCOMPARE(result["generation"]["provider_calls"].asInt(), std::int64_t(sent.size()));
         std::size_t attempted = 0;
         for (const auto& w : result["window_outcomes"].asArray())
-            if (w["attempt_state"].asString() == "attempted") ++attempted;
+            if (w["attempt_state"].asString() == "attempted" && !w["nothing_planned"].asBool()) ++attempted;  // MG-3020 R6: a resting track is counted apart
         QVERIFY2(attempted == sent.size(), result["window_outcomes"].dump().c_str());
         // 2. the restart, now with the right model, and once more over the lines of an older program
         QByteArray text = readAll(cp);
