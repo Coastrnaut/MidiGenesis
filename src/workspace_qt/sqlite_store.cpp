@@ -2982,6 +2982,7 @@ StoreOpener sqliteStoreOpener() {
     return [](const std::string& path, bool readOnly) -> Result<std::unique_ptr<WorkspaceStore>> {
         SqliteOptions o;
         o.readOnly = readOnly;
+        o.leaveFolderAsItIs = readOnly;  // ruling 619: a read leaves the song folder as it is (MG-2278 way, when no writer is active)
         auto s = SqliteWorkspaceStore::open(path, o);
         if (!s.ok()) return s.error();
         return std::unique_ptr<WorkspaceStore>(std::move(s).take());

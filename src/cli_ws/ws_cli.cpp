@@ -280,6 +280,7 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> openReadOnly(const std::string& di
         return R::fail("ws.cli.not_workspace", "'" + dir + "' holds no song workspace; nothing was created (use create for a new one)");
     SqliteOptions o;
     o.readOnly = true;
+    o.leaveFolderAsItIs = true;  // ruling 619: a command that only reads writes nothing in the song folder (MG-2278 way)
     if (readOnlyOpenHookForTest()) readOnlyOpenHookForTest()(o);
     auto s = openSongFile(dbPathOf(dir), o);
     if (!s.ok()) {
