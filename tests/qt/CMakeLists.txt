@@ -1342,6 +1342,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME gui.arrangement_additions COMMAND mg_studio_tests test_arrangement_additions)
     set_tests_properties(gui.arrangement_additions PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2559 (R8-286 AC-1): after Retry the keyboard is back in the editor and the status line names what is edited (offscreen).
+    add_test(NAME backlog.r8_286.ac01 COMMAND mg_studio_tests test_ai_connection_wiring returnsToTheRollAfterRetry)
+    set_tests_properties(backlog.r8_286.ac01 PROPERTIES TIMEOUT 300 RESOURCE_LOCK qt-offscreen ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2211 (CAP-0570 AC-1): Alt+Left and Alt+Right go back and forward through the piano-roll views.
     add_test(NAME backlog.cap_0570.ac01_back_forward_view_history COMMAND mg_studio_tests test_view_history)
     set_tests_properties(backlog.cap_0570.ac01_back_forward_view_history PROPERTIES TIMEOUT 300 ENVIRONMENT

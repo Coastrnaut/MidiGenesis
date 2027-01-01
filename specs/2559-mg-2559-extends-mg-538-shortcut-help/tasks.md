@@ -10,6 +10,11 @@
 - PF-2: focus left on the hidden Retry (skip the `setFocus` call in `apply`).
 - PF-3: the line shown even after the person moved focus away (skip the `focusWidget() == returnTo_` test).
 
+**Corrected 2027-01-01** (research note QTI): the return is done by src/gui/ai_connection_wiring.cpp (it knows the editors), which the
+indicator asks with `retryLeavesFocus` just before Retry hides; T002 to T006 are met in that form. The test reaches Retry with Tab key
+presses from the roll, never with setFocus, and with a pointer click. T010 to T014 name the same work as T002 to T009. PF-1 to PF-3 are
+not run (decision 494, no risk area).
+
 ## Phase 1: Setup
 
 - [ ] T001 Read src/gui/connection_status_indicator.h/.cpp (Retry 24-30, apply 40-57, retry 72-76), src/gui/ai_connection_wiring.h/.cpp (constructor 21-46, runCheck 120-136), src/gui/studio_shell.h:188 (layeredRoll), src/gui/pianoroll_raster.h:122 (modeText) and tests/gui/test_ai_connection_wiring.cpp (opts 27-38, retryRunsOneCheckOfTheSameProvider 115-147)

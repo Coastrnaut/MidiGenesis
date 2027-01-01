@@ -89,6 +89,7 @@ void ConnectionStatusIndicator::announceCliRoute(const QString& cliVersion, cons
 
 bool ConnectionStatusIndicator::retry() {
     const auto t = machine_.retryRequested();
+    if (t.changed && retry_->hasFocus()) emit retryLeavesFocus();
     apply(t);
     return t.changed;
 }

@@ -17,7 +17,10 @@
 #include "mainwindow.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/qt/midi_devices.h"
+#include "midigenesis/core/score.h"
 #include "midigenesis/qt/provider_factory.h"
+#include "pianoroll_raster.h"
+#include "studio_shell.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -62,6 +65,7 @@ private slots:
     void realSendsFeedTheStatus();
     void retryRunsOneCheckOfTheSameProvider();
     void aiSettingsButtonOpensThePage();  // MG-591
+    void returnsToTheRollAfterRetry();  // MG-2559
 };
 
 void TestAiConnectionWiring::statusBarShowsOfflineAtStart() {
@@ -170,6 +174,144 @@ void TestAiConnectionWiring::aiSettingsButtonOpensThePage() {
     QCOMPARE(page->objectName(), QString("aiSettingsPage"));
     QTRY_COMPARE(detects.load(), 1);  // opening the page is the request to look (AiSettingsOpened)
     QVERIFY(wiring->openAiSettings() == page);  // one page per window
+}
+
+// MG-2559 (R8-286 AC-1): after Retry the keyboard is back in the editor the person came from and the status line says what is
+// edited there. Retry is reached with the Tab key, as a person does, and once with a click. The checks are scripted (mock).
+void TestAiConnectionWiring::returnsToTheRollAfterRetry() {
+    QTemporaryDir dir;
+    MainWindow w(opts(dir));
+    auto* wiring = w.findChild<AiConnectionWiring*>("aiConnectionWiring");
+    QVERIFY(wiring);
+    Composition song;
+    Track bass;
+    bass.id = song.allocateId();
+    bass.name = "Bass";
+    for (int n = 0; n < 4; ++n) bass.notes.push_back({song.allocateId(), Tick(n) * 480, 400, 40 + n, 90});
+    song.tracks.push_back(bass);
+    w.document()->setComposition(song, "test");
+    w.resize(1400, 900);
+    w.show();
+    w.studioShell()->showPage("edit");
+    w.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&w));
+    LayeredRollWidget* roll = w.studioShell()->layeredRoll();
+    QVERIFY(roll && roll->isVisible());
+    QToolButton* retry = wiring->indicator()->retryButton();
+
+    std::atomic<bool> ok{true}, go{true};
+    wiring->setLocalChecker([&] {
+        while (!go) QThread::msleep(5);
+        AiConnectionWiring::CheckResult r;
+        r.ok = ok;
+        r.model = "mock-model";
+        if (!ok) r.failure = makeFailure(FailureKind::Network, "net.unreachable", "scripted");
+        return r;
+    });
+    const auto fail = [&](ProviderKind kind) {
+        qt::ChainOutcome o;
+        o.kind = kind;
+        o.model = "mock-model";
+        wiring->apply(o);
+        o.finished = true;
+        o.failure = makeFailure(FailureKind::Network, "net.unreachable", "scripted");
+        wiring->apply(o);
+    };
+    const auto tabToRetry = [&] {
+        for (int i = 0; i < 400 && !retry->hasFocus(); ++i) QTest::keyClick(QApplication::focusWidget(), Qt::Key_Tab);
+        return retry->hasFocus();
+    };
+    const auto lines = [&] {
+        const auto& h = w.alertCenter()->history();
+        return std::count_if(h.begin(), h.end(), [](const auto& a) { return a.text.startsWith("Back to editing: "); });
+    };
+    const auto status = [&] { return w.statusBar()->currentMessage(); };
+    const QString back = "Back to editing: " + roll->modeText();
+
+    fail(ProviderKind::LocalCompatible);
+    roll->setFocus();
+    QTest::keyClick(roll, Qt::Key_Right);
+    const auto before = toJson(w.document()->comp()).dump();
+    const QString revision = w.document()->revisionToken(), selection = roll->selectionText();
+
+    // Connected.
+    QVERIFY2(tabToRetry(), qPrintable(QApplication::focusWidget()->objectName()));
+    QTest::keyClick(retry, Qt::Key_Space);
+    QCOMPARE(QApplication::focusWidget(), roll);
+    QTRY_VERIFY2(status().endsWith(back), qPrintable(status()));
+    QVERIFY2(status().startsWith("AI connected"), qPrintable(status()));
+    QVERIFY(retry->isHidden());
+    QCOMPARE(lines(), 1);
+
+    // Failed again: the whole failure text comes first and keeps its urgent announcement.
+    fail(ProviderKind::LocalCompatible);
+    ok = false;
+    QVERIFY(tabToRetry());
+    QTest::keyClick(retry, Qt::Key_Space);
+    QCOMPARE(QApplication::focusWidget(), roll);
+    QTRY_COMPARE(lines(), 2);
+    QVERIFY(!retry->isHidden());
+    const auto& history = w.alertCenter()->history();
+    QCOMPARE(history[history.size() - 2].level, AlertLevel::Assertive);
+    QCOMPARE(history.back().level, AlertLevel::Polite);
+    QCOMPARE(status(), history[history.size() - 2].text + " " + back);
+
+    // With the pointer.
+    QTest::mouseClick(retry, Qt::LeftButton);
+    QCOMPARE(QApplication::focusWidget(), roll);
+    QTRY_COMPARE(lines(), 3);
+
+    // The person moves on while the check runs: the focus stays there and no line comes.
+    go = false;
+    QVERIFY(tabToRetry());
+    QTest::keyClick(retry, Qt::Key_Space);
+    w.trackPanel()->setFocus();
+    go = true;
+    QTRY_VERIFY(!retry->isHidden());
+    QVERIFY(w.trackPanel()->hasFocus());
+    QCOMPARE(lines(), 3);
+
+    // From the track panel: back there, named by its accessible name.
+    QTest::mouseClick(retry, Qt::LeftButton);
+    QVERIFY(w.trackPanel()->hasFocus());
+    QTRY_COMPARE(lines(), 4);
+    QVERIFY2(status().endsWith("Back to editing: " + w.trackPanel()->accessibleName()), qPrintable(status()));
+
+    // A newer message stays; the line is only announced.
+    roll->setFocus();
+    go = false;
+    QTest::mouseClick(retry, Qt::LeftButton);
+    w.statusBar()->showMessage("Song saved.");
+    go = true;
+    QTRY_COMPARE(lines(), 5);
+    QCOMPARE(status(), QString("Song saved."));
+
+    // The editor is hidden while the check runs: no line, and the focus is not on a hidden control.
+    go = false;
+    QTest::mouseClick(retry, Qt::LeftButton);
+    roll->hide();
+    go = true;
+    QTRY_VERIFY(!retry->isHidden());
+    QCOMPARE(lines(), 5);
+    QVERIFY(!QApplication::focusWidget() || QApplication::focusWidget()->isVisible());
+    roll->show();
+
+    // A provider without a check: the line comes at once.
+    wiring->setClaudeChecker({});
+    wiring->setClaudeCheckerSource({});
+    fail(ProviderKind::Claude);
+    roll->setFocus();
+    const int checks = wiring->checksStarted();
+    QTest::mouseClick(retry, Qt::LeftButton);
+    QCOMPARE(QApplication::focusWidget(), roll);
+    QCOMPARE(lines(), 6);
+    QVERIFY2(status().endsWith(back), qPrintable(status()));
+    QCOMPARE(wiring->checksStarted(), checks);
+
+    // Nothing was edited.
+    QCOMPARE(toJson(w.document()->comp()).dump(), before);
+    QCOMPARE(w.document()->revisionToken(), revision);
+    QCOMPARE(roll->selectionText(), selection);
 }
 
 MG_QTEST_MAIN(test_ai_connection_wiring, TestAiConnectionWiring)

@@ -61,14 +61,14 @@ void announce(QWidget* source, AlertLevel level, const QString& text) {
 AlertCenter::AlertCenter(QWidget* source, std::function<void(const QString&)> showStatus, QObject* parent)
     : QObject(parent), source_(source), show_(std::move(showStatus)) {}
 
-bool AlertCenter::post(AlertKind kind, AlertLevel level, const QString& text) {
+bool AlertCenter::post(AlertKind kind, AlertLevel level, const QString& text, bool show) {
     QString& last = last_[int(kind)];
     if (kind == AlertKind::AiChange || kind == AlertKind::Edit) last.clear();  // MG-2430/MG-2522: every outcome is announced
     if (text.isEmpty() || text == last) return false;
     last = text;
     history_.push_back({kind, level, text, QDateTime::currentDateTime()});
     while (history_.size() > kAlertHistory) history_.pop_front();
-    if (show_) show_(text);  // visible status text; never focus, never a window
+    if (show && show_) show_(text);  // visible status text; never focus, never a window
     if (source_) announce(source_, level, text);
     return true;
 }

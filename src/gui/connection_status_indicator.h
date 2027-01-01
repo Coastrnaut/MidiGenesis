@@ -51,6 +51,7 @@ public slots:
 signals:
     void retryRequested(int providerKind);  // the host checks the SAME provider; never a resend
     void statusChanged();
+    void retryLeavesFocus();  // MG-2559: a started retry is about to hide the Retry button that has the keyboard focus
 
 private:
     void apply(const mg::ai::ConnectionTransition& t);

@@ -54,7 +54,8 @@ class AlertCenter : public QObject {
 public:
     AlertCenter(QWidget* source, std::function<void(const QString&)> showStatus, QObject* parent = nullptr);
     // Returns false when the alert repeated the previous alert of its kind (nothing shown or announced).
-    bool post(AlertKind kind, AlertLevel level, const QString& text);
+    // `show` false: kept and announced, the status line stays as it is (MG-2559).
+    bool post(AlertKind kind, AlertLevel level, const QString& text, bool show = true);
     const std::deque<Alert>& history() const { return history_; }
 
     // Save badge transitions: Failed (from any other state) -> assertive; Saved after Failed -> polite.
