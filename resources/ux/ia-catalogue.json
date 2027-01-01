@@ -3646,7 +3646,10 @@
    "keys": "Alt+F, V",
    "help": "Make a new song from the versions of a damaged song that can still be read.",
    "moved_by": "MG-586",
-   "covers": [],
+   "covers": [
+    "dialog:QFileDialog:Folder of the damaged song or backup",
+    "dialog:QMessageBox:Salvage restore"
+   ],
    "reachable_today": true
   },
   {
@@ -3676,7 +3679,9 @@
    "keys": "Alt+F, L",
    "help": "Show again what was saved and what was lost when this song was made by a salvage restore.",
    "moved_by": "MG-600",
-   "covers": [],
+   "covers": [
+    "dialog:QMessageBox:Salvage report"
+   ],
    "reachable_today": true
   },
   {
@@ -4084,7 +4089,9 @@
    "keys": "Alt+E, P",
    "help": "Make a candidate you compared part of the song, as one new version.",
    "moved_by": "MG-600",
-   "covers": [],
+   "covers": [
+    "dialog:PromoteDialog"
+   ],
    "reachable_today": true
   },
   {
@@ -4426,7 +4433,8 @@
    "help": "Compose with every setting: genre, key, tempo, instruments, seed, and planning with a model you set up.",
    "moved_by": "MG-592",
    "covers": [
-    "dialog:QMessageBox:Compose with Claude"
+    "dialog:QMessageBox:Compose with Claude",
+    "dialog:QMessageBox:Model on this computer"
    ],
    "reachable_today": true
   },

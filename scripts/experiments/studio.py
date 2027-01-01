@@ -968,8 +968,8 @@ class api:
         return client.call("branch create", *words, **given(locals()))
 
     @staticmethod
-    def branch_diff(client, *words, branch: str = None, from_: str = None, notes: bool = None, to: str = None,
-                    **host) -> Result:
+    def branch_diff(client, *words, branch: str = None, from_: str = None, notes: bool = None, request_bars: str = None,
+                    request_tracks: str = None, to: str = None, **host) -> Result:
         return client.call("branch diff", *words, **given(locals()))
 
     @staticmethod
@@ -1179,9 +1179,10 @@ class api:
     @staticmethod
     def export(client, *words, ai_provenance: bool = None, articulations: str = None, branch: str = None,
                chord_symbols: bool = None, clips: str = None, exclude_muted: bool = None, export_report: bool = None,
-               format: str = None, licence: str = None, no_program_changes: bool = None,
+               features: str = None, format: str = None, licence: str = None, no_program_changes: bool = None,
                originality_screen: bool = None, out: str = None, overwrite: bool = None, phrase: str = None,
-               revision: str = None, song_marks: bool = None, **host) -> Result:
+               record_reference_set: bool = None, references: str = None, revision: str = None, song_marks: bool = None,
+               tracks: str = None, **host) -> Result:
         return client.call("export", *words, **given(locals()))
 
     @staticmethod
@@ -1329,8 +1330,8 @@ class api:
 
     @staticmethod
     def listen_unblind(client, *words, branch: str = None, key_dir: str = None, locked_sha256: str = None,
-                       of_record: bool = None, overwrite: bool = None, packet_id: str = None, sheet: str = None,
-                       **host) -> Result:
+                       of_record: bool = None, overwrite: bool = None, packet_id: str = None, save_as: str = None,
+                       sheet: str = None, **host) -> Result:
         return client.call("listen unblind", *words, **given(locals()))
 
     @staticmethod
@@ -1427,13 +1428,13 @@ class api:
 
     @staticmethod
     def part_alternatives(client, *words, context: bool = None, context_section: str = None, end_bar: str = None,
-                          engine: str = None, n: str = None, start_bar: str = None, track: str = None,
-                          **host) -> Result:
+                          engine: str = None, motif: bool = None, n: str = None, register_high: str = None,
+                          register_low: str = None, start_bar: str = None, track: str = None, **host) -> Result:
         return client.call("part alternatives", *words, **given(locals()))
 
     @staticmethod
-    def plan_apply(client, *words, branch: str = None, guard_pad_bass: bool = None, mgl: str = None,
-                   plan_audit_id: str = None, replace: bool = None, **host) -> Result:
+    def plan_apply(client, *words, branch: str = None, guard_pad_bass: bool = None, made_from: str = None,
+                   mgl: str = None, plan_audit_id: str = None, replace: bool = None, **host) -> Result:
         return client.call("plan apply", *words, **given(locals()))
 
     @staticmethod
@@ -1478,7 +1479,7 @@ class api:
         return client.call("private remove", *words, **given(locals()))
 
     @staticmethod
-    def private_settle(client, *words, branch: str = None, **host) -> Result:
+    def private_settle(client, *words, branch: str = None, open_to_ai: bool = None, **host) -> Result:
         return client.call("private settle", *words, **given(locals()))
 
     @staticmethod
@@ -1623,10 +1624,10 @@ class api:
         return client.call("song completeness", *words, **given(locals()))
 
     @staticmethod
-    def song_create(client, *words, abandon_uncertain: bool = None, accept_plan_value: list = None,
-                    approve: bool = None, attempts: int = None, branch: str = None, brief: str = None,
-                    fallback: str = None, guard_pad_bass: bool = None, lane: str = None, layers: int = None,
-                    model: str = None, out: str = None, out_dir: str = None, overwrite: bool = None,
+    def song_create(client, *words, abandon_stored_plan: str = None, abandon_uncertain: bool = None,
+                    accept_plan_value: list = None, approve: bool = None, attempts: int = None, branch: str = None,
+                    brief: str = None, fallback: str = None, guard_pad_bass: bool = None, lane: str = None,
+                    layers: int = None, model: str = None, out: str = None, out_dir: str = None, overwrite: bool = None,
                     plan_out: str = None, plan_prompt: int = None, provider: str = None, resume: bool = None,
                     session: str = None, tuning: str = None, until: str = None, **host) -> Result:
         return client.call("song create", *words, **given(locals()))
