@@ -8,8 +8,8 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 164 | none 110, studio 54 |
-| legacy | 134 | legacy 108, planned 5, studio 21 |
+| ia | 168 | none 114, studio 54 |
+| legacy | 141 | legacy 115, planned 5, studio 21 |
 | mcp | 103 | mcp 80, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
 
@@ -29,6 +29,7 @@ None.
 | action:actionBackupNow | action | Back up now | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | action:actionBackupStatus | action | Backup status | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | action:actionCandidateDecisions | action | Candidate decisions | studio | proposals accept |
+| action:actionCliKeptReplies | action | Claude Code replies | none | lists the answer files of the studio's opt-in Claude Code route; headless runs have no such route, and the files are plain text at the place named in docs/guides/privacy-security.md |
 | action:actionCommandPalette | action | Command palette | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionCompose | action | Compose (all options) | studio | song create |
 | action:actionComposeWithAi | action | Compose with AI | studio | song create |
@@ -85,6 +86,8 @@ None.
 | action:actionRetrySave | action | Retry save | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | action:actionReturnToStart | action | Return to start | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionRollSoundCues | action | Piano roll sound cues | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
+| action:actionSalvageReport | action | Salvage report | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
+| action:actionSalvageSong | action | Salvage damaged song | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | action:actionSave | action | Save | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | action:actionSaveLayout | action | Save layout | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionSaveRecoveryCopy | action | Save recovery copy | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
@@ -106,6 +109,7 @@ None.
 | action:actionUseComposedSong | action | Use the composed song | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | action:actionViewBack | action | Previous view | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionViewForward | action | Next view | none | visual, layout, theme or navigation action of the window; no musical state to script |
+| dialog:CliKeptRepliesDialog | dialog | Claude Code replies | none | lists the answer files of the studio's opt-in Claude Code route; headless runs have no such route, and the files are plain text at the place named in docs/guides/privacy-security.md |
 | dialog:CliSendPreviewDialog | dialog | Send to Claude Code (subscription) | none | the send preview of the studio's opt-in Claude Code (subscription) route; headless runs have no Claude Code route, and proof-d record reads the route's records |
 | dialog:CommandPalette | dialog | Command palette | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | dialog:CompositionWizard | dialog | New composition | studio | song create |
@@ -269,6 +273,8 @@ None.
 | midigenesis | mgl revision | legacy | MGL file tool of the legacy CLI; the studio plan commands cover lint, diff and apply |
 | midigenesis | mgl validate | studio | plan lint |
 | midigenesis | midi-export | studio | export |
+| midigenesis | nollm generate | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
+| midigenesis | nollm run | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
 | midigenesis | occurrences join | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | occurrences list | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | occurrences lock | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
@@ -277,6 +283,11 @@ None.
 | midigenesis | pipeline | studio | run |
 | midigenesis | presets | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
 | midigenesis | preview | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | recipes compose | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | recipes list | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
+| midigenesis | recipes show | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
+| midigenesis | recipes status | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
+| midigenesis | recipes validate | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
 | midigenesis | render | planned | MG-3783 |
 | midigenesis | replies | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
 | midigenesis | reproduce | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
