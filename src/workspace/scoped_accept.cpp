@@ -171,6 +171,11 @@ ScopedEditReport acceptFromSetReported(WorkspaceService& service, edit::Proposal
                         [&] { return acceptFromSet(service, set, id, branch, caller); });
 }
 
+ScopedEditReport reportScopedAttempt(WorkspaceService& service, const edit::ScopedProposal& proposal, std::string_view branch,
+                                     const std::function<Result<CommitResult>()>& attempt) {
+    return reportAround(service, branch, &proposal, attempt);
+}
+
 Json scopedEditReportJson(const ScopedEditReport& r) {
     Json j = Json::object();
     j["schema"] = Json("mg.ws.scoped_edit_report/1");

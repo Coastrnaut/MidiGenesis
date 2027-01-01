@@ -29,6 +29,15 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 
+# ---- MG-2376: studio analyze form-review --open-end (the form specialist's `open` device) on the real executable ----
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.mg2376_open_end
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2376_open_end"
+                -P "${_r7g4_dir}/open_end_cli.cmake")
+    set_tests_properties(cli.mg2376_open_end PROPERTIES PASS_REGULAR_EXPRESSION "mg2376_open_end_cli: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+
 # ---- MG-923: studio lab attributes ----
 mg_test_program(mg_core_tests r7_lab_attributes_check "${_r7g4_dir}/lab_attributes_check.cpp")
 target_link_libraries(r7_lab_attributes_check PRIVATE mg_core)

@@ -4,6 +4,7 @@
 // tracks, [begin, end)). A moved head is refused with ws.service.stale (the message offers regenerating on the current
 // version), a change outside the scope with ws.service.out_of_scope; nothing is retried, rebased or merged.
 // Qt-free. Contract: specs/1059-mg-1059-scoped-regeneration-locks-crossing-notes/contracts/regen-scope.md.
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -58,6 +59,11 @@ ScopedEditReport acceptScopedProposalReported(WorkspaceService& service, const e
                                               std::string_view branch, const Actor& caller);
 ScopedEditReport acceptFromSetReported(WorkspaceService& service, edit::ProposalSet& set, edit::ProposalId id,
                                        std::string_view branch, const Actor& caller);
+// MG-3022 FR-005: the same report around one commit attempt of `proposal` that the caller makes itself (the studio's
+// develop-idea panel commits through its DocumentBridge, with its own label and waiting-edit rules). Reads the head of
+// `branch` right before and right after `attempt`; stores nothing and never retries.
+ScopedEditReport reportScopedAttempt(WorkspaceService& service, const edit::ScopedProposal& proposal, std::string_view branch,
+                                     const std::function<Result<CommitResult>()>& attempt);
 // Schema "mg.ws.scoped_edit_report/1".
 Json scopedEditReportJson(const ScopedEditReport& report);
 

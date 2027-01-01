@@ -64,6 +64,15 @@ public:
     void setIncludeChords(bool on);
     bool previewSelected();  // MG-508: true when a preview was computed (safe or not)
     bool acceptPreviewed();  // MG-508
+    // MG-3359: the current selection of the selected candidate joins the combination (at most orch::kMaxCombinedParts);
+    // previewCombination shows the result of all parts on the active branch (overlaps named), acceptCombination stores
+    // exactly that preview as one version. Nothing is saved before the accept.
+    bool addPart();
+    bool previewCombination();
+    bool acceptCombination();
+    void clearCombination();
+    int combinationSize() const { return static_cast<int>(parts_.size()); }
+    bool combinationSafe() const { return combined_ && combined_->safe(); }
     bool rejectSelected();   // MG-509
     bool restoreSelected();  // MG-509
     void setReason(const QString& reason);
@@ -87,6 +96,7 @@ private:
     void suggestExportName();
     void showOptions(const ws::RevisionId& candidate);
     bool selectedRejected() const;
+    orch::AcceptanceSelection currentSelection() const;
 
     ws::WorkspaceService* song_;
     std::vector<ws::CandidateVersion> candidates_;
@@ -103,6 +113,12 @@ private:
     std::function<QString()> beforeWrite_;
     std::function<ws::DocumentBridge*()> bridge_;
     std::optional<orch::SelectivePreview> preview_;
+    std::vector<orch::AcceptancePart> parts_;  // MG-3359
+    std::optional<orch::CombinedPreview> combined_;
+    QPushButton* addPart_ = nullptr;
+    QPushButton* previewCombined_ = nullptr;
+    QPushButton* acceptCombined_ = nullptr;
+    QPushButton* clearParts_ = nullptr;
     QLineEdit* reason_ = nullptr;
     QPushButton* reject_ = nullptr;
     QPushButton* restore_ = nullptr;
