@@ -3,21 +3,13 @@
 
 #include <fstream>
 #include <system_error>
-#include <thread>
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 
 namespace mg {
 
-bool waitForLock(platform::NamedProcessLock& lock, std::chrono::milliseconds limit) {
-    const auto end = std::chrono::steady_clock::now() + limit;
-    while (!lock.acquire(false)) {
-        if (lock.createFailed() || std::chrono::steady_clock::now() >= end) return false;
-        std::this_thread::sleep_for(std::chrono::milliseconds(5));
-    }
-    return true;
-}
+bool waitForLock(platform::NamedProcessLock& lock, std::chrono::milliseconds limit) { return lock.acquireWithin(limit); }
 
 std::string recordLockName(const std::filesystem::path& file) {
     std::error_code ec;
