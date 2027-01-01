@@ -11709,13 +11709,18 @@ Output schema (`result`):
       "type": "array"
     },
     "region_locks_not_checked": {
-      "description": "MG-3017: the number of region locks of the older version, or null when they can't be read"
+      "description": "MG-3017: the number of region locks of the older version, or null when they can't be read",
+      "type": "integer"
     },
     "request": {
       "description": "MG-3017, only with --request-tracks or --request-bars; bars null when only tracks were named",
       "properties": {
         "bars": {
-          "description": "[FROM, TO], or null when only tracks were named"
+          "description": "[FROM, TO], or null when only tracks were named",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
         },
         "changed_inside": {
           "type": "integer"
