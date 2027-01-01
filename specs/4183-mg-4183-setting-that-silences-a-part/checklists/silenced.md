@@ -8,37 +8,37 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all settings that can silence an engine cell listed, with which surfaces can name each? [Completeness, Spec §FR-001, §FR-002]
-- [ ] CHK002 Is the full text of the note (message, hint, path, line) specified for each setting? [Completeness, Spec §Clarifications]
-- [ ] CHK003 Are all rest cases that must not be named listed? [Completeness, Spec §FR-004]
+- [x] CHK001 Are all settings that can silence an engine cell listed, with which surfaces can name each? [Completeness, Spec §FR-001, §FR-002]
+- [x] CHK002 Is the full text of the note (message, hint, path, line) specified for each setting? [Completeness, Spec §Clarifications]
+- [x] CHK003 Are all rest cases that must not be named listed? [Completeness, Spec §FR-004]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "part" defined (track in a section, not the whole track)? [Clarity, Spec §Assumptions]
-- [ ] CHK005 Is "the engine wrote notes" defined at the moment it is counted (after the cut to the section, before thinning)? [Clarity, Spec §FR-001]
-- [ ] CHK006 Is the severity stated, with why it leaves the exit code as today? [Clarity, Spec §FR-003]
+- [x] CHK004 Is "part" defined (track in a section, not the whole track)? [Clarity, Spec §Assumptions]
+- [x] CHK005 Is "the engine wrote notes" defined at the moment it is counted (after the cut to the section, before thinning)? [Clarity, Spec §FR-001]
+- [x] CHK006 Is the severity stated, with why it leaves the exit code as today? [Clarity, Spec §FR-003]
 
 ## Requirement Consistency
 
-- [ ] CHK007 Do FR-001 and FR-002 agree on one note per cell when both surfaces see a DENSITY 0 cell? [Consistency, Spec §Clarifications]
-- [ ] CHK008 Are the rest cases of US3 and FR-004 the same list? [Consistency, Spec §US3, §FR-004]
+- [x] CHK007 Do FR-001 and FR-002 agree on one note per cell when both surfaces see a DENSITY 0 cell? [Consistency, Spec §Clarifications]
+- [x] CHK008 Are the rest cases of US3 and FR-004 the same list? [Consistency, Spec §US3, §FR-004]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Is "MIDI bytes unchanged" tied to a reference that does not come from the changed build? [Measurability, Spec §SC-002]
-- [ ] CHK010 Is the planted fault for AC-1 named with what it does? [Measurability, Spec §US1 scenario 4]
+- [x] CHK009 Is "MIDI bytes unchanged" tied to a reference that does not come from the changed build? [Measurability, Spec §SC-002]
+- [x] CHK010 Is the planted fault for AC-1 named with what it does? [Measurability, Spec §US1 scenario 4]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK011 Are THEME, PHRASE and anchor cells covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK012 Is a DENSITY above 0 that still keeps no note covered for both surfaces? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Are drums and percussion covered? [Coverage, Spec §Edge Cases]
+- [x] CHK011 Are THEME, PHRASE and anchor cells covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK012 Is a DENSITY above 0 that still keeps no note covered for both surfaces? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 Are drums and percussion covered? [Coverage, Spec §Edge Cases]
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK014 Are the registry, census and catalog of diagnostic codes named as what changes beside the note? [Dependency, Plan]
-- [ ] CHK015 Is the limit "no change to the song sheet or the AI prompt" stated? [Assumption, Spec §Assumptions]
-- [ ] CHK016 Is it stated that the MCP tool and the studio need no change of shape? [Consistency, Spec §FR-005]
+- [x] CHK014 Are the registry, census and catalog of diagnostic codes named as what changes beside the note? [Dependency, Plan]
+- [x] CHK015 Is the limit "no change to the song sheet or the AI prompt" stated? [Assumption, Spec §Assumptions]
+- [x] CHK016 Is it stated that the MCP tool and the studio need no change of shape? [Consistency, Spec §FR-005]
 
 ## Notes
 
