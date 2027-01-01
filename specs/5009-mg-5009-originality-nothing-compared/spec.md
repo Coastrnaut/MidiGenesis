@@ -129,7 +129,7 @@ report and the evidence program each take over the new result. None of them turn
   `song_no_pitched_notes`, `reference_no_pitched_notes`, `song_too_short`, `reference_too_short`, `no_common_rule`.
   When only chosen bars or tracks were screened, the sentences say "the chosen part of the song" instead of "the song". The reason words stay.
 - **FR-006**: The window, the command and the assistant tool MUST show or give the new results and the list. The published
-  list of possible results MUST name all five. The sentence that describes the assistant tool `score.screen` isn't changed here: the owner decides it, and it joins
+  list of possible results MUST name all five. The sentence that describes the assistant tool `score.screen` names them too: the owner approved it (decision 505, T36), and it joins
   together with this feature and MG-4007. The exported file is the same report.
   The command ends with the same exit code (0) for all five results.
 - **FR-007**: The comparison of detectors MUST give "unknown" with a reason for a screen that ended `not_compared`, and no score.
@@ -178,7 +178,7 @@ Three places in passed tests expect "clear" for a pair that could not be compare
   - minimum for Top line and Every voice: "7 notes, or 6 notes over 8 beats"; for All tracks together, for the song "8 notes with 3 different pitches", for
     the reference "8 notes over 8 beats with 3 different pitches"
   - with chosen bars or tracks: "the chosen part of the song" in place of "the song"
-- Not in this feature: the description of the assistant tool `score.screen` still says "and outcome hit or clear". The new sentence waits for the owner.
+- The description of the assistant tool `score.screen` is worded in MG-4007 and approved by the owner (decision 505, T36).
 
 ## Success Criteria *(mandatory)*
 
@@ -224,5 +224,5 @@ Three places in passed tests expect "clear" for a pair that could not be compare
 - Showing a full copy below the minimum of All tracks together as a "short match" belongs to MG-4008, the mode for more routes to MG-4007, the
   time grid to MG-4009, albums to MG-4006. The album report itself calls a pair "clear" when nothing in it could be compared; this
   stays until MG-4006.
-- This feature joins only together with the owner's sentence for `score.screen` and MG-4007.
+- This feature joins only together with MG-4007 and the approved sentence for `score.screen`.
 - The reference guard's own pass rule isn't changed: it asks only whether an alarm fired. Its record shows the new word.

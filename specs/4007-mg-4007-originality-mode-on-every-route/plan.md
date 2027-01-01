@@ -23,7 +23,7 @@ the reference. The bundle options get a mode, and the window fills it from the p
 - Honest measurement: every report names its mode, and the error numbers keep their note. Pass.
 - Compatible interface: both fields are optional. Pass.
 - V: every requirement has a planted fault. Pass.
-- Wording read by an AI waits for the owner. Pass: the tool's sentence isn't changed.
+- Wording read by an AI needs the owner's yes. Pass: approved (decision 505, T36).
 
 ## Project Structure
 
