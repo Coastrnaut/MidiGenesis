@@ -3,6 +3,20 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "evidence-listing-denied-mg4089",
+      "programs": [
+        "denied.cmake"
+      ],
+      "reason": "MG-4089, MG-5003. Every wrong check, also the one that the folder is really closed to this account, adds its text to the list of failures and prints a FAIL line, which the test refuses by itself; a list that is not empty ends the script with message(FATAL_ERROR) (non-zero exit) before the OK line, which is its last line."
+    },
+    {
+      "id": "evidence-e32-not-compared-mg5009",
+      "programs": [
+        "mg_evidence_e32_not_compared_tests.exe"
+      ],
+      "reason": "MG-5009. Every wrong check prints a FAIL: line, which the test refuses by itself, and adds to the failure count; a count above 0 makes main return 1 before the OK line, which is the last output of the program."
+    },
+    {
       "id": "theory-cadence-v2-mg2710",
       "programs": [
         "theory_mg2710_cli.cmake"
