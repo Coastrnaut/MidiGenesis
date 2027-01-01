@@ -256,6 +256,8 @@ private slots:
                 } else if (auto* list = qobject_cast<QInputDialog*>(open)) {
                     list->setTextValue(list->comboBoxItems().last());
                     list->accept();
+                } else if (open && open->objectName() == QStringLiteral("promoteDialog")) {  // MG-5379: how to promote is its own window
+                    if (auto* stage = open->findChild<QAbstractButton*>(QStringLiteral("promoteIntoBranch"))) stage->click();
                 }
             });
             answers.start();
