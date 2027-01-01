@@ -118,23 +118,20 @@ SongList readList(const fs::path& file) {
 std::vector<std::string> filesUnder(const fs::path& folder, const fs::path& root, const fs::path& realRoot, const fs::path& list,
                                     int& skipped) {
     std::vector<std::string> files;
-    std::error_code ec;
-    if (!fs::is_directory(folder, ec)) return files;
-    std::set<fs::path> folders{realRoot, realPlace(folder, "the folder of the songs", realRoot)};
-    for (auto it = fs::recursive_directory_iterator(folder, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
-        if (hasSealedName(pathToUtf8(it->path().filename()))) {
+    const auto nameOf = [&](const fs::path& p) { return pathToUtf8(p.lexically_relative(root)); };
+    const auto leaveOut = [&](const std::string& rel) {
+        const fs::path entry = folder / pathFromUtf8(rel);
+        if (hasSealedName(pathToUtf8(entry.filename()))) {
             ++skipped;
-            it.disable_recursion_pending();
-            continue;
+            return true;
         }
-        const std::string name = pathToUtf8(it->path().lexically_relative(root));
-        const fs::path place = realPlace(it->path(), name, realRoot);
-        std::error_code other;  // a file that cannot be looked at must not end the walk
-        if (it->is_directory(other) && !folders.insert(place).second) it.disable_recursion_pending();  // a link back
-        if (!it->is_regular_file(other) || fs::equivalent(it->path(), list, other)) continue;
-        files.push_back(name);
-    }
-    if (ec) throw EvidenceError(kExitIo, "evidence.io.list", "cannot list every file of " + pathToUtf8(folder));
+        realPlace(entry, nameOf(entry), realRoot);  // a link that leads out is refused
+        return false;
+    };
+    std::error_code ec;
+    if (fs::exists(folder, ec)) realPlace(folder, "the folder of the songs", realRoot);
+    for (const auto& e : listAll(folder, leaveOut))  // MG-5003: a fault in a folder is refused by name, never a shorter list
+        if (std::error_code other; e.regular && !fs::equivalent(e.path, list, other)) files.push_back(nameOf(e.path));
     std::sort(files.begin(), files.end());
     return files;
 }

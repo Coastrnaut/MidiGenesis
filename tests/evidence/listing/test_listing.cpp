@@ -175,6 +175,16 @@ void twoLists(const fs::path& tmp) {
         check(readBytes(m.file).value_or("").find(m.holds) != std::string::npos, m.name + ": written without a fault");
         fs::remove_all(out, ec);
     }
+    // Ruling 644c: the files that a list of songs does not name are listed whole, or the check is refused.
+    put(d / "SHA256SUMS", sha256("one") + "  a.txt\n");
+    const auto verify = [&] { run(kit::rec::recordCommands(), "kit verify", {{"index", pathToUtf8(d / "SHA256SUMS")}, {"root", pathToUtf8(d)}}); };
+    const Refused whole = refusal(verify);
+    check(whole.exit == kExitValidation && whole.text.find("unlisted sub/deep/c.txt") != std::string::npos, "kit verify: names the unlisted files" + whole.shown());
+    for (const auto& [at, folder] : std::map<std::string, std::string>{{"c.txt", "sub/deep"}, {"z.txt", "twice"}}) {
+        const Fault fault(at);
+        const Refused r = refusal(verify);
+        check(r.names("evidence.io.list", folder), "kit verify: a fault at " + at + " is refused by name" + r.shown());
+    }
 }
 
 void bundle(const fs::path& tmp) {

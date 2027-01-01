@@ -35,7 +35,7 @@ macro(ev)
 endmacro()
 
 set(run "${WORK}/run")
-foreach(p "${run}/E-02" "${WORK}/scan/operator/shut")  # a stopped run may have left them locked
+foreach(p "${run}/E-02" "${WORK}/scan/operator/shut" "${WORK}/songs/shut")  # a stopped run may have left them locked
     if(EXISTS "${p}")
         unlock("${p}")
     endif()
@@ -79,6 +79,18 @@ lock("${WORK}/scan/operator/shut")
 ev(ne6-operator-scan --run "${WORK}/scan" --console "${WORK}/console.txt" --fields "${WORK}/fields.txt")
 unlock("${WORK}/scan/operator/shut")
 check("the scan of an operator session does not say 0 hits (${rc} ${all})" "${rc}" STREQUAL "7" AND all MATCHES "shut" AND NOT all MATCHES "0 hits")
+
+# Ruling 644c: the files that a list of songs does not name.
+file(WRITE "${WORK}/songs/one.txt" "one\n")
+file(WRITE "${WORK}/songs/shut/stray.txt" "stray\n")
+file(SHA256 "${WORK}/songs/one.txt" one)
+file(WRITE "${WORK}/songs/SHA256SUMS" "${one}  one.txt\n")
+ev(kit verify --index "${WORK}/songs/SHA256SUMS" --root "${WORK}/songs")
+check("the stray file is named while its folder is readable (${rc} ${all})" "${rc}" STREQUAL "5" AND all MATCHES "unlisted shut/stray.txt")
+lock("${WORK}/songs/shut")
+ev(kit verify --index "${WORK}/songs/SHA256SUMS" --root "${WORK}/songs")
+unlock("${WORK}/songs/shut")
+check("a folder that can't be listed is named, not passed over (${rc} ${all})" "${rc}" STREQUAL "3" AND all MATCHES "evidence.io.list" AND all MATCHES "shut")
 
 if(failures)
     message(FATAL_ERROR "listing_denied: FAILED: ${failures}")
