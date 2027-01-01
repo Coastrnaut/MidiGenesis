@@ -94,7 +94,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "menu:View/Panel areas", "menu:View/Go", "action:actionNew", "action:actionNewSong", "action:actionOpen",
         "action:actionSave", "action:actionExportAssistant", "action:actionExportProductionMidi", "action:actionExportPlannedMidi",
         "action:actionExportBundle", "action:actionBackupNow", "action:actionBackupNamed",
-        "action:actionRestoreBackup", "action:actionExportArchive", "action:actionImportArchive", "action:actionImportMidi",
+        "action:actionRestoreBackup", "action:actionSalvageSong", "action:actionSalvageReport", "action:actionExportArchive", "action:actionImportArchive", "action:actionImportMidi",
         "action:actionBackupStatus", "action:actionQuit", "action:actionUndo", "action:actionRedo",
         "action:actionRetrySave", "action:actionSaveRecoveryCopy", "action:actionSwitchBranch",
         "action:actionRestoreVersion", "action:actionMergeFromBranch", "action:actionPromoteCandidate",

@@ -112,6 +112,7 @@ const std::vector<Action>& actions() {
         {"review.history.backupNow", "history", "Back up now", 'B', K::Command, "actionBackupNow", "", "action:actionBackupNow"},
         {"review.history.backupNamed", "history", "Create named backup...", 'N', K::Command, "actionBackupNamed", "", "action:actionBackupNamed"},
         {"review.history.backupStatus", "history", "Backup status...", 'S', K::Command, "actionBackupStatus", "", "action:actionBackupStatus"},
+        {"review.history.salvageReport", "history", "Salvage report...", 'L', K::Command, "actionSalvageReport", "", "action:actionSalvageReport"},  // as File > Salvage Report...
     };
     return a;
 }
