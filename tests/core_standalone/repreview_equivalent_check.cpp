@@ -90,7 +90,9 @@ int run(Path path) {
         CHECK(events(store) == before);
         const InboxItem* it = itemOf(inbox, original);
         CHECK(it && it->stale && it->equivalentHead);
-        CHECK(it->text().find("The song is back to the version this was prepared on") != std::string::npos);
+        // Ruling 644a: nothing in the program calls repreviewEquivalent yet, so the row says what happens today.
+        CHECK(it->text().find("approving it is refused") != std::string::npos);
+        CHECK(it->text().find("carried onto") == std::string::npos);
     }
     const std::size_t beforePreview = events(store);
     auto pv = actions.repreviewEquivalent();
