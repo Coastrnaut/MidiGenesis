@@ -119524,13 +119524,46 @@
       "spec_path": "specs/1355-mg-1355-privacy-provider-lab-tool-studio-lab-system-guard",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor system; artifact lab tool (studio lab); class privacy-provider-consent-spend; drafted by research. Source CAP-0069; source units: R-IDEA-11323. Nearest: -. Start: owner-start",
       "acceptance": "AC-1: fuzz propose_change app path: safety rate covers the in-app and MCP routes. Test backlog.cap_0069.ac01_fuzz_propose_change_app_path [fail: in-app path bypasses argument validation]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "766eb9cfae009327e5f4e2b5f031ed32be2a9c82",
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2027-01-01T17:03:02+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T103402Z/configure.log",
+          "log_sha256": "671029ec23eb914c028f58cba2b209a2c3217e767ae34bbf74dea932bbad155b",
+          "kind": "native-windows",
+          "run_id": "20270101T103402Z",
+          "tests": "^(backlog\\.cap_0069\\.(ac01_fuzz_propose_change_app_path|sc004_propose_fuzz_offline)|cli\\.lab_propose_fuzz)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T103402Z/build-release.log",
+          "log_sha256": "fadf5c059c76784b574d5b43ab076ac37f0517b669a97f5fabf22e4f5c1e6a61",
+          "kind": "native-windows",
+          "run_id": "20270101T103402Z",
+          "tests": "^(backlog\\.cap_0069\\.(ac01_fuzz_propose_change_app_path|sc004_propose_fuzz_offline)|cli\\.lab_propose_fuzz)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T103402Z/test-product.log",
+          "log_sha256": "9fe69dd618183eb4f02855aba2e1dfd2d80f99b22ff246d8f1529a8545a59f69",
+          "kind": "native-windows",
+          "run_id": "20270101T103402Z",
+          "tests": "^(backlog\\.cap_0069\\.(ac01_fuzz_propose_change_app_path|sc004_propose_fuzz_offline)|cli\\.lab_propose_fuzz)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20270101T103402Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -173169,13 +173202,46 @@
       "spec_path": "specs/2689-mg-2689-extends-mg-724-machine-readable-mgl-text-grammar-generated-f",
       "scope": "Rule-8 addition to the passed MG-724 (a change to a passed feature gets a new id). Class rule-8. Source R8-416; source units: R-IDEA-32021; R-IDEA-40244; R-IDEA-7369. Start: owner-start",
       "acceptance": "AC-1: AC1-AC3: grammar fuzz, formatter idempotence, registry with locators and fix hints, machine fixes, versioning corpus, LLM taxonomy, agent mgl commands, MCP grammar tool, model reference completeness (residual after MG-724) | AC-2: Production row-count check exists; independent complete keyword census still needs explicit link. [covered eng-e1-remainder-receipts:154] | AC-3: Grammar, notes-only invariance and AST/SMF roundtrip are separate component assertions.; AC-2..AC-4 owned by other MGs [covered codex-wave-027:10]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "766eb9cfae009327e5f4e2b5f031ed32be2a9c82",
       "started_utc": null,
-      "updated_utc": "2026-12-26T07:32:26+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2027-01-01T17:04:49+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T103402Z/configure.log",
+          "log_sha256": "671029ec23eb914c028f58cba2b209a2c3217e767ae34bbf74dea932bbad155b",
+          "kind": "native-windows",
+          "run_id": "20270101T103402Z",
+          "tests": "^(mgl\\.(model_reference_statements|served_guide_examples_lint_clean)|test_mgl_schema|core\\.(plan_prompt_version_pinned|r6_mgl_grammar_conformance)|governance\\.r6_mgl_grammar_fresh)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T103402Z/build-release.log",
+          "log_sha256": "fadf5c059c76784b574d5b43ab076ac37f0517b669a97f5fabf22e4f5c1e6a61",
+          "kind": "native-windows",
+          "run_id": "20270101T103402Z",
+          "tests": "^(mgl\\.(model_reference_statements|served_guide_examples_lint_clean)|test_mgl_schema|core\\.(plan_prompt_version_pinned|r6_mgl_grammar_conformance)|governance\\.r6_mgl_grammar_fresh)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T103402Z/test-product.log",
+          "log_sha256": "9fe69dd618183eb4f02855aba2e1dfd2d80f99b22ff246d8f1529a8545a59f69",
+          "kind": "native-windows",
+          "run_id": "20270101T103402Z",
+          "tests": "^(mgl\\.(model_reference_statements|served_guide_examples_lint_clean)|test_mgl_schema|core\\.(plan_prompt_version_pinned|r6_mgl_grammar_conformance)|governance\\.r6_mgl_grammar_fresh)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20270101T103402Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -253529,13 +253595,46 @@
       "spec_path": "specs/4649-mg-4649-role-loop-time-and-store",
       "scope": "The role tool loop never checks the role time budget before the next turn (role.cpp:103), keeps a late answer and keeps sending (MG-611 FR-008/SC-005); the worker store's open failure falls back to memory silently (durable_role_loops.cpp:74-78) while composer_session.cpp:560 says 'durably' (FR-009)",
       "acceptance": "AC-1: a turn over the time budget is not sent [planted]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "766eb9cfae009327e5f4e2b5f031ed32be2a9c82",
       "started_utc": null,
-      "updated_utc": "2026-12-28T23:49:28+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2027-01-01T16:58:09+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T103402Z/configure.log",
+          "log_sha256": "671029ec23eb914c028f58cba2b209a2c3217e767ae34bbf74dea932bbad155b",
+          "kind": "native-windows",
+          "run_id": "20270101T103402Z",
+          "tests": "^(backlog\\.mg_4649\\.[a-z_]+|test_mg4649_loop_time|core\\.r6_role_late_answer_kept)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T103402Z/build-release.log",
+          "log_sha256": "fadf5c059c76784b574d5b43ab076ac37f0517b669a97f5fabf22e4f5c1e6a61",
+          "kind": "native-windows",
+          "run_id": "20270101T103402Z",
+          "tests": "^(backlog\\.mg_4649\\.[a-z_]+|test_mg4649_loop_time|core\\.r6_role_late_answer_kept)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T103402Z/test-product.log",
+          "log_sha256": "9fe69dd618183eb4f02855aba2e1dfd2d80f99b22ff246d8f1529a8545a59f69",
+          "kind": "native-windows",
+          "run_id": "20270101T103402Z",
+          "tests": "^(backlog\\.mg_4649\\.[a-z_]+|test_mg4649_loop_time|core\\.r6_role_late_answer_kept)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20270101T103402Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -277665,7 +277764,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2027-01-01T16:41:59+00:00",
+  "updated_utc": "2027-01-01T17:07:00+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
