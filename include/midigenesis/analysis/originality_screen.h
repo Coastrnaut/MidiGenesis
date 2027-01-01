@@ -56,7 +56,15 @@ struct ScreenSource {
     // report gives the sha256 of the screened notes; without an approver it says so.
     std::string version = {};
     std::string approvedBy = {};
+    // MG-4009: ticks per quarter note of `lines`, 1..32767 (else error screen.ppq). Without it the grid of `score` counts, and without
+    // a score 480 is assumed. Beside a score it must be the score's own. The report names it as `ppq` with `ppq_source`: stated, assumed,
+    // or song. notesGiven: the notes came as a list, so a score built from them is not named as the source.
+    std::optional<int> ppq = {};
+    bool notesGiven = false;
 };
+
+// MG-4009: the grid that counts for this source (see ScreenSource::ppq).
+int screenReferencePpq(const ScreenSource& s);
 
 // MG-1241: screen mode. top (default) = the MG-669 top-line screen unchanged; all_voice = also the MG-743 interval
 // and contour representations over every MG-687 voice line of candidate and reference, one entry per representation.
@@ -107,11 +115,19 @@ inline constexpr std::size_t kMaxScreenTracks = 32;  // MG-2304
 // The lines the screen compares: the top line of every pitched track, in track order (tracks without notes skipped).
 std::vector<ScreenLine> screenLinesOf(const Composition& c);
 
+// The outcome of a report, one of five (MG-5009, contract: specs/5009-mg-5009-originality-nothing-compared/contracts/outcomes.md):
+//   hit               a rule of the mode found a shared passage
+//   clear             no hit, and every reference was compared
+//   not_all_compared  no hit, and at least one reference could not be compared
+//   not_compared      references were given and none could be compared
+//   not_screened      no reference, or no screened note starts in the chosen bars
+// A reference is compared when a rule of the mode fits a line on both sides. The others stand in `left_out` [{source, reason, text}],
+// in the given order; without any the key is absent.
+//
 // The report (schema kScreenSchema). `callerThreshold`: false = the default 0.35, status "uncalibrated"; true = a
-// value given by the caller, status "caller_set". Outcome "hit" (max overlap >= threshold), "clear", or "not_screened"
-// (no sources). Errors: screen.threshold (not in (0, 1]), screen.sources (more than 64), screen.label (empty, longer
+// value given by the caller, status "caller_set". Errors: screen.threshold (not in (0, 1]), screen.sources (more than 64), screen.label (empty, longer
 // than 128 bytes or duplicate), screen.provenance (not original/approved:..., from the engine corpus rule),
-// screen.reference_record (MG-3807: a version or approver that is not one line of at most 128 bytes). Every report
+// screen.ppq (MG-4009), screen.reference_record (MG-3807: a version or approver that is not one line of at most 128 bytes). Every report
 // names the measured error rates of its mode (originality_error_rates.h).
 Result<Json> originalityScreenJson(const Composition& candidate, const std::vector<ScreenSource>& sources,
                                    double threshold = kScreenDefaultThreshold, bool callerThreshold = false);

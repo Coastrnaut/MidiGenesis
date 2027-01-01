@@ -9,6 +9,11 @@
 // replays the old call() rule over those recorded calls (exclusions in call order), rebuilds the pair records from the
 // guard reports and computes `grade` exactly: folds, calibration, cross-fit, primary (cluster_mean_t against 0.8, limit
 // p, sign-test fallback), t interval, Wilson rates, McNemar, AUC, Wilcoxon, Hodges-Lehmann, MDE, outcome and notes.
+//
+// MG-5009: a recorded run is checked with the version that recorded it and isn't counted again with a later one. This version
+// takes the screen's words not_all_compared, not_compared and not_screened as "not found", and counts under
+// secondary.pairs_not_compared what the guard or the screen could not compare. The registered rules allow no exclusion by a value,
+// so such a pair stays in, with the score 0.0 when the guard has no value.
 #include "canonjson.h"
 #include "e32_guards.h"
 #include "entry.h"
@@ -79,6 +84,21 @@ std::pair<Json, double> tInterval(const std::vector<double>& vals, double level)
     const double h = (lo + hi) / 2 * sd / std::sqrt(n);
     if (!std::isfinite(m - h) || !std::isfinite(m + h)) return {Json(), sd};
     return {Json(mg::JsonArray{Json(m - h), Json(m + h)}), sd};
+}
+
+ScreenWord screenWord(const Json& outcome) {
+    const std::string word = outcome.isString() ? outcome.asString() : "";
+    if (word == "hit" || word == "flagged") return ScreenWord::Found;  // "flagged": the planted records of research.r6_e32
+    if (word == "clear") return ScreenWord::NotFound;
+    if (word == "not_all_compared" || word == "not_compared" || word == "not_screened") return ScreenWord::NotCompared;
+    return ScreenWord::Unknown;
+}
+
+void countNotCompared(Json& secondary, const std::array<std::int64_t, 4>& n) {
+    if (n == std::array<std::int64_t, 4>{}) return;
+    secondary["pairs_not_compared"] =
+        mg::JsonObject{{"guard", mg::JsonObject{{"planted", Json(n[0])}, {"negative", Json(n[1])}}},
+                       {"screen", mg::JsonObject{{"planted", Json(n[2])}, {"negative", Json(n[3])}}}};
 }
 
 }  // namespace e32guards
@@ -160,6 +180,7 @@ struct Pair {
     std::string excludedWhy;
     double score = 0.0;
     std::optional<bool> reference, fingerprint;
+    bool guardCompared = true, screenCompared = true;  // MG-5009
 };
 
 struct FixturePair {
@@ -334,20 +355,28 @@ struct E32 {
             const Json& t = th.count(r) ? get(th[r], "span") : kNull;
             if (truthy(t) && !v.isNull()) rs.push_back(v.asDouble() / t.asDouble());
         }
-        p.score = rs.empty() ? 0.0 : *std::max_element(rs.begin(), rs.end());
         const Json& ref = needObject(pair, "reference", "result.report.pairs[]", reportFile);
-        bool flagged = false;
-        for (const char* k : {"a_vs_b", "b_vs_a"}) {
-            const Json& o = need(needObject(ref, k, "result.report.pairs[].reference", reportFile), "outcome",
-                                 std::string("result.report.pairs[].reference.") + k, reportFile);
-            flagged = flagged || !(o.isString() && o.asString() == "clear");
+        const auto outcomeOf = [&](const char* k) -> const Json& {
+            return need(needObject(ref, k, "result.report.pairs[].reference", reportFile), "outcome",
+                        std::string("result.report.pairs[].reference.") + k, reportFile);
+        };
+        p.reference = false;
+        for (const char* side : {"a_vs_b", "b_vs_a"}) {  // MG-5009: only a hit is a found pair
+            const Json& word = outcomeOf(side);
+            const auto w = e32guards::screenWord(word);
+            if (w == e32guards::ScreenWord::Unknown)
+                throw EvidenceError(kExitValidation, "entry.validation.unknown_outcome",
+                                    "unknown result " + xs::pyStr(word) + " at result.report.pairs[].reference." + side + ".outcome in " + reportFile);
+            if (w == e32guards::ScreenWord::Found) p.reference = true;
+            if (w == e32guards::ScreenWord::NotCompared) p.screenCompared = false;
         }
-        p.reference = flagged;
         const Json& fp = get(pair, "fingerprint");  // optional: never emitted on this build (old None kept)
         if (fp.isObject() && fp.contains("flagged")) {
             if (fp["flagged"].isBool()) p.fingerprint = fp["flagged"].asBool();
             else if (!fp["flagged"].isNull()) p.fingerprint = truthy(fp["flagged"]);
         }
+        p.guardCompared = !rs.empty();
+        p.score = rs.empty() ? 0.0 : *std::max_element(rs.begin(), rs.end());
         p.excluded = false;
         pairs.push_back(p);
     }
@@ -699,6 +728,13 @@ struct E32 {
         secondary["thresholds"] = th;
         secondary["excluded"] = excluded;
         secondary["related_by_construction"] = in.c("RELATED");
+        std::array<std::int64_t, 4> notCompared{};  // MG-5009: guard planted, guard negative, screen planted, screen negative
+        for (const auto* p : live) {
+            const std::size_t negative = p->kind == "positive" ? 0 : 1;
+            if (!p->guardCompared) ++notCompared[negative];
+            if (!p->screenCompared) ++notCompared[2 + negative];
+        }
+        e32guards::countNotCompared(secondary, notCompared);
         if (!kA || !kB) {
             const Json& bad = !kA ? th["A"] : th["B"];
             return notEstimable(bad["reason"].asString(), pairs, secondary);
