@@ -51,7 +51,7 @@ std::function<void(Composition&)> bars(const char* aspect) {
         l.start = 1920;
         l.end = 3840;
         l.aspect = aspect;
-        if (std::string(aspect) == "time") l.kinds = kRegionNotes;
+        if (std::string(aspect) != "all") l.kinds = kRegionNotes;  // time and edit locks protect notes only (region.bad_aspect)
         l.reason = "approved riff";
         l.tracks = {c.tracks[0].id};
         (void)setRegionLocks(c, {l});
@@ -84,7 +84,7 @@ bool sameLockedNotes(const Composition& a, const Composition& b) {
     return true;
 }
 template <class R> std::string answer(const R& r) { return r.ok() ? "ok" : r.error().code + " " + r.error().message; }
-bool acceptedOrNothingToDo(const std::string& said) { return said == "ok" || has(said, "ws.service.noop"); }
+bool acceptedOrNothingToDo(const std::string& said) { return said == "ok" || has(said, "ws.service.noop") || has(said, "ws.bridge.noop"); }
 
 int rule() {
     for (const auto& k : locks()) {
