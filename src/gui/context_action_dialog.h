@@ -39,6 +39,9 @@ struct ContextProviderInfo {
     // MG-5429: the account that the window has named, or the one that got a Yes since; shared with the seam. Empty: not known here.
     std::shared_ptr<AccountInUse> account;
     QString note;         // MG-4844: shown under the route: a chosen Claude Code isn't used for this action
+    // Ruling 620: the route is named from the settings, so whether it is a stand-in is known only once the press has built the
+    // connection; this reads it then (empty: `mock` holds).
+    std::function<bool()> mockNow;
 };
 
 class ContextActionDialog : public QDialog {
@@ -71,7 +74,8 @@ public:
     // MG-4740: stores the edits that are not in the song yet; called before each preview, Create and request.
     void setBeforeRead(std::function<void()> store) { beforeRead_ = std::move(store); }
     // MG-4844: the model that is connected now; asked at Create, so that only the model this window names is asked.
-    void setProviderReader(std::function<ContextProviderInfo()> now) { providerNow_ = std::move(now); }
+    // rebind true: read from the stored settings now; false: what the studio's connection was told (ruling 621).
+    void setProviderReader(std::function<ContextProviderInfo(bool rebind)> now) { providerNow_ = std::move(now); }
     void setRightsRunner(RightsRunner runner) { rightsRunner_ = std::move(runner); }
     void setRightsRecordDir(QString dir) { rightsDir_ = std::move(dir); }
     QPlainTextEdit* wordsBox() const { return words_; }
@@ -120,8 +124,8 @@ private:
     QString storedStatusText(const orch::ContextActionView& view) const;  // MG-4048
     QString providerLabel() const;
     void showProviderName();
-    bool adoptProviderNow();  // MG-4844: names the model that is connected now; true: it is another one
-    bool takeOverNewModel();  // MG-4844: true when another model is connected now; the window then shows it and says so
+    bool adoptProviderNow(bool rebind = true);  // MG-4844: names the model that is connected now; true: it is another one
+    bool takeOverNewModel(bool rebind = true);  // MG-4844: true when another model is connected now; the window then shows it and says so
     QString noProviderLabel() const;   // MG-4165: the route item without a model, with the reason when known
     QString noProviderStatus() const;  // MG-4165: the status line without a model, with the reason when known
     ws::WorkspaceService* song_;
@@ -129,7 +133,7 @@ private:
     orch::ContextActionRequest base_;
     ContextProviderInfo provider_;
     std::function<void()> beforeRead_;
-    std::function<ContextProviderInfo()> providerNow_;  // MG-4844
+    std::function<ContextProviderInfo(bool)> providerNow_;  // MG-4844
     std::optional<orch::ContextActionPreview> preview_;
     RightsRunner rightsRunner_;  // MG-4036
     QString rightsDir_;

@@ -174,7 +174,10 @@ public:
     // Keeps the contextual AI actions' seam and labels current (re-bound on every configuration change).
     void bindContextActions(ContextAiActions* actions);
     // MG-4844: the AI that the stored settings lead to now, for a window that names it before a send. Asks nobody.
+    // Ruling 620: from the stored settings only: no connection, adapter or key lookup before the person presses.
     AiSongFlow::NamedAi namedNow();
+    // Ruling 620: the route that the stored settings name (no provider; the reason when the settings already rule it out).
+    Route describe() const;
 
     // ---- MG-587 key check ----
     AiConnectionWiring::Checker claudeChecker() const;  // MG-590 Retry (configured model must be listed)

@@ -1291,6 +1291,7 @@ bool AiSongFlow::startGeneration() {
         return false;
     }
     (void)rolesGoTo();  // names the AI and its account, if the page hasn't yet
+    if (named_) named_->account.readAtPress();  // ruling 620: named from the settings; its key is read by this press
     const std::string shownAccount = named_ ? named_->account.mark() : std::string();
     if (anotherAi(tr("Start generation"))) return false;  // MG-4844: up to 32 requests go to the AI that the page names, or none
     const Connection connection = connectionFor(v.provenance.source);

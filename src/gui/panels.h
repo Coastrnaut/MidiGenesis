@@ -285,6 +285,8 @@ public:
     std::function<mg::ai::PayingAccount()> chosenAccount(qt::CredentialSource credentialManager) const;
     // MG-5429: the same account, with the question that comes before another one pays.
     AccountInUse accountInUse() const;
+    // Ruling 620: the same account named from the stored choice only (the Credential Manager key is read first by the press).
+    AccountInUse accountNamedOnly() const;
     void setAccountAsk(AccountInUse::Ask ask) { accountAsk_ = std::move(ask); }  // in place of the question box
     static QString storedKeyName();  // the name of the one key that is stored on this computer
     // Shows a failover or usage-limit notice (GUI thread); also kept in accountNotices().
@@ -324,6 +326,7 @@ private:
     std::shared_ptr<qt::CredentialStore> store_;
     QString credentialTarget_;
     AccountInUse::Ask accountAsk_;  // MG-5429
+    AccountInUse makeAccount(bool namedOnly) const;
     QComboBox* providerKind_ = nullptr;
     QLineEdit* providerModel_ = nullptr;
     QLineEdit* providerEndpoint_ = nullptr;

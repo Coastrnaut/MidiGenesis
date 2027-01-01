@@ -396,7 +396,7 @@ void ContextActionDialog::showElapsed() {
     elapsed_->setText(QStringLiteral("%1:%2").arg(s / 60).arg(s % 60, 2, 10, QLatin1Char('0')));
 }
 
-bool ContextActionDialog::paidRequestRuns() const { return asking_ && !stopped_ && !provider_.mock; }
+bool ContextActionDialog::paidRequestRuns() const { return asking_ && !stopped_ && !(provider_.mockNow ? provider_.mockNow() : provider_.mock); }
 
 void ContextActionDialog::cancelRequest() {
     if (!asking_ || stopped_) return;
@@ -665,7 +665,9 @@ bool ContextActionDialog::createCandidates() {
         status_->setText(tr("Not created: another AI action is asking the model. Wait until it has ended, or cancel it there. Nothing was sent."));
         return sayResult(false);
     }
-    if (takeOverNewModel()) return sayResult(false);
+    // Ruling 621: before the action is recorded the window compares with what the connection was told; a change only the stored
+    // settings know of is refused by the connection after the action is recorded (ctx.model_changed), and shown below.
+    if (takeOverNewModel(false)) return sayResult(false);
     if (QString why; !confirmRights(&why)) {
         status_->setText(tr("Not created: %1. Nothing was sent.").arg(why));
         return sayResult(false);
@@ -676,7 +678,7 @@ bool ContextActionDialog::createCandidates() {
         status_->setText(tr("Not created: %1. Nothing was sent.").arg(why));
         return sayResult(false);
     }
-    if (takeOverNewModel()) return sayResult(false);  // the questions took time
+    if (takeOverNewModel(false)) return sayResult(false);  // the questions took time
     showProviderName();
     // MG-4443: the model is asked. Before each request the window shows which one it is, unless the person has cancelled.
     startAsking();
@@ -722,9 +724,9 @@ bool ContextActionDialog::sayResult(bool stored) {
 
 // MG-4844: the person agreed to the model that this window names. When another one is connected now, nothing is sent: the window
 // shows it, and the next press of Create asks it.
-bool ContextActionDialog::takeOverNewModel() {
+bool ContextActionDialog::takeOverNewModel(bool rebind) {
     const QString before = provider_.model;
-    if (!adoptProviderNow()) return false;
+    if (!adoptProviderNow(rebind)) return false;
     const bool ready = refreshPreview();
     if (!provider_.seam) {
         status_->setText(tr("Nothing was sent.") + QLatin1Char(' ') + noProviderStatus() + QLatin1Char(' ') +
@@ -748,9 +750,9 @@ bool ContextActionDialog::takeOverNewModel() {
     return true;
 }
 
-bool ContextActionDialog::adoptProviderNow() {
+bool ContextActionDialog::adoptProviderNow(bool rebind) {
     if (!providerNow_) return false;
-    ContextProviderInfo now = providerNow_();
+    ContextProviderInfo now = providerNow_(rebind);
     const bool same = static_cast<bool>(now.seam) == static_cast<bool>(provider_.seam) && now.profile == provider_.profile && now.model == provider_.model;
     if (same && provider_.seam) {  // MG-5429: the account that this window has named stays the one compared with
         now.seam = provider_.seam;

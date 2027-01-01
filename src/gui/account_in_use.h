@@ -23,6 +23,17 @@ public:
     AccountInUse() = default;
     AccountInUse(Read read, Ask ask, NameOf nameOf = {})
         : read_(std::move(read)), ask_(std::move(ask)), nameOf_(std::move(nameOf)), shown_(mg::ai::shownAccount(read_())) {}
+    // Ruling 620: an account named from the stored settings only, before the person presses. Its key is read first by the press
+    // (agreed()); until then it has no mark, and its name is the one shown.
+    static AccountInUse namedOnly(Read read, Ask ask, NameOf nameOf, std::string name) {
+        AccountInUse a;
+        a.read_ = std::move(read);
+        a.ask_ = std::move(ask);
+        a.nameOf_ = std::move(nameOf);
+        a.shown_.name = std::move(name);
+        a.unread_ = true;
+        return a;
+    }
     // Only what a song has stored: it can't be compared until agreedWith() puts it beside the account of now.
     static AccountInUse stored(std::string mark) {
         AccountInUse a;
@@ -33,23 +44,43 @@ public:
     AccountInUse agreedWith(std::string mark) const {
         AccountInUse a = *this;
         a.shown_ = {{}, std::move(mark)};
+        a.unread_ = false;
         return a;
     }
 
     const std::string& mark() const { return shown_.mark; }
+    // Ruling 620: the press reads the key of an account that was named from the settings only; the same name keeps it, without a
+    // question. Another account stays for agreed() to ask about.
+    void readAtPress() {
+        if (!unread_ || !read_) return;
+        const mg::ai::ShownAccount now = mg::ai::shownAccount(read_());
+        if (now.mark.empty() || now.name != shown_.name) return;
+        shown_ = now;
+        unread_ = false;
+    }
     // Beside the name of the AI; "" for an AI without a Claude account.
     QString text() const {
         if (!read_) return {};
-        return QLatin1Char(' ') + (shown_.mark.empty() ? tr("Account: can't be determined.") : tr("Account: %1.").arg(QString::fromStdString(shown_.name)));
+        return QLatin1Char(' ') + (shown_.mark.empty() && !(unread_ && !shown_.name.empty()) ? tr("Account: can't be determined.") : tr("Account: %1.").arg(QString::fromStdString(shown_.name)));
     }
     bool canPay() const { return !read_ || !read_().key.empty(); }  // false: the account of now can't be determined
-    bool same() const { return !read_ || mg::ai::sameAccount(shown_.mark, read_()); }
+    bool same() const {
+        if (!read_) return true;
+        if (unread_) {  // ruling 620: the account of that name, with the key it has at the press
+            const mg::ai::ShownAccount now = mg::ai::shownAccount(read_());
+            return !now.mark.empty() && now.name == shown_.name;
+        }
+        return mg::ai::sameAccount(shown_.mark, read_());
+    }
     // Directly before a request, from any thread.
     Status still() const { return same() ? okStatus() : changed(); }
     // StructuredRequest::keyCheck: the key that leaves is the key of this account. Empty for an AI without a Claude account.
     std::function<Status(const std::string& key)> keyCheck() const {
         if (!read_) return {};
-        return [shown = shown_](const std::string& key) {
+        mg::ai::ShownAccount named = shown_;
+        if (unread_)  // ruling 620: read first here, directly before the request
+            if (const mg::ai::ShownAccount now = mg::ai::shownAccount(read_()); now.name == named.name) named = now;
+        return [shown = named](const std::string& key) {
             mg::ai::PayingAccount paying{shown.name, key};
             const bool agreed = mg::ai::sameAccount(shown.mark, paying);
             mg::ai::wipeString(paying.key);
@@ -62,6 +93,18 @@ public:
     bool agreed(QString* why, const QString& earlier = {}) {
         if (!read_) return true;
         const mg::ai::PayingAccount now = read_();
+        const bool namedOnly = std::exchange(unread_, false);
+        if (namedOnly) {  // ruling 620: the press reads the key of the account that was named
+            if (now.key.empty()) {  // no key is stored at all: the connection says so (as canPay() lets it), and nothing is sent
+                unread_ = true;
+                return true;
+            }
+            const mg::ai::ShownAccount first = mg::ai::shownAccount(now);
+            if (!first.mark.empty() && first.name == shown_.name) {
+                shown_ = first;
+                return true;
+            }
+        }
         if (mg::ai::sameAccount(shown_.mark, now)) {
             shown_.name = now.name;  // a stored mark has none
             return true;
@@ -74,7 +117,7 @@ public:
         const QString name = QString::fromStdString(next.name);
         QString was = QString::fromStdString(shown_.name);
         if (was.isEmpty() && !shown_.mark.empty() && nameOf_) was = nameOf_(shown_.mark);
-        const QString before = shown_.mark.empty() ? tr("not known") : was.isEmpty() ? earlier : was;
+        const QString before = shown_.mark.empty() && !(namedOnly && !was.isEmpty()) ? tr("not known") : was.isEmpty() ? earlier : was;
         const QString question = tr("Another Claude account would pay.\n\nBefore: %1\nNow: %2\n\nGo on with the account of now? Nothing is sent before you choose Yes.")
                                      .arg(before, was == name ? tr("%1, with another key").arg(name) : name);
         if (!ask_ || !ask_(question)) {
@@ -93,6 +136,7 @@ private:
     Ask ask_;
     NameOf nameOf_;
     mg::ai::ShownAccount shown_;
+    bool unread_ = false;  // ruling 620: named from the settings; no key was read yet
 };
 
 }  // namespace mg::gui
