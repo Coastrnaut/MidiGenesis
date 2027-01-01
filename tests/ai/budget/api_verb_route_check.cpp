@@ -360,10 +360,12 @@ void costOfAnAnswerNotUsedCase() {
             EXPECT(!out.ok && out.cancelled == !*c.code && p->seen.size() == 1 && read.ok() && worst > 50000 && worst < 101000);
             if (!read.ok()) continue;
             const auto& pot = read.value().pots.at("create");
-            const bool right = cost > 0 ? pot.settled == cost && pot.held == 0 : pot.settled == 0 && pot.held == worst;
+            // MG-4842 FR-008: an answer that the AI declined is booked at its known cost, also below the reservation (100 in x 20 + 200 out x 100).
+            const int want = c.kind == FailureKind::Refusal && *served && cost == 0 ? 22000 : cost;
+            const bool right = want > 0 ? pot.settled == want && pot.held == 0 : pot.settled == 0 && pot.held == worst;
             if (!right)
                 std::printf("FAIL verb route, answer not used: %s, model \"%s\", %d tokens: settled %lld, held %lld, expected %d\n", c.what, served, tokens,
-                            static_cast<long long>(pot.settled), static_cast<long long>(pot.held), cost > 0 ? cost : static_cast<int>(worst));
+                            static_cast<long long>(pot.settled), static_cast<long long>(pot.held), want > 0 ? want : static_cast<int>(worst));
             EXPECT(right);
         }
     }
@@ -592,6 +594,7 @@ void longPromptCase() {
         price.model = o.model;
         price.inputPerMTok = 1.0;  // one millionth of a USD per token, so the amount shows the estimate
         price.outputPerMTok = 0.0;
+        if (haiku) price.maxPromptTokens = kHaikuPromptLimit;  // ruling 610: the limit comes from the configured price row
         o.prices = PriceTable{};
         EXPECT(o.prices.set(price).ok());
         auto r = make(p, o);
