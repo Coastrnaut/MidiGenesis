@@ -120,7 +120,7 @@ private slots:
     void tokenWriteRefusals();      // MG-4613 FR-002, FR-003
     void tokenOnlyToItsServer();    // MG-4613 FR-006
     void tokenMasked();             // MG-4613 FR-007
-    void detectTokenOnlyItsPort();  // MG-4613 FR-006 (detection, today's rule)
+    void detectTokenOnlyItsPort();  // MG-4613 FR-006, MG-4734 FR-001 and FR-004 (detection)
     void configRangesAreValidated();
     void contextLimitRefusedBeforeSending();
     void unsupportedToolsAndSchemaRefused();
@@ -684,7 +684,8 @@ void TestLocalCompatible::tokenMasked() {
     mg::ai::clearSessionSecrets();
 }
 
-// MG-4613: detection asks for the token of each probed port; a token stored for port A goes only with the probe of A.
+// MG-4613: a token stored for port A goes only with a look at A, and since MG-4734 (FR-001, FR-004) only after the person picked that
+// server: a first look sends none, and a picked B gets none of A.
 void TestLocalCompatible::detectTokenOnlyItsPort() {
     const QByteArray models = R"({"models":[{"type":"llm","publisher":"test","key":"test/mock-local-27b","display_name":"Mock Local 27B",
         "loaded_instances":[{"id":"test/mock-local-27b","config":{"context_length":66048,"parallel":1}}],"max_context_length":262144}]})";
@@ -694,15 +695,22 @@ void TestLocalCompatible::detectTokenOnlyItsPort() {
     auto store = std::make_shared<MemoryStore>();
     const int pa = static_cast<int>(a.server.serverPort()), pb = static_cast<int>(b.server.serverPort());
     QVERIFY(writeCompatibleToken(*store, detectBaseUrl(pa), kToken).ok());
-    for (int p : {pa, pb}) {
+    const auto look = [&](int p, bool picked) {
         LocalDetectOptions o;
         o.trigger = ProbeTrigger::AiSettingsOpened;
         o.ports = {p};
         o.requestTimeoutMs = 1500;
         o.tokenFor = [store](const QString& base) { return makeCompatibleTokenSource(store, compatibleTokenTarget(base)); };
+        if (picked) o.pickedServer = detectBaseUrl(p);
         std::atomic<bool> cancel{false};
-        QCOMPARE(detectLocalModels(o, cancel).state, DetectState::Found);
+        return detectLocalModels(o, cancel).state;
+    };
+    for (int p : {pa, pb}) QCOMPARE(look(p, false), DetectState::Found);
+    for (const auto* s : {&a, &b}) {
+        QVERIFY(!s->requests.isEmpty());
+        for (const QByteArray& raw : s->requests) QVERIFY(!raw.toLower().contains("authorization:"));
     }
+    for (int p : {pa, pb}) QCOMPARE(look(p, true), DetectState::Found);
     QVERIFY(a.lastRequest.toLower().contains(QByteArray("authorization: bearer ") + QByteArray(kToken).toLower()));
     QVERIFY(!b.lastRequest.toLower().contains("authorization:"));
 }
