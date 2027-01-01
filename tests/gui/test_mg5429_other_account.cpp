@@ -248,6 +248,8 @@ void TestMg5429OtherAccount::runStopsAtAnotherAccount() {
     QCOMPARE(s.requests.list(), QStringList{kAna});
     QVERIFY(s.questions.isEmpty());
     auto* svc = s.w->composerSession()->service();
+    // MG-5292: the answer that came while the account changed could not be stored; the person lets its words go before a Resume sends.
+    svc->setAnswerDropCheck([] { return true; });
     QVERIFY2(svc->statusText().contains("another Claude account would have paid"), qPrintable(svc->statusText()));
 
     QVERIFY2(svc->resumeInfo().available, qPrintable(svc->resumeInfo().reason));
@@ -273,6 +275,7 @@ void TestMg5429OtherAccount::offlineRunAsksAboutNoAccount() {
     QVERIFY2(s.flow()->startGeneration(), qPrintable(s.flow()->statusText()));
     s.waitForRun();
     auto* svc = s.w->composerSession()->service();
+    svc->setAnswerDropCheck([] { return true; });  // MG-5292, as above
     QVERIFY2(svc->statusText().contains("another Claude account would have paid"), qPrintable(svc->statusText()));
     QCOMPARE(s.requests.count(), 1);
     orch::RoleConfigService saved(s.song().store());
