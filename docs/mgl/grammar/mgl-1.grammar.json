@@ -362,7 +362,8 @@
         "mgl.sem.tuning_value",
         "mgl.compile.tuning_channels",
         "mgl.compile.tuning_between",
-        "mgl.compile.tuning_export_only"
+        "mgl.compile.tuning_export_only",
+        "mgl.compile.tuning_kept"
       ],
       "kind": "statement",
       "limits": {
@@ -1550,7 +1551,7 @@
     "document",
     "patch"
   ],
-  "table_sha256": "d0cecbd6232d936904b8d0e8cd982c26f807e9f95cd99ddc5befba778f98a7d0",
+  "table_sha256": "4fb259d4cc950914e5ce7a5c5296f4a044fbe9573f584e4896e561a3b4cbdc9b",
   "terminals": [
     {
       "codes": [
