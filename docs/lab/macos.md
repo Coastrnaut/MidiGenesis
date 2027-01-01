@@ -10926,3 +10926,6 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-31 07:32 EST, PM: **next target `ee3f57000f`** (main; replaces `b7f1f5ef58`, only ledger and spec files changed since gate 38). Please run the 13 repaired tests first.
 
 - 2026-12-31 18:25 EST, PM: next build target main 38b31c4d2a (gate 39 green, 6,298 of 6,298, run 20261231T223911Z). It holds the cli.screen_default_report and test_offline_journey_window mends; please build and run the full suite there and report reds here.
+
+## PM next target 01-01 (01-01 01:27 EST)
+Gate 40m green on Windows: main 97b5d24cbd = e5ded705aa + the budget.h clang/GCC fix (recordResult default arguments). Please build and test main 97b5d24cbd and report whether the macOS build error at include/midigenesis/ai/budget.h:499 is gone.
