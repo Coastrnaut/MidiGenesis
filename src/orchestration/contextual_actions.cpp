@@ -126,6 +126,18 @@ RegionInstruction instructionFor(const Composition& song, const ContextActionReq
     return in;
 }
 
+// MG-4378 (US2 scenario 3, the offline Revise): the correction changes only the selected notes, each whole, so a selected
+// note that rings on past its bar stays inside what was chosen (checked up to its last sounding bar).
+RegionInstruction withWholeNotes(const Composition& base, const RegionInstruction& in) {
+    RegionInstruction whole = in;
+    for (StableId id : in.notes) {
+        const Note* n = nullptr;
+        if (trackOfNote(base, id, &n) && n && n->duration > 0)
+            whole.toBar = std::max(whole.toBar, base.timeMap.tickToBar(n->start + n->duration - 1).bar + 1);
+    }
+    return whole;
+}
+
 std::string engineFor(const ContextActionRequest& r) {
     if (r.route == ContextRoute::Provider) return "provider role result through the host's provider chain (MG-453 payload)";
     switch (r.action) {
@@ -653,7 +665,7 @@ Result<ContextActionPreview> ContextActionService::preview(std::string_view bran
                 if (patch.value().patch.empty()) {
                     a.outcome = "no_change";
                 } else {
-                    classify(base, patch.value().patch, checkInstructionPatch(base, instruction, patch.value().patch), a);
+                    classify(base, patch.value().patch, checkInstructionPatch(base, withWholeNotes(base, instruction), patch.value().patch), a);
                 }
             }
             p.alternatives.push_back(std::move(a));
@@ -815,7 +827,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             code = patch.error().code;
             reason = patch.error().message;
         } else {
-            IngestResult accepted = checkInstructionPatch(base, instruction, patch.value().patch);
+            IngestResult accepted = checkInstructionPatch(base, withWholeNotes(base, instruction), patch.value().patch);
             if (accepted.outcome != IngestOutcome::Accepted) {
                 code = accepted.issues.empty() ? "ingest.refused" : accepted.issues.front().code;
                 reason = refusalText(refusalReasons(base, &patch.value().patch, accepted.issues));
