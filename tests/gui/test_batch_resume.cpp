@@ -1048,7 +1048,8 @@ private slots:
         const QString late = dir.filePath("late.mgworkspace");
         QVERIFY(QDir().mkpath(late));
         {
-            Session s(server, QString());
+            // MG-4707 ruling 369: a Claude request waits while the window's song has no folder, so the window has a song of its own.
+            Session s(server, dir.filePath("window.mgworkspace"));
             s.ready();
             s.studio->setSongFolder(late, false);
             QVERIFY2(s.send().contains("Sent once"), qPrintable(s.note()));
