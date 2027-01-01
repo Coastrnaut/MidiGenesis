@@ -2964,7 +2964,7 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-2370: the Session tab's log says that the melody score is a model estimate (offscreen; no model).
     add_test(NAME backlog.mg_2370.window_score_basis COMMAND mg_studio_tests test_composer_session melodyScoreSaysWhatItIs)
-    set_tests_properties(backlog.mg_2370.window_score_basis PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+    set_tests_properties(backlog.mg_2370.window_score_basis PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3022, MG-3359: the report of an accept in Develop an idea, and parts of several candidates accepted together in the
     # candidate decisions window (tests/gui/test_window_accepts.cpp, offscreen; no model).
@@ -2973,7 +2973,7 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _wa 0 _wa_name)
         list(GET _wa 1 _wa_slot)
         add_test(NAME backlog.${_wa_name} COMMAND mg_studio_tests test_window_accepts ${_wa_slot})
-        set_tests_properties(backlog.${_wa_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        set_tests_properties(backlog.${_wa_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-4749: Cancel run, Pause and Save & close stop the AI run that is sending; the saved session is checked before each
