@@ -129,6 +129,10 @@ private slots:
     void regionActionAsksForAnotherAccount();
     void regionWindowNamesTheAccountThatPays();
     void regionQuestionComesBeforeTheRecord();
+    void regionAsksForAReplacedKey();
+    void pageAsksForAReplacedKey();
+    void regionWithoutAKeyTellsWhy();
+    void rolesWithoutAKeyWaitForTheNextPress();
 };
 
 void TestMg5429OtherAccount::planAsksForAnotherAccount() {
@@ -529,6 +533,111 @@ void TestMg5429OtherAccount::retryAsksForAnotherAccount() {
     if (QTest::currentTestFailed()) return;
     QCOMPARE(s.requests.count(), 0);
     QVERIFY(s.flow()->retryAvailable());
+}
+
+// Ruling 639: the window names the stored key by its name, without reading it. Another key is saved under that name while the window is open.
+void TestMg5429OtherAccount::regionAsksForAReplacedKey() {
+    Studio s;
+    s.start(kCredentialManager);
+    if (QTest::currentTestFailed()) return;
+    s.requests.answer = "{}";
+    ContextActionDialog* dlg = s.vary();
+    QVERIFY(dlg);
+    QVERIFY2(dlg->refreshPreview(), qPrintable(dlg->statusText()));
+    QVERIFY(s.w->models()->saveApiKey(mgtest::keyOf(mgtest::kPasted)));
+    for (int press = 1; press <= 2; ++press) {  // No, twice
+        QVERIFY(!dlg->createCandidates());
+        s.asked(press, ModelManager::storedKeyName(), ModelManager::storedKeyName() + ", with another key");
+        if (QTest::currentTestFailed()) return;
+        QCOMPARE(s.requests.count(), 0);
+        QCOMPARE(s.actions().size(), std::size_t(0));
+    }
+    s.answer = [] { return true; };
+    (void)dlg->createCandidates();
+    QCOMPARE(s.questions.size(), 3);
+    QCOMPARE(s.requests.list(), QStringList{mgtest::kPasted});
+}
+
+// The same on the Compose page, also when the person leaves it and comes back. The same key saved once more is no other account.
+void TestMg5429OtherAccount::pageAsksForAReplacedKey() {
+    Studio s;
+    s.start(kCredentialManager);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(s.flow()->planGoesTo().endsWith("Account: " + ModelManager::storedKeyName() + "."));
+    QVERIFY(s.w->models()->saveApiKey(mgtest::keyOf(mgtest::kPasted)));
+    s.flow()->nameThePlansAi(true);  // what the page does when it is shown again
+    (void)s.flow()->planGoesTo();
+    QVERIFY(!s.flow()->askForPlan());
+    s.asked(1, ModelManager::storedKeyName(), ModelManager::storedKeyName() + ", with another key");
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.count(), 0);
+    s.answer = [] { return true; };
+    QVERIFY2(s.flow()->askForPlan(), qPrintable(s.flow()->statusText()));
+    s.flow()->waitForIdle();
+    QVERIFY2(only(s.requests.list(), mgtest::kPasted), qPrintable(s.requests.list().join(", ")));
+
+    s.start(kCredentialManager);
+    if (QTest::currentTestFailed()) return;
+    s.questions.clear();
+    s.requests.owners.clear();
+    (void)s.flow()->planGoesTo();
+    QVERIFY(s.w->models()->saveApiKey(mgtest::keyOf(mgtest::kStored)));
+    QVERIFY2(s.flow()->askForPlan(), qPrintable(s.flow()->statusText()));
+    s.flow()->waitForIdle();
+    QVERIFY2(s.questions.isEmpty(), qPrintable(s.questions.join('\n')));
+    QVERIFY2(only(s.requests.list(), mgtest::kStored), qPrintable(s.requests.list().join(", ")));
+}
+
+// Claude is chosen and no key is stored any more: the press starts nothing and the window says why.
+void TestMg5429OtherAccount::regionWithoutAKeyTellsWhy() {
+    Studio s;
+    s.start(kCredentialManager);
+    if (QTest::currentTestFailed()) return;
+    s.keys->items.clear();
+    ContextActionDialog* dlg = s.vary();
+    QVERIFY(dlg);
+    QVERIFY2(dlg->refreshPreview(), qPrintable(dlg->statusText()));
+    QVERIFY(!dlg->createCandidates());
+    QVERIFY2(dlg->statusText().contains("no Claude key is stored; connect Claude with your API key"), qPrintable(dlg->statusText()));
+    QCOMPARE(s.requests.count(), 0);
+    const auto all = s.actions();
+    QCOMPARE(all.size(), std::size_t(1));
+    QCOMPARE(QString::fromStdString(all[0].reason), QStringLiteral("no Claude key is stored; connect Claude with your API key"));
+    QVERIFY(all[0].candidates.empty());
+}
+
+// The same for the roles of an approved plan: the first press starts nothing and the page says that they would run offline, and why. Only
+// the next press starts them. A key that is stored in between is named before it pays.
+void TestMg5429OtherAccount::rolesWithoutAKeyWaitForTheNextPress() {
+    Studio s;
+    s.start(kCredentialManager);
+    if (QTest::currentTestFailed()) return;
+    s.approved();
+    if (QTest::currentTestFailed()) return;
+    s.start(kCredentialManager);
+    if (QTest::currentTestFailed()) return;
+    s.keys->items.clear();
+    const QString why = QStringLiteral("No AI can be used (no Claude key is stored; connect Claude with your API key), so the roles run offline.");
+    QTRY_VERIFY2(s.flow()->canStartGeneration(), qPrintable(s.flow()->statusText()));
+    auto* run = s.w->composerSession()->service();
+    QVERIFY(!s.flow()->startGeneration());
+    QVERIFY(!run->isRunning());
+    QVERIFY2(s.flow()->statusText().startsWith("Nothing was started or sent: ") && s.flow()->statusText().contains(why), qPrintable(s.flow()->statusText()));
+    QVERIFY2(s.flow()->rolesGoTo().startsWith(why), qPrintable(s.flow()->rolesGoTo()));
+    QVERIFY(s.flow()->canStartGeneration());
+
+    QVERIFY(s.w->models()->saveApiKey(mgtest::keyOf(mgtest::kStored)));
+    QVERIFY(!s.flow()->startGeneration());  // the page said that no AI can be used
+    QVERIFY2(s.flow()->rolesGoTo().contains("Account: " + ModelManager::storedKeyName() + "."), qPrintable(s.flow()->rolesGoTo()));
+    QCOMPARE(s.requests.count(), 0);
+
+    s.keys->items.clear();
+    QVERIFY(!s.flow()->startGeneration());
+    QVERIFY(!run->isRunning());
+    QVERIFY2(s.flow()->startGeneration(), qPrintable(s.flow()->statusText()));  // seen, and pressed again
+    s.waitForRun();
+    QCOMPARE(s.requests.count(), 0);
+    QVERIFY(s.questions.isEmpty());
 }
 
 MG_QTEST_MAIN(test_mg5429_other_account, TestMg5429OtherAccount)

@@ -1316,6 +1316,7 @@ void ModelManager::removeApiKey() {
         refreshProvider();
         return;
     }
+    qt::noteKeyChange(credentialTarget_);
     const auto removed = store_->remove(credentialTarget_);
     const bool left = store_->read(credentialTarget_).has_value();
     applyKeySelection();
@@ -1508,7 +1509,9 @@ AccountInUse ModelManager::makeAccount(bool namedOnly) const {
         const auto key = stored();
         return key && mg::ai::sameAccount(mark, {storedKeyName().toStdString(), key->trimmed().toStdString()}) ? storedKeyName() : QString();
     };
-    if (namedOnly) return AccountInUse::namedOnly(std::move(read), std::move(ask), std::move(nameOf), storedKeyName().toStdString());
+    if (namedOnly)
+        return AccountInUse::namedOnly(std::move(read), std::move(ask), std::move(nameOf), storedKeyName().toStdString(),
+                                       [target = credentialTarget_] { return qt::keyChanges(target); });
     return {std::move(read), std::move(ask), std::move(nameOf)};
 }
 

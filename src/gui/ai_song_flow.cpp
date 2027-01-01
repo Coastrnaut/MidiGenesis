@@ -908,7 +908,7 @@ AiSongFlow::NamedAi AiSongFlow::nameAnew() {
     NamedAi ai = namedNow_();
     if (ai.account.text().isEmpty()) return ai;  // no Claude account
     if (knownAccount_) ai.account = *knownAccount_;
-    else if (!ai.account.mark().empty()) knownAccount_ = ai.account;
+    else if (ai.account.named()) knownAccount_ = ai.account;
     return ai;
 }
 
@@ -932,7 +932,7 @@ bool AiSongFlow::anotherPlanAi(const QString& button) {
         named_ = before;
         return accountRefused(before.account);
     }
-    if (!now.account.mark().empty()) knownAccount_ = now.account;  // the refused press names it
+    if (now.account.named()) knownAccount_ = now.account;  // the refused press names it
     setStatus(tr("Nothing was asked or sent: the AI has changed since this page named it. Before: %1 Now: %2 Press %3 again to go on with it.")
                   .arg(planText(before), planText(now), button));
     return true;
@@ -955,7 +955,8 @@ bool AiSongFlow::accountRefused(AccountInUse account, const QString& earlier) {
     std::optional<NamedAi> shown = named_;  // the window may name it anew while the question is open
     QString why;
     const bool yes = account.agreed(&why, earlier);
-    if (yes) knownAccount_ = account;
+    if (yes && !account.mark().empty()) knownAccount_ = account;
+    else if (yes && account.named()) knownAccount_.reset();  // ruling 639: no key is stored at all, which the connection tells; the page names it anew
     if (yes && shown) shown->account = std::move(account);
     named_ = std::move(shown);
     if (!yes) setStatus(tr("Nothing was started or sent: %1.").arg(why));
@@ -968,7 +969,7 @@ bool AiSongFlow::anotherAi(const QString& button) {
     if (now.key == named_->key) return !now.key.isEmpty() && accountRefused(named_->account);
     const QString before = namedText(*named_);
     named_ = now;
-    if (!now.account.mark().empty()) knownAccount_ = now.account;
+    if (now.account.named()) knownAccount_ = now.account;
     setStatus(tr("Nothing was started or sent: the AI has changed since this plan was shown. Before: %1 Now: %2 Press %3 again to go on with it.")
                   .arg(before, namedText(now), button));
     return true;

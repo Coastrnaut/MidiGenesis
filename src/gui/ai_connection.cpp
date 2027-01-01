@@ -433,6 +433,8 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
     o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
     o.entry = entry;
     if (r.kind == mg::ai::ProviderKind::Claude) {
+        const std::uint64_t changes = qt::keyChanges(QString::fromLatin1(qt::kClaudeCredentialTarget));
+        noKey_.reset();
         if (const auto k = qt::readClaudeKey(*store_, QString::fromLatin1(qt::kClaudeCredentialTarget));
             !k.ok() && (!accounts || accounts->credentialManagerChosen())) {
             r.unavailable = k.error().code == "cred.none"
@@ -440,6 +442,7 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
                             : qt::keyErrorIsItsOwnSentence(k.error().code)  // MG-4855: a key may well be stored; MG-1302: not confirmed
                                 ? QString::fromStdString(k.error().message)
                                 : tr("the stored value is not a usable Claude key (%1); connect Claude again").arg(QString::fromStdString(k.error().message));
+            noKey_ = NoKey{changes, r.unavailable};
             return r;
         }
         const qt::CredentialSource stored = qt::makeCredentialSource(store_, {});
@@ -924,7 +927,10 @@ void StudioAiConnection::bindContextActions(ContextAiActions* actions) {
         r.profileId, r.model, r.mock);  // MG-4048: the profile id the request validation accepts (was the consent name)
     // Ruling 317: these actions use the stored connection also when Claude Code is chosen for the AI verbs (MG-4926).
     const auto mockNow = [self, profileId = r.profileId, model = r.model, mock = r.mock] {  // ruling 620: known once the press built it
-        return self && self->chain_ && self->chainRoute_.profileId == profileId && self->chainRoute_.model == model ? self->chainRoute_.mock : mock;
+        if (!self) return mock;
+        const auto built = [&] { return self->chain_ && self->chainRoute_.profileId == profileId && self->chainRoute_.model == model; };
+        if (!built()) (void)self->peek(qt::ProviderEntryPoint::StudioComposeClaude);  // asked by a press only
+        return built() ? self->chainRoute_.mock : mock;
     };
     actions_->setRouteWords(goesTo(r), chosenVerbRoute() == "cli" ? tr("Claude Code isn't used for this action.") : QString(), bindAgain, shown,
                             mockNow);
@@ -982,6 +988,10 @@ AiSongFlow::NamedAi StudioAiConnection::namedNow() {
     const Route r = describe();  // ruling 620: nothing is built or looked up to name it
     if (!r.unavailable.isEmpty()) return {QString(), QString(), r.unavailable, {}};
     const ModelManager* accounts = window_ ? window_->models() : nullptr;
+    // Ruling 639: the last press found no usable key. The page says so before anything runs offline; the next press looks again.
+    if (r.kind == mg::ai::ProviderKind::Claude && accounts && accounts->credentialManagerChosen() && noKey_ &&
+        noKey_->changes == qt::keyChanges(QString::fromLatin1(qt::kClaudeCredentialTarget)))
+        return {QString(), QString(), noKey_->why, {}};
     return {r.profileId + QLatin1Char('|') + r.model, goesTo(r), {}, whoGets(r),
             r.kind == mg::ai::ProviderKind::Claude && accounts ? accounts->accountNamedOnly() : AccountInUse()};
 }

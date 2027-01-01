@@ -683,6 +683,7 @@ bool ContextActionDialog::createCandidates() {
         return sayResult(false);
     }
     if (takeOverNewModel(false)) return sayResult(false);  // the questions took time
+    nameStandIn();
     showProviderName();
     // MG-4443: the model is asked. Before each request the window shows which one it is, unless the person has cancelled.
     startAsking();
@@ -724,6 +725,17 @@ bool ContextActionDialog::createCandidates() {
 bool ContextActionDialog::sayResult(bool stored) {
     if (!candidatesStored_) announce(this, stopped_ && answersKept_ && !unfinished_ ? AlertLevel::Polite : AlertLevel::Assertive, status_->text());
     return stored;
+}
+
+// Ruling 620 named the AI from the settings. The press has built the connection, so the record says whether a stand-in answers: a stand-in
+// never counts as a real model. The song must be as it was shown; else create() says what changed.
+void ContextActionDialog::nameStandIn() {
+    if (!provider_.mockNow || provider_.mockNow() == preview_->request.mock) return;
+    ContextActionRequest req = preview_->request;
+    req.mock = !req.mock;
+    SessionService sessions(song_->store());
+    auto p = ContextActionService(*song_, sessions).preview(branch_.toStdString(), req, true);
+    if (p.ok() && p.value().base == preview_->base && p.value().payloadHash == preview_->payloadHash) preview_ = std::move(p).take();
 }
 
 // MG-4844: the person agreed to the model that this window names. When another one is connected now, nothing is sent: the window

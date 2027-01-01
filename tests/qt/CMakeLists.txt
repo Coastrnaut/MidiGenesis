@@ -2994,7 +2994,8 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-5429: another account or key of the same AI is named and asks before it pays (offscreen; invented keys, a MOCK behind the real chain).
     foreach(_oa "ac01_plan_request;planAsksForAnotherAccount" "ac01_start_generation;startGenerationAsksForAnotherAccount" "ac02_older_approval;olderApprovalAsks"
                 "ac01_session_tab;sessionAsksForAnotherAccount" "ac03_run_and_resume;runStopsAtAnotherAccount" "ac03_offline_run;offlineRunAsksAboutNoAccount" "ac01_region_actions;regionActionAsksForAnotherAccount"
-                "ac01_region_window;regionWindowNamesTheAccountThatPays" "ac01_approve;approveAsksForAnotherAccount" "ac01_retry;retryAsksForAnotherAccount" "ac01_failed_start;yesOutlivesAFailedStart" "ac03_plan_repair;repairIsNotPaidByAnotherAccount" "ac01_unknown_account;approvalOfAnUnknownAccount" "ac01_coming_back;comingBackIsNoYes" "ac03_compared_key;onlyTheComparedKeyIsSent" "ac01_region_record;regionQuestionComesBeforeTheRecord")
+                "ac01_region_window;regionWindowNamesTheAccountThatPays" "ac01_approve;approveAsksForAnotherAccount" "ac01_retry;retryAsksForAnotherAccount" "ac01_failed_start;yesOutlivesAFailedStart" "ac03_plan_repair;repairIsNotPaidByAnotherAccount" "ac01_unknown_account;approvalOfAnUnknownAccount" "ac01_coming_back;comingBackIsNoYes" "ac03_compared_key;onlyTheComparedKeyIsSent" "ac01_region_record;regionQuestionComesBeforeTheRecord"
+                "ac01_region_replaced_key;regionAsksForAReplacedKey" "ac01_page_replaced_key;pageAsksForAReplacedKey" "ac04_region_no_key;regionWithoutAKeyTellsWhy" "ac04_roles_no_key;rolesWithoutAKeyWaitForTheNextPress")
         list(GET _oa 0 _oa_name)
         list(GET _oa 1 _oa_slot)
         add_test(NAME backlog.mg5429.${_oa_name} COMMAND mg_studio_tests test_mg5429_other_account ${_oa_slot})

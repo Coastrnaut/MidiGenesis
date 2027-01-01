@@ -4,6 +4,7 @@
 // (a model on this computer, a compatible server): nothing is compared.
 #include <QCoreApplication>
 #include <QString>
+#include <cstdint>
 #include <functional>
 #include <string>
 #include <utility>
@@ -18,19 +19,23 @@ public:
     static constexpr const char* kChangedCode = "ai.account_changed";
     using Read = std::function<mg::ai::PayingAccount()>;  // the account of now, from any thread
     using NameOf = std::function<QString(const std::string& mark)>;  // among the accounts that the studio knows now; "" = none fits
+    using Changes = std::function<std::uint64_t()>;  // ruling 639: how often this program has changed the stored key; never the key
     using Ask = std::function<bool(const QString& question)>;  // the window's thread; No is preset
 
     AccountInUse() = default;
     AccountInUse(Read read, Ask ask, NameOf nameOf = {})
         : read_(std::move(read)), ask_(std::move(ask)), nameOf_(std::move(nameOf)), shown_(mg::ai::shownAccount(read_())) {}
     // Ruling 620: an account named from the stored settings only, before the person presses. Its key is read first by the press
-    // (agreed()); until then it has no mark, and its name is the one shown.
-    static AccountInUse namedOnly(Read read, Ask ask, NameOf nameOf, std::string name) {
+    // (agreed()); until then it has no mark, and its name is the one shown. Ruling 639: a key that was replaced since counts as another
+    // account, also under the same name.
+    static AccountInUse namedOnly(Read read, Ask ask, NameOf nameOf, std::string name, Changes changes) {
         AccountInUse a;
         a.read_ = std::move(read);
         a.ask_ = std::move(ask);
         a.nameOf_ = std::move(nameOf);
         a.shown_.name = std::move(name);
+        a.changes_ = std::move(changes);
+        a.changesShown_ = a.changes_();
         a.unread_ = true;
         return a;
     }
@@ -49,26 +54,27 @@ public:
     }
 
     const std::string& mark() const { return shown_.mark; }
-    // Ruling 620: the press reads the key of an account that was named from the settings only; the same name keeps it, without a
-    // question. Another account stays for agreed() to ask about.
+    bool named() const { return !shown_.mark.empty() || (unread_ && !shown_.name.empty()); }
+    // Ruling 620: the press reads the key of an account that was named from the settings only; the same name and an unchanged
+    // key keep it, without a question. Another account stays for agreed() to ask about.
     void readAtPress() {
         if (!unread_ || !read_) return;
         const mg::ai::ShownAccount now = mg::ai::shownAccount(read_());
-        if (now.mark.empty() || now.name != shown_.name) return;
+        if (!stillNamed(now)) return;
         shown_ = now;
         unread_ = false;
     }
     // Beside the name of the AI; "" for an AI without a Claude account.
     QString text() const {
         if (!read_) return {};
-        return QLatin1Char(' ') + (shown_.mark.empty() && !(unread_ && !shown_.name.empty()) ? tr("Account: can't be determined.") : tr("Account: %1.").arg(QString::fromStdString(shown_.name)));
+        return QLatin1Char(' ') + (!named() ? tr("Account: can't be determined.") : tr("Account: %1.").arg(QString::fromStdString(shown_.name)));
     }
     bool canPay() const { return !read_ || !read_().key.empty(); }  // false: the account of now can't be determined
     bool same() const {
         if (!read_) return true;
         if (unread_) {  // ruling 620: the account of that name, with the key it has at the press
             const mg::ai::ShownAccount now = mg::ai::shownAccount(read_());
-            return !now.mark.empty() && now.name == shown_.name;
+            return stillNamed(now);
         }
         return mg::ai::sameAccount(shown_.mark, read_());
     }
@@ -79,7 +85,7 @@ public:
         if (!read_) return {};
         mg::ai::ShownAccount named = shown_;
         if (unread_)  // ruling 620: read first here, directly before the request
-            if (const mg::ai::ShownAccount now = mg::ai::shownAccount(read_()); now.name == named.name) named = now;
+            if (const mg::ai::ShownAccount now = mg::ai::shownAccount(read_()); stillNamed(now)) named = now;
         return [shown = named](const std::string& key) {
             mg::ai::PayingAccount paying{shown.name, key};
             const bool agreed = mg::ai::sameAccount(shown.mark, paying);
@@ -100,7 +106,7 @@ public:
                 return true;
             }
             const mg::ai::ShownAccount first = mg::ai::shownAccount(now);
-            if (!first.mark.empty() && first.name == shown_.name) {
+            if (stillNamed(first)) {
                 shown_ = first;
                 return true;
             }
@@ -112,6 +118,7 @@ public:
         const mg::ai::ShownAccount next = mg::ai::shownAccount(now);
         if (next.mark.empty()) {
             *why = tr("the Claude account that would pay can't be determined");
+            unread_ = namedOnly;
             return false;
         }
         const QString name = QString::fromStdString(next.name);
@@ -122,6 +129,7 @@ public:
                                      .arg(before, was == name ? tr("%1, with another key").arg(name) : name);
         if (!ask_ || !ask_(question)) {
             *why = tr("you didn't agree that %1 pays").arg(name);
+            unread_ = namedOnly;  // the next press names the account from before again
             return false;
         }
         shown_ = next;
@@ -131,11 +139,15 @@ public:
     }
 
 private:
+    // `now` was read before this looks at the number, so a key that is replaced in between is noticed.
+    bool stillNamed(const mg::ai::ShownAccount& now) const { return !now.mark.empty() && now.name == shown_.name && changes_() == changesShown_; }
     static Status changed() { return Status::fail(kChangedCode, "another Claude account would pay than the one you agreed to; nothing was sent"); }
     Read read_;
     Ask ask_;
     NameOf nameOf_;
     mg::ai::ShownAccount shown_;
+    Changes changes_;
+    std::uint64_t changesShown_ = 0;
     bool unread_ = false;  // ruling 620: named from the settings; no key was read yet
 };
 

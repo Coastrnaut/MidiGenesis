@@ -125,6 +125,7 @@ private:
     QString providerLabel() const;
     void showProviderName();
     bool adoptProviderNow(bool rebind = true);  // MG-4844: names the model that is connected now; true: it is another one
+    void nameStandIn();
     bool takeOverNewModel(bool rebind = true);  // MG-4844: true when another model is connected now; the window then shows it and says so
     QString noProviderLabel() const;   // MG-4165: the route item without a model, with the reason when known
     QString noProviderStatus() const;  // MG-4165: the status line without a model, with the reason when known

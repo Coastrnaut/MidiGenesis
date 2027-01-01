@@ -552,6 +552,14 @@ std::string ContextActionPreview::text() const {
     return t;
 }
 
+namespace {
+// Codes that say too little by themselves: the action's record keeps the sentence, and the action window shows it. MG-4844 (ruling 639): no
+// usable AI, and AI switched off, are told with the reason.
+bool toldWithReason(const std::string& code) {
+    return code == ai::kPrivacyTextTooLong || code == "ctx.locked" || code == kContextModelChanged || code == kContextNoProvider || code == kContextSwitchedOff;
+}
+}  // namespace
+
 std::string ContextActionView::stateText() const {
     switch (state) {
         case ContextActionState::Interrupted: return "interrupted: the request was saved but no outcome was recorded; nothing continues without you";
@@ -568,7 +576,7 @@ std::string ContextActionView::stateText() const {
         case ContextActionState::Failed:
             return "failed (" + code + "): no candidate was stored" +
                    (refused > 0 ? ". " + refusedText()
-                    : (code == ai::kPrivacyTextTooLong || code == "ctx.locked" || code == kContextModelChanged) && !reason.empty() ? ": " + reason  // MG-4314: what to do is in the reason
+                    : toldWithReason(code) && !reason.empty() ? ": " + reason  // MG-4314: what to do is in the reason
                                                                          : std::string()) +
                    (unstored > 0 ? (refused > 0 ? " " : ". ") + unstoredText() : std::string());
     }
@@ -934,7 +942,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
         } else if (!reply.ok()) {
             outcome = "failed";
             code = reply.error().code;
-            if (code == kContextModelChanged) reason = reply.error().message;  // MG-4844
+            if (toldWithReason(code)) reason = reply.error().message;  // MG-4844
             tokensKnown = false;
         } else {
             requests = reply.value().requests;
@@ -959,7 +967,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
                 if (stored.empty()) {
                     outcome = "failed";
                     code = failure;
-                    if ((failure == ai::kPrivacyTextTooLong || failure == "ctx.locked") && reason.empty()) reason = reply.value().failure->message;  // MG-4314
+                    if (toldWithReason(failure) && reason.empty()) reason = reply.value().failure->message;  // MG-4314
                 }
             }
             if (judged == 0 && code.empty()) {

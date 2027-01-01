@@ -307,7 +307,7 @@ Status StudioConnectCommitPort::rollback() {
         } else if (nothingThere && previousKey_ && keyTaken_) {
             say("no Claude key is stored any more (another window or program may have removed it), so your earlier key was not put back; enter the key you want to use again");
         } else if (previousKey_ && found != previousKey_) {
-            if (ours || nothingThere) (void)store_->write(target_, *previousKey_);  // MG-4060: puts the previous value back, no new key
+            if (ours || nothingThere) noteKeyChange(target_), (void)store_->write(target_, *previousKey_);  // MG-4060: puts the previous value back, no new key
             if (const auto now = store_->read(target_); now != previousKey_) {
                 const auto there = store_->holds(target_);
                 if (now && mg::ai::keyHasMark(now->toStdString(), keyMark_))
@@ -319,7 +319,7 @@ Status StudioConnectCommitPort::rollback() {
                     say("it is not known which Claude key is stored now, because the key store can't be read; enter the key you want to use again");
             }
         } else if (!previousKey_ && !nothingThere) {
-            if (ours) (void)store_->remove(target_);
+            if (ours) noteKeyChange(target_), (void)store_->remove(target_);
             const auto there = store_->holds(target_);
             if (there.ok() ? there.value() : there.error().code != "cred.unsupported")
                 say("the key you just entered could not be deleted and may still be stored; remove the stored key in the AI settings");

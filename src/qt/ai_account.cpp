@@ -122,6 +122,7 @@ Result<bool> AiAccountService::removeKey() {
         return !held.ok() && held.error().code == "cred.unsupported" ? Result<bool>(false) : held;
     };
     const auto before = stored();
+    noteKeyChange(target_);
     auto r = store_->remove(target_);
     if (!r.ok() && r.error().code == mg::ai::kCredentialRefusedCode) return r;  // MG-4741: a refused read looked like "no key"
     const auto after = stored();
