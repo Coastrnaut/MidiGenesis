@@ -1178,9 +1178,10 @@ class api:
     @staticmethod
     def export(client, *words, ai_provenance: bool = None, articulations: str = None, branch: str = None,
                chord_symbols: bool = None, clips: str = None, exclude_muted: bool = None, export_report: bool = None,
-               format: str = None, licence: str = None, no_program_changes: bool = None,
+               features: str = None, format: str = None, licence: str = None, no_program_changes: bool = None,
                originality_screen: bool = None, out: str = None, overwrite: bool = None, phrase: str = None,
-               revision: str = None, song_marks: bool = None, **host) -> Result:
+               record_reference_set: bool = None, references: str = None, revision: str = None, song_marks: bool = None,
+               tracks: str = None, **host) -> Result:
         return client.call("export", *words, **given(locals()))
 
     @staticmethod

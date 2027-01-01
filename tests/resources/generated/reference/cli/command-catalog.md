@@ -7523,6 +7523,11 @@ Parameter schema:
       "description": "mid and musicxml: also write song.<format>.export_report.json, which lists what the file says differently and names the version (mid: also the take, the sha256 of song.mid, checked by studio export verify); package: name the version in export_report.json",
       "type": "boolean"
     },
+    "features": {
+      "description": "with --originality-screen: compare every voice line by these, comma-separated: interval, contour, onset",
+      "maxLength": 64,
+      "type": "string"
+    },
     "format": {
       "description": "what to export; production: the MIDI folder for a DAW that midi-export writes; wav: the chosen version played by the built-in sounds",
       "enum": [
@@ -7545,7 +7550,7 @@ Parameter schema:
       "type": "boolean"
     },
     "originality_screen": {
-      "description": "package only: add originality_screen.json as the studio window's bundle does (no reference sources: not_screened)",
+      "description": "package only: add originality_screen.json as the studio window's bundle does (without references: not_screened)",
       "type": "boolean"
     },
     "out": {
@@ -7562,6 +7567,16 @@ Parameter schema:
       "description": "mid, musicxml and package: TRACK:FROM-TO, the track's number and its bars (else studio.usage.phrase); also writes song.phrase_lineage.json, where that phrase came from",
       "type": "string"
     },
+    "record_reference_set": {
+      "description": "with --originality-screen: add reference_set, the references with their versions and one digest",
+      "type": "boolean"
+    },
+    "references": {
+      "description": "with --originality-screen: the references file that studio screen reads",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "revision": {
       "description": "revision id instead of a branch head",
       "maxLength": 256,
@@ -7571,6 +7586,11 @@ Parameter schema:
     "song_marks": {
       "description": "mid and package: write the chords, the role of each part, the sections (energy and tension) and the motifs as text events that a later import reads back (off by default)",
       "type": "boolean"
+    },
+    "tracks": {
+      "description": "with --originality-screen: screen only these song tracks, comma-separated",
+      "maxLength": 4224,
+      "type": "string"
     }
   },
   "required": [
@@ -25169,7 +25189,7 @@ the MG-214 form review of a branch head: sections with first bar and bars, roles
 
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation)
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
 - Outcomes (`result.outcome`): none (no verdict field)
 
 Examples:
@@ -25187,6 +25207,12 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
+    },
+    "open_end": {
+      "description": "MG-2376: also propose an open end for this section: its last bar plays V (a half cadence) instead of closing on the tonic; nothing is stored",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "required": [],
@@ -25201,6 +25227,10 @@ Output schema (`result`):
   "properties": {
     "branch": {
       "type": "string"
+    },
+    "open_end": {
+      "description": "MG-2376, only with --open-end: section, strategy (half_cadence), confirmed (the changed plan was realised: the section no longer ends on the tonic and nothing outside it changed), rationale and plan_mgl, the changed plan as MGL text; not stored",
+      "type": "object"
     },
     "review": {
       "description": "the MG-214 form review unchanged: sections (label, 1-based bar, bars, energy, density, similarities, role, reference, letter, exact_return), scheme, climax, constraints, findings, metrics, summary, commentary, provenance, error",

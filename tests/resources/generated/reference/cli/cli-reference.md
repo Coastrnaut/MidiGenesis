@@ -1593,8 +1593,8 @@ the MG-214 form review of a branch head: sections with first bar and bars, roles
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `branch`, `review`, `revision`, `schema`, `text`
-- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 5 validation
+- Answer fields: `branch`, `open_end`, `review`, `revision`, `schema`, `text`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 5 validation, 7 refused
 
 ### studio lab attributes
 
