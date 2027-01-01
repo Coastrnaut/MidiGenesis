@@ -31,7 +31,8 @@ const PlaybackPosition kHere{1920, true};
 
 std::string music(const Composition& c) { return toJson(c).dump(); }
 
-// Main with 4 versions; in version k the first k notes are one step higher.
+// Main with 4 versions: the empty song that every new song folder starts with, then 8 notes, whose first k are one step
+// higher in version k + 1.
 struct World {
     MemoryWorkspaceStore store;
     WorkspaceService svc;
@@ -51,7 +52,8 @@ struct World {
             t.notes.push_back(n);
         }
         c.tracks.push_back(t);
-        for (std::size_t k = 0; k < 4; ++k) {
+        v.push_back(person.head());
+        for (std::size_t k = 0; k < 3; ++k) {
             c.tracks[0].notes[k].pitch += 1;
             check(person.edit(c, "edit").ok(), "version stored");
             v.push_back(person.head());

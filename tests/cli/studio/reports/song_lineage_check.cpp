@@ -318,11 +318,12 @@ void roles(const fs::path& dir) {
         Composition c = broken.notes();
         raise(c, 0, 5);
         auto s2 = broken.service();
-        ws::ChangeRequest req{"main", s2.snapshot("main").value().token.str(), ws::envelopeFromScore(c).value(), ws::ChangeKind::AgentPatch, "melody idea", "song", {}};
+        (void)s2.createBranch("draft", ws::BranchKind::Draft, "main", ws::Actor::user());  // an assistant never writes to main
+        ws::ChangeRequest req{"draft", s2.snapshot("draft").value().token.str(), ws::envelopeFromScore(c).value(), ws::ChangeKind::AgentPatch, "melody idea", "song", {}};
         EXPECT(s2.commit(req, ws::Actor::agent("melody")).ok(), "the melody role's version is stored");
     }
     EXPECT(broken.store->corruptBlobForTest(lostNotes, "damaged"), "the version is damaged");
-    r = broken.studio({"song", "lineage", "--track", std::to_string(broken.notes().tracks[0].id), "--bars", "5-5"});
+    r = broken.studio({"song", "lineage", "--branch", "draft", "--track", std::to_string(broken.notes("draft").tracks[0].id), "--bars", "5-5"});
     EXPECT(r.code == 0 && r.result()["history"]["status"].asString() == "open" && rolesOf(r.result()) == Ids({"melody"}) && !r.result()["authors"]["person"].asBool(),
            "an open record names only what was read: " + r.out);
 }
