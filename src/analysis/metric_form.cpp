@@ -5,11 +5,14 @@
 // capped at the first kFormMaxBars bars. Neutral descriptors: more repetition is not better. Qt-free.
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <map>
 #include <set>
 #include <utility>
 
 #include "metric_families.h"
+#include "metric_details_parts.h"
+#include "midigenesis/analysis/metric_details.h"
 #include "midigenesis/core/call_guard.h"
 
 namespace mg::analysis {
@@ -99,6 +102,39 @@ FormData build(const Composition& c) {
 std::string capNote(const FormData& f) {
     return f.totalBars > f.B ? "; analysed the first " + std::to_string(f.B) + " bars of " + std::to_string(f.totalBars) : std::string();
 }
+// MG-2997: one maximal run of form.repeated_block_coverage with min(R, k) >= 2: bars start..start+R-1 repeat at
+// start+k..start+k+R-1.
+struct RepeatRun {
+    int start = 0;
+    int lag = 0;
+    int length = 0;
+};
+
+// form.repeated_block_coverage over the analysed bars (body moved unchanged from computeFormMetrics, MG-266; called when
+// E >= 2); `runs`, when given, receives every counted run in the order the metric finds them (MG-2997 details).
+MetricValue repeatedBlockCoverage(const FormData& f, const MetricSpec& spec, std::vector<RepeatRun>* runs) {
+    auto S = [&](int a, int b) { return f.S[std::size_t(a)][std::size_t(b)]; };
+    const std::size_t E = f.nonEmpty.size();
+    std::vector<char> covered(std::size_t(f.B), 0);
+    for (int k = 1; k < f.B; ++k) {
+        int i = 0;
+        while (i + k < f.B) {
+            if (S(i, i + k) < 1.0 || f.mat[std::size_t(i)].empty()) { ++i; continue; }
+            int r = 0;
+            while (i + r + k < f.B && S(i + r, i + r + k) >= 1.0 && !f.mat[std::size_t(i + r)].empty()) ++r;
+            if (std::min(r, k) >= 2) {
+                for (int q = 0; q < r; ++q) covered[std::size_t(i + q)] = covered[std::size_t(i + k + q)] = 1;
+                if (runs) runs->push_back({i, k, r});
+            }
+            i += r;
+        }
+    }
+    std::size_t cov = 0;
+    for (int b : f.nonEmpty) cov += covered[std::size_t(b)] != 0;
+    const double r = double(cov) / double(E);
+    return detail::knownValue(spec, r, r, detail::confidenceFor(E, 32), std::to_string(cov) + " of " + std::to_string(E) + " bars inside repeated blocks" + capNote(f));
+}
+
 double novelty(const FormData& f, int i) {
     auto S = [&](int a, int b) { return f.S[std::size_t(a)][std::size_t(b)]; };
     const double within = (S(i - 2, i - 1) + S(i, i + 1)) / 2.0;
@@ -159,22 +195,7 @@ std::vector<MetricValue> computeFormMetrics(const Composition& c) {
     // 2 repeated block coverage
     if (E < 2) out.push_back(unknownValue(specs[1], "fewer than two non-empty bars"));
     else {
-        std::vector<char> covered(std::size_t(f.B), 0);
-        for (int k = 1; k < f.B; ++k) {
-            int i = 0;
-            while (i + k < f.B) {
-                if (S(i, i + k) < 1.0 || f.mat[std::size_t(i)].empty()) { ++i; continue; }
-                int r = 0;
-                while (i + r + k < f.B && S(i + r, i + r + k) >= 1.0 && !f.mat[std::size_t(i + r)].empty()) ++r;
-                if (std::min(r, k) >= 2)
-                    for (int q = 0; q < r; ++q) covered[std::size_t(i + q)] = covered[std::size_t(i + k + q)] = 1;
-                i += r;
-            }
-        }
-        std::size_t cov = 0;
-        for (int b : f.nonEmpty) cov += covered[std::size_t(b)] != 0;
-        const double r = double(cov) / double(E);
-        out.push_back(knownValue(specs[1], r, r, confE, std::to_string(cov) + " of " + std::to_string(E) + " bars inside repeated blocks" + cap));
+        out.push_back(repeatedBlockCoverage(f, specs[1], nullptr));
     }
     // 3 section contrast
     {
@@ -240,6 +261,59 @@ std::vector<MetricValue> computeFormMetrics(const Composition& c) {
         }
     }
     return out;
+}
+
+// MG-2997: the repeated blocks form.repeated_block_coverage counts, the tracks with a note starting in each statement
+// (any track, drums included), covered and compared bars and the 256-bar cap.
+MetricDetailsPart formDetails(const Composition& c) {
+    MetricDetailsPart d;
+    const auto specs = formSpecs();
+    const FormData f = build(c);
+    const std::size_t E = f.nonEmpty.size();
+    std::vector<RepeatRun> runs;
+    if (E < 2) d.value = unknownValue(specs[1], "fewer than two non-empty bars");
+    else d.value = repeatedBlockCoverage(f, specs[1], &runs);
+    // bars (0-based) in which each track has a note starting
+    std::vector<std::set<int>> onsetBars(c.tracks.size());
+    for (std::size_t ti = 0; ti < c.tracks.size(); ++ti)
+        for (const auto& n : c.tracks[ti].notes)
+            if (n.duration > 0 && n.start >= 0) onsetBars[ti].insert(c.timeMap.tickToBar(n.start).bar);
+    auto soundingIn = [&](int first, int length) {
+        Json names = Json::array();
+        for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+            auto it = onsetBars[ti].lower_bound(first);
+            if (it != onsetBars[ti].end() && *it < first + length) names.push(detailsTrackName(c, ti));
+        }
+        return names;
+    };
+    std::vector<char> covered(std::size_t(f.B), 0);
+    Json blocks = Json::array();
+    for (const auto& r : runs) {
+        for (int q = 0; q < r.length; ++q) covered[std::size_t(r.start + q)] = covered[std::size_t(r.start + r.lag + q)] = 1;
+        Json b = Json::object();
+        b["statement_start_bar"] = r.start + 1;
+        b["repeat_start_bar"] = r.start + r.lag + 1;
+        b["length_bars"] = r.length;
+        b["lag_bars"] = r.lag;
+        b["tracks_statement"] = soundingIn(r.start, r.length);
+        b["tracks_repeat"] = soundingIn(r.start + r.lag, r.length);
+        blocks.push(std::move(b));
+    }
+    std::size_t cov = 0;
+    for (int b : f.nonEmpty) cov += covered[std::size_t(b)] != 0;
+    d.section["blocks"] = std::move(blocks);
+    d.section["covered_bars"] = Json(static_cast<std::uint64_t>(cov));
+    d.section["nonempty_bars"] = Json(static_cast<std::uint64_t>(E));
+    d.section["compared_bars"] = f.B;
+    d.section["song_bars"] = f.totalBars;
+    d.section["cap_reached"] = f.totalBars > f.B;
+    Json compared = Json::array();
+    if (f.B > 0) {
+        compared.push(1);
+        compared.push(f.B);
+    }
+    d.section["compared"] = std::move(compared);
+    return d;
 }
 
 }  // namespace detail

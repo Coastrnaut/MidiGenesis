@@ -197,6 +197,13 @@ add_test(NAME ledger_cpp.ci_evidence
             "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/ci_evidence" -P "${_mg_ledger_dir}/ci_evidence.cmake")
 set_tests_properties(ledger_cpp.ci_evidence PROPERTIES
     PASS_REGULAR_EXPRESSION "ci_evidence.cmake: all cases ok" TIMEOUT 300 LABELS "ledger_cpp")
+# MG-2151 (CAP-0519): outside references and licence labels are saved only with their origin, and `validate` names a stored one
+# without it; on a planted ledger under the build tree.
+add_test(NAME backlog.cap_0519.ac01_record_origin_datasheet_reference_li
+    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/references"
+            -P "${_mg_ledger_dir}/references.cmake")
+set_tests_properties(backlog.cap_0519.ac01_record_origin_datasheet_reference_li PROPERTIES
+    PASS_REGULAR_EXPRESSION "references.cmake: all reference checks behave" TIMEOUT 300 LABELS "ledger_cpp")
 # MG-3434: several writers at once, a held file and a crash between plan and ledger, on a ledger of three planted records, so
 # that the gate can run them (crash.cmake on the real ledger takes minutes).
 add_test(NAME ledger_cpp.no_lost_record

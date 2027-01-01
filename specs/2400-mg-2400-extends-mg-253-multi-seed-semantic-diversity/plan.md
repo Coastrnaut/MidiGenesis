@@ -35,7 +35,7 @@ II PASS (deterministic voice rule); V PASS (two planted cases); VI PASS (structu
 | `src/generators/semantic_diversity.cpp` | factor the token loop (line 24 on) so only the `iv` reference differs; voice assignment per Clarifications |
 | `include/midigenesis/generators/math.h` | `GeneratorRegistry`: add `Status disable(const std::string& id, std::string reason)` and `std::string disabledReason(const std::string& id) const`; `Entry` gets `std::string disabledReason` |
 | `src/generators/engines/math_engines.cpp` | implement `disable` (`registry.unknown`, `registry.bad_reason`); `setEnabled(id, true)` clears the reason (line 75) |
-| `tests/tools/catalog_tool.cpp` | report line (line 693) prints "(disabled: REASON)" or "(disabled: no reason recorded)"; new `r8-127-check ac01|ac02` sub-command with planted fixtures and the `MG2400_PLANT` switch |
+| `tests/tools/catalog_tool.cpp` | report line (line 693) prints "(disabled: REASON)" or "(disabled: no reason recorded)"; new `r8-127-check ac01|ac02` sub-command with planted fixtures (planted faults are patches outside the repository) |
 | `tests/catalog/CMakeLists.txt` | register `backlog.r8_127.ac01` and `ac02` (`mg_core_tests catalog_tool r8-127-check acNN`, PASS_REGULAR_EXPRESSION "r8-127 acNN: OK") |
 
 ## Design

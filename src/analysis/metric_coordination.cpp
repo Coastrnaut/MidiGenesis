@@ -13,7 +13,9 @@
 #include <vector>
 
 #include "metric_families.h"
+#include "metric_details_parts.h"
 #include "metric_research.h"
+#include "midigenesis/analysis/metric_details.h"
 #include "midigenesis/core/call_guard.h"
 
 namespace mg::analysis {
@@ -66,6 +68,7 @@ int songBars(const Composition& c) {
 
 // ---- onset alignment ----
 struct PartOnsets {
+    std::size_t track = 0;  // MG-2997: index of the part's track in the song (details only)
     bool pitched = false;
     std::vector<Tick> ticks;                       // sorted distinct onsets
     std::vector<std::pair<int, Tick>> barOffsets;  // (bar, tick in bar) per onset
@@ -82,14 +85,25 @@ double share(const std::vector<Tick>& a, const std::vector<Tick>& b, Tick w) {
     return double(hit) / double(a.size());
 }
 
-MetricValue onsetAlignment(const Composition& c, const MetricSpec& spec, int bars) {
+// MG-2997: one ordered pair (A pitched, B any other part) as onsetAlignment averages it.
+struct AlignmentPair {
+    std::size_t lead = 0;   // track index of A
+    std::size_t other = 0;  // track index of B
+    double share = 0;       // value
+    double reference = 0;
+};
+
+// `pairs`, when given, receives every pair the metric averages, in the metric's order (MG-2997 details).
+MetricValue onsetAlignment(const Composition& c, const MetricSpec& spec, int bars, std::vector<AlignmentPair>* pairsOut = nullptr) {
     if (bars < 2) return detail::unknownValue(spec, "song shorter than 2 bars");
     std::vector<PartOnsets> parts;
-    for (const auto& t : c.tracks) {
+    for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+        const auto& t = c.tracks[ti];
         std::set<Tick> os;
         for (const auto& n : t.notes) if (n.duration > 0) os.insert(n.start);
         if (os.size() < 8) continue;
         PartOnsets p;
+        p.track = ti;
         p.pitched = detail::isPitched(t);
         p.ticks.assign(os.begin(), os.end());
         for (Tick o : p.ticks) {
@@ -141,6 +155,7 @@ MetricValue onsetAlignment(const Composition& c, const MetricSpec& spec, int bar
             sumV += v;
             sumR += ref;
             ++pairs;
+            if (pairsOut) pairsOut->push_back({parts[ai].track, parts[bi].track, v, ref});
         }
     }
     if (pairs == 0) return detail::unknownValue(spec, "no part pair qualifies (a pitched part and another part with at least 8 onsets each)");
@@ -318,6 +333,41 @@ std::vector<MetricValue> computeCoordinationMetrics(const Composition& c) {
     out.push_back(lateSurprise(c, specs[2], bars));
     out.push_back(hierarchyDepth(c, specs[3], bars));
     return out;
+}
+
+// MG-2997: the signed excess of every part pair texture.onset_alignment_excess averages, over bars 1..n (n = bars to the
+// last note end); with a track, only the pairs that track leads and their mean.
+MetricDetailsPart alignmentDetails(const Composition& c, const std::optional<std::size_t>& track) {
+    MetricDetailsPart d;
+    const auto specs = coordinationSpecs();
+    const int bars = songBars(c);
+    std::vector<AlignmentPair> all;
+    d.value = onsetAlignment(c, specs[0], bars, &all);
+    Json pairs = Json::array();
+    double sum = 0;
+    std::size_t kept = 0;
+    for (const auto& p : all) {
+        if (track && p.lead != *track) continue;
+        Json j = Json::object();
+        j["lead"] = detailsTrackName(c, p.lead);
+        j["other"] = detailsTrackName(c, p.other);
+        j["share"] = p.share;
+        j["reference"] = p.reference;
+        j["excess"] = p.share - p.reference;
+        pairs.push(std::move(j));
+        sum += p.share - p.reference;
+        ++kept;
+    }
+    d.section["pairs"] = std::move(pairs);
+    Json span = Json::array();
+    if (bars >= 1) {
+        span.push(1);
+        span.push(bars);
+    }
+    d.section["span"] = std::move(span);
+    d.section["track"] = track ? Json(detailsTrackName(c, *track)) : Json();
+    d.section["track_mean"] = track && kept > 0 ? Json(sum / double(kept)) : Json();
+    return d;
 }
 
 }  // namespace detail

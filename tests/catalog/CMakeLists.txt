@@ -39,6 +39,12 @@ add_test(NAME catalog.semantic_diversity COMMAND mg_core_tests catalog_tool dive
 set_tests_properties(catalog.semantic_diversity PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "strategies, 0 violations, report fresh")
 add_test(NAME catalog.semantic_diversity_negative COMMAND mg_core_tests catalog_tool diversity-selftest)
 set_tests_properties(catalog.semantic_diversity_negative PROPERTIES PASS_REGULAR_EXPRESSION "diversity selftest: all [0-9]+ defects detected")
+# MG-2400 (extends MG-253): the within-voice interval token (ac01) and disabled strategies listed with their reason, never
+# run and in no violation (ac02). Qt-free, every preset.
+foreach(_mg_case ac01 ac02)
+    add_test(NAME backlog.r8_127.${_mg_case} COMMAND mg_core_tests catalog_tool r8-127-check ${_mg_case})
+    set_tests_properties(backlog.r8_127.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "r8-127 ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
 # MG-2142: pairs of strategies closer than 0.40 are listed for review (planted distances, no strategy is run).
 add_test(NAME backlog.cap_0514.ac03_close_pairs_listed_for_review COMMAND mg_core_tests catalog_tool review-selftest)
 set_tests_properties(backlog.cap_0514.ac03_close_pairs_listed_for_review PROPERTIES TIMEOUT 60 PASS_REGULAR_EXPRESSION "review selftest: OK")

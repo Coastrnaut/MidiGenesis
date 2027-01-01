@@ -207,6 +207,10 @@ int exitCodeFor(std::string_view codeView) {
     if (startsWith(code, "private.")) return kExitRefused;
     // MG-4172: analyze form-review of a song with no sections keeps the library code (the validation class).
     if (code == "orch.form.no_sections") return kExitValidation;
+    // MG-2997: metrics details keeps the library codes: an id without details or a bad --track is a usage error; a parity
+    // refusal (details that differ from the metric's value) is a guard that should never fire.
+    if (code == "analysis.details.unknown_metric" || code == "analysis.details.track") return kExitUsage;
+    if (code == "analysis.details.parity") return kExitInternal;
     // MG-2376: analyze form-review --open-end keeps the form specialist's codes; a lock is a refusal, the rest is validation.
     if (code == "orch.form.locked") return kExitRefused;
     if (startsWith(code, "orch.form.")) return kExitValidation;

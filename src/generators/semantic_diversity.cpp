@@ -1,7 +1,8 @@
-// MG-253 semantic descriptor and set distances (see semantic_diversity.h).
+// MG-253 semantic descriptor and set distances (see semantic_diversity.h). MG-2400: within-voice interval reference.
 #include "midigenesis/generators/semantic_diversity.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <numeric>
 
 namespace mg::gen {
@@ -19,16 +20,20 @@ std::uint64_t mix(std::uint64_t h, std::uint64_t v) {
     h *= 0xBF58476D1CE4E5B9ull;
     return h ^ (h >> 31);
 }
-}  // namespace
 
-SemanticDescriptor semanticDescriptor(const std::vector<Note>& input, const Context& ctx) {
-    SemanticDescriptor d;
+// Sounding notes (duration > 0) by onset, then pitch; one event per onset (MG-253).
+struct Events {
     std::vector<Note> notes;
+    std::vector<Event> ev;
+};
+Events onsetEvents(const std::vector<Note>& input, const Context& ctx) {
+    Events out;
+    auto& notes = out.notes;
+    auto& ev = out.ev;
     for (const auto& n : input) if (n.duration > 0) notes.push_back(n);
     // MG-3466: stable, so of notes with one onset and pitch the last in the input (the last written) gives velocity and
     // duration on every platform.
     std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
-    std::vector<Event> ev;
     for (const auto& n : notes) {
         if (!ev.empty() && ev.back().t == n.start) {
             if (n.pitch >= ev.back().top) { ev.back().top = n.pitch; ev.back().velocity = n.velocity; ev.back().duration = n.duration; }
@@ -42,8 +47,72 @@ SemanticDescriptor semanticDescriptor(const std::vector<Note>& input, const Cont
             if (n.start > e.t) break;
             if (n.end() > e.t) e.mask |= 1 << (((n.pitch - ctx.key.tonic) % 12 + 12) % 12);
         }
+    return out;
+}
+
+// Unclamped step of each event's top note from the earlier note it is measured from (0 for the first).
+std::vector<int> topSteps(const Events& e, IntervalReference reference) {
+    std::vector<int> steps(e.ev.size(), 0);
+    if (reference == IntervalReference::EventStream) {
+        for (std::size_t i = 1; i < e.ev.size(); ++i) steps[i] = e.ev[i].top - e.ev[i - 1].top;
+        return steps;
+    }
+    // MG-2400 voice rule (spec Clarifications): within one onset, highest pitch first (ties in input order); a note joins
+    // the nearest open voice within 7 semitones that has no note at this onset, ties to the voice started first.
+    struct Voice { int last; Tick onset; };
+    std::vector<Voice> voices;
+    const auto place = [&voices](const Note& n) {
+        std::size_t best = voices.size();
+        int bestDistance = 8;
+        for (std::size_t v = 0; v < voices.size(); ++v) {
+            if (voices[v].onset == n.start) continue;  // one note per voice per onset
+            const int dist = std::abs(n.pitch - voices[v].last);
+            if (dist < bestDistance) { bestDistance = dist; best = v; }
+        }
+        if (best == voices.size()) { voices.push_back({n.pitch, n.start}); return 0; }
+        const int step = n.pitch - voices[best].last;
+        voices[best] = {n.pitch, n.start};
+        return step;
+    };
+    // The notes of one onset are sorted by pitch ascending (ties in input order): walk the runs of one pitch from the
+    // highest down, each run front to back.
+    std::size_t i = 0;
+    for (std::size_t ei = 0; ei < e.ev.size(); ++ei) {
+        const std::size_t first = i;
+        while (i < e.notes.size() && e.notes[i].start == e.ev[ei].t) ++i;
+        bool top = true;
+        for (std::size_t runEnd = i; runEnd > first;) {
+            std::size_t runStart = runEnd - 1;
+            while (runStart > first && e.notes[runStart - 1].pitch == e.notes[runEnd - 1].pitch) --runStart;
+            for (std::size_t k = runStart; k < runEnd; ++k) {
+                const int step = place(e.notes[k]);
+                if (top) { steps[ei] = step; top = false; }  // the top note
+            }
+            runEnd = runStart;
+        }
+    }
+    return steps;
+}
+}  // namespace
+
+std::vector<int> semanticIntervals(const std::vector<Note>& notes, const Context& ctx, IntervalReference reference) {
+    const Events e = onsetEvents(notes, ctx);
+    std::vector<int> out;
+    for (int s : topSteps(e, reference)) out.push_back(std::clamp(s, -12, 12));
+    return out;
+}
+
+SemanticDescriptor semanticDescriptor(const std::vector<Note>& input, const Context& ctx) {
+    return semanticDescriptor(input, ctx, IntervalReference::EventStream);
+}
+
+SemanticDescriptor semanticDescriptor(const std::vector<Note>& input, const Context& ctx, IntervalReference reference) {
+    SemanticDescriptor d;
+    const Events events = onsetEvents(input, ctx);
+    const auto& ev = events.ev;
     d.events = ev.size();
     if (ev.empty()) return d;
+    const std::vector<int> steps = topSteps(events, reference);
     const Tick six = std::max<Tick>(1, ctx.timeMap.ppq() / 4);
     // Accent relative to the median top-note velocity: ghost (<= -12), normal, accent (>= +12). Small humanising
     // velocity jitter does not change the class; an accent pattern does.
@@ -61,7 +130,7 @@ SemanticDescriptor semanticDescriptor(const std::vector<Note>& input, const Cont
         std::uint64_t accent = rel >= 12 ? 2u : rel <= -12 ? 0u : 1u;
         std::uint64_t dur = static_cast<std::uint64_t>(std::min<Tick>(16, (ev[i].duration + six / 2) / six));
         std::uint64_t ioi = i + 1 < ev.size() ? static_cast<std::uint64_t>(std::min<Tick>(32, (ev[i + 1].t - ev[i].t + six / 2) / six)) : 0;
-        std::uint64_t iv = static_cast<std::uint64_t>((i ? std::clamp(ev[i].top - ev[i - 1].top, -12, 12) : 0) + 12);
+        std::uint64_t iv = static_cast<std::uint64_t>(std::clamp(steps[i], -12, 12) + 12);
         std::uint64_t h = 0x84222325CBF29CE4ull;
         for (std::uint64_t v : {static_cast<std::uint64_t>(ev[i].mask), pos, micro, accent, dur, ioi, iv}) h = mix(h, v);
         tokens.push_back(h);

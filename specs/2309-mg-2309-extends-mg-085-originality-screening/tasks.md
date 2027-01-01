@@ -56,3 +56,8 @@ T001-T003 first; T004-T006 before T007 and T009; T008-T010 in one file in order;
 ## Implementation strategy
 
 One increment: core function and its test first (T003-T007), then the CLI option (T008-T011), then the planted faults and generated references.
+
+## Phase 5: Convergence
+
+- [ ] T015 Record an `mg_ledger wording` note that FR-005's "its schema" means the answer's schema id `mg.analyze_seeds.v1` and the answer without `--compare`; the catalog record gains the optional `compare` param and optional `distance_comparison` output as T010 asks (no FR/SC id changes) per FR-005 (contradicts)
+- [ ] T016 In `tests/cli/studio/analyze_seeds/seed_plan_distance.cmake`, check that the `--compare` run writes nothing: the plan folder's file list and the files' SHA256 before and after the run are equal, and `${WORK}` holds only the files the test itself wrote per FR-006 (partial)

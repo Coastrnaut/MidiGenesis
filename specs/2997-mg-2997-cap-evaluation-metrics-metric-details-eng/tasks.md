@@ -58,3 +58,11 @@ T005, T007, T009 and T011 touch different family files and can run in parallel a
 ## Strategy and splits
 
 MVP: MG-2997a = T001-T006 plus T013/T014 for harmony; MG-2997b = T007-T008; MG-2997c = T009-T012. GUI details panel: a separate studio window split.
+
+## Phase 8: Convergence
+
+- [ ] T015 Extend `tests/cli/studio/metric_details/metrics_details_cli.cmake` with a song over 256 bars written by the script, checking the visible line "cap reached: only bars 1-256 were compared" and `compared` [1, 256] through `midigenesis_ws` per US2/AC2 (partial)
+- [ ] T016 Check in `cli.studio_metrics_details` that every pair of `--track NAME` output has lead NAME and that `track_mean` is their mean, and that the refusal message of an unknown track lists every track name, per US3/AC1 and US3/AC2 (partial)
+- [ ] T017 Add unknown-value cases for form (fewer than two non-empty bars), alignment (song shorter than 2 bars) and grid (fewer than two parts) to `tests/core_standalone/metric_details_check.cpp`, checking null raw/value, the metric's own reason and no invented numbers, per Edge Cases (partial)
+- [ ] T018 Record the fields beyond the data model (`nonempty_bars`, `song_bars` in form details; `text` in the CLI result) in `data-model.md` and `contracts/metrics-details.md` per plan: data model (unrequested)
+- [ ] T019 Make the SC-003 timing check of `backlog.mg_2997.ac01_planted` robust under parallel ctest (RUN_SERIAL or a separate timing test) per SC-003 (partial)
