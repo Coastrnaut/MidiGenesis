@@ -581,7 +581,9 @@ void TestComposerResumeRun::answersOfOfflineRolesAreUsed() {
     if (change != "one") {
         int again = 0;
         for (const auto& r : svc2.proposalRows()) again += r.summary.contains(QString::fromUtf8(kReason)) ? 1 : 0;
-        QVERIFY2(again <= 1 && again >= staged, qPrintable(QStringLiteral("%1, before %2").arg(again).arg(staged)));  // the change that the model proposed is there once
+        QString rowsSeen;
+        for (const auto& r : svc2.proposalRows()) rowsSeen += r.id + "/" + r.role + "/" + r.stage + "/" + r.status + "/" + r.summary.left(60) + "; ";
+        QVERIFY2(again <= 1 && again >= staged, qPrintable(QStringLiteral("%1, before %2: %3").arg(again).arg(staged).arg(rowsSeen)));  // the change that the model proposed is there once
     }
     const QString said = svc2.statusText();
     QVERIFY2(said.contains(QStringLiteral("nothing new was sent for")), qPrintable(said));

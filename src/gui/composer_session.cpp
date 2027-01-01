@@ -1021,7 +1021,8 @@ ComposerSessionService::StoredUse ComposerSessionService::storedUse(const std::s
     StoredUse use = std::any_of(changes.begin(), changes.end(), [&](const auto& p) { return p.role == role && p.author.kind == orch::ProposalAuthorKind::Provider; })
                         ? StoredUse::Used : StoredUse::NotReached;
     for (const auto& o : coordinator_->roleOutcomes()) {
-        if (o.role != role || use == StoredUse::Used) continue;
+        // MG-1375: `role` is the role the person set (the turn); its reviews are asked under other roles' names.
+        if ((o.step.empty() ? o.role : o.step) != role || use == StoredUse::Used) continue;
         const std::string& why = o.fallbackReasonCode;
         const bool judged = why == orch::kFallbackInvalidAnswer || why == orch::kFallbackRefusal || why == orch::kFallbackTruncated;
         if (o.source != "offline") use = StoredUse::Used;
@@ -2654,9 +2655,21 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
         pr.baseToken = docBase_.toStdString();
         pr.offlineByLimit = !p.limitText.empty();  // MG-4735: known also when the program ends during the run
         saved_[p.id] = pr;
-        if (const auto e = aside.find(p.id); e != aside.end() && p.author.kind != orch::ProposalAuthorKind::OfflineEngine) {
-            const auto old = std::find_if(runKept_.begin(), runKept_.end(), [&](const auto& k) { return k.id == e->second; });
-            if (old != runKept_.end() && sameChange(*old, p)) renameKept(e->second, p.id);  // stored now, so it takes the earlier one's place
+        if (p.author.kind != orch::ProposalAuthorKind::OfflineEngine) {
+            // Stored now, so it takes the earlier one's place. The same AI change may come under another id in the answer given again
+            // (ids count the changes in their order): then the earlier one set aside with the same role and words is it too (MG-1313).
+            auto e = aside.find(p.id);
+            const auto isSame = [&](const std::string& earlierId, bool byIdToo) {
+                const auto old = std::find_if(runKept_.begin(), runKept_.end(), [&](const auto& k) { return k.id == earlierId; });
+                return old != runKept_.end() && (byIdToo ? sameChange(*old, p) : !old->role.empty() && sameChange(*old, p));
+            };
+            if (e != aside.end() && !isSame(e->second, true)) e = aside.end();
+            if (e == aside.end())
+                e = std::find_if(aside.begin(), aside.end(), [&](const auto& a) { return a.first != p.id && isSame(a.second, false); });
+            if (e != aside.end()) {
+                renameKept(e->second, p.id);
+                aside.erase(e);
+            }
         }
         keepInRun(pr);
         ++storedNow;
