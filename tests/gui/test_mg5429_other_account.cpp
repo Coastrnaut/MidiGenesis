@@ -2,6 +2,7 @@
 // the region actions. Invented keys, a credential store in memory and a MOCK adapter behind the window's real chain; nothing reaches a provider.
 #include <QComboBox>
 #include <QLabel>
+#include <QSpinBox>
 #include <QtTest>
 
 #include "../core_standalone/session_mode_fixture.h"
@@ -84,6 +85,7 @@ struct Studio : mgtest::StudioWindow {
         auto* dlg = w->findChild<ContextAiActions*>("contextAiActions")
                         ->openAction(w->studioShell()->layeredRoll(), orch::ContextActionKind::Vary, orch::ContextTargetKind::Selection);
         if (dlg) dlg->routeBox()->setCurrentIndex(1);  // Connected model
+        if (dlg) dlg->findChild<QSpinBox*>(QStringLiteral("contextActionCount"))->setValue(1);  // one alternative: one request for each Create
         return dlg;
     }
     ws::WorkspaceService& song() const { return *w->document()->workspaceService(); }
