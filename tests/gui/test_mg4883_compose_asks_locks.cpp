@@ -352,7 +352,7 @@ private slots:
         QVERIFY(s.regionLocks(false));  // the way out that the words name
         QCOMPARE(s.ends(s.press()), QString("done"));
         QCOMPARE(s.sends.load(), 2);
-        QCOMPARE(s.title(), QString("Night Drive"));
+        QCOMPARE(s.title(), QString("synthwave at 100 bpm in E minor"));  // a song was made; the wizard names it after its prompt (ruling 634)
     }
 
     // Another song with a lock is open by then: the song that was paid for is kept for its own place (MG-4843), so the request goes out.
