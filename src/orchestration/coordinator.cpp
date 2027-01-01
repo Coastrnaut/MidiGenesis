@@ -629,12 +629,15 @@ std::vector<RoleCompletion> roleCompletions(const std::vector<std::string>& role
     std::vector<RoleCompletion> out;
     for (const auto& role : roleOrder) {
         RoleCompletion c{role, true, {}};
-        const RoleOutcome* last = nullptr;  // the final recorded outcome decides: a later full answer replaces a cut one
+        // The last answer of each reviewer that the role's step asked decides: a later full answer replaces a cut one of the
+        // same reviewer, not one of another, which was asked something else.
+        std::map<std::string, bool> cut;
         for (const auto& o : outcomes)
-            if (o.role == role) last = &o;
+            if ((o.step.empty() ? o.role : o.step) == role) cut[o.role] = o.truncatedResponses > 0;
         if (has(usage.skippedRoles, role)) c.reason = "step_budget";
         else if (ended && !has(usage.startedRoles, role)) c.reason = "not_started";
-        else if (last && last->truncatedResponses > 0) c.reason = "answer_cut_off";
+        else if (usage.stoppedRole == role) c.reason = "stopped";
+        else if (std::any_of(cut.begin(), cut.end(), [](const auto& r) { return r.second; })) c.reason = "answer_cut_off";
         c.finished = c.reason.empty();
         out.push_back(std::move(c));
     }
@@ -644,6 +647,7 @@ std::vector<RoleCompletion> roleCompletions(const std::vector<std::string>& role
 std::string roleCompletionReasonText(const std::string& reason) {
     if (reason == "step_budget") return "skipped: the step budget ran out";
     if (reason == "not_started") return "not started";
+    if (reason == "stopped") return "stopped before it finished";
     if (reason == "answer_cut_off") return "answer cut off";
     return reason;
 }
@@ -1153,7 +1157,7 @@ SessionStatus Coordinator::run() {
                 break;
             }
         if (stop) {  // MG-4765: the role stays open; Resume asks it again
-            stoppedAt_ = role;
+            stoppedAt_ = usage_.stoppedRole = role;
             cancelRequested_ = true;
             out.findings.clear();
             out.proposals.clear();
@@ -1166,6 +1170,7 @@ SessionStatus Coordinator::run() {
         // MG-4399: stopped before any answer of this role arrived: what the offline engine put in its place isn't an answer.
         if (ctx.provider && cancelRequested_.load() &&
             std::none_of(out.provenance.begin(), out.provenance.end(), [](const auto& pv) { return pv.source != ProvenanceSource::Offline; })) {
+            usage_.stoppedRole = role;  // MG-3013
             out.proposals.clear();
             out.authors.clear();
         }

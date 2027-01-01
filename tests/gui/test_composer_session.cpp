@@ -1608,8 +1608,8 @@ void TestComposerSession::rejectAndCancel() {
     for (const auto& c : orch::roleCompletions(p2.coordinator()->roleOrder(), p2.coordinator()->usage(),
                                                p2.coordinator()->roleOutcomes(), p2.coordinator()->status()))
         if (!c.finished) {
-            QCOMPARE(QString::fromStdString(c.reason), QString("not_started"));
-            QVERIFY2(p2.statusText().contains(QString::fromStdString(c.role + " (not started)")), qPrintable(p2.statusText()));
+            QVERIFY2(c.reason == "not_started" || c.reason == "stopped", c.reason.c_str());
+            QVERIFY2(p2.statusText().contains(QString::fromStdString(c.role + " (" + orch::roleCompletionReasonText(c.reason) + ")")), qPrintable(p2.statusText()));
         }
     QVERIFY(!p2.logView()->toPlainText().contains("harmonic_analyst"));
     // missing plan: refused with a reason
@@ -1701,7 +1701,7 @@ void TestComposerSession::cutOffRole() {
     QVERIFY(counter->load() >= 1);
     std::string cut;
     for (const auto& o : p.coordinator()->roleOutcomes())
-        if (o.truncatedResponses > 0) cut = o.role;
+        if (o.truncatedResponses > 0) cut = o.step;  // the session's role; o.role is the reviewer that its step asked
     QVERIFY2(!cut.empty(), "the mock's cut-off answer was not recorded on any role");
     QVERIFY2(p.statusText().contains(QString::fromStdString(cut + " (answer cut off)")), qPrintable(p.statusText()));
     QVERIFY2(!p.statusText().contains("All roles finished."), qPrintable(p.statusText()));
@@ -2109,7 +2109,10 @@ void TestComposerSession::cancelWhileTheRunWaitsForASave() {
     WAIT_IDLE(p);
     QCOMPARE(p.coordinator()->status(), orch::SessionStatus::Cancelled);
     // The run went on after the approval and waited at its first request, so the text also says that the change is in the song.
-    QVERIFY2(p.statusText().endsWith("Cancelled: no further role runs."), qPrintable(p.statusText()));
+    // MG-3013: and that the role whose request waited did not finish.
+    QVERIFY2(p.statusText().contains("Cancelled: no further role runs. Not finished: ") && p.statusText().contains(" (stopped before it finished)"),
+             qPrintable(p.statusText()));
+    QVERIFY2(!p.statusText().contains("All roles finished."), qPrintable(p.statusText()));
     doc.saveTracker()->clearFailure();
     QTest::qWait(700);
     QCOMPARE(counter->load(), before);

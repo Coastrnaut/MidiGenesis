@@ -62,6 +62,11 @@ int checkCancelled() {
     CHECK(c[0].finished);
     CHECK(!c[1].finished && c[1].reason == "not_started" && !c[2].finished && c[2].reason == "not_started");
     CHECK(roleCompletionText(c) == "Not finished: bass_specialist (not started), drum_specialist (not started).");
+    // cancelled during the last role: its turn came, but it gave no answer
+    SessionUsage last = allStarted();
+    last.stoppedRole = "drum_specialist";
+    CHECK(roleCompletionText(roleCompletions(kOrder, last, {}, SessionStatus::Cancelled)) ==
+          "Not finished: drum_specialist (stopped before it finished).");
     // the same roles in a completed session are not "not started" (their turn may have come with nothing to do)
     const auto done = roleCompletions(kOrder, u, {}, SessionStatus::Completed);
     CHECK(done[1].finished && done[2].finished);
@@ -76,6 +81,12 @@ int checkCutOff() {  // PF-4: a cut-off last answer is not finished; an earlier 
     const auto replaced = roleCompletions(kOrder, allStarted(), {outcome("bass_specialist", 1), outcome("bass_specialist", 0)},
                                           SessionStatus::Completed);
     CHECK(replaced[1].finished);
+    // One step asks two reviewers: the full answer of the second does not replace the cut one of the first, and it is the
+    // step's role that is named, not a reviewer that is a role of the session too.
+    RoleOutcome first = outcome("bass_specialist", 1), second = outcome("drum_specialist", 0);
+    first.step = second.step = "form_architect";
+    const auto two = roleCompletions(kOrder, allStarted(), {first, second, outcome("bass_specialist", 0)}, SessionStatus::Completed);
+    CHECK(!two[0].finished && two[0].reason == "answer_cut_off" && two[1].finished && two[2].finished);
     return 0;
 }
 
