@@ -1198,7 +1198,8 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
                 // F3-05: the first tick-0 program is the track program even after tick-0 controls (bank select).
                 const bool firstProgram = hasProgram.insert(ch).second;
                 if (programV2) ownPrograms[ch].emplace_back(e.tick, e.data[0]);
-                if (e.tick == 0 && firstProgram) {
+                // MG-4868: with the file's sounds kept, the last tick-0 program of the channel counts, as for a set-up track.
+                if (e.tick == 0 && (firstProgram || (options.keepFileSounds && opensWithProgram.count(ch) > 0))) {
                     tr.program = e.data[0];
                     opensWithProgram.insert(ch);
                 } else tr.controls.push_back({e.tick, ControlType::ProgramChange, e.data[0], 0});
