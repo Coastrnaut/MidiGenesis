@@ -1893,7 +1893,7 @@
       "code": "mgl.schema.json_parse",
       "example": "{\"mgl_version\":1,",
       "example_kind": "plan",
-      "hint": "never",
+      "hint": "always",
       "rule": "schema checks",
       "severity": "error",
       "stage": "schema",
