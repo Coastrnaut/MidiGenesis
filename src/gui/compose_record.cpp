@@ -145,7 +145,10 @@ ComposeRecord::Look ComposeRecord::look() const {
     auto store = openStore(true);
     if (!store.ok()) {
         const std::string& code = store.error().code;
-        if (code == "ws.store.read_only") return {State::Usable, file_, true};  // an older form: the first writing call brings it to the new one
+        // An older form: the first writing call brings it to the new one. Its rows can't be read yet, so it doesn't count as paid here: that
+        // guess made the entry take an older record without periods for a missing one (olderRecordGoesOn). Once it has the new form, the
+        // next look reads its rows and writes the sign where paid ones stand (ruling 596).
+        if (code == "ws.store.read_only") return {State::Usable, file_, false};
         if (code != "ws.store.not_workspace") return {stateOf(code, false), file_};
         // A file without tables, or the database of another program: only the first one opens for a check.
         auto check = openStore(true, true);
@@ -224,7 +227,11 @@ class ComposeRecord::LocalPort final : public ws::ProviderBudgetPort {
 public:
     LocalPort(std::shared_ptr<ComposeRecord> record, ws::BudgetLimitValues recordOnly, std::function<void(const QString&)> notNoted)
         : record_(std::move(record)), recordOnly_(std::move(recordOnly)), notNoted_(std::move(notNoted)) {}
-    Result<ws::ProviderAttemptRecord> reserve(const ws::ReservationRequest& r) override {
+    Result<ws::ProviderAttemptRecord> reserve(const ws::ReservationRequest& asked) override {
+        // The chain names the asking role of the session (MG-833, "music_theorist" and others); in this record every row of this port
+        // is a free one, so it stands under kLocalRole, else it counted as paid (ruling 596).
+        ws::ReservationRequest r = asked;
+        r.role = kLocalRole;
         const std::string refusal = record_->lastRefusal();
         auto row = record_->reserve(r, recordOnly_);
         if (!row.ok()) {
