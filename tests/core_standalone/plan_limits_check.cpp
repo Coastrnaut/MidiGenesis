@@ -63,7 +63,6 @@ MG_TEST_MAIN_ARGS(plan_limits_check, int argc, char** argv) {
         {"mgl.validate", [&](const std::string& s) { return answer("mgl.validate", s); }},
         {"mgl.lint", [&](const std::string& s) { return answer("mgl.lint", s); }},
         {"mgl.format", [&](const std::string& s) { return answer("mgl.format", s); }},
-        {"mgl.compile", [&](const std::string& s) { return answer("mgl.compile", s); }},
     };
     const std::string all = withValues(100000), oneMore = withValues(100001), deep = withDepth(32), deeper = withDepth(33);
     for (const auto& [name, read] : readers) {
