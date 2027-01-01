@@ -18,6 +18,7 @@ set(places
     "src/composer/autonomous_album.cpp|1"   # the place of a run, before its work
     "src/cli/studio/studio_script.cpp|1"    # the place of a script, before its lines
     "src/mcp/workspace.cpp|1"               # a song in memory
+    "src/workspace/salvage_restore.cpp|1"   # a branch of a salvaged song at a version already copied into the new song (MG-1641)
     "src/arrange/template_alternative.cpp|1"  # two steps, MG-4684
     "src/orchestration/candidates/reimport_candidate.cpp|1")  # two steps, MG-4684
 set(failures 0)
