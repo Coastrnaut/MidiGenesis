@@ -1429,6 +1429,11 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0192.ac03_roll_uses_system_contrast_palette COMMAND mg_studio_tests test_theme_tokens systemContrastPairs)
     set_tests_properties(backlog.cap_0192.ac03_roll_uses_system_contrast_palette PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2560 (R8-287 AC-1): every text of the Edit page against what is behind it, as drawn, in the three themes at the
+    # default and the largest text size (offscreen).
+    add_test(NAME backlog.r8_287.ac01 COMMAND mg_studio_tests test_edit_contrast_walk)
+    set_tests_properties(backlog.r8_287.ac01 PROPERTIES TIMEOUT 300 RESOURCE_LOCK qt-offscreen ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1564 (CAP-0197): in the studio window, a drag keeps its first direction, the note cursor reaches every note of a
     # dense passage, and Enter on a voice-leading finding shows its bar and selects its notes (offscreen).
     add_test(NAME backlog.cap_0197.ac03_drag_keeps_initial_axis COMMAND mg_studio_tests test_mg1564_axis_drag)

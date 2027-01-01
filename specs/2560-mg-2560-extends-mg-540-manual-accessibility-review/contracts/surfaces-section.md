@@ -5,10 +5,10 @@ Document: docs/lab/engineering/rounds/round3/evaluation/accessibility-review.md
 ```
 ## Surfaces
 
-| Surface | Scripts or reason |
-|---|---|
-| `dock:<id>` | NR6, HC4, AX1 |
-| `dialog:<id>` | out of scope: <one line> |
+| Surface | Name and where it opens | Scripts or reason |
+|---|---|---|
+| `dock:<id>` | <name: place> | NR6, HC4, AX1 |
+| `dialog:<id>` | <name: place> | out of scope: <one line> |
 ```
 
 Check (`mg_repo_check accessibility-review`; "## Surfaces" is added to kSections):

@@ -67,7 +67,7 @@ The owner walks through the studio with Narrator, a Windows contrast theme and t
 
 ### Functional Requirements
 
-- **FR-001**: An automated check MUST walk every visible text-drawing widget of the Edit screen (Professional level, two-track fixture song, default and largest text scale) in the light, dark and high-contrast themes and compute the contrast of its drawn text colour against its drawn background colour (effective palette after polish; background from the nearest ancestor that fills its background).
+- **FR-001**: An automated check MUST walk every visible text-drawing widget of the Edit screen (Professional level, two-track fixture song, default and largest text scale) in the light, dark and high-contrast themes and compute the contrast of its drawn text colour against its drawn background colour, both read from the pixels the widget drew (the measure of MG-2557, which came after this spec was written; it sees style sheets and what an ancestor fills without a rule of its own).
 - **FR-002**: Each pair MUST reach 4.5:1 for normal text and 3:1 for large text (at least 18 pt, or 14 pt bold); disabled text is exempt and listed.
 - **FR-003**: The check MUST name theme, widget, colours and ratio for every failing pair and fail on any failure, or when a theme yields no rows (an empty walk); the report states design targets only.
 - **FR-004**: The review document MUST gain a Surfaces section listing every top-level surface (catalogue kinds page, dock, panel and dialog) with the Narrator, high-contrast and Axe.Windows scripts that cover it, or a one-line out-of-scope reason. One script may cover several surfaces (it names their catalogue ids); every script has preconditions, numbered steps with keys and expected results.
@@ -90,7 +90,7 @@ The owner walks through the studio with Narrator, a Windows contrast theme and t
 - **SC-002**: 100% of surfaces added since MG-540 have the three scripts or a stated reason.
 - **SC-003**: 100% of new expected-announcement rows match the live studio.
 - **SC-004**: 0 results marked performed without an owner record; 0 compliance claims.
-- **SC-005**: Each planted fault (grey-on-grey widget; new surface without scripts) makes its test fail.
+- **SC-005**: Each planted fault (grey-on-grey widget; new surface without scripts) makes its test fail. (Decision 494: no risk area, so no fault is planted in the product; the grey label and the changed documents are ordinary cases of the two tests.)
 
 ## Assumptions
 

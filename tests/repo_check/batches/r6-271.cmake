@@ -4,6 +4,9 @@
 # (was scripts/accessibility_review_check.py).
 mg_add_repo_check(NAME governance.accessibility_review CHECK accessibility-review
     PASS_REGULAR_EXPRESSION "accessibility review: OK")
+# MG-2560 (R8-287 AC-2): every page, dock, panel and dialog of the catalogue has its scripts or a reason.
+mg_add_repo_check(NAME backlog.r8_287.ac02 CHECK accessibility-review
+    PASS_REGULAR_EXPRESSION "accessibility review: OK")
 mg_add_repo_check(NAME governance.accessibility_review_negative CHECK accessibility-review ARGS --self-test
     PASS_REGULAR_EXPRESSION "accessibility review selftest: all [0-9]+ defects detected")
 # MG-569: owner walkthrough checklist (items pending, references exist, feedback dated and sourced, wording)
