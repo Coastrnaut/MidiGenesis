@@ -243,14 +243,9 @@ std::string referenceText(const std::string& origin, const std::vector<ModelExam
          "  PROGRAM, PARAM, SECTIONS, DENSITY (0..1, thins engine notes) and `IN <SECTION> { ENGINE ...; THEME ...; PARAM ...;\n"
          "  DENSITY ...; MUTE }` (`IN CHORUS { THEME HOOK }` switches to a chorus theme). A track with no engine or theme stays\n"
          "  empty unless patched. Engines follow the plan harmony.\n";
-    if (revision <= 10)  // the words that the scoped requests were registered with
-        r += "- `FOLLOW HARMONY [name [SNAP|TRANSPOSE]]` on a THEME track fits the theme to the sounding chords: SNAP (default) moves\n"
-             "  strong-beat notes to the nearest chord tone, TRANSPOSE follows each chord root. A theme whose length does not fit\n"
-             "  its section's harmony loop warns mgl.compile.theme_loop.\n";
-    else  // MG-2592 T016; not longer than the words before it: plan prompt v3 has a byte budget
-        r += "- `FOLLOW HARMONY [name [SNAP|TRANSPOSE|RELATIVE]]` fits a THEME track to the chords: SNAP (default) moves strong-beat\n"
-             "  notes to the nearest chord tone, TRANSPOSE follows each root, RELATIVE keeps each chord role. A theme that does\n"
-             "  not fit its harmony loop warns mgl.compile.theme_loop.\n";
+    r += "- `FOLLOW HARMONY [name [SNAP|TRANSPOSE]]` on a THEME track fits the theme to the sounding chords: SNAP (default) moves\n"
+         "  strong-beat notes to the nearest chord tone, TRANSPOSE follows each chord root. A theme whose length does not fit\n"
+         "  its section's harmony loop warns mgl.compile.theme_loop.\n";
     r += "- `ENERGY a TO b` ramps velocities across the section; `VARIATION v` (track or IN block, ENGINE material only)\n"
          "  moves about v/2 of the notes to nearby chord tones; `DEVELOPMENT` develops every second statement of a\n"
          "  theme (SEQUENTIAL: each a scale step further). `THEME T { METER 4/4; ... }` names the theme's own\n"

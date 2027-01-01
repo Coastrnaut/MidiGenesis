@@ -23,9 +23,9 @@ Every example passes `midigenesis mgl validate --lint` (MG-3792). Schema `urn:mi
   PROGRAM, PARAM, SECTIONS, DENSITY (0..1, thins engine notes) and `IN <SECTION> { ENGINE ...; THEME ...; PARAM ...;
   DENSITY ...; MUTE }` (`IN CHORUS { THEME HOOK }` switches to a chorus theme). A track with no engine or theme stays
   empty unless patched. Engines follow the plan harmony.
-- `FOLLOW HARMONY [name [SNAP|TRANSPOSE|RELATIVE]]` fits a THEME track to the chords: SNAP (default) moves strong-beat
-  notes to the nearest chord tone, TRANSPOSE follows each root, RELATIVE keeps each chord role. A theme that does
-  not fit its harmony loop warns mgl.compile.theme_loop.
+- `FOLLOW HARMONY [name [SNAP|TRANSPOSE]]` on a THEME track fits the theme to the sounding chords: SNAP (default) moves
+  strong-beat notes to the nearest chord tone, TRANSPOSE follows each chord root. A theme whose length does not fit
+  its section's harmony loop warns mgl.compile.theme_loop.
 - `ENERGY a TO b` ramps velocities across the section; `VARIATION v` (track or IN block, ENGINE material only)
   moves about v/2 of the notes to nearby chord tones; `DEVELOPMENT` develops every second statement of a
   theme (SEQUENTIAL: each a scale step further). `THEME T { METER 4/4; ... }` names the theme's own

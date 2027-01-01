@@ -40,9 +40,7 @@ struct ModelExample {
 // 0754d6c2b61fcc17e33ab0293bfecca5a1f11c7388b01a9a018c877e38d37dce (schema revision 9 text).
 // MG-2339, MG-2592 and MG-2370 (schema revision 11 and its SHA-256, no other word); replaced
 // fa8d3bb754673c326373dd06a386cfddd15bdeed1383cbd42e626d2ac6b0fda4 (schema revision 10 text).
-// MG-2592 T016 (the FOLLOW HARMONY rule names RELATIVE; 5 bytes shorter than before); replaced
-// f890b7dbf675cb3145c3992c7e49f555f85a85d2fbd2623983e417c9b554569b.
-inline constexpr const char* kModelReferenceSha256 = "5425ac91c594a1b932fde68adae3ae91c3d40ff845afd14212d5c558901ad36c";
+inline constexpr const char* kModelReferenceSha256 = "f890b7dbf675cb3145c3992c7e49f555f85a85d2fbd2623983e417c9b554569b";
 
 // The older reference, kept for the prompt bytes of plan prompt versions 1..3, 5 and 6 only (MG-3809): some of these examples have known plan-check or lint
 // warnings, listed one by one in tests/mgl/guide_examples_lint_check.cpp (MG-3792).
@@ -61,9 +59,7 @@ std::string modelReferenceRevision10();
 // 5fa423172e4aa064cc4fbe2a51f348aa4bab0f9e3b37634c85137211bbada8be (schema revision 9 text).
 // MG-2339, MG-2592 and MG-2370: as for kModelReferenceSha256; replaced
 // 4cebaa33a049cfa38f1d740e4ff8f909472e1479aff5c28df2dcfd4b5cf8a78f.
-// MG-2592 T016: as for kModelReferenceSha256; replaced
-// 2b19f3cf36c69adbef4658b5e307d2f6a43110a06b53129fe06d0848901d14bb.
-inline constexpr const char* kModelReferenceLintCleanSha256 = "513d8db690d335aac4ccba5601ecae2d4581850e838bd4864e51593f21731d2c";
+inline constexpr const char* kModelReferenceLintCleanSha256 = "2b19f3cf36c69adbef4658b5e307d2f6a43110a06b53129fe06d0848901d14bb";
 const std::vector<ModelExample>& modelExamplesLintClean();
 std::string modelReferenceLintClean();
 
