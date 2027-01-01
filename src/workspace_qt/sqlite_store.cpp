@@ -2249,6 +2249,17 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const s
     // MG-4167: the normal open runs first; the song file is looked at only after a read-only open failed. The planted
     // fault (test only) restores the order before MG-4167: the header read with a plain handle before every read-only open.
     if (options.readOnly && options.headerReadFirstForTest) (void)walWithoutSidecarsHeaderFirst(path);
+    // MG-2278 (FR-002): no writer is active, so the song is read as unchangeable and no helper file is made; the same checks as the
+    // MG-2784 retry below. When they don't hold (a writer came meanwhile), the normal read-only open follows.
+    const bool plantedReadOnlyFault = options.simulateMissingSidecarFailureForTest || !options.simulatedReadOnlyOpenFailureForTest.empty() ||
+                                      options.headerReadFirstForTest;  // the MG-2784/4167 tests prove the retry below
+    if (options.readOnly && options.leaveFolderAsItIs && !plantedReadOnlyFault && walWithoutSidecars(path)) {
+        const FileStamp stamp = fileStamp(path);
+        if (stamp.ok) {
+            auto still = openImpl(path, options, true, false);
+            if (still.ok() && walWithoutSidecars(path) && fileStamp(path) == stamp) return still;
+        }
+    }
     const bool simulate = options.readOnly && options.simulateMissingSidecarFailureForTest &&
                           !sidecarByName(QString::fromUtf8(path.c_str(), static_cast<qsizetype>(path.size())));
     Result<std::unique_ptr<SqliteWorkspaceStore>> first =

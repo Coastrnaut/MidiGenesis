@@ -60,6 +60,9 @@ public:
     bool held() const;
     // Marks the description released, unlocks and closes. Idempotent; also run by the destructor.
     Status release();
+    // MG-2278 (FR-002): a declined recovery leaves the session marker as it was: the lock file gets back the bytes it had before
+    // this session wrote its own description; then unlocks and closes. Idempotent.
+    Status releaseAsFound();
 
     struct Handle;
 

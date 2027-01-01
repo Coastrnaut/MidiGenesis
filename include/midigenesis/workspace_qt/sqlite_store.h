@@ -60,6 +60,11 @@ struct SqliteOptions {
     // schema upgrade, or holds no tables yet, is opened without the schema gate (schemaPending() is then true) and is
     // neither upgraded nor changed; such a store is for fileProblems() only. Requires readOnly.
     bool integrityCheckOnly = false;
+    // MG-2278 (FR-002, lost work): a read-only open that must leave the song folder as it is. When no writer is active (neither
+    // journal helper file exists and this process has the song not open), the song is opened as unchangeable at once, the
+    // MG-2784 way (no locks, no helper files, the same checks before and after), since a plain read-only open of a write-ahead
+    // song creates both helper files and leaves them. Requires readOnly.
+    bool leaveFolderAsItIs = false;
     // MG-4961: a writable open checks a song of an older format in full (olderFormat()) before the safety copy and the
     // first upgrade step, and refuses a damaged one unchanged (ws.health.corrupt). The check runs on a read-only
     // connection of its own, so a refusal leaves the journal of a killed program (-wal) as it is too; the caller holds
