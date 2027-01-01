@@ -258,9 +258,13 @@ void TestMg4822RateLimitWait::waitsByTheHeaders() {
     box->click();
     QVERIFY(QSettings(t.dir.filePath("settings.ini"), QSettings::IniFormat).value("studio/paceFromHeaders").toBool());
     QVERIFY2(t.askedAndLimited(), qPrintable(t.said()));
+    // Every text of the page during the retry is kept: the "Waiting " text shows only during the 2 s wait, which a slow
+    // machine may pass before a poll of the label looks (windows-ci).
+    QStringList told;
+    QObject::connect(t.flow, &AiSongFlow::statusChanged, t.flow, [&](const QString& s) { told << s; });
     t.panel->retryButton()->click();
-    QTRY_VERIFY2_WITH_TIMEOUT(t.said().startsWith("Waiting "), qPrintable(t.said()), 10000);
     QVERIFY(t.idle());
+    QVERIFY2(!told.filter(QRegularExpression(QStringLiteral("^Waiting "))).isEmpty(), qPrintable(told.join('\n')));
     QCOMPARE(t.server.requests.size(), 2);
     QCOMPARE(t.arrivals.size(), 2);
     QVERIFY2(t.arrivals[1] - t.arrivals[0] >= 2000, qPrintable(QStringLiteral("the retry arrived after %1 ms").arg(t.arrivals[1] - t.arrivals[0])));

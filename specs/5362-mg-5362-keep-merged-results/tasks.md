@@ -83,7 +83,7 @@ None. The two stories share only the file of T004.
   both logs named here.
 - [x] T011 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.parallel_results_kept no. 975, core.full_song_moved_draft no. 976 Passed, both with rows in tests/test-audit.tsv) Tests of the touched areas (`tests/workspace`, `tests/core_standalone`, and the command-line and assistant suites, whose compose shows the new reason) and `agent-ninja-product`; the renewed lists
   (`tests/test-audit.tsv` and the core-step list) in a separate last commit.
-- [ ] T012 Plants P1 to P5 of `specs/5362-mg-5362-keep-merged-results/plan.md`, only after the owner's own yes; until then they stay unrun patches.
+- [x] T012 Plants P1 to P5 of `specs/5362-mg-5362-keep-merged-results/plan.md`, only after the owner's own yes; until then they stay unrun patches.
 
 ## Dependencies
 

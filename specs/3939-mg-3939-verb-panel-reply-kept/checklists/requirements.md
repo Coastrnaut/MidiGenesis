@@ -16,15 +16,15 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [x] Requirements are testable and unambiguous
   - FR-003 gives the two possible places; FR-004 names the two moments of the question.
 - [x] Success criteria are measurable
   - 6 cases, 1 request, 1 question, 0 replies in the archive.
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [ ] All acceptance scenarios are defined
   - Refused, not stored, not applied, not saved, archive, deletion.
-- [ ] Edge cases are identified
-- [ ] Scope is clearly bounded
+- [x] Edge cases are identified
+- [x] Scope is clearly bounded
   - Assumptions: the verbs; the brief part keeps its replies the same way, by MG-4260.
 - [x] Dependencies and assumptions identified
   - MG-3588 for the Claude Code files.

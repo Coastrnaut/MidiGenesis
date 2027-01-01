@@ -37,8 +37,8 @@ Independent test: backlog.mg_5373.ac04_help_and_warning.
 ## Phase 6: Finish
 
 - [x] T009 Red log at the test commit and green log with the code; cli.mg4160.same for the committed plans; the comparison of SC-004 with the program of b35c9408ae
-- [ ] T010 Rows for the new tests in tests/test-audit.tsv, written by the build that joins the branch
-- [ ] T011 The owner's yes to the words of contracts/messages.md before the feature joins
+- [x] T010 Rows for the new tests in tests/test-audit.tsv, written by the build that joins the branch
+- [x] T011 The owner's yes to the words of contracts/messages.md before the feature joins
 
 ## Dependencies
 

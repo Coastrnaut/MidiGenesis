@@ -43,7 +43,7 @@
 
 - [X] T015 Register `backlog.r8_256.ac01..ac03` in tests/privacy_provider.cmake (PASS_REGULAR_EXPRESSION "budget_guards_check: OK", TIMEOUT 300) and `cli.r8_256_budget_uncertainty` in tests/cli/CMakeLists.txt; add rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv where the core filter drops them; honesty entry in tests/r6/end_user_paths/honesty-reasons.json if a new driver program is used
 - [X] T016 Regenerate tests/resources/generated/reference/interfaces/interface-index.json for the new CLI rows; document the commands in docs/cli/README.md
-- [ ] T017 Build the needed targets, run the test regex above, fill plan Results in specs/2529-mg-2529-extends-mg-485-provider-budget-ledger/plan.md, delete RESUME.md
+- [x] T017 Build the needed targets, run the test regex above, fill plan Results in specs/2529-mg-2529-extends-mg-485-provider-budget-ledger/plan.md, delete RESUME.md
   The results stand in plan.md, section Results (2026-12-31, from the log of gate 37). There is no RESUME.md. Box open: a reader compares them with the log.
 
 ## Dependencies

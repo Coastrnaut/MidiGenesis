@@ -25,7 +25,8 @@ src/cli/studio/studio_core.cpp | 1 | warns | a song given with --input: one warn
 src/cli/studio/studio_critique_consistency.cpp | 1 | tells | list per seed (E48)
 src/cli/studio/studio_lab.cpp | 2 | tells | the songs of the lab commands, list only
 src/cli/studio/studio_lab_seam_table.cpp | 2 | tells | list per seed (E17); the second call repeats the first to compare them
-src/cli/studio/studio_plan.cpp | 2 | tells | diff and apply
+src/cli/studio/studio_plan.cpp | 3 | tells | diff and apply; plan response (MG-3331) lists the swaps of both plans with its answer
+src/cli/studio/studio_preview_outcomes.cpp | 1 | tells | preview outcomes: each preview of a plan names the bars another engine played (MG-3327)
 src/cli/studio/studio_song.cpp | 2 | tells | the attempts and the kept song
 src/cli/studio/studio_toolsafety_inject.cpp | 1 | nobody | a fixed plan for a test of tool answers
 src/cli/studio/studio_validity_sets.cpp | 1 | nobody | builds test sets for metrics
@@ -71,6 +72,7 @@ src/mgl/value_ranges.cpp | 1 | nobody | tries the ends of value ranges
 src/orchestration/autonomy/autonomy_loop.cpp | 3 | tells | the run keeps the list of its best song (MG-4262)
 src/orchestration/candidates/reimport_candidate.cpp | 1 | other function | reads a MIDI file, no plan
 src/orchestration/concurrent_realisation.cpp | 1 | nobody | a test of two realisations at the same time
+src/orchestration/control_sweep.cpp | 1 | nobody | studio lab sweep (MG-3362): counts notes per bar over settings and seeds; the songs are thrown away
 src/orchestration/critique_iteration.cpp | 1 | tells | list per round (E56)
 src/orchestration/durable_critique.cpp | 4 | tells | the review of a whole song; two calls only compare a round's version on a copy
 src/orchestration/fix_preview.cpp | 2 | tells | the corrected plan; the second call plays the plan of before to compare

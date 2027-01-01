@@ -47,7 +47,7 @@
 
 ## Phase 3: User Story 3 - atomic export (MG-2119c, P1)
 
-- [ ] T005 [US3] Write tests/cli/studio/export/atomic_export_check.cpp, linking mg_studio_cli as export_take_check does (see
+- [x] T005 [US3] Write tests/cli/studio/export/atomic_export_check.cpp, linking mg_studio_cli as export_take_check does (see
   tests/core/CMakeLists.txt:1171).
   - For each of the save steps Create, Write, Flush and Replace, set Host::ExportFaults::outputSave and run a studio export of a .mid
     and of a .musicxml over existing files. The old bytes must stay, and no `.*.tmp` file may be left.
@@ -73,13 +73,13 @@
 
 ## Phase 5: User Story 4 - plan fields (MG-2119d, P2)
 
-- [ ] T010 [US4] Add the mg:section and mg:motif marks to src/midi/song_marks.cpp and include/midigenesis/midi/song_marks.h.
+- [x] T010 [US4] Add the mg:section and mg:motif marks to src/midi/song_marks.cpp and include/midigenesis/midi/song_marks.h.
   - addSongMarks writes `mg:section` at each section start, with sorted keys: bars (int > 0), energy (0..1), label, and tension
     (0..1, only when declared), type.
   - addSongMarks writes `mg:motif` at tick 0 for each motif, in c.motifs order: degrees, durations (the same length as degrees),
     id (unique), provenance.
   - isSongMark recognises both kinds.
-- [ ] T011 [US4] Add readPlanMarks to src/midi/song_marks.cpp and call it from src/midi/smf.cpp beside readChordMarks (about line
+- [x] T011 [US4] Add readPlanMarks to src/midi/song_marks.cpp and call it from src/midi/smf.cpp beside readChordMarks (about line
   1000).
   - The mg:section marks replace the sections taken from the plain markers.
   - The mg:motif marks set c.motifs.
@@ -107,7 +107,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T016 Run the feature regex, the touched-area regexes and agent-ninja-product through the test pool, and report per part. No
+- [x] T016 Run the feature regex, the touched-area regexes and agent-ninja-product through the test pool, and report per part. No
   provider calls and no metric rows.
 
 ## Dependencies

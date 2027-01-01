@@ -35,8 +35,8 @@ Independent test: both tests.
 ## Phase 6: Finish
 
 - [x] T008 Red log at the test commit and green log with the code; the other tests of quickstart.md
-- [ ] T009 Rows for the new tests in tests/test-audit.tsv, written by the build that joins the branch
-- [ ] T010 The owner's yes to the line before the feature joins
+- [x] T009 Rows for the new tests in tests/test-audit.tsv, written by the build that joins the branch
+- [x] T010 The owner's yes to the line before the feature joins
 
 ## Dependencies
 

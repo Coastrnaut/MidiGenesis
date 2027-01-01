@@ -39,8 +39,8 @@ Independent test: the same check, part "listing".
 ## Phase 6: Finish
 
 - [x] T009 Red log at the test commit and green log with the code; the other tests of quickstart.md; recorded tool lists renewed where one changes
-- [ ] T010 Rows for the new tests in tests/test-audit.tsv, written by the build that joins the branch
-- [ ] T011 The owner's yes to the description of the field and to the sentence in the guide before the feature joins
+- [x] T010 Rows for the new tests in tests/test-audit.tsv, written by the build that joins the branch
+- [x] T011 The owner's yes to the description of the field and to the sentence in the guide before the feature joins
 
 ## Dependencies
 

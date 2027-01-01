@@ -781,6 +781,10 @@ Area under the curve: a score from 0.5 (chance) to 1 (perfect) of how well a mea
 
 The Benjamini-Hochberg adjustment of p-values when many tests are run at once.
 
+### DC
+
+Deceptive cadence: a dominant chord that moves to a chord other than the tonic, usually the sixth degree.
+
 ### HC
 
 Half cadence: a phrase ending on the dominant chord.
@@ -816,6 +820,10 @@ Multitrait-multimethod matrix: correlations that show whether different measures
 ### PAC
 
 Perfect authentic cadence: a dominant-to-tonic ending with the tonic in the top voice.
+
+### PC
+
+Plagal cadence: a subdominant-to-tonic ending (IV to I).
 
 ### RT
 

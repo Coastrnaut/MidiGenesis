@@ -25,20 +25,20 @@ description: "Task list for MG-4946: the song library finds a song of an older f
 
 **Goal**: "found" at the remembered place. **Independent test**: `ctest -R mg_4946`
 
-- [ ] T004 [US1] Test `libraryFindsOlderSong` in `tests/cli/ws_provider/test_mg4909_older_format.cpp`: oldest and newest older format, found alone and beside a copy, another older song at that place refused. Plant p1 turns it red
+- [x] T004 [US1] Test `libraryFindsOlderSong` in `tests/cli/ws_provider/test_mg4909_older_format.cpp`: oldest and newest older format, found alone and beside a copy, another older song at that place refused. Plant p1 turns it red
 - [x] T005 (gate 32; g34d) [US1] Take the identity at the remembered place from the same look in `src/cli_ws/ws_cli.cpp` (FR-002)
 
 ## Phase 4: User Story 2 - The library lists an older song like any other (P1)
 
 **Goal**: the same entry as in the current format. **Independent test**: `ctest -R mg_4946`
 
-- [ ] T006 [US2] The same test compares the six facts of the entry and the folder in `tests/cli/ws_provider/test_mg4909_older_format.cpp` (SC-002, SC-003). Plant p2 turns it red
+- [x] T006 [US2] The same test compares the six facts of the entry and the folder in `tests/cli/ws_provider/test_mg4909_older_format.cpp` (SC-002, SC-003). Plant p2 turns it red
 
 ## Phase 5: Polish
 
 - [x] T007 (text: docs/cli/README.md:5164; g34d; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) [P] One line in the section on the song library in `docs/cli/README.md` (FR-004)
 - [x] T008 (gate 32; g34d) Build the targets of `quickstart.md` and run its test selection green
-- [ ] T009 Run the two plants of `quickstart.md` and record the red test of each (SC-004)
+- [x] T009 Run the two plants of `quickstart.md` and record the red test of each (SC-004)
 
 ## Dependencies
 
