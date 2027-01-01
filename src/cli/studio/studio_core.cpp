@@ -938,7 +938,7 @@ int run(const std::vector<std::string>& line, const Host& host, std::ostream& ou
         if (help) {
             if (!json) {
                 const CommandRow* named = registry.match(p.words);
-                if (named && !named->details.empty()) out << host.program << " studio " << named->name << "\n" << named->summary << "\n\n" << named->details;
+                if (named && !named->details.empty()) out << "usage: " << host.program << " studio " << named->name << "\n" << named->summary << "\n\n" << named->details;
                 else out << usageText(host, registry);
                 out.flush();  // MG-4363 FR-011: the help page too is never lost silently
                 if (!out) {
