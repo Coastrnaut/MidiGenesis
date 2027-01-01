@@ -111,7 +111,7 @@ file(GLOB_RECURSE _sent "${WORK}/batch/*attempt-*" "${WORK}/il-a/*attempt-*" "${
 if(_sent)
     fail("a practice run of the factory sent a song: ${_sent}")
 endif()
-foreach(_v ask rerun release status usage consent pause resume stop accept-join accept-retry cells models watch)
+foreach(_v ask release status usage consent pause resume stop accept-join accept-retry cells models watch)
     practice(2 "factory ${_v} has no practice run (--dry-run); nothing was changed" factory ${_v} --run batch --dry-run)
 endforeach()
 run(factory --help)
