@@ -112,6 +112,7 @@
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/mgl/input_kind.h"
 #include "midigenesis/midi/song_open.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/llm.h"
@@ -1978,6 +1979,7 @@ bool MainWindow::checkRecovery() {
 }
 
 Status MainWindow::openProject(const QString& path) {
+    if (const Status plan = refuseMglPlan(path); !plan.ok()) return plan;
     if (shell_) (void)shell_->saveViewSession();  // MG-404: the open song keeps its view before another one opens
     auto st = doc_->load(path);
     const QString why = st ? QString() : QString::fromStdString(st.error().message);
@@ -3537,6 +3539,7 @@ Status MainWindow::askBeforeOtherSong(const QString& title, bool undoBringsItBac
 }
 
 Status MainWindow::importSongText(const QString& path) {
+    if (const Status plan = refuseMglPlan(path); !plan.ok()) return plan;
     const QString name = QFileInfo(path).fileName();
     auto read = songtext::readFile(path.toStdString());
     if (!read.ok()) {
@@ -3634,9 +3637,19 @@ Status MainWindow::removeHookMark() {
     return okStatus();
 }
 
+// MG-2238: an MGL plan is known by its content, whatever its name; every way to open or import a file asks here first.
+Status MainWindow::refuseMglPlan(const QString& path) {
+    const auto kind = mgl::classifyFile(path.toStdString());
+    if (kind != mgl::InputKind::MglText && kind != mgl::InputKind::MglJson) return okStatus();
+    const QString why = tr("this is an MGL plan; open it in the MGL editor");
+    statusBar()->showMessage(tr("Not opened: %1: %2. The song is unchanged.").arg(QFileInfo(path).fileName(), why));
+    return Status::fail(mgl::kInputMglPlanCode, why.toStdString());
+}
+
 Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options, bool preview) {
-    if (songtext::isSongTextPath(path.toStdString())) return importSongText(path);
     const QString name = QFileInfo(path).fileName();
+    if (songtext::isSongTextPath(path.toStdString())) return importSongText(path);
+    if (const Status plan = refuseMglPlan(path); !plan.ok()) return plan;
     auto refuse = [&](const char* code, const QString& why) {
         statusBar()->showMessage(tr("Not imported: %1 %2. The song is unchanged.").arg(name, why));
         return Status::fail(code, why.toStdString());
@@ -3815,6 +3828,7 @@ Status MainWindow::exportPlannedMidiTo(const QString& path, bool split, std::opt
 
 Status MainWindow::openLibraryEntry(const QString& path) {
     if (path.endsWith(".mgproj", Qt::CaseInsensitive)) return openProject(path);
+    if (const Status plan = refuseMglPlan(path); !plan.ok()) return plan;
     auto text = readText(path.toStdString(), 256u * 1024u * 1024u);
     Status st = okStatus();
     if (!text) st = text.error();

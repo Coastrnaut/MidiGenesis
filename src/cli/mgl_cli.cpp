@@ -820,7 +820,7 @@ int cmdCompile(const Args& a) {
     return 0;
 }
 
-Json previewJson(const mgl::PreviewReport& r) {
+Json previewJson(const mgl::PreviewReport& r, std::string_view text = {}) {  // MG-2238: with the plan's text the diagnostics quote it
     Json root = Json::object();
     root["ok"] = r.ok;
     const auto& e = r.estimate;
@@ -879,7 +879,7 @@ Json previewJson(const mgl::PreviewReport& r) {
         c["bar"] = r.cue->bar;
         root["cue"] = c;
     }
-    root["diagnostics"] = diagnosticsJson(r.diagnostics);
+    root["diagnostics"] = diagnosticsJson(r.diagnostics, text);
     return root;
 }
 
@@ -893,11 +893,12 @@ int cmdInspect(const Args& a) {
         if (!base) return ec;
         o.base = &*base;
     }
-    auto doc = loadPlan(a.positional[0], ec);
+    std::string planText;
+    auto doc = loadPlan(a.positional[0], ec, &planText);
     if (!doc) return ec;
     auto r = mgl::previewCompile(*doc, o);
-    printDiagnostics(a.positional[0], r.diagnostics);
-    std::cout << previewJson(r).dump(2) << "\n";
+    printDiagnostics(a.positional[0], r.diagnostics, planText);
+    std::cout << previewJson(r, planText).dump(2) << "\n";
     return code(mgl::cliExitCode(r.diagnostics));
 }
 
