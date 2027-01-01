@@ -47,6 +47,33 @@ Json schemaOf(const std::string& text) {
     return j.ok() ? j.value() : Json();
 }
 
+// MG-4748: the source commit that the version stores. The build data has a check of its own, so a change elsewhere in the version's
+// record (the lineage names it) doesn't hide it. Damaged or missing build data, or several records, name no commit.
+std::string storedCommit(ws::WorkspaceService& service, const ws::RevisionRecord& version) {
+    const std::string none(ws::kUnknownProvenance), id = version.id.str();
+    auto reader = service.store().read();
+    if (!reader.ok()) return none;
+    const bool first = version.parents.empty();  // the first version may be written with the song itself
+    std::string found;
+    int records = 0;
+    for (const bool created : {false, true}) {
+        if (created && (!first || records > 0)) break;
+        const auto events = reader.value()->eventsFor(created ? service.info().id.str() : id);
+        if (!events.ok()) return none;
+        for (const auto& e : events.value()) {
+            if (e.kind != (created ? "workspace.created" : "revision.committed")) continue;
+            const auto j = Json::parse(e.payload);
+            if (!j.ok() || !j->isObject()) return none;
+            if (created && j.value()["revision"].asString() != id) continue;
+            const auto build = ws::recordedBuildFromJson(j.value()["build"], id);
+            if (!build || j.value()["revision"].asString() != id) return none;
+            found = build->sourceCommit;
+            ++records;
+        }
+    }
+    return records == 1 ? found : none;
+}
+
 std::string fileName(const std::string& path) { return pathToUtf8(pathFromUtf8(path).filename()); }
 
 bool isSha256(const std::string& s) {
@@ -387,8 +414,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
         const ws::RevisionProvenance p = ws::revisionProvenance(snap->revision);
         recordedBuild = buildJson(p.compiler, p.fpMode, p.buildType, p.engineVersion);
         recordedWith = p;
-        const auto saved = inv.service.revisionMetadata(snap->revision.id.str());  // damaged build data names no commit
-        recordedCommit = saved.ok() ? saved->build.sourceCommit : std::string(ws::kUnknownProvenance);
+        recordedCommit = storedCommit(inv.service, snap->revision);
         marked = snap->envelope.score.metadata.count(mgl::kVoicingMetadataKey) > 0;
         out["source"] = std::string("workspace");
         out["revision"] = snap->revision.id.str();
