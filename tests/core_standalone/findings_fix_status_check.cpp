@@ -30,6 +30,9 @@ bool has(const std::string& t, const std::string& p) { return t.find(p) != std::
 
 constexpr Tick kBar = 1920;
 
+// How the texts name a version: the last eight characters of its id. The first ones are the time and are the same for weeks.
+std::string mark(const std::string& revision) { return revision.substr(revision.size() - 8); }
+
 // Lead and Bass, 8 bars, one note per bar; noteIds[track][bar].
 Composition song(std::vector<std::vector<StableId>>& ids) {
     Composition c;
@@ -123,7 +126,7 @@ void fixed() {
     const std::string r = w.head();
     const StableId n12 = w.ids[1][5];  // Bass, bar 6
     const FindingsView v = view(r, {finding("Bass", 6, 1, {n12}, r)});
-    const std::string anchor = "Bass, bar 6 (recorded at revision " + r.substr(0, 8) + ")";
+    const std::string anchor = "Bass, bar 6 (recorded at revision " + mark(r) + ")";
     check(anchorText(v.findings[0]) == anchor, "anchor: " + anchorText(v.findings[0]));
     const std::string viewText = v.text();
     FixStatus st = one(w, v);
@@ -135,20 +138,32 @@ void fixed() {
     const std::string deleting = w.head();
     st = one(w, v);
     check(st.kind == FixKind::Removed && st.anchor == anchor &&
-              st.text() == anchor + ": fact removed at revision " + deleting.substr(0, 8) + ": cited note " + std::to_string(n12) + " no longer present",
+              st.text() == anchor + ": fact removed at revision " + mark(deleting) + ": cited note " + std::to_string(n12) + " no longer present",
           "after deleting the note: removed at the deleting revision: " + st.text());
     check(w.edit([](Composition& c) { c.tracks[1].notes[0].pitch += 1; }, "later"), "a later edit");
     st = one(w, v);
     check(st.kind == FixKind::Removed && st.removedAt == deleting, "a later edit keeps the deleting revision as removedAt");
+    // Versions made right after each other read differently, in the recorded place and in the removal.
+    {
+        const std::string now = w.head();
+        const std::string here = anchorText(finding("Bass", 6, 1, {n12}, r));
+        const std::string there = anchorText(finding("Bass", 6, 1, {n12}, deleting));
+        const std::string later = anchorText(finding("Bass", 6, 1, {n12}, now));
+        check(here != there && there != later && here != later, "three close versions have three names: " + here + " | " + there + " | " + later);
+        const std::string text = st.text(), before = "recorded at revision ", at = "removed at revision ";
+        const auto a = text.find(before), b = text.find(at);
+        check(a != std::string::npos && b != std::string::npos && text.substr(a + before.size(), 8) != text.substr(b + at.size(), 8),
+              "the recorded and the removing version read differently: " + text);
+    }
     // Partly removed: 1 of 3 left.
     {
         World p;
         const std::string pr = p.head();
         const FindingsView pv = view(pr, {finding("Bass", 6, 2, {p.ids[1][5], p.ids[1][6], p.ids[1][7]}, pr)});
         p.eraseNote(p.ids[1][5]);
-        const std::string first = p.head().substr(0, 8);
+        const std::string first = mark(p.head());
         p.eraseNote(p.ids[1][7]);
-        const std::string second = p.head().substr(0, 8);
+        const std::string second = mark(p.head());
         const FixStatus ps = one(p, pv);
         check(ps.kind == FixKind::PartlyRemoved && ps.present == 1 && ps.cited == 3 && has(ps.text(), "(1 of 3 still present)") &&
                   has(ps.text(), "Bass, bars 6-7"),
@@ -180,7 +195,7 @@ void fixed() {
     // No cited notes: cannot tell.
     {
         const FixStatus ns = one(w, view(r, {finding("Lead", 3, 1, {}, r)}));
-        check(ns.kind == FixKind::CannotTell && ns.text() == "Lead, bar 3 (recorded at revision " + r.substr(0, 8) + "): cannot tell: no cited notes",
+        check(ns.kind == FixKind::CannotTell && ns.text() == "Lead, bar 3 (recorded at revision " + mark(r) + "): cannot tell: no cited notes",
               "no cited notes: " + ns.text());
     }
     // A recorded revision that cannot be read, one on another branch, and a removal older than the 500 versions walked.
@@ -202,7 +217,7 @@ void fixed() {
         for (int k = 0; k < 501; ++k)
             if (!o.edit([k](Composition& x) { x.tracks[0].notes[0].velocity = 40 + k % 2; }, "v")) check(false, "edit " + std::to_string(k));
         const FixStatus old = one(o, view(root, {finding("Bass", 6, 1, {id}, root)}));
-        check(old.kind == FixKind::Removed && old.beyondCap && has(old.text(), "by or before revision " + o.head().substr(0, 8)),
+        check(old.kind == FixKind::Removed && old.beyondCap && has(old.text(), "by or before revision " + mark(o.head())),
               "older than the walk: " + old.text());
     }
     // 64 findings x 50 revisions under 1 s.
