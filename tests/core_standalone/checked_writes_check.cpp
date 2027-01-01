@@ -416,16 +416,21 @@ int audibilityPlan(const fs::path& d) {
 }  // namespace
 
 MG_TEST_MAIN_ARGS(checked_writes_check, int argc, char** argv) {
-    if (argc != 2) return 2;
+    // <repository> <part>: three tests run the parts side by side, because one test took up to 294 s of its 300 s on the CI machines.
+    if (argc != 3) return 2;
+    const std::string part = argv[2];
+    if (part != "commands" && part != "fixtures" && part != "audibility") return 2;
     const mgtest::ScopedTempDir tmp("mg4760_");
     CHECK(tmp.ok());
-    int failed = 0;  // every writer runs, so that a plant shows all the cases it turns red
-    failed += seamPreview(tmp.path() / "seam");
-    failed += metricCards(tmp.path() / "cards");
-    failed += provenance(tmp.path() / "provenance");
-    failed += picks(tmp.path() / "picks");
-    failed += theoryFixtures(tmp.path() / "theory", argv[1]);
-    failed += audibilityPlan(tmp.path() / "audibility");
+    int failed = 0;  // every writer of the part runs, so that a plant shows all the cases it turns red
+    if (part == "commands") {
+        failed += seamPreview(tmp.path() / "seam");
+        failed += metricCards(tmp.path() / "cards");
+        failed += provenance(tmp.path() / "provenance");
+        failed += picks(tmp.path() / "picks");
+    }
+    if (part == "fixtures") failed += theoryFixtures(tmp.path() / "theory", argv[1]);
+    if (part == "audibility") failed += audibilityPlan(tmp.path() / "audibility");
     if (failed == 0) std::printf("checked_writes_check: OK\n");
     return failed == 0 ? 0 : 1;
 }
