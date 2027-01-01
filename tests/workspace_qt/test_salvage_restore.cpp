@@ -524,7 +524,7 @@ private slots:
             QCOMPARE(r->partlyRead, which != EventId);  // the id of a record tells nothing about the versions
             Salvaged made(s);
             QCOMPARE(made.hashes("main"), wantMain);  // the order is kept, also where one of two numbers is damaged
-            QCOMPARE(made.hashes("idea"), wantIdea);
+            QVERIFY2(made.hashes("idea") == wantIdea, qPrintable(how.last()));
             auto rd = made.store->read();
             const auto stored = storedSalvageReport(*rd.value());
             SALVAGED(stored);

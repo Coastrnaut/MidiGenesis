@@ -95,7 +95,7 @@ void runWith(MainWindow& w, const std::shared_ptr<mgtest::RoleRecorder>& ai) {
     p.roles.push_back("lead_composer");
     QVERIFY2(svc->startFromBrief(p), qPrintable(svc->statusText()));
     waitIdle(*svc);
-    QVERIFY(!ai->sent().empty());  // the other roles ask in any case
+    QVERIFY2(!ai->sent().empty(), qPrintable(svc->statusText()));  // the other roles ask in any case
 }
 }  // namespace
 
