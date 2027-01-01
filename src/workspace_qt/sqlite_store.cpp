@@ -16,6 +16,7 @@
 #include <QVariant>
 
 #include <algorithm>
+#include <cstdio>
 #include <atomic>
 #include <filesystem>
 #include <fstream>
@@ -217,6 +218,9 @@ int versionNumber(const std::string& v) {
 
 // ---------------- blobs ----------------
 
+// Ruling 611: the diagnostic line of a damaged stored copy that the same content repaired.
+static void logBlobRepaired(const std::string& hash) { std::fprintf(stderr, "ws.blob.repaired %s\n", hash.c_str()); }
+
 class SqlBlobStore final : public BlobStore {
 public:
     SqlBlobStore(const Impl& impl, bool writable) : impl_(impl), writable_(writable) {}
@@ -233,8 +237,14 @@ public:
             const QByteArray data = q.value().value(1).toByteArray();
             const std::string stored(data.constData(), static_cast<std::size_t>(data.size()));
             auto k = blobKindFromName(storedKind);
-            if (!k || contentHash(*k, stored) != h)
-                return Result<PutResult>::fail("ws.blob.corrupt", "stored copy of " + h + " no longer matches its hash");
+            if (!k || contentHash(*k, stored) != h) {  // ruling 611: these bytes are the blob; they repair the damaged copy
+                auto up = runSql(impl_, "UPDATE blobs SET kind = ?, size = ?, data = ? WHERE hash = ?",
+                                 {text(std::string(blobKindName(kind))), integer(static_cast<long long>(bytes.size())),
+                                  QVariant(QByteArray(bytes.data(), static_cast<qsizetype>(bytes.size()))), text(h)});
+                if (!up.ok()) return up.error();
+                logBlobRepaired(h);
+                return PutResult{ref, true};
+            }
             if (*k != kind || stored != bytes) return Result<PutResult>::fail("ws.blob.collision", "different content under " + h);
             return PutResult{ref, false};
         }

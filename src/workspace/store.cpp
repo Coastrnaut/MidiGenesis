@@ -6,6 +6,7 @@
 #include "midigenesis/workspace/revision_provenance.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <cstdint>
 #include <functional>
 #include <limits>
@@ -205,6 +206,9 @@ namespace {
 
 using State = MemoryWorkspaceStore::State;
 
+// Ruling 611: the diagnostic line of a damaged stored copy that the same content repaired.
+static void logBlobRepaired(const std::string& hash) { std::fprintf(stderr, "ws.blob.repaired %s\n", hash.c_str()); }
+
 // Verified BlobStore view over a blob map (read-only when `writable` is null).
 class MapBlobStore final : public BlobStore {
 public:
@@ -215,8 +219,11 @@ public:
         const std::string h = contentHash(kind, bytes);
         BlobRef ref{h, kind, bytes.size()};
         if (auto it = write_->find(h); it != write_->end()) {
-            if (contentHash(it->second.kind, *it->second.bytes) != h)
-                return Result<PutResult>::fail("ws.blob.corrupt", "stored copy of " + h + " no longer matches its hash");
+            if (contentHash(it->second.kind, *it->second.bytes) != h) {  // ruling 611: repair the damaged copy with the same content
+                it->second = StoredBlob{kind, std::make_shared<const std::string>(bytes)};
+                logBlobRepaired(h);
+                return PutResult{ref, true};
+            }
             if (it->second.kind != kind || *it->second.bytes != bytes)
                 return Result<PutResult>::fail("ws.blob.collision", "different content under " + h);
             return PutResult{ref, false};

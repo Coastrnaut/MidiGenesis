@@ -208,8 +208,8 @@ private slots:
         qInfo("mg4113 ac02: health problems %zu; the studio write was stored", h.json()["problems"].size());
     }
 
-    // FR-003: a write that uses a damaged older version is refused before anything is stored: an undo reads that version, and an edit
-    // that brings its music back would use its stored copy. The same two writes on an intact copy of the song are stored.
+    // FR-003 as changed by ruling 611: an edit that brings a damaged older version's music back repairs its stored copy, and the undo
+    // after it is stored as on an intact copy of the song.
     void damagedOlderRefusesTheWriteThatUsesIt() {
         for (const bool broken : {false, true}) {
             const std::string dir = path(broken ? "used-broken.mgworkspace" : "used-intact.mgworkspace");
@@ -218,7 +218,6 @@ private slots:
             QVERIFY(vs.size() >= 3);
             const std::string older = vs[1].record.scoreHash;  // the version before the newest
             if (broken) QVERIFY(damage(dir, older));
-            const std::size_t count = vs.size();
             for (const bool byUndo : {false, true}) {
                 const auto was = versions(dir);
                 QString code;
@@ -235,11 +234,9 @@ private slots:
                     if (!r.ok()) code = QString::fromStdString(r.error().code);
                 }
                 const auto now = versions(dir);
-                if (broken) {
-                    QCOMPARE(code, QStringLiteral("ws.blob.corrupt"));
-                    QCOMPARE(now.size(), count);
-                    QCOMPARE(now.front().record.id.str(), was.front().record.id.str());
-                } else {
+                // Ruling 611: the edit that brings the damaged version's music back writes those bytes over the damaged copy and so
+                // repairs it (the store logs ws.blob.repaired); the undo after it then reads an intact copy, as on the intact song.
+                {
                     QCOMPARE(code, QString());
                     QCOMPARE(now.size(), was.size() + 1);
                     // The edit really used the stored copy of the older version, and the undo went back to the version before it.
