@@ -1998,6 +1998,27 @@
         "studio_harmony_report.cmake"
       ],
       "reason": "MG-2303. Each wrong value of the report and a changed song file is printed and counted, and one or more of them ends the script with message(FATAL_ERROR) and the number (non-zero exit) before the OK line, which is the last line of the script."
+    },
+    {
+      "id": "seed-plan-distance-mg2309",
+      "programs": [
+        "seed_plan_distance.cmake"
+      ],
+      "reason": "MG-2309 studio analyze seeds --compare through midigenesis_ws, the saved answer checked by mg_core_tests seed_plan_distance_check file. Every failed check is counted and the script ends with message(FATAL_ERROR) when any failed; the OK line is printed only after that."
+    },
+    {
+      "id": "metrics-details-cli-mg2997",
+      "programs": [
+        "metrics_details_cli.cmake"
+      ],
+      "reason": "MG-2997 studio metrics details through midigenesis_ws. Every failed check is counted and the script ends with message(FATAL_ERROR) when any failed; the OK line is printed only after that."
+    },
+    {
+      "id": "ledger-references-mg2151",
+      "programs": [
+        "references.cmake"
+      ],
+      "reason": "MG-2151 mg_ledger reference add, relabel, list and validate through the real program. Every failed check is counted and the script ends with message(FATAL_ERROR) when any failed; the last line is printed only after that."
     }
   ]
 }

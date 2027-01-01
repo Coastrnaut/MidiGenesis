@@ -20,6 +20,10 @@ Decided with documented defaults under the standing rule for autonomous work (no
 - Q: Which damaged values are tested? → A: Five kinds: an unknown name ("mixer"), a wrong case ("Arrange"), a number ("3"), a value of 300 characters, and a control character ("arrange\n"); saved ids are the exact lower-case ids (compose, edit, arrange, analyze, history; levels simple, professional). Empty stays a first run (FR-001).
 - Q: Is the level checked with the dispatcher too? → A: No; the level is applied directly, not through a command; only workspace selection goes through the dispatcher (FR-002).
 
+### Session 2026-12-31
+
+- Q: Is the window's part (FR-005, planned as the split MG-2483-gui) built here? → A: Yes: the test `test_mg2483_damaged_switcher` (offscreen) covers it. No product change.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A damaged setting never blocks or bends startup (Priority: P1)

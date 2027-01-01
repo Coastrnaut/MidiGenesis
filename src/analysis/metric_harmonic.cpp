@@ -4,12 +4,15 @@
 // Consecutive identical chord events (same root and pitch-class set) are merged before progression metrics.
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <iterator>
 #include <map>
 #include <set>
 #include <sstream>
 
 #include "metric_families.h"
+#include "metric_details_parts.h"
+#include "midigenesis/analysis/metric_details.h"
 #include "midigenesis/core/call_guard.h"
 
 namespace mg::analysis {
@@ -94,6 +97,47 @@ const std::string kTension = " (chord tone = pitch class in the chord, or interv
 
 namespace detail {
 
+namespace {
+// MG-2997: overlap and chord-tone time of one pitched track (track index in the song), summed as the metric sums them.
+struct ChordToneTrack {
+    std::size_t index = 0;
+    double overlap = 0;
+    double chordTone = 0;
+};
+
+// harmony.chord_tone_duration (body moved unchanged from computeHarmonicMetrics, MG-260); `perTrack`, when given,
+// receives every pitched track with overlap time, in track order (MG-2997 details).
+MetricValue chordToneDuration(const Composition& c, const MetricSpec& spec, const HarmonicSettings& hs, const std::string& tens,
+                              std::vector<ChordToneTrack>* perTrack) {
+    if (c.chords.empty()) return unknownValue(spec, "no chord map");
+    double tot = 0, ct = 0;
+    std::size_t n = 0;
+    for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+        const auto& t = c.tracks[ti];
+        if (!isPitched(t)) continue;
+        ChordToneTrack row{ti, 0, 0};
+        for (const auto& note : t.notes) {
+            bool any = false;
+            for (const auto& ch : c.chords) {
+                Tick a = std::max(note.start, ch.start), b = std::min(note.end(), ch.start + ch.duration);
+                if (b <= a) continue;
+                any = true;
+                tot += double(b - a);
+                row.overlap += double(b - a);
+                if (isChordTone(note.pitch, ch, hs)) {
+                    ct += double(b - a);
+                    row.chordTone += double(b - a);
+                }
+            }
+            if (any) ++n;
+        }
+        if (perTrack && row.overlap > 0) perTrack->push_back(row);
+    }
+    if (tot <= 0) return unknownValue(spec, "no pitched note overlaps a chord");
+    return knownValue(spec, ct / tot, ct / tot, confidenceFor(n, 64), "chord tones cover " + std::to_string(100.0 * ct / tot).substr(0, 5) + "% of note-chord overlap time" + tens);
+}
+}  // namespace
+
 std::vector<MetricSpec> harmonicSpecs() {
     using K = MetricKind;
     return {
@@ -131,27 +175,7 @@ std::vector<MetricValue> computeHarmonicMetrics(const Composition& c, const Harm
     const auto specs = harmonicSpecs();
     const std::string tens = hs.tensions.empty() ? "" : " (declared tensions honoured)";
     // 1 chord-tone duration
-    if (c.chords.empty()) out.push_back(unknownValue(specs[0], "no chord map"));
-    else {
-        double tot = 0, ct = 0;
-        std::size_t n = 0;
-        for (const auto& t : c.tracks) {
-            if (!isPitched(t)) continue;
-            for (const auto& note : t.notes) {
-                bool any = false;
-                for (const auto& ch : c.chords) {
-                    Tick a = std::max(note.start, ch.start), b = std::min(note.end(), ch.start + ch.duration);
-                    if (b <= a) continue;
-                    any = true;
-                    tot += double(b - a);
-                    if (isChordTone(note.pitch, ch, hs)) ct += double(b - a);
-                }
-                if (any) ++n;
-            }
-        }
-        if (tot <= 0) out.push_back(unknownValue(specs[0], "no pitched note overlaps a chord"));
-        else out.push_back(knownValue(specs[0], ct / tot, ct / tot, confidenceFor(n, 64), "chord tones cover " + std::to_string(100.0 * ct / tot).substr(0, 5) + "% of note-chord overlap time" + tens));
-    }
+    out.push_back(chordToneDuration(c, specs[0], hs, tens, nullptr));
     // 2 accented non-chord-tone resolution
     if (c.chords.empty()) out.push_back(unknownValue(specs[1], "no chord map"));
     else {
@@ -232,6 +256,45 @@ std::vector<MetricValue> computeHarmonicMetrics(const Composition& c, const Harm
                                           ", deceptive " + std::to_string(dec) + ", half " + std::to_string(half) + ")"));
     }
     return out;
+}
+
+// MG-2997: the tracks harmony.chord_tone_duration rests on and the chord source (the song's chord events; the song
+// records no origin for them, so none is guessed).
+MetricDetailsPart harmonicDetails(const Composition& c, const HarmonicSettings& hs) {
+    MetricDetailsPart d;
+    const auto specs = harmonicSpecs();
+    std::vector<ChordToneTrack> rows;
+    d.value = chordToneDuration(c, specs[0], hs, hs.tensions.empty() ? "" : " (declared tensions honoured)", &rows);
+    Json tracks = Json::array();
+    for (const auto& r : rows) {
+        Json t = Json::object();
+        t["name"] = detailsTrackName(c, r.index);
+        t["role"] = roleName(c.tracks[r.index].role);
+        t["overlap_ticks"] = Json(static_cast<std::int64_t>(r.overlap));
+        t["chord_tone_ticks"] = Json(static_cast<std::int64_t>(r.chordTone));
+        t["chord_tone_share"] = r.chordTone / r.overlap;
+        tracks.push(std::move(t));
+    }
+    d.section["tracks"] = std::move(tracks);
+    Json source = Json::object();
+    if (c.chords.empty()) {
+        source["kind"] = "none";
+    } else {
+        std::vector<const ChordEvent*> evs;
+        for (const auto& ch : c.chords) evs.push_back(&ch);
+        std::stable_sort(evs.begin(), evs.end(), [](const ChordEvent* a, const ChordEvent* b) { return a->start < b->start; });
+        Tick end = evs.front()->start;
+        for (const auto* ch : evs) end = std::max(end, ch->start + ch->duration);
+        const int firstBar = c.timeMap.tickToBar(std::max<Tick>(0, evs.front()->start)).bar;
+        const int lastBar = c.timeMap.tickToBar(std::max<Tick>(0, end - 1)).bar;
+        source["kind"] = "song chord events";
+        source["count"] = Json(static_cast<std::uint64_t>(evs.size()));
+        source["first"] = evs.front()->symbol;
+        source["last"] = evs.back()->symbol;
+        source["span_bars"] = std::max(1, lastBar - firstBar + 1);
+    }
+    d.section["chord_source"] = std::move(source);
+    return d;
 }
 
 }  // namespace detail

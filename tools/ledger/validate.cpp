@@ -8,6 +8,7 @@
 #include "mgid.h"
 #include "process.h"
 #include "pyfmt.h"
+#include "references.h"
 #include "repath.h"
 #include "sha256.h"
 #include "text.h"
@@ -440,6 +441,7 @@ std::vector<std::string> Validator::run() {
         const std::vector<std::string> reg = rc_ == 0 ? registrationPaths(root_, "HEAD") : kRegistrationFixed;
         for (const auto& e : repinProblems(d_, reg)) err(e);
     }
+    for (const auto& e : referenceViolations(d_)) err(e);  // MG-2151: nothing without a "references" list
     return errs_;
 }
 

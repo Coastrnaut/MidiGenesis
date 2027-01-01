@@ -10,11 +10,10 @@ volume change on a locked track is refused.
 ## What exists on main (already implemented; this feature adds the missing proof)
 
 - The workspace service refuses a commit that changes a locked track in any way: the lock check compares the whole
-  track before and after (src/orchestration/state.cpp `lockViolations`, used by src/workspace/service.cpp), so mute,
-  solo, program and control events (volume) are covered; the refusal code is `ws.service.locked`.
+  track before and after, so mute, solo, program and control events (volume) are covered; the refusal code is `ws.service.locked`.
 - The plan transaction `adjust_track`, used by MCP `arrangement.apply` for mute and program, refuses a locked track
-  (src/mgl/transaction.cpp `adjustTrack`, code `mgl.tx.locked_track`).
-- Partly covered: tests/unit/test_mcp_arrangement.cpp `applyRefusals` (CTest `test_mcp_arrangement`, a Qt test) asserts
+  (code `mgl.tx.locked_track`).
+- Partly covered: the CTest `test_mcp_arrangement` (a window-library test) asserts
   that `arrangement.apply` refuses a mute of locked LEAD when it is sent together with an unlocked part.
 - Missing: tests that change exactly these four things on a locked track through the workspace service, a program
   change through `arrangement.apply`, and any of it in a Qt-free program. Other lock tests change notes, chords,
@@ -41,6 +40,10 @@ Autonomous run; each answer is a recorded, reversible default.
   lock_change"). Both are asserted.
 - Q: How is the refusal of `arrangement.apply` identified? → A: By the error code the tool returns for the locked part
   (the transaction's locked-track refusal, passed through); the plan names the exact code from the source.
+- Q (2026-12-31): Does this cover a person who mutes a locked track in the studio window? → A: No. That is allowed since
+  MG-3938 (muting and soloing are listening aids there). The cases here ask as every other caller does; one more case
+  shows the studio exception, and that even there the program stays protected.
+- Q (2026-12-31): At which tick is the added volume event? → A: 960, as plan and tasks say; the song already has one at 0.
 - Q: Does a change to channel, name or role get a case? → A: No; they are outside the ask (Assumptions).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -59,7 +62,7 @@ through the workspace service.
 
 1. **Given** locked track Lead, **When** a proposal sets Lead muted, **Then** it is refused with `ws.service.locked` naming
    track Lead, and the head revision and the stored song bytes are unchanged.
-2. The same for solo on, program 0 → 33, and a volume change (a controller 7 event added at tick 0 with value 64, and,
+2. The same for solo on, program 0 → 33, and a volume change (a controller 7 event added at tick 960 with value 64, and,
    in a second case, an existing controller 7 event's value changed from 100 to 64).
 3. **Given** unlocked track Bass, **When** the same four proposals are made, **Then** each is accepted (control case, so
    the refusals are due to the lock and not to the proposal).

@@ -18,6 +18,13 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 - Q: What is a track's role? → A: The role stored on the track in the song (lead, bass, chords, drums, other and so on); a track named in the song keeps its name, an unnamed one is "Track N".
 - Q: What is a repeated block, and when does a track sound in a statement? → A: A block is one maximal run the metric counts (first statement start bar, repeat start bar, length R, lag k); a track sounds in a statement when at least one of its notes starts in those bars.
 - Q: What is the span of an alignment pair? → A: Bars 1 to n, n = bars to the last note end, as the metric uses; per pair the value is the pair's excess, signed.
+### Session 2026-12-24 (group builder, reversible lead decision)
+
+- Q: Where are the per-family detail functions declared, given that `metric_families.h` is on the frozen seam list
+  (tests/r6/seams/seam_contract_frozen.cmake)? → A: in the internal header `src/analysis/metric_details_parts.h`;
+  `metric_families.h` is unchanged. The parity guard compares against `detail::computeFamilyMetrics` (the same values as
+  `computeExtendedMetrics`, without the audio render); the test checker still compares against `computeAllMetrics`.
+
 
 ## User Scenarios & Testing *(mandatory)*
 

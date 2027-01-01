@@ -6,6 +6,7 @@
 // the number of songs going: the job whose song has ended takes the next song at once, and the number is the same again.
 #include "mg_test_main.h"
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -449,17 +450,38 @@ void failedSongBesidePlannedUse(const fs::path& root) {
 
 // Edge case: the login seems to have no five-hour figure, two songs go side by side, and then the figure appears. No further song starts until
 // both have ended, and then one goes alone.
-void figureComesLater(const fs::path& root) {
-    Rig r(root, "figure-comes-later", 5);
+// `slow`: a slow machine, planted: the runner's lock is too old when song 3 looks for the last time, so its usage is read once more.
+void figureComesLater(const fs::path& root, bool slow) {
+    Rig r(root, slow ? "figure-comes-later-slow" : "figure-comes-later", 5);
     r.approve();
-    const auto comes = [&] { return fs::exists(r.attempt(3)); };  // songs 2 and 3 are booked
+    std::atomic<bool> delayed{false};
+    if (slow)
+        r.o.clock = [&] {
+            if (!delayed && fs::exists(r.attempt(3)) && !delayed.exchange(true)) r.t += 95;  // more than a lock may be old at a start
+            return ++r.t;
+        };
+    // The figure is there once songs 2 and 3 are booked, but not for a job whose own song is booked and not yet sent: that song's last look
+    // would find it beside another song, and the run would pause (MG-5245). Song 4's first look finds it, also before song 3 is sent.
+    std::mutex jobs;
+    std::map<int, std::thread::id> looked;  // which job looked last before this song was booked: the job that has it
+    std::array<std::atomic<bool>, 6> sent{};
+    const auto comes = [&] {
+        std::lock_guard<std::mutex> lock(jobs);
+        const auto me = std::this_thread::get_id();
+        int next = 1;
+        for (; next <= 5 && fs::exists(r.attempt(next)); ++next)
+            if (const auto l = looked.find(next); l != looked.end() && l->second == me && !sent[static_cast<std::size_t>(next)]) return false;
+        looked[next] = me;
+        return next > 3;
+    };
     r.o.usageFull = [&](std::int64_t) { return std::optional<UsageReading>(comes() ? r.now() : r.weeklyOnly(false)); };
     r.figures = [&](int) { return comes() ? r.now() : r.weeklyOnly(true); };
     std::atomic<bool> oneEnds{false};
     r.answer = [&](int n) {
+        sent[static_cast<std::size_t>(n)] = true;
         if (n == 1) r.untilNextWaits(only(2));
         if (n == 2 || n == 3) {
-            r.until([&] { return r.said(several(4, 2)) || r.sends > 3; });
+            r.until([&] { return (r.said(several(4, 2)) && r.peak >= 2) || r.sends > 3; });  // song 4 may wait before song 3 is sent
             if (oneEnds.exchange(true)) {  // one after the other: song 4 looks again and waits for the second one too
                 r.until([&] { return countOf(r.events(), "\tend\t") >= 2; });
                 std::this_thread::sleep_for(std::chrono::milliseconds(500));
@@ -469,8 +491,8 @@ void figureComesLater(const fs::path& root) {
         return good();
     };
     const auto res = r.start();
-    check(!r.late && res.ok() && r.sends == 5 && r.peak == 2, "figure-comes-later: two songs side by side, then one at a time" + r.got(res));
-    check(r.times(several(4, 2)) == 1 && r.times("Cell 4 waits") == 1 && r.times(only(5)) == 1, "figure-comes-later: the reason, once for each waiting song" + r.got(res));
+    check(!r.late && res.ok() && r.sends == 5 && r.peak == 2, r.name + ": two songs side by side, then one at a time" + r.got(res));
+    check(r.times(several(4, 2)) == 1 && r.times("Cell 4 waits") == 1 && r.times(only(5)) == 1, r.name + ": the reason, once for each waiting song" + r.got(res));
 }
 
 // US3 scenario 4: a stop during the wait: no second song starts, and the first one is stored.
@@ -567,7 +589,8 @@ MG_TEST_MAIN(factory_first_song_alone_check) {
     knownUseWithoutAFigure(root);
     sideBySide(root);
     failedSongBesidePlannedUse(root);
-    figureComesLater(root);
+    figureComesLater(root, false);
+    figureComesLater(root, true);
     stopWhileWaiting(root);
     noFullReading(root);
     oldSharedFigureAfterARestart(root);

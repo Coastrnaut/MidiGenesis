@@ -10,7 +10,7 @@ description: "Task list for MG-2400 within-voice interval and disabled strategie
 
 **Feature CTest regex**: `^backlog\.r8_127\.ac0[12]$` (plus `^catalog\.semantic_diversity` unchanged)
 
-**Planted faults** (`MG2400_PLANT=acNN` in catalog_tool only): ac01 within-voice variant forced to the event stream; ac02 disabled strategy run and enforced.
+**Planted faults** (patches in `C:/GIT/MidiGenesis-tmp/spec-handover/planted-2400-*.patch`, never in the repository; group brief rule 4): ac01 within-voice variant forced to the event stream (src/generators/semantic_diversity.cpp); ac02 the reason not stored by `disable` (src/generators/engines/math_engines.cpp) and the disabled strategy run and enforced (tests/tools/catalog_tool.cpp analyzeDiversity).
 
 ## Phase 1: Setup
 
@@ -18,7 +18,7 @@ description: "Task list for MG-2400 within-voice interval and disabled strategie
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add the `r8-127-check ac01|ac02` sub-command skeleton (plant switch, "r8-127 acNN: OK") to `tests/tools/catalog_tool.cpp` and register `backlog.r8_127.ac01` and `ac02` in `tests/catalog/CMakeLists.txt`
+- [ ] T002 Add the `r8-127-check ac01|ac02` sub-command skeleton ("r8-127 acNN: OK") to `tests/tools/catalog_tool.cpp` and register `backlog.r8_127.ac01` and `ac02` in `tests/catalog/CMakeLists.txt`
 
 ## Phase 3: User Story 1 - interval inside a voice (P1)
 
@@ -34,7 +34,7 @@ description: "Task list for MG-2400 within-voice interval and disabled strategie
 ## Phase 5: Polish
 
 - [ ] T008 Run `catalog.semantic_diversity` and confirm `tests/resources/generated/catalog/semantic-diversity.md` is byte-identical
-- [ ] T009 Build each planted fault, confirm its case fails, record in `specs/2400-mg-2400-extends-mg-253-multi-seed-semantic-diversity/evidence/results.md`
+- [ ] T009 Build each planted fault, confirm its case fails, record the red logs in `C:/GIT/MidiGenesis-tmp/spec-handover/` and the outcome in converge.md
 - [ ] T010 Targeted tests: feature regex, `^catalog\.`, the existing callers of `setEnabled` (`pipeline_check`, `recipes_check`, `strategy_browser_check`), `^governance\.(interface_index|r6_test_honesty)$`
 
 ## Dependencies

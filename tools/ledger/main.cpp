@@ -33,6 +33,8 @@
 //   mg_ledger [--root DIR] spec-lifecycle status|plan|dry-run|apply ...   feature lifecycle, staged spec deletion
 //                                                                   (MG-1086, spec_lifecycle.h; apply needs an owner
 //                                                                   authorization record, refused otherwise)
+//   mg_ledger [--root DIR] reference add|relabel|list ...   outside references, saved only with the origin of their
+//                                                          licence label (MG-2151, references.h)
 //
 // Exit codes: 0 ok / valid, 1 violations or an internal error (nothing on stdout, reason on stderr), 2 usage error
 // (and the exit codes 2 of lint and extend). Environment: MG_LEDGER_PATH, MG_PLAN_PATH, MG_ID_MAP_PATH;
@@ -46,6 +48,7 @@
 #include "ledger.h"
 #include "output.h"
 #include "pyfmt.h"
+#include "references.h"
 #include "repath.h"
 #include "part4_cli.h"
 #include "reports_cli.h"
@@ -89,7 +92,8 @@ void writeUsage(std::FILE* to) {
                          "       mg_ledger [--root DIR] note --from-tsv FILE [--apply]\n"
                          "       mg_ledger [--root DIR] respec --from-tsv FILE [--apply]\n"
                          "       mg_ledger [--root DIR] compact --parent REV [--path P] [--keep ID]... [--dry-run]\n"
-                         "       mg_ledger [--root DIR] restore ID\n", to);
+                         "       mg_ledger [--root DIR] restore ID\n"
+                         "       mg_ledger [--root DIR] reference add|relabel|list ...\n", to);
 }
 
 int usage(const std::string& why) {
@@ -227,6 +231,7 @@ std::optional<long long> intArg(const std::string& s) {
 bool writesLedger(const std::string& cmd, const std::vector<std::string>& rest) {
     auto has = [&rest](const char* flag) { return std::find(rest.begin(), rest.end(), flag) != rest.end(); };
     if (cmd == "allocate" || cmd == "amend-acceptance" || cmd == "note" || cmd == "respec") return has("--apply");
+    if (cmd == "reference") return !rest.empty() && (rest[0] == "add" || rest[0] == "relabel");  // MG-2151
     if (cmd == "extend") return !has("--dry-run") && !has("--write-manifest") && !has("--check-manifest");
     static const std::set<std::string> always = {"record", "set", "wording", "repath", "current", "real"};
     return always.count(cmd) > 0;
@@ -339,6 +344,7 @@ int runCommand(const std::string& cmd, const std::vector<std::string>& rest, con
     if (cmd == "respec") return cmdRespec(paths, rest);
     if (cmd == "compact") return cmdCompact(paths, rest);  // owner decision 97: archived rows (takes its own lock)
     if (cmd == "restore") return cmdRestore(paths, rest);  // owner decision 97: full row back from archived_from
+    if (cmd == "reference") return cmdReference(paths, rest);  // MG-2151: references and where their licence labels came from
     if (cmd == "summary") {  // MG-870
         auto p = parseSub(rest, {}, {}, 0, why);
         if (!p) return usage("summary: " + why);
@@ -380,7 +386,7 @@ int main(int argc, char** argv) {
         if (rest.size() != 2) return usage("roundtrip needs IN and OUT");
         return cmdRoundtrip(rest[0], rest[1]);
     }
-    static const std::set<std::string> kCommands = {"record", "set", "wording", "repath", "registration-unchanged", "registration-paths", "lint", "extend", "current", "real", "summary", "spec-history", "spec-lifecycle", "backlog", "allocate", "amend-acceptance", "note", "respec", "compact", "restore"};
+    static const std::set<std::string> kCommands = {"record", "set", "wording", "repath", "registration-unchanged", "registration-paths", "lint", "extend", "current", "real", "summary", "spec-history", "spec-lifecycle", "backlog", "allocate", "amend-acceptance", "note", "respec", "compact", "restore", "reference"};
     if (!kCommands.count(cmd)) return usage("unknown command " + cmd);
     auto paths = mgledger::resolvePaths(root);
     if (!paths) return internalError("no repository root (no .git above the working directory); use --root");

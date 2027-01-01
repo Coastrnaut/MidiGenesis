@@ -121,4 +121,34 @@ Result<NavigationTarget> resolveFindingAt(ws::WorkspaceService& song, std::strin
 // MG-2526: true when the head of view.branch is no longer the version the view was built on. Stores nothing.
 Result<bool> findingsViewStale(ws::WorkspaceService& song, const FindingsView& view);
 
+// MG-2990 (contract: specs/2990-mg-2990-cap-evaluation-metrics-finding-screen-eng/contracts/fix-status.md): the place a
+// finding was recorded at, never moved by later edits: "TRACK, bar N" or "TRACK, bars N-M" (whole-song findings: "TRACK,
+// whole song"), then " (recorded at revision R)" with the first 8 characters of the revision it was resolved on.
+std::string anchorText(const AgentFinding& finding);
+
+enum class FixKind { Present, PartlyRemoved, Removed, CannotTell };
+// Whether the notes a finding cites are still in the song at the head of the view's branch, compared with the revision the
+// view was built on. Nothing is recomputed or measured.
+struct FixStatus {
+    std::string anchor;  // anchorText
+    FixKind kind = FixKind::CannotTell;
+    std::vector<StableId> removedNotes;  // empty unless partly_removed or removed
+    std::size_t present = 0, cited = 0;  // cited notes present at the head, cited notes present at the recorded revision
+    // Each version that removed cited notes for good (a deletion that was undone does not count), oldest first.
+    struct Removal {
+        std::string revision;
+        std::vector<StableId> notes;
+        bool beyondCap = false;          // the walk stopped at its cap: removed by or before `revision`
+    };
+    std::vector<Removal> removals;
+    std::string removedAt;               // the first removal's version
+    bool beyondCap = false;              // the first removal's beyondCap
+    std::string reason;                  // cannot_tell only
+    std::string text() const;
+};
+std::string_view fixKindName(FixKind k);  // present | partly_removed | removed | cannot_tell
+// One status per finding of `view`, in view order. Walks at most 500 versions back from the head. Errors: those of the
+// workspace service. Stores nothing.
+Result<std::vector<FixStatus>> findingFixStatus(ws::WorkspaceService& song, const FindingsView& view);
+
 }  // namespace mg::orch

@@ -1554,6 +1554,16 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
     set_tests_properties(cli.r6_studio_analyze_seeds PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze_seeds: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-2309: `studio analyze seeds --compare` through midigenesis_ws (cmake -P, offline): pair counts, means checked by
+# seed_plan_distance_check (mode file), the rest of the answer unchanged, refusals before any song is made.
+if(TARGET midigenesis_ws)
+    add_test(NAME backlog.r8_036.ac01_cli
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE_TESTS=$<TARGET_FILE:mg_core_tests>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_036_ac01_cli"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/analyze_seeds/seed_plan_distance.cmake")
+    set_tests_properties(backlog.r8_036.ac01_cli PROPERTIES PASS_REGULAR_EXPRESSION "seed_plan_distance ac01_cli: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-2630 (extends MG-667): studio analyze seeds-compare and studio analyze leaps through both hosts (cmake -P, offline).
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     foreach(_mg2630 IN ITEMS seeds_compare leaps)
@@ -2163,6 +2173,16 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.r6_studio_metric_card PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_metric_card: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-2997: `studio metrics details <metric-id> [--track NAME] --input SONG` through the real midigenesis_ws: the four ids
+# with raw/value equal to `studio metrics`, the text lines, --track, the exit-2 refusals and a read-only song (cmake -P).
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.studio_metrics_details
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DSONG=${MG_FIXTURE_DIR}/album/01_ignition.mgl"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_metrics_details"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/metric_details/metrics_details_cli.cmake")
+    set_tests_properties(cli.studio_metrics_details PROPERTIES PASS_REGULAR_EXPRESSION "metrics_details_cli: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-3703: `studio metrics batch` through the Qt-free studio host: every cell equals `midigenesis analyze --all`, byte-identical
 # reruns (also --jobs 4 and another working folder), refusals and exit codes (cmake -P, offline, repository fixtures).
 if(TARGET midigenesis AND TARGET midigenesis_studio_core)
@@ -2293,6 +2313,10 @@ target_link_libraries(r6_mcp_promote_merge_check PRIVATE mg_mcp)
 mg_apply_flags(r6_mcp_promote_merge_check)
 add_test(NAME mcp.r6_promote_merge COMMAND mg_core_tests r6_mcp_promote_merge_check)
 set_tests_properties(mcp.r6_promote_merge PROPERTIES PASS_REGULAR_EXPRESSION "r6_mcp_promote_merge_check: OK" TIMEOUT 300)
+# MG-1634 (CAP-0254 AC-1): the assistant's route refuses a stale promote with nothing written; the song tool's route is
+# checked by cli.r6_ws_promote_merge (tests/workspace_qt/test_r6_ws_promote_merge.cpp). Proven on every platform.
+add_test(NAME backlog.cap_0254.ac01_promote_refuses_stale_revision COMMAND mg_core_tests r6_mcp_promote_merge_check stale_promote)
+set_tests_properties(backlog.cap_0254.ac01_promote_refuses_stale_revision PROPERTIES PASS_REGULAR_EXPRESSION "r6_mcp_promote_merge_check: OK \\(stale_promote\\)" TIMEOUT 300)
 
 # cli.r6_ws_promote_merge: `midigenesis_ws merge|promote` in-process on real SQLite workspaces against the studio path on
 # byte-identical copies, plus the real midigenesis_ws_mcp host with and without --grant-merge (Qt builds only).
@@ -2338,6 +2362,19 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     mg_apply_flags(test_mg4737_ws_promote)
     add_test(NAME cli.mg4737.ws_promote COMMAND mg_qt_tests test_mg4737_ws_promote)
     set_tests_properties(cli.mg4737.ws_promote PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# Group 14 part 1 user path (MG-1634 with MG-4285): the real midigenesis_ws_mcp host refuses a stale song.promote, stores
+# the current one, is killed right after that answer and restarted: the promote is kept once and not stored twice.
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp)
+    mg_test_program(mg_qt_tests g14_promote_user_path workspace_qt/test_g14_promote_user_path.cpp)
+    target_link_libraries(g14_promote_user_path PRIVATE mg_core mg_workspace_qt Qt6::Test Qt6::Core)
+    target_compile_definitions(g14_promote_user_path PRIVATE MG_WS_MCP_EXE="$<TARGET_FILE:midigenesis_ws_mcp>")
+    set_target_properties(g14_promote_user_path PROPERTIES AUTOMOC ON)
+    mg_apply_flags(g14_promote_user_path)
+    add_dependencies(g14_promote_user_path midigenesis_ws_mcp)
+    add_test(NAME cli.mg1634.promote_kill_restart COMMAND mg_qt_tests g14_promote_user_path)
+    set_tests_properties(cli.mg1634.promote_kill_restart PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-690 (R6-068) cli.r6_studio_branch: `midigenesis_ws studio branch|revision|history` on real workspace directories

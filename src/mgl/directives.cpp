@@ -805,12 +805,12 @@ static void recordedOnlyDiagnostics(const Document& doc, const Arrangement& a, s
                     if (!t.follow->target.empty() && h != t.follow->target && other.empty()) other = a.sections[c.section].name;
                 }
                 std::string why;
-                if (engine && t.follow->mode) why = "an ENGINE follows the section harmony; SNAP and TRANSPOSE apply to THEME tracks only";
+                if (engine && t.follow->mode) why = "an ENGINE follows the section harmony; SNAP, TRANSPOSE and RELATIVE apply to THEME tracks only";
                 else if (engine && !other.empty()) why = "section " + other + " plays another harmony, and its ENGINE follows that one";
                 else if (engine && theme) why = "the THEME sections of a track with an ENGINE are played as written";
                 if (!why.empty())
                     warn(ds, "track " + t.name + ": FOLLOW HARMONY has no effect (" + why + ")", p + "/follow", at,
-                         "remove FOLLOW, or give the sections the harmony to follow; a THEME track without an ENGINE follows with SNAP or TRANSPOSE");
+                         "remove FOLLOW, or give the sections the harmony to follow; a THEME track without an ENGINE follows with SNAP, TRANSPOSE or RELATIVE");
             }
         }
         if (t.theme && t.engine)
