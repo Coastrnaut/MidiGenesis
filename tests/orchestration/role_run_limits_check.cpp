@@ -225,7 +225,8 @@ MG_TEST_MAIN(role_run_limits_check) {
             check(asked == 1 && ai.of(kBass) == 0, "the stored answer is asked for once, the model never");
             check(c.status() == SessionStatus::Completed, "the run goes on to its end");
             const auto& all = c.roleOutcomes();
-            const auto bass = std::find_if(all.begin(), all.end(), [](const RoleOutcome& o) { return o.role == kBass; });
+            // MG-4765: the mix reviewer's bass check counts under the bass's name too; this is the bass's own step.
+            const auto bass = std::find_if(all.begin(), all.end(), [](const RoleOutcome& o) { return o.role == kBass && o.stage == sessionStageName(SessionStage::Proposal); });
             check(bass != all.end() && (bass->source != "offline") == readable, "the answer counts as the model's, or its absence is named");
             check(bass != all.end() && bass->fallback == !readable, "and only then as a fallback");
         }
