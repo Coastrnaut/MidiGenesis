@@ -743,6 +743,46 @@ private slots:
         QCOMPARE(p.w->composerSession()->service()->coordinator()->status(), orch::SessionStatus::Completed);
     }
 
+    // Ruling 635 (MG-4303 FR-017): the song's own events break off and the person hasn't opened it. A person's new branch is made and holds a mark
+    // that closes the song, also when the list can be read again; an assistant gets no branch, and nothing of the refused one is left.
+    void newBranchOfAClosedSong() {
+        QTemporaryDir dir;
+        const QString song = dir.filePath("song.mgworkspace");
+        QDir().mkpath(song);
+        const auto inSong = [&](const std::function<void(ws::WorkspaceService&, ws::WorkspaceStore&)>& then, bool create = false) {
+            auto store = ws::SqliteWorkspaceStore::open(database(song).toStdString());
+            QVERIFY(store.ok());
+            auto made = create ? ws::WorkspaceService::create(*store.value(), "Closed") : ws::WorkspaceService::open(*store.value());
+            QVERIFY2(made.ok(), made.ok() ? "" : made.error().message.c_str());
+            then(made.value(), *store.value());
+        };
+        const auto closed = [](ws::WorkspaceService& svc, ws::WorkspaceStore& store) {
+            auto rd = store.read();
+            return rd.ok() && ws::presentPrivateMarks(*rd.value(), svc.info().id).marks.state == PrivateState::Unreadable;
+        };
+        std::string id;
+        inSong([&](ws::WorkspaceService& svc, ws::WorkspaceStore&) { id = svc.info().id.str(); }, true);
+        if (QTest::currentTestFailed()) return;
+        addNotes(song, id, 60, "album.opinion");
+        if (QTest::currentTestFailed()) return;
+        inSong([&](ws::WorkspaceService& svc, ws::WorkspaceStore& store) { QVERIFY(!closed(svc, store)); });
+        if (QTest::currentTestFailed()) return;
+        Broken list(song, sql(song, QStringLiteral("SELECT id FROM events WHERE subject = '%1' ORDER BY seq DESC LIMIT 1 OFFSET 20").arg(QString::fromStdString(id))).toString());
+        QVERIFY(list.works());
+        inSong([&](ws::WorkspaceService& svc, ws::WorkspaceStore&) {
+            QVERIFY(!svc.createBranch("helper", ws::BranchKind::Draft, "main", ws::Actor::agent("writer")).ok());
+            const auto mine = svc.createBranch("mine", ws::BranchKind::Draft, "main", ws::Actor::user());
+            QVERIFY2(mine.ok(), mine.ok() ? "" : mine.error().message.c_str());
+        });
+        if (QTest::currentTestFailed()) return;
+        QVERIFY(list.putBack());
+        inSong([&](ws::WorkspaceService& svc, ws::WorkspaceStore& store) {
+            QCOMPARE(svc.branches().value().size(), std::size_t(2));
+            QCOMPARE(privateMarksOf(svc.snapshot("mine").value().envelope.score).state, PrivateState::Unreadable);
+            QVERIFY(closed(svc, store));
+        });
+    }
+
     // Opening, editing, saving and Undo work while the list breaks off (FR-008).
     void songStaysUsable() {
         Page p;

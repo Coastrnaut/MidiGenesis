@@ -97,7 +97,10 @@ struct Removals {
     std::optional<Error> fault;
 };
 
+thread_local std::optional<Removals> damagedBefore;  // DamagedEventsRead
+
 Removals removalsOf(StoreReader& reader, const WorkspaceId& workspace) {
+    if (damagedBefore) return *damagedBefore;
     Removals out;
     const auto openedByThePerson = [&] {
         const auto opened = reader.viewPreference(kDamagedOpenScope, kDamagedOpenKey);
@@ -144,6 +147,18 @@ Removals removalsOf(StoreReader& reader, const WorkspaceId& workspace) {
 bool isAgents(const RevisionRecord& r) { return r.author.rfind("agent:", 0) == 0; }
 
 }  // namespace
+
+DamagedEventsRead::DamagedEventsRead(WorkspaceStore& store, const WorkspaceId& workspace) {
+    damagedBefore.reset();
+    auto rd = store.read();
+    if (!rd.ok()) return;
+    auto events = rd.value()->eventsFor(workspace.str());
+    if (events.ok() ? rd.value()->whole().ok() : events.error().code != "ws.store.corrupt") return;
+    if (Removals r = removalsOf(*rd.value(), workspace); r.damaged && !r.fault) damagedBefore = std::move(r);
+}
+DamagedEventsRead::~DamagedEventsRead() { damagedBefore.reset(); }
+bool DamagedEventsRead::damaged() const { return damagedBefore.has_value(); }
+bool DamagedEventsRead::opened() const { return damagedBefore && damagedBefore->readable; }
 
 bool knownSongEvent(std::string_view kind) {
     static const std::set<std::string_view> kKinds{
@@ -250,6 +265,8 @@ Result<std::optional<Composition>> withMarksThatFollow(StoreReader& present, con
         out.metadata[kPrivateMarksKey] = "unreadable";
         return R(std::move(out));
     };
+    // Ruling 635: nobody can tell which marks hold, and the list may be readable again later.
+    if (damagedBefore && !damagedBefore->readable) return unreadableSong();
     auto branches = allBranches(present);
     if (!branches.ok()) return branches.error();
     const Removals removed = removalsOf(present, workspace);
