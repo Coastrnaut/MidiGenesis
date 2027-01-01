@@ -456,7 +456,9 @@ void TestAiAnswerInAiSong::varyPanel() {
     VariantJobService jobs(song, sessions);
     VariantGenerationPanel panel(jobs);
     std::atomic<int> asked{0};
-    panel.setEngine("claude", "profile", "model", true, 10, [&](const VariantWork& w) -> Result<VariantProduct> {
+    // A provider engine names an opaque provider profile id ('pp_' and 16 lowercase hex digits, task_assignment.cpp), as in
+    // test_variant_generation_panel; "profile" is refused before anything runs (orch.variant.profile).
+    panel.setEngine("claude", "pp_0011223344556677", "model", true, 10, [&](const VariantWork& w) -> Result<VariantProduct> {
         ++asked;
         VariantProduct out;
         out.roleResult = roleResultDocument("stand-in answer", {}, otherNote(score, 1 + w.index));
@@ -466,6 +468,7 @@ void TestAiAnswerInAiSong::varyPanel() {
     panel.setProviderState(VariantGenerationPanel::ProviderState::Available, {});
     panel.setTask(mgtest::taskId(sessions, id.value(), "bass@s02"), "bass, verse, bars 5-12", {QString::fromStdString(bassOf(score)->name)});
     panel.findChild<QSpinBox*>("variantCount")->setValue(3);
+    panel.findChild<QSpinBox*>("variantMaxRequests")->setValue(3);  // the person's request limit: 0 until set, so nothing would be asked
     QVERIFY2(panel.generate(), qPrintable(panel.statusText()));
     QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 20000);
     QCOMPARE(asked.load(), 3);
