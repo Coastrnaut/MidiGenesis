@@ -197504,7 +197504,7 @@
       "attempts": 1,
       "source_revision": "766eb9cfae009327e5f4e2b5f031ed32be2a9c82",
       "started_utc": null,
-      "updated_utc": "2027-01-01T12:40:35+00:00",
+      "updated_utc": "2027-01-01T12:41:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -197560,7 +197560,16 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "wording_note": {
+        "note": "Lead correction: the reading files are in MidiGenesis-tmp group-logs/g4p2/ (not night-group-4). Research ruling 460 (research-r/ruling-460-mg3362-jazz.md): jazz is flat on busyness for both controls (a true finding, nothing tuned); it gets louder, not busier. Verdicts unchanged.",
+        "source_revision": "766eb9cfae009327e5f4e2b5f031ed32be2a9c82",
+        "blobs": {
+          "spec.md": "e0af67509e66e2a777687e427cf842db172d5477",
+          "plan.md": "62b2c7c66d6a758827644a07b6b6d742e9244d0b"
+        },
+        "utc": "2027-01-01T12:41:27+00:00"
+      }
     },
     {
       "id": "MG-3363",
@@ -277044,7 +277053,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2027-01-01T12:40:46+00:00",
+  "updated_utc": "2027-01-01T12:41:27+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
