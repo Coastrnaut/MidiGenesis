@@ -152,7 +152,7 @@ ComposeRecord::Look ComposeRecord::look() const {
         // An older form: the first writing call brings it to the new one. Its rows can't be read yet, so it doesn't count as paid here: that
         // guess made the entry take an older record without periods for a missing one (olderRecordGoesOn). Once it has the new form, the
         // next look reads its rows and writes the sign where paid ones stand (ruling 596).
-        if (code == "ws.store.read_only") return {State::Usable, file_, false};
+        if (code == "ws.store.read_only") return {State::Usable, file_, false, true};
         if (code != "ws.store.not_workspace") return {stateOf(code, false), file_};
         // A file without tables, or the database of another program: only the first one opens for a check.
         auto check = openStore(true, true);
@@ -375,6 +375,8 @@ Result<ws::ProviderAttemptRecord> ComposeRecord::reserve(ws::ReservationRequest 
     if (now.state == State::FirstTime) {  // one studio begins it; another one may have done so while this one waited
         if (const auto no = takeRecordLock(begins)) return refuse(*no);
         now = look();
+    } else if (now.state != State::Usable || now.older) {  // maybe a record that another studio is making now: look again once it is made
+        if (!takeRecordLock(begins)) now = look();  // without the lock, the first look answers as before
     }
     if (now.state != State::Usable && now.state != State::FirstTime) return refuse(now);
     keepSign(now);

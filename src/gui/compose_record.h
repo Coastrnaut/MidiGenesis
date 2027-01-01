@@ -32,6 +32,7 @@ public:
         State state = State::Unavailable;
         QString about;  // the file; the folder that can't be written for NotWritable
         bool paid = false;  // Usable only: a request that may cost stands in it
+        bool older = false;  // Usable only: an older form, or a record that another studio is making at this moment
     };
     struct Request {
         ws::ProviderAttemptId id;
