@@ -29,7 +29,7 @@ inline QVariant onSongFile(const std::string& database, const QString& statement
     return out;
 }
 
-inline const QString kDamagedRecord = QStringLiteral("(SELECT min(seq) FROM events WHERE subject = (SELECT id FROM workspace))");
+inline const QString kDamagedRecord = QStringLiteral("(SELECT min(seq) FROM events WHERE subject = (SELECT uuid FROM workspace))");  // the song's id is in the column uuid
 
 inline bool damageHistory(const std::string& database) {
     bool ok = false;
