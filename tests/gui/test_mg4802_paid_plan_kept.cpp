@@ -107,7 +107,7 @@ struct Studio {
     Studio(const QDir& d, Answers answers, const QString& shell = QStringLiteral("studio2"), bool inFolder = true) : w(opts(d, shell, inFolder)) {
         w.providerFactory().setAdapterBuilder([this, answers](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
             auto caps = ai::claudeCapabilities();
-            caps.maxOutputTokens = spec.claude->maxTokens;
+            if (spec.claude) caps.maxOutputTokens = spec.claude->maxTokens;  // a chain of another AI is built too (MG-4844), never sent by this MOCK
             auto mock = std::make_unique<ScriptedMock>(caps, answers, sends);
             mock->served = served;
             return mock;
