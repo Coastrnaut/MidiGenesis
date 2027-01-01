@@ -63,7 +63,7 @@ std::optional<Json> bundleJson(const Entries& e, const std::string& rel, bool ra
 }
 
 struct Facts {
-    std::string resultSha, manifestSha;
+    std::string manifestSha;
     Json entry, entrySha, fixtureManifestSha, fixtureSetSha, seeds;
     std::vector<std::pair<std::string, std::vector<std::pair<std::string, Json>>>> exes;  // "cfg/prog" -> attrs
     Json commands;
@@ -112,7 +112,6 @@ std::pair<std::optional<Facts>, std::string> runFacts(const Entries& e, const st
                 for (const auto& v : pyIter((*a)["args"])) cmd.push(v);
             x.commands.push(cmd);
         }
-        x.resultSha = sha256(e.at("content/" + folder + "/result.json"));
         x.manifestSha = sha256(e.at("content/" + folder + "/manifest.json"));
         const Json& ent = pyGet(man, "entry");
         x.entry = pyTruthy(ent) ? ent : Json(replaceAll(folder, "E-", "E"));
@@ -135,7 +134,7 @@ struct Item {
     Json field;
 };
 
-Json lineageRecord(const Item& item, const std::map<std::string, Facts>& facts) {
+Json lineageRecord(const Item& item, const std::map<std::string, Facts>& facts, const Entries& entries) {
     const std::string id = item.id.asString();
     const std::string tid = "r6:" + item.kind + "/" + id, rid = "r6:render/" + id;
     Json doc = Json::object();
@@ -168,16 +167,17 @@ Json lineageRecord(const Item& item, const std::map<std::string, Facts>& facts) 
     doc["activity"][rid] = Json::object();
     doc["activity"][rid]["prov:type"] = Json("r6:Render");
     rel("wasGeneratedBy", 'g', tid, rid);
+    std::set<std::string> runs;  // MG-5004: a run is recorded once, also when several of its files are named
     for (const auto& pj : item.results) {
         const std::string path = pj.asString();
         const std::string folder = firstFolder(path);
         const Facts& x = facts.at(folder);
-        const std::string res = "r6:result/" + folder, man = "r6:manifest/" + folder, run = "r6:run/" + folder;
+        const std::string res = "r6:result/" + (path == folder + "/result.json" ? folder : path), man = "r6:manifest/" + folder, run = "r6:run/" + folder;
         const std::string ent = "r6:entry/" + pyStr(x.entry), fix = "r6:fixture/" + folder, seeds = "r6:seeds/" + folder;
         Json o = Json::object();
         o["prov:type"] = Json("r6:Result");
         o["r6:path"] = Json(path);
-        o["r6:sha256"] = Json(x.resultSha);
+        o["r6:sha256"] = Json(sha256(entries.at("content/" + path)));  // MG-5004: the named file, not always result.json
         doc["entity"][res] = o;
         o = Json::object();
         o["prov:type"] = Json("r6:RunManifest");
@@ -204,6 +204,11 @@ Json lineageRecord(const Item& item, const std::map<std::string, Facts>& facts) 
         rel("used", 'u', rid, res);
         rel("wasDerivedFrom", 'd', tid, res);
         rel("wasGeneratedBy", 'g', res, run);
+        if (runs.count(folder)) {
+            rel("wasDerivedFrom", 'd', res, ent);
+            continue;
+        }
+        runs.insert(folder);
         rel("wasGeneratedBy", 'g', man, run);
         rel("wasDerivedFrom", 'd', res, ent);
         for (const auto* e : {&ent, &fix, &seeds}) rel("used", 'u', run, *e);
@@ -314,7 +319,7 @@ Json lineageWrite(const fs::path& bundleZip, const fs::path& tables, const fs::p
             facts.emplace(folder, std::move(*f));
         }
     std::map<std::string, Json> docs;
-    for (const auto& i : items) docs[recordName(i.id.asString())] = lineageRecord(i, facts);
+    for (const auto& i : items) docs[recordName(i.id.asString())] = lineageRecord(i, facts, entries);
     std::error_code ec;
     fs::create_directories(out, ec);
     for (const auto& [name, doc] : docs)
@@ -549,8 +554,8 @@ Json lineageCheck(const fs::path& bundleZip, const fs::path& folder) {
     if (!fs::is_directory(folder, ec))
         throw EvidenceError(kExitIo, "evidence.io.lineage", "lineage folder " + pathToUtf8(folder.filename()) + " missing");
     std::vector<std::pair<std::string, std::string>> files;
-    for (fs::directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec)) {
-        const std::string name = pathToUtf8(it->path().filename());
+    for (const auto& f : listFolder(folder)) {  // MG-4089: a part of the records gives no outcome
+        const std::string name = pathToUtf8(f.path.filename());
         if (endsWith(name, ".prov.json")) files.emplace_back(nameKey(name), name);
     }
     std::sort(files.begin(), files.end());

@@ -533,12 +533,23 @@ Json bundleWrite(const fs::path& run, const fs::path& out) {
     const std::string runName = pathToUtf8(run.filename());
     if (!fs::is_directory(run, ec))
         throw EvidenceError(kExitIo, "evidence.io.run", "run folder " + runName + " missing or not a folder");
+    const auto listed = [&] {
+        try {
+            return listAll(run);
+        } catch (const EvidenceError& e) {  // MG-4089: an incomplete bundle is never written, and never replaces an earlier one
+            const bool zip = fs::exists(out, ec), man = fs::exists(out.parent_path() / "bundle-manifest.json", ec);
+            const std::string old = zip && man ? bundleName(out) + " and bundle-manifest.json there are from an earlier run and are unchanged"
+                                    : zip      ? bundleName(out) + " there is from an earlier run and is unchanged"
+                                    : man      ? std::string("bundle-manifest.json there is from an earlier run and is unchanged")
+                                               : std::string();
+            throw EvidenceError(e.exit, e.code, std::string(e.what()) + "; no bundle was written" + (old.empty() ? "" : "; " + old));
+        }
+    }();
     std::vector<std::string> files;
-    for (fs::recursive_directory_iterator it(run, ec), end; !ec && it != end; it.increment(ec)) {
-        std::error_code e2;
-        if (!it->is_regular_file(e2)) continue;
-        const std::string rel = relativeUtf8(it->path(), run);
-        if (rel == "bundle.zip" || rel == "bundle-manifest.json" || endsWith(pathToUtf8(it->path().filename()), ".tmp"))
+    for (const auto& f : listed) {
+        if (!f.regular) continue;
+        const std::string rel = relativeUtf8(f.path, run);
+        if (rel == "bundle.zip" || rel == "bundle-manifest.json" || endsWith(pathToUtf8(f.path.filename()), ".tmp"))
             continue;
         files.push_back(rel);
     }

@@ -59,15 +59,15 @@ std::optional<std::string> scriptsSha256(const fs::path& root) {
     std::error_code ec;
     if (!fs::is_directory(base, ec)) return std::nullopt;
     std::vector<fs::path> files;
-    for (fs::recursive_directory_iterator it(base, ec), end; !ec && it != end; it.increment(ec)) {
-        if (!it->is_regular_file(ec)) continue;
-        const fs::path rel = it->path().lexically_relative(root);
+    for (const auto& f : listAll(base)) {  // MG-5003
+        if (!f.regular) continue;
+        const fs::path rel = f.path.lexically_relative(root);
         bool cache = false;
         for (const auto& part : rel)
             if (pathToUtf8(part) == "__pycache__") cache = true;
-        const std::string name = pathToUtf8(it->path().filename());
+        const std::string name = pathToUtf8(f.path.filename());
         if (cache || (name.size() >= 4 && name.compare(name.size() - 4, 4, ".pyc") == 0)) continue;
-        files.push_back(it->path());
+        files.push_back(f.path);
     }
     // Python sorts Path objects: on Windows by case-folded parts, elsewhere by parts.
     std::vector<std::pair<std::vector<std::string>, fs::path>> keyed;
@@ -87,8 +87,9 @@ std::optional<std::string> scriptsSha256(const fs::path& root) {
     std::string lines;
     for (std::size_t i = 0; i < keyed.size(); ++i) {
         const auto h = fileSha256Lf(keyed[i].second);
+        if (!h) throw EvidenceError(kExitIo, "evidence.io.read", "cannot read " + relativeUtf8(keyed[i].second, root));
         if (i) lines += "\n";
-        lines += h.value_or("") + "  " + relativeUtf8(keyed[i].second, root);
+        lines += *h + "  " + relativeUtf8(keyed[i].second, root);
     }
     return sha256(lines);
 }
