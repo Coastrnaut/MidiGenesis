@@ -678,6 +678,7 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
         const Removals known = removalsOf(w, info_.id);
         if (known.fault) return *known.fault;
         const auto opened = [&] {
+            tx.value().reset();  // after the commit: the marks are read once the write has ended
             PrivateMarksChanged now_;
             now_.present = presentPrivateMarks().marks;
             return now_;
@@ -831,6 +832,7 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
         if (auto s = w.appendEvent(EventRecord{evtId.value(), kPrivateMarksRemovedEvent, info_.id.str(), j.dump(), t}); !s.ok()) return s.error();
     }
     if (auto s = w.commit(); !s.ok()) return s.error();
+    tx.value().reset();  // the marks are read after the write ends: a read beside the open write saw none (test_private_copies)
     for (const auto& c : stored) noteStored(c);  // MG-1835
     out.mark = mark.id;
     out.present = presentPrivateMarks().marks;
