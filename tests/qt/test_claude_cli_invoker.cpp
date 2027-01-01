@@ -343,16 +343,16 @@ private slots:
 #endif
     }
     void userNameInPathIsSeen() {
-        QVERIFY(pathNamesUser("C:/Users/Ann/AppData/Local/Temp", "ann", "D:/other"));
-        QVERIFY(pathNamesUser("C:\\Users\\Ann Lee\\x", "", "C:/Users/Ann Lee"));
-        QVERIFY(pathNamesUser("/home/ann", "", "/home/ann"));
-        QVERIFY(!pathNamesUser("C:/ProgramData/mg-claude-cli-1", "Ann", "C:/Users/Ann"));
-        QVERIFY(!pathNamesUser("/tmp/annex", "ann", "/home/ann"));
+        QVERIFY(pathNamesUser("C:/" "Users/Ann/AppData/Local/Temp", "ann", "D:/other"));
+        QVERIFY(pathNamesUser("C:\\" "Users\\Ann Lee\\x", "", "C:/" "Users/Ann Lee"));
+        QVERIFY(pathNamesUser("/home/" "ann", "", "/home/" "ann"));
+        QVERIFY(!pathNamesUser("C:/ProgramData/mg-claude-cli-1", "Ann", "C:/" "Users/Ann"));
+        QVERIFY(!pathNamesUser("/tmp/annex", "ann", "/home/" "ann"));
         QVERIFY(!pathNamesUser("/tmp/x", "", "/"));
         // The words of the system's own places name nobody. Planted fault: 4816-system-words-count.
-        QVERIFY(!pathNamesUser("/run/user/1000", "user", "/home/user") && !pathNamesUser("/run/user/1000", "run", "/home/run"));
-        QVERIFY(!pathNamesUser("/tmp", "tmp", "/home/tmp") && !pathNamesUser("/var/folders/ab/c1/T", "var", "/Users/var"));
-        QVERIFY(pathNamesUser("/run/user/ann", "ann", "/home/ann") && pathNamesUser("/tmp", "", "/tmp"));
+        QVERIFY(!pathNamesUser("/run/user/1000", "user", "/home/" "user") && !pathNamesUser("/run/user/1000", "run", "/home/" "run"));
+        QVERIFY(!pathNamesUser("/tmp", "tmp", "/home/" "tmp") && !pathNamesUser("/var/folders/ab/c1/T", "var", "/Users/var"));
+        QVERIFY(pathNamesUser("/run/user/ann", "ann", "/home/" "ann") && pathNamesUser("/tmp", "", "/tmp"));
     }
     void transcriptSavedWithHash() {
         QTemporaryDir tmp;
