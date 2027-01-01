@@ -2,6 +2,7 @@
 #include "experiments.h"
 
 #include "canonjson.h"
+#include "cli.h"
 
 #include <algorithm>
 #include <regex>
