@@ -69,7 +69,11 @@ std::vector<int> zigzag(int count) {
     for (int i = 0; i < count; ++i) p.push_back(60 + i / 2 * 2 + (i % 2) * 7);
     return p;
 }
-Composition drums() { return song({track("KIT", TrackRole::Drums, {36, 38, 36, 38, 36, 38, 36, 38, 36, 38, 36, 38, 36, 38, 36, 38})}); }
+Composition drums() {
+    Composition c = song({track("KIT", TrackRole::Drums, {36, 38, 36, 38, 36, 38, 36, 38, 36, 38, 36, 38, 36, 38, 36, 38})});
+    c.tracks[0].channel = 9;  // a song file with a drum track on another channel is refused
+    return c;
+}
 
 analysis::ScreenSource source(const std::string& label, const Composition& c) { return {label, "original", Json(), analysis::screenLinesOf(c), c}; }
 

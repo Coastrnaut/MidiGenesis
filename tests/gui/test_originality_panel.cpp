@@ -174,6 +174,7 @@ private slots:
         QTemporaryDir dir;
         Composition kit = songOf("Kit", std::vector<int>(32, 38));
         kit.tracks[0].role = TrackRole::Drums;
+        kit.tracks[0].channel = 9;  // a song file with a drum track on another channel is refused
         const QString drums = dir.filePath("kit.mgproj"), other = dir.filePath("other.mgproj");
         QVERIFY(saveProject(drums.toStdString(), kit).ok());
         QVERIFY(saveProject(other.toStdString(), songOf("Other", madeUpLine(44, 32))).ok());
