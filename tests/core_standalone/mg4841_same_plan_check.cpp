@@ -183,7 +183,7 @@ int commands(const std::string& exe, const std::string& work) {
         check(j.ok(), name + ": info: " + info.out + info.err);
         if (!j.ok()) continue;
         const Json head = j.value()["result"]["head"];
-        const std::string token = "w1-" + std::to_string(head["sequence"].asInt()) + "-" + head["content_hash"].asString();
+        const std::string token = head["revision"].asString();  // --base-revision names the head revision id (studio compare-and-run)
         const auto applied = run({"studio", "plan", "apply", "--project", folder, "--mgl", file("plan.mgl"), "--seed", "7", "--replace", "--base-revision", token, "--json"});
         check(applied.exitCode == 0 || has(applied.out + applied.err, "ws.service.noop"), name + ": plan apply: exit " + std::to_string(applied.exitCode) + " " + applied.out + applied.err);
         const auto exported = run({"export", folder, "--branch", "main", "--format", "mgproj", "--out", after, "--overwrite", "--json"});
