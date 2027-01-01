@@ -21,7 +21,7 @@ bool rejectedKind(const std::string& kind) {
     return kind == "conflict" || kind == "rejected_answer" || kind == "truncated" || kind == "refused" || kind == "loop_limit";
 }
 
-Json entryJson(const TimelineEntry& e) {
+Json entryJson(const RunTimelineEntry& e) {
     Json j = Json::object();
     j["position"] = e.position;
     j["stage"] = e.stage;
@@ -57,7 +57,7 @@ RunTimeline runTimeline(const std::vector<WindowReport>& windows) {
             trailing = 0;
             continue;
         }
-        TimelineEntry e;
+        RunTimelineEntry e;
         e.position = static_cast<int>(pos + 1);
         e.stage = stageName(stageRank(w.window.kind));
         e.section = w.window.section;
@@ -104,7 +104,7 @@ Json runTimelineJson(const RunTimeline& t) {
 std::string runTimelineLine(const RunTimeline& t) {
     std::string s = "timeline: " + std::to_string(t.rejected) + " rejected, " + std::to_string(t.stopped) + " stopped; ";
     if (!t.cascade) return s + "no cascading failure";
-    const TimelineEntry& e = t.cascade->entry;
+    const RunTimelineEntry& e = t.cascade->entry;
     return s + "cascade from " + e.stage + " " + e.track + " bars " + std::to_string(e.fromBar) + "-" + std::to_string(e.toBar) + " (" + e.kind +
            ", " + (e.errorCode.empty() ? std::string("no code") : e.errorCode) + "), " + std::to_string(t.cascade->after) + (t.cascade->after == 1 ? " part after it" : " parts after it");
 }

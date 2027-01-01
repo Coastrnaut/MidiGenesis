@@ -139,9 +139,10 @@ int checkPolicyAndPlan() {
     in.policy.quotaBytes = 64ull << 20;
     for (const auto& l : in.backups) in.folderBytes[l.directory] = 30ull << 20;
     plan = planRotation(in);
-    // Total 8 x 30 MiB; removable oldest first: s2, s3, s4 (s1 unique, s5 newest, named/manual/bad never).
+    // 7 readable x 30 MiB (MG-4084: the unreadable folder's bytes never count); removable oldest first: s2, s3, s4 (s1 unique,
+    // s5 newest, named/manual/bad never), leaving s1, s5, n1 and m1.
     CHECK((plan.remove == std::vector<std::string>{"s2", "s3", "s4"}));
-    CHECK(plan.overQuota && plan.bytesAfter == (5ull * 30) << 20 && plan.keptUnique == 1 && noVersionLost(in, plan));
+    CHECK(plan.overQuota && plan.bytesAfter == (4ull * 30) << 20 && plan.keptUnique == 1 && noVersionLost(in, plan));
     return 0;
 }
 
@@ -363,7 +364,10 @@ int checkFailureVisibleAndQuota() {
     CHECK(text.find("failed") != std::string::npos && text.find("disk_full") != std::string::npos && noPath(text));
     CHECK(text.find("Free space on the drive") != std::string::npos);  // MG-350 classified action
     f.live->failSnapshot = false;
-    auto ok = sched->tick(UtcTime{kStart + 60000});
+    // MG-4084: a failed attempt holds the next one for kBackupRetryHours, not the next 60-second check.
+    CHECK(sched->tick(UtcTime{kStart + 60000}).ok() && sched->status().lastFailure);
+    const std::int64_t retry = kStart + std::int64_t{kBackupRetryHours} * 3600000;
+    auto ok = sched->tick(UtcTime{retry});
     CHECK(ok.ok() && ok.value() && !sched->status().lastFailure);  // cleared only by a later success
 
     // Over quota with nothing deletable: an unreadable 17 MiB folder (never removed) exceeds the 16 MiB quota.
@@ -376,7 +380,7 @@ int checkFailureVisibleAndQuota() {
         std::string mib(1 << 20, 'x');
         for (int i = 0; i < 17; ++i) big << mib;
     }
-    auto again = sched->backupNow(UtcTime{kStart + 120000}, BackupReason::Manual, "");
+    auto again = sched->backupNow(UtcTime{retry + 60000}, BackupReason::Manual, "");
     CHECK(again.ok());
     CHECK(sched->status().overQuota && sched->status().invalid == 1);
     CHECK(fs::exists(f.root / "unknown-folder" / "data.bin"));  // nothing unknown is deleted

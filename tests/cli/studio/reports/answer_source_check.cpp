@@ -62,7 +62,8 @@ struct Answered {
     }
     std::vector<int> inBar9() {
         std::vector<int> out;
-        for (const Note& n : song.notes().tracks[0].notes)
+        const Composition now = song.notes();  // kept: a loop over a part of the returned song would read it after it is gone
+        for (const Note& n : now.tracks[0].notes)
             if (n.start >= 8 * 1920) out.push_back(n.pitch);
         return out;
     }

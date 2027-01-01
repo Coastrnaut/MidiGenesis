@@ -1250,6 +1250,16 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     }
     // MG-5292: after the refusals that ask nothing, before anything is recorded; resumeRun() has asked already.
     if (params_.useProvider && someoneAsks && !resuming_ && !mayDropAnswer()) return false;
+    // MG-4844: a changed AI is refused before its connection is even prepared (the check below stays for a change while the run
+    // prepares); the same words.
+    if (params_.useProvider && someoneAsks && !resuming_ && !overrideProvider_ && shownAi_)
+        if (const auto now = namedAi(); now && now->key != shownAi_->key) {
+            nextAccess_.reset();
+            setRefusal(tr("Nothing was started or sent: the AI has changed since this page named it. Before: %1 Now: %2 Start again to go on with it.")
+                           .arg(shownAi_->text(), now->text()));
+            emit updated();
+            return false;
+        }
     if (params_.useProvider && someoneAsks) {
         if (const QString no = placeForAnswers(orch::sessionRoleOrder(cfg)); !no.isEmpty()) {  // MG-4749: before the consent question
             nextAccess_.reset();

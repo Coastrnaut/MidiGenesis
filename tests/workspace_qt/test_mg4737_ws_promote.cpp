@@ -36,6 +36,7 @@ struct Folder {
     }
     // MG-4929: with the branch "idea" instead of a candidate.
     explicit Folder(bool old) : dir(place.filePath("song").toStdString()) {
+        std::filesystem::create_directories(dir);
         auto opened = ws::openWorkspaceDirectory(dir, "test-mg4929").take();
         auto s = ws::WorkspaceService::create(*opened.store, "Changed song").take();
         version = changed_song::beforeMerge(s, old);
