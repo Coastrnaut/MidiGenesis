@@ -86,6 +86,7 @@ src/orchestration/specialists/specialist_util.cpp | 3 | tells | the trial of a d
 src/orchestration/state.cpp | 3 | tells | a staged change
 src/orchestration/workbench.cpp | 4 | tells | loading and comparing in the workbench
 src/qt/library.cpp | 2 | tells | a set of songs; only tests call it so far; the second count is its own definition
+src/workspace/draft_reopen.cpp | 1 | nobody | only the errors of a restored draft are read; its notes are thrown away (MG-1638)
 src/workspace/legacy_import.cpp | 2 | tells | list and warnings of a plan that is read as a song
 src/workspace/midi_reimport.cpp | 1 | other function | reads a MIDI or MusicXML file, no plan
 src/workspace/plan_bridge.cpp | 2 | tells | a plan stored as a version
