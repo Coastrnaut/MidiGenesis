@@ -10929,3 +10929,6 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 
 ## PM next target 01-01 (01-01 01:27 EST)
 Gate 40m green on Windows: main 97b5d24cbd = e5ded705aa + the budget.h clang/GCC fix (recordResult default arguments). Please build and test main 97b5d24cbd and report whether the macOS build error at include/midigenesis/ai/budget.h:499 is gone.
+
+## PM next target 01-01 (01-01 07:32 EST)
+Gate 41 green on Windows: main 766eb9cfae (adds shared-log, MG-1099, reach-1, near-done-c, night-group-4, the renewed core dropped-tests list and the mg4822 test fix). Please build and test main 766eb9cfae; core.gate_core_step_dropped_list should now pass.
