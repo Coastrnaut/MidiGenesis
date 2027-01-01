@@ -878,7 +878,8 @@ class api:
         return client.call("analyze leaps", *words, **given(locals()))
 
     @staticmethod
-    def analyze_seeds(client, *words, branch: str = None, n: str = None, spec: str = None, **host) -> Result:
+    def analyze_seeds(client, *words, branch: str = None, compare: str = None, n: str = None, spec: str = None,
+                      **host) -> Result:
         return client.call("analyze seeds", *words, **given(locals()))
 
     @staticmethod
@@ -1383,6 +1384,10 @@ class api:
     def metrics_card(client, *words, all: bool = None, id: str = None, markdown: str = None, overwrite: bool = None,
                      results: str = None, **host) -> Result:
         return client.call("metrics card", *words, **given(locals()))
+
+    @staticmethod
+    def metrics_details(client, *words, branch: str = None, id: str = None, track: str = None, **host) -> Result:
+        return client.call("metrics details", *words, **given(locals()))
 
     @staticmethod
     def mgl_ablate(client, *words, branch: str = None, input: str = None, kind: str = None, out: str = None,
