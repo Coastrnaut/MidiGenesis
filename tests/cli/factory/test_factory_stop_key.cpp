@@ -283,7 +283,9 @@ MG_TEST_MAIN_ARGS(factory_stop_key, int argc, char** argv) {
         // The program may have ended after the press before: then nobody is left to get this one (EPERM on macOS until it is collected).
         check(::kill(-static_cast<pid_t>(p.processId()), SIGINT) == 0 || errno == ESRCH || errno == EPERM, "the key is sent");
 #endif
-        check(finish(p, 5000) == 5 && b.sends() == 1, "hard: ended, one song sent");
+        const int ended = finish(p, 5000), sent = static_cast<int>(b.sends());
+        check(sent == 1, "hard: one song sent, got " + std::to_string(sent));
+        check(ended == 5, "hard: ended with code 5 within 5 s, got " + std::to_string(ended));
         const QString status = b.command({"factory", "status", "--run", b.run});
         check(status.contains("may have been charged"), "hard: the status names the charge: " + status.toStdString());
         write(b.go, "x");
