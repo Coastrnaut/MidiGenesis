@@ -237,10 +237,11 @@ std::string mockScript(const std::string& name, const std::vector<std::string>& 
     return "mock:" + writeFile(name + ".mock.json", d.dump());
 }
 
+std::string g_maxRequests = "10";  // of the budget session "studio"; a session keeps its limits once it is open (MG-685)
 void consentAndBudget(const std::string& name) {
     auto c = run({"consent", "record", "--project", name, "--scope", "mock", "--i-agree"});
     EXPECT(c.code == 0, "consent: " + describe(c));
-    auto b = run({"budget", "set", "--project", name, "--session", "studio", "--max-requests", "10"});
+    auto b = run({"budget", "set", "--project", name, "--session", "studio", "--max-requests", g_maxRequests});
     EXPECT(b.code == 0, "budget: " + describe(b));
 }
 
@@ -1184,9 +1185,9 @@ void secondPaymentMode() {
     for (const NoPlan& c : {NoPlan{"budget", "", "failed"}, NoPlan{"prose", "", "failed"}, NoPlan{"refused", "", "refused"},
                             NoPlan{"uncertain", "uncertain_delivery", "its outcome is unknown"}}) {
         const std::string name = std::string("second-") + c.name;
+        if (std::string(c.name) == "budget") g_maxRequests = "1";  // the request of the waiting plan is the only one: no request is left
         const auto w = waitingSong(name);
-        if (std::string(c.name) == "budget")
-            EXPECT(run({"budget", "set", "--project", name, "--session", "studio", "--max-requests", "1"}).code == 0, name + ": no request is left");
+        g_maxRequests = "10";
         const std::string answer = std::string(c.name) == "prose"     ? std::string("a song in words")
                                    : std::string(c.name) == "refused" ? std::string(R"({"mgl":"MG4416 this is not a plan"})")
                                                                       : otherPlan();
