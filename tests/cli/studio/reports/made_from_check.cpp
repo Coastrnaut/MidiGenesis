@@ -37,8 +37,9 @@ TRACK Lead { ROLE lead; ENGINE contour_arch; REGISTER D4..D5 }
 struct Moved {
     Song song{changed_song::song()};
     ws::Snapshot older, newest;
+    bool undone = false;
 
-    explicit Moved(bool undone = false) {
+    explicit Moved(bool undoneFirst = false) : undone(undoneFirst) {
         auto s = song.service();
         changed_song::save(s, "main", changed_song::envelope(changed_song::song(), changed_song::plan(110, 4)), "the song");
         older = song.head();
@@ -236,12 +237,24 @@ void plan(const fs::path& folder) {
     const std::string file = (folder / "plan.mgl").string();
     std::ofstream(file, std::ios::binary) << kPlanText;
     check([&](Moved& m, const ws::Snapshot&, const std::optional<std::string>& madeFrom) {
-        std::vector<std::string> args{"plan", "apply", "--mgl", file, "--replace"};
-        if (madeFrom) args.insert(args.end(), {"--made-from", *madeFrom});
-        std::vector<std::string> preview = args;
-        preview.push_back("--dry-run");
-        args.insert(args.end(), {"--base-revision", m.song.head().revision.id.str()});
-        const Answer before = m.song.studio(preview), done = m.song.studio(args);
+        // The preview runs on a twin of the song in the same state, as the real host runs a dry run on a copy of the folder; this test's
+        // host hands every command the song itself. The twin's versions have their own names: the preview names the twin's.
+        Moved twin(m.undone);
+        const auto twinName = [&](const std::string& name) {
+            if (name == m.older.token.str()) return twin.older.token.str();
+            if (name == m.older.revision.id.str()) return twin.older.revision.id.str();
+            if (name == m.newest.token.str()) return twin.newest.token.str();
+            return name;
+        };
+        const auto apply = [&](Moved& song, const std::optional<std::string>& from, bool dry) {
+            std::vector<std::string> args{"plan", "apply", "--mgl", file, "--replace"};
+            if (from) args.insert(args.end(), {"--made-from", *from});
+            if (dry) args.push_back("--dry-run");
+            else args.insert(args.end(), {"--base-revision", song.song.head().revision.id.str()});
+            return song.song.studio(args);
+        };
+        const Answer before = apply(twin, madeFrom ? std::optional<std::string>(twinName(*madeFrom)) : std::nullopt, true);
+        const Answer done = apply(m, madeFrom, false);
         EXPECT(before.code == done.code && before.error() == done.error(), "the preview refuses alike: " + before.text());
         EXPECT(done.code == 0 || done.code == 7 || done.error() == "ws.service.revision", "the exit code of a refusal: " + done.text());
         if (done.code == 0) return Reply{{}, done.result()["content_hash"].asString()};
