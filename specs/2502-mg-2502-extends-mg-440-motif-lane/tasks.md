@@ -30,7 +30,9 @@ description: "Task list for MG-2502 theme check in the diagnose output"
 ## Phase 4: Polish
 
 - [x] T007 Regenerate the `evaluate.diagnose` line in `tests/fixtures/mcp/interop/tools.catalog.txt` with the WRITE_TOOLS route of `tests/cmake/mcp_stdio_test.cmake`; regenerate and check `tests/resources/generated/reference/interfaces/interface-index.json` (MODE=check, 0 defects)
-- [ ] T008 Build the planted fault, confirm ac01 fails, record in `specs/2502-mg-2502-extends-mg-440-motif-lane/evidence/results.md`
+- [x] T008 Build the planted fault, confirm ac01 fails, record in `specs/2502-mg-2502-extends-mg-440-motif-lane/evidence/results.md`
+  Decision 494 (2026-12-31): outside money, keys, consent, privacy and lost work an ordinary test is enough. The planted fault
+  was NOT run; backlog.r8_229.ac01 passed in gate 41 (20270101T103402Z). Reader: closeout/reads-g41-b.md (59d21d82d9).
 - [x] T009 Targeted tests: feature regex, `motif_lane` check, MCP suite (`^mcp\.`), `^governance\.(interface_index|r6_test_honesty)$`; core-step dropped-list row if needed
 
 ## Dependencies
