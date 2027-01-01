@@ -266,7 +266,7 @@ int checkMgl() {
     const auto quote = titled.find("COMPOSITION \"");
     CHECK(quote != std::string::npos);
     titled.insert(quote + 13, key + " ");
-    for (const std::string& text : {ex.front().text + "\n# " + key + "\n", titled}) {
+    for (const std::string& text : {ex.front().text + "\n// " + key + "\n", titled}) {
         const fs::path keyed = g_dir / "keyed.mgl";
         writeAll(keyed, text);
         auto r = readLegacy(u8(keyed), LegacyFormat::Mgl);
