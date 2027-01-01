@@ -4,6 +4,10 @@
 
 ## Summary
 
+**2026-12-31, before the build**: `ac01` runs `mg3080_audit_cost_check ac1` (it holds the mock run) and `ac05` runs `host`; the text below had
+them the other way round. AC-2 is MG-4019. A held request is attributed by the `key` and `key_worst_usd` that its dispatch line names. The
+AC-4 test runs in `mg_qt_tests`. See spec.md, Clarifications, session 2026-12-31.
+
 - **AC-1, AC-5 (built by MG-3080)**: register the ledger names on the existing checks. `backlog.cap_0052.ac01_show_cost_accepted_output`
   runs `mg3080_audit_cost_check host` (the shipped studio host exports the MG-677 mock audit; the cost block must exist
   and the known total is 0 USD), registered in tests/cli/CMakeLists.txt beside `backlog.rr19_0014.ac01_host` (line 1477)

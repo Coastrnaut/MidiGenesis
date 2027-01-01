@@ -37,7 +37,7 @@
 ## Phase 5: Polish
 
 - [x] T008 Build, then `ctest -R "mg_5229|real_validation|real_song|fsc|fsa"` on the merged tree; the log is named here: the log of T001 (the whole product suite), 46 of these 47 names Passed, fullsong.fsc_qualify_local skipped, because it needs a local model
-- [ ] T009 The planted fault of AC-3 (a real dry run asks for the lock), after the owner's own yes; the log is named here
+- [x] T009 (C:/GIT/MidiGenesis-tmp/closeout/plant-MG-5229-T009-P1.log at 4815c366b6: backlog.mg_5229.dryRunTakesNoLock red for the planted lock, green after the revert; tested files unchanged to 61ca852466; C:/GIT/MidiGenesis-tmp/closeout/reads-low-9-fixed.md, sha256 4f17cb94c5, independent reader, read at 71f2c8ef5f, section 1) The planted fault of AC-3 (a real dry run asks for the lock), after the owner's own yes; the log is named here
 
 ## Dependencies
 

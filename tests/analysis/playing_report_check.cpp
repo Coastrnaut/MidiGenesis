@@ -1,7 +1,7 @@
 // MG-3056: rests and shortened notes are reported apart. MG-2999: pedal, gate and overlap are counted. One case for each CTest entry; the parts are made up for this test.
 // MG-3378 (cases durations, planted): note time, pedal-sustained time and the arrangement length are reported apart, in
-// beats and seconds; a checker rejects three planted wrong reports (D1 pedal inside note time, D2 arrangement from the last
-// note end, D3 one summed field).
+// beats and seconds; a checker rejects four planted wrong reports (D1 pedal inside note time, D2 arrangement from the last
+// note end, D3 one summed field, D4 the hanging-note finding with its imported length given as the arrangement length).
 #include "mg_test_main.h"
 
 #include <cmath>
@@ -10,6 +10,8 @@
 #include <vector>
 
 #include "midigenesis/analysis/playing_report.h"
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/shell/inspector.h"
 
 using namespace mg;
 
@@ -187,6 +189,16 @@ int durationDefects(const Json& report, double noteBeats, double pedalBeats, dou
     return defects;
 }
 
+// The same for the durations of the located hanging-note finding.
+int hangingDefects(const Json& durations, double imported, double repaired, double pedal, double arrangement) {
+    int defects = 0;
+    if (!near(durations["imported_beats"].asDouble(), imported)) ++defects;
+    if (!near(durations["repaired_beats"].asDouble(), repaired)) ++defects;
+    if (!near(durations["pedal_sustained_beats"].asDouble(), pedal)) ++defects;
+    if (!near(durations["arrangement_beats"].asDouble(), arrangement)) ++defects;
+    return defects;
+}
+
 int separateDurations() {
     const Composition c = pedalledPiano();
     const auto report = analysis::playingReport(c);
@@ -205,11 +217,11 @@ int separateDurations() {
     const auto s = analysis::playingReport(slower);
     PR_CHECK(near(s.tracks.at(0).noteSeconds, 2) && near(s.tracks.at(0).pedalSustainedSeconds, 2) && near(s.arrangementSeconds, 2 + 28));
 
-    // The pedal down before the first note counts as pedal-sustained time (the MG-3056 pedal_held time).
+    // The pedal down before the first note holds nothing: 0, while the pedal_held share of MG-3056 counts it.
     Composition before = songOf({noteAt(2 * kBeat, 2 * kBeat)});
     before.tracks[0].controls = {{0, ControlType::ControlChange, 64, 127}, {kBeat, ControlType::ControlChange, 64, 0}};
     const auto b = analysis::playingReport(before).tracks.at(0);
-    PR_CHECK(near(b.pedalSustainedBeats, 1) && near(b.noteBeats, 2));
+    PR_CHECK(near(b.pedalSustainedBeats, 0) && near(b.pedalSustainedSeconds, 0) && near(b.noteBeats, 2) && near(b.pedalHeld, 1.0 / 32));
 
     // A scope: bars 2-3 only.
     analysis::PlayingScope bars;
@@ -224,6 +236,7 @@ int separateDurations() {
     PR_CHECK(near(jt["pedal_sustained_beats"].asDouble(), 2) && near(jt["pedal_sustained_seconds"].asDouble(), 1));
     PR_CHECK(near(j["arrangement_beats"].asDouble(), 32) && near(j["arrangement_seconds"].asDouble(), 16));
     PR_CHECK(j["about"].asString().find("apart") != std::string::npos);
+    PR_CHECK(j["about"].asString().find("how long the pedal, already down when the last note ended, still holds it") != std::string::npos);
     PR_CHECK(durationDefects(j, 4, 2, 32) == 0);
     const std::string text = analysis::playingReportText(report);
     PR_CHECK(text.find("PIANO: sounds ") == 0);  // the existing sentence keeps its start
@@ -231,7 +244,42 @@ int separateDurations() {
     return 0;
 }
 
+// FR-008 D5 to D8: a pedal that holds nothing counts 0; the state at the start of a scope comes from the whole track. The
+// last number of each case is what a wrong rule gives: pedal_held, one that looks only inside the scope, or one that wants the
+// pedal down before the tick where the note ends. D7 gives 2 with pedal_held as well: it only guards against the look inside the scope,
+// and D8 is its pair, where pedal_held gives 2.
+int pedalThatHoldsNothing() {
+    struct Case { const char* name; Tick noteFrom, noteTo, down, up, scopeFrom; double want, wrong; };
+    const std::vector<Case> cases = {
+        {"D5 pressed after the note ended", 0, 4, 5, 7, 0, 0, 2},
+        {"D6 down before the first note", 4, 8, 0, 6, 0, 0, 4},
+        {"D7 held into the scope", 0, 4, 0, 6, 4, 2, 0},
+        {"pressed as the note ends", 0, 4, 4, 7, 0, 3, 0},
+        {"the scope starts in the held part", 0, 4, 0, 6, 5, 1, 0},
+        {"D8 pressed after the note, down when the scope starts", 0, 4, 5, 8, 6, 0, 2},
+    };
+    for (const Case& k : cases) {
+        Composition c = songOf({noteAt(k.noteFrom * kBeat, (k.noteTo - k.noteFrom) * kBeat)});
+        c.timeMap.setTempo(0, 120.0);
+        c.tracks[0].controls = {{k.down * kBeat, ControlType::ControlChange, 64, 127}, {k.up * kBeat, ControlType::ControlChange, 64, 0}};
+        analysis::PlayingScope scope;
+        scope.from = k.scopeFrom * kBeat;
+        const auto t = analysis::playingReport(c, scope).tracks.at(0);
+        if (!near(t.pedalSustainedBeats, k.want) || !near(t.pedalSustainedSeconds, k.want / 2) || near(t.pedalSustainedBeats, k.wrong)) {
+            std::printf("playing_report_check: FAIL %s: %g beats, want %g\n", k.name, t.pedalSustainedBeats, k.want);
+            return 1;
+        }
+    }
+    // The pedal lifted between two notes and pressed again holds only until the lift; the next note is held anew.
+    Composition two = songOf({noteAt(0, 2 * kBeat), noteAt(8 * kBeat, 2 * kBeat)});
+    two.tracks[0].controls = {{0, ControlType::ControlChange, 64, 127}, {3 * kBeat, ControlType::ControlChange, 64, 0},
+                              {4 * kBeat, ControlType::ControlChange, 64, 127}, {11 * kBeat, ControlType::ControlChange, 64, 0}};
+    PR_CHECK(near(measured(two).pedalSustainedBeats, 1 + 1));
+    return 0;
+}
+
 int plantedDurations() {
+    if (const int failed = pedalThatHoldsNothing()) return failed;
     const Json good = analysis::playingReportToJson(analysis::playingReport(pedalledPiano()));
     PR_CHECK(durationDefects(good, 4, 2, 32) == 0);
     int rejected = 0;
@@ -252,8 +300,23 @@ int plantedDurations() {
         d3["tracks"] = Json(tracks);
     }
     if (durationDefects(d3, 4, 2, 32) > 0) ++rejected;
-    PR_CHECK(rejected == 3);
-    std::printf("playing_report_check planted: 3 of 3 rejected\n");
+    // D4: the imported length reported as the arrangement length. The import closed the piano's note at beat 4; the repair
+    // ends it after one beat, the pedal holds five more (to beat 6) and the song is 32 beats long.
+    midi::ImportReport import;
+    import.danglingNoteOns = 1;
+    midi::ImportWarning open;
+    open.code = "import.dangling_note_on";
+    open.tick = 0;
+    import.warnings.push_back(open);
+    Json hanging;
+    for (const auto& f : shell::inspectorFindings(pedalledPiano(), &import))
+        if (f.code == "note.hanging") hanging = f.extra["durations"];
+    PR_CHECK(hanging.isObject() && hangingDefects(hanging, 4, 1, 5, 32) == 0);
+    Json d4 = hanging;
+    d4["arrangement_beats"] = hanging["imported_beats"];
+    if (hangingDefects(d4, 4, 1, 5, 32) > 0) ++rejected;
+    PR_CHECK(rejected == 4);
+    std::printf("playing_report_check planted: 4 of 4 rejected\n");
     return 0;
 }
 

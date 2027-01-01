@@ -4,7 +4,8 @@
 
 ## Summary
 
-No frozen checker code changes. Part A (US1) wires the existing MG-877 entry point
+No frozen checker code changes. The version 2 entry point (checkers_cadence_v2.cpp, not in seam-metrics.frozen.json) counts note starts
+only in `off_grid_notes_after_pre1`; it is the exception that spec FR-006 names, and no stored result holds the old number. Part A (US1) wires the existing MG-877 entry point
 `theory::checkCadencesDefinitionsV2` (include/midigenesis/theory/checkers_cadence_v2.h) and the MG-890 option
 `CadenceOptions::voiceSeparation` (include/midigenesis/theory/checkers_harmony.h:66-72) into `studio theory check`
 (src/cli/studio/studio_theory.cpp, cadence family at lines 300-320; input kind from `realisationOf`, line 112;
@@ -34,14 +35,18 @@ and NA-0937 left to a ruling, spec FR-006); stored songs unchanged PASS; frozen 
 - Studio option checks: `--cadence-definitions`, `--preprocessing`, `--voice-separation`, `--audition` need `cad.type` in
   the selected rules, else `studio.usage.cadence_options`; `--preprocessing` needs `--cadence-definitions 2`;
   `--voice-separation sep/1` works with either version (spec FR-001).
-- Version 2 input kind: `realisation.source == "mgl_plan"` -> `CheckInput::Score`, else `Performed`. Performed without
+- **The 79 of gate 2** (2026-12-24): the earlier version showed the length of `applyPre1`'s list `offGridOnsets`, which also holds
+  the onsets of notes whose end stays off the grid. Every start was moved by at most 20 ticks and `pre/1` reaches 30, so with the song's own starts on the grid all 79
+  were ends; the reading itself was not diagnostic (its guard reads starts only). Its shift of +20 was also half way between grid
+  points 40 ticks apart (80 and 120), so a note could snap to the wrong one.
+- Version 2 input kind: `realisation.source == "mgl_plan"` -> `CheckInput::Score`, for which `pre/1` is not passed on (the earlier
+  version passed it on, against US1 scenario 5), else `Performed`. Performed without
   `pre/1` -> the entry point's `theory.preprocessing_missing`, written as the cadence family error (rule outcome refused).
 - The version 2 family is `toJson(CadenceV2Result)` (adds `definitions_version`, `definitions_sha256`, `preprocessing`,
   `off_grid_notes_after_pre1`); the mode reports already carry `quantisation_guard` and `voice_separation`.
 - Audition rows: union of finding ticks of both modes plus tick-level not-applicable entries; ambiguity order as spec
-  US2 scenario 2; closure map PAC/IAC/PC closed, HC/DC open, none none.
-- `checker_version` stays "...cadence theory v1 (MG-753)" for version 1; version 2 appends "; cadence definitions v2
-  (MG-877)".
+  US2 scenario 2; closure map PAC/IAC/PC closed, HC/DC open, none none; `agree` null unless both modes have a finding.
+- `checker_version` belongs to `theory export-notes`, which takes no cadence option, and is unchanged.
 
 ## Project Structure
 

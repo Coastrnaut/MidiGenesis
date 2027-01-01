@@ -111,7 +111,7 @@ project file; a changed plan is applied beside locked bars.
 - [X] T021 [US4] Planted faults `mg4112-locked-bars-plants.patch` in C:/GIT/MidiGenesis-tmp/spec-handover (`state_counts`,
   `carried_plan_ignored`, `lock_takes_plan_off`, `bars_no_lock`), each red in its tests; sources restored per FR-007
   Result 2026-12-23: five faults, each red in its tests, on cec7062695 (run-plants.log).
-- [X] T022 [US4] Run `^backlog\.mg4112\.`, `research.r6_e06_dry_run` (7 of 7) and the neighbours of quickstart.md with current
+- [X] T022 [US4] (`research.r6_e06_dry_run` isn't in the gate; a gate proves only the `backlog.mg4112.*` tests) Run `^backlog\.mg4112\.`, `research.r6_e06_dry_run` (7 of 7) and the neighbours of quickstart.md with current
   programs; logs in C:/GIT/MidiGenesis-tmp/slot1-lockplan/
   Result 2026-12-23: on 05843cc372: 82 of 82 tests with current programs, research.r6_e06_dry_run 7 of 7 (run-clean.log); 11 window tests not run,
   their programs were not built.
@@ -137,4 +137,5 @@ project file; a changed plan is applied beside locked bars.
   `studio branch promote`, `midigenesis_ws promote --apply` and song.promote is listed as accepted with the version that took
   it, per FR-005. Planted fault: the list reads only the stored accepted records (src/cli/studio/studio_proposals.cpp)
 - [ ] T027 [US2] src/mcp/tools/song_workspace_tools.cpp: a refused song.merge or song.promote names its causes in its text, per
-  FR-011; tests/core_standalone/r6_mcp_promote_merge_check.cpp (`checkConflicts`, `checkPromoteConflict`)
+  FR-011; tests/core_standalone/r6_mcp_promote_merge_check.cpp (`checkConflicts`, `checkPromoteConflict`). Planted fault: the text keeps
+  only the code and the message (planted-4112-refusal-names-no-cause.patch in C:/GIT/MidiGenesis-tmp/spec-handover, not run)

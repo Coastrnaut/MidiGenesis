@@ -71,6 +71,6 @@ The person rejected a candidate (the rejection keeps its material, and can be wi
 ## Assumptions
 
 - Rejection records are the existing reject-and-retain records (MG-509); this feature adds no new record kind.
-- The studio's disabled Promote action for rejected candidates is a split for the studio window slot (MG-2011 part 2, src/gui); this feature is the core guard.
+- This feature is the core guard. The studio window needs no part 2 (T009, closed 2026-12-31 without a change): Keep stays allowed for a rejected candidate (Clarifications, MG-509); promotion is refused at every door, with the way back in the message (test_mg4888_rejected_everywhere).
 - About 1.5 hours. No metric registry rows; nothing the CHART reads.
 - The guard runs offline: no provider or network call.

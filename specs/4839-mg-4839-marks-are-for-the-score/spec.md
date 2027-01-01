@@ -86,6 +86,8 @@ No person was asked: this was an unattended run. Each answer is the recommended 
 
 ### Acceptance points and planted faults
 
+Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.
+
 | Point | Requirement | Test | Planted fault |
 |---|---|---|---|
 | AC-1 | FR-004 | `mgl.mg4839_marks.sound` | a staccato mark halves the length |

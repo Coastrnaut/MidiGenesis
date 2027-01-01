@@ -349,7 +349,19 @@ struct MergedEntry {
     std::string key;
     Footprint footprint;
     bool harmonic = false;
+    std::map<StableId, std::string> notes{};  // MG-5404: the base notes it changes or removes -> their cell ("track@bar")
 };
+
+// MG-5404: the base notes that a change alters or removes, each with the bar it starts in.
+std::map<StableId, std::string> notesTouched(const Composition& base, const NotePatch& patch) {
+    std::set<StableId> ids(patch.remove.begin(), patch.remove.end());
+    for (const auto& m : patch.modify) ids.insert(m.id);
+    std::map<StableId, std::string> out;
+    for (const auto& t : base.tracks)
+        for (const auto& n : t.notes)
+            if (ids.count(n.id)) out.emplace(n.id, t.name + "@" + std::to_string(base.timeMap.tickToBar(n.start).bar + 1));
+    return out;
+}
 
 // MG-2181 AC-4: clashes of the merged song between tracks written by two different merged jobs, not in the base song.
 std::vector<CrossRoleClash> crossRoleClashes(const Composition& baseSong, const Composition& mergedSong,
@@ -544,9 +556,18 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
         jr.resultHash = in.resultHash;
         std::vector<std::string> cells;
         std::string with;
+        const auto touched = notesTouched(base.envelope.score, in.patch);
         for (const auto& m : mergedFootprints) {
             cells.clear();
-            if (footprintsOverlap(m.footprint, in.footprint, &cells)) {
+            if (!footprintsOverlap(m.footprint, in.footprint, &cells)) {
+                // MG-5404: an early first note counts in the bar it starts in for one scope and in the bar it opens for another. Two
+                // changes of one note are a conflict in both cases.
+                std::set<std::string> same;
+                for (const auto& [id, cell] : touched)
+                    if (m.notes.count(id)) same.insert(cell);
+                cells.assign(same.begin(), same.end());
+            }
+            if (!cells.empty()) {
                 with = m.key;
                 break;
             }
@@ -606,7 +627,7 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
             continue;
         }
         merged = *applied->candidate;
-        mergedFootprints.push_back(MergedEntry{job.key, in.footprint, harmonic});
+        mergedFootprints.push_back(MergedEntry{job.key, in.footprint, harmonic, touched});
         anyMerged = true;
         jr.outcome = JobOutcome::Merged;
         report.jobs.push_back(std::move(jr));

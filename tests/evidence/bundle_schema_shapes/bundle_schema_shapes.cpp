@@ -1,8 +1,9 @@
 // MG-3927 evidence.bundle_schema_shapes: tools/evidence/record-schemas.json evidence-bundle.schema.json is a oneOf of six
 // shapes. One real output of each command (bundle write, verify, compare; lineage write, query, check), made by
 // mg_evidence on the lineage fixture run (tests/r6/paper/lineage/fixtures), matches exactly one shape; {"hello":1} and
-// a bundle write record without content_root match none. The checker below covers only the keywords that schema uses
-// ($ref to #/$defs, type, const, enum, required, properties, additionalProperties false, items, pattern, minimum) and
+// a bundle write record without content_root match none, nor does a planted lineage query answer with an extra field or
+// with `complete` as text; an incomplete answer (missing "x", empty chain) matches one. The checker below covers only the
+// keywords that schema uses ($ref to #/$defs, type, const, enum, required, properties, additionalProperties false, items, pattern, minimum) and
 // fails on any other keyword, so a schema edit that adds one is seen.
 //   mg_core_tests bundle_schema_shapes --mg-evidence EXE --midigenesis EXE --studio-core EXE --python EXE --source DIR
 #include "../../r6/paper/lineage/lineage_common.h"
@@ -134,6 +135,13 @@ MG_TEST_MAIN_ARGS(bundle_schema_shapes, int argc, char** argv) {
     const JsonValue noRoot = mgh::parseJson(R"({"schema": "midigenesis.r6.bundle_manifest.v1", "outcome": "bundled", "run_id": "r",
         "files": 3, "environment_root": "0000000000000000000000000000000000000000000000000000000000000000"})");
     rep.check(ck.shapes(noRoot) == 0, "BSS-021", "a bundle write record without content_root matches a shape");
+    const auto answer = [&](const char* text) { return ck.shapes(mgh::parseJson(text)); };  // planted lineage query answers
+    rep.check(answer(R"({"id": "T2", "complete": true, "missing": null, "chain": [], "note": "x"})") == 0, "BSS-022",
+              "a lineage query answer with an extra field matches a shape");
+    const int notFound = answer(R"({"id": "T2", "complete": false, "missing": "x", "chain": []})");
+    rep.check(notFound == 1, "BSS-023", "an incomplete lineage query answer matches " + std::to_string(notFound) + " shapes (want 1)");
+    rep.check(answer(R"({"id": "T2", "complete": "true", "missing": null, "chain": []})") == 0, "BSS-024",
+              "a lineage query answer with complete as text matches a shape");
     rep.check(ck.unknown.empty(), "BSS-030", "the schema uses a keyword this checker does not know: " + ck.unknown);
     return rep.finish();
 }

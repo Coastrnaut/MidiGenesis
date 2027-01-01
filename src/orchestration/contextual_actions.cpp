@@ -7,6 +7,7 @@
 
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/text.h"
@@ -98,7 +99,7 @@ TaskKind kindFor(const Composition& c, const ContextActionRequest& r, const Cont
 
 IngestScope scopeFor(const ContextTarget& t, const std::string& role) {
     if (t.kind == ContextTargetKind::Track) return IngestScope::song(role);
-    return IngestScope::bars(role, t.fromBar, t.toBar);
+    return IngestScope::ownedBars(role, t.fromBar, t.toBar);
 }
 
 // The instruction when the person wrote none (MG-3551): the action, the bars and the roles. Names come from the file and
@@ -880,7 +881,8 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
                 const std::string served = i < reply.value().servedModels.size() ? reply.value().servedModels[i] : std::string();
                 (void)judge(reply.value().roleResults[i], served);
             }
-            if (reply.value().failure) {
+            // MG-1366: an answer without a word is told as before (below); there is nothing to keep of it.
+            if (reply.value().failure && reply.value().failure->code != ai::kEmptyReplyCode) {
                 failure = reply.value().failure->code.empty() ? std::string("provider.failed") : reply.value().failure->code;
                 const ContextProviderFailure& why = *reply.value().failure;
                 if (why.otherModel || contextFailureIsRefusedReply(failure)) {  // received and paid for, but not readable or refused by the chain

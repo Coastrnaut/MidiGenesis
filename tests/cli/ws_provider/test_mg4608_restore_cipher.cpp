@@ -3,8 +3,12 @@
 // records, one transcript kept with this platform's cipher and one with a stand-in scheme, copied as a backup folder and as
 // an .mgarchive (transcripts carried), each restored into a new folder: the text and JSON counts are 1 protected on Windows
 // (2 where the platform cipher is unavailable), and no plain transcript text appears in the output or the restored folder.
+// damagedRecordLeavesOnlyTheReportOut (T007): a transcript record with a date that doesn't exist (month 13; the backup's own checks
+// accept it) makes the report impossible: it is left out with its code, the song is restored and the exit code stays 0.
 // Runs the command line's own entry in process; a mock provider record only, nothing is sent.
 #include "mg_test_main.h"
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -108,6 +112,24 @@ int plainCopies(const fs::path& dir) {
     return n;
 }
 
+// Runs one statement that must change exactly one row.
+bool sql(const QString& database, const QString& statement) {
+    bool done = false;
+    {
+        QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg4608"));
+        db.setDatabaseName(database);
+        if (db.open()) {
+            {
+                QSqlQuery q(db);
+                done = q.exec(statement) && q.numRowsAffected() == 1;
+            }
+            db.close();
+        }
+    }
+    QSqlDatabase::removeDatabase(QStringLiteral("mg4608"));
+    return done;
+}
+
 }  // namespace
 
 class TestMg4608RestoreCipher : public QObject {
@@ -165,6 +187,58 @@ private slots:
             QCOMPARE(plainCopies(intoJson), 0);
         }
         qInfo("platform cipher %s: %d protected", opensHere ? "opens here" : "unavailable", expected);
+    }
+
+    // MG-4608 FR-005 (T007)
+    void damagedRecordLeavesOnlyTheReportOut() {
+        QTemporaryDir d;
+        const std::string dir = d.filePath("song").toStdString();
+        QCOMPARE(runWs({"create", dir, "--title", "Damaged record"}).code, 0);
+        const std::string database = dir + "/" + ws::kDatabaseFileName;
+        {
+            auto store = ws::sqliteStoreOpener()(database, false);
+            QVERIFY(store.ok());
+            ws::TranscriptVault vault(*store.value());
+            QVERIFY(vault.configure(true, 30).ok());
+            const std::int64_t a = audited(*store.value());
+            StandInCipher standIn;
+            QVERIFY(a > 0 && vault.save(a, ws::TranscriptText{"asked " + kPhrase, "answered " + kPhrase}, standIn).ok());
+        }
+        QVERIFY(sql(QString::fromStdString(database), QStringLiteral("UPDATE provider_transcripts SET expires_at = '9999-13-01T00:00:00.000Z'")));
+        const std::string archive = d.filePath("song.mgarchive").toStdString();
+        std::string backupDir;
+        {
+            auto store = ws::sqliteStoreOpener()(database, false);
+            QVERIFY(store.ok());
+            ws::BackupRequest b;
+            b.root = d.filePath("backups").toStdString();
+            b.includeTranscripts = true;
+            auto info = ws::createBackup(*store.value(), b, ws::sqliteStoreOpener());
+            QVERIFY2(info.ok(), info.ok() ? "" : info.error().message.c_str());
+            backupDir = info.value().directory;
+            ws::ArchiveRequest a;
+            a.target = archive;
+            a.transcripts = ws::ArchiveTranscripts::KeepProtected;
+            auto ex = ws::exportArchive(*store.value(), a, ws::sqliteStoreOpener());
+            QVERIFY2(ex.ok(), ex.ok() ? "" : ex.error().message.c_str());
+        }
+        int n = 0;
+        for (const std::string& source : {backupDir, archive}) {
+            const std::string into = d.filePath(QStringLiteral("restored-%1").arg(n)).toStdString();
+            const std::string intoJson = d.filePath(QStringLiteral("restored-json-%1").arg(n++)).toStdString();
+            const Out text = runWs({"restore", source, "--into", into});
+            QVERIFY2(text.code == 0, (text.out + text.err).c_str());
+            QVERIFY2(text.out.find("restored as a new song folder: " + into) != std::string::npos, text.out.c_str());
+            QVERIFY2(text.out.find("archive-open report: not available (ws.store.corrupt)") != std::string::npos, text.out.c_str());
+            QVERIFY2(text.out.find("protected, cannot be opened here") == std::string::npos, text.out.c_str());  // no half report
+            const Out json = runWs({"restore", source, "--into", intoJson, "--json"});
+            QVERIFY2(json.code == 0, (json.out + json.err).c_str());
+            QVERIFY(json.json()["ok"].asBool());
+            QCOMPARE(json.json()["archive_open_report"].asString(), std::string("not available (ws.store.corrupt)"));
+            for (const std::string& said : {text.out, text.err, json.out, json.err}) QVERIFY(said.find(kPhrase) == std::string::npos);
+            // The song itself is there.
+            for (const std::string& song : {into, intoJson}) QCOMPARE(runWs({"info", song}).code, 0);
+        }
     }
 };
 

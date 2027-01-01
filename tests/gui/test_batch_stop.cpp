@@ -116,6 +116,7 @@ struct Bench {
     const ai::BatchRecord& last() const { return saved.back(); }
 };
 
+const QByteArray kExpiredLine = R"({"custom_id":"status-check","result":{"type":"expired"}})";
 const QByteArray kCanceledLine = R"({"custom_id":"status-check","result":{"type":"canceled"}})";
 QByteArray answeredLine() { return R"({"custom_id":"status-check","result":{"type":"succeeded","message":)" + kReply + "}}"; }
 }  // namespace
@@ -135,7 +136,7 @@ private slots:
         b.scriptStop(kCanceledLine);
         const QString said = b.press("studioBatchStop");
         QVERIFY2(said.contains("was stopped") && said.contains("Answered: none") && said.contains("Cancelled: status-check") &&
-                     said.contains("Nothing was sent again"), qPrintable(said));
+                     said.contains("Cancelled: status-check. The highest possible cost of the cancelled requests stays booked. Nothing was sent again."), qPrintable(said));
         int cancels = 0;
         for (const auto& r : b.server.requests) cancels += isCancel(r);
         QCOMPARE(cancels, 1);
@@ -154,13 +155,27 @@ private slots:
         QCOMPARE(b.server.requests.size(), after);
     }
 
+    // MG-2354 FR-008: a request that expired before Claude processed it is no answer.
+    void stopNamesExpired() {
+        Bench b;
+        QVERIFY(b.openBatch());
+        const qsizetype before = b.server.requests.size();
+        b.scriptStop(kExpiredLine);
+        const QString said = b.press("studioBatchStop");
+        QVERIFY2(said.contains("Answered: none") && said.contains("Cancelled: status-check") && said.contains("The highest possible cost of the cancelled requests stays booked.") &&
+                     said.contains("The request failed: the batch expired before this request was processed. Its highest possible cost stays booked."),
+                 qPrintable(said));
+        QCOMPARE(resends(b.server.requests, before), 0);
+        QVERIFY(b.last().state == ai::BatchState::Cancelled && b.last().requests[0].outcome == std::optional<std::string>("cancelled"));
+    }
+
     void stopKeepsAnswered() {
         Bench b;
         QVERIFY(b.openBatch());
         const qsizetype before = b.server.requests.size();
         b.scriptStop(answeredLine());
         const QString said = b.press("studioBatchStop");
-        QVERIFY2(said.contains("Answered: status-check") && said.contains("Cancelled: none"), qPrintable(said));
+        QVERIFY2(said.contains("Answered: status-check") && said.contains("Cancelled: none. Nothing was sent again.") && !said.contains("stays booked"), qPrintable(said));
         QCOMPARE(resends(b.server.requests, before), 0);
         QVERIFY(b.last().state == ai::BatchState::Cancelled && b.last().requests[0].outcome == std::optional<std::string>("answered"));
         QVERIFY2(b.studio->costText().contains("known cost 0.009000 USD"), qPrintable(b.studio->costText()));  // booked as answered

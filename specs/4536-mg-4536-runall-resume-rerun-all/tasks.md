@@ -32,6 +32,11 @@
 - [X] T013 (2026-12-24: applied in slot-5 per the lead, failed RRA-002/003/005 only, reverted, rebuilt) Apply the T009 patch on a scratch copy, rebuild mg_evidence there, run `evidence.run_all_resume_rerun_all`: it fails on RRA-002/003/005 (SC-003)
 - [X] T014 (2026-12-24: speckit-converge run, converged, converge.md written) Converge through the Skill tool (entry chain mg_evidence main -> cli.cpp runCli -> commands.cpp builtinCommands -> runall.cpp command `run-all` -> runAll), converge.md record
 
+## Phase 5: Research's sentences of 2026-12-25 (written into the spec on 2026-12-31)
+
+- [ ] T015 [US2] FR-008: today `run-all --resume` takes `only` from the command line alone (tools/evidence/runall.cpp, `a.only`), so a stopped `--only` run that is resumed without it plans the full set. Read it from plan.json before the sealed/paid guard, refuse a different typed value and an unreadable one, and test scenarios 4 and 5 of story 2 in run_all_resume.cpp. It decides which entries the sealed/paid guard looks at and which folders are kept
+- [ ] T016 SC-005: name `evidence.run_all_resume_rerun_all` in MG_GATE_JOINED_TESTS of tests/gate_scope.cmake (it took 22 and 60 s in earlier runs) and take `full` out of its row in tests/test-audit.tsv
+
 ## Dependencies
 
 T001-T002 first; T003, T004, T006, T007 (tests) before T005 and T008 (code); T009 after T005/T008; T010 any time; T011-T014 only after the lead's word, in order.

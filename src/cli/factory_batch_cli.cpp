@@ -16,10 +16,12 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/factory_ask.h"
+#include "midigenesis/orchestration/factory_accepted_cost.h"
 #include "midigenesis/orchestration/factory_ask_plan.h"
 #include "midigenesis/orchestration/factory_brief.h"
 #include "midigenesis/orchestration/factory_cells.h"
 #include "midigenesis/orchestration/factory_prompt.h"
+#include "midigenesis/orchestration/factory_song_cost.h"
 #include "midigenesis/orchestration/factory_songs.h"
 #include "midigenesis/workspace/consent_store.h"
 
@@ -48,6 +50,8 @@ const char* kUsage =
     "       factory plan --arm ARM.json --pool POOL.json --run DIR [--pilot N] [--purpose study|pilot|smoke|dev|conformance]\n"
     "            [--protocol-sha256 H --pin-lock-sha256 H (study only)] [--dialect funk|industrial|mixed]\n"
     "            [--cap-usd-eq X --cell-worst-usd-eq W (pinned in the plan; run and rerun keep it)]\n"
+    "            [--unsent-from OLD_DIR (only the unsent songs of that run folder, with the same POOL.json; after the approval\n"
+    "             OLD_DIR doesn't send them any more)]\n"
     "       factory run --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run] [--claude PATH]\n"
     "            [--quiet-dir DIR (default MG_BUILD_TOKEN_DIR)] [--consent-max-age-hours 1..168 (default 24)] [--auto-usage]\n"
     "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH] [--quiet-dir DIR] [--auto-usage]\n"
@@ -67,6 +71,10 @@ const char* kUsage =
     "       MG-4164: answers after a safety stop are their own group; --json also lists the group's cells)\n"
     "       factory models [--claude PATH] [--json]   (MG-3909: the model ids in the installed CLI package; no send, no start)\n"
     "       factory song-usage --run DIR [--json]   (MG-1378: reported tokens per song and each value's origin; missing is never 0)\n"
+    "       factory accepted-cost --run DIR [--picks] [--json]   (MG-1376: the cost per accepted song, with its retries, the songs thrown\n"
+    "       away and the attempts on another route; an unknown cost is never 0; writes nothing in DIR)\n"
+    "       factory song-cost --run DIR [--picks] [--json]   (MG-4019: the cost per attempted and per accepted song, how long the\n"
+    "       attempts took, the figures per route, and what became of every planned song; writes nothing in DIR)\n"
     "       factory endcheck --run DIR [--out FILE]   (MG-1333: the end check of a finished block; hashes only, writes nothing in DIR)\n"
     "       factory interleave --plan INTERLEAVE.json --out DIR [--dry-run] [--cap-cells N] [--unattended] [--claude PATH]\n"
     "                          [--order ORDER.json] [--purpose P] [--protocol-sha256 H --pin-lock-sha256 H] [--auto-usage]\n"
@@ -83,6 +91,16 @@ const char* kUsage =
     "        started (cli.usage.start_record_unwritable))\n"
     "       (run, rerun and interleave take --gate-ref TEXT: the gate record of this build, recorded as gated in every\n"
     "        attempt's build block; without it the build is recorded as not gated)\n";
+
+// MG-5375: whether the approval covers the command lines of this plan. A plan without them (a mock arm) prints nothing new.
+std::string commandLinesLine(const std::filesystem::path& run) {
+    auto text = platform::readLimited(run / "run.json", std::size_t{64} << 20);
+    const auto pin = text.ok() ? Json::parse(text.value()) : Result<Json>::fail("factory.run", "no plan");
+    if (!pin.ok() || pin.value()["cells"].size() == 0 || !pin.value()["cells"].asArray().front().contains("argv_sha256")) return "";
+    return pin.value()["plan_version"].asInt(1) >= fac::kPlanVersionArgv
+               ? "your approval of this plan covers the command lines too\n"
+               : "your approval doesn't cover the command lines; each one is compared with the plan right before its song is sent\n";
+}
 
 // MG-3909: the plan line of an alias arm (fixed-id arms print nothing new).
 std::string aliasLine(const fac::Arm& a) {
@@ -335,12 +353,12 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     const std::string sub = args[0];
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
-                                                 "--weekly", "--plan-sha256", "--joined-sha256", "--reply-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--fake-no-output-ms", "--fake-extra-arg", "--pilot", "--purpose", "--author",
+                                                 "--weekly", "--plan-sha256", "--joined-sha256", "--reply-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--unsent-from", "--fake-claude", "--fake-wall-limit-ms", "--fake-no-output-ms", "--fake-extra-arg", "--pilot", "--purpose", "--author",
                                                  "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
                                                  "--plan", "--out", "--order", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms", "--check", "--gate-ref",
                                                  "--reset-poll-minutes", "--reset-max-wait-hours", "--fake-reset-poll-seconds", "--fake-reset-max-wait-seconds",
                                                  "--fake-job-fail", "--fake-job-fail-after-exit"};
-    static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended",
+    static const std::set<std::string> flags = {"--dry-run", "--json", "--picks", "--detach", "--once", "--attention", "--unattended",
                                                "--auto-usage", "--wait-for-reset", "--pay-again"};
     if (const std::string twice = firstRepeatedOption(args, 1); !twice.empty())  // MG-1646: no option of the batch runner repeats
         return refuse(err, "cli.usage", repeatedOptionMessage(twice, "factory " + sub));
@@ -382,8 +400,10 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         out << c.value().dump() << "\n";
         return 0;
     }
-    if (sub == "song-usage" || sub == "endcheck") {  // MG-1378, MG-1333: read only; their own options only
-        const std::set<std::string> allowed = sub == "song-usage" ? std::set<std::string>{"--run", "--json"} : std::set<std::string>{"--run", "--out"};
+    if (sub == "song-usage" || sub == "endcheck" || sub == "accepted-cost" || sub == "song-cost") {  // MG-1378, MG-1333, MG-1376, MG-4019: read only; their own options only
+        const std::set<std::string> allowed = sub == "song-usage"  ? std::set<std::string>{"--run", "--json"}
+                                              : sub == "endcheck" ? std::set<std::string>{"--run", "--out"}
+                                                                  : std::set<std::string>{"--run", "--picks", "--json"};
         for (const auto& given : opt)
             if (!allowed.count(given.first)) return refuse(err, "cli.usage", "factory " + sub + " does not take " + given.first + "\n" + kUsage);
     }
@@ -401,6 +421,26 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             out << fac::songTokenUsageJson(songs.value(), pathToUtf8(run.filename().empty() ? run.parent_path().filename() : run.filename())).dump(1) << "\n";
         } else {
             for (const auto& s : songs.value()) out << fac::songTokenUsageLine(s) << "\n";
+        }
+        return out.good() ? 0 : 3;
+    }
+    if (sub == "accepted-cost") {  // MG-1376: money per accepted song; reads the run folder only
+        auto costs = mg::factory::acceptedCosts(run, has("--picks"), now);
+        if (!costs.ok()) return refuse(err, costs.error().code, costs.error().message);
+        if (has("--json")) {
+            out << mg::factory::acceptedCostJson(costs.value(), pathToUtf8(run.filename().empty() ? run.parent_path().filename() : run.filename())).dump(1) << "\n";
+        } else {
+            out << mg::factory::acceptedCostText(costs.value());
+        }
+        return out.good() ? 0 : 3;
+    }
+    if (sub == "song-cost") {  // MG-4019: money, time and outcome per song; reads the run folder only
+        auto costs = mg::factory::songCosts(run, has("--picks"), now);
+        if (!costs.ok()) return refuse(err, costs.error().code, costs.error().message);
+        if (has("--json")) {
+            out << mg::factory::songCostJson(costs.value(), pathToUtf8(run.filename().empty() ? run.parent_path().filename() : run.filename())).dump(1) << "\n";
+        } else {
+            out << mg::factory::songCostText(costs.value());
         }
         return out.good() ? 0 : 3;
     }
@@ -451,7 +491,13 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (auto text = platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())
             if (auto planned = Json::parse(text.value()); planned.ok() && planned.value()["arm"]["allow_continuation"].asBool(false))
                 out << kContinuationLine << joinChecksLine(planned.value()["arm"]);
-        out << "consent recorded: this exact plan is approved (any other bytes are refused)\n" << fac::kRestartCostText << "\n";
+        out << "consent recorded: this exact plan is approved (any other bytes are refused)\n" << commandLinesLine(run) << fac::kRestartCostText << "\n";
+        if (auto text = platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())  // MG-5386
+            if (auto planned = Json::parse(text.value()); planned.ok() && planned.value().contains("taken_from")) {
+                std::vector<int> songs;
+                for (const auto& song : planned.value()["taken_from"]["songs"].asArray()) songs.push_back(static_cast<int>(song.asInt()));
+                out << planned.value()["taken_from"]["run"].asString() << " doesn't send " << (songs.size() == 1 ? "song " : "songs ") << fac::songRanges(songs) << " any more. For its other songs it needs a new approval\n";
+            }
         if (const std::string dir = fac::consentConfigDir(run); !dir.empty())  // MG-3911: which login, by its path
             out << "Claude Code config folder: " << dir << "\n";
         return 0;
@@ -565,6 +611,17 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             marks["totals"] = total;
             status["ignored_marks"] = marks;
         }
+        const fac::TakenOver taken = fac::takenOver(run);  // MG-5386; without a note the status is unchanged. Read once
+        if (!taken.plans.empty()) {
+            Json plans = Json::array();
+            for (const auto& p : taken.plans) {
+                Json numbers = Json::array();
+                for (const int n : p.songs) numbers.push(Json(n));
+                plans.push(Json(JsonObject{{"run", Json(p.run)}, {"songs", numbers}}));
+            }
+            status["taken_over"] = plans;
+        }
+        if (taken.unreadable) status["taken_over_unreadable"] = Json(true);
         if (has("--json")) {
             out << status.dump() << "\n";
         } else {
@@ -585,6 +642,14 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             // MG-4573 SC-003: a headroom refusal says the same line as the run did (the figure, the estimate, the limit, the cell)
             if (status["code"].asString().rfind("factory.usage_headroom", 0) == 0 && !status["message"].asString().empty())
                 out << ": " << status["message"].asString();
+            if (status["code"].asString() == "factory.argv_mismatch" && !status["runner_live"].asBool(false)) {  // MG-5375: the way on, as the folder is now
+                fac::SongGroups open = fac::songGroupsNow(run, false);
+                open.takenText.clear();  // both are said below
+                open.noteUnreadable = false;
+                const auto text = mg::platform::readLimited(run / "run.json", std::size_t{64} << 20);
+                const auto pin = text.ok() ? Json::parse(text.value()) : Result<Json>::fail("io.open", "");
+                out << ": " << fac::wayOnText(open, pin.ok() && pin.value()["purpose"].asString() == "study");
+            }
             out << "\n";
             if (status.contains("ignored_marks")) {  // MG-4188
                 for (const auto& m : status["ignored_marks"]["songs"].asArray())
@@ -600,6 +665,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                 else
                     out << "the runner that waited for the usage reset is gone; run the same command to go on\n";
             }
+            if (!taken.plans.empty()) out << fac::takenText(taken) << "; this folder doesn't send them any more" << fac::songGroupsNow(run, false).takenStarted << "\n";
+            if (taken.unreadable) out << fac::unreadableNoteText(run, "; nothing is sent from it") << "\n";
         }
         return 0;
     }
@@ -613,6 +680,15 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     if (!pool.ok()) return refuse(err, pool.error().code, pool.error().message);
 
     fac::RunOptions ro;
+    std::vector<int> notTaken;  // MG-5386
+    if (has("--unsent-from")) {
+        if (sub != "plan") return refuse(err, "cli.usage", "--unsent-from belongs to factory plan");
+        auto from = fac::planUnsentFrom(pathFromUtf8(opt["--unsent-from"]), run, poolSha, pool.value(), arm.value().route, now);
+        if (!from.ok()) return refuse(err, from.error().code, from.error().message);
+        ro.takenFrom = from.value().takenFrom;
+        notTaken = from.value().uncertain;
+    }
+    pool.value() = fac::onlyPlanned(run, pool.value(), ro.takenFrom);
     ro.runDir = run;
     ro.poolSchema = poolSchema;
     ro.planVersion = mg::factory::poolPlanVersion(pathFromUtf8(opt["--pool"]));  // MG-4574: a pool from before hashes as before
@@ -712,7 +788,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     const auto& r = res.value();
     if (ro.dryRun) {
         auto pin = fac::runStatus(run);
-        out << "factory arm label " << arm.value().label << "\nplan sha256 " << r.planSha256 << "\n";
+        out << "factory arm label " << arm.value().label << "\nplan sha256 " << r.planSha256 << "\n" << commandLinesLine(run);
         if (!arm.value().modelAlias.empty()) out << aliasLine(arm.value());  // MG-3909
         out << plannedUseLine(arm.value());
         out << fac::kRestartCostText << "\n";
@@ -720,6 +796,16 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         warnContinuation(err, arm.value());
         if (auto text = mg::platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())  // amendment 002
             if (auto planned = Json::parse(text.value()); planned.ok()) {
+                if (planned.value().contains("taken_from")) {  // MG-5386
+                    const std::string old = planned.value()["taken_from"]["run"].asString();
+                    std::vector<int> songs;
+                    for (const auto& s : planned.value()["taken_from"]["songs"].asArray()) songs.push_back(static_cast<int>(s.asInt()));
+                    out << "taken from " << old << ": " << (songs.size() == 1 ? "song " : "songs ") << fac::songRanges(songs) << ". Approving this plan stops " << old
+                        << " from sending " << (songs.size() == 1 ? "it" : "them") << ".\n";
+                    if (!notTaken.empty())
+                        out << "not taken, because it isn't known whether they were sent: " << fac::songRanges(notTaken) << ". Look at your account before you make them again.\n";
+                    out << fac::kTakeOverLimits << "\n";
+                }
                 if (planned.value().contains("dialect")) out << "dialect " << planned.value()["dialect"].asString() << "\n";  // MG-4210
                 if (planned.value().contains("caps"))
                     out << "cap usd-eq " << planned.value()["caps"]["usd_eq"].dump() << " (worst case "
@@ -767,7 +853,7 @@ void setFactoryProgram(const fs::path& program) { factoryProgram() = program; }
 bool isFactoryBatchCommand(const std::string& sub) {
     static const std::set<std::string> kBatch = {"ask", "plan",   "run",   "rerun", "usage", "consent", "release", "accept-join", "accept-retry",
                                                  "status", "watch", "pause", "resume", "stop", "interleave", "cells", "models",
-                                                 "song-usage", "endcheck"};
+                                                 "song-usage", "accepted-cost", "song-cost", "endcheck"};
     return kBatch.count(sub) > 0;
 }
 

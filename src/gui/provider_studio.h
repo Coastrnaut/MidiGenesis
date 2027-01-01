@@ -128,6 +128,7 @@ public:
     // RP-179 C12-R1: "Send to a billable model without a price" (persisted, off by default): the person's recorded approval;
     // without it a billable request with no price is refused with budget.price_missing.
     void setAllowUnpricedBillable(bool on);
+    void setWaitAsAsked(bool on);  // MG-1369: "Wait as long as the provider asks" (persisted, off by default)
     void setPayloadInspector(PayloadInspector i) { inspector_ = std::move(i); }
     // MG-4965: both ask first and name what goes; anything but Yes deletes nothing. The number of files deleted.
     int deleteAllTranscripts();
@@ -161,6 +162,8 @@ public:
     void setSongFolder(const QString& folder, bool readOnly);
     // Another place for the records, for tests.
     void setBatchSave(mg::ai::BatchSave save) { batchSave_ = std::move(save); }
+    // MG-1302 amendment 001: asks whether the key in use now is of the account that sent a batch. False: the batch is left alone.
+    void setSameAccountQuestion(std::function<bool(const QString&)> ask) { askSameAccount_ = std::move(ask); }
     const qt::StudioProviderPrefs& prefs() const { return prefs_; }
 
     QString statusText() const;
@@ -213,6 +216,7 @@ private:
     struct Batch;                          // MG-3801: the session's batch route, sender and offer
     std::unique_ptr<Batch> batch_;
     mg::ai::BatchSave batchSave_;
+    std::function<bool(const QString&)> askSameAccount_;
     std::shared_ptr<std::atomic<bool>> stopBatchRequest_ = std::make_shared<std::atomic<bool>>(false);  // MG-4353: by a withdrawal
     OtherWays otherWays_;                  // MG-4353
     QString songFolder_;  // MG-3802
@@ -261,6 +265,7 @@ private:
     QCheckBox* shareTracks_ = nullptr;
     QCheckBox* inspectPayload_ = nullptr;  // MG-487
     QCheckBox* allowUnpriced_ = nullptr;   // RP-179 C12-R1
+    QCheckBox* waitAsAsked_ = nullptr;     // MG-1369
     QCheckBox* batchOptIn_ = nullptr;      // MG-1330
     QPushButton* batchOffer_ = nullptr;
     QPushButton* batchSend_ = nullptr;     // MG-3801
@@ -294,6 +299,12 @@ private:
     void readSongBatches();
     bool canKeepBatch() const;
     Status keepBatch(const mg::ai::BatchRecord& record);
+    Status keepBatchRecord(const mg::ai::BatchRecord& record);
+    // MG-1302 amendment 001: why the key in use now is not the one that sent this open batch, as far as the window knows; "" = no such sign.
+    QString otherKeyReason(const std::string& batchId) const;
+    QString lostSessionKeyText() const;  // " ..." for the open batches whose session-only key is gone
+    // Asks for each open batch with such a reason; `said` gets what is left alone, `agreed` the ones with a yes. Contacts nothing.
+    std::vector<std::string> batchesForThisKey(QStringList& said, std::set<std::string>& agreed);
     std::optional<qt::ClaudeConfig> batchConfig() const;  // MG-3801: empty while a condition of the window is not met
     QString noBatchReason() const;                        // MG-4286: which one
     void withdrawBatchOffer();

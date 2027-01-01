@@ -12,6 +12,7 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/evolution/campaign.h"
 #include "midigenesis/evolution/critic_guided.h"
 #include "midigenesis/evolution/mutation_catalog.h"
 #include "midigenesis/export/package.h"
@@ -203,6 +204,7 @@ Result<StageOutcome> runStage(const StagedCampaignConfig& cfg, const std::string
     switch (stage) {
         case CampaignStage::Evolve: {
             EvolutionConfig ec = cfg.evolution;
+            ec.earlyNotes = cfg.earlyNotes.value_or(0);  // MG-5404
             ec.seed = job.seed;
             if (job.budget.population > 0) ec.population = job.budget.population;
             if (job.budget.generations > 0) ec.generations = job.budget.generations;
@@ -253,7 +255,7 @@ Result<StageOutcome> runStage(const StagedCampaignConfig& cfg, const std::string
             Composition refined = c.value();
             int accepted = 0;
             std::string note = "refined";
-            const OperatorPlan plan = critiqueToOperators(cr.value(), refined);
+            const OperatorPlan plan = critiqueToOperators(cr.value(), refined, cfg.earlyNotes.value_or(0));
             if (job.budget.refineProposals == 0) note = "skipped: refine budget 0";
             else if (plan.operators.empty()) note = "skipped: no usable critique finding";
             else {
@@ -453,6 +455,7 @@ Json stagedCampaignToJson(const StagedCampaignConfig& cfg) {
     ev["mutationRate"] = cfg.evolution.mutationRate;
     ev["crossoverRate"] = cfg.evolution.crossoverRate;
     ev["stagnationLimit"] = cfg.evolution.stagnationLimit;
+    if (cfg.earlyNotes) ev["earlyNotes"] = *cfg.earlyNotes;  // MG-5404: only when named, so older campaigns keep their hash
     j["evolution"] = ev;
     Json jobs = Json::array();
     for (const auto& job : cfg.jobs) {
@@ -480,6 +483,8 @@ Result<StagedCampaignConfig> stagedCampaignFromJson(const Json& j) {
     cfg.name = j["name"].asString();
     cfg.finalists = static_cast<int>(j["finalists"].asInt(3));
     const Json& ev = j["evolution"];
+    cfg.earlyNotes.reset();  // MG-5404
+    if (ev.contains("earlyNotes")) cfg.earlyNotes = static_cast<int>(ev["earlyNotes"].asInt(-1));
     cfg.evolution.population = static_cast<int>(ev["population"].asInt(20));
     cfg.evolution.generations = static_cast<int>(ev["generations"].asInt(10));
     cfg.evolution.selection.survivors = static_cast<int>(ev["survivors"].asInt(8));
@@ -521,6 +526,7 @@ Status validateStagedCampaign(const StagedCampaignConfig& cfg) {
     if (cfg.jobs.empty() || cfg.jobs.size() > static_cast<std::size_t>(kMaxJobs)) return bad("1..256 jobs are required");
     if (cfg.finalists < 1 || cfg.finalists > kMaxFinalists) return bad("finalists must be 1..64");
     if (cfg.evolution.population < 2 || cfg.evolution.generations < 1) return bad("evolution needs population >= 2 and generations >= 1");
+    if (cfg.earlyNotes.value_or(0) < 0 || cfg.earlyNotes.value_or(0) > kEarlyNotesRule) return bad("evolution settings out of range");
     std::set<std::string> ids;
     for (const auto& job : cfg.jobs) {
         if (!safeId(job.id)) return bad("job id '" + job.id + "' must be 1-64 characters of [A-Za-z0-9._-]");
@@ -601,9 +607,21 @@ Status sameOperators(const StagedCheckpoint& cp) {
 }
 }  // namespace
 
-Result<StagedReport> runStagedCampaign(const StagedCampaignConfig& cfg, const std::string& dir, const StagedOptions& opt) {
-    if (auto st = validateStagedCampaign(cfg); !st) return st.error();
+Result<StagedReport> runStagedCampaign(const StagedCampaignConfig& given, const std::string& dir, const StagedOptions& opt) {
+    if (auto st = validateStagedCampaign(given); !st) return st.error();
+    StagedCampaignConfig cfg = given;
     std::error_code ec;
+    if (fs::exists(pathFromUtf8(join(dir, "campaign.json")), ec) || ec) {  // MG-5404: the folder's campaign names the rule
+        const auto json = readJsonFile(join(dir, "campaign.json"));
+        const auto stored = json ? stagedCampaignFromJson(json.value()) : Result<StagedCampaignConfig>(json.error());
+        if (!stored) return unreadCampaign(dir, stored.error());
+        if (!cfg.earlyNotes) cfg.earlyNotes = stored.value().earlyNotes;
+        if (cfg.earlyNotes.value_or(0) != stored.value().earlyNotes.value_or(0))
+            return Result<StagedReport>::fail("campaign.config_mismatch", "the campaign in '" + dir + "' goes by another rule for early first notes; use a new directory");
+    } else if (!cfg.earlyNotes) {  // a checkpoint alone tells whether it was started without a number; a new campaign gets today's
+        const auto cp = loadStagedCheckpoint(dir);
+        if (!cp || cp->configSha256 != stagedCampaignSha256(cfg)) cfg.earlyNotes = kEarlyNotesRule;
+    }
     fs::create_directories(pathFromUtf8(dir), ec);
     const std::string sha = stagedCampaignSha256(cfg);
     StagedCheckpoint cp;

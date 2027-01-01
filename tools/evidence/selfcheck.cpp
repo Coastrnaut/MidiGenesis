@@ -304,7 +304,9 @@ std::vector<mg::Json> preflight(const fs::path& root, const mg::Json& reg, const
                 ++nHits;
                 hits.push_back(pyStr(get(e, "local")) + "->" + (member(e, "remote") ? pyStr(get(e, "remote")) : ""));
             }
+    const mg::Json undecided = get(probe, "undecided");  // the observer could not tell whose a forbidden endpoint was
     why = !observerError.empty() ? "observer error: " + observerError
+          : truthy(undecided) ? pyStr(undecided)
           : nHits ? "non-loopback endpoint(s): " + join(hits, ", ")
                   : "";
     mg::Json obs4 = mg::Json::object();

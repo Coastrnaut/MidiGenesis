@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm on the current commit what the four charts of the spec print today, and list all readers of the warnings of `chart lint` and `midi-export` in src/ and scripts/; note both in specs/4575-mg-4575-chart-warnings-name-bar-lane/research.md
+- [x] T001 Confirm on the current commit what the four charts of the spec print today, and list all readers of the warnings of `chart lint` and `midi-export` in src/ and scripts/; note both in specs/4575-mg-4575-chart-warnings-name-bar-lane/research.md (written 2026-12-31: R9, read at 95c99dd388; open until a reader has compared it)
 
 ## Phase 2: Foundational
 
@@ -43,7 +43,7 @@
 ## Phase 7: Polish
 
 - [x] T011 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 3954 Passed) Print the findings in src/cli/chart_identity_cli.cpp and src/cli/main.cpp with the approved wording and the JSON of the contract; test `cli.mg4575.lint_and_export_agree` in tests/cli/: same findings in both, exit codes, `--strict-warnings`, count, bytes of the songs (FR-006, FR-007, FR-008, SC-001, SC-002, SC-004) and the first line of the error output of a refused export is the refusal (FR-011) [planted: export lacks the mute; a new warning makes strict mode refuse; the new warnings stand before the refusal; the suggested bend is written]
-- [ ] T014 Test beside the factory post tests in tests/core/ that the check and the record of a song with all three new warnings are the same as before, and that an older record is proved again without a difference (FR-010) [planted: the mute warning is in the check; it is in the record]
+- [x] T014 Test beside the factory post tests in tests/core/ that the check and the record of a song with all three new warnings are the same as before, and that an older record is proved again without a difference (FR-010) [planted: the mute warning is in the check; it is in the record]
 - [x] T012 [P] (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: docs/mgl/chart.md:381-402) Describe the four warnings in docs/mgl/chart.md
 - [x] T013 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 3954 Passed) Run the targeted tests and the part's user-path test through the real binary
 

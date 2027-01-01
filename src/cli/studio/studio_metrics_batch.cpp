@@ -20,6 +20,7 @@
 #include "midigenesis/analysis/metrics_batch.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/paths.h"
 
 namespace mg::studio {
 
@@ -87,6 +88,10 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
         if (!map.ok()) return Result<Json>::fail("studio.validation.drum_map", map.error().message);
         part.map = std::move(map).take();
     }
+    const bool coverage = p["coverage"].isString();  // MG-2998
+    // Another spelling, letter case or link of one file counts too. Asked before keepInputs, which would call the one an input of the other.
+    if (coverage && isSameFile(pathFromUtf8(p["coverage"].asString()), pathFromUtf8(p["out"].asString())))
+        return usage("--coverage and --out name the same file; give two files");
     for (const auto& e : entries.value()) inv.alsoReads.push_back(pathToUtf8(e.path));
     inv.outputOptions.insert("coverage");  // written here; `range gate` reads a file under this name
     if (auto kept = inv.keepInputs({p["out"].asString(), p["coverage"].asString()}); !kept.ok()) return kept.error();  // MG-4917
@@ -94,7 +99,6 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
     if (fs::exists(pathFromUtf8(p["out"].asString()), ec) && !p["overwrite"].asBool())
         return Result<Json>::fail("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it");
     // MG-2998: the coverage report is refused the same way, before scoring.
-    const bool coverage = p["coverage"].isString();
     if (coverage && fs::exists(pathFromUtf8(p["coverage"].asString()), ec) && !p["overwrite"].asBool())
         return Result<Json>::fail("studio.output.exists", "the coverage file already exists and was not changed; pass --overwrite to replace it");
     const std::string scorer = analysis::metricsBatchScorerSha256();
@@ -117,7 +121,7 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
             for (const auto& f : files)
                 for (const auto& r : f.rows) ptrs.push_back(&r.row);
             coverageText = analysis::metricsBatchCoverageText(analysis::metricsBatchCoverage(ptrs), scorer, ptrs.size(),
-                                                              part.windowBars ? "windows" : "songs");
+                                                              part.windowBars ? "windows" : "songs", table);
         }
     } else {
         const auto rows = analysis::scoreBatch(entries.value(), leads, jobs);
@@ -132,15 +136,24 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
         if (coverage) {
             std::vector<const analysis::BatchRow*> ptrs;
             for (const auto& r : rows) ptrs.push_back(&r);
-            coverageText = analysis::metricsBatchCoverageText(analysis::metricsBatchCoverage(ptrs), scorer, ptrs.size(), "songs");
+            coverageText = analysis::metricsBatchCoverageText(analysis::metricsBatchCoverage(ptrs), scorer, ptrs.size(), "songs", table);
         }
     }
-    auto written = inv.writeOutput(p["out"].asString(), table, "tsv");
-    if (!written.ok()) return written;
+    // MG-2998: both places are checked before either file is written, then the coverage report is written first and a new one is taken back
+    // when the table cannot be written. So a failed run that would make two new files leaves neither. A report that replaced an older one
+    // (--overwrite) stays beside the older table; its table_sha256 then differs from that table and shows it.
     Result<Json> coverageWritten = Result<Json>(Json());
+    const bool newCoverage = coverage && !inv.dryRun && !fs::exists(pathFromUtf8(p["coverage"].asString()), ec);
     if (coverage) {
+        for (const char* key : {"coverage", "out"})
+            if (auto place = inv.checkOutputPlace(p[key].asString(), true); !place.ok()) return Result<Json>(place.error());
         coverageWritten = inv.writeOutput(p["coverage"].asString(), coverageText, "tsv");
         if (!coverageWritten.ok()) return coverageWritten;
+    }
+    auto written = inv.writeOutput(p["out"].asString(), table, "tsv");
+    if (!written.ok()) {
+        if (newCoverage) fs::remove(pathFromUtf8(p["coverage"].asString()), ec);
+        return written;
     }
     Json j = Json::object();
     j["schema"] = analysis::kMetricsBatchSummarySchema;

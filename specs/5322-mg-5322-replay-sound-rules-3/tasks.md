@@ -47,7 +47,7 @@ None: both test programs exist.
 ## Phase 7: Polish
 
 - [x] T009 (a reading; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d, resting on reads-g17-replay-velocity.md) Read the diff: no golden song, fixture, stored hash or report field changes, and no user-visible text changes (FR-006)
-- [ ] T010 Build and run the tests of quickstart.md: the two new tests are red on the test commit e2a8cf23ed and green at the tip (SC-004). Whoever builds the branch does this
+- [x] T010 (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-b.md, sha256 edaf57e0d3; gate 38, run 20261231T112840Z, no. 4603 and 427 Passed) Build and run the tests of quickstart.md: the two new tests are red on the test commit e2a8cf23ed and green at the tip (SC-004). Whoever builds the branch does this (decision 494: judged by the reader's report reads-494-b.md; no red run seen)
 
 ## Dependencies
 

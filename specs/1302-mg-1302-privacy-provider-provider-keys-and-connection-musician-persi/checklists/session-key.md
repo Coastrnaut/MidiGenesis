@@ -38,4 +38,6 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 - [x] CHK013 Does the acceptance test have a named failure plant that must fail? [Traceability, Spec §Traceability]
 - [x] CHK014 Are the success criteria countable (choices offered, keys known after restart, files with the key)? [Measurability, Spec §SC-001..SC-003]
 - [x] CHK015 Are mock providers required to be labelled and never counted as a real connection? [Coverage, Spec §Edge Cases]
-- [x] CHK016 Is the GUI dialog part marked as a split outside this feature? [Scope, Spec §Assumptions, Plan §Splits]
+- [x] CHK016 Is it stated what the connect window does on Enter, Esc and Cancel? [Coverage, Spec §FR-009]
+
+Reopened 2026-12-31: the specification changed (research's sentences, the window). To be judged again by a reader.

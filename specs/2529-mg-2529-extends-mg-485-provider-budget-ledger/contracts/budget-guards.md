@@ -13,6 +13,9 @@
 ## CLI (studio, read-only unless noted)
 - `budget check` gains `"calls"` (integer 1..10000, default 1); result gains `eligibility`:
   `{"eligible", "calls", "calls_that_fit", "binding_limit"}`. Existing fields unchanged.
+- `budget check` and `provider send` gain `"retained_tokens"` (integer 0..1000000000000, default 0): added to the input tokens of
+  the reservation and stored with the attempt. Above 0 the answer has `retained_context_tokens` (in `reservation` / in the run
+  answer and run file).
 - `budget uncertainty` (new, read): `{"session"}` → `{"session", "groups": {"uncertain"|"retained"|
   "completed_no_result"|"failed"|"cancelled"|"open": {"count", "attempts": [...], "charge": {...}}}}`. Sends nothing.
 - `budget set` (write, person) gains `"max_call_cost_micros"` and `"breaker_threshold"`; `budget breaker-reset` is a

@@ -29,8 +29,8 @@ AST/SMF round-trip as separate assertions) are recorded as covered in the ledger
 them beyond what US1 gives.
 
 Today the model reference (the text people, MCP clients and plan prompts 4 and 7 receive) is pinned by hash, and its
-examples are lint-clean, but nothing checks that it covers the language. The grammar has 18 statements; the reference
-shows 14 of them in its examples or rule lines. CHANNELS, ARRANGE, SCALE and TUNING appear only in the full grammar page,
+examples are lint-clean, but nothing checks that it covers the language. The grammar has 19 statements (18 when this was written; CUE
+came later); the reference shows 14 of them in its examples or rule lines. CHANNELS, ARRANGE, SCALE, TUNING and CUE appear only in the full grammar page,
 docs/mgl/grammar.md (the reference itself says TUNING and ANCHOR live there). That gap is deliberate, because the plan
 prompt has a byte budget, but it is not recorded anywhere a check can see. A new statement could be added to the grammar
 and left out of both the reference and the grammar page with no test failing.

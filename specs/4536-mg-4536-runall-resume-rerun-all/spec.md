@@ -75,6 +75,10 @@ the message and that the first entry's files are all still there with the same s
    follows MG-971's existing contract (JRS-013 of tests/r6/pipeline/resume/journal_resume.cpp, whose test is no
    longer registered): the plan stage's inputs differ, every stage runs again with exit 0 and resume.json names them;
    MG-4536 does not change this, and its own test checks it again.
+4. **Given** a stopped run that was started with `--only E81`, **When** it is resumed without `--only`, **Then** the resume
+   plans for E81 and what it depends on, as the stopped run did, and keeps the finished entries (FR-008).
+5. **Given** the same stopped run, **When** it is resumed with `--only E82`, **Then** the resume is refused with exit 7 and code
+   `evidence.refused.plan_differs`, the message names E81 and E82, and no file of the run folder changes (FR-008).
 
 ### Edge Cases
 
@@ -102,6 +106,12 @@ the message and that the first entry's files are all still there with the same s
   existing behaviour (JRS-013: every stage runs again and resume.json names them); MG-4536 changes only where the
   `rerun_all` choice comes from.
 - **FR-006**: `--resume` with `--rerun-all` MUST remain a usage error (exit 2) with the existing message.
+- **FR-008** (research, 2026-12-25; not built yet, tasks.md T015): On `--resume`, run-all MUST take `only` from the run
+  folder's plan.json (null = the full set), before the sealed/paid guard decides its closure. If `--only` is typed with
+  `--resume` and differs from the stored value, the resume MUST be refused with exit 7 and code
+  `evidence.refused.plan_differs`, naming both values, before anything is removed or written. A plan.json whose `only` is
+  neither null nor a registered id MUST be refused as `evidence.refused.plan_unreadable`. A missing `only` field is read as
+  null.
 - **FR-007**: Runs that are not resumed, and resumes of runs started without `--rerun-all`, MUST behave exactly as
   before (same plan bytes, same journal records, same summary).
 
@@ -124,6 +134,9 @@ the message and that the first entry's files are all still there with the same s
   SC-001's checks.
 - **SC-004**: The registered run-all tests (`governance.r6_pipeline_*`, `evidence.run_all_*`) pass unchanged, and
   the registry-change case of the new test shows MG-971's JRS-013 behaviour (exit 0, every stage run again).
+- **SC-005** (research, 2026-12-25; open, tasks.md T016): `evidence.run_all_resume_rerun_all` runs in the product gate by an
+  exact-name exception that `mg_gate_scope` reads before the `evidence.` prefix, and the recording gate's log shows it by
+  name as Passed.
 
 ## Assumptions
 

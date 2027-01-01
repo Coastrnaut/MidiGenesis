@@ -18,4 +18,4 @@ No product schema changes.
 Run result: code `factory.spend_refusal`, exit code 5; server request count 2.
 
 Control runs: reply 2 = 429 (`retry-after: 1`) → pause, no spend refusal; reply 2 = non-spend 400
-("messages: field required") → existing failure handling, code is not `factory.spend_refusal`.
+("messages: field required") → 2 requests, cell 2 other/failed, cells 3 and 4 not sent, code `factory.unknown_failure` (MG-5006 FR-003).

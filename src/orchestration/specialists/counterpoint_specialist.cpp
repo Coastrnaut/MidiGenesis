@@ -11,6 +11,7 @@
 #include <set>
 
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/generators/math.h"
 #include "specialist_util.h"
 
@@ -550,11 +551,12 @@ CpResult proposeCounterpoint(const Snapshot& snapshot, const CpRequest& request,
     }
 
     const Tick s0 = c.timeMap.barToTick(sec->startBar), s1 = c.timeMap.barToTick(sec->startBar + sec->bars);
+    const OwnedBars own = ownedBars(c, s0, s1);  // MG-5404
     auto sectionNotes = [&](const Composition& comp) {
         std::vector<Note> v;
         if (const Track* t = detail::trackByName(comp, tr->name))
             for (const auto& n : t->notes)
-                if (n.start >= s0 && n.start < s1) v.push_back(n);
+                if (own.contains(n)) v.push_back(n);
         return v;
     };
     auto distance = [](const std::vector<Note>& a, const std::vector<Note>& b) {

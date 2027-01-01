@@ -103,6 +103,15 @@ Engineering plans, round folders, release, security, research register and repor
   the CHART is read in report mode only and never set as a target. Every other part of this rule still holds.
 - Implement MGL, musical tool registry/MCP, 20 role profiles, localized critique, >=250 strategies and >=100 metrics. Enforce track/chord/note locks, transactional changes and user approvals. Preserve historical fixture hashes or version changes explicitly.
 - Preserve the MIT license. No artist imitation, no copied songs.
+- **Three simpler rules (decision 494, owner 2026-12-31 09:58 EST, PM session: "Yes, all three"; confirmed in the lead
+  session: "Yes to all three simpler rules. One reader's written report may tick off all boxes of a feature at once.")**,
+  in the words the owner read: (1) "Planted faults only where they matter most: money, keys, consent, privacy and lost
+  work. Elsewhere, an ordinary test or a reader's judgement is enough." (2) "One reader's report ticks off a whole feature
+  at once." (3) "You approve only the texts that matter: money, keys, consent, privacy, deleting, and everything shown
+  before you press Send. Other new sentences go in directly, and you get a list so you can still object." A feature or
+  text that may belong to one of these areas counts as belonging to it. The reader is not the builder; the report is named
+  in the commit (one per feature), and a box that the report calls unmet stays open. Where an acceptance outside these
+  areas demands a planted fault, decision 494 is noted beside it.
 - **Commit regularly: one scoped commit after each completed task** (not batched at the end).
 - **Work autonomously with best judgement**: resolve routine and reversible decisions (including
   `/speckit-clarify` questions) with documented defaults; stop only for real blockers (rights, credentials,

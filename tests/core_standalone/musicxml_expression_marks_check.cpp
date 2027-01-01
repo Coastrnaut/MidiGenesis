@@ -145,6 +145,67 @@ MG_TEST_MAIN(musicxml_expression_marks_check) {
         return 1;
     }
 
+    // A tempo that falls and then rises: "rit." at the first slower change (bar 1), "accel." at the first faster one (bar 3).
+    Composition both = c;
+    both.timeMap = TimeMap{480};
+    both.timeMap.setMeter(0, 4, 4);
+    both.timeMap.setTempo(0, 120);
+    both.timeMap.setTempo(960, 110);
+    both.timeMap.setTempo(1920, 100);
+    both.timeMap.setTempo(3840, 110);
+    both.timeMap.setTempo(5760, 120);
+    const std::string bothXml = scoreOf(both);
+    const auto in = [&bothXml](const char* what) { return bothXml.find(what); };
+    if (count(bothXml, "<words>rit.</words>") != 1 || count(bothXml, "<words>accel.</words>") != 1 ||
+        !(in("<measure number=\"1\"") < in("<words>rit.</words>") && in("<words>rit.</words>") < in("<measure number=\"2\"") &&
+          in("<measure number=\"3\"") < in("<words>accel.</words>") && in("<words>accel.</words>") < in("<measure number=\"4\""))) {
+        std::fprintf(stderr, "a tempo that falls and then rises has no rit. in bar 1 and accel. in bar 3\n");
+        return 1;
+    }
+
+    // The edge cases of the spec, on the lead alone.
+    const auto leadScore = [&c](std::vector<ControlEvent> controls) {
+        Composition one = c;
+        one.tracks[0].controls = std::move(controls);
+        one.tracks[1].controls.clear();
+        return exporter::toMusicXml(one);
+    };
+    const std::string pedalStart = "<pedal type=\"start\" line=\"yes\"/>", pedalStop = "<pedal type=\"stop\" line=\"yes\"/>";
+    // A press while the pedal is down gives no second start; its event counts as written.
+    auto edge = leadScore({cc(0, 64, 127), cc(480, 64, 100), cc(960, 64, 0)});
+    if (!edge.ok() || count(edge->xml, pedalStart) != 1 || count(edge->xml, pedalStop) != 1 || controllersItem(edge.value(), "Lead")) {
+        std::fprintf(stderr, "a press while the pedal is down is not left out as expected\n");
+        return 1;
+    }
+    // A release and a press at one tick: the stop comes before the second start.
+    edge = leadScore({cc(0, 64, 127), cc(1920, 64, 0), cc(1920, 64, 127), cc(3840, 64, 0)});
+    if (!edge.ok() || count(edge->xml, pedalStart) != 2 || count(edge->xml, pedalStop) != 2 || edge->xml.find(pedalStop) > edge->xml.rfind(pedalStart)) {
+        std::fprintf(stderr, "a release and a press at one tick are not written as stop, then start\n");
+        return 1;
+    }
+    // Controllers 7 and 11 over the same beats give a hairpin each.
+    edge = leadScore({cc(0, 7, 40), cc(0, 11, 40), cc(960, 7, 100), cc(960, 11, 100)});
+    if (!edge.ok() || count(edge->xml, "<wedge type=\"crescendo\"/>") != 2 || count(edge->xml, "<wedge type=\"stop\"/>") != 2) {
+        std::fprintf(stderr, "controllers 7 and 11 over the same beats do not give two hairpins\n");
+        return 1;
+    }
+    // An event at the end of the score is no mark and stays counted.
+    edge = leadScore({cc(0, 11, 40), cc(7680, 11, 100)});
+    const auto* late = edge.ok() ? controllersItem(edge.value(), "Lead") : nullptr;
+    if (!late || late->detail != "2 controller events not written" || count(edge->xml, "<wedge ") != 0) {
+        std::fprintf(stderr, "an event at the end of the score: %s\n", late ? late->detail.c_str() : "no controllers item");
+        return 1;
+    }
+    // A run over a bar line: it starts in bar 2 and stops in bar 3.
+    edge = leadScore({cc(2880, 11, 40), cc(4800, 11, 100)});
+    const auto at = [&edge](const char* what) { return edge->xml.find(what); };
+    if (!edge.ok() || count(edge->xml, "<wedge type=\"crescendo\"/>") != 1 || count(edge->xml, "<wedge type=\"stop\"/>") != 1 ||
+        !(at("<measure number=\"2\"") < at("<wedge type=\"crescendo\"/>") && at("<wedge type=\"crescendo\"/>") < at("<measure number=\"3\"") &&
+          at("<measure number=\"3\"") < at("<wedge type=\"stop\"/>") && at("<wedge type=\"stop\"/>") < at("<measure number=\"4\""))) {
+        std::fprintf(stderr, "a run over a bar line does not start in its first bar and stop in its last\n");
+        return 1;
+    }
+
     // Unchanged bytes: runs below the thresholds and drum sustain write no mark, so the score equals the one of the same song
     // without any controller event; one slower change alone writes no word.
     Composition quiet = c;

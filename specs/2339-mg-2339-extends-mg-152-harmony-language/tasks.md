@@ -29,6 +29,7 @@
 - [ ] T010 [US1] Write the check: compile the cue plan, export SMF with the existing writer, rebuild the tempo map from the file and assert the last section's end is within 1 ms of 42.5 s, bar counts unchanged, earlier sections' start/end times unchanged, one added tempo at bar 13; the no-cue plan's text, JSON, format, compiled SMF and inspect JSON equal the pre-feature goldens; the unreachable and before-start plans are refused with `mgl.cue.unreachable` naming the tempo and a bar count; the inner-tempo plan fits by rescaling only up to that change, and a variant whose later tempo makes the fit
   impossible is refused with `mgl.cue.unreachable`. Plant PF-1..PF-3, see each fail, revert.
   Note (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; box left open for a re-read): Songs without CUE are held by core.r6_mgl_version_corpus and the cli.mgl_* goldens, not by this program.
+  Note (2026-12-31): the planted faults PF-1 to PF-3 aren't needed by decision 494, since a cue time is none of its five areas (money, keys, consent, privacy, lost work). A test or a reader's judgement is enough.
 
 ## Phase 4: Polish
 
@@ -45,4 +46,4 @@ Single story; MVP is the whole feature (about 2.5 h).
 
 ## Phase 5: Convergence
 
-- [ ] T013 Add a gated (tier_gate) CLI test that runs `midigenesis mgl inspect` on the cue fixture and checks each section's start_seconds/end_seconds and the `cue` object, and that a plan without CUE has neither, per FR-004 (partial)
+- [x] T013 (gate 38, run 20261231T112840Z at 61ca852466: backlog.r8_066.ac01 Passed; independent reader: yes, mg2339_cue.cmake:56-62, :69-87 through the real command, read at 61ca852466, C:/GIT/MidiGenesis-tmp/closeout/reads-night-2-fixed-g38.md, sha256 79f3ca3148, section 34.2) Add a gated (tier_gate) CLI test that runs `midigenesis mgl inspect` on the cue fixture and checks each section's start_seconds/end_seconds and the `cue` object, and that a plan without CUE has neither, per FR-004 (partial)

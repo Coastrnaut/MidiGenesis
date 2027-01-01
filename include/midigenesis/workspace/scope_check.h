@@ -23,11 +23,12 @@ inline constexpr std::size_t kMaxDeclaredScopeTracks = 256;
 inline constexpr std::size_t kMaxListedNoteIds = 20;
 
 // The notes a change says it touches. A note version is in scope when it is on a listed track (empty = every track) and
-// its start lies in [begin, end) (no range = whole song). A changed note is in scope when its version before or after the
+// its start lies in [begin, end) (no range = whole song); with earlyNotes 1 an early first note counts in its own bar (MG-5404). A changed note is in scope when its version before or after the
 // change is in scope.
 struct DeclaredScope {
     std::vector<StableId> tracks;
     std::optional<Tick> begin, end;
+    int earlyNotes = 0;  // core/owned_bars.h; 0 = start tick
     bool operator==(const DeclaredScope&) const = default;
 };
 

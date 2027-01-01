@@ -4,7 +4,7 @@
 // chords, tempo and metadata are identical, and the theme track differs only by notes removed from its theme sections
 // below the threshold. One line per changed profile names the track, the sections, the notes removed and the old and new
 // MIDI hash. A package written by the earlier route without the switch still reproduces, and a planted early theme note
-// is rejected. Contract: specs/3844-mg-3844-theme-respects-entry-energy/contracts/theme-entry.md. Offline, Qt-free.
+// is rejected. The report of the default route names each section where the theme is left out. Contract: specs/3844-mg-3844-theme-respects-entry-energy/contracts/theme-entry.md. Offline, Qt-free.
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -123,7 +123,8 @@ MG_TEST_MAIN_ARGS(theme_entry_energy_check, int argc, char** argv) {
         auto req = gen::profileRequest(g, 1);
         auto earlierReq = req;
         earlierReq.themeBelowEntryEnergy = true;
-        auto now = gen::composeSong(req);
+        gen::ComposeReport report;
+        auto now = gen::composeSong(req, &report);
         auto earlier = gen::composeSong(earlierReq);
         check(now.ok() && earlier.ok(), g.preset.id + ": default song composes by both routes");
         if (!now || !earlier) continue;
@@ -161,12 +162,27 @@ MG_TEST_MAIN_ARGS(theme_entry_energy_check, int argc, char** argv) {
         std::set_difference(ka.begin(), ka.end(), kb.begin(), kb.end(), std::inserter(gone, gone.begin()));
         const auto themeSecs = themeSectionsOf(a);
         std::set<int> secs;
+        std::map<int, int> perSection;
         for (const auto& k : gone) {
             const int si = sectionOf(a, std::get<0>(k));
             secs.insert(si);
+            ++perSection[si];
             check(si >= 0 && themeSecs.count(si) && a.sections[si].energy < th,
                   g.preset.id + ": removed note at tick " + std::to_string(std::get<0>(k)) + " lies in a theme section below the threshold");
         }
+        // The report has one line for each of these sections: its name, both energies and the number of notes left out.
+        std::multiset<std::string> wanted, told;
+        for (const auto& [si, count] : perSection) {
+            if (si < 0) continue;
+            char line[200];
+            std::snprintf(line, sizeof line, "theme not stated in %s: energy %.2f below the %s entry energy %.2f (%d notes)", a.sections[si].label.c_str(),
+                          a.sections[si].energy, b.tracks[ti].name.c_str(), th, count);
+            wanted.insert(line);
+        }
+        for (const auto& line : report.notes)
+            if (line.rfind("theme not stated in ", 0) == 0) told.insert(line);
+        check(told == wanted, g.preset.id + ": the report names the " + std::to_string(wanted.size()) + " section(s) without the theme (it has " +
+                                  std::to_string(told.size()) + (told.empty() ? ")" : ", first: " + *told.begin() + ")"));
         check(gone.empty() == !earlierBelow, g.preset.id + ": changed exactly when the earlier route sounded below the threshold");
         if (!gone.empty()) {
             Change ch;

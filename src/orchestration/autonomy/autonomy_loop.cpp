@@ -12,6 +12,7 @@
 
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/seam_metrics.h"
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/evolution/campaign_guards.h"
 #include "midigenesis/mgl/compiler.h"
@@ -143,11 +144,12 @@ std::string lockOrExclusion(const Composition& head, const mgl::Document& plan, 
     for (const auto& s : head.sections)
         if (s.locked && s.startBar < f.toBar && s.startBar + s.bars > f.fromBar - 1) return "lock";
     auto span = spanTicks(plan, f.fromBar, f.toBar);
+    const OwnedBars bars = span ? ownedBars(head, span->first, span->second) : OwnedBars{};  // MG-5404
     for (const auto& t : head.tracks) {
         if (t.name != f.track) continue;
         if (t.locked) return "lock";
         for (const auto& n : t.notes)
-            if (n.locked && (!span || (n.start >= span->first && n.start < span->second))) return "lock";
+            if (n.locked && (!span || bars.contains(n))) return "lock";
     }
     return {};
 }
@@ -730,7 +732,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         else if (committed.error().code != "ws.service.noop") return committed.error();
         // The workspace system actor, built from its kind: the threat-model scan (never allowlistable) reads every
         // call of a function named system in src/orchestration as a possible shell launch, so the accessor is not called.
-        auto cp = song_->checkpoint(branch, ws::CheckpointReason::Stage, std::nullopt, ws::Actor{ws::ActorKind::System, {}});
+        auto cp = song_->checkpointKeepingDraft(branch, ws::CheckpointReason::Stage, ws::Actor{ws::ActorKind::System, {}});
         if (!cp.ok()) return cp.error();
         LoopStep& s = addStep(iteration, "stage");
         s.revisionOut = c.evaluation.revision;

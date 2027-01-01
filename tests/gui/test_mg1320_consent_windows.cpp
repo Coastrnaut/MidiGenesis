@@ -208,7 +208,7 @@ private slots:
     void connectClaudeMatchesTheRegister() {
         const QJsonObject e = entry("gui.connect_claude");
         QVERIFY(!e.isEmpty());
-        QCOMPARE(controlsOf(e, "allow"), QStringList({"connectClaudeConnect", "connectClaudeUseOffered"}));
+        QCOMPARE(controlsOf(e, "allow"), QStringList({"connectClaudeConnect", "connectClaudeUseOffered", "connectClaudeSessionOnly"}));
         QCOMPARE(e["wording"].toString(), ConnectClaudeDialog::consentStatement());
         {
             ConnectRig rig;

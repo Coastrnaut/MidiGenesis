@@ -38,7 +38,7 @@
 - [x] T009 [P] (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: docs/cli/README.md:4379, 4452) Say in `docs/cli/README.md` how a lane is found and what happens with a map of the other dialect
 - [x] T012 [US2] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 5460-5466, 3935, 3936 Passed) Name the rule in `sound.lane_rules` (`src/orchestration/factory_post.cpp`), leave it out for an older record and explain a different sound result in `src/orchestration/factory_reprove.cpp`; test both in `tests/core_standalone/factory_reprove_check.cpp` and say it in `docs/cli/README.md`
 - [x] T010 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 5460-5466, 3935, 3936, 680, 3906, 3913, 3900, 3914, 3899, 5481, 5482 Passed) Build, and run the tests of `quickstart.md` green
-- [ ] T011 Run each planted fault of the specification's table red and take it back
+- [x] T011 (independent reader, by reading, no fault was run: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 5491, 3932, 3925 and 685 Passed. Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.) Run each planted fault of the specification's table red and take it back
 
 ## Dependencies
 

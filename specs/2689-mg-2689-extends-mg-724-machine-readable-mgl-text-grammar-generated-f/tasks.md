@@ -27,16 +27,16 @@ are the test's own built-in modes):
 ## Phase 2: Foundational
 
 - [ ] T002 Add `struct GrammarPageOnlyStatement { std::string keyword; std::string reason; };` and
-  `const std::vector<GrammarPageOnlyStatement>& referenceGrammarPageOnly();` to include/midigenesis/mgl/examples.h
-  after `modelReferenceLintClean()`, with a comment: data for the completeness check only, never part of the reference
+  `const std::vector<GrammarPageOnlyStatement>& referenceGrammarPageOnly();` to include/midigenesis/mgl/reference_coverage.h
+  (a header of its own), with a comment: data for the completeness check only, never part of the reference
   text (FR-003, FR-006).
-- [ ] T003 Define `referenceGrammarPageOnly()` in src/mgl/examples.cpp with CHANNELS, ARRANGE, SCALE, TUNING, each
+- [ ] T003 Define `referenceGrammarPageOnly()` in src/mgl/examples.cpp with CHANNELS, ARRANGE, SCALE, TUNING and CUE, each
   reason "kept out of the plan prompt for its byte budget; described in docs/mgl/grammar.md"; keywords unique
   (data-model: "keywords unique"). Do not touch `referenceText` or any example.
 
 ## Phase 3: User Story 1 - A grammar statement cannot go missing (P1)
 
-**Independent test**: `mgl.model_reference_statements` passes on main with 14 `reference` and 4 `grammar_page` lines
+**Independent test**: `mgl.model_reference_statements` passes on main with 19 statements, 14 `reference` and 5 `grammar_page` lines
 and rejects F1-F3.
 
 - [ ] T004 [US1] Write tests/mgl/model_reference_statements_check.cpp (mg_core only; `mg_test_main.h`): functions

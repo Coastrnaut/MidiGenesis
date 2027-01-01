@@ -42,6 +42,9 @@ struct CandidateRecord {
     // (controllers, tempo, sections, locks, ...); empty otherwise, so notes-only records and every record kept before keep
     // their record text, id and hashes.
     std::string resultContent;
+    // MG-5404: the proposal's rule for early first notes (0 = start tick, as in every record kept before); its children are checked by it.
+    // Not in the record text, so ids stay; it is stored beside it only when it is not 0.
+    int earlyNotes = 0;
     CandidateApproval approval;
 };
 

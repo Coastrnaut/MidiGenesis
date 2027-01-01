@@ -126,7 +126,8 @@ int caseDurations() {
     CHECK(d.isObject() && d["imported_beats"].asDouble() == 6.0 && d["repaired_beats"].asDouble() == 1.0);
     CHECK(d["pedal_sustained_beats"].asDouble() == 0.0 && d["arrangement_beats"].asDouble() == 8.0);
     CHECK(d["imported_beats"].asDouble() != d["arrangement_beats"].asDouble());  // the imported length is not the song length
-    CHECK(d.size() == 4);  // four separate values, no summed one
+    CHECK(d.size() == 5);  // four separate values, no summed one, and the sentence
+    CHECK(d["text"].asString() == "the imported length runs to where the import closed the note; it is not the length of the song");
     // The pedal down until tick 2400: it holds from the proposed end (1440) for two beats.
     Composition pedalled = c;
     pedalled.tracks[0].controls = {{0, ControlType::ControlChange, 64, 127}, {2400, ControlType::ControlChange, 64, 0}};
@@ -142,7 +143,7 @@ int caseDurations() {
     for (const auto& f : {withCode(shell::inspectorFindings(none, &rep), "note.hanging"), withCode(shell::inspectorFindings(c, nullptr), "note.hanging")}) {
         CHECK(f.size() == 1);
         const Json& nd = f[0].extra["durations"];
-        CHECK(nd.isObject() && nd.size() == 1 && nd.contains("arrangement_beats") && !nd.contains("imported_beats"));
+        CHECK(nd.isObject() && nd.size() == 1 && nd.contains("arrangement_beats") && !nd.contains("imported_beats") && !nd.contains("text"));
     }
     std::printf("inspector_findings_check durations: located and not-located findings checked\n");
     return 0;

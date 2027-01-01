@@ -15,6 +15,13 @@ mg_apply_flags(r6_evaluate_adherence_check)
 add_test(NAME mcp.r6_evaluate_adherence COMMAND mg_core_tests r6_evaluate_adherence_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(mcp.r6_evaluate_adherence PROPERTIES PASS_REGULAR_EXPRESSION "r6_evaluate_adherence_check: OK" TIMEOUT 300)
 
+# MG-2724: whether the pickup a plan asks for sounds before the first downbeat (the report's `pickup` part, and the MCP tool's).
+mg_test_program(mg_core_tests adherence_pickup_check core_standalone/adherence_pickup_check.cpp)
+target_link_libraries(adherence_pickup_check PRIVATE mg_mcp)
+mg_apply_flags(adherence_pickup_check)
+add_test(NAME backlog.r8_451.ac01 COMMAND mg_core_tests adherence_pickup_check)
+set_tests_properties(backlog.r8_451.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "adherence_pickup_check: OK" TIMEOUT 300)
+
 # MG-2040: the brief key item scores the requested key against the key estimated from the notes, not the declared key
 # (planted: declared D minor, notes E major, D minor brief fails). Qt-free.
 mg_test_program(mg_core_tests requested_key_check core_standalone/requested_key_check.cpp)
@@ -111,6 +118,13 @@ foreach(_mg2303_ac ac01 ac02 ac03 ac04)
     add_test(NAME backlog.r8_030.${_mg2303_ac} COMMAND mg_core_tests mg2303_harmony_report_check ${_mg2303_ac})
     set_tests_properties(backlog.r8_030.${_mg2303_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2303_harmony_report_check: OK" TIMEOUT 300)
 endforeach()
+# MG-2303: the same report from the command line, on a planted song file.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_harmony_report COMMAND ${CMAKE_COMMAND} "-DTESTS=$<TARGET_FILE:mg_core_tests>"
+             "-DSTUDIO=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_harmony_report"
+             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_harmony_report.cmake")
+    set_tests_properties(cli.studio_harmony_report PROPERTIES PASS_REGULAR_EXPRESSION "studio_harmony_report: OK" TIMEOUT 120)
+endif()
 # MG-1878: brief adherence by constraint load (rows per number of given fields, descriptive rate). Qt-free.
 mg_test_program(mg_core_tests adherence_load_check core_standalone/adherence_load_check.cpp)
 target_link_libraries(adherence_load_check PRIVATE mg_core)

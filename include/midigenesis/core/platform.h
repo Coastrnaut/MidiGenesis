@@ -454,6 +454,9 @@ public:
     // wait=true blocks until the lock is free; wait=false returns false at once when another process holds it.
     // Also false when the lock cannot be created. Returns true at once when this object already holds it.
     bool acquire(bool wait);
+    // Waits at most `limit`. Windows: in the lock's own queue, so a program that takes the lock again at once can't keep a waiting
+    // one out. POSIX has no such wait for a file lock: it looks again every 5 ms. False also at once when the lock can't be created.
+    bool acquireWithin(std::chrono::milliseconds limit);
     bool held() const;
     // True when the last acquire returned false because the system could not create the lock, so no one holds it.
     bool createFailed() const { return createFailed_; }

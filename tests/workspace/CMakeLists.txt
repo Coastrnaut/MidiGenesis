@@ -325,6 +325,8 @@ set_tests_properties(backlog.r8_028.ac01_refusals PROPERTIES TIMEOUT 300
 add_test(NAME backlog.r8_028.ac01_planted COMMAND mg_core_tests critique_exception_check planted)
 set_tests_properties(backlog.r8_028.ac01_planted PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "critique_exception_check: OK planted \\(passed behaviour caught\\)")
+add_test(NAME core.owned_bars_repair.exception COMMAND mg_core_tests critique_exception_check early)
+set_tests_properties(core.owned_bars_repair.exception PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "critique_exception_check: OK early")
 # MG-375: Qt-free full song workflow check (staged five-minute seven-track study offline, plan-only and tool-use variants
 # with scripted mocks and their comparison, shared budget, real-run gate label), every preset.
 mg_test_program(mg_core_tests full_song_core_check core_standalone/full_song_check.cpp)
@@ -336,6 +338,30 @@ set_tests_properties(core.full_song_standalone PROPERTIES PASS_REGULAR_EXPRESSIO
 add_test(NAME backlog.cap_0056.ac02_accept_on_check_harness_takes_the_ch COMMAND mg_core_tests full_song_core_check accept-on-check
     "${CMAKE_CURRENT_BINARY_DIR}/cap_0056_ac02")
 set_tests_properties(backlog.cap_0056.ac02_accept_on_check_harness_takes_the_ch PROPERTIES PASS_REGULAR_EXPRESSION "full_song_check: OK accept-on-check")
+# MG-5403: the first note of a section, played a little early, is kept whole by the offline composer; every preset.
+mg_test_program(mg_core_tests early_note_check core_standalone/early_note_check.cpp)
+target_link_libraries(early_note_check PRIVATE mg_core)
+mg_apply_flags(early_note_check)
+foreach(_case rule parts check draft missing provider again)
+    add_test(NAME core.early_note.${_case} COMMAND mg_core_tests early_note_check ${_case})
+    set_tests_properties(core.early_note.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "early_note_check ${_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-5404: bars that are written again keep the early first note of the next bar, by every way in; every preset.
+mg_test_program(mg_core_tests owned_bars_check core_standalone/owned_bars_check.cpp)
+target_link_libraries(owned_bars_check PRIVATE mg_core)
+mg_apply_flags(owned_bars_check)
+foreach(_case rule fit patch region check selection ways locks stored verb evolve proposal candidate campaign campaign_new)
+    add_test(NAME core.owned_bars.${_case} COMMAND mg_core_tests owned_bars_check ${_case} "${MG_FIXTURE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/owned_bars_campaign")
+    set_tests_properties(core.owned_bars.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "owned_bars_check ${_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-5404: the program's own repairs of bars that begin with an early first note; every preset.
+mg_test_program(mg_core_tests owned_bars_repair_check core_standalone/owned_bars_repair_check.cpp)
+target_link_libraries(owned_bars_repair_check PRIVATE mg_core)
+mg_apply_flags(owned_bars_repair_check)
+foreach(_case revision transition form return loop arms side bass voices drums strings variant)
+    add_test(NAME core.owned_bars_repair.${_case} COMMAND mg_core_tests owned_bars_repair_check ${_case} "${MG_FIXTURE_DIR}")
+    set_tests_properties(core.owned_bars_repair.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "owned_bars_repair_check ${_case}: OK" TIMEOUT 300)
+endforeach()
 # MG-1134: the record builders of a fullsong run (tool-result log, lineage, records folder, usage row, summary), every preset.
 mg_test_program(mg_core_tests fullsong_records_check core_standalone/fullsong_records_check.cpp)
 target_link_libraries(fullsong_records_check PRIVATE mg_core)

@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 
+#include "brief_panel.h"
 #include "import_preview_dialog.h"
 #include "midigenesis/core/private_marks.h"
 #include "midigenesis/analysis/import_preview.h"
@@ -145,6 +146,7 @@
 #include <QActionGroup>
 #include <QGuiApplication>
 #include <QStyleHints>
+#include <QWindow>
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -174,6 +176,9 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     // old form "studio <second>Z" stay as they are: every reader takes the whole text or the prefix "studio ".
     spendPeriod_ = QStringLiteral("studio ") + opt_.startedAt.value_or(QDateTime::currentDateTimeUtc()).toUTC().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss.zzz")) +
                    QStringLiteral("Z ") + QUuid::createUuid().toString(QUuid::Id128).right(12);
+    // MG-1302: one key store object for the whole window, with the place of a Claude key that is kept until the window closes.
+    if (!opt_.credentialStore) opt_.credentialStore = qt::makePlatformCredentialStore();
+    opt_.credentialStore->useSessionKey(std::make_shared<qt::SessionOnlyKey>(opt_.settingsFile));
     QString dataDir = qt::studioAppLocalDataFolder();
     QDir().mkpath(dataDir);
     if (opt_.journalPath.isEmpty()) opt_.journalPath = dataDir + "/recovery.mgj";
@@ -562,6 +567,7 @@ QString MainWindow::spendSafetyKey() const {
         .arg(p.allowUnpricedBillable ? 1 : 0)  // RP-179 C12-R1
         + p.unconfirmed.join(QLatin1Char('+')) + QLatin1Char('|')  // MG-4379: a lost or confirmed limit makes a new chain
         + num(p.cacheWritePerMTok) + QLatin1Char('|') + num(p.cacheReadPerMTok)  // MG-1330
+        + (p.paceFromHeaders ? QStringLiteral("|waits") : QString())  // MG-1369
         + QLatin1Char('|') + qt::parameterLimitsKey(settingsPath());  // MG-4735: a kept connection follows the parameters page too
 }
 
@@ -787,15 +793,21 @@ void MainWindow::build() {
     });
     // MG-611: roles whose stored Roles-panel configuration names a provider profile with tools switched off run without
     // tools; every other provider role uses its tools when the provider reports tool use.
-    session_->service()->setRoleToolsDisabled([this]() {
+    session_->service()->setRoleToolsDisabled([this]() -> mg::Result<std::set<std::string>> {
         std::set<std::string> off;
         if (ws::WorkspaceService* svc = doc_->workspaceService()) {
             auto all = orch::RoleConfigService(svc->store()).all();
-            if (all.ok())
-                for (const auto& c : all.value())
-                    if (c.config.providerProfile != "offline" && !c.config.settings.toolsEnabled) off.insert(c.config.role);
+            if (!all.ok()) return all.error();  // MG-1375: a saved limit that can't be read can't be kept; the session switches the tools off and says so
+            for (const auto& c : all.value())
+                if (c.config.providerProfile != "offline" && !c.config.settings.toolsEnabled) off.insert(c.config.role);
         }
         return off;
+    });
+    session_->service()->setRoleInputMultiples([this]() {  // MG-1375
+        ws::WorkspaceService* svc = doc_->workspaceService();
+        const auto all = svc ? orch::RoleConfigService(svc->store()).all() : mg::Result<std::vector<orch::StoredRoleConfiguration>>(std::vector<orch::StoredRoleConfiguration>{});
+        using Limits = mg::Result<std::map<std::string, int>>;
+        return all.ok() ? Limits(orch::roleInputMultiples(all.value())) : Limits(all.error());
     });
     // MG-482: the session's provider (also used by the orchestration coordinator) comes from the shared factory. The
     // chain carries a consent gate on this (GUI) thread's store; the panel still asks for consent before it starts.
@@ -2447,6 +2459,8 @@ Status MainWindow::openSongFolder(const QString& dir, const QString& title, bool
 void MainWindow::afterSongAttached() {
     if (mgl_)  // MG-328: restore the unsaved MGL editor draft (never the accepted plan)
         if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->setPlanText(*d);
+    showRestoredTexts();  // MG-5220
+    showUnreadableDrafts(true);  // MG-4743
     if (session_) session_->service()->restoreFromWorkspace();  // MG-330: saved composer session, offline
     if (!doc_->workspaceReadOnly()) {  // MG-342: completed edits are stored after a short pause
         const int debounce = std::clamp(opt_.autosaveDebounceMs, 0, 2000);
@@ -2689,6 +2703,55 @@ void MainWindow::announceSongDamage() {
     QTimer::singleShot(0, this, [this, status, text] {
         if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text.toStdString()));
         statusBar()->showMessage(status);
+    });
+}
+
+// MG-5220: a restored song text from which a version was made isn't called a draft. Texts that an earlier opening did not show are
+// named with their time: added to what the status bar says once the opening or the change of the branch is through, and one notice.
+void MainWindow::showRestoredTexts() {
+    if (mgl_) mgl_->setAppliedText(doc_->restoredPlanApplied() ? doc_->draft(QStringLiteral("mgl.source")).value_or(QString()) : QString());
+    const QString text = doc_->olderTextsBroughtBack();
+    if (text.isEmpty()) return;
+    QTimer::singleShot(0, this, [this, text] {
+        if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text.toStdString()));
+        const QString now = statusBar()->currentMessage();
+        statusBar()->showMessage(now.isEmpty() ? text : now + QLatin1Char(' ') + text);
+    });
+}
+
+// MG-4743: a draft that can't be read stops neither the opening nor the change of the branch. It is named in one warning per
+// opening, with the older draft that is shown instead; the status line has a few words about it each time its branch is shown.
+void MainWindow::showUnreadableDrafts(bool opening) {
+    if (opening) {
+        warnedDrafts_.clear();
+        warnedUnchecked_.clear();
+    }
+    if (const QString unchecked = doc_->uncheckedDraftsText(); !unchecked.isEmpty()) {
+        const bool first = warnedUnchecked_.insert(doc_->activeBranchId().toStdString()).second;
+        QTimer::singleShot(0, this, [this, unchecked, first] {
+            if (auto* hub = findChild<NotificationHub*>(); hub && first) {
+                auto notice = mg::shell::statusNotice(unchecked.toStdString());
+                notice.severity = mg::shell::Severity::Warning;
+                hub->center().post(std::move(notice));
+            }
+            addToStatus(QString::fromStdString(ws::uncheckedDraftsStatus()));
+        });
+    }
+    const auto drafts = doc_->unreadableDrafts();
+    if (drafts.empty()) return;
+    std::vector<ws::UnreadableDraftNote> fresh;
+    for (const auto& d : drafts)
+        if (!warnedDrafts_.count(d.record.id.str())) fresh.push_back(d);
+    for (std::size_t i = 0; i < fresh.size() && i < ws::kUnreadableDraftsNamed; ++i) warnedDrafts_.insert(fresh[i].record.id.str());
+    const QString warning = fresh.empty() ? QString() : doc_->unreadableDraftsText(fresh);
+    const QString words = QString::fromStdString(ws::unreadableDraftsStatus(drafts));
+    QTimer::singleShot(0, this, [this, warning, words] {
+        if (auto* hub = findChild<NotificationHub*>(); hub && !warning.isEmpty()) {
+            auto notice = mg::shell::statusNotice(warning.toStdString());
+            notice.severity = mg::shell::Severity::Warning;
+            hub->center().post(std::move(notice));
+        }
+        addToStatus(words);
     });
 }
 
@@ -4247,10 +4310,34 @@ bool MainWindow::switchBranchInteractive(const QString& chosen) {
                                        names, std::max(0, static_cast<int>(names.indexOf(doc_->activeBranch()))), false, &okPressed);
         if (!okPressed || target.isEmpty()) return false;
     }
+    // The editor text is a draft of the branch shown: what isn't in that draft yet goes there first, then the editor shows the
+    // other branch's own draft, so that typing never stores one branch's text over another's. A read-only song keeps nothing,
+    // so a text typed there stays in the editor.
+    const QString key = QStringLiteral("mgl.source");
+    const auto stored = [&] { return doc_->draft(key).value_or(QString()).replace(QLatin1String("\r\n"), QLatin1String("\n")); };
+    const bool notStored = mgl_ && mgl_->planText() != stored();
+    Status kept = okStatus();
+    if (notStored && !doc_->workspaceReadOnly()) kept = doc_->setDraftDirty(key, mgl_->planText());
+    for (auto* brief : findChildren<BriefPanel*>())  // the Brief tab follows the branch by itself
+        if (kept) kept = brief->storeTyped();
+    if (!kept) {
+        statusBar()->showMessage(tr("Branch not switched (%1): %2").arg(QString::fromStdString(kept.error().code), QString::fromStdString(kept.error().message)));
+        return false;
+    }
+    if (shell_) (void)shell_->saveViewSession();  // each branch has its own stored view
+    const auto before = doc_->activeBranchId();
     QString why;
     if (!doc_->switchBranch(target, nullptr, &why)) {
         statusBar()->showMessage(tr("Branch not switched (%1): %2").arg(doc_->lastErrorCode(), why));
         return false;
+    }
+    if (shell_) (void)shell_->restoreViewSession(true);
+    if (mgl_ && !(notStored && doc_->workspaceReadOnly()) && mgl_->planText() != stored()) mgl_->setPlanText(stored());
+    // Also when both branches hold the same text; not when the branch chosen was in front already.
+    if (mgl_ && doc_->activeBranchId() != before) mgl_->forgetTextUndo();
+    if (doc_->activeBranchId() != before) {
+        showRestoredTexts();  // MG-5220
+        showUnreadableDrafts(false);  // MG-4743
     }
     statusBar()->showMessage(tr("Active branch: %1. Work prepared for other branches stays with them.").arg(doc_->activeBranch()));
     updateSaveBadge();
@@ -4585,7 +4672,11 @@ bool MainWindow::askToStopRequests() {
 bool MainWindow::mayLoseSessionAnswer() {
     auto* session = session_ ? session_->service() : nullptr;
     if (!session || (!session->isRunning() && session->unsavedAnswers() == 0 && session->unstoredRejections() == 0)) return true;
-    const bool answersSaved = session->saveUnsavedAnswers() || session->unsavedAnswers() == 0;  // an offline session's changes are not asked about
+    const bool answersSaved = [&] {
+        auto* song = doc_->workspaceService();
+        const ws::SharedWriteWait shared(song ? &song->store() : nullptr, &closeWait_);  // MG-5402: not shared while the question is open
+        return session->saveUnsavedAnswers() || session->unsavedAnswers() == 0;  // an offline session's changes are not asked about
+    }();
     const int rejections = session->unstoredRejections();  // MG-2900
     if (answersSaved && rejections == 0) return true;
     QStringList lost;
@@ -4682,6 +4773,28 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         for (AiVerbPanel* panel : findChildren<AiVerbPanel*>()) panel->answersLetGo();
         (void)ai::apiroute::saveKeptRecordLines(verbApiFolder(opt_.settingsFile), kWindowRecordWait);  // MG-5228: the last try
     });
+    // MG-5402: while another program holds the song, the writes of this close wait for it together, not each for itself. After
+    // every question they have the whole time again: a question blocks this window, and its end is told by WindowUnblocked.
+    // Edits that still wait for their save when a question opens go into the file of the kept edits, in case the program is ended there.
+    closeWait_.renew();
+    struct Answered final : QObject {
+        Answered(ws::WriteWait& w, StudioDocument& d) : wait(w), doc(d) {}
+        bool eventFilter(QObject*, QEvent* event) override {
+            if (event->type() == QEvent::WindowUnblocked) wait.renew();
+            if (event->type() == QEvent::WindowBlocked) doc.keepWaitingEdits();
+            return false;
+        }
+        ws::WriteWait& wait;
+        StudioDocument& doc;
+    } answered(closeWait_, *doc_);
+    installEventFilter(&answered);
+    if (QWindow* native = windowHandle()) native->installEventFilter(&answered);  // it is told first; a second renew changes nothing
+    const auto openAgain = qScopeGuard([this, before = doc_->setClosing(true)] { (void)doc_->setClosing(before); });
+    if (!sessionEnds_ && doc_->hasPendingEdits()) {  // also in that file while the window stands still and waits for the song
+        const auto from = closeWait_.now();
+        if (doc_->heldWhileClosing()) doc_->keepWaitingEdits();
+        closeWait_.waited(closeWait_.now() - from);
+    }
     // MG-3939, MG-4260: a paid AI reply that only this window holds. Asked before anything is closed, so that "Go back" leaves
     // everything open.
     for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())
@@ -4700,7 +4813,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     }
     if (auto* flow = findChild<AiSongFlow*>()) flow->cancelUnrecorded();  // MG-4441: the questions below must not let it leave
     for (auto* action : findChildren<ContextActionDialog*>())  // MG-4448: after the request of an action, before the session's answer
-        if (!sessionEnds_ && !action->mayLoseAnswer()) {
+        if (!sessionEnds_ && !action->mayLoseAnswer(&closeWait_)) {
             statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
             e->ignore();
             return;
@@ -4731,7 +4844,11 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     const auto endOpenTour = [this] {
         if (GuidedTourDialog* tour = shell_ ? shell_->guidedTour() : nullptr; tour && tour->isVisible()) tour->close();
     };
-    if (shell_) (void)shell_->saveViewSession();  // MG-404: the song's view, before the workspace closes
+    if (shell_) {  // MG-404: the song's view, before the workspace closes
+        auto* song = doc_->workspaceService();
+        const ws::SharedWriteWait shared(song ? &song->store() : nullptr, &closeWait_);  // MG-5402
+        (void)shell_->saveViewSession();
+    }
     if (doc_->unsavedEditsKeptAtSessionEnd()) {  // MG-4370: Windows ends the session; the edits are kept, nobody is asked
         endOpenTour();
         saveLayout();
@@ -4751,7 +4868,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         };
         QString summary;
         const QScopedValueRollback<bool> closing(closing_, true);
-        Status st = doc_->shutdown(stopDispatch, &summary, true);
+        Status st = doc_->shutdown(stopDispatch, &summary, true, &closeWait_);
         closeRecoveryCopy_.clear();
         // RP-178 F2-01: while the save keeps failing the window closes only on the explicit "close anyway (discard)"
         // answer. After kMaxCloseQuestions answers in one close attempt the close is refused and the unsaved changes
@@ -4788,7 +4905,8 @@ void MainWindow::closeEvent(QCloseEvent* e) {
                 e->ignore();
                 return;
             }
-            st = doc_->shutdown(stopDispatch, &summary, true);
+            closeWait_.renew();  // MG-5402: each Retry has its own waiting time
+            st = doc_->shutdown(stopDispatch, &summary, true, &closeWait_);
         }
         endOpenTour();
         closed_ = true;  // MG-4379: damage met by this last write is told at the next start

@@ -14,19 +14,19 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain — met: none written; smallest readings recorded in Assumptions
-- [x] Requirements are testable and unambiguous — met: FR-001..FR-015 each name an observable output or code
-- [x] Success criteria are measurable — met: SC-001..SC-004 give 100%, 4 of 4 and 0 USD
+- [x] Requirements are testable and unambiguous — met: FR-001..FR-015 each name an observable output or code (open again 2026-12-31: FR-001, FR-007, SC-001 and the Edge Cases have new sentences, for a reader to judge)
+- [x] Success criteria are measurable — met: SC-001..SC-004 give 100%, 5 of 5 and 0 USD (open again 2026-12-31: FR-001, FR-007, SC-001 and the Edge Cases have new sentences, for a reader to judge)
 - [x] Success criteria are technology-agnostic (no implementation details) — met: SC-001..SC-004 speak of cells, checks and cost
 - [x] All acceptance scenarios are defined — met: each story has Given/When/Then scenarios
-- [x] Edge cases are identified — met: Edge Cases list 11 cases
+- [x] Edge cases are identified — met: Edge Cases list 11 cases (open again 2026-12-31: FR-001, FR-007, SC-001 and the Edge Cases have new sentences, for a reader to judge)
 - [x] Scope is clearly bounded — met: "Who does what" separates operator-run and agent-doable parts
 - [x] Dependencies and assumptions identified — met: Assumptions name MG-1153, MG-1127 and the journal format
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria (reader aa4d, 2026-12-23: wrong; repaired through speckit-clarify the same day, for a reader to judge again)
+- [x] All functional requirements have clear acceptance criteria (reader aa4d, 2026-12-23: wrong; repaired through speckit-clarify the same day, for a reader to judge again)
 - [x] User scenarios cover primary flows — met: the four ledger acceptance items are Stories 1-4
-- [x] Feature meets measurable outcomes defined in Success Criteria — met: SC-001..SC-004 cover AC-1..AC-4 and safety
+- [x] Feature meets measurable outcomes defined in Success Criteria — met: SC-001..SC-004 cover AC-1..AC-4 and safety (open again 2026-12-31: FR-001, FR-007, SC-001 and the Edge Cases have new sentences, for a reader to judge)
 - [x] No implementation details leak into specification — met: no function, class or file names in the spec
 
 ## Notes

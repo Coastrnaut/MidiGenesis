@@ -15,6 +15,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/result.h"
@@ -22,6 +23,7 @@
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/utc_time.h"
+#include "midigenesis/workspace/write_wait.h"
 
 namespace mg::ws {
 
@@ -383,6 +385,8 @@ public:
     virtual Result<std::vector<BranchRecord>> branches() = 0;  // ordered by creation time, then id
     virtual Result<std::optional<RevisionRecord>> revision(const RevisionId& id) = 0;
     virtual Result<std::optional<CheckpointRecord>> latestCheckpoint(const BranchId& branch) = 0;
+    // MG-4387: the branch's checkpoints that hold a draft, newest first, at most `limit`.
+    virtual Result<std::vector<CheckpointRecord>> draftCheckpoints(const BranchId& branch, std::size_t limit) = 0;
     virtual Result<std::uint64_t> maxSequence() = 0;  // 0 when no revision exists
     virtual Result<std::vector<EventRecord>> events(std::size_t limit) = 0;  // newest first
     virtual const BlobStore& blobs() = 0;  // verified reads of this snapshot
@@ -627,6 +631,29 @@ public:
     // can't do that (default).
     using ReadingOpener = std::function<Result<std::unique_ptr<WorkspaceStore>>()>;
     virtual ReadingOpener readingOpener() const { return {}; }
+    // MG-5402: write() waits no longer than `wait` has left (null: as long as usual) and still tries once when nothing is left.
+    // `wait` must outlive its use here. Returns the one before; SharedWriteWait puts it back.
+    virtual WriteWait* shareWriteWait(WriteWait* wait) { return std::exchange(writeWait_, wait); }
+
+protected:
+    WriteWait* writeWait_ = nullptr;
+};
+
+// MG-5402: the writes of one block share a waiting time. Without a store it does nothing.
+class SharedWriteWait {
+public:
+    SharedWriteWait(WorkspaceStore* store, WriteWait* wait) : store_(store), before_(store ? store->shareWriteWait(wait) : nullptr) {}
+    SharedWriteWait(WorkspaceStore* store, int totalMs) : own_(totalMs, {}, 0, 0), store_(store), before_(store ? store->shareWriteWait(&own_) : nullptr) {}
+    ~SharedWriteWait() {
+        if (store_) (void)store_->shareWriteWait(before_);
+    }
+    SharedWriteWait(const SharedWriteWait&) = delete;
+    SharedWriteWait& operator=(const SharedWriteWait&) = delete;
+
+private:
+    WriteWait own_;
+    WorkspaceStore* store_;
+    WriteWait* before_;
 };
 
 // Thread-safe in-memory reference store: copy-on-write state, one writer at a time (timed mutex; ws.store.busy after
@@ -657,6 +684,7 @@ public:
     // MG-4169: from now on every eventsFor() (readers and transactions) returns ws.store.io; other reads are unchanged.
     void failSubjectReadsForTest();
     bool corruptBlobForTest(std::string_view hash, std::string bytes);
+    std::optional<std::string> storedBlobBytesForTest(std::string_view hash) const;  // as they are stored, unchecked (MG-4387)
 
     struct State;
 

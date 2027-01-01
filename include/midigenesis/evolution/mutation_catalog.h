@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/random.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -57,6 +58,9 @@ struct MutationTarget {
     int track = -1;    // index into Composition::tracks; -1 = automatic (seeded choice among eligible tracks)
     int startBar = 0;  // >= 0
     int bars = 0;      // >= 0; 0 = whole piece
+    // MG-5404 (owned_bars.h): 1 = an early first note goes with its own bar; it keeps its lead when an operator leaves it at the
+    // front of the region. 0 = by its start tick, as in work stored before.
+    int earlyNotes = kEarlyNotesRule;
 };
 
 struct MutationReport {
@@ -78,6 +82,8 @@ Result<std::pair<Tick, Tick>> resolveMutationRegion(const Composition& c, const 
 
 // True when the note's onset lies inside a locked section.
 bool inLockedSection(const Composition& c, Tick onset);
+// The same for a note. Under rule 1 an early first note is locked too when its own bar is (MG-5404).
+bool noteInLockedSection(const Composition& c, const Note& n, int earlyNotes);
 
 // Applies one catalog operator. Errors (composition unchanged): mutation.unknown_op, mutation.bad_target,
 // mutation.no_material, mutation.locked, mutation.not_applicable, mutation.out_of_range, mutation.size_limit,

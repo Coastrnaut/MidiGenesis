@@ -29,10 +29,10 @@ this clip. Another export of the same clip that runs at the same moment is named
 
 ## Tasks
 
-- [ ] A001 writePartClip: both files under working names, the earlier clip put back when the second replacement fails (FR-007, FR-008)
-- [ ] A002 Test `backlog.cap_0502.part_clip_pair_kept` (SC-004)
-- [ ] A003 FR-009: the copy through the atomic writer; an error while looking for the earlier clip refuses
-- [ ] A004 FR-010 and its tests: the same test program (the export ends between the two names) and `cli.part_clip` steps 5 and 6
+- [x] A001 writePartClip: both files under working names, the earlier clip put back when the second replacement fails (FR-007, FR-008)
+- [x] A002 Test `backlog.cap_0502.part_clip_pair_kept` (SC-004)
+- [x] A003 FR-009: the copy through the atomic writer; an error while looking for the earlier clip refuses
+- [x] A004 FR-010 and its tests: the same test program (the export ends between the two names) and `cli.part_clip` steps 5 and 6
 
 Red on main: `part_clip_pair_kept` uses names that main does not have, so main fails to compile it, which proves nothing. The fault on old code
 is shown by `cli.part_clip` step 5 (Windows): a write-protected sound file makes the old program remove the earlier clip. The other steps

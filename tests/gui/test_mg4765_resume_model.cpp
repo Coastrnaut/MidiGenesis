@@ -18,6 +18,7 @@
 #include "brief_panel.h"
 #include "document.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
+#include "midigenesis/orchestration/role_configuration.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace/service.h"
@@ -272,6 +273,10 @@ private slots:
     void modelWithoutANameIsAsked();
     void modelChangedWhileAsked();
     void toolsSwitchedOffAsks();
+    void savedInputLimitHoldsAfterResume();
+    void unreadableRoleSettingsAreSaid();  // MG-1375
+    void oneFailedReadIsSaid();
+    void readFailsAtTheResumeOnly();
     void lostRequestAsksToo();
     void unusableAnswerAsks();
     void goingBackToTheSettingsAsks();
@@ -652,6 +657,148 @@ void TestMg4765ResumeModel::toolsSwitchedOffAsks() {
     QCOMPARE(answer.asked.size(), 1);  // not a second time while the run goes on
     const auto now = song.loops();
     QVERIFY2(now.size() == loops.size() + 1, song.told());  // MG-4749: a request without tools has a record of its own name
+}
+
+// MG-1375: the input limit saved for a role in this song holds in the window's run and after a resume: the paid turn counts, no
+// role sends a second one, and the reason is shown with the role's offline part.
+void TestMg4765ResumeModel::savedInputLimitHoldsAfterResume() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    ai::ProfileCapabilities caps;
+    caps.toolUse = caps.remote = true;
+    ai::ProviderProfileRegistry reg;
+    const auto claude = ai::makeProviderProfile(ai::ProviderKind::Claude, "https://api.anthropic.com", "claude-test-model", caps, "Claude test profile").take();
+    QVERIFY(reg.add(claude).ok());
+    orch::RoleConfigService saved(s.w->document()->workspaceService()->store());
+    for (const auto& role : Song::twoRoles()) {
+        auto c = orch::defaultRoleConfiguration(role);
+        c.providerProfile = claude.id;
+        c.model = claude.model;
+        c.budget.maxRequests = 4;
+        c.budget.maxLoopInputMultiple = 1;
+        c.settings.toolsEnabled = true;
+        const auto kept = saved.save(c, 0, orch::TaskActor::user(), true, reg, ai::ConsentPolicy{});
+        QVERIFY2(kept.ok(), kept.ok() ? "" : kept.error().message.c_str());
+    }
+    song.run(1, 32, Song::twoRoles());
+    if (QTest::currentTestFailed()) return;
+    Presser answer(QStringLiteral("Cancel"));
+    pressResume(s);
+    QTRY_VERIFY_WITH_TIMEOUT(!service(s)->isRunning(), 60000);
+    settle();
+    QVERIFY2(answer.asked.isEmpty(), qPrintable(answer.asked.join('\n')));
+    const auto loops = ws::recordedLoops(s.w->document()->workspaceService()->store(), {});
+    QVERIFY(loops.ok());
+    int sent = 0;
+    for (const auto& l : loops.value()) {
+        QVERIFY2(l.countedSends <= 1, song.told());
+        sent += l.countedSends;
+    }
+    QCOMPARE(sent, s.requests.count());
+    int named = 0;
+    for (const auto& o : service(s)->coordinator()->roleOutcomes()) named += o.limitText.find("it could go past the input limit of ") != std::string::npos;
+    QVERIFY2(named >= 2, song.told());
+    // The window says it with the two roles that the person set a limit for, and behind each which of its reviews went on offline.
+    const QString said = service(s)->statusText();
+    QVERIFY2(said.contains("2 role(s) were done offline (Harmonic analyst with its reviews Music theorist and Harmony specialist, Rhythmic analyst with its review "
+                               "Rhythm specialist), ") && said.contains("because a request was not sent: ") && said.contains("input limit of ") &&
+                 said.contains("It is not asked again."), song.told());
+}
+
+// MG-1375: saved role settings that can't be read. A limit in them can't be kept, so no role gets a tool loop, and the window says so.
+void TestMg4765ResumeModel::unreadableRoleSettingsAreSaid() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    ws::WorkspaceService* svc = s.w->document()->workspaceService();
+    {  // a record of the kind that keeps the role settings, with something else in it
+        ws::IdGenerator ids;
+        auto tx = std::move(svc->store().write()).take();
+        const auto about = tx->workspace();
+        QVERIFY(about.ok() && about.value().has_value());
+        QVERIFY(tx->appendEvent({ids.next<ws::IdKind::Event>().value(), orch::kRoleConfigEvent, about.value()->id.str(), "{}", ws::utcNow()}).ok());
+        QVERIFY(tx->commit().ok());
+    }
+    QVERIFY(!orch::RoleConfigService(svc->store()).all().ok());
+    song.run(1, 32, Song::twoRoles());
+    if (QTest::currentTestFailed()) return;
+    for (const auto& l : ws::recordedLoops(svc->store(), {}).value()) QVERIFY2(!l.withTools, song.told());
+    QVERIFY2(service(s)->statusText().contains("The saved settings of the roles could not be read: ") &&
+                 service(s)->statusText().contains("So no role used musical tools in this run."), song.told());
+}
+
+// MG-1375: only one of the two reads at the start fails and the other one works: the run goes without tools, so this run says it. Its
+// record keeps that: after a restart of the studio, with settings that can be read, the resumed run still has no tools and says it again.
+void TestMg4765ResumeModel::oneFailedReadIsSaid() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    int reads = 0;
+    service(s)->setRoleToolsDisabled([&reads]() -> Result<std::set<std::string>> {
+        if (++reads == 1) return Error{"ws.busy", "the song was busy"};
+        return std::set<std::string>{};
+    });
+    const QString notice = QStringLiteral("The saved settings of the roles could not be read: the song was busy. So no role used musical tools in this run.");
+    song.run(1, 32, Song::twoRoles());
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(reads, 1);
+    for (const auto& l : ws::recordedLoops(s.w->document()->workspaceService()->store(), {}).value()) QVERIFY2(!l.withTools, song.told());
+    QVERIFY2(service(s)->statusText().contains(notice), song.told());
+    QCOMPARE(fields(s)["tools_off_why"].asString(), std::string("the song was busy"));
+
+    song.reopenWithRecord(record(s));
+    if (QTest::currentTestFailed()) return;
+    Presser answer(kGoOn);
+    interruptAt(s, 1);
+    pressResume(s);
+    interrupted(s, 2);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(answer.asked.isEmpty(), qPrintable(answer.asked.join('\n')));
+    for (const auto& l : ws::recordedLoops(s.w->document()->workspaceService()->store(), {}).value()) QVERIFY2(!l.withTools, song.told());
+    QVERIFY2(service(s)->statusText().contains(notice), song.told());
+}
+
+// MG-1375: the settings are read at the start, and the first part uses its tools; at the resume they can't be read. The window says that
+// of the part after the resume only.
+void TestMg4765ResumeModel::readFailsAtTheResumeOnly() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    int reads = 0;
+    service(s)->setRoleToolsDisabled([&reads]() -> Result<std::set<std::string>> {
+        if (++reads == 2) return Error{"ws.busy", "the song was busy"};
+        return std::set<std::string>{};
+    });
+    song.run(2, 32, Song::twoRoles());
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(reads, 1);
+    QVERIFY(!fields(s).contains("tools_off_why"));
+    const auto withTools = [&s] {
+        int n = 0;
+        for (const auto& l : ws::recordedLoops(s.w->document()->workspaceService()->store(), {}).value()) n += l.withTools ? 1 : 0;
+        return n;
+    };
+    const int before = withTools();
+    QVERIFY2(before > 0, song.told());
+    Presser answer(QStringLiteral("Ask again (may charge again)"));  // ruling 366: without tools the role's request is another one
+    interruptAt(s, 1);
+    pressResume(s);
+    interrupted(s, 3);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(answer.asked.size(), 1);
+    QCOMPARE(reads, 2);
+    QCOMPARE(fields(s)["tools_off_why"].asString(), std::string("the song was busy"));
+    QVERIFY(fields(s)["tools_off_since_resume"].asBool());  // so the next resume says the same
+    QCOMPARE(withTools(), before);  // no tool loop after the resume
+    const QString said = service(s)->statusText();
+    QVERIFY2(said.contains("When the run was resumed, the saved settings of the roles could not be read: the song was busy. So no role used musical tools after the "
+                           "resume; the part before it used them as set."), song.told());
+    QVERIFY2(!said.contains("in this run"), song.told());
 }
 
 // A request of the first part got no answer and may have been charged. With the same settings too, the person decides about it before the

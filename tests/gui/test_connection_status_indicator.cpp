@@ -18,6 +18,8 @@
 #include "mainwindow.h"
 #include "midigenesis/qt/midi_devices.h"
 #include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/request_journal.h"
+#include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 
 using namespace mg;
@@ -169,16 +171,64 @@ std::vector<ws::ProviderAttemptRecord> attemptsOf(mg::gui::StudioDocument& doc) 
         if (auto a = ledger.attempts(label); a.ok()) all.insert(all.end(), a.value().begin(), a.value().end());
     return all;
 }
+constexpr const char* kProved = "studio 2026-12-24T11:00:00Z";  // the period whose attempt has a stored receipt
+// The request journal's proof that the answer of `attempt` arrived and was stored, while the budget row was not settled
+// (the studio stopped between the two).
+void keepAnswerReceipt(mg::gui::StudioDocument& doc, ws::WorkspaceStore& store, const ws::ProviderAttemptId& attempt) {
+    QVERIFY(doc.workspaceService());
+    auto head = doc.workspaceService()->snapshot("main");
+    QVERIFY(head.ok());
+    ws::IdGenerator& ids = ws::processIdGenerator();
+    const ws::UtcTime t = ws::utcNow();
+    ws::TaskRecord task;
+    {
+        auto tx = store.write();
+        QVERIFY(tx.ok());
+        ws::WorkspaceSessionRecord s{ids.next<ws::IdKind::Session>().value(), head->branch.id, ws::SessionMode::Guided, std::nullopt, "{}",
+                                     ws::SessionStatus::Active, t, t};
+        task.id = ids.next<ws::IdKind::Task>().value();
+        task.session = s.id;
+        task.role = "harmony_specialist";
+        task.baseRevision = head->revision.id;
+        task.providerProfile = "claude";
+        task.createdAt = task.updatedAt = t;
+        QVERIFY(tx.value()->insertSession(s).ok());
+        QVERIFY(tx.value()->insertTask(task).ok());
+        QVERIFY(tx.value()->commit().ok());
+    }
+    ws::IntentInput in;
+    in.task = task.id;
+    in.requestDigest = std::string(64, 'a');
+    in.providerAttempt = attempt;
+    auto intent = ws::RequestJournal(store).recordIntent(in);
+    QVERIFY(intent.ok());
+    ws::Usage usage;
+    usage.known = true;
+    usage.inputTokens = 80;
+    usage.outputTokens = 30;
+    usage.costMicros = 40;
+    auto tx = store.write();
+    QVERIFY(tx.ok());
+    QVERIFY(tx.value()->transitionAttempt(intent->attempt, ws::DispatchState::Intent, ws::DispatchState::Dispatched, ws::Usage{}, std::nullopt, t).ok());
+    QVERIFY(tx.value()->transitionAttempt(intent->attempt, ws::DispatchState::Dispatched, ws::DispatchState::Completed, usage, std::nullopt, t).ok());
+    auto entry = tx.value()->journalEntry(intent->attempt);
+    QVERIFY(entry.ok() && entry.value());
+    auto sent = *entry.value();
+    sent.dispatchedAt = t;
+    QVERIFY(tx.value()->updateJournalEntry(sent).ok());
+    QVERIFY(tx.value()->commit().ok());
+}
 }  // namespace
 
 // MG-4558 US1: two studio periods of one song folder each hold an attempt dispatched without a result (the studio
 // stopped). Reopening marks them uncertain; the status's full text, tooltip and accessible description name 2, the
-// compact text is the state only; reopening again names 2 again; the settle action without proof holds both and the
-// count read again stays 2; another folder without such attempts shows today's text. No provider is set: nothing is sent, and no attempt is added.
+// compact text is the state only; reopening again names 2 again; the settle action holds the attempt without proof (the
+// count stays 2) and settles the one whose answer has a stored receipt (the count goes to 1, also after the next open);
+// another folder without such attempts shows today's text. No provider is set: nothing is sent, and no attempt is added.
 void TestConnectionStatusIndicator::uncertainCountShown() {
     QTemporaryDir dir;
     const QString song = dir.filePath("song");
-    const QString two = QString::fromStdString(uncertainRequestsNote(2));
+    const QString two = QString::fromStdString(uncertainRequestsNote(2)), one = QString::fromStdString(uncertainRequestsNote(1));
     {
         mg::gui::MainWindow w(windowOptions(dir));
         QVERIFY(w.document()->attachWorkspace(song, QStringLiteral("Uncertain requests")).ok());
@@ -194,6 +244,9 @@ void TestConnectionStatusIndicator::uncertainCountShown() {
             QVERIFY(ledger.openSession(label, limits).ok());
             auto a = ledger.reserve(reservation(label));
             QVERIFY(a.ok());
+            // the journal links only a fresh reservation (RequestJournal::recordIntent), so the receipt is kept first
+            if (QByteArray(label) == kProved) keepAnswerReceipt(*w.document(), *store.value(), a.value().id);
+            if (QTest::currentTestFailed()) return;
             QVERIFY(ledger.markDispatched(a.value().id).ok());
         }
     }  // the studio stops with both requests dispatched and no result
@@ -210,20 +263,34 @@ void TestConnectionStatusIndicator::uncertainCountShown() {
         const auto attempts = attemptsOf(*w.document());
         QCOMPARE(int(attempts.size()), 2);  // FR-005: nothing resent, no attempt added
         for (const auto& a : attempts) QVERIFY(a.state == ws::AttemptState::Uncertain);
-        if (opening == 2) {  // the person's settle action (MG-2725 verify, as `studio provider verify` runs it): without stored
-            // proof both attempts are held, the count is read again and stays 2, and nothing is sent. A settle that lowers the count
-            // needs request-journal proof that this fixture does not have (open item in converge.md).
+        if (opening == 2) {  // the person's settle action (MG-2725 verify, as `studio provider verify` runs it), nothing sent
             auto store = w.document()->workerStoreFactory()();
             QVERIFY(store.ok() && store.value());
             ws::ProviderBudgetLedger ledger(*store.value());
-            auto rep = ledger.verifyUncertain("studio 2026-12-24T10:00:00Z", ws::Actor{});
-            QVERIFY(rep.ok() && rep.value().sent == 0 && rep.value().held.size() == 1);
             auto* wiring = w.findChild<mg::gui::AiConnectionWiring*>("aiConnectionWiring");
             QVERIFY(wiring);
+            // without stored proof the attempt is held: the count read again stays 2
+            auto rep = ledger.verifyUncertain("studio 2026-12-24T10:00:00Z", ws::Actor{});
+            QVERIFY(rep.ok() && rep.value().sent == 0 && rep.value().held.size() == 1);
             wiring->refreshUncertainCount();
             QCOMPARE(ind->text(), QString("AI: offline") + two);
+            // US1/AC3: with the stored receipt the attempt is settled, and the count read again is 1
+            rep = ledger.verifyUncertain(kProved, ws::Actor{});
+            QVERIFY(rep.ok() && rep.value().sent == 0 && rep.value().held.empty() && rep.value().reconciledCompleted.size() == 1);
+            wiring->refreshUncertainCount();
+            QCOMPARE(ind->text(), QString("AI: offline") + one);
+            QCOMPARE(ind->toolTip(), ind->text());
+            QCOMPARE(ind->accessibleDescription(), ind->text());
             QCOMPARE(int(attemptsOf(*w.document()).size()), 2);
         }
+    }
+    {  // opened once more: the settled attempt is not counted again
+        mg::gui::MainWindow w(windowOptions(dir));
+        QVERIFY(w.document()->attachWorkspace(song, QStringLiteral("Uncertain requests")).ok());
+        auto* ind = w.statusBar()->findChild<ConnectionStatusIndicator*>("aiConnectionStatus");
+        QVERIFY(ind);
+        QCOMPARE(ind->text(), QString("AI: offline") + one);
+        QCOMPARE(int(attemptsOf(*w.document()).size()), 2);
     }
     {  // FR-002: another song folder without uncertain attempts (a window holds one folder): today's text
         mg::gui::MainWindow w(windowOptions(dir));

@@ -21,3 +21,5 @@
 - [x] CHK007 Is it stated that recorded replies are not normalised again on replay? [Replay, Spec FR-003, US2 scenario 3] - met by FR-003 and US2 scenario 3.
 - [x] CHK008 Are tests limited to scripted replies that never count as real models? [Safety, Spec FR-006] - met by FR-006 (renumbered in the analyze fixes).
 - [x] CHK009 Is the meaning of "its own failure type" fixed? [Clarity, Spec Assumptions] - met by Assumptions (own stable code, kind MalformedResponse).
+
+Reopened 2026-12-31: the specification changed. To be judged again by a reader.

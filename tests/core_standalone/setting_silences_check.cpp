@@ -7,7 +7,7 @@
 //            muted (no note of any track moves); a plan without a silenced cell has the diagnostics of the same plan
 //            compiled without this check
 //   rest     US3: MUTE, not in SECTIONS, rested by ARRANGE ENERGY, a THEME cell, an engine that writes nothing under a
-//            DENSITY above 0: no note; DENSITY 0 is named whatever the engine writes (FR-002), on both surfaces alike
+//            DENSITY above 0, a section where a PATCH adds a note to the track: no note; DENSITY 0 is named whatever the engine writes (FR-002), on both surfaces alike
 //   planted  the planted fault (today's silence: the notes filtered out) fails the named checks
 #include "mg_test_main.h"
 
@@ -113,6 +113,8 @@ void namedCells(const Filter& f) {
     const auto en = named(e.diags);
     check(en.size() == 1 && en[0]->message.rfind("track PAD in section A: ARRANGE ENERGY 0.45 leaves it without notes (the engine wrote ", 0) == 0,
           "compile names the pad thinned by ARRANGE ENERGY: " + (en.empty() ? std::string("nothing") : en[0]->message));
+    check(en.size() == 1 && en[0]->hint == "give the section ENERGY 0.5 or more, or MUTE the track in this section if it is meant to rest",
+          "the ENERGY case names ENERGY as the way out, not DENSITY: " + (en.empty() ? std::string("nothing") : en[0]->hint));
     check(named(validated(kEnergyThin, f)).empty(), "validate runs no engine, so it does not name the ENERGY case");
     // A DENSITY above 0 that keeps no note: 0.01 of the bass's notes in a section (fewer than 100) is none.
     const std::string small = kHead + "TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER A1..A2; DENSITY 0.01 }\n" + kLead;
@@ -167,6 +169,20 @@ void rest() {
         const auto cn = named(c.diags), vn = named(validated(text));
         check(cn.size() == want && vn.size() == want, what + ": " + std::to_string(cn.size()) + " named, want " + std::to_string(want));
         for (const auto* d : cn) check(d->message.find("section CHORUS") != std::string::npos, what + ": only the chorus is named");
+    }
+    // A PATCH that adds a note to the track in the verse: that part isn't silent, so only the chorus is named. DENSITY 0 on both
+    // surfaces, DENSITY 0.01 by compile (validate runs no engine).
+    for (const std::string density : {"0", "0.01"}) {
+        const std::string text = kHead + "TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER A1..A2; DENSITY " + density + " }\n" + kLead +
+                                 "PATCH TRACK BASS BAR 1 { NOTE A1 AT BAR 1 LENGTH 1/4 }\n";
+        const auto c = compileText(text);
+        const Diags v = validated(text);
+        const Track* bass = c.song ? trackOf(*c.song, "BASS") : nullptr;
+        check(bass && bass->notes.size() == 1, "DENSITY " + density + " with a PATCH note: the bass has that one note (fixture)");
+        const auto cn = named(c.diags), vn = named(v);
+        check(cn.size() == 1 && cn[0]->message.find("section CHORUS") != std::string::npos,
+              "DENSITY " + density + " with a PATCH note in the verse: compile names " + std::to_string(cn.size()) + " cells, want the chorus only");
+        check(vn.size() == (density == "0" ? 1u : 0u), "DENSITY " + density + " with a PATCH note: validate names " + std::to_string(vn.size()) + " cells");
     }
     // An engine that writes nothing in a section is not silenced by its setting: no note whatever DENSITY says.
     // call_response needs room for a call and its answer: in a section of one bar it writes no note.

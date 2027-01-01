@@ -17,6 +17,7 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <map>
 #include <vector>
 
 #include "midigenesis/ai/toolloop.h"
@@ -44,6 +45,7 @@ using RegistryToolResolver = std::function<std::optional<ai::ClientTool>(const R
 struct RoleToolPolicy {
     bool enabled = true;
     std::set<std::string> disabledRoles;
+    std::map<std::string, int> inputMultiples;    // MG-1375: role id -> ProviderBudget::maxLoopInputMultiple (roleInputMultiples)
     int maxTurnsPerRole = kDefaultRoleToolTurns;  // clamped to 2..8
     // MG-1953: a per-run setting (clamped to 1..8); a turn with more calls is refused with tool.too_many_calls and the
     // role record names the setting when it is not the default 8.
@@ -76,6 +78,9 @@ public:
     ai::ToolLoopResult run(ai::ModelProvider& provider, const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& tools,
                            const ai::ToolLoopOptions& opts);
     bool cancelled() const;
+    // MG-4315: whether the provider that gets the answers shares track names (ModelProvider::sharesTrackNames). Set before
+    // clientTools(); not set: the names are withheld.
+    void setTrackNamesShared(bool shared) { namesShared_ = shared; }
     // Extra cancellation source (e.g. the coordinator's cancel), checked before every turn.
     void setCancelCheck(std::function<bool()> f) { cancelCheck_ = std::move(f); }
     // MG-4749: asked before each turn that is sent, before it is recorded (it may wait); false ends the loop unsent.
@@ -108,6 +113,7 @@ private:
     int replayedTurns_ = 0;
     std::optional<ai::AnsweredBy> answeredBy_;  // MG-4765: of the answer whose tools run now
     int toolCalls_ = 0;
+    bool namesShared_ = false;  // MG-4315
     std::function<bool()> cancelCheck_;
     std::function<bool()> mayTakeTurn_;
 };

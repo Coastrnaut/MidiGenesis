@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <set>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/time.h"
 #include "midigenesis/generators/pipeline.h"
@@ -96,6 +97,11 @@ Result<SelectionProposal> proposeSelectionRegeneration(const Composition& base, 
     spec.startBar = tm.tickToBar(a).bar;
     const auto eb = tm.tickToBar(b);
     spec.endBar = eb.bar + (eb.tickInBar > 0 ? 1 : 0);
+    const OwnedBars bars = ownedBars(base, a, b);  // MG-5404
+    // The selection ends inside a bar and holds the early first note of the bar after it: the engine writes that bar too, else it keeps this note.
+    const OwnedBars read = ownedBars(base, tm.barToTick(spec.startBar), tm.barToTick(spec.endBar));
+    const auto& own = findTrack(base, track)->notes;
+    if (std::any_of(own.begin(), own.end(), [&](const Note& n) { return bars.contains(n) && read.earlyForNext(n); })) ++spec.endBar;
     spec.seed = seed;
     spec.guardPadBass = guardPadBass;  // MG-1544
     Composition work = base;  // the engine reads and writes whole bars, on this copy only
@@ -107,10 +113,11 @@ Result<SelectionProposal> proposeSelectionRegeneration(const Composition& base, 
     // Kept: every note of the song outside the selection, and inside it every note the engine kept (protected ones).
     std::vector<Note> retained, fresh;
     for (const auto& n : bt->notes)
-        if (n.start < a || n.start >= b || hasNote(wt->notes, n)) retained.push_back(n);
-    // Taken from the copy: only new notes that start inside the selection.
+        if (!bars.contains(n) || hasNote(wt->notes, n)) retained.push_back(n);
+    // Taken from the copy: only new notes that belong to the selection.
     for (const auto& n : wt->notes)
-        if (n.start >= a && n.start < b && !hasNote(bt->notes, n)) fresh.push_back(n);
+        if (bars.contains(n) && !hasNote(bt->notes, n)) fresh.push_back(n);
+    fitBesideKept(fresh, retained, bars);
     sortByOnset(fresh);
     RegenReport counts;
     std::vector<Note> notes = retained;

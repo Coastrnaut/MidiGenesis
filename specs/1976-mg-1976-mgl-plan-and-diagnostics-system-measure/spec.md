@@ -96,6 +96,7 @@ This feature closes both, without changing which plans are valid and without new
 - **SC-001**: On the two planted plans, the lint reports exactly one finding each, with the right cause.
 - **SC-002**: On the version corpus and MGL fixtures, lint error counts with and without the feature are equal.
 - **SC-003**: The planted fault "the cause is not computed (all 'other')" fails the test.
+  Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.
 
 ## Assumptions
 

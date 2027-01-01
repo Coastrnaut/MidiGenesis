@@ -156,6 +156,7 @@ public:
     mg::Status whole() override { return in_->whole(); }
     mg::Result<std::optional<RevisionRecord>> revision(const RevisionId& id) override { return in_->revision(id); }
     mg::Result<std::optional<CheckpointRecord>> latestCheckpoint(const BranchId& b) override { return in_->latestCheckpoint(b); }
+    mg::Result<std::vector<CheckpointRecord>> draftCheckpoints(const BranchId& b, std::size_t limit) override { return in_->draftCheckpoints(b, limit); }
     mg::Result<std::uint64_t> maxSequence() override { return in_->maxSequence(); }
     mg::Result<std::vector<EventRecord>> events(std::size_t limit) override { return in_->events(limit); }
     const BlobStore& blobs() override { return in_->blobs(); }

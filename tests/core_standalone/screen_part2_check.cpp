@@ -13,7 +13,7 @@
 //                everywhere with no conflict; the same notes with a changed rhythm are a conflict (top-line screen and the
 //                guard's 16-note run on the no-match side, the contour representation on the match side); unrelated music
 //                has no match; an exact copy of an 8-note reference leaves the guard's run unknown, on neither side.
-//   terms        AC-3: the studio command's summary and report, the score.screen description and the bundle's
+//   terms        AC-3: the studio command's summary and report, the score.screen description and report, and the bundle's
 //                originality_screen.json carry the statement and detector (reports) or say near-literal and not a
 //                judgement (descriptions), and none uses a claiming word; the studio page (originality_panel.cpp, read
 //                as source text from the third argument) shows the report's statement and uses no claiming word.
@@ -33,10 +33,11 @@
 
 #include "midigenesis/analysis/detector_comparison.h"
 #include "midigenesis/analysis/originality_error_rates.h"
-#include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/mcp/tool_registry.h"
+#include "../support/mcp_workspace_fixture.h"
 #include "studio_core.h"
 
 #define CHECK(x)                                                                         \
@@ -392,6 +393,8 @@ std::string readAll(const fs::path& p) {
     return s.str();
 }
 
+fs::path gSource;  // the source tree (third argument), for the studio page's text and the assistant's song
+
 int collectSurfaces(const fs::path& dir, std::vector<Surface>& out) {
     fs::create_directories(dir);
     CHECK(saveSong(dir / "song.mgproj") && saveReference(dir / "phrase.mgproj"));
@@ -424,15 +427,24 @@ int collectSurfaces(const fs::path& dir, std::vector<Surface>& out) {
         if (f.path().filename() == "originality_screen.json") file = readAll(f.path());
     CHECK(!file.empty());
     out.push_back({"bundle originality_screen.json", file, true});
+    // The report that the assistant tool gives.
+    mgtest::McpWorkspaceFixture tool({{"song.mgl", readAll(gSource / "tests/fixtures/r6_screen/song.mgl")}});
+    const auto opened = tool.open("song.mgl");
+    Json notes = Json::array();
+    for (int i = 0; i < 8; ++i)
+        notes.push(mgtest::args({{"pitch", Json(60 + i)}, {"start", Json(i * 480)}, {"duration", Json(480)}}));
+    const auto answer = tool.call("score.screen",
+                                  mgtest::args({{"session_id", Json(opened.session)}, {"project_id", Json(opened.project)},
+                                                {"references", Json(JsonArray{mgtest::args({{"label", Json("scale")}, {"provenance", Json("original")}, {"notes", notes}})})}}));
+    CHECK(!answer.isError && answer.structured["screen"].isObject());
+    out.push_back({"score.screen report", answer.structured["screen"].dump(), true});
     return 0;
 }
-
-fs::path gSource;  // the source tree (third argument), for the studio page's text
 
 int termsMode(const fs::path& dir) {
     std::vector<Surface> surfaces;
     if (collectSurfaces(dir, surfaces) != 0) return 1;
-    CHECK(surfaces.size() == 4);
+    CHECK(surfaces.size() == 5);
     // The studio page (src/gui/originality_panel.cpp, read as text: no Qt linked) shows the report's statement and uses
     // no claiming word.
     const std::string panel = readAll(gSource / "src/gui/originality_panel.cpp");

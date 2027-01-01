@@ -48,7 +48,7 @@ batch gate's `gate.lock` is gone; then one build of own targets through the toke
 ## Phase 7: Polish
 
 - [X] T014 Register `album_planned_check` in mg_core_tests (sources tests/cli/studio/album_planned, link mg_studio_cli mg_core) and four tests cli.studio.album_planned_{cases,old_album,help,together} with the fixture dir, in tests/core/CMakeLists.txt
-- [ ] T015 After gate.lock is gone: one build `--target mg_core_tests mg_studio_cli` through the build token (-j 5), regenerate the catalog pages (`mg_core_tests r6_studio_catalog_check docs tests/resources/generated/reference/cli/command-catalog.md --write` and `cli_reference .../cli-reference.md --write`; the add-track and stage output schemas and the stage help changed), then `ctest -R "album|catalog"` through the test pool; record results in specs/4154-mg-4154-album-keeps-planned-values/quickstart.md
+- [X] T015 (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-c.md, sha256 5179fc3407; gate 38, run 20261231T112840Z, no. 63, 825 to 828, 3330, 4408, 4409 and 4490 Passed) After gate.lock is gone: one build `--target mg_core_tests mg_studio_cli` through the build token (-j 5), regenerate the catalog pages (`mg_core_tests r6_studio_catalog_check docs tests/resources/generated/reference/cli/command-catalog.md --write` and `cli_reference .../cli-reference.md --write`; the add-track and stage output schemas and the stage help changed), then `ctest -R "album|catalog"` through the test pool; record results in specs/4154-mg-4154-album-keeps-planned-values/quickstart.md
 
 ## Dependencies
 

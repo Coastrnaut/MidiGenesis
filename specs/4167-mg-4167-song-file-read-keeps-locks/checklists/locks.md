@@ -10,7 +10,7 @@ the requirement text meets the item, not that code exists.
 
 ## Requirement Completeness
 
-- [x] CHK001 - Is every place that opens a song database with plain file functions listed, each with the reason the program cannot have it open then? [Completeness, Spec §Inventory, FR-007]
+- [ ] CHK001 - Is every place that opens a song database with plain file functions listed, each with the reason the program cannot have it open then? [Completeness, Spec §Inventory, FR-007] (opened again 2026-12-31: `readsAsNoSong`, src/workspace_qt/project_lock.cpp:415, copies the song file and its journal and isn't listed; it came with MG-4856 after this review)
 - [x] CHK002 - Is the requirement for a successful read-only open (no plain open of the song file at all) stated, not only the fallback path? [Completeness, Spec §FR-001] (added in this review)
 - [x] CHK003 - Are the cases in which the close compaction removes nothing (journal file present, exclusive lock refused) specified? [Completeness, Spec §FR-006] (busy case added in this review)
 - [x] CHK004 - Is Windows output identity stated as a requirement rather than only an assumption? [Completeness, Spec §FR-010] (added in this review)
@@ -21,18 +21,18 @@ the requirement text meets the item, not that code exists.
 - [x] CHK006 - Is "this program has the song open" defined: which connections count, threads, and the immutable open excluded? [Clarity, Spec §FR-002, Clarifications]
 - [x] CHK007 - Is the identity of "the same song" defined for relative, linked and differently cased paths? [Clarity, Spec §Edge Cases, Assumptions]
 - [x] CHK008 - Is the result of a refused fallback stated (which error the person gets)? [Clarity, Spec §FR-002, US2 scenario 2]
-- [x] CHK009 - Is the planted fault described exactly (which order it restores)? [Clarity, Spec §US1 scenario 3, SC-003]
+- [ ] CHK009 - Is the planted fault described exactly (which order it restores)? [Clarity, Spec §US1 scenario 3, SC-003] (open again 2026-12-31: the macOS rule changed, either answer to the planted order passes there)
 - [x] CHK010 - Does the source check name exactly which places may read a database file's first bytes, and over which folder? [Clarity, Spec §FR-007] (the signature in one guarded place, the copy check named, src/; fixed in this review and once more while implementing, when the backup check turned out to read the header bytes without the signature)
 
 ## Requirement Consistency
 
 - [x] CHK011 - Do FR-001/FR-002 agree with the MG-2784 fallback contract (re-checks, file stamp) kept by FR-005? [Consistency, Spec §FR-005, contracts/song-locks.md]
-- [x] CHK012 - Are the platform rules for each check (lock check POSIX, lost save Linux, Windows skip) the same in spec, plan, contract and quickstart? [Consistency, Spec §US1, FR-008] (gate 4c review 2026-12-25: still open: spec, plan and contract agree (Linux catches the planted order, macOS holds the lock in both orders, Windows skips), but quickstart.md:10 says the planted order must see the lock gone on POSIX, which contradicts the macOS rule)
+- [ ] CHK012 - Are the platform rules for each check (lock check POSIX, lost save Linux, Windows skip) the same in spec, plan, contract and quickstart? [Consistency, Spec §US1, FR-008] (gate 4c review 2026-12-25: still open: spec, plan and contract agree (Linux catches the planted order, macOS holds the lock in both orders, Windows skips), but quickstart.md:10 says the planted order must see the lock gone on POSIX, which contradicts the macOS rule) (open again 2026-12-31: the macOS rule changed, either answer to the planted order passes there)
 - [x] CHK013 - Does the Inventory's close-compaction row agree with FR-006 and Clarification 3? [Consistency, Spec §Inventory #8]
 
 ## Acceptance Criteria Quality
 
-- [x] CHK014 - Are the lock and save outcomes counted (1 of 1, 2 of 2) and tied to a check from another program? [Measurability, Spec §SC-001, SC-002]
+- [ ] CHK014 - Are the lock and save outcomes counted (1 of 1, 2 of 2) and tied to a check from another program? [Measurability, Spec §SC-001, SC-002] (open again 2026-12-31: the macOS rule changed, either answer to the planted order passes there)
 - [x] CHK015 - Is it stated which runs prove the Linux and macOS outcomes (the local Windows build proves only no change)? [Measurability, Spec §Assumptions, SC-005]
 
 ## Scenario and Edge Case Coverage

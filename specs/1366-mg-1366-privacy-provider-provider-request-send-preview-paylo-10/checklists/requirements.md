@@ -6,7 +6,7 @@
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs) - names behaviours and stable codes (product-facing diagnostics), not functions.
+- [ ] No implementation details (languages, frameworks, APIs) - names behaviours and stable codes (product-facing diagnostics), not functions.
 - [x] Focused on user value and business needs - the person never sees an empty or half answer as an answer.
 - [x] Written for non-technical stakeholders - plain stories.
 - [x] All mandatory sections completed - present.
@@ -24,11 +24,13 @@
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria - FR to scenario mapping.
+- [ ] All functional requirements have clear acceptance criteria - FR to scenario mapping.
 - [x] User scenarios cover primary flows - empty, cut-off, reference.
 - [x] Feature meets measurable outcomes defined in Success Criteria - yes.
-- [x] No implementation details leak into specification - "one response normaliser" is the behaviour location, named without code.
+- [ ] No implementation details leak into specification - "one response normaliser" is the behaviour location, named without code.
 
 ## Notes
 
 - Each item judged against the section named after it.
+
+Reopened 2026-12-31: the specification changed. To be judged again by a reader.

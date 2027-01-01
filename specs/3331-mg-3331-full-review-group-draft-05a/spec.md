@@ -53,11 +53,31 @@ The draft's own rows map as follows:
 Answered with documented, reversible defaults (autonomous spec-ahead run).
 
 - Q: Which seed is used when none is given? → A: the same default that `studio plan diff` uses, and the reply states it.
-- Q: Which status wins when several reasons apply to one track? → A: the order is `inactive`, then `overridden`, then `rounded`,
-  then `changed` or `unchanged_at_seed`. A track gets exactly one status.
 - Q: How are velocity and density measured for a bar? → A: velocity is the mean velocity of the track's notes that start in
-  that bar, and null when there are none. Density is the number of notes that start in the bar divided by its beats in the
-  bar's metre.
+  that bar, and null when there are none. Density is the number of notes that start in the bar per quarter note.
+
+### Session 2026-12-25 (research's sentences, taken over 2026-12-31; they replace what this spec said before)
+
+1. "Plan DENSITY (0 to 1, share of notes kept) is never matched with the engine parameter `density` (1 to 4 notes per beat)."
+2. "Each track has a result (`changed` or `same`) and, apart from it, its causes. A cause is never given instead of a change;
+   `overridden` may stand beside `changed`."
+3. "If setting the control changes no line of the plan at A or at B, or the named section doesn't exist, the command is refused
+   with a usage error that says so. It never reports `same`."
+4. "Each bar gives added, removed, length_changed and velocity_changed as separate counts of notes, and the mean velocity change
+   of the paired notes only (null when there are none)."
+5. "Density is the number of notes starting in the bar per quarter note, and the field name says so."
+
+Read for the program:
+
+- A note is paired with the other song's note of the same start and pitch. A pair counts as length_changed when its two lengths differ,
+  as velocity_changed when its velocities differ, and as articulation_changed when the articulation written on the note (normal, staccato,
+  legato, accent, tenuto or marcato) differs; one pair can count in all three. A note at another start or pitch is one removed and one added.
+- "Changes no line": the two plans have the same text. A value that the plan already holds at A is no reason to refuse.
+- `studio plan set` sets swing only on the test part of its `--probe`, and velocity only on drum parts. So swing without
+  `--probe`, and velocity on a plan without a drum part, are refused by sentence 3; `--probe` is offered here too.
+- `--section` with density, velocity or swing is refused: `studio plan set` does not read the section for them, and the report
+  would name a section that was not used.
+- Beside `changed` only `overridden` is given. The other causes say why nothing changed.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -73,8 +93,9 @@ removed, how the velocity moved and how the density changed.
 **Acceptance Scenarios**:
 
 1. **Given** the fixture plan, **When** the musician compares energy 0.1 with 0.4 at seed 7, **Then** each track that changed
-   lists, per bar, the notes added, the notes removed, the mean velocity before and after, and the notes per beat before and
-   after. The track's status is `changed`.
+   lists, per bar, the notes added, removed, with another length and with another velocity, the mean velocity change of the
+   paired notes, the mean velocity before and after, and the notes per quarter note before and after. The track's result is
+   `changed`.
 2. **Given** a track whose engine raises velocity with energy but adds no notes (a section-energy velocity ramp, MG-894),
    **When** energy is compared, **Then** that track shows 0 notes added and 0 removed, and a positive velocity change. The two
    are never folded into one "changed" number.
@@ -85,7 +106,7 @@ removed, how the velocity moved and how the density changed.
 
 ### User Story 2 - Learn why nothing changed (Priority: P1)
 
-When a track does not change, the musician sees the reason. Each reason is a different status.
+When a track does not change, the musician sees the cause. Each cause has its own name and stands apart from the result.
 
 **Why this priority**: an inactive control must not look like a small musical change, or like a control that the plan
 overrides.
@@ -95,18 +116,26 @@ overrides.
 **Acceptance Scenarios**:
 
 1. **Given** a track whose engine has no parameter of that name (swing on an engine without swing), **When** swing is
-   compared, **Then** the track's status is `inactive`, with the engine's id. Its changes are not reported as a small change.
-2. **Given** a track whose IN block sets the same engine parameter explicitly (for example `PARAM energy 0.5`), **When** the
-   section energy is compared at 0 and at 1, **Then** the status is `overridden`. It names the override (section, track,
-   parameter and value) and is distinct from `inactive`. The notes are listed per role, so the overridden track is visibly
-   unchanged while other tracks move.
+   compared (with `--probe`, so that the plan holds a swing), **Then** the track's result is `same` and its cause `inactive`, with
+   the engine's id. No change of 0 is listed for it.
+2. **Given** a track whose IN block for the chorus writes `PARAM energy = 0.5`, **When** the section energy is compared at 0 and at 1,
+   **Then** its cause is `overridden`, with the section (chorus), the value (0.5) and the source (`in_block`; `track` when the track
+   itself writes it). Its result is `changed`: section energy also scales the velocity of every engine's notes (MG-894). In the chorus
+   its notes change in velocity only, with none added or removed.
+   **Given** a track that writes its own DENSITY for every section it plays in, **When** the plan's DENSITY is compared, **Then** its
+   result is `same` and its cause `overridden`.
 3. **Given** any compared track, **When** the report is shown, **Then** it gives, for both values, the requested value and the
-   effective value that the track's cells hold in the edited sections (section energy start and end, density, or the explicit
-   parameter). Where they differ, it names the step (`override`, `ramp` or `truncated`). The status is `rounded` only when an
-   engine whose parameter of that name is whole-number or truncated makes both values effectively equal. None of today's
-   engines takes the five plan-set controls as whole numbers, so this case is checked with a planted engine description.
+   effective value, that is, the value that holds for the track in each edited section. Where the two differ, it names the step:
+   `override` (the track or its IN block writes its own value), `clamped` (the engine limits the value to its range) or `truncated`
+   (the engine cuts it to a whole number). The cause is `rounded` only when such a limit or cut makes both requested values the same
+   effective value. None of today's engines takes one of the five controls as a whole number, so this case is checked with a planted
+   engine description.
 4. **Given** a track whose engine reads the control, but whose notes are identical at this seed, **When** compared, **Then**
-   the status is `unchanged_at_seed`. It differs from `inactive`, because the engine did read the value.
+   the result is `same` and the cause `unchanged_at_seed`. It differs from `inactive`, because the engine did read the value.
+5. **Given** a plan in which the control changes no line, or a section that the plan does not have, **When** compared, **Then**
+   the command is refused with a usage error that says so, and reports no track.
+6. **Given** a track that writes the engine parameter `density` (1 to 4 notes per beat), **When** the plan's DENSITY (0 to 1) is
+   compared, **Then** the parameter is no override, and the effective values are the two DENSITY values.
 
 ---
 
@@ -130,7 +159,8 @@ A value the plan cannot hold, or a plan that does not compile, gives an explicit
 ### Edge Cases
 
 - A bar that is empty at both values is reported as `no_notes`, distinct from soft notes and from no change.
-- A track that exists at only one of the two values (the swing probe track): listed as added or removed.
+- A track that exists in only one of the two songs: `changed`, with `present` `only_a` or `only_b`. The test part of `--probe` is in
+  both songs.
 - A song with no head yet (`--input` only): the plan is compiled on its own, as `studio plan diff` does.
 - Stored projects replay unchanged: the command writes nothing and does not change the head.
 - Locked tracks or regions are only read here. No song kind changes, so the MG-3928 lock note does not apply.
@@ -139,53 +169,60 @@ A value the plan cannot hold, or a plan that does not compile, gives an explicit
 
 ### Functional Requirements
 
-- **FR-001**: `studio plan response --mgl PLAN --param P --from A --to B [--section S] [--seed N]` MUST compile the plan twice
+- **FR-001**: `studio plan response --mgl PLAN --param P --from A --to B [--section S] [--probe] [--seed N] [--input SONG | --project P
+  --branch B] [--json]` MUST compile the plan twice
   at the same seed: once with the control at A and once at B. It changes the plan exactly as `studio plan set` does. P is one of
   density, energy, tension, velocity or swing.
-- **FR-002**: For each track, the reply MUST give its name, its role, its engine and exactly one status (in the order of
-  precedence of the Clarifications). The status is one of:
-  - `changed`;
-  - `inactive`: the engine has no such parameter and the track's notes are identical. A change without such a parameter
-    (for example through the section velocity ramp) is `changed`;
-  - `overridden`: the track or its IN block sets the same parameter explicitly, and the notes are identical. The override is
-    named;
-  - `rounded` (both values have the same effective value after a whole-number or truncated engine parameter);
-  - `unchanged_at_seed`;
-  - `added` or `removed` (the track exists at only one value).
-- **FR-003**: For each changed track and each bar, the reply MUST give notes added, notes removed, mean velocity at A and at B,
-  notes per beat at A and at B, articulation changes, and the notes at velocity 1 or 127 (`at_limit`). Each is a separate field. Byte or hash equality alone is never a
-  status.
+- **FR-002**: For each track, the reply MUST give its name, its role, its engine, a result (`changed` or `same`) and, apart from
+  it, its causes, each with its sections. A cause MUST NOT stand in place of a change. The causes are:
+  - `overridden`: the track or its IN block writes the control itself, and that value stays while the control moves. The value
+    and the source (`track` or `in_block`) are named. It MAY stand beside `changed`;
+  - `inactive`: the engine has no such parameter. Given only when the result is `same`, like the three below;
+  - `not_set`: the control is not written on this track (for example DENSITY on a track of written notes);
+  - `rounded`: both values become one value for this engine;
+  - `unchanged_at_seed`: the engine read the value and the notes are the same.
+
+  `present` says whether the track is in both songs, `only_a` or `only_b`; a track in one song is `changed`. The plan's DENSITY
+  MUST NOT be matched with the engine parameter `density`.
+- **FR-003**: For each changed track and each bar, the reply MUST give, as separate fields: the counts of notes added, removed,
+  length_changed, velocity_changed and articulation_changed; the mean velocity change of the paired notes only (null without a
+  pair); the mean velocity at A and at B; `notes_per_quarter_a` and `notes_per_quarter_b` (notes starting in the bar per quarter
+  note); and the notes at velocity 1 or 127 at A and at B. A track whose controllers differ is `changed` and says so. Byte or hash
+  equality alone is never a result.
 - **FR-004**: With `--section`, each track's counts MUST be split into the bars inside the section and the bars outside it.
 - **FR-005**: A value outside the control's range MUST be refused before any compile. The reply names the requested value and
   the range. A compile failure at either value MUST give the report (not a track) the status `unavailable`, with the diagnostic and
-  the failing value. It exits 0, because it is a result, not a usage error.
+  the failing value. It exits 0, because it is a result, not a usage error. A control that changes no line of the plan, an unknown
+  section, and a section given with density, velocity or swing MUST be refused before any compile, and never reported as `same`.
 - **FR-006**: The reply MUST name the one control and its two values. It MUST confirm that the two plans differ only in that
-  control's lines, and that both compiled songs have the same sections and the same tracks (apart from the swing probe track).
+  control's lines, and that both compiled songs have the same sections and the same tracks: the same number of sections in the same
+  order, each with the same name, first bar and length, and every track name in both songs. There is no exception for the test part of
+  `--probe`: it is added to both plans, so it is in both songs.
 - **FR-007**: Nothing is written. There is no provider call and no spend, and the core part stays Qt-free.
 
 ### Key Entities
 
 - **Response report**: schema `mg.plan.response/1`, param, from, to, seed, section, the plan lines changed, arrangement_same,
   and tracks.
-- **Track response**: name, role, engine, status, override, requested and effective (for both values), step, and bars.
-- **Bar response**: bar, in_section, added, removed, velocity_a, velocity_b, density_a, density_b, articulation_changed, at_limit and
-  no_notes.
+- **Track response**: name, role, engine, result, present, causes, effective values with their step per section, inside and
+  outside totals, and bars.
+- **Bar response**: bar, in_section, added, removed, length_changed, velocity_changed, articulation_changed,
+  paired_velocity_change, velocity_a, velocity_b, notes_per_quarter_a, notes_per_quarter_b, at_limit_a, at_limit_b and no_notes.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 12 of 12 source-ask fixtures give the expected statuses and per-bar fields (one per AC in the table above).
-- **SC-002**: On the fixture plan, every status of FR-002 except `added` and `removed` occurs at least once. Those two occur
-  only with the swing probe track, and a planted compile covers them. No two statuses are given to the same track.
+- **SC-001**: 12 of 12 source-ask fixtures give the expected results, causes and per-bar fields (one per AC in the table above).
+- **SC-002**: Both results and every cause of FR-002 occur at least once in the test cases, on the fixture plan or with a planted
+  compile. `overridden` occurs beside `changed` and beside `same`; no other cause occurs beside `changed`.
 - **SC-003**: Running the report twice gives the same bytes. The project head and the files on disk are unchanged afterwards.
 
 ## Assumptions
 
 - Estimate: about 4 h. Proposed splits:
-  - MG-3331 (core, CLI, per-bar counts, `changed`, `inactive`, `unchanged_at_seed`, `added`/`removed`);
-  - MG-3331b (`overridden` and `rounded` attribution, which need the plan checker's parameter resolution);
+  - MG-3331 (core, CLI, per-bar counts, results and all causes; MG-3331b was not needed);
   - MG-3331c (the studio window response view, a GUI split for the studio window slot).
 - AC-11's own example is VARIATION. `studio plan set` does not edit VARIATION, so the override rule is tested with energy, and
   VARIATION is left for when plan set supports it. This is the smallest testable reading.
-- No metric registry row: notes per beat and mean velocity are counts shown in the report, not registered metrics.
-- Velocity values are those the compiled song holds. Notes at velocity 1 or 127 are counted per bar (`at_limit`), because a
+- No metric registry row: notes per quarter note and mean velocity are counts shown in the report, not registered metrics.
+- Velocity values are those the compiled song holds. Notes at velocity 1 or 127 are counted per bar, because a
   change there may have been cut off by the 1-127 range.

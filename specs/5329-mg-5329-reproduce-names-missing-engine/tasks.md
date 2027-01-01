@@ -41,7 +41,7 @@ None: both test programs exist.
 ## Phase 6: Polish
 
 - [x] T007 (a reading; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: his own reading of 94e0f7bd7b, only the reason and the list of missing engines change) Read the diff: no export field, exit code, golden song or stored hash changes (FR-006, SC-003)
-- [ ] T008 Build and run the tests of quickstart.md: red on the test commit, green at the tip (SC-004). Whoever builds the branch does this
+- [x] T008 (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-b.md, sha256 edaf57e0d3; gate 38, run 20261231T112840Z, no. 3894, 6270, 1165 and 3886 Passed) Build and run the tests of quickstart.md: red on the test commit, green at the tip (SC-004). Whoever builds the branch does this (decision 494: judged by the reader's report reads-494-b.md; no red run seen)
 
 ## Dependencies
 

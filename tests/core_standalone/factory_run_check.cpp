@@ -1923,9 +1923,9 @@ MG_TEST_MAIN(factory_run_check) {
         const std::string idText = readFile(o.runDir / kRunIdFile);
         const Json id = readJson(o.runDir / kRunIdFile);
         const std::string runId = id["run_id"].asString();
-        check(id["schema"].asString() == kRunIdSchema && runId.rfind("run-", 0) == 0 && runId.size() == 4 + 16 + 1 + 12 &&
-                  runId.substr(runId.size() - 12) == a.label.substr(0, 12) && id["created_utc"].asString().size() == 20,
-              "run-id.json: schema, run-<time>-<label prefix>, created_utc");
+        check(id["schema"].asString() == kRunIdSchema && runId.rfind("run-", 0) == 0 && runId.size() == 4 + 16 + 1 + 12 + 1 + 16 &&
+                  runId.substr(21, 13) == a.label.substr(0, 12) + "-" && runId.find_first_not_of("0123456789abcdef", 34) == std::string::npos && id["created_utc"].asString().size() == 20,
+              "run-id.json: schema, run-<time>-<label prefix>-<16 random hex digits>, created_utc");
         check(rec["run_id"].asString() == runId, "the attempt carries the run id");
         const Json& b = rec["build"];
         check(!b["version"].asString().empty() && !b["commit"].asString().empty() && b["binary_sha256"].asString() == o.programSha256 &&
@@ -3490,6 +3490,12 @@ END OF SONG
                 check(!j.resolved && j.unresolvedNote.find("repeats a bar or goes back") != std::string::npos,
                       "BAR 3 twice, held: a BARS line between the two: " + (j.resolved ? std::string("taken") : j.unresolvedNote));
             }
+            for (const char* overlay : {"SWELL 1 40 > 120 16", "CC 11 1 40 > 120 16"}) {  // MG-4208 T004, T014: a line that sets something and writes no note
+                const std::string song = bassSong("4/4", "PAT bassA BASS\n" + one + two + "BAR 3\n" + overlay + "\nBAR 3\n" + more, 3);
+                const Join j = joinContinued(pieces(song, "120 16\nBAR 3", 10, false), "funk");
+                check(!j.resolved && j.unresolvedNote.find("repeats a bar or goes back") != std::string::npos,
+                      std::string("BAR 3 twice, held: ") + overlay + " between the two: " + (j.resolved ? std::string("taken") : j.unresolvedNote));
+            }
             const std::string content = bassSong("4/4", "PAT bassA BASS\n" + one + two + "BAR 3\nBAR 3 A1\n" + more, 3);
             check(!joinContinued(pieces(content, "BAR 3\nBAR 3", 8, false), "funk").resolved, "BAR 3 twice, held: a chord on the second line");
             for (const char* d : {"industrial", "mixed", "unknown", ""})  // the lane is known in both dialects
@@ -3663,9 +3669,31 @@ END OF SONG
                       heldRec["joined"]["note"].asString().rfind("bar rule 3: a bar may be missing", 0) == 0,
                   "a song that the BAR rule holds names the version: " + heldRec["joined"].dump());
         }
+        const fs::path requestFile = run.run / "cells" / "001" / "request.txt";
+        {  // MG-4250 T032, FR-010: the bar rule leaves the request as it is: the same text and hash as with an arm that joins nothing, one send
+           // each. Wrong programs: one that tells the model of the rule when songs may be joined, one that sends again after joining.
+            Arm single = carm;
+            single.allowContinuation = false;
+            Runner plain;
+            plain.run = root / "one-reading-whole";
+            plain.planted.answer = [&](int) { return ok(base); };
+            (void)plain.go(single, pool(1), o);
+            const Json other = readJson(plain.run / "cells" / "001" / "attempt-1" / "record.json");
+            const std::string asked = readFile(requestFile);
+            check(!asked.empty() && asked == readFile(plain.run / "cells" / "001" / "request.txt"), "the request text of an arm that may join is that of one that may not");
+            check(rec["request_sha256"].asString() == sha256Hex(asked) && other["request_sha256"].asString() == sha256Hex(asked), "and its hash is the text's own");
+            check(run.planted.sends == 1 && plain.planted.sends == 1 && !fs::exists(run.run / "cells" / "001" / "attempt-2"), "one send, no second attempt");
+        }
+        const std::string askedBefore = readFile(requestFile);
+        std::error_code timeError;  // an old time shows a second write also when it writes the same bytes
+        fs::last_write_time(requestFile, fs::last_write_time(requestFile) - std::chrono::hours(48), timeError);
+        const auto writtenAt = fs::last_write_time(requestFile);
         run.planted.sends = 0;
         (void)run.go(carm, pool(1), o);
         check(run.planted.sends == 0, "and it is not sent again");
+        check(!timeError && fs::last_write_time(requestFile) == writtenAt, "a second run doesn't write the request file again");
+        check(readFile(requestFile) == askedBefore && readJson(dir / "record.json")["request_sha256"].asString() == sha256Hex(askedBefore),
+              "a second run leaves the request text and its hash");
         // MG-4250 FR-014: a song that only the program joined is named in the completion line until a person accepts it. Planted: not counted.
         const std::string whole = "completion: delivered 1 of 1 (100%); target 95% attended: met";
         check(completionLine(completion(run.run).value()) == whole + "; 1 of them was joined from several replies and not yet accepted by a person" &&

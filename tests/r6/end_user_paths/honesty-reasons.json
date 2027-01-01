@@ -3,6 +3,48 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "theory-cadence-v2-mg2710",
+      "programs": [
+        "theory_mg2710_cli.cmake"
+      ],
+      "reason": "MG-2710. A command that fails ends the script with message(FATAL_ERROR) at that call; every wrong check adds to the failure count, and a count above 0 ends it with message(FATAL_ERROR) (non-zero exit) before the OK line, which is the last line of the script."
+    },
+    {
+      "id": "studio-preview-outcomes-mg3327",
+      "programs": [
+        "preview_outcomes_cli.cmake"
+      ],
+      "reason": "MG-3327. A missing argument or a MIDI file that cannot be written ends the script with message(FATAL_ERROR); every wrong check adds to the failure count, and a count above 0 ends it with message(FATAL_ERROR) (non-zero exit) before the OK line, which is the last line of the script."
+    },
+    {
+      "id": "studio-plan-response-mg3331",
+      "programs": [
+        "plan_response_cli.cmake"
+      ],
+      "reason": "MG-3331. A missing argument ends the script with message(FATAL_ERROR); every wrong check adds to the failure count, and a count above 0 ends it with message(FATAL_ERROR) (non-zero exit) before the OK line, which is the last line of the script."
+    },
+    {
+      "id": "studio-lab-sweep-mg3362",
+      "programs": [
+        "control_sweep_cli.cmake"
+      ],
+      "reason": "MG-3362. A missing argument ends the script with message(FATAL_ERROR); every wrong check adds to the failure count, and a count above 0 ends it with message(FATAL_ERROR) (non-zero exit) before the OK line, which is the last line of the script."
+    },
+    {
+      "id": "ci-compiler-cache",
+      "programs": [
+        "ci_compiler_cache_test.cmake"
+      ],
+      "reason": "Every failed check adds its name to the list FAILS and gives a CMake error (non-zero exit); the last step prints the OK line only when FAILS is empty."
+    },
+    {
+      "id": "experiment-folder-as-plan",
+      "programs": [
+        "experiment_folder_as_plan.cmake"
+      ],
+      "reason": "A wrong exit code or an empty refusal ends the script with message(FATAL_ERROR) at that call (non-zero exit); the OK line is the last line of the script."
+    },
+    {
       "id": "analyze-no-chords-mg4739",
       "programs": [
         "analyze_no_chords_mg4739.cmake"
@@ -44,7 +86,7 @@
       "programs": [
         "docs_spec_absence.cmake"
       ],
-      "reason": "MG-1053 docs-count --require-no-specs in a disposable git repository. A git step that fails, a present spec that is not refused, a cited commit without the retired spec, a made-up commit that resolves, or a clean tree that fails ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); without git it prints SKIPPED: and is reported as skipped, never as passed."
+      "reason": "MG-1053 docs-count --require-no-specs in a disposable git repository. A git step that fails, a present spec that is not refused, a cited commit without the retired spec, a made-up commit that resolves, a citation of an unreachable commit that is not refused, or a clean tree that fails ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); without git it prints SKIPPED: and is reported as skipped, never as passed."
     },
     {
       "id": "group5-midi-export-e2e",
@@ -774,7 +816,8 @@
         "routing_dictionary.cmake",
         "style_band_pinned.cmake",
         "x8_contour_wave_census.cmake",
-        "form_review_cli.cmake"
+        "form_review_cli.cmake",
+        "open_end_cli.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
@@ -1894,6 +1937,28 @@
         "mg4856_opening_is_safe.cmake"
       ],
       "reason": "MG-4856. A program that isn't refused, a folder that changed, or a finished song that doesn't open ends the script with message(FATAL_ERROR) at that check (non-zero exit); the OK line is the last line of the script."
+    },
+    {
+      "id": "early-first-note",
+      "programs": [
+        "compose_early_first_note.cmake",
+        "patch_keeps_next_bar.cmake"
+      ],
+      "reason": "MG-5403, MG-5404. A program that fails, or a first note that is gone, cut or in the wrong place, ends the script with message(FATAL_ERROR) at that check (non-zero exit); the OK line is the last line of the script."
+    },
+    {
+      "id": "rename-warning-mg5373",
+      "programs": [
+        "mg5373_rename_warning.cmake"
+      ],
+      "reason": "MG-5373. A wrong exit code, or a warning that is missing, too much or without a name, ends the script with message(FATAL_ERROR) at that check (non-zero exit); the OK line is the last line of the script."
+    },
+    {
+      "id": "studio-harmony-report",
+      "programs": [
+        "studio_harmony_report.cmake"
+      ],
+      "reason": "MG-2303. Each wrong value of the report and a changed song file is printed and counted, and one or more of them ends the script with message(FATAL_ERROR) and the number (non-zero exit) before the OK line, which is the last line of the script."
     }
   ]
 }

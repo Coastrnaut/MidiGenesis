@@ -159,6 +159,23 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
     for (auto* b : {keep_, previewButton_, accept_, reject_, restore_, export_, refresh_}) buttons->addWidget(b);
     buttons->addStretch(1);
     root->addLayout(buttons);
+    // MG-3359: parts of several candidates (the verse of one, the chorus of another) previewed and accepted together.
+    auto* combine = new QHBoxLayout();
+    addPart_ = new QPushButton(tr("Add part to combination"), this);
+    addPart_->setObjectName("candidateDecisionsAddPart");
+    addPart_->setAccessibleName(tr("Add the chosen tracks and bars of this candidate to the combination; nothing is saved"));
+    previewCombined_ = new QPushButton(tr("Preview combined"), this);
+    previewCombined_->setObjectName("candidateDecisionsPreviewCombined");
+    previewCombined_->setAccessibleName(tr("Preview the result of all parts together; nothing is saved"));
+    acceptCombined_ = new QPushButton(tr("Accept combined"), this);
+    acceptCombined_->setObjectName("candidateDecisionsAcceptCombined");
+    acceptCombined_->setAccessibleName(tr("Accept exactly the combined preview into the active branch"));
+    clearParts_ = new QPushButton(tr("Clear combination"), this);
+    clearParts_->setObjectName("candidateDecisionsClearParts");
+    clearParts_->setAccessibleName(tr("Empty the combination; nothing is saved"));
+    for (auto* b : {addPart_, previewCombined_, acceptCombined_, clearParts_}) combine->addWidget(b);
+    combine->addStretch(1);
+    root->addLayout(combine);
     detail_ = new QPlainTextEdit(this);
     detail_->setObjectName("candidateDecisionsDetail");
     detail_->setAccessibleName(tr("Details of the last decision"));
@@ -194,6 +211,10 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
     connect(export_, &QPushButton::clicked, this, [this] { exportSelected(); });
     connect(exportFolder_, &QLineEdit::editingFinished, this, [this] { suggestExportName(); });
     connect(refresh_, &QPushButton::clicked, this, [this] { refresh(); });
+    connect(addPart_, &QPushButton::clicked, this, [this] { addPart(); });
+    connect(previewCombined_, &QPushButton::clicked, this, [this] { previewCombination(); });
+    connect(acceptCombined_, &QPushButton::clicked, this, [this] { acceptCombination(); });
+    connect(clearParts_, &QPushButton::clicked, this, [this] { clearCombination(); });
     // Any change of the selection invalidates the preview (accept only what was previewed).
     auto invalidate = [this] {
         preview_.reset();
@@ -443,9 +464,7 @@ void CandidateDecisionsPanel::setBars(int from, int to) {
 
 void CandidateDecisionsPanel::setIncludeChords(bool on) { chords_->setChecked(on); }
 
-bool CandidateDecisionsPanel::previewSelected() {
-    const auto* c = selected();
-    if (!c) return false;
+orch::AcceptanceSelection CandidateDecisionsPanel::currentSelection() const {
     orch::AcceptanceSelection sel;
     for (int i = 0; i < tracks_->count(); ++i)
         if (tracks_->item(i)->checkState() == Qt::Checked)
@@ -454,6 +473,102 @@ bool CandidateDecisionsPanel::previewSelected() {
     sel.toBar = toBar_->value();
     sel.chords = chords_->isChecked();
     sel.sections = sections_->isChecked();
+    return sel;
+}
+
+// ---- MG-3359: parts of several candidates accepted together ----
+
+bool CandidateDecisionsPanel::addPart() {
+    const auto* c = selected();
+    if (!c) return false;
+    if (parts_.size() >= orch::kMaxCombinedParts) {
+        status_->setText(tr("A combination holds at most %1 parts.").arg(orch::kMaxCombinedParts));
+        return false;
+    }
+    parts_.push_back(orch::AcceptancePart{c->revision.str(), c->hash, currentSelection()});
+    combined_.reset();
+    status_->setText(tr("%n part(s) in the combination. Preview combined shows the result; nothing is saved.", nullptr,
+                        static_cast<int>(parts_.size())));
+    updateButtons();
+    return true;
+}
+
+void CandidateDecisionsPanel::clearCombination() {
+    parts_.clear();
+    combined_.reset();
+    status_->setText(tr("The combination is empty."));
+    updateButtons();
+}
+
+bool CandidateDecisionsPanel::previewCombination() {
+    if (parts_.empty()) return false;
+    ws::DocumentBridge* person = bridge_ ? bridge_() : nullptr;
+    const std::string target = person ? person->branchId().str() : std::string("main");
+    auto p = orch::previewCombined(*song_, target, parts_);
+    if (!p.ok()) {
+        combined_.reset();
+        status_->setText(tr("No combined preview (%1): %2").arg(q(p.error().code), q(p.error().message)));
+        updateButtons();
+        return false;
+    }
+    combined_ = std::move(p).take();
+    detail_->setPlainText(q(combined_->summary()));
+    status_->setText(combined_->safe() ? tr("Combined preview ready: nothing has been saved. Accept combined takes exactly this.")
+                                       : tr("These parts cannot be accepted together; see the problems in the details."));
+    updateButtons();
+    return true;
+}
+
+bool CandidateDecisionsPanel::acceptCombination() {
+    ws::DocumentBridge* person = bridge_ ? bridge_() : nullptr;
+    if (!combined_ || !person) return false;
+    if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) {  // MG-4132, as Accept part
+        status_->setText(tr("%1 Nothing was accepted.").arg(why));
+        return false;
+    }
+    // MG-5370: only into the version of the branch that the person knows. When it has a newer one than the window shows or than
+    // the preview was made on, the window shows it, the preview is made again and this press stores nothing.
+    const ws::DocumentBridge* const opened = person;
+    if (person->branchId() != combined_->targetId) {
+        status_->setText(tr("Another song or branch was opened meanwhile. Nothing was accepted."));
+        return false;
+    }
+    const auto head = song_->snapshot(person->branchId().str());
+    if (head.ok() && !song_->readOnly() && (head->revision.id != shownVersion(*person).id || head->token.str() != combined_->currentToken)) {
+        const QString branch = q(combined_->parts.front().staged.merge.target.name);
+        const SeenVersion seen = shownVersion(*person);
+        const QPointer<CandidateDecisionsPanel> self(this);
+        emit workspaceChanged();  // the studio shows the branch as it is now
+        if (!self || !bridge_ || bridge_() != opened) return false;
+        if (!previewCombination()) {
+            status_->setText(tr("%1 Nothing was accepted.").arg(status_->text()));
+            return false;
+        }
+        if (const QStringList places = changedSince(seen, combined_->parts.front().staged.merge); !places.isEmpty())
+            detail_->setPlainText(changedBranchText(branch, places) + "\n\n" + detail_->toPlainText());
+        status_->setText(tr("Branch %1 has a new version, so the preview was made again. Nothing was accepted.").arg(branch) + " " + status_->text());
+        return false;
+    }
+    auto r = orch::acceptCombined(*person, *combined_, combined_->previewHash, "accept parts of candidates");
+    if (!r.ok()) {
+        status_->setText(tr("Not accepted (%1): %2").arg(q(r.error().code), q(r.error().message)));
+        return false;
+    }
+    detail_->setPlainText(tr("Accepted %n part(s) together as version %1 (content %2). The candidates themselves are unchanged.", nullptr,
+                             static_cast<int>(parts_.size()))
+                              .arg(q(r->revision.str()), q(combined_->previewHash)));
+    parts_.clear();
+    combined_.reset();
+    status_->setText(tr("Parts accepted together as a new version."));
+    updateButtons();
+    emit workspaceChanged();
+    return true;
+}
+
+bool CandidateDecisionsPanel::previewSelected() {
+    const auto* c = selected();
+    if (!c) return false;
+    const orch::AcceptanceSelection sel = currentSelection();
     ws::DocumentBridge* person = bridge_ ? bridge_() : nullptr;
     const std::string target = person ? person->branchId().str() : std::string("main");
     auto p = orch::previewSelection(*song_, target, c->revision.str(), c->hash, sel);
@@ -596,6 +711,10 @@ void CandidateDecisionsPanel::updateButtons() {
     reject_->setEnabled(any && !rejected && !song_->readOnly());
     restore_->setEnabled(rejected && !song_->readOnly());
     accept_->setEnabled(any && !song_->readOnly() && bridge_ && preview_ && preview_->safe());
+    addPart_->setEnabled(any && parts_.size() < orch::kMaxCombinedParts);  // MG-3359
+    previewCombined_->setEnabled(!parts_.empty());
+    acceptCombined_->setEnabled(!song_->readOnly() && bridge_ && combined_ && combined_->safe());
+    clearParts_->setEnabled(!parts_.empty());
 }
 
 }  // namespace mg::gui

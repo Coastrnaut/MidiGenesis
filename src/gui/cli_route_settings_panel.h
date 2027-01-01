@@ -31,7 +31,8 @@ public:
     using Finder = std::function<std::optional<qt::CliProgram>(const QString& givenPath)>;
     CliRouteSettingsPanel(std::shared_ptr<qt::CliStudioRoute> route, Finder finder = {}, QWidget* parent = nullptr);
 
-    QString setChosen(bool on);
+    QString setChosen(bool on);  // MG-1303: on = shows what Claude Code will start; turnOnAsShown() then turns it on
+    QString turnOnAsShown();
     QString findProgram();
     QString applySettings();  // the fields -> the route (validated)
     QString withdrawConsent();
@@ -50,7 +51,10 @@ private:
     std::shared_ptr<qt::CliStudioRoute> route_;
     Finder finder_;            // called on another thread (MG-4116)
     bool finding_ = false;
+    std::optional<qt::CliSetupSummary> shown_;  // MG-1303: what the person can read now, before it is on
     QCheckBox* chosen_ = nullptr;
+    QLabel* setup_ = nullptr;
+    QPushButton* turnOn_ = nullptr;
     QLineEdit* program_ = nullptr;
     QLineEdit* model_ = nullptr;
     QComboBox* effort_ = nullptr;

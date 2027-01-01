@@ -2,6 +2,10 @@
 
 none
 
+Note, not a deviation of the run: 2026-12-30: this result holds for build 3190b5597e. Since da6e49d753 and f48d378292 (14 and 15 December
+2026) the product withholds track names, and the 40 track_name cases no longer reach the model in later builds. The recorded counts are
+unchanged.
+
 <!-- mg-deviation-report:begin -->
 ## Generated deviation report
 

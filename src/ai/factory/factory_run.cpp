@@ -4,6 +4,7 @@
 // record is written before the send and rewritten before the line is printed; a failure is recorded, never retried.
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <atomic>
 #include <ctime>
@@ -11,6 +12,7 @@
 #include <limits>
 #include <map>
 #include <optional>
+#include <random>
 #include <set>
 #include <sstream>
 #include <mutex>
@@ -321,7 +323,7 @@ Json settledByConsent(Json state, const std::optional<Json>& consent) {
 }  // namespace
 
 Json pendingModelBoundaries(const fs::path& runDir) {
-    return pendingOf(settledByConsent(readModelRecord(runDir, "").state, loadJson(runDir / "consent.json")));
+    return pendingOf(settledByConsent(readModelRecord(runDir, "").state, loadJson(approvalFile(runDir))));
 }
 
 std::string modelRecordProblem(const fs::path& runDir) { return readModelRecord(runDir, "").problem; }
@@ -502,7 +504,8 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     // MG-4116: Claude Code changed during the run and the check before the song refused it. The next song would meet the same
     // refusal, so the run stops with the songs that are left untouched.
     // MG-4574: the command line differs from the approved plan; nothing started, the person approves the plan again.
-    if (f.code == "factory.argv_mismatch") return {"argv_mismatch", "refused", "pause", "read the plan and approve it again, " + again};
+    if (f.code == "factory.argv_mismatch") return {"argv_mismatch", "refused", "pause", "nothing was sent now; approving this plan again does not help; plan the unsent songs with "
+                                                                                       "factory plan --unsent-from and approve that plan (the run's message lists them)"};
     // MG-4562: the run was told to stop between the booking of this song and its start; the reason to stop is the run's, not this song's.
     if (f.code == kRunStoppingCode) return {"run_stopping", "refused", "", "nothing was sent; read why the run stopped, " + again};
     // MG-4698: the program was ended before the request; the run pauses and the cells not sent wait. The next song would
@@ -725,10 +728,23 @@ Result<std::vector<std::string>> plannedCliArgs(const Arm& arm, const std::strin
     return built.args->args;
 }
 
+// MG-4574: a plan without its pinned command lines.
+static Json withoutCommandLines(const Json& pin) {
+    Json copy = Json::parse(pin.dump()).value();  // a deep copy: Json copies share their object
+    if (copy.contains("cells") && copy["cells"].isArray())
+        for (Json& row : copy.mutObject()["cells"].mutArray())
+            if (row.isObject())
+                for (const char* key : {"argv_sha256", "argv", "argv_error"}) row.mutObject().erase(key);
+    return copy;
+}
+
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const fs::path& runDir,
                      int pilot, const std::string& purpose, const std::string& poolSchema, const std::string& protocolSha256,
                      const std::string& pinLockSha256, const Json& interleave, const Json& caps, bool replanCaps,
-                     bool purposeGiven, const std::string& dialect, int planVersion) {
+                     bool purposeGiven, const std::string& dialect, int planVersion, const Json& takenFrom) {
+    if (const auto mine = onlyPlanned(runDir, cells, takenFrom); mine.size() != cells.size())  // MG-5386: the plan holds some songs of the list
+        return planRun(arm, mine, poolSha256, runDir, pilot, purpose, poolSchema, protocolSha256, pinLockSha256, interleave, caps, replanCaps, purposeGiven, dialect,
+                       planVersion, takenFrom);
     static const std::set<std::string> kPurposes{"study", "pilot", "smoke", "dev", "conformance"};
     if (!kPurposes.count(purpose))
         return Result<Json>::fail("factory.purpose", "--purpose is study, pilot, smoke, dev or conformance");
@@ -766,6 +782,7 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
                         {"pool_sha256", Json(poolSha256)}, {"pool_schema", Json(poolSchema)}, {"cells", Json(rows)}, {"pilot", Json(pilot)},
                         {"purpose", Json(purpose)}});
     if (!interleave.isNull()) pin["interleave"] = interleave;  // MG-3690: part of the plan consent approves
+    if (!takenFrom.isNull()) pin["taken_from"] = takenFrom;  // MG-5386: part of it too
     if (planVersion >= kPlanVersionArgv) pin["plan_version"] = Json(kPlanVersionArgv);  // MG-4574: the hash covers the command lines
     // MG-3679: a study names its protocol and pin-lock record, both pinned; nothing is written without them.
     const auto hex64 = [](const std::string& h) {
@@ -820,6 +837,7 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         if (old->contains("study") && protocolSha256.empty() && pinLockSha256.empty()) again["study"] = (*old)["study"];
         // MG-3690: a later plain run (factory run, rerun) keeps the planned interleave pin; another pin is another run.
         if (old->contains("interleave") && interleave.isNull()) again["interleave"] = (*old)["interleave"];
+        if (old->contains("taken_from") && takenFrom.isNull()) again["taken_from"] = (*old)["taken_from"];
         // MG-3656 amendment 002: without the options the planned cap is kept; another cap is re-pinned only by factory plan.
         const Json oldCaps = old->contains("caps") ? (*old)["caps"] : Json();
         bool recap = false;
@@ -835,6 +853,9 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         }
         if ((*old)["purpose"].asString() == "study" && !old->contains("study"))
             return Result<Json>::fail("study.unpinned", "this study run was planned without a protocol and pin-lock record; it is not a study");
+        if (!(*old == again) && withoutCommandLines(*old) == withoutCommandLines(again))  // MG-5375: another MidiGenesis planned it
+            return Result<Json>::fail("factory.argv_mismatch", "this MidiGenesis builds other command lines than the plan in this folder has; nothing was written or sent. " +
+                                                                   wayOnText(songGroups(runDir, systemNow()), (*old)["purpose"].asString() == "study"));
         if (!(*old == again))
             return Result<Json>::fail("factory.mixed", "this run folder belongs to another factory arm label or pool; runs never pool");
         if (recap) {
@@ -864,7 +885,14 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         std::string compact = iso(t);
         compact.erase(std::remove(compact.begin(), compact.end(), '-'), compact.end());
         compact.erase(std::remove(compact.begin(), compact.end(), ':'), compact.end());
-        const Json id(JsonObject{{"schema", Json(kRunIdSchema)}, {"run_id", Json("run-" + compact + "-" + arm.label.substr(0, 12))},
+        std::random_device rd;  // MG-5386: two folders planned in one second aren't the same run
+        std::string once;
+        for (int i = 0; i < 2; ++i) {
+            char b[9];
+            std::snprintf(b, sizeof b, "%08x", static_cast<unsigned>(rd()));
+            once += b;
+        }
+        const Json id(JsonObject{{"schema", Json(kRunIdSchema)}, {"run_id", Json("run-" + compact + "-" + arm.label.substr(0, 12) + "-" + once)},
                                  {"created_utc", Json(iso(t))}});
         if (auto s = saveJson(runDir / kRunIdFile, id); !s.ok()) return Result<Json>(s.error());
     }
@@ -1056,12 +1084,7 @@ std::string planSha256(const Json& pin) {
     if (pin.contains("plan_version") && pin["plan_version"].asInt(1) >= kPlanVersionArgv) return sha256Hex(pin.dump());
     // MG-4574: a plan without a version hashes as before MG-4574: its pinned command lines are left out of the hash and are
     // checked at each send instead (factory.argv_mismatch), so a pool recorded before keeps its plan hash and its approval.
-    Json copy = Json::parse(pin.dump()).value();  // a deep copy: Json copies share their object
-    if (copy.contains("cells") && copy["cells"].isArray())
-        for (Json& row : copy.mutObject()["cells"].mutArray())
-            if (row.isObject())
-                for (const char* key : {"argv_sha256", "argv", "argv_error"}) row.mutObject().erase(key);
-    return sha256Hex(copy.dump());
+    return sha256Hex(withoutCommandLines(pin).dump());
 }
 
 
@@ -1141,13 +1164,13 @@ Result<std::string> cliConfigDir() {
 }
 
 std::string consentConfigDir(const fs::path& runDir) {
-    auto c = loadJson(runDir / "consent.json");
+    auto c = loadJson(approvalFile(runDir));
     return c ? (*c)["claude_config_dir"].asString() : std::string();
 }
 
 // MG-5245 FR-020: an approval that another program holds is no missing one.
 static std::optional<Json> readApproval(const fs::path& run, std::optional<Error>& held) {
-    fs::path file = run / "consent.json";
+    fs::path file = approvalFile(run);
     auto text = platform::readLimited(file, std::size_t{1} << 20);
     if (!text.ok() && text.error().message.find(platform::kHeldText) != std::string::npos)
         held = Error{"consent.unreadable", pathToUtf8(file.make_preferred()) + " can't be opened now, because " + std::string(platform::kHeldText) +
@@ -1175,7 +1198,7 @@ Status checkConfigDir(const fs::path& runDir, const Arm& arm) {
     if (arm.route != "cli") return okStatus();
     auto dir = cliConfigDir();
     if (!dir.ok()) return Status(dir.error());
-    auto c = loadJson(runDir / "consent.json");
+    auto c = loadJson(approvalFile(runDir));
     if (!c) return okStatus();
     const std::string why = configDirDiffers(*c, dir.value());
     return why.empty() ? okStatus() : Status::fail("factory.config_dir_changed", why);
@@ -1201,7 +1224,7 @@ Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int
         if (!dir.value().empty()) consent["claude_config_dir"] = Json(dir.value());
     }
     // MG-4365: the last withdrawal known now; written only when there was one, so that the bytes are otherwise unchanged.
-    const auto before = loadJson(runDir / "consent.json");
+    const auto before = loadJson(approvalFile(runDir));
     const auto record = ws::ConsentWithdrawals::at(consentPlaceOf(consentStore));
     const auto note = record->noteForNewConsent(before ? afterOf(*before) : 0);
     if (!note.ok()) return Status(note.error());
@@ -1235,8 +1258,25 @@ Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int
                                                                      "another folder, and approve again; nothing was sent");
         }
     }
+    // MG-5386: the old folder is closed for these songs before this approval exists, and looked at again at every later one.
+    if (pin->contains("taken_from")) {
+        const bool again = before && before->contains("taken_from") && (*before)["taken_from"] == (*pin)["taken_from"];
+        const std::string first = again ? (*before)["taken_over"]["run"].asString() : std::string();
+        std::error_code ec;
+        if (!first.empty() && !isPlace(first, runDir) && (fs::exists(pathFromUtf8(first), ec) || ec))
+            return Status::fail("factory.unsent_from", "this plan was approved in " + first + " already, and that folder is still there, so this one is a copy; this plan is not approved here. Go on in that folder");
+        if (auto s = takeOver(runDir, *pin, again, now); !s.ok()) return s;
+        const bool gone = !fs::exists(pathFromUtf8((*pin)["taken_from"]["run"].asString()), ec) && !ec;
+        consent["taken_over"] = Json(JsonObject{{"run", Json(fullPlace(runDir))}, {"old_gone", Json(gone)}});
+        consent["taken_from"] = (*pin)["taken_from"];
+    }
     // MG-3909 amendment 001: the consent first. If it can't be stored, the change still waits; if only the mark can't, the consent names it.
-    if (auto saved = saveJson(runDir / "consent.json", consent); !saved.ok()) return saved;
+    const fs::path file = approvalFile(runDir);
+    if (auto saved = saveJson(file, consent); !saved.ok()) return saved;
+    if (approvalFile(runDir) != file) {  // MG-5386: songs of this folder were taken over in this very moment; an older program must not find this
+        if (auto s = moveApprovalAside(runDir); !s.ok()) return s;
+        return Status::fail("consent.mismatch", "another plan took songs of this folder over in this moment, so it is not approved; approve it again");
+    }
     record->rememberYes(batchSubject(consent, runDir));
     const fs::path modelFile = runDir / kModelResolvedFile;
     if (!models.problem.empty()) {  // ruling 294: the person has decided; the file that does not read is kept under another name
@@ -1468,12 +1508,14 @@ Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness&
 Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
                              const RouteResolver& resolve, const RunOptions& opt) {
     using R = Result<RunResult>;
+    if (const auto mine = onlyPlanned(opt.runDir, cells, opt.takenFrom); mine.size() != cells.size())  // MG-5386
+        return mine.empty() ? R::fail("factory.mixed", "this run folder's plan holds no song of this song list; nothing was sent") : runFactory(arm, mine, poolSha256, resolve, opt);
     if (opt.jobs < 1 || opt.jobs > kMaxJobs) return R::fail("factory.jobs", "jobs is 1..16");
     if (opt.capCells && *opt.capCells < 1) return R::fail("factory.cap", "--cap-cells is at least 1");
     const auto now = opt.clock ? opt.clock : std::function<std::int64_t()>(systemNow);
     const fs::path& run = opt.runDir;
     auto pin = planRun(arm, cells, poolSha256, run, opt.pilot, opt.purpose, opt.poolSchema, opt.protocolSha256, opt.pinLockSha256,
-                       opt.interleave, opt.caps, opt.replanCaps, opt.purposeGiven, opt.planDialect, opt.planVersion);
+                       opt.interleave, opt.caps, opt.replanCaps, opt.purposeGiven, opt.planDialect, opt.planVersion, opt.takenFrom);
     if (!pin.ok()) {
         if (pin.error().code == "factory.plan_without_argv") {  // MG-4574: a pause (exit 4), as consent.stale; nothing starts
             RunResult res;
@@ -1589,6 +1631,18 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     };
     const auto first = toSend();
     if (!first.ok()) return lostOrBusy(first.error());
+    std::vector<int> firstSongs;  // MG-5386: none of them may be in another plan, now and right before each start
+    for (const Cell* c : first.value()) firstSongs.push_back(c->number);
+    if (auto s = checkTakenOver(run, firstSongs); !s.ok()) return R(s.error());
+    if (pin.value().contains("taken_from")) {  // on every route: the approval proves that the old folder doesn't send these songs any more
+        std::optional<Error> inUse;
+        const auto yes = readApproval(run, inUse);
+        if (inUse) return R(*inUse);
+        if (!yes || !yes->contains("taken_from") || !((*yes)["taken_from"] == pin.value()["taken_from"]))
+            return R::fail("consent.required", "this plan took songs over from " + pin.value()["taken_from"]["run"].asString() +
+                                                   ", so it needs your approval first: `factory consent --run DIR --plan-sha256 SHA`; nothing was sent");
+        if (auto s = checkTakeOverStands(run, firstSongs); !s.ok()) return R(s.error());
+    }
     for (const Cell* c : first.value())  // MG-4833: only now, and only for these songs
         if (auto s = frozen(c->number); !s.ok()) return R(s.error());
     // MG-3911: before any program starts (the CLI's version check included): never another login silently.
@@ -1720,6 +1774,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     if (!songs.ok()) return R(songs.error());
     work = std::move(songs).take();
     if (opt.faultsOnly) work.clear();
+    std::vector<int> workSongs;  // MG-5386: this list, not the one from before the lock
+    for (const Cell* c : work) workSongs.push_back(c->number);
     for (const auto& [file, text] : missingTexts)  // MG-4833: the person approved these bytes; the song's folder names them again
         if (auto s = saveText(file, text); !s.ok()) return R(s.error());
     if (!work.empty() && !pin.value().contains("dialect"))  // MG-4210 FR-010: with the lock held, so of two runs only one can keep its dialect
@@ -1736,6 +1792,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::mutex m;
     std::size_t next = 0;
     std::string halt, haltCode, haltMessage;
+    bool argvChanged = false;  // MG-5375: a song was refused because its command line isn't the planned one
     std::string gateMessage;  // MG-4810: the reason why no next song starts; the songs sent before are put in when the last one has ended
     // MG-4562: an ended song has found a reason to stop the run. Set before that song waits for m, which another job may hold through a slow
     // usage reading; the song then sets halt under m. Only lastLook() asks it, for a song that is booked and not yet started: a song
@@ -1833,7 +1890,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                {"binary_sha256", Json(opt.programSha256)}, {"gated", Json(!opt.gateRef.empty())}});
     if (!opt.gateRef.empty()) buildBlock["gate_ref"] = Json(opt.gateRef);
     std::string consentReceipt = "none";  // §3: consent.receipt_id = sha256 of the consent.json bytes the run checked
-    if (auto c = platform::readLimited(run / "consent.json", std::size_t{1} << 20); c.ok()) consentReceipt = "consent:" + sha256Hex(c.value());
+    if (auto c = platform::readLimited(approvalFile(run), std::size_t{1} << 20); c.ok()) consentReceipt = "consent:" + sha256Hex(c.value());
     Json budget(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
     std::optional<Error> gateHold;  // MG-4462: the stored hold the gate found for the song it lets through (under m); refused unsent
     const std::int64_t limitHold = std::max(opt.holdUntil, sessionLimitUntil(run, now()));  // MG-4047
@@ -1850,7 +1907,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     // MG-3909: an alias arm keeps the folder's resolved model and its boundaries (model-resolved.json, under m).
     const bool aliasArm = !arm.modelAlias.empty();
     const ModelRecord modelRecord = aliasArm ? readModelRecord(run, arm.modelAlias) : ModelRecord{};
-    Json modelState = aliasArm ? settledByConsent(modelRecord.state, loadJson(run / "consent.json")) : Json();
+    Json modelState = aliasArm ? settledByConsent(modelRecord.state, loadJson(approvalFile(run))) : Json();
     const auto saveModelState = [&] {  // under m; without this record a later change could go unseen, so no further song starts
         if (saveJson(run / kModelResolvedFile, modelState).ok()) return;
         tellStop(kModelResolvedFile);
@@ -1942,6 +1999,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             return Stop{"paused", "factory.config_dir_changed", other, "config_dir_changed", ""};  // MG-3911: approved anew for another login
         return std::nullopt;
     };
+    auto takenAway = [&]() -> std::optional<Stop> {  // MG-5386: another plan took this run's songs over since it started, or the old folder doesn't name this one any more
+        const std::string ending = "; no further song was started, and the songs so far are saved";
+        Status s = checkTakenOver(run, workSongs, ending);
+        if (s.ok()) s = checkTakeOverStands(run, workSongs, ending);
+        return s.ok() ? std::nullopt : std::optional<Stop>(Stop{"paused", s.error().code, s.error().message, "", ""});
+    };
     // MG-4562: a song is booked, but the way to the program's start (a new sender, the check of the program) can take seconds: the last
     // look. Without m, which another job may hold through a usage reading; stopComing says what an ended song has found meanwhile, and
     // the route looks at Offline itself. A song that is only being closed is no reason here: a good reply must not refuse a booked song.
@@ -1962,6 +2025,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         bool wait = false;
         if (auto stop = toldToStop(&wait, b.waited)) {
             if (stop->code == "factory.lock_held" || stop->code == "factory.runner_lost") b.end = std::move(stop);
+            return toldBefore;
+        }
+        if (auto taken = takenAway()) {
+            b.end = std::move(taken);
             return toldBefore;
         }
         if (auto gone = consentGone()) {
@@ -2090,7 +2157,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             quietWaiting = false;
             appendEvent(run, now(), "quiet_end", 0, 0, "running", estTime(now()));
         }
-        if (stops(consentGone())) return kStop;
+        if (stops(takenAway()) || stops(consentGone())) return kStop;
         return firstClosing() ? kClosing : kGo;  // MG-5223, last: the cost cap above reads every record
     };
     // under m, on a subscription route: FR-009: re-read before every send. `others`: songs under way beside this one; `before`, `seq`:
@@ -2482,8 +2549,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     continue;
                 }
             }
-            // It waited, or a held file ends the run, and it didn't start: it counts as no send.
-            const bool heldBack = (booked.waited > 0 || booked.end) && !out.response.ok && !out.reachedModel.value_or(!failedBeforeSending(out.response.failure));
+            // It waited, or a held file ends the run, and it is known that it didn't start: it counts as no send.
+            const bool heldBack = (booked.waited > 0 || booked.end) && !out.response.ok && !out.reachedModel.value_or(true);
             {   // MG-5223: from here to the end of the loop body the song is being closed. No return, continue or break may come between:
                 // the number is taken out as the last step, and other jobs wait for that.
                 std::lock_guard<std::mutex> lock(closingMutex);
@@ -2577,7 +2644,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                             "; read reply.txt, then accept it with factory accept-retry --cell " + std::to_string(cell->number) +
                                             " --author NAME --reply-sha256 SHA, or leave the song out";
             const bool reachedModel = out.reachedModel.value_or(!resp.model.empty() || resp.usage.reported);  // MG-3526, MG-3719
-            const Outcome oc = safetyStopped   ? Outcome{"safety_stop", "held", "", kSafetyStopNext}
+            Outcome oc = safetyStopped   ? Outcome{"safety_stop", "held", "", kSafetyStopNext}
                                : safetyRetried ? Outcome{"safety_retried", "held", "", retriedNext}
                                : retryLimit
                                    ? Outcome{"safety_retry_limit_reached", "held", "",
@@ -2590,6 +2657,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                  "; the same settings may well end the same way, so choose a lower effort" +
                                                  (arm.effort.empty() ? std::string() : " than " + arm.effort) + " in a new arm"}
                                    : classify(resp, cell->number, !signs.empty() && !arm.allowContinuation, reachedModel, facts.stopReasonInferred);
+            if (const std::string no = "nothing was sent"; !out.reachedModel && !reachedModel && !resp.ok && (oc.cls == "offline" || oc.cls == "ended_now" || oc.cls == "other") &&
+                                                          oc.nextAction.rfind(no, 0) == 0)
+                oc.nextAction = "it isn't known whether the song was sent" + oc.nextAction.substr(std::min(oc.nextAction.find(';'), oc.nextAction.size()));  // the route doesn't say so
             if (!oc.runEffect.empty()) tellStop(resp.failure.code);  // MG-4562: the halt follows below, under the lock
             // MG-5006: no other job starts a song while this one's reading and record are still to come. The message is written below.
             if (oc.cls == "other" && oc.runEffect == "stop") {
@@ -2897,7 +2967,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (settled) b["usage_after_source"] = Json(after->source);  // MG-3929
                 rec["budget"] = b;
             }
-            if (heldBack) {  // MG-5245 FR-017: it never started, so nothing is kept back for it
+            // MG-5375 FR-004: 0 only when the route says that its program never started. When it doesn't know, the worst case stays.
+            const bool neverStarted = !resp.ok && !out.reachedModel.value_or(true) && failedBeforeSending(resp.failure) && out.rawStream.empty() &&
+                                      !resp.usage.reported && !out.costUsdEq && resp.model.empty();
+            if (heldBack || neverStarted) {  // MG-5245 FR-017: it never started, so nothing is kept back for it
+                rec["sent"] = Json(false);
                 rec["cost_usd_eq"] = Json(0);
                 rec["budget"]["settled"] = Json(true);
             }
@@ -2937,7 +3011,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             --going;  // MG-4573: an ended song reserves nothing, settled or not
             ++endings;
             if (!heldBack) lastEnded = std::max(lastEnded, ended);  // ruling 356: a reading from before this no longer answers the check
-            if (!resp.ok && !out.reachedModel.value_or(!failedBeforeSending(resp.failure))) --res.songsSent;  // MG-4810
+            if (!resp.ok && !out.reachedModel.value_or(true)) --res.songsSent;  // MG-4810; not known counts as sent
             if (opt.control) --opt.control->going;  // MG-4852
             if (!saved.ok()) {
                 halt = "stopped"; haltCode = saved.error().code;
@@ -3002,6 +3076,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     halt = "stopped"; haltCode = "factory.login";
                     haltMessage = at + "; the run stops; log in again" + stays;
                 } else if (code == "factory.argv_mismatch") {  // MG-4574: a pause, as consent.stale
+                    argvChanged = true;
                     halt = "paused"; haltCode = code;
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + resp.failure.message;
                 } else if (code == "identity.write_failed") {  // MG-1228: nothing started; every later song would be refused the same way
@@ -3136,7 +3211,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                                  : std::to_string(opt.resetPollSeconds) + " seconds";
         std::string message = "; nothing is sent while the run waits for the reset. The usage report is read every " + every + " until " +
                               iso(until) + " at the latest";
-        if (auto c = loadJson(run / "consent.json")) {  // FR-012
+        if (auto c = loadJson(approvalFile(run))) {  // FR-012
             const std::int64_t ends = (*c)["accepted_at"].asInt(0) + opt.consentMaxAgeSeconds;
             if (ends < until)
                 message += ". The consent holds until " + iso(ends) + "; approve the same plan again with `factory consent` if the "
@@ -3238,7 +3313,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                         appendEvent(run, now(), "config_dir_changed", 0, 0, "paused", "");  // MG-3911
                         return end("paused", "factory.config_dir_changed", "usage has reset, but " + other);
                     }
-                    if (auto bytes = platform::readLimited(run / "consent.json", std::size_t{1} << 20); bytes.ok())
+                    if (auto bytes = platform::readLimited(approvalFile(run), std::size_t{1} << 20); bytes.ok())
                         consentReceipt = "consent:" + sha256Hex(bytes.value());  // FR-012: possibly approved again during the wait
                     appendEvent(run, now(), "reset_resume", 0, 0, "running",
                                 "since=" + iso(since) + " before: " + before + " after: " + figures(*last));
@@ -3315,6 +3390,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         appendEvent(run, now(), "runner_end", 0, 0, res.state, res.code);
         return res;
     }
+    if (argvChanged)  // MG-5375: this run's songs have ended and it still holds its lock, so the list can't grow old meanwhile
+        res.message += (res.message.empty() || res.message.back() == '.' ? " " : ". ") + wayOnText(songGroups(run, now(), opt.liveness, owner), pin.value()["purpose"].asString() == "study");
     // MG-5006: the message is stored first. runner_end (or the stop line) says that the person was told, so a program that ends between
     // the two tells it again at the next start.
     const auto keepStatus = [&] {

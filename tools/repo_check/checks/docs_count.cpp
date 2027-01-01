@@ -14,7 +14,8 @@
 // matches every path or a whole top-level folder is an input error. There is no built-in folder exemption.
 // Links: local links of counted Markdown documents (missing file or anchor), source-commit links
 // (https://github.com/<o>/<r>/blob|tree|commit/<id>) need a 40-hex id that is in --commits when given; other scheme
-// links are listed EXTERNAL and never fetched. --citations lines are `<path>\t<commit>`. --reads is the MG-1006
+// links are listed EXTERNAL and never fetched. --citations lines are `<path>\t<commit>`; the commit must be in --commits when
+// given (the caller lists the reachable ones, `git rev-list HEAD`). --reads is the MG-1006
 // read-trace reads.tsv (reader, path, status, dynamic_only). Never walks .git, the top-level build and out folders,
 // .claude/worktrees or any r6-holdout* folder. Starts no process, opens no connection, writes only --out.
 // --live (MG-1126) counts the repository itself: paths below specs/ and paths with "holdout" in their name are dropped
@@ -441,6 +442,8 @@ int run(const Context& ctx) {
             }
             const std::string path = trim(fl[0]), id = trim(fl[1]);
             if (!isHex40(id)) rep.defect("citations", ln, "citation " + path + " has a malformed commit id " + id);
+            else if (commits && !commits->count(asciiLower(id)))
+                rep.defect("citations", ln, "citation " + path + " names unknown commit " + id);
             bool still = present.count(path) > 0;
             for (const auto& p : present) still = still || p.rfind(path + "/", 0) == 0;
             if (still) rep.defect("citations", ln, "cited path " + path + " is still present");
@@ -640,6 +643,16 @@ void selfTest(Cases& c, const Context&) {
         t.write("cit2.tsv", "specs/002-y\tdeadbeef\n");
         c.expect("malformed-citation-fails",
                  runOn(t, {"--citations", utf8(t.root() / "cit2.tsv")}).contains("malformed commit id deadbeef"));
+        // MG-1099 (from MG-1053 US5): with the list of reachable commits, a citation of any other commit fails.
+        t.write("commits.txt", sha + "\n");
+        t.write("cit4.tsv", "specs/001-x\t" + sha + "\nspecs/003-z\t" + std::string(40, 'f') + "\n");
+        const Outcome gone = runOn(t, {"--citations", utf8(t.root() / "cit4.tsv"), "--commits", utf8(t.root() / "commits.txt")});
+        c.expect("unreachable-citation-fails",
+                 gone.exit == kExitDefects &&
+                     gone.contains("citations:2 citation specs/003-z names unknown commit " + std::string(40, 'f')) &&
+                     !gone.contains("citations:1 "));
+        c.expect("reachable-citation-passes", runOn(t, {"--citations", utf8(t.root() / "cit.tsv"), "--commits",
+                                                        utf8(t.root() / "commits.txt")}).exit == kExitOk);
         t.write("cit3.tsv", "only-one-field\n");
         c.expect("citation-input-errors", runOn(t, {"--citations", utf8(t.root() / "cit3.tsv")}).exit == kExitError &&
                                               runOn(t, {"--citations", utf8(t.root() / "none.tsv")}).exit == kExitError);

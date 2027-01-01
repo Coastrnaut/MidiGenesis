@@ -41,10 +41,11 @@ struct ThemeSearchReport {
     std::vector<ThemeSearchHit> hits;  // start tick, track index, voice order, family (direct first), type
     int version = 1;            // MG-3845: report version (1 or 2)
     int minFragmentNotes = 2;   // MG-3845: the fragment minimum the search used
+    int callerMinFragmentNotes = 2;  // MG-3845: the caller's own, which version 1 uses
 };
 
 // MG-3845: the version 2 fragment minimum for a theme of n notes and a caller minimum m:
-// min(n - 1, max(3, ceil(3n/4), m)), and never below 2.
+// min(n - 1, max(3, ceil(3n/4), m)). A theme of three notes or fewer has no fragments: the minimum is its length.
 int themeFragmentMinimumV2(int themeNotes, int callerMinimum);
 
 // The theme inverted around its first pitch (onsets and durations kept), moved by whole octaves into 0..127.

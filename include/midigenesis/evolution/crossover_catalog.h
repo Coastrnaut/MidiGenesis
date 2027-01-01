@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/random.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -24,6 +25,8 @@ const std::vector<CrossoverKind>& crossoverKinds();
 
 struct CrossoverOptions {
     int track = -1;  // A track index for phrase / rhythm / motif; -1 = automatic (seeded among eligible paired tracks)
+    // MG-5404 (core/owned_bars.h): 1 = an early first note goes with its own bar, 0 = by its start tick, as in work stored before.
+    int earlyNotes = kEarlyNotesRule;
 };
 
 struct NoteOrigin {

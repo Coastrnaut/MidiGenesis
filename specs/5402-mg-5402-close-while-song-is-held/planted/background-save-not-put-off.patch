@@ -1,0 +1,13 @@
+diff --git a/src/gui/document.cpp b/src/gui/document.cpp
+index 96260b7a1a..9c5babd20e 100644
+--- a/src/gui/document.cpp
++++ b/src/gui/document.cpp
+@@ -326,7 +326,7 @@ bool StudioDocument::flushPending(QString* error) {
+ // ---- MG-547 asynchronous store (fix of the MG-545 drag-release measurement) ----
+ 
+ void StudioDocument::pumpStore() {
+-    if (!ws_ || !ws_->writer || ws_->inflight || !ws_->autosave->asyncStore() || putOffDueSave()) return;
++    if (!ws_ || !ws_->writer || ws_->inflight || !ws_->autosave->asyncStore()) return;
+     if (auto job = ws_->autosave->takeDue(clock_.elapsed())) startStore(std::move(*job));
+ }
+ 

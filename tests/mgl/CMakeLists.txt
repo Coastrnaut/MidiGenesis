@@ -298,7 +298,9 @@ mg_test_program(mg_core_tests mgl_guide_examples_lint_check "${CMAKE_CURRENT_SOU
 target_link_libraries(mgl_guide_examples_lint_check PRIVATE mg_core)
 mg_apply_flags(mgl_guide_examples_lint_check)
 add_test(NAME core.mgl_guide_examples_lint COMMAND mg_core_tests mgl_guide_examples_lint_check "${PROJECT_SOURCE_DIR}")
-set_tests_properties(core.mgl_guide_examples_lint PROPERTIES PASS_REGULAR_EXPRESSION "mgl_guide_examples_lint_check: OK" TIMEOUT 300)
+# backlog.r8_451.ac02 (MG-2724): the same check, whose frozen list has no lint.theme.bar_sum for the pickup example.
+add_test(NAME backlog.r8_451.ac02 COMMAND mg_core_tests mgl_guide_examples_lint_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.mgl_guide_examples_lint backlog.r8_451.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mgl_guide_examples_lint_check: OK" TIMEOUT 300)
 # MG-3809: mgl.served_guide_examples_lint_clean. The text `midigenesis mgl examples` writes, the MCP guide resource and the guide in the
 # MCP prompt learn_mgl are one text whose examples have no plan-check or lint warning; old plan prompts keep the older one. Qt-free.
 mg_test_program(mg_core_tests served_guide_examples_check "${CMAKE_CURRENT_SOURCE_DIR}/mgl/served_guide_examples_check.cpp")
@@ -724,6 +726,13 @@ foreach(_mg4160 IN ITEMS fill rest rename same)
              "-DREPO=${PROJECT_SOURCE_DIR}" -DMODE=${_mg4160} -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl/mg4160_part_edits.cmake")
     set_tests_properties(cli.mg4160.${_mg4160} PROPERTIES PASS_REGULAR_EXPRESSION "mg4160 ${_mg4160}: OK" TIMEOUT 600)
 endforeach()
+# MG-5373: the rename warning comes from the names, once, and says what the stable mode keeps (specs/5373-*).
+foreach(_mg5373 IN ITEMS ac01_only_renames:unchanged ac03_names_all:renamed ac04_help_and_warning:help)
+    string(REGEX MATCH "^(.*):(.*)$" _ "${_mg5373}")
+    add_test(NAME backlog.mg_5373.${CMAKE_MATCH_1} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_MGL_OUT}/mg5373"
+             "-DREPO=${PROJECT_SOURCE_DIR}" -DMODE=${CMAKE_MATCH_2} -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl/mg5373_rename_warning.cmake")
+    set_tests_properties(backlog.mg_5373.${CMAKE_MATCH_1} PROPERTIES PASS_REGULAR_EXPRESSION "mg5373 ${CMAKE_MATCH_2}: OK" TIMEOUT 600)
+endforeach()
 # MG-5271: patch and fill save the plan and the project together: a failed save leaves both as before (specs/5271-*), and so that
 # a stop between the two can be made good, the real command is stopped as soon as the plan is new.
 foreach(_mg5271 IN ITEMS project plan same whole)
@@ -961,6 +970,9 @@ foreach(_mg1966 IN ITEMS "mgl.silent_span|silent_span" "mgl.precondition_parity|
     set_tests_properties(${_mg1966_name} PROPERTIES PASS_REGULAR_EXPRESSION "guard_part1_check ${_mg1966_case}: OK" TIMEOUT 300)
 endforeach()
 mg_mgl_cli(validate_brief_values 5 "mgl|validate|${MG_MGL_FX}/mg1966/c_major.mgl|--brief|${MG_MGL_FX}/mg1966/brief_d_minor.json" "-DREGEX=mgl.sem.brief_key_mismatch")
+# Each brief agrees with the plan but for one value, so the code found belongs to that value.
+mg_mgl_cli(validate_brief_tempo 5 "mgl|validate|${MG_MGL_FX}/mg1966/c_major.mgl|--brief|${MG_MGL_FX}/mg1966/brief_tempo_120.json" "-DREGEX=mgl.sem.brief_tempo_mismatch")
+mg_mgl_cli(validate_brief_metre 5 "mgl|validate|${MG_MGL_FX}/mg1966/c_major.mgl|--brief|${MG_MGL_FX}/mg1966/brief_metre_44.json" "-DREGEX=mgl.sem.brief_metre_mismatch")
 mg_mgl_cli(phrase_ends 0 "mgl|phrase-ends|${MG_MGL_FX}/mg1966/two_phrases.mgl|--json" "-DREGEX=mg.phrase_ends/1")
 # MG-1970: mgl.name_validation (specs/1970-mg-1970-mgl-plan-and-diagnostics-system-guard-part-2-of--part-4): invisible title
 # code points and reserved entry names warn on read and are refused by the workspace plan commit (ws.plan.name).

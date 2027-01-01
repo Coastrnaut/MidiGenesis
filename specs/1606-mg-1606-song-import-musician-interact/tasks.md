@@ -37,7 +37,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T010 Run the CTest regex, the area regex and `ctest --preset agent-ninja-product` through the test token; apply each planted fault in turn, confirm the new test fails, revert, confirm it passes
+- [x] T010 (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-b.md, sha256 edaf57e0d3; gate 38, run 20261231T112840Z, no. 5720 and 4120 Passed) Run the CTest regex, the area regex and `ctest --preset agent-ninja-product` through the test token; apply each planted fault in turn, confirm the new test fails, revert, confirm it passes (decision 494: judged by the reader's report reads-494-b.md; no red run seen)
 - [x] T011 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: converge.md reports per requirement and names the studio split) Report per FR; note the studio display split (src/gui/mainwindow.cpp:2223) for the studio window slot
 
 ## Dependencies

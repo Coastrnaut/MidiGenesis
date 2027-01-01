@@ -124,6 +124,40 @@ MG_TEST_MAIN(ai_song_flow_check) {
         AF_CHECK(planRunTrace(song, *s5.latest) == PlanRunTrace::Unclear);
     }
 
+    // ---- MG-1978: the note of the review names a plan of another length than the brief asked for ----
+    {
+        const std::string oneMinute =
+            "MGL 1\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 30 BARS\nHARMONY main { C | F | G | C }\n"
+            "TRACK LEAD { ENGINE contour_arch; ROLE LEAD; REGISTER C4..C6 }\n";
+        const auto noteFor = [&](double seconds, const std::string& text) -> std::string {
+            ws::MemoryWorkspaceStore own;
+            auto other = ws::WorkspaceService::create(own, "length", ids).take();
+            SongBrief asked;
+            asked.prompt = "A bright pop song with a warm bass line.";
+            asked.tempo = 120;
+            asked.durationSeconds = seconds;
+            auto saved = saveForDispatch(other, "main", asked);
+            if (!saved.ok()) return "brief not saved";
+            orch::SongSessionPlanner planning(other, ids, StepClock{});
+            ai::ScriptedModelProvider answers("scripted-planner", ai::claudeCapabilities(), std::vector<ai::StructuredResponse>{reply(text)});
+            auto got = planning.run(answers, planDraftFromBrief(asked), saved.value().hash);
+            if (!got.ok() || got.value().status != orch::LlmPlanStatus::Proposed) return "no proposal";
+            auto snap = flowSnapshot(other, "main");
+            return snap.ok() && snap.value().step == AiFlowStep::Review ? snap.value().note : std::string("no review");
+        };
+        const std::string length = "The plan lasts 1:00; your brief asked for 3:00 (allowed 2:42 to 3:18).";
+        const std::string wrong = noteFor(180, oneMinute);
+        std::printf("note of a 1:00 plan for 3:00: %s\n", wrong.c_str());
+        AF_CHECK(wrong.find(length) != std::string::npos);
+        // Beside another difference both sentences are there (the plan's tempo 100, the brief's 120 is kept and so the length).
+        std::string slower = oneMinute;
+        slower.replace(slower.find("TEMPO 120"), 9, "TEMPO 100");
+        const std::string both = noteFor(180, slower);
+        AF_CHECK(both.find("The plan proposes tempo 100 BPM; your brief's 120 BPM is kept") != std::string::npos && both.find(length) != std::string::npos);
+        const std::string fits = noteFor(60, oneMinute);
+        AF_CHECK(fits != "brief not saved" && fits != "no proposal" && fits != "no review" && fits.find("The plan lasts") == std::string::npos);
+    }
+
     // ---- generation plan text ----
     const orch::PlanDraft& d = proposed.value().draft;
     auto same = generationPlanText(mglText, d);

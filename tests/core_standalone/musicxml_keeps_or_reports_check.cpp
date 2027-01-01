@@ -115,6 +115,37 @@ MG_TEST_MAIN(musicxml_keeps_or_reports_check) {
         std::fprintf(stderr, "a written key change was reported\n");
         return 1;
     }
+    // Five copies of one note: each is in the score, or its loss is reported as duplicate_note / dropped; never silent.
+    Composition copies = plain;
+    for (int i = 0; i < 3; ++i) copies.tracks[0].notes.push_back({copies.allocateId(), 0, 480, 67, 70 - i});
+    auto p5 = exporter::toMusicXml(copies);
+    const auto read = p5.ok() ? exporter::readMusicXml(p5.value().xml) : Result<exporter::ScoreImport>::fail("export", "failed");
+    std::ptrdiff_t kept = 0;
+    if (read.ok())
+        for (const auto& t : read.value().song.tracks)
+            kept += std::count_if(t.notes.begin(), t.notes.end(), [](const Note& n) { return n.start == 0 && n.pitch == 67 && n.duration == 480; });
+    const std::ptrdiff_t listed = !p5.ok() ? 0 : std::count_if(p5.value().drops.begin(), p5.value().drops.end(), [](const exporter::ExportDrop& d) { return d.kind == "duplicate_note" && d.disposition == "dropped"; });
+    if (kept < 1 || kept + listed != 5) {
+        std::fprintf(stderr, "five copies of one note: %d in the score, %d reported\n", static_cast<int>(kept), static_cast<int>(listed));
+        return 1;
+    }
+    // Three changes in one bar: the score shows the third, the first two are reported. A change after the last bar (bar 9 of 7)
+    // has its one item, and none that says it was replaced or written as no change.
+    Composition more = c;
+    more.keyChanges = {{4, {7, "major"}}, {4, {9, "major"}}, {4, {2, "major"}}, {8, {2, "major"}}};
+    auto p3 = exporter::toMusicXml(more);
+    if (!p3.ok()) { std::fprintf(stderr, "export failed: %s\n", p3.error().message.c_str()); return 1; }
+    int inBar5 = 0, afterEnd = 0, keyItems = 0;
+    for (const auto& d : p3.value().drops) {
+        if (d.kind != "key_change") continue;
+        ++keyItems;
+        if (d.disposition == "dropped" && d.detail.find("replaced by a later key change in bar 5") != std::string::npos) ++inBar5;
+        if (d.disposition == "dropped" && d.detail.find("at bar 9 is after the last measure") != std::string::npos) ++afterEnd;
+    }
+    if (keyItems != 3 || inBar5 != 2 || afterEnd != 1) {
+        std::fprintf(stderr, "three changes in bar 5 and one after the end: %d key items, %d replaced, %d after the end (want 3, 2, 1)\n", keyItems, inBar5, afterEnd);
+        return 1;
+    }
     std::printf("musicxml_keeps_or_reports_check: OK\n");
     return 0;
 }

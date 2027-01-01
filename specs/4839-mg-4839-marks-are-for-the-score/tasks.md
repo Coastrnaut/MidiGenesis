@@ -38,7 +38,7 @@
 T009 moved to MG-4867 on 12-26: the new version of the model reference beside the old one, unused until the owner's yes.
 - [x] T010 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 5332-5334 Passed) Build, and run the tests of `quickstart.md` green
 - [x] T011 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, read at cd0451833d: coverage.cpp:200-210, grammar_export.cpp:273; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 5332-5334 Passed) Write the generated files with the built program: coverage page, grammar files, `resources/mgl/diagnostics.json` with its digest, quality report
-- [ ] T012 Run each planted fault of the specification's table red and take it back
+- [x] T012 (independent reader, by reading, no fault was run: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 5354 to 5356 and 375 Passed. Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.) Run each planted fault of the specification's table red and take it back
 
 ## Dependencies
 

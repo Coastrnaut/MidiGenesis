@@ -137,6 +137,7 @@ int runListenCommand(int argc, char** argv);  // src/cli/listen_cli.cpp (MG-632)
 int runTargetCommand(int argc, char** argv);  // src/cli/target_cli.cpp (MG-3715)
 Json reviewReader(const chart::ChartDocument& doc);
 int runAdherenceCommand(int argc, char** argv);  // src/cli/adherence_cli.cpp (research mismatch item 11a)
+int runRepliesCommand(int argc, char** argv);  // src/cli/replies_cli.cpp (MG-4907)
 int runTensionRankCommand(int argc, char** argv);  // src/cli/tension_rank_cli.cpp (MG-1439)
 int runSeamPreviewCommand(int argc, char** argv);  // src/cli/seam_preview_cli.cpp (MG-3021)
 int runVersionCommand(int argc, char** argv);  // src/cli/version_cli.cpp (MG-645: --version [--json])
@@ -389,6 +390,7 @@ const char* usageText() {
                  "  midigenesis restyle FILE.mgproj|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis song-from-source SOURCE.mgproj|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] [--no-guard-pad-bass | --one-note-riff ROLE,ROLE] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)   (brief adherence JSON)\n"
+                 "  midigenesis replies RUN_DIR [RUN_DIR ...] [--json]   (MG-4907: what each stored reply of a run delivered, whether it was cut off and why; reads only)\n"
                  "  midigenesis tension-rank --curve V1,V2,... FILE.mid|FILE.mgproj [FILE...]   (rank candidates toward a drawn tension curve, JSON)\n"
                  "  midigenesis seam-preview --seam N [--bars B] --out DIR FILE.mid|FILE.mgproj   (untouched, tension, texture and combined takes of one seam)\n";
 }
@@ -2171,8 +2173,10 @@ int cmdBeatFeel(const Args& a) {
                                                                       : " notes would have moved into locked bars and stayed where they were\n");
     for (std::size_t i = 0; i < regionResults.size(); ++i) {
         const auto& r = regionResults[i];
+        std::string left;
+        if (r.lockedLeft > 0) left = ", " + std::to_string(r.lockedLeft) + (r.lockedLeft == 1 ? " locked note left alone" : " locked notes left alone");
         std::cout << "region " << (i + 1) << " bars " << (comp.timeMap.tickToBar(r.region.start).bar + 1) << "-" << comp.timeMap.tickToBar(r.region.end).bar
-                  << " swing " << r.region.ratio << ": " << (r.done ? "done (" + std::to_string(r.moved) + " moved)" : "not done (" + r.reason + ")") << "\n";
+                  << " swing " << r.region.ratio << ": " << (r.done ? "done (" + std::to_string(r.moved) + " moved" : "not done (" + r.reason) << left << ")\n";
     }
     return 0;
 }
@@ -2199,12 +2203,25 @@ int cmdBassLag(const Args& a) {
     const auto& l = lag.value();
     std::cout << "bass_lag bass=" << bass->name << " drums=" << drums->name << " bass_notes=" << l.bassNotes << " matched=" << l.matched
               << " offsets=" << l.minOffset << ".." << l.maxOffset << "\n";
+    std::cout << "constant lag: ";
     if (l.constant) {
-        char ms[32];
-        std::snprintf(ms, sizeof ms, "%.1f", l.lagMs);
-        std::cout << "constant lag: " << l.lagTicks << " ticks (" << ms << " ms)\n";
+        const auto ms = [](int decimals, double value) {
+            char text[32];
+            std::snprintf(text, sizeof text, "%.*f", decimals, value);
+            return std::string(text);
+        };
+        if (!l.sameTicks) std::cout << ms(0, l.lagMs) << " ms (" << l.minOffset << " to " << l.maxOffset << " ticks)";
+        else if (l.tempoChanges) std::cout << l.lagTicks << " ticks (" << ms(1, l.minMs) << " to " << ms(1, l.maxMs) << " ms)";
+        else std::cout << l.lagTicks << " ticks (" << ms(1, l.lagMs) << " ms)";
+        std::cout << ", " << l.matched << " of " << l.bassNotes << " bass notes matched\n";
+    } else if (l.kicks == 0) {
+        std::cout << "not measured, the drums have no kick\n";
+    } else if (l.kicksWithBassBefore > 0) {
+        std::cout << "not measured, the bass plays before " << l.kicksWithBassBefore << (l.kicksWithBassBefore == 1 ? " kick\n" : " kicks\n");
+    } else if (l.matched == 0) {
+        std::cout << "not measured, no bass note starts close after a kick\n";
     } else {
-        std::cout << "constant lag: none\n";
+        std::cout << "none\n";
     }
     return 0;
 }
@@ -3791,8 +3808,12 @@ static int runExperiment(int argc, char** argv) {
     // MG-3629: a lifecycle plan (mg.experiment.controller/1) runs in the C++ controller: `lifecycle run` with the same
     // arguments (it needs --observations DIR); review plans (mg.experiment/1) keep the offline review runner below.
     if (first < argc) {
-        std::ifstream planFile(fs::path(argv[first]), std::ios::binary);
-        const std::string planText((std::istreambuf_iterator<char>(planFile)), std::istreambuf_iterator<char>());
+        std::error_code ec;
+        std::string planText;  // stays empty for a folder: Linux and macOS open one as a file and throw at the first read
+        if (!fs::is_directory(fs::path(argv[first]), ec)) {
+            std::ifstream planFile(fs::path(argv[first]), std::ios::binary);
+            planText.assign(std::istreambuf_iterator<char>(planFile), std::istreambuf_iterator<char>());
+        }
         const auto plan = Json::parse(planText);
         if (plan && plan.value().isObject() && plan.value()["schema"].asString() == "mg.experiment.controller/1") {
             std::vector<char*> forwarded{argv[0], const_cast<char*>("lifecycle"), const_cast<char*>("run")};
@@ -3960,6 +3981,13 @@ int runMain(int argc, char** argv) {
             return runSeamPreviewCommand(argc, argv);
         } catch (const std::exception& e) {
             return fail(2, std::string("invalid argument: ") + e.what());
+        }
+    }
+    if (cmd == "replies") {
+        try {
+            return runRepliesCommand(argc, argv);
+        } catch (const std::exception& e) {
+            return fail(3, std::string("the run folder can't be read: ") + e.what());
         }
     }
     if (cmd == "tension-rank") {

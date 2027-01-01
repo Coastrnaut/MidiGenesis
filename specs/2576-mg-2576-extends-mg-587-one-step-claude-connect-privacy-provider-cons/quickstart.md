@@ -13,4 +13,4 @@ The studio tests (offscreen, MOCK model lists, scripted detection) drive the win
 (the kept list written at connect, the reopen question, the held next AI step and the offered model after Yes) and
 `backlog.r8_303.ac04_studio_connect_entries` (File > Connect AI and the settings AI section give the same steps).
 
-Since 2026-12-25 `ac04_studio_connect_entries` covers File > Connect AI only: the settings button was taken out until T014 is settled (T015).
+The settings button was away from 2026-12-25 to 2026-12-31, until the flow asked before it looks for a local model (T014, T015).

@@ -421,7 +421,7 @@ MG_TEST_MAIN_ARGS(studio_critique_local_ws_check, int argc, char** argv) {
             fs::create_directories(rightsFile, moveEc);
             const int requests = static_cast<int>(server.requests.size()), conns = server.connections;
             const auto blocked = runWs(exe, args2({"--send-rights-confirmed"}), store);
-            EXPECT(errCode(blocked) == "send.rights_record_failed" && blocked.code != 0, "MG-4616: a failed record refuses " + describe(blocked));
+            EXPECT(errCode(blocked) == "send.rights_record_failed" && blocked.code == 8, "MG-4616: a failed record refuses with exit 8 " + describe(blocked));
             EXPECT(static_cast<int>(server.requests.size()) == requests && server.connections == conns, "MG-4616: zero requests and connections");
             EXPECT(!blocked.env["result"]["provenance"]["send_rights"].isObject(), "MG-4616: no send_rights in the result");
             std::printf("MG-4616 failed record: exit %d\n", blocked.code);

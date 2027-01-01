@@ -52,6 +52,8 @@ public:
     MglHighlighter* highlighter() const { return highlighter_; }
 
     void setPlanText(const QString& text);
+    void setAppliedText(const QString& text);  // MG-5220: a version was made from exactly this text, so it is no draft; empty: none
+    void forgetTextUndo();  // after a switch of branch: Undo in the editor never brings the other branch's text back
     QString planText() const;
     void setSeed(int seed);
     std::uint64_t seed() const;
@@ -106,6 +108,7 @@ private:
     QListWidget* list_;
     QPlainTextEdit* preview_;
     QPushButton *checkBtn_, *formatBtn_, *previewBtn_, *applyBtn_, *completeBtn_, *saveDraftBtn_, *fixBtn_, *previewFixBtn_;
+    QString appliedText_;         // MG-5220
     QLabel* planState_;           // MG-328
     QString previewToken_;        // MG-328: document revision token at the last preview
     QSpinBox* seed_;

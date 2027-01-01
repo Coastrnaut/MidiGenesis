@@ -14,6 +14,7 @@
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/analysis/calibration.h"
+#include "midigenesis/core/early_note.h"
 #include "midigenesis/mgl/decompiler.h"
 #include "midigenesis/orchestration/durable_critique.h"
 #include "midigenesis/workspace/envelope.h"
@@ -110,6 +111,19 @@ const Track* trackNamed(const Composition& c, const std::string& name) {
     return nullptr;
 }
 
+// MG-5403: true when section `index` + 1 starts exactly where section `index` ends.
+bool nextSectionFollows(const Composition& c, std::size_t index) {
+    return index + 1 < c.sections.size() && c.sections[index + 1].startBar == c.sections[index].startBar + c.sections[index].bars;
+}
+
+// MG-5403: true when the note was played a little early for the section that starts at `line`. Notes on one start and pitch are one
+// sounding note (MG-2166), so the longest of them decides for all.
+bool earlyForSection(const Track& t, const Note& n, Tick line) {
+    if (n.start >= line || line - n.start > kMaxEarlyTicks) return false;
+    return std::any_of(t.notes.begin(), t.notes.end(),
+                       [&](const Note& m) { return m.start == n.start && m.pitch == n.pitch && startsEarlyFor(m.start, m.end(), line); });
+}
+
 std::string sectionLabel(const Section& s, int index) {
     std::string l = s.label.empty() ? "section" + std::to_string(index + 1) : s.label;
     if (l.size() > 64) l.resize(64);
@@ -177,8 +191,13 @@ NotePatch windowPatch(const Composition& reference, const StudyWindow& w, int* c
     const Tick from = reference.timeMap.barToTick(w.fromBar - 1);
     const Tick to = reference.timeMap.barToTick(w.toBar);
     const Tick sectionEnd = reference.timeMap.barToTick(sec.startBar + sec.bars);
+    // MG-5403: a first note that was played a little early belongs to the section it opens, not to the bar it starts in.
+    const bool opensSection = w.section > 0 && w.fromBar == sec.startBar + 1;
+    const bool beforeSection = to == sectionEnd && nextSectionFollows(reference, static_cast<std::size_t>(w.section));
     for (const auto& n : t->notes) {
-        if (n.start < from || n.start >= to) continue;
+        const bool startsHere = n.start >= from && n.start < to;
+        const bool mine = startsHere ? !(beforeSection && earlyForSection(*t, n, sectionEnd)) : opensSection && earlyForSection(*t, n, from);
+        if (!mine) continue;
         Tick dur = n.duration;
         if (n.start + dur > sectionEnd) {
             dur = sectionEnd - n.start;
@@ -209,7 +228,11 @@ IngestScope windowScope(const Composition& reference, const StudyWindow& w) {
         }
         last = std::min(last, sec.startBar + sec.bars);
     }
-    return IngestScope::bars(w.role, w.fromBar, last, {w.track});
+    IngestScope scope = IngestScope::bars(w.role, w.fromBar, last, {w.track});
+    if (w.section > 0 && w.section < static_cast<int>(reference.sections.size()) &&
+        w.fromBar == reference.sections[static_cast<std::size_t>(w.section)].startBar + 1)
+        scope.earlyTicks = kMaxEarlyTicks;  // MG-5403
+    return scope;
 }
 
 std::string windowSentTask(const Composition& base, const StudyWindow& w) {
@@ -449,6 +472,7 @@ public:
     }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
 
 private:
     ai::ModelProvider& inner_;
@@ -1043,12 +1067,15 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     for (const auto& t : c.tracks) {
         for (const auto& n : t.notes) {
             ++report.notes;
-            for (const auto& s : c.sections) {
+            for (std::size_t i = 0; i < c.sections.size(); ++i) {
+                const Section& s = c.sections[i];
                 const Tick from = c.timeMap.barToTick(s.startBar), to = c.timeMap.barToTick(s.startBar + s.bars);
-                if (n.start >= from && n.start < to) {
-                    if (n.start + n.duration > to) ++report.notesOutsideSection;
-                    break;
-                }
+                if (n.start < from || n.start >= to) continue;
+                Tick end = to;
+                if (nextSectionFollows(c, i) && startsEarlyFor(n.start, n.end(), to))  // MG-5403: it opens the next section
+                    end = c.timeMap.barToTick(c.sections[i + 1].startBar + c.sections[i + 1].bars);
+                if (n.end() > end) ++report.notesOutsideSection;
+                break;
             }
         }
     }

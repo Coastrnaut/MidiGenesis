@@ -28,6 +28,7 @@
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/orchestration/role.h"
+#include "midigenesis/orchestration/role_configuration.h"
 #include "midigenesis/orchestration/role_tools.h"
 #include "midigenesis/workspace/provider_budget.h"
 
@@ -124,6 +125,7 @@ public:
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ai::StructuredResponse r = inner_.send(req);
         r.model = req.model;
@@ -142,6 +144,7 @@ public:
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ai::StructuredResponse r = inner_.send(req);
         if (const auto& a = inner_.lastAttempt(); a && (attempts.empty() || attempts.back() != a->str())) attempts.push_back(a->str());
@@ -162,6 +165,7 @@ public:
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ++sends;
         return inner_.send(req);
@@ -417,7 +421,11 @@ R cmdRoleRun(Invocation& inv) {
         out["main_head"] = before->revision.id.str();
         return out;
     }
+    // MG-1375: the input limit saved for the role holds here too; one that can't be read stops the run before a send.
+    const auto saved = orch::RoleConfigService(inv.service.store()).current(profile.id);
+    if (!saved.ok()) return R::fail(saved.error().code, saved.error().message + "; nothing was sent");
     ai::ToolLoopOptions opts;
+    if (saved.value()) opts.maxInputMultiple = orch::roleProviderBudget(saved.value()->config).maxLoopInputMultiple;
     opts.maxIterations = maxTurns;
     opts.correlationId = "studio-role-run";
     opts.finalTurnWithoutTools = true;  // MG-1101 (lead decision): studio role tasks answer once without tools at the limit
@@ -540,6 +548,8 @@ R cmdRoleRun(Invocation& inv) {
         out["outcome"] = "failed";
         out["failure"] = loop.failure.code;
         inv.errorResult = out;
+        if (loop.failure.code == ai::kInputGrowthCode)  // MG-1375: the person's limit, not the model's fault
+            return R::fail("studio.role.tool_refused", "role " + profile.title + ": " + loop.failure.message + ". The limit is saved with the role in this song");
         if (loop.failure.code.rfind("tool.", 0) == 0)
             return R::fail("studio.role.tool_refused", "the tool loop refused the model's request (" + loop.failure.code + ": " + loop.failure.message +
                                                            "); nothing was committed and nothing is resent");

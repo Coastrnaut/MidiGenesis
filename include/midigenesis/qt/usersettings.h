@@ -25,12 +25,14 @@ inline constexpr const char* kModeChosenKey = "network/modeChosen";    // the pe
 inline constexpr const char* kModeLostKey = "network/modeLost";        // after damage, until a mode is chosen
 inline constexpr const char* kUnconfirmedKey = "studio/unconfirmed";   // names (see studioprefs.h) the person must confirm
 inline constexpr const char* kUntoldCopyKey = "damage/copy";           // a copy of a damaged file the person was not told of yet
+inline constexpr const char* kSessionKeyBatches = "sessionKeyBatches";  // MG-1302: a group; the open batches sent with a key of one session
 inline constexpr const char* kStoredRecordKey = "protectionStored";    // the record in the registry or a property list
 // The names in the record.
 inline constexpr const char* kStoredMode = "mode";
 inline constexpr const char* kStoredLimits = "limits";
 inline constexpr const char* kStoredPayload = "payload";
 inline constexpr const char* kStoredBackup = "backup";
+inline constexpr const char* kStoredSessionKey = "sessionkey";  // MG-1302: the last Claude key was kept for one session only
 
 // `file` empty: the per-user settings (registry, property list or text file). Any thread.
 std::unique_ptr<QSettings> openUserSettings(const QString& file = {});
@@ -41,6 +43,7 @@ bool settingsTextDamaged(const QSettings& s);
 
 // What was ever stored, by name. A record that cannot be read names everything. Call these outside a settings group.
 QStringList storedRecord(const QSettings& s);
+QString storedRecordPlace(const QSettings& s);  // the file it lies in, or the settings themselves
 void recordStored(QSettings& s, const QStringList& names);      // adds names; does nothing in a smoke test
 void setStoredRecord(QSettings& s, const QStringList& names);   // exactly these names; the undo of a connection
 // MG-4379: nobody knows how many song backups the person wants to keep (after damage, or the settings are gone).

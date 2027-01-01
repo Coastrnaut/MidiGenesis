@@ -43,7 +43,8 @@
 
 - [X] T015 Register `backlog.r8_256.ac01..ac03` in tests/privacy_provider.cmake (PASS_REGULAR_EXPRESSION "budget_guards_check: OK", TIMEOUT 300) and `cli.r8_256_budget_uncertainty` in tests/cli/CMakeLists.txt; add rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv where the core filter drops them; honesty entry in tests/r6/end_user_paths/honesty-reasons.json if a new driver program is used
 - [X] T016 Regenerate tests/resources/generated/reference/interfaces/interface-index.json for the new CLI rows; document the commands in docs/cli/README.md
-- [ ] T017 Build the needed targets, run the test regex above, fill plan Results in specs/2529-mg-2529-extends-mg-485-provider-budget-ledger/plan.md, delete RESUME.md
+- [x] T017 Build the needed targets, run the test regex above, fill plan Results in specs/2529-mg-2529-extends-mg-485-provider-budget-ledger/plan.md, delete RESUME.md
+  The results stand in plan.md, section Results (2026-12-31, from the log of gate 37). There is no RESUME.md. Box open: a reader compares them with the log.
 
 ## Dependencies
 
@@ -63,4 +64,4 @@ MVP is US1 (AC-1). US2 adds AC-2, US3 adds AC-3. Split: the studio window displa
 
 ## Phase 8: Convergence
 
-- [x] T021 (met by its second way, the ledger note that no product call retains context; no test drives it. Independent reader: yes, the note is there and true to the code, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, block 1, kept as reads-g34d-block1.md, sha256 e95547ca30, read at cd0451833d; the owner's answer of 12-30 21:08 on text-only boxes, closeout/owner-answers-gate-17.txt) Pass the real retained-context token count into ReservationRequest.retainedContextTokens from the product reservation builders (reservationFor in src/cli/studio/studio_provider.cpp:211 and the studio's budgeted-provider reservations), with a registered tier_gate test that drives a product entry point and shows the retained context counted, or record in the ledger notes that no product call retains context, per FR-001 (partial)
+- [ ] T021 (reopened 2026-12-31: by ruling 581 the ledger note isn't enough, a person must be able to use the retained context; the way in is in converge.md. Before: met by its second way, the ledger note that no product call retains context; no test drives it. Independent reader: yes, the note is there and true to the code, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, block 1, kept as reads-g34d-block1.md, sha256 e95547ca30, read at cd0451833d; the owner's answer of 12-30 21:08 on text-only boxes, closeout/owner-answers-gate-17.txt) Pass the real retained-context token count into ReservationRequest.retainedContextTokens from the product reservation builders (reservationFor in src/cli/studio/studio_provider.cpp:211 and the studio's budgeted-provider reservations), with a registered tier_gate test that drives a product entry point and shows the retained context counted, or record in the ledger notes that no product call retains context, per FR-001 (partial)

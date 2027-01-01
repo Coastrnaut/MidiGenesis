@@ -13,15 +13,16 @@ namespace mg::evo {
 
 namespace {
 
-// notes outside [a, b) on every track and all tracks' identity data, for the preservation audit
+// notes that do not belong to [a, b) on every track and all tracks' identity data, for the preservation audit
 struct Outside {
     std::vector<std::vector<Note>> notes;
 };
-Outside outsideOf(const Composition& c, Tick a, Tick b) {
+Outside outsideOf(const Composition& c, Tick a, Tick b, int earlyNotes) {
     Outside o;
+    const OwnedBars bars = ownedBars(c, a, b, earlyNotes);  // MG-5404
     for (const auto& t : c.tracks) {
         std::vector<Note> v;
-        for (const auto& n : t.notes) if (n.start < a || n.start >= b) v.push_back(n);
+        for (const auto& n : t.notes) if (!bars.contains(n)) v.push_back(n);
         o.notes.push_back(std::move(v));
     }
     return o;
@@ -77,7 +78,7 @@ Result<RefinementResult> refine(const Composition& start, const RefinementConfig
 
     const auto t0 = std::chrono::steady_clock::now();
     const Tick a = region.value().first, b = region.value().second;
-    const Outside outsideStart = outsideOf(start, a, b);
+    const Outside outsideStart = outsideOf(start, a, b, cfg.region.earlyNotes);
     RandomStream rng(cfg.seed);
     RefinementResult res;
     res.method = refinementMethodName(cfg.method);
@@ -102,7 +103,7 @@ Result<RefinementResult> refine(const Composition& start, const RefinementConfig
         if (!m) { ++res.rejectedByOperator; p.step.note = m.error().code; return p; }
         p.step.applied = true;
         p.step.note = m.value().description;
-        if (!sameOutside(outsideOf(p.c, a, b), outsideStart)) return Result<Proposal>::fail("refine.invalid_result", "internal: material outside the region changed");
+        if (!sameOutside(outsideOf(p.c, a, b, cfg.region.earlyNotes), outsideStart)) return Result<Proposal>::fail("refine.invalid_result", "internal: material outside the region changed");
         if (constraint && !constraint(p.c)) { ++res.rejectedByConstraint; p.step.note = "constraint rejected: " + p.step.note; return p; }
         p.ok = true;
         return p;

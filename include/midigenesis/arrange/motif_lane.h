@@ -11,6 +11,7 @@
 // reason. Building the lane never changes the song.
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -70,6 +71,28 @@ struct MotifLane {
 };
 
 MotifLane buildMotifLane(const Composition& song);
+
+// MG-2502: every theme of the song as checked (its tagged notes were compared with it) or skipped, with the reason. Contract:
+// specs/2502-mg-2502-extends-mg-440-motif-lane/contracts/diagnose-motif-check.md. Computed from what the song stores; changes nothing.
+struct ThemeCheckEntry {
+    std::string id;
+    bool stored = false;
+    bool checked = false;
+    std::size_t occurrences = 0;
+    std::size_t known = 0;                                // occurrences with a known relation
+    std::map<std::string, std::size_t> unknownByReason;   // unknownReasonText -> count
+    std::string skipReason;                               // only when not checked
+    bool derived = false;                                 // the stored theme is a transformation of an earlier stored one
+    std::string source;                                   // derived: the first such theme
+    std::string relation;                                 // derived: MotifRelation::label()
+    std::vector<std::string> alsoMatches;                 // derived: later sources that fit too
+    std::string lineage;                                  // MotifDef::provenance as stored
+};
+struct ThemeCheck {
+    std::vector<ThemeCheckEntry> entries;  // stored themes in song order, then ids that only notes name, sorted
+    std::string note;                      // "No stored motifs" when there are no entries
+};
+ThemeCheck buildThemeCheck(const Composition& song);
 
 // Relation of occurrence material (absolute scale steps and durations, time order) to a stored motif.
 MotifRelation relateToMotif(const MotifDef& motif, const std::vector<int>& steps, const std::vector<Tick>& durations, int scaleSize);

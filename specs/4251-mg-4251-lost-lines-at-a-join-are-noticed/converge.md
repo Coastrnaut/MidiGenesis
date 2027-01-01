@@ -45,5 +45,5 @@ core.factory_seam_damage, cli.factory_from_cell.
 | SC-006 | research's repeat with the finished build, outside the repository | n/a (process, research; the spec keeps it open until research reports) | none | n/a | n/a | n/a | - |
 
 ## Gaps
-None. Open by design and not counted: SC-006 / T019 (research's repeat on real joins) and T014 (a reader's judgement of the
+None. Open by design and not counted: SC-006 / T019 (research's repeat on real joins; since 2026-12-31 carried by MG-5384) and T014 (a reader's judgement of the
 guide). The studio shows the same warnings through factory_cells.cpp:358-360 but has no test of its own for a sign.

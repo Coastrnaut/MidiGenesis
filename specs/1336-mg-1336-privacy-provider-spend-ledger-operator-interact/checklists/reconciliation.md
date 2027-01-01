@@ -11,14 +11,14 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; it 
 
 - [x] CHK001 Are the rounding rules for every usage class and for the batch discount stated so that two readers compute the same micro-USD bill? [Clarity, Spec §FR-002] — met after fix: FR-002 (per-class round up, one rounding of the discount, fees after) and contracts/spend-reconcile.md "Amounts"
 - [x] CHK002 Is "absent" defined apart from zero for every amount the report carries? [Clarity, Spec §FR-006] — met: FR-006 and data-model.md header ("absent values are JSON null, never 0")
-- [x] CHK003 Is the precision and comparison rule between the provider total and the billed total stated? [Clarity, Spec §FR-007] — met: FR-007 and Clarifications Q1 (`unit_micros`, round half up, then exact)
+- [x] CHK003 Is the precision and comparison rule between the provider total and the billed total stated? [Clarity, Spec §FR-007] — met: FR-007 and Clarifications Q1 (`unit_micros`, round half up, then exact) (open again 2026-12-31: FR-001, FR-007, SC-001 and the Edge Cases have new sentences, for a reader to judge)
 
 ## Requirement Completeness
 
 - [x] CHK004 Are all accounting-policy choices enumerated with the expected booking of each, including a request that is both cached and batched? [Completeness, Spec §FR-004, §FR-016] — met after fix: FR-004 (cached picks the base, batch applies the factor), FR-016 values, contract "Amounts" expected_booking
 - [x] CHK005 Is every ledger settlement mapped to exactly one state, including a charged request without reported usage? [Coverage, Spec §FR-005, §FR-017] — met after fix: FR-005 (`billed` with absent amount and `spend.usage_missing`), FR-017 mapping, data-model.md state table
 - [x] CHK006 Are per-lane comparisons defined for the dispatched, refused and replayed sets and for a lane present in only one source? [Completeness, Spec §FR-008, §FR-009] — met: FR-008 (dispatched and refused sets, lane in one source only), FR-009 (replayed set), Edge Cases (`unknown_lane`, `provider_total_missing`)
-- [x] CHK007 Are refusal conditions and exit codes defined for every input file? [Completeness, Spec §FR-011] — met: FR-011, FR-016 and contracts/spend-reconcile.md "Order of checks" (one code per file)
+- [x] CHK007 Are refusal conditions and exit codes defined for every input file? [Completeness, Spec §FR-011] — met: FR-011, FR-016 and contracts/spend-reconcile.md "Order of checks" (one code per file) (open again 2026-12-31: FR-001, FR-007, SC-001 and the Edge Cases have new sentences, for a reader to judge)
 
 ## Requirement Consistency
 
@@ -36,8 +36,8 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; it 
 
 ## Non-Functional Requirements
 
-- [x] CHK013 Are the privacy limits on report content stated (no prompt, answer, key, e-mail or path)? [Privacy, Spec §FR-013] — met: FR-013; plan Constraints
-- [x] CHK014 Is the operator-only work (reading the provider's page, running paid lanes) separated from agent work, with no live call planned? [Scope, Spec §Who does what, §FR-001] — met: "Who does what", FR-001, quickstart.md operator paragraph
+- [x] CHK013 Are the privacy limits on report content stated (no prompt, answer, key, e-mail or path)? [Privacy, Spec §FR-013] — met: FR-013; plan Constraints (open again 2026-12-31: FR-001, FR-007, SC-001 and the Edge Cases have new sentences, for a reader to judge)
+- [x] CHK014 Is the operator-only work (reading the provider's page, running paid lanes) separated from agent work, with no live call planned? [Scope, Spec §Who does what, §FR-001] — met: "Who does what", FR-001, quickstart.md operator paragraph (open again 2026-12-31: FR-001, FR-007, SC-001 and the Edge Cases have new sentences, for a reader to judge)
 
 ## Dependencies & Assumptions
 

@@ -41,12 +41,12 @@ struct LocatedConstraint {
     int lo = 0, hi = 0;          // note_count
 };
 
-// Offending notes of the track with an onset in the span (pitch kinds) or the distance of the onset count to lo..hi.
+// Offending notes of the track that belong to the span (MG-5404, core/owned_bars.h: an early first note counts in the bar it opens) (pitch kinds) or the distance of the onset count to lo..hi.
 // Errors: revision.bad_constraint (unknown kind, bad bars or bounds), revision.timeline (the plan has no timeline).
 Result<int> constraintDistance(const LocatedConstraint& c, const mgl::Document& plan, const Composition& song);
 
 // sha256 over every note (start, duration, pitch, velocity, articulation, locked, motif id; the stable id excluded) of
-// every other track and of the located track outside [barStart(from), barStart(to + 1)), in a fixed order.
+// every other track and of the located track outside the span (the same rule), in a fixed order.
 Result<std::string> spanHash(const LocatedConstraint& c, const mgl::Document& plan, const Composition& song);
 
 struct ArmOptions {

@@ -35,6 +35,7 @@ class AiConnectionFlow {
 public:
     virtual ~AiConnectionFlow() = default;
     virtual QString name() const = 0;
+    virtual bool running() const { return false; }  // true: start() reports Cancelled at once and changes nothing
     virtual void start(QWidget* parent, mg::ai::OnlineOfferPolicy& policy, std::function<void(const ConnectionOutcome&)> done) = 0;
 };
 

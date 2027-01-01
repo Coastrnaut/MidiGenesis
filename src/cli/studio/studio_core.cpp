@@ -152,6 +152,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"listen.*", kExitRefused},  // forbidden_path, key_inside, exists, bin_manifest, renderer_unavailable,
                                      // mixed_renderer, sheet_changed, limitation_changed, packet_id, not_owner_run
         {"capability.*", kExitRefused},  // MG-1155: capability.unsupported|unknown|changed, refused before any send
+        {"send.rights_record_failed", kExitConsent},  // MG-4616: the send confirmation could not be saved, nothing sent
         {"studio.consent.*", kExitConsent},
         {"studio.budget.*", kExitBudget},
         {"studio.provider.*", kExitProvider},
@@ -198,10 +199,15 @@ int exitCodeFor(std::string_view codeView) {
     }
     // MG-4716: records of different arms read as one set: refused as the reading command's parse refusals.
     if (code == "gen.arms_mixed") return kExitParse;
+    // MG-4616: the send confirmation could not be saved: refused before any send, as the other consent refusals.
+    if (code == "send.rights_record_failed") return kExitConsent;
     // MG-4338: a rule of the private marks refused (nothing sent, nothing changed).
     if (startsWith(code, "private.")) return kExitRefused;
     // MG-4172: analyze form-review of a song with no sections keeps the library code (the validation class).
     if (code == "orch.form.no_sections") return kExitValidation;
+    // MG-2376: analyze form-review --open-end keeps the form specialist's codes; a lock is a refusal, the rest is validation.
+    if (code == "orch.form.locked") return kExitRefused;
+    if (startsWith(code, "orch.form.")) return kExitValidation;
     // MG-3852: region regeneration context refusals keep their library code (part alternatives --context-section).
     if (code == "regen.context_section" || code == "regen.context_required") return kExitValidation;
     // MG-1140: studio listen packet|unblind (contracts/studio-listen.md).
@@ -1218,6 +1224,10 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("drop-report")) params["drop_report"] = p.get("drop-report");
             if (fileInput) params["input"] = *fileInput;
+            if (fileInput && row->catalog.params["properties"]["input"]["type"].asString() == "array") {  // MG-3327: a list of files
+                params["input"] = Json::array();
+                for (const auto& one : p.all["input"]) params["input"].push(one);
+            }
             if (row->name.rfind("listen ", 0) == 0)  // MG-1140: listen packet|unblind
                 for (const char* k : {"config", "packet", "key-dir", "bin-manifest", "build-branch", "build-commit", "renderer",
                                       "packet-id", "sheet", "locked-sha256"})

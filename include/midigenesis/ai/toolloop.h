@@ -121,7 +121,14 @@ struct ToolLoopOptions {
     std::function<bool()> mayTakeTurn;
     // MG-4765: called with each answer before its tools run: who gave it, when it is a stored one; nothing for one of this run.
     std::function<void(const std::optional<AnsweredBy>&)> onAnswer;
+    // MG-1375: the input-growth multiple the person set (0 = off, the default; 1..64). Before each send after the first (the final
+    // turn without tools too): the input of the turns so far (reported input with cache tokens, or the high estimate of that request
+    // when nothing was reported; replayed turns count) plus the expected input of the next one above maxInputMultiple x the first
+    // turn's input ends the loop with kInputGrowthCode, before the journal or the provider. Expected input: what the last turn
+    // reported as input and output plus the high estimate of what was added since, or the high estimate of the whole request.
+    int maxInputMultiple = 0;
 };
+inline constexpr const char* kInputGrowthCode = "tool.input_growth_exceeded";  // MG-1375
 // MG-1101: what happened at the provider-call limit.
 enum class FinalTurn { None, Answered, Invalid, Refused, NotSent };
 
@@ -168,6 +175,7 @@ struct ToolLoopResult {
     // MG-5293: the last reply when the loop ended with it, used or not. Empty when it ended for another reason: the limit of calls or
     // tokens, a stop or refusal before the next send, a record that failed after a tool, stopAfterTool.
     UnusedAnswer lastAnswer;
+    std::int64_t inputSentTokens = 0;  // MG-1375: the input the growth check counted (0 when it is off)
 };
 
 // Codes: tool.unsupported, tool.definition, tool.schema_unsupported, tool.unknown, tool.bad_id, tool.too_many_calls,

@@ -132,9 +132,16 @@ Result<AdherenceTargets> adherenceTargetsFromJson(const Json& j);
 Result<AdherenceTargets> adherenceTargetsFromText(std::string_view text);
 AdherenceTargets adherenceTargetsFromBrief(const AdherenceBrief& b);
 
+// MG-2724: the PICKUP a plan asks for.
+struct PickupTarget {
+    std::string length;  // canonical fraction, as "1/4"
+    Rational quarters;   // the same in quarter notes
+};
+
 struct InstrumentPlan {
     AdherenceTargets targets;  // declared TEMPO (first), METER (first), KEY, SECTIONs; lengthBars = sum of section bars
     Composition realised;      // compiled with seed 1: chord map and length when no section is declared
+    std::optional<PickupTarget> pickup;  // set only when the plan has PICKUP; the report then has a `pickup` part
 };
 // Errors: adherence.plan.load (does not load; first diagnostic), adherence.plan.compile (does not compile),
 // adherence.plan.size (> 256 KiB).

@@ -14,6 +14,8 @@
 
 #include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
+#include "midigenesis/workspace/content_hash.h"
+#include "midigenesis/workspace/unreadable_drafts.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -199,6 +201,66 @@ int checkReservedAndEventDriven() {
     return 0;
 }
 
+// MG-4743 (FR-012): the window's records never build on an older text while a newer one is damaged or could not be checked. The older
+// one is shown; a record without newly typed text holds no text, so it hides nothing; what is typed is stored on its own.
+// [planted: `create` starts from latestDrafts -> the start mark names the older text as the newest one]
+int checkDamagedText() {
+    Fixture f;
+    CHECK(f.init());
+    CHECK(saveDraft(*f.svc, "main", "mgl.source", "older").ok() && saveDraft(*f.svc, "main", "composer.brief", "a waltz").ok());
+    const auto bad = saveDraft(*f.svc, "main", "mgl.source", "newer");
+    CHECK(bad.ok() && f.store.corruptBlobForTest(*bad.value().draftHash, "damaged bytes"));
+    const auto stillNamed = [&] {
+        const auto d = storedDrafts(*f.svc, "main");
+        return d.ok() && d->unreadable.size() == 1 && d->unreadable.front().record.id == bad.value().id &&
+               f.store.storedBlobBytesForTest(*bad.value().draftHash) == "damaged bytes";
+    };
+    auto s = CheckpointScheduler::create(*f.svc, "main", &f.tracker, {}, 0);
+    CHECK(s.ok() && s->heldBack() && s->heldBack()->code.rfind("ws.blob.", 0) == 0);
+    CHECK(s->draft("mgl.source") == std::string("older") && s->draft("composer.brief") == std::string("a waltz") && s->bundle().all().empty());
+    auto mark = s->stage(1);
+    CHECK(mark.ok() && !mark->draftHash && stillNamed());
+    CHECK(s->setDraft("mgl.source", "older").ok() && !s->view().dirty);  // the text that is shown is no new text
+    CHECK(s->setDraft("session.view", "{\"track\":1}").ok() && s->saveNow(2).ok() && stillNamed());
+    CHECK(s->close(3).ok() && stillNamed());
+    CHECK(s->setDraft("composer.brief", "typed now").ok() && s->saveNow(4).ok());
+    CHECK(f.storedDraft("composer.brief") == std::string("typed now") && !f.storedDraft("mgl.source"));
+    CHECK(f.store.storedBlobBytesForTest(*bad.value().draftHash) == "damaged bytes");
+    CHECK(f.tracker.criticalPersistenceAvailable());
+
+    // The caller could not check the text: nothing of it is shown, and nothing of it is lost by the next records.
+    Fixture g;
+    CHECK(g.init());
+    CHECK(saveDraft(*g.svc, "main", "mgl.source", "whole").ok());
+    auto h = CheckpointScheduler::create(*g.svc, "main", &g.tracker, {}, 0);
+    CHECK(h.ok() && !h->heldBack());
+    h->holdBack(mg::Error{"ws.store.io", "not now"});
+    CHECK(h->heldBack() && !h->draft("mgl.source"));
+    CHECK(h->stage(1).ok() && g.storedDraft("mgl.source") == std::string("whole") && !h->draft("mgl.source"));
+    CHECK(h->setDraft("composer.brief", "new").ok() && h->saveNow(2).ok());
+    CHECK(g.storedDraft("mgl.source") == std::string("whole") && g.storedDraft("composer.brief") == std::string("new"));
+
+    // What another program wrote as no draft at all isn't damage: it is named by the window, and the older text goes on.
+    CHECK(g.svc->checkpoint("main", CheckpointReason::Manual, std::string("plain text"), Actor::user()).ok());
+    auto n = CheckpointScheduler::create(*g.svc, "main", &g.tracker, {}, 0);
+    CHECK(n.ok() && !n->heldBack() && n->draft("mgl.source") == std::string("whole"));
+    const auto told = restoredTexts(*g.svc, "main");
+    CHECK(told.ok() && told->unreadable.size() == 1 && told->unreadable.front().why.code == "ws.draft.schema");
+
+    // A draft that the second look at the branch doesn't find any more is named by the record that is known.
+    RestoredTexts gone = told.value();
+    gone.unreadable.front().record.draftHash = contentHash(BlobKind::Draft, "no longer there");
+    const auto notes = unreadableDrafts(*g.svc, "main", gone);
+    CHECK(notes.ok() && notes->size() == 1 && notes->front().record.id == gone.unreadable.front().record.id && !notes->front().damaged);
+    // Nobody can switch to an archived branch, so nothing is promised there.
+    UnreadableDraftNote archived = notes->front();
+    archived.branch = "old take";
+    archived.archived = true;
+    archived.older = UtcTime{0};
+    CHECK(unreadableDraftsText({archived}, "main", 3).find(" UTC, can be read. The song you hear is version #3 of branch 'main'.") != std::string::npos);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(workspace_checkpoint_core_check) {
@@ -207,6 +269,7 @@ MG_TEST_MAIN(workspace_checkpoint_core_check) {
     if (checkStageCloseManual()) return 1;
     if (checkFailuresAndReadOnly()) return 1;
     if (checkReservedAndEventDriven()) return 1;
+    if (checkDamagedText()) return 1;
     std::puts("workspace_checkpoint_check: OK");
     return 0;
 }

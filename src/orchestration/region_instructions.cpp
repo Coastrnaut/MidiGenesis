@@ -274,7 +274,7 @@ IngestResult checkInstructionPatch(const Composition& base, const RegionInstruct
     std::vector<std::string> names;
     for (const auto& t : scope.tracks) names.push_back(t.name);
     if (in.tracks.empty()) names.clear();
-    auto r = checkNotePatch(base, IngestScope::bars(in.role, in.fromBar, in.toBar, names), patch);
+    auto r = checkNotePatch(base, IngestScope::ownedBars(in.role, in.fromBar, in.toBar, names), patch);
     std::vector<IngestIssue> extra;
     const std::set<StableId> allowed = scope.chosen.empty() ? std::set<StableId>(scope.inScope.begin(), scope.inScope.end())
                                                             : std::set<StableId>(scope.chosen.begin(), scope.chosen.end());

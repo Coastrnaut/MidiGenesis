@@ -33,6 +33,10 @@ struct CampaignConfig {
     std::string name = "campaign";
     std::vector<CampaignJob> jobs;
     EvolutionConfig evolution;      // shared by all jobs; seed is replaced by each job's evolutionSeed
+    // MG-5404: the rule for early first notes (core/owned_bars.h), "earlyNotes" of "evolution"; it replaces evolution.earlyNotes.
+    // Unset = the file names none: a new campaign then gets today's number and stores it, a stored one goes on with rule 0. A
+    // configuration built in the program names this number; in a folder of another rule it is refused (campaign.config_mismatch).
+    std::optional<int> earlyNotes = kEarlyNotesRule;
     double timeBudgetSeconds = 0;   // 0 = unlimited; checked before each job (the first job of a session always runs)
     // MG-671: campaign guard (default on; off = the unguarded arm, stored as "guard": false) and the plan's recurrence
     // ceiling ("theme": {"recurrenceCeiling": 0..1}). Both are printed only when set, so older configs keep their hash.
@@ -49,6 +53,8 @@ Json campaignToJson(const CampaignConfig& cfg);
 Result<CampaignConfig> campaignFromJson(const Json& j);
 Status validateCampaign(const CampaignConfig& cfg);
 std::string campaignConfigSha256(const CampaignConfig& cfg);  // sha256 of the canonical JSON
+// MG-5404: the refusal of a run in a folder whose campaign.json can't be read; also for the staged campaign.
+Error unreadCampaign(const std::string& dir, const Error& why);
 
 struct JobResult {
     std::string id;

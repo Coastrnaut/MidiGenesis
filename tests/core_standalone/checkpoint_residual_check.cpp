@@ -4,7 +4,7 @@
 //         class newer / older / same and whole seconds; no checkpoint: no draft time (the old route, condition and
 //         reasons as before). Planted `planted-no-draft-time` (MG-343 as passed: the draft time cleared) is rejected.
 //   ac02  every draft key of the latest checkpoint is listed with that checkpoint's id and time (keys only, never the
-//         text); a checkpoint without drafts lists nothing. Planted `planted-no-item-time` (items without id and time)
+//         text); a checkpoint without drafts hides nothing. Planted `planted-no-item-time` (items without id and time)
 //         is rejected.
 //   ac03  the person's resume of a paused or pausing session writes a stage checkpoint at once, carrying the latest
 //         drafts forward; it is the branch's latest checkpoint and named in the report; refused resumes (not the person,
@@ -150,11 +150,18 @@ int ac02() {
     RecoveryScan planted = scan.value();
     for (auto& it : planted.restoredItems) it = RestoredItem{it.key, CheckpointId{}, UtcTime{}};
     CHECK(!itemsOk(planted, cp->id, UtcTime{a.now}));
-    // A checkpoint without drafts lists nothing (not an error).
+    // A checkpoint without drafts hides nothing: the items of the older one are listed with its id and time (MG-4387).
+    const UtcTime textTime{a.now};
     a.now += 1000;
     CHECK(a.svc->checkpoint("main", CheckpointReason::Timer, std::nullopt, Actor::user()).ok());
+    auto later = scanRecovery(*a.svc);
+    CHECK(later.ok() && itemsOk(later.value(), cp->id, textTime) && later->draftAge.has_value());
+    CHECK(later->draftAge->draftTime == UtcTime{a.now});
+    // Nor does a bundle without any text, which is all a window writes that found none (MG-5220).
+    a.now += 1000;
+    CHECK(a.svc->checkpoint("main", CheckpointReason::Timer, DraftBundle{}.dump(), Actor::user()).ok());
     auto empty = scanRecovery(*a.svc);
-    CHECK(empty.ok() && empty->restoredItems.empty() && empty->draftAge.has_value());
+    CHECK(empty.ok() && itemsOk(empty.value(), cp->id, textTime) && empty->draftAge.has_value());
     return 0;
 }
 

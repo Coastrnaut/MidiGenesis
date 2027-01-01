@@ -67,7 +67,7 @@ does not repeat it; opening a different song from a synchronised folder warns ag
 warning without a usable next step does not protect the song.
 
 **Independent Test**: `backlog.cap_0029.ac01_warn_project_synced_cloud_folder` (planted paths, no real sync client) and the studio
-window test `test_synced_open_notice`.
+window test `test_mg1315_synced_open_notice`.
 
 **Acceptance Scenarios**:
 

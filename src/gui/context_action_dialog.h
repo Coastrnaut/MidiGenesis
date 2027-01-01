@@ -70,7 +70,8 @@ public:
     // MG-4448: an answer is only in this window. storeAnswer() tries once more to store it; false: it is still only here.
     bool answerWaits() const { return unfinished_ && !unfinished_->unstored.empty(); }
     bool storeAnswer();
-    bool mayLoseAnswer();  // tries once more to store it, then asks; false: "Go back"
+    // Tries once more to store it, then asks; false: "Go back". MG-5402: a close hands in the waiting time that its writes share.
+    bool mayLoseAnswer(ws::WriteWait* wait = nullptr);
     using FileChooser = std::function<QString()>;  // test hook; default: the save dialog
     void setFileChooser(FileChooser f) { fileChooser_ = std::move(f); }
 

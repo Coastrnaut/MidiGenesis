@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/score.h"
 
 namespace mg::orch::detail {
@@ -32,13 +33,14 @@ inline bool tooClose(const std::vector<Note>& a, const std::vector<Note>& b, dou
     return jaccardDistance(a, b) < limit - 1e-9;
 }
 
-// True when the two songs have the same notes everywhere except in track `track` from tick `start` up to `end` (a note
-// belongs to the window by its onset). Songs with a different number of tracks: false.
+// True when the two songs have the same notes everywhere except in track `track` from tick `start` up to `end` (MG-5404: an early first
+// note belongs to the bar after the line, core/owned_bars.h). Songs with a different number of tracks: false.
 inline bool outsideUnchanged(const Composition& before, const Composition& after, const std::string& track, Tick start, Tick end) {
     if (after.tracks.size() != before.tracks.size()) return false;
+    const OwnedBars bars = ownedBars(before, start, end);
     for (std::size_t i = 0; i < before.tracks.size(); ++i) {
         std::vector<std::tuple<Tick, int, Tick, int, int>> a, b;
-        auto in = [&](const std::string& name, const Note& n) { return name == track && n.start >= start && n.start < end; };
+        auto in = [&](const std::string& name, const Note& n) { return name == track && bars.contains(n); };
         for (const auto& n : before.tracks[i].notes)
             if (!in(before.tracks[i].name, n)) a.push_back({n.start, n.pitch, n.duration, n.velocity, static_cast<int>(n.articulation)});
         for (const auto& n : after.tracks[i].notes)

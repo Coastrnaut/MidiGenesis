@@ -287,7 +287,7 @@ int modeCensus(const std::string& ws, const std::string& repoCheck, const fs::pa
             ++total.runs;
             const Json& rec = r.env;
             const bool clean = r.parsed && rec["violations"].isArray() && rec["violations"].size() == 0 && rec["samples"].asInt() > 0 &&
-                               rec["observer_error"].isNull();
+                               rec["observer_error"].isNull() && rec["undecided"].isNull();
             if (!clean) ++total.violations;
             if (rec["exit_code"].asInt(-1) != want) ++total.unexpectedExit;
             EXPECT(clean, id + " " + label + ": connection observation " + r.out.substr(0, 400));

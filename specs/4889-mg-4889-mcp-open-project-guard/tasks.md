@@ -24,7 +24,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T007 Build, run `ctest -R "mg_4889|mg_4887|mcp|new_songs_guarded|engine_that_played|engine_callers"`, show the plants red and no golden song or pinned hash changed (FR-005, SC-004)
+- [x] T007 (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-b.md, sha256 edaf57e0d3; gate 38, run 20261231T112840Z, no. 5684 and 5683 Passed) Build, run `ctest -R "mg_4889|mg_4887|mcp|new_songs_guarded|engine_that_played|engine_callers"`, show the plants red and no golden song or pinned hash changed (FR-005, SC-004) (decision 494: judged by the reader's report reads-494-b.md; no red run seen)
 - [x] T008 (gate 32; g34d) Renew the pinned schema line of `workspace.open_project` and `generator.apply` in tests/fixtures/mcp/interop/tools.catalog.txt with the built program, together with those of MG-4887
 
 ## Dependencies

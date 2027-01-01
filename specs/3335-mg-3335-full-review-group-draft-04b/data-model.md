@@ -14,6 +14,11 @@
   - changes (LayerChange list, ordered by tick, track, channel, kind).
 - LayerReport:
   - schema `mg.smf.layers/1`;
-  - layer_outcome: identical, metadata_only, structure_only or sounding;
+  - layer_outcome: identical, metadata_only, structure_only, order_unknown or sounding;
   - bytes_identical (bool);
   - layers: metadata, notation, notes, timing, programs and controllers, each a LayerSummary.
+- LayerReport also has:
+  - order_unknown: list of (channel, tick, bar, beat, offset);
+  - not_compared: the fixed list of codes in contracts/smf-layers.md.
+- In a note value, length is null when the note never ends.
+- exact is false when the start or the length of B doesn't scale to a whole tick of A.

@@ -264,7 +264,7 @@ private:
 Status fail(const char* code, std::string message) { return Status::fail(code, std::move(message)); }
 
 // Read queries shared by readers and transactions (no virtual inheritance: MSVC C4250 under /WX).
-#define MG_MEMORY_READ_METHODS                                                                                                Result<std::optional<WorkspaceRecord>> workspace() override { return st().workspace; }                                  Result<std::vector<BranchRecord>> branches() override { return st().branches; }                                         Result<std::optional<RevisionRecord>> revision(const RevisionId& id) override { return findRevision(st(), id); }        Result<std::optional<CheckpointRecord>> latestCheckpoint(const BranchId& branch) override {                                 return findCheckpoint(st(), branch);                                                                                }                                                                                                                       Result<std::uint64_t> maxSequence() override { return st().maxSequence; }                                               Result<std::vector<EventRecord>> events(std::size_t limit) override { return newestEvents(st(), limit); }
+#define MG_MEMORY_READ_METHODS                                                                                                Result<std::optional<WorkspaceRecord>> workspace() override { return st().workspace; }                                  Result<std::vector<BranchRecord>> branches() override { return st().branches; }                                         Result<std::optional<RevisionRecord>> revision(const RevisionId& id) override { return findRevision(st(), id); }        Result<std::vector<CheckpointRecord>> draftCheckpoints(const BranchId& branch, std::size_t limit) override { return findDraftCheckpoints(st(), branch, limit); } Result<std::optional<CheckpointRecord>> latestCheckpoint(const BranchId& branch) override {                                 return findCheckpoint(st(), branch);                                                                                }                                                                                                                       Result<std::uint64_t> maxSequence() override { return st().maxSequence; }                                               Result<std::vector<EventRecord>> events(std::size_t limit) override { return newestEvents(st(), limit); }
 
 // True when `ancestor` is `id` or reachable from it through parent links (MG-377 head-advance rule).
 bool descendsFrom(const State& s, const RevisionId& id, const RevisionId& ancestor) {
@@ -304,6 +304,12 @@ std::optional<CheckpointRecord> findCheckpoint(const State& s, const BranchId& b
     for (auto it = s.checkpoints.rbegin(); it != s.checkpoints.rend(); ++it)
         if (it->branch == branch) return *it;
     return std::nullopt;
+}
+std::vector<CheckpointRecord> findDraftCheckpoints(const State& s, const BranchId& branch, std::size_t limit) {
+    std::vector<CheckpointRecord> out;
+    for (auto it = s.checkpoints.rbegin(); it != s.checkpoints.rend() && out.size() < limit; ++it)
+        if (it->branch == branch && it->draftHash) out.push_back(*it);
+    return out;
 }
 std::vector<EventRecord> newestEvents(const State& s, std::size_t limit) {
     std::vector<EventRecord> out;
@@ -1148,7 +1154,9 @@ Result<std::unique_ptr<StoreTransaction>> MemoryWorkspaceStore::write() {
         return Result<std::unique_ptr<StoreTransaction>>::fail("gen.not_read_only", "a GEN tool call may not write the song workspace");
     if (readOnly_) return Result<std::unique_ptr<StoreTransaction>>::fail("ws.store.read_only", "workspace storage is read-only");
     std::unique_lock<std::timed_mutex> lock(writer_, std::defer_lock);
-    if (!lock.try_lock_for(busyTimeout_))
+    const bool mine = withWriteWait(writeWait_, static_cast<int>(busyTimeout_.count()),
+                                    [&](int ms) { return lock.try_lock_for(std::chrono::milliseconds(ms)); });
+    if (!mine)
         return Result<std::unique_ptr<StoreTransaction>>::fail("ws.store.busy", "another writer holds the workspace");
     auto base = current();  // taken after the writer lock: the transaction sees the latest committed state
     return std::unique_ptr<StoreTransaction>(std::make_unique<MemoryTransaction>(*this, std::move(lock), *base));
@@ -1184,6 +1192,13 @@ bool MemoryWorkspaceStore::corruptBlobForTest(std::string_view hash, std::string
     it->second.bytes = std::make_shared<const std::string>(std::move(bytes));
     published_->state = std::move(next);
     return true;
+}
+
+std::optional<std::string> MemoryWorkspaceStore::storedBlobBytesForTest(std::string_view hash) const {
+    const auto state = current();
+    const auto it = state->blobs.find(hash);
+    if (it == state->blobs.end()) return std::nullopt;
+    return *it->second.bytes;
 }
 
 Result<std::uint64_t> pinnedRunOrdinal(StoreReader& reader, UtcTime clock) {

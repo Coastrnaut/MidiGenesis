@@ -32,7 +32,7 @@
 ## R5 Guidance text
 
 - **Decision**: "'<name>' is a synchronised folder: syncing a live song database can damage it. Keep the live song on a
-  local disk; to move, back up or share it, use File > Export Portable Archive... (and File > Import Portable Archive
-  as New Workspace... to bring it back)." Network share: "This song is on a network share: ..." with the same guidance.
-- **Rationale**: FR-004; the two menu labels exist (mainwindow.cpp:894, :905, without the mnemonic `&`). The GUI test
-  reads the File menu's action texts and checks the notice names them.
+  local disk; to move, back up or share it, use File > Export Portable Archive...". (The first draft also named File > Import
+  Portable Archive as New Workspace...; the spec's Assumptions dropped it.) Network share: "This song is on a network share: ..." with the same guidance.
+- **Rationale**: FR-004; the menu label exists (mainwindow.cpp, `actionExportArchive`, without the mnemonic `&`). The GUI test
+  reads the File menu's action text and checks that the notice names it.

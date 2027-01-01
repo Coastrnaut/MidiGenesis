@@ -10,6 +10,7 @@ New test names: `backlog.cap_0092.ac01_per_song_reported_tokens_tagged` (Qt-free
 ## Phase 1: Setup
 
 - [ ] T001 Write RESUME.md (stage, open tasks) in specs/1378-mg-1378-privacy-provider-spend-ledger-system-present/RESUME.md
+  Waived by amendments/001.md (2026-12-31). Box open: a reader confirms it.
 
 ## Phase 2: Foundational
 

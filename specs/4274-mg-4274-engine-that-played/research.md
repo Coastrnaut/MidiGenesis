@@ -92,3 +92,12 @@ Read on main at 496b67fb6a. The places come from the research session's pages `e
 - **Alternatives considered**: replaying the kept rounds after the review (a second compile for each round); the made song's list alone (wrong after
   a kept round).
 - **Left out**: `midigenesis_ws compose` prints the same workflow; it belongs to MG-4278 and reads the same list.
+
+## Decision 9: the offline benchmark has no entry point of its own
+
+- **Decision**: `bench::runBenchmark` (src/evolution/comparative_benchmark.cpp) stays behind the developer tool tests/tools/compare_tool.cpp,
+  which writes the committed report. No command is added for it.
+- **Rationale**: it compares ways of making songs for the project's own pinned report. A person compares them with `studio lab`
+  (`labcmd::runArm` and `labcmd::replayA0`, called by src/cli/studio/studio_lab.cpp), and that record gives the swaps of each song.
+- **What follows for FR-008 and SC-001**: the "way a person would" is `studio lab`. The cells of the benchmark are tested through the
+  function itself.

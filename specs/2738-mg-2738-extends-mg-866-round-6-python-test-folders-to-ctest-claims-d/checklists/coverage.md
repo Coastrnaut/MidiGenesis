@@ -21,7 +21,8 @@
 ## Requirement Consistency
 
 - [x] CHK007 Do the counts in the acceptance scenario match the research findings? [Consistency, Spec §US1]
-- [x] CHK008 Is the "no record or registration edited" constraint consistent with where the exception lives? [Consistency, Spec §FR-005]
+- [x] CHK008 Is the "no record or registration edited" constraint consistent with where the exception lives? [Consistency, Spec §FR-005]; ticked 2026-12-31: met, FR-005, the clarification, plan.md:18 and batch_parity.cpp:57-64 say the same (C:/GIT/MidiGenesis-tmp/closeout/reads-low-6.fixed-705ae3b724.md, sha256 705ae3b724, independent reader, part 1 MG-2738 CHK008, read at 04fea56c46)
+  (Tick taken out 2026-12-30: FR-005 said that no registration changes, but one was added for SC-001 in 6227c9f348. FR-005 and the plan now name the two added registrations; a reader looks again.)
 
 ## Scenario and Edge Case Coverage
 

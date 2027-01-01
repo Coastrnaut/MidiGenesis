@@ -79,7 +79,7 @@ Result<ReopenedRound> reopenRejectedRound(const CritiqueLoopState& state, int ro
     if (rec->kept) return R::fail("orch.critique.review.kept", "round " + std::to_string(round) + " was kept, not rejected");
     if (ws::contentHash(ws::BlobKind::Patch, patchBytes) != rec->patchHash)
         return R::fail("orch.critique.review.patch", "the bytes are not the stored patch of round " + std::to_string(round));
-    auto loaded = mgl::loadTransactionJson(patchBytes);
+    auto loaded = mgl::loadRecordedTransactionJson(patchBytes);
     if (!loaded.ok()) return R::fail("orch.critique.review.patch", "the stored patch does not load as a transaction");
     return ReopenedRound{*loaded.transaction, rec->baseToken};
 }

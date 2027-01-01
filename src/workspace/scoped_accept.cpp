@@ -25,6 +25,7 @@ Result<ChangeRequest> scopedChangeRequest(const edit::ScopedProposal& proposal, 
     s.tracks = proposal.scope.tracks;
     s.begin = proposal.scope.begin;
     s.end = proposal.scope.end;
+    s.earlyNotes = proposal.earlyNotes;  // MG-5404
     r.declaredScope = s;
     return r;
 }
@@ -83,6 +84,7 @@ void fillIntended(ScopedEditReport& r, const edit::ScopedProposal& p) {
     s.tracks = p.scope.tracks;
     s.begin = p.scope.begin;
     s.end = p.scope.end;
+    s.earlyNotes = p.earlyNotes;
     r.outside = sorted(outOfScopeNoteIds(p.base, p.result, s));
     const std::set<StableId> outside(r.outside.begin(), r.outside.end());
     const auto inBase = noteIdsOf(p.base), inResult = noteIdsOf(p.result);
@@ -167,6 +169,11 @@ ScopedEditReport acceptFromSetReported(WorkspaceService& service, edit::Proposal
     if (const auto* p = set.get(id)) proposal = *p;
     return reportAround(service, branch, proposal ? &*proposal : nullptr,
                         [&] { return acceptFromSet(service, set, id, branch, caller); });
+}
+
+ScopedEditReport reportScopedAttempt(WorkspaceService& service, const edit::ScopedProposal& proposal, std::string_view branch,
+                                     const std::function<Result<CommitResult>()>& attempt) {
+    return reportAround(service, branch, &proposal, attempt);
 }
 
 Json scopedEditReportJson(const ScopedEditReport& r) {

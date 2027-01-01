@@ -140,10 +140,44 @@ int bridgeCase() {
     planted.setTempo(8 * B + 2 * Q, 84.0);
     planted.setTempo(11 * B, 100.0);
     CHECK(!tempoMiss(planted, want).empty());
+    // MG-2118: a placed section that is too short for a tempo change says so. The bridge of 2 bars takes the change of its first
+    // bar and leaves out the one in its last (bar 12 of the song); a bridge of 1 bar at the end of a longer ramp names every bar once.
+    const auto left = [](const TemplateAdaptation& x) {
+        std::vector<std::string> found;
+        for (const auto& n : x.notices)
+            if (n.find("left out") != std::string::npos) found.push_back(n);
+        return found;
+    };
+    CHECK(left(a).empty());
+    auto brief = adaptToTemplate(s, form({tsec("verse", "verse", 4, 0.5), tsec("bridge", "bridge", 2, 0.6), tsec("verse2", "verse", 4, 0.5)}));
+    CHECK(brief.ok());
+    CHECK(left(brief.value()) == std::vector<std::string>{"1 tempo change(s) left out of 'bridge', in bar(s) 12 of the song: only 2 of the 4 bars were placed"});
+    Composition many = s;
+    many.timeMap.setTempo(10 * B, 90.0);
+    many.timeMap.setTempo(10 * B + Q, 95.0);
+    auto shortest = adaptToTemplate(many, form({tsec("bridge", "bridge", 1, 0.6)}));
+    CHECK(shortest.ok());
+    CHECK(left(shortest.value()) == std::vector<std::string>{"3 tempo change(s) left out of 'bridge', in bar(s) 11, 12 of the song: only 1 of the 4 bars were placed"});
+    // The notice is all that is new: the music is what it was.
+    CHECK(brief.value().result.timeMap.tempos().size() == 3 && brief.value().notesPlaced == 10);
     // A song without tempo changes keeps one tempo point.
     auto flat = adaptToTemplate(bridgeSong(false), form({tsec("intro", "intro", 4, 0.3), tsec("verse", "verse", 4, 0.5), tsec("verse2", "verse", 4, 0.5),
                                                          tsec("bridge", "bridge", 4, 0.6), tsec("verse3", "verse", 4, 0.5)}));
     CHECK(flat.ok() && flat.value().result.timeMap.tempos().size() == 1);
+    // A placed bridge of 2 bars ends before the change in the source bridge's last bar: 84 BPM still starts at its beat 3, the
+    // later change isn't placed in the section after it, and that section starts at its own 100 BPM.
+    auto cut = adaptToTemplate(s, form({tsec("verse", "verse", 4, 0.5), tsec("bridge", "bridge", 2, 0.6), tsec("verse2", "verse", 4, 0.5)}));
+    CHECK(cut.ok() && cut.value().sections.size() == 3 && cut.value().sections[1].sourceLabel == "bridge");
+    if (const auto miss = tempoMiss(cut.value().result.timeMap, {{0, 100.0}, {4 * B + 2 * Q, 84.0}, {6 * B, 100.0}}); !miss.empty()) {
+        std::fprintf(stderr, "bridge of 2 bars: %s\n", miss.c_str());
+        return 1;
+    }
+    CHECK(cut.value().result.timeMap.tempos().size() == 3);
+    // Placed so short that not even the first change is reached: one tempo point.
+    Composition late = bridgeSong(false);
+    late.timeMap.setTempo(11 * B, 84.0);
+    auto none = adaptToTemplate(late, form({tsec("bridge", "bridge", 2, 0.6)}));
+    CHECK(none.ok() && none.value().result.timeMap.tempos().size() == 1 && bpmIs(none.value().result.timeMap.bpmAt(2 * B - 1), 100.0));
     std::printf("placed bridge: 84 BPM at bar 13 beat 3, 100 BPM from bar 16; planted absolute-tick map refused\n");
     std::printf("template_tempo_check bridge: OK\n");
     return 0;

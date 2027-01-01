@@ -100,6 +100,8 @@ No person was asked: this was an unattended run. Each answer is the recommended 
 
 ## Acceptance points and planted faults
 
+Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.
+
 | Point | Test turns red when this fault is planted |
 |---|---|
 | FR-001 code | the step by lane code is left out (GTR is missed) |

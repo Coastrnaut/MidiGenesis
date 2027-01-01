@@ -21,7 +21,7 @@ touched areas when an engine's ParamSpec changes: `^(cli\.|mcp\.|catalog\.)` and
 
 ## Phase 2: Foundational
 
-- [ ] T003 Create tests/mgl/integer_param_fraction_check.cpp with cases `paths` and `audit` (prints "integer_param_fraction_check <case>: OK") and register `mgl.integer_param_fraction` (paths) and `mgl.integer_param_fraction_audit` (audit, TIMEOUT 300) in tests/mgl/CMakeLists.txt, linking mg_core; add the honesty entry in tests/r6/end_user_paths/honesty-reasons.json and, if dropped by the core filter, rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [x] T003 (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 5408, 5409 and 4651 Passed) Create tests/mgl/integer_param_fraction_check.cpp with cases `paths` and `audit` (prints "integer_param_fraction_check <case>: OK") and register `mgl.integer_param_fraction` (paths) and `mgl.integer_param_fraction_audit` (audit, TIMEOUT 300) in tests/mgl/CMakeLists.txt, linking mg_core; add the honesty entry in tests/r6/end_user_paths/honesty-reasons.json and, if dropped by the core filter, rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv
   Note in place of "add the honesty entry ..." (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; box left open for a re-read): No honesty entry is needed: governance.r6_test_honesty passes without one.
 
 ## Phase 3: User Story 1 - Every path refuses 2.7 (P1) MVP
@@ -42,7 +42,7 @@ touched areas when an engine's ParamSpec changes: `^(cli\.|mcp\.|catalog\.)` and
 ## Phase 5: Polish
 
 - [x] T009 (gate 32; night B3) Run `core.r6_mgl_version_corpus` and `core.r6_mgl_migration_registry`; outcomes and song hashes unchanged
-- [ ] T010 Run planted faults F1-F3 and record them in research.md; revert
+- [x] T010 (independent reader, by reading, no fault was run: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 5408 and 5409 Passed. Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.) Run planted faults F1-F3 and record them in research.md; revert
 - [x] T011 (gate 32; night B3) Run the feature regex and touched-area tests through the test token
 
 ## Dependencies

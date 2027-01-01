@@ -8,8 +8,8 @@
 
 ## Requirement Completeness
 
-- [x] CHK001 - Is the minimum fragment rule given as a formula with its bounds (theme length minus 1, caller minimum)? [Completeness, Spec §FR-001]
-- [x] CHK002 - Are the JSON fields that name the change listed? [Completeness, Spec §FR-002, data-model]
+- [ ] **text changed 12-31, to be read again** CHK001 - Is the minimum fragment rule given as a formula with its bounds (theme length minus 1, caller minimum)? [Completeness, Spec §FR-001]
+- [ ] **text changed 12-31, to be read again** CHK002 - Are the JSON fields that name the change listed? [Completeness, Spec §FR-002, data-model]
 - [x] CHK003 - Is the behaviour for an unknown report version specified? [Gap, contract]
 
 ## Requirement Clarity
@@ -19,7 +19,7 @@
 
 ## Requirement Consistency
 
-- [x] CHK006 - Do the edge case for short themes and FR-001's cap agree? [Consistency, Spec §Edge Cases, FR-001]
+- [ ] **text changed 12-31, to be read again** CHK006 - Do the edge case for short themes and FR-001's cap agree? [Consistency, Spec §Edge Cases, FR-001]
 - [x] CHK007 - Is "version 1 stays the default" consistent across spec, plan and contract? [Consistency, Spec §FR-003]
 
 ## Acceptance Criteria Quality
@@ -34,7 +34,7 @@
 
 ## Dependencies & Assumptions
 
-- [x] CHK012 - Is predecessor MG-3046 and the absence of CLI/MCP emitters recorded? [Dependency, Spec §Assumptions]
+- [ ] **text changed 12-31, to be read again** CHK012 - Is predecessor MG-3046 and the absence of CLI/MCP emitters recorded? [Dependency, Spec §Assumptions]
 
 ## Additional Coverage
 

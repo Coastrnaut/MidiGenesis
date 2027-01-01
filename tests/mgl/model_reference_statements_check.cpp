@@ -157,6 +157,11 @@ MG_TEST_MAIN_ARGS(model_reference_statements_check, int argc, char** argv) {
             page_n += line.ends_with(" grammar_page");
         }
         std::printf("%d statements: %d reference, %d grammar_page\n", static_cast<int>(statements.size()), reference_n, page_n);
+        // The recorded numbers: whoever adds a statement decides where it is shown, and changes them here.
+        if (statements.size() != 19 || reference_n != 14 || page_n != 5) {
+            std::printf("FAIL count: 19 statements, 14 reference and 5 grammar_page expected\n");
+            ++failures;
+        }
     }
     // A rule line naming the order of statements shows none of them.
     if (shownInReference("- One statement per line, in this order: TEMPO, KEY, SECTION\n", "TEMPO")) {

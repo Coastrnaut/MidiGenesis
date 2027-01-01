@@ -518,6 +518,17 @@
         }
       ]
     },
+    "budget overruns": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_provider.cpp",
+          "calls": [
+            "ws::estimateOverruns("
+          ]
+        }
+      ]
+    },
     "budget verify": {
       "kind": "cli_only",
       "cli": [
@@ -1583,6 +1594,17 @@
         }
       ]
     },
+    "plan response": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_plan.cpp",
+          "calls": [
+            "mgl::controlResponse("
+          ]
+        }
+      ]
+    },
     "plan apply": {
       "kind": "seam",
       "seam": "ws::compilePlan (src/workspace/plan_bridge)",
@@ -2597,6 +2619,17 @@
         }
       ]
     },
+    "preview outcomes": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_preview_outcomes.cpp",
+          "calls": [
+            "orch::labelPreviews("
+          ]
+        }
+      ]
+    },
     "mgl ablate": {
       "kind": "cli_only",
       "cli": [
@@ -2626,6 +2659,17 @@
           "file": "src/cli/studio/studio_music_inputs.cpp",
           "calls": [
             "lab::controlNotes("
+          ]
+        }
+      ]
+    },
+    "lab sweep": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_lab_sweep.cpp",
+          "calls": [
+            "orch::sweepControls("
           ]
         }
       ]

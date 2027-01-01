@@ -3,7 +3,7 @@
 # In a disposable git repository under WORK: commit a spec folder, remove it in a second commit, then
 # (1) the cited commit still holds the spec (git cat-file -e <id>:<path>) and a made-up id does not;
 # (2) `mg_repo_check docs-count --require-no-specs --citations` passes on the clean tree and fails while the spec is
-# present. Never touches the checkout; starts no network connection.
+# present; (3) the citation of an unreachable commit is refused (MG-1099). Never touches the checkout; starts no network connection.
 cmake_minimum_required(VERSION 3.25)
 foreach(v REPO_CHECK WORK)
     if(NOT ${v})
@@ -61,4 +61,27 @@ execute_process(COMMAND "${REPO_CHECK}" docs-count --root "${repo}" --require-no
 if(NOT rc EQUAL 0)
     message(FATAL_ERROR "r8_docs_spec_absence: the clean tree with a reachable citation failed (exit ${rc}):\n${out}${err}")
 endif()
+
+# (3) MG-1099: with the commits reachable from HEAD in --commits, a citation of a reachable commit passes, and one of a
+# made-up commit or of a commit that exists but that no branch holds fails.
+run_git(rev-list HEAD)
+file(WRITE "${WORK}/commits.txt" "${git_out}")
+run_git(commit-tree -p "${spec_commit}" -m "on no branch" "${spec_commit}^{tree}")
+string(STRIP "${git_out}" loose_commit)
+run_git(cat-file -e "${loose_commit}:specs/001-x/spec.md")
+execute_process(COMMAND "${REPO_CHECK}" docs-count --root "${repo}" --require-no-specs
+                        --citations "${WORK}/citations.tsv" --commits "${WORK}/commits.txt"
+                RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "r8_docs_spec_absence: a citation of a reachable commit failed (exit ${rc}):\n${out}${err}")
+endif()
+foreach(id "${loose_commit}" 0123456789abcdef0123456789abcdef01234567)
+    file(WRITE "${WORK}/unreachable.tsv" "specs/001-x\t${id}\n")
+    execute_process(COMMAND "${REPO_CHECK}" docs-count --root "${repo}" --require-no-specs
+                            --citations "${WORK}/unreachable.tsv" --commits "${WORK}/commits.txt"
+                    RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+    if(NOT rc EQUAL 1 OR NOT out MATCHES "citation specs/001-x names unknown commit ${id}")
+        message(FATAL_ERROR "r8_docs_spec_absence: the unreachable commit ${id} was not refused (exit ${rc}):\n${out}${err}")
+    endif()
+endforeach()
 message("r8_docs_spec_absence: OK commit=${spec_commit}")

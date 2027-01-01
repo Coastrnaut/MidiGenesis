@@ -1,7 +1,7 @@
 // MG-2354 (R8-081, extends MG-177): every planned musical unit is counted once, and a request that may already have
 // been processed is held for the person. Qt-free (links mg_core only); scripted and fault-injection mocks with a fake
 // clock; nothing is sent anywhere.
-//   tally  (backlog.r8_081.ac01): the outcome tally of planned units, its bounds and refusals, the batch tally, and the
+//   tally  (backlog.r8_081.ac01): the outcome tally of planned units, its bounds and refusals, batch items by their codes, and the
 //          planted MG-177 summary that counted successful answers only.
 //   resend (backlog.r8_081.ac02): only rate limits repeat; a sent, possibly processed failure is held with the hold
 //          text; refusals before sending, spend limits and an exhausted rate limit are not held; the fallback keeps the
@@ -14,7 +14,6 @@
 #include <string>
 #include <vector>
 
-#include "midigenesis/ai/batch_send.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/fault_injection_provider.h"
 #include "midigenesis/ai/outcome_tally.h"
@@ -120,6 +119,37 @@ int partTally() {
     CHECK(classifyUnitOutcome(unit("a", failed(FailureKind::MalformedResponse, "stream.incomplete"), true, false)) == OutcomeGroup::UncertainHeld);
     CHECK(classifyUnitOutcome(unit("a", okReply(), true, false)) == OutcomeGroup::AnsweredNoMusic);
 
+    // FR-003 (2026-12-31): a timeout after sending, then an offline retry. The song is in one group, and the first request stays listed.
+    {
+        UnitOutcome again = unit("a", failed(FailureKind::Offline, "net.offline"), false, false);
+        again.earlier = {unit("", failed(FailureKind::Timeout, "api.timeout"), true, false), unit("", failed(FailureKind::RateLimited, "http.429", 429), true, false)};
+        const auto held = tallyOutcomes({"a", "b"}, {again, unit("b", failed(FailureKind::ServerError, "http.500", 500), true, false)});
+        CHECK(held.ok() && held->units.at(OutcomeGroup::RefusedBeforeSend) == std::vector<std::string>{"a"} && held->counts.at(OutcomeGroup::UncertainHeld) == 1);
+        CHECK(held->heldFailures.size() == 2 && held->heldFailures[0].name == "a" && held->heldFailures[0].kind == FailureKind::Timeout &&
+              held->heldFailures[0].code == "api.timeout" && held->heldFailures[1].name == "b");
+        again.earlier.clear();  // the planted old rule: only the last attempt is looked at
+        const auto lastOnly = tallyOutcomes({"a"}, {again});
+        CHECK(lastOnly.ok() && lastOnly->heldFailures.empty());
+    }
+    // The caller knows that the request may have been processed, whatever the kind says (stopped by Offline while it ran).
+    {
+        UnitOutcome stopped = unit("a", failed(FailureKind::Offline, "net.offline"), false, false);
+        CHECK(classifyUnitOutcome(stopped) == OutcomeGroup::RefusedBeforeSend);
+        stopped.uncertain = true;
+        CHECK(classifyUnitOutcome(stopped) == OutcomeGroup::UncertainHeld);
+        const auto held = tallyOutcomes({"a"}, {stopped});
+        CHECK(held.ok() && held->heldFailures.size() == 1 && held->heldFailures[0].kind == FailureKind::Offline);
+    }
+    // FR-004: the words, always over the plan.
+    CHECK(outcomeSummary(t.value(), "song", "songs") == "12 songs planned, 8 kept, 1 earlier or last request may have been charged.");
+    CHECK(keptShareText(t.value()) == "8 of 12 kept, 4 of them mock");
+    {
+        const auto one = tallyOutcomes({"a"}, {unit("a", okReply(), true, true)});
+        CHECK(one.ok() && outcomeSummary(one.value(), "song", "songs") == "1 song planned, 1 kept, 0 earlier or last requests may have been charged.");
+        CHECK(keptShareText(one.value()) == "1 of 1 kept");
+    }
+    CHECK(std::string(kAnsweredNoMusicWords) == "No usable music: the provider refused, or its answer had none.");
+
     // Bounds: 1 and 10,000 units add up; 0 and 10,001 are refused.
     for (int n : {1, 10000}) {
         const auto p = names(n);
@@ -138,24 +168,14 @@ int partTally() {
     auto twice = tallyOutcomes({"a"}, {unit("a", okReply(), true, true), unit("a", okReply(), true, true)});
     CHECK(!twice.ok() && twice.error().code == "outcome.tally_invalid");
 
-    // Batch: one missing item of a submitted batch is held; a pending batch is refused.
-    BatchCollected c;
-    c.ok = true;
-    for (int i = 1; i <= 3; ++i) {
-        BatchItemOutcome item;
-        item.name = "b-" + std::to_string(i);
-        item.response = okReply(true);
-        c.items.push_back(item);
-    }
-    c.items[2].missing = true;
-    c.items[2].response = StructuredResponse{};
-    auto bt = tallyBatch(c, names(4, "b"), [](const BatchItemOutcome& i) { return i.name != "b-2"; });
-    CHECK(bt.ok() && tallyMeetsPlan(bt.value(), 4, 1));
-    CHECK(bt->counts.at(OutcomeGroup::UncertainHeld) == 1 && bt->units.at(OutcomeGroup::UncertainHeld)[0] == "b-3");
-    CHECK(bt->counts.at(OutcomeGroup::AnsweredNoMusic) == 1 && bt->counts.at(OutcomeGroup::NotAttempted) == 1);
-    BatchCollected pending;
-    pending.pending = true;
-    CHECK(tallyBatch(pending, names(4, "b"), {}).error().code == "outcome.tally_invalid");
+    // FR-006 (2026-12-31): the provider says that these two were not processed, so neither is held. A sent one with a network failure is.
+    const auto et = tallyOutcomes(names(3, "b"), {unit("b-1", failed(FailureKind::Cancelled, "batch.canceled"), true, false), unit("b-2", failed(FailureKind::Timeout, "batch.expired"), true, false),
+                                                  unit("b-3", failed(FailureKind::Network, "net.connection_lost"), true, false)});
+    CHECK(et.ok() && et->units.at(OutcomeGroup::Cancelled) == std::vector<std::string>{"b-1"} && et->units.at(OutcomeGroup::RefusedBeforeSend) == std::vector<std::string>{"b-2"});
+    CHECK(et->units.at(OutcomeGroup::UncertainHeld) == std::vector<std::string>{"b-3"} && et->heldFailures.size() == 1 && et->heldFailures[0].code == "net.connection_lost");
+    // FR-008: both were sent, and the tally says so beside the group.
+    CHECK(et->notProcessed.size() == 2 && et->notProcessed[0].name == "b-1" && et->notProcessed[0].code == "batch.canceled" && et->notProcessed[0].last);
+    CHECK(et->notProcessed[1].name == "b-2" && et->notProcessed[1].code == "batch.expired");
 
     // Planted revert (SC-005): the MG-177 summary counted successful answers only, so its denominator is 8, not 12.
     OutcomeTally old;

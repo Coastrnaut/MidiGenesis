@@ -203,7 +203,7 @@ Result<std::vector<Note>> mergeScoped(const std::vector<Note>& part, const std::
 
 // AC-5: regions with their own swing. Each region [start, end) swings the off-beat eighths of the notes starting in
 // it (swingNotes rule). Each region is marked done (moved >= 1) or not done with a reason: "bad ratio", "empty span",
-// "overlaps region N" (1-based, an earlier region wins), "nothing to swing". A region not done leaves its notes as
+// "overlaps region N" (1-based, an earlier region wins), "every off-beat eighth is locked", "nothing to swing". A region not done leaves its notes as
 // they were; the others still apply. Refusal: rhythm.bad_tick (a note with a negative start).
 struct SwingRegion {
     Tick start = 0, end = 0;
@@ -213,22 +213,30 @@ struct SwingRegionResult {
     SwingRegion region;
     bool done = false;
     int moved = 0;
+    int lockedLeft = 0;  // locked off-beat eighths that stayed where they were
     std::string reason;  // empty when done
 };
 Result<std::vector<Note>> swingRegions(const std::vector<Note>& notes, const TimeMap& tm, const std::vector<SwingRegion>& regions,
                                        std::vector<SwingRegionResult>* results);
 
 // AC-6: how late the bass plays against the kick. A bass note is matched to the latest kick (35/36) at or before its
-// start within `window` ticks (0 = a quarter of the beat there). The lag is constant when at least two notes and at
-// least half of the bass notes match, every matched offset is within 1 tick of the median, and the median is > 0;
-// then lagTicks is the median and lagMs that amount in milliseconds at the first matched kick.
+// start within `window` ticks (0 = a quarter of the beat there). The lag is constant when at least two notes match, they are at
+// least half of the bass notes or stand at at least half of the kicks, the median is > 0, and every matched distance is within
+// 1 tick of the median (sameTicks) or, in milliseconds, within the length of 1 tick of the median. With sameTicks lagTicks is the
+// median and lagMs that amount at the first matched kick; else lagMs is the middle of minMs and maxMs.
 struct BassLagReport {
     int bassNotes = 0;
     int matched = 0;
+    int kicks = 0;                // different kick ticks
+    int kicksMatched = 0;
+    int kicksWithBassBefore = 0;  // no bass note in the window after the kick, one within less than the window before it
     bool constant = false;
+    bool sameTicks = false;
+    bool tempoChanges = false;    // between matched notes
     Tick lagTicks = 0;
     double lagMs = 0.0;
     Tick minOffset = 0, maxOffset = 0;
+    double minMs = 0.0, maxMs = 0.0;
 };
 Result<BassLagReport> measureBassLag(const std::vector<Note>& bass, const std::vector<Note>& drums, const TimeMap& tm, Tick window = 0);
 

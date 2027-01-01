@@ -135,7 +135,10 @@ RoleConfigPreview previewRoleConfiguration(const RoleConfiguration& c, const std
     if (c.budget.maxOutputTokens != 0 && (c.budget.maxOutputTokens < kMinRoleOutputTokens || c.budget.maxOutputTokens > kMaxRoleOutputTokens))
         problem("orch.roleconfig.budget", "output tokens per request must be 0 (role default) or " + std::to_string(kMinRoleOutputTokens) + ".." +
                                               std::to_string(kMaxRoleOutputTokens));
-    if (offline && (c.budget.maxRequests != 0 || c.budget.maxOutputTokens != 0))
+    if (c.budget.maxLoopInputMultiple < 0 || c.budget.maxLoopInputMultiple > kMaxLoopInputMultiple)  // MG-1375
+        problem("orch.roleconfig.budget", "the input limit of the role's tool loop must be 0 (no limit) or 1.." + std::to_string(kMaxLoopInputMultiple) +
+                                              " times its first request");
+    if (offline && (c.budget.maxRequests != 0 || c.budget.maxOutputTokens != 0 || c.budget.maxLoopInputMultiple != 0))
         problem("orch.roleconfig.budget", "the native algorithms use no provider requests; the budget must be 0");
     if (c.settings.toolsEnabled) {
         if (offline) problem("orch.roleconfig.tools", "tools are offered only to a provider; the native algorithms do not use them");
@@ -157,6 +160,9 @@ RoleConfigPreview previewRoleConfiguration(const RoleConfiguration& c, const std
     pv.statements.push_back(offline ? title + " will use the native algorithms (offline)."
                                     : title + " will use " + (profile ? profileWords(*profile) : c.providerProfile) + ", at most " +
                                           std::to_string(c.budget.maxRequests) + " provider request(s) per task" +
+                                          (c.budget.maxLoopInputMultiple > 0  // MG-1375
+                                               ? ", and in all at most " + std::to_string(c.budget.maxLoopInputMultiple) + " times the input of the first one"
+                                               : std::string()) +
                                           (c.settings.toolsEnabled ? ", with its curated tools offered (propose only)." : ", without tools."));
     return pv;
 }
@@ -169,6 +175,7 @@ Json roleConfigurationToJson(const RoleConfiguration& c) {
     Json b = Json::object();
     b["maxRequests"] = Json(c.budget.maxRequests);
     b["maxOutputTokens"] = Json(c.budget.maxOutputTokens);
+    if (c.budget.maxLoopInputMultiple != 0) b["maxLoopInputMultiple"] = Json(c.budget.maxLoopInputMultiple);  // MG-1375
     j["budget"] = b;
     Json s = Json::object();
     s["toolsEnabled"] = Json(c.settings.toolsEnabled);
@@ -177,11 +184,12 @@ Json roleConfigurationToJson(const RoleConfiguration& c) {
 }
 
 Result<RoleConfiguration> roleConfigurationFromJson(const Json& j) {
-    if (!keysOk(j, {"role", "providerProfile", "model", "budget", "settings"}) || !keysOk(j["budget"], {"maxRequests", "maxOutputTokens"}) ||
+    if (!keysOk(j, {"role", "providerProfile", "model", "budget", "settings"}) || !keysOk(j["budget"], {"maxRequests", "maxOutputTokens", "maxLoopInputMultiple"}) ||
         !keysOk(j["settings"], {"toolsEnabled"}))
         return fail("orch.roleconfig.json", "not a role configuration (unknown or secret-looking keys)");
     if (!j["role"].isString() || !j["providerProfile"].isString() || !j["model"].isString() || !j["budget"]["maxRequests"].isInt() ||
-        !j["budget"]["maxOutputTokens"].isInt() || !j["settings"]["toolsEnabled"].isBool())
+        !j["budget"]["maxOutputTokens"].isInt() || !j["settings"]["toolsEnabled"].isBool() ||
+        (j["budget"].contains("maxLoopInputMultiple") && !j["budget"]["maxLoopInputMultiple"].isInt()))
         return fail("orch.roleconfig.json", "role configuration fields have the wrong type");
     RoleConfiguration c;
     c.role = j["role"].asString();
@@ -189,6 +197,11 @@ Result<RoleConfiguration> roleConfigurationFromJson(const Json& j) {
     c.model = j["model"].asString();
     c.budget.maxRequests = static_cast<int>(j["budget"]["maxRequests"].asInt());
     c.budget.maxOutputTokens = static_cast<int>(j["budget"]["maxOutputTokens"].asInt());
+    if (j["budget"].contains("maxLoopInputMultiple")) {  // MG-1375: a value outside the limits is no limit that could be kept
+        const auto n = j["budget"]["maxLoopInputMultiple"].asInt();
+        if (n < 0 || n > kMaxLoopInputMultiple) return fail("orch.roleconfig.json", "the input limit of the role's tool loop is out of range");
+        c.budget.maxLoopInputMultiple = static_cast<int>(n);
+    }
     c.settings.toolsEnabled = j["settings"]["toolsEnabled"].asBool();
     return c;
 }
@@ -197,7 +210,15 @@ ProviderBudget roleProviderBudget(const RoleConfiguration& c) {
     ProviderBudget b;
     b.maxCalls = c.budget.maxRequests;
     if (c.budget.maxOutputTokens > 0) b.maxOutputTokens = c.budget.maxOutputTokens;
+    b.maxLoopInputMultiple = c.budget.maxLoopInputMultiple;
     return b;
+}
+
+std::map<std::string, int> roleInputMultiples(const std::vector<StoredRoleConfiguration>& saved) {
+    std::map<std::string, int> out;
+    for (const auto& s : saved)
+        if (const int n = roleProviderBudget(s.config).maxLoopInputMultiple; n > 0) out[s.config.role] = n;
+    return out;
 }
 
 RoleConfigService::RoleConfigService(ws::WorkspaceStore& store, ws::IdGenerator& ids, Clock clock) : store_(&store), ids_(&ids), clock_(std::move(clock)) {}

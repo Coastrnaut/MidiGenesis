@@ -88,6 +88,7 @@
 #include "midigenesis/workspace/request_journal.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace/batch_store.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 #include "prompt_history_panel.h"
 #include "provider_studio.h"
@@ -519,6 +520,7 @@ const Question kQuestions[] = {
     {"gui/private_marks_panel.cpp", "windowTitle()", "no", Kind::Risky, "source only: sends nothing by itself", "no"},
     {"gui/prompt_history_panel.cpp", "Delete this request?", "No", Kind::Risky, "eraseRequest"},
     {"gui/provider_studio.cpp", "Delete transcripts", "No", Kind::Risky, "test_mg4965_transcripts_ask_first::allAsksFirst"},
+    {"gui/provider_studio.cpp", "Is this the same Claude account?", "No", Kind::Risky, "sameAccountOfABatch"},
     {"gui/recovery_prompt.cpp", "Discard recovery journal", "keep", Kind::Risky, "source only: no send, consent or paid work", "keep"},
     {"gui/recovery_prompt.cpp", "Edits that were not saved", "putBack", Kind::KeepsWork, "", "later"},
     {"gui/recovery_prompt.cpp", "Discard unsaved edits", "keep", Kind::Risky, "source only: no send, consent or paid work", "keep"},
@@ -693,6 +695,7 @@ private slots:
     void consentDialogOfTheComposerSession();
     void consentDialogOfTheStudio();
     void consentDialogOfTheProviderStudio();
+    void sameAccountOfABatch();
     void answerLost();
     void repairRequest();
     void rerunCell();
@@ -772,7 +775,7 @@ void TestSafeQuestions::importedSongInTheComposerSession() {
         p.providerCalls = 8;
         Person person(a, QStringLiteral("MIDI file"));
         QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), p, paid), qPrintable(svc.statusText()));
-        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
         ONE_QUESTION(person, a);
         QVERIFY2((paid->calls > 0) == (a == Answer::Yes), nameOf(a));
         QCOMPARE(QFile::exists(d.filePath(QStringLiteral("send-rights.jsonl"))), a == Answer::Yes);
@@ -1108,7 +1111,7 @@ void TestSafeQuestions::consentDialogOfTheComposerSession() {
         panel->durationBox()->setValue(30);
         Person person(a, QStringLiteral("consent dialog"));
         const bool started = panel->startFromBrief();
-        QTRY_VERIFY_WITH_TIMEOUT(!panel->isRunning(), 120000);
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->isRunning() && !panel->service()->endNotToldYet(), 120000);
         QVERIFY2(started && person.asked == 1, qPrintable(QLatin1String(nameOf(a)) + QStringLiteral(": ") + panel->statusText()));
         ONE_QUESTION(person, a);
         QVERIFY2((t.claude->calls > 0) == (a == Answer::Yes), nameOf(a));
@@ -1156,6 +1159,55 @@ void TestSafeQuestions::consentDialogOfTheProviderStudio() {
         const auto outcome = w.providerStudio()->checkStatus();
         ONE_QUESTION(person, a);
         QCOMPARE(int(outcome), int(a == Answer::Yes ? ProviderStudio::Outcome::Done : ProviderStudio::Outcome::ConsentDeclined));
+        QVERIFY2(server.requests.size() == (a == Answer::Yes ? 1 : 0), nameOf(a));
+    }
+}
+
+// MG-1302 amendment 001: an open batch that was sent with a key of an earlier session. Only Yes asks the provider about it with today's key.
+void TestSafeQuestions::sameAccountOfABatch() {
+    for (const Answer a : kAnswers) {
+        mgtest::MockHttpServer server;
+        server.body = R"({"id":"msgbatch_Q1","type":"message_batch","processing_status":"in_progress","results_url":null})";
+        QTemporaryDir d;
+        const QString address = QStringLiteral("http://127.0.0.1:%1").arg(server.server.serverPort()), song = d.filePath("song.mgworkspace");
+        mg::ai::BatchRecord r;
+        r.key = std::string(32, 'a');
+        r.created = "2026-12-21T10:00:00Z";
+        r.state = mg::ai::BatchState::Submitted;
+        r.batchId = "msgbatch_Q1";
+        r.destination = address.toStdString();
+        r.model = "test-model";
+        mg::ai::BatchRequestRecord q;
+        q.name = "status-check";
+        q.fingerprint = std::string(64, 'a');
+        q.inputTokens = 200;
+        q.outputTokens = 8;
+        q.cost = {true, 0.00072, "USD", {}};
+        q.uncached = q.cost;
+        r.requests = {q};
+        QVERIFY(ws::BatchStore(std::filesystem::path(song.toStdU16String()), true).add(r).ok());
+        MainWindow::Options o;
+        o.settingsFile = d.filePath("settings.ini");
+        o.journalPath = d.filePath("recovery.mgj");
+        o.libraryPath = d.filePath("library.sqlite");
+        o.workspaceDir = song;
+        o.autosaveMs = 0;
+        o.audioDevice = false;
+        const auto store = std::make_shared<MemoryStore>();
+        o.credentialStore = store;
+        o.credentialTarget = qt::kClaudeCredentialTarget;
+        MainWindow w(o);
+        w.providerStudio()->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+        w.models()->setProvider(qt::ProviderChoice::Claude);
+        QVERIFY(w.models()->setProviderModel("test-model"));
+        w.models()->setProviderEndpoint(address);
+        w.models()->setNetworkMode(qt::NetworkMode::LocalOnly);
+        QVERIFY(w.models()->saveApiKey("test-key-not-real-0000-safe-questions"));
+        QVERIFY(store->sessionKey() && store->sessionKey()->noteBatch(QString(32, QLatin1Char('a')), true).ok());
+        Person person(a, QStringLiteral("Is the key in use now (the stored key) from that account?"));
+        const QString said = w.providerStudio()->collectBatches();
+        ONE_QUESTION(person, a);
+        QVERIFY2(said.contains(a == Answer::Yes ? "still open" : "Nobody was asked about this batch"), qPrintable(said));
         QVERIFY2(server.requests.size() == (a == Answer::Yes ? 1 : 0), nameOf(a));
     }
 }
@@ -1211,7 +1263,7 @@ void TestSafeQuestions::answerLost() {
     QTRY_VERIFY_WITH_TIMEOUT(first->waiting.load(), 120000);
     svc.cancel();
     first->release = true;
-    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
     QCoreApplication::processEvents();
     // The power fails here: the turn is recorded as sent, and no answer follows.
     const auto open = orch::openRunLoops(store, svc.runId().toStdString());
@@ -1232,7 +1284,7 @@ void TestSafeQuestions::answerLost() {
     for (const Answer a : kAnswers) {
         Person person(a, QStringLiteral("its answer was not saved"));
         const bool resumed = svc.resumeRun(paid);
-        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
         ONE_QUESTION(person, a);
         QCOMPARE(resumed, a == Answer::Yes);
         QVERIFY2((paid->calls > 0) == (a == Answer::Yes), nameOf(a));

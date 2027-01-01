@@ -80,6 +80,7 @@ public:
     }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
     // The role's grant less its reservations; 0 for an unknown or skipped role.
     std::int64_t remaining(const std::string& role) const;
     int sent() const;

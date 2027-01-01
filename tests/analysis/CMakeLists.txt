@@ -76,7 +76,7 @@ endforeach()
 add_test(NAME backlog.mg_3378.ac01_playing COMMAND mg_core_tests playing_report_check durations)
 set_tests_properties(backlog.mg_3378.ac01_playing PROPERTIES PASS_REGULAR_EXPRESSION "playing_report_check durations: OK" TIMEOUT 300)
 add_test(NAME backlog.mg_3378.ac01_planted COMMAND mg_core_tests playing_report_check planted)
-set_tests_properties(backlog.mg_3378.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "playing_report_check planted: OK" TIMEOUT 300)
+set_tests_properties(backlog.mg_3378.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "playing_report_check planted: 4 of 4 rejected[\r\n]+playing_report_check planted: OK" TIMEOUT 300)
 # MG-3608: audibility proof cells, verdicts and receipts (synthetic signals and recorded floor readings).
 mg_test_program(mg_core_tests audibility_check "${CMAKE_CURRENT_LIST_DIR}/audibility_check.cpp")
 target_link_libraries(audibility_check PRIVATE mg_core)
@@ -363,6 +363,9 @@ target_link_libraries(reference_guard_check PRIVATE mg_core)
 mg_apply_flags(reference_guard_check)
 add_test(NAME backlog.cap_0521.ac01_q9_rule_initial_state_and_injection COMMAND mg_core_tests reference_guard_check ac01)
 set_tests_properties(backlog.cap_0521.ac01_q9_rule_initial_state_and_injection PROPERTIES PASS_REGULAR_EXPRESSION "reference_guard_check ac01: OK" TIMEOUT 300)
+# MG-1366 AC-2: the same check of requests and results, under its own ledger name.
+add_test(NAME backlog.cap_0080.ac02_scan_request_injected_reference_mate COMMAND mg_core_tests reference_guard_check ac01)
+set_tests_properties(backlog.cap_0080.ac02_scan_request_injected_reference_mate PROPERTIES PASS_REGULAR_EXPRESSION "reference_guard_check ac01: OK" TIMEOUT 300)
 add_test(NAME backlog.cap_0521.ac02_run_guard_empty_state_no_reference COMMAND mg_core_tests reference_guard_check ac02)
 set_tests_properties(backlog.cap_0521.ac02_run_guard_empty_state_no_reference PROPERTIES PASS_REGULAR_EXPRESSION "reference_guard_check ac02: OK" TIMEOUT 300)
 # MG-2995: the parts and roles shown before a MIDI file is opened, and the choice of the lead track (Qt-free).

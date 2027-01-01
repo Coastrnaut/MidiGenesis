@@ -36,6 +36,32 @@ target_link_libraries(run_send_gate_check PRIVATE mg_core)
 mg_apply_flags(run_send_gate_check)
 add_test(NAME core.run_send_gate COMMAND mg_core_tests run_send_gate_check)
 set_tests_properties(core.run_send_gate PROPERTIES PASS_REGULAR_EXPRESSION "run_send_gate_check: OK" TIMEOUT 300)
+# MG-4387: typed text stays in the newest checkpoint when a run writes a record of its own.
+mg_test_program(mg_core_tests mg4387_typed_text_check core_standalone/mg4387_typed_text_check.cpp)
+target_link_libraries(mg4387_typed_text_check PRIVATE mg_core)
+mg_apply_flags(mg4387_typed_text_check)
+foreach(_tt "ac01_one_step;one_step" "ac01_damaged_text;damaged_text" "ac01_autonomous_result;autonomous_result"
+            "ac01_resume;resume" "ac04_empty_newest;empty_newest"
+            "ac01_page;page;${PROJECT_SOURCE_DIR}/docs/guides/ai-composer.md")
+    list(POP_FRONT _tt _tt_name)
+    list(GET _tt 0 _tt_mode)
+    add_test(NAME backlog.mg_4387.${_tt_name} COMMAND mg_core_tests mg4387_typed_text_check ${_tt})
+    set_tests_properties(backlog.mg_4387.${_tt_name} PROPERTIES
+        PASS_REGULAR_EXPRESSION "mg4387_typed_text_check: OK ${_tt_mode}" TIMEOUT 300)
+endforeach()
+
+# MG-5220: the records of an AI session and of Save and close keep the drafts; a start mark hides nothing; an applied text is no draft.
+mg_test_program(mg_core_tests mg5220_stage_drafts_check core_standalone/mg5220_stage_drafts_check.cpp)
+target_link_libraries(mg5220_stage_drafts_check PRIVATE mg_core)
+mg_apply_flags(mg5220_stage_drafts_check)
+foreach(_sd "ac01_stage_keeps_resume_record;stage_resume_record" "ac03_newer_version;newer_version" "ac05_damaged_text;damaged_text"
+            "ac05_applied;applied" "start_mark_hides_nothing;start_mark")
+    list(GET _sd 0 _sd_name)
+    list(GET _sd 1 _sd_mode)
+    add_test(NAME backlog.mg_5220.${_sd_name} COMMAND mg_core_tests mg5220_stage_drafts_check ${_sd_mode})
+    set_tests_properties(backlog.mg_5220.${_sd_name} PROPERTIES
+        PASS_REGULAR_EXPRESSION "mg5220_stage_drafts_check: OK ${_sd_mode}" TIMEOUT 300)
+endforeach()
 
 # MG-460: next action (derived from the task DAG with the readiness oracle; waiting reasons; honest counts; read-only).
 mg_test_program(mg_core_tests next_action_check core_standalone/next_action_check.cpp)

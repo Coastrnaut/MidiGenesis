@@ -204,6 +204,7 @@ Result<std::string> CandidateStore::keep(const ScopedProposal& proposal, Candida
     r.details = std::move(details);
     r.baseToken = proposal.baseToken;
     r.scope = proposal.scope;
+    r.earlyNotes = proposal.earlyNotes;
     return store(std::move(r), proposal.base, proposal.result, proposal.extraProtected);
 }
 
@@ -215,6 +216,7 @@ Result<std::string> CandidateStore::edit(const std::string& parentId, const Comp
     r.details.parentIds = {parentId};
     r.baseToken = it->second.record.baseToken;
     r.scope = it->second.record.scope;
+    r.earlyNotes = it->second.record.earlyNotes;
     // F3b: the same scope and lock check as makeScopedProposal, against the parent's scope and protected notes.
     // MG-4145: a kept AI edit may change more than notes (controllers, bends, its chart text; MG-4133), and its child keeps
     // that. So the child is checked against the song's notes with everything else as the parent has it.
@@ -223,7 +225,7 @@ Result<std::string> CandidateStore::edit(const std::string& parentId, const Comp
         if (const auto b = std::find_if(it->second.base.tracks.begin(), it->second.base.tracks.end(), [&](const Track& x) { return x.id == t.id; });
             b != it->second.base.tracks.end())
             t.notes = b->notes;
-    if (auto ok = checkScopedResult(before, result, r.scope, it->second.extraProtected); !ok) return ok.error();
+    if (auto ok = checkScopedResult(before, result, r.scope, it->second.extraProtected, r.earlyNotes); !ok) return ok.error();
     // std::map keeps references valid when store() inserts the child, so the parent's base is passed as is.
     return store(std::move(r), it->second.base, result, it->second.extraProtected);
 }
@@ -305,7 +307,7 @@ Result<Composition> CandidateStore::undo(const std::string& id, const Compositio
 Status CandidateStore::adopt(CandidateRecord record, Composition base, Composition result) {
     if (entries_.count(record.id)) return refusal("candidate.duplicate", "this candidate is already kept");
     // F3b: the same scope and lock check as makeScopedProposal, against the record's scope.
-    if (auto ok = checkScopedResult(base, result, record.scope); !ok) return ok;
+    if (auto ok = checkScopedResult(base, result, record.scope, {}, record.earlyNotes); !ok) return ok;
     const std::string id = record.id;
     Entry e;
     e.record = std::move(record);

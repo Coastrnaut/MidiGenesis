@@ -52,7 +52,7 @@ set(MG_GATE_RESERVED_DOCS "")
 
 # --- full: governance.* that test the process and experiment tools (exact names after "governance.") --------
 # MG-4465, MG-4573, MG-4535, MG-4574: page promise texts, CI docs only (their specs: "new CI docs test").
-set(MG_GATE_FULL_DOCS mg_4465_quickstart_text factory_usage_headroom_text mg_4535_keys_text factory_plan_argv_text factory_hold_before_start_text)
+set(MG_GATE_FULL_DOCS mg_4465_quickstart_text factory_usage_headroom_text mg_4535_keys_text factory_plan_argv_text factory_hold_before_start_text factory_bar_rule_text)
 set(MG_GATE_FULL_GOVERNANCE
     build_token build_token_pools build_token_reserve
     cmake_script_policy cmake_script_policy_selftest distribution gate_core_step_dropped_list
@@ -150,6 +150,8 @@ set(MG_GATE_JOINED_TESTS
     evidence.history_title evidence.history_prov
     # MG-1506: split bundles, checksum lists and sealed names in kit verify
     evidence.kit_records_bundle_parts evidence.kit_records_sha256sums evidence.kit_records_sealed_names
+    # MG-3927: one real output of each bundle and lineage command matches exactly one shape of the schema (0.3 to 1.0 s, run alone)
+    evidence.bundle_schema_shapes
     # MG-1324: record-scan never says "0 hits" for a record that it could not read completely
     evidence.record_scan_unreadable evidence.record_scan_personal_list evidence.record_scan_utf16
     evidence.record_scan_compressed evidence.record_scan_paths evidence.record_scan_secrets evidence.record_scan_names

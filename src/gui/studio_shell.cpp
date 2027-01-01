@@ -347,7 +347,14 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
                                                                 dlg.exec();
                                                                 return dlg.chosenScope();
                                                             }))
+    {
         setConnectionFlow(makeStudioConnectionFlow(ai));
+        // MG-2576 (T015): the settings AI section starts the same connect flow as File > Connect AI.
+        if (auto* wiring = w_->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly))
+            wiring->setConnectAi([self = QPointer<StudioShell>(this)] {
+                if (self) (void)self->connectAi(mg::ai::ConnectEntry::SettingsAiSection);
+            });
+    }
     // MG-402: automatic folding follows the window size (debounced: one check after a resize settles).
     fitTimer_ = new QTimer(this);
     fitTimer_->setSingleShot(true);
@@ -358,7 +365,10 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
     viewSave_ = new QTimer(this);
     viewSave_->setSingleShot(true);
     viewSave_->setInterval(1000);
-    connect(viewSave_, &QTimer::timeout, this, [this] { (void)saveViewSession(); });
+    connect(viewSave_, &QTimer::timeout, this, [this] {
+        if (w_->document()->heldWhileClosing()) viewSave_->start();  // MG-5402: later
+        else (void)saveViewSession();
+    });
     connect(w_->document(), &StudioDocument::projectOpened, this, [this] {
         recordRecentSong();  // MG-586: the start screen's recent songs
         viewReady_ = false;
@@ -1527,6 +1537,14 @@ void StudioShell::consolidateDocks() {
                             auto view = s.sessions.load(sid);
                             return view.ok() ? resumableItems(view.value()) : std::vector<ResumeItem>{};
                         });
+                        // MG-4387: the record of a pause holds what is stored, so what was typed last is stored first.
+                        b->setTypedTextKeeper([this]() -> QString {
+                            const auto kept = w_->document()->keepDraftsNow();
+                            if (kept.ok()) return {};
+                            return tr("What you typed is not kept yet (%1). The studio tries again every %2 seconds.")
+                                .arg(QString::fromStdString(kept.error().message))
+                                .arg(w_->document()->checkpointInterval() / 1000);
+                        });
                         // MG-4405: Save & close closes this window as its own close does; only that records a normal close.
                         connect(b, &SessionControlsBar::closeRequested, w_, [this, bar = QPointer<SessionControlsBar>(b)] {
                             if (w_->isVisible() && !w_->close() && bar && !w_->closesWhenRunEnds()) bar->closeRefused();  // not visible: a second press
@@ -1644,6 +1662,7 @@ void StudioShell::consolidateDocks() {
         addTab(fallback, "offline_fallback", tr("Offline fallback"));
         // MG-463: read-only cost and token view of the song's durable provider ledger.
         auto* costs = new CostTokenPanel(storeOf, {}, composer);
+        costs->setWindowPeriod(w_->spendPeriod());
         addTab(costs, "cost_tokens", tr("Cost and tokens"));
         // MG-465: outcomes reach assistive technology through the MG-537 alert center without moving focus.
         auto post = [this](const QString& text, bool assertive) {
@@ -2269,11 +2288,14 @@ QString StudioShell::newSongFolder() const {
     return mg::gui::newSongFolder(*settings()).path;
 }
 
-bool StudioShell::connectAi() {
+bool StudioShell::connectAi(mg::ai::ConnectEntry entry) {
     if (!flow_) return false;
+    const bool refused = flow_->running();  // MG-2576: the running flow keeps the name of the button that started it
+    if (StudioAiConnection* ai = aiConnection(); ai && !refused) ai->setConnectEntry(entry);
     QPointer<StudioShell> self(this);
-    flow_->start(w_, *offer_, [self](const ConnectionOutcome& o) {
+    flow_->start(w_, *offer_, [self, refused](const ConnectionOutcome& o) {
         if (!self) return;
+        if (StudioAiConnection* ai = self->aiConnection(); ai && !refused) ai->setConnectEntry(mg::ai::ConnectEntry::FileConnectAi);  // for the start screen
         auto& p = *self->offer_;
         auto post = [self](const QString& text, bool assertive) {
             self->w_->statusBar()->showMessage(text);
@@ -2766,7 +2788,7 @@ void StudioShell::showPlace(int track, Tick tick, int pitch) {
     w_->statusBar()->showMessage(tr("Finding at bar %1.").arg(bar + 1));
 }
 
-bool StudioShell::restoreViewSession() {
+bool StudioShell::restoreViewSession(bool keepPage) {
     viewReady_ = false;
     viewMessage_.clear();
     refusedView_.reset();  // MG-1620: a newly opened song shows its own refusal
@@ -2787,6 +2809,12 @@ bool StudioShell::restoreViewSession() {
     if (text) {
         auto view = shell::decodeViewSession(*text);
         if (view.ok()) {
+            if (keepPage) {
+                const shell::ViewSession now = captureViewSession();
+                view->workspace = now.workspace;
+                view->level = now.level;
+                view->inspectorVisible = now.inspectorVisible;
+            }
             applyViewSession(view.value());
             applied = true;
             viewMessage_ = tr("The view of this song was restored.");
@@ -2809,8 +2837,10 @@ mg::shell::SyncedOpenNotices& syncedOpenThisSession() {
 
 void StudioShell::noticeSyncedLocation() {
     StudioDocument* doc = w_->document();
-    if (!notifications_ || !doc || !doc->attached()) return;  // a classic .mgproj file is never warned about
-    if (auto n = syncedOpenThisSession().onOpened(doc->workspaceFolder().toStdString(), true)) notifications_->center().post(std::move(*n));
+    if (!notifications_ || !doc) return;
+    const bool folder = doc->attached();  // a classic .mgproj file is never warned about
+    const QString place = folder ? doc->workspaceFolder() : doc->path();
+    if (auto n = syncedOpenThisSession().onOpened(place.toStdString(), folder)) notifications_->center().post(std::move(*n));
 }
 
 void StudioShell::showViewNotSaved(const shell::ViewSession& v, const std::string& code) {

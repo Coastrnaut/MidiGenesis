@@ -69,6 +69,7 @@ on `generate`, `compose`, `studio song create` and the brief editor.
 
 - **SC-001**: All 9 sentences with a note value or "1/4 time" in the table give the expected metre on 4 of 4 routes; two of them also through
   the three real commands. Planted fault: the upper number 1 counts again.
+  Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.
 - **SC-002**: A stored request with "1/16 synth line" keeps its metre under readings 2 and 3.
 
 ## Assumptions

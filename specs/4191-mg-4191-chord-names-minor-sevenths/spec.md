@@ -137,6 +137,7 @@ new details.
 - **FR-008**: Tests MUST include a planted fault, kept as a patch outside the product code, for each acceptance criterion: the present table (fails
   FR-001 and FR-002), a tie-break that uses the new names (fails FR-005), and a cadence vocabulary that includes the
   four (fails FR-004).
+  Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.
 
 ### Key Entities
 
@@ -156,6 +157,7 @@ new details.
   spans, where such a span reads its name instead of "unknown" (span starts and ends unchanged), each listed with song
   and place.
 - **SC-004**: Each of the three planted faults of FR-008 makes at least one test fail.
+  Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.
 
 ## Assumptions
 

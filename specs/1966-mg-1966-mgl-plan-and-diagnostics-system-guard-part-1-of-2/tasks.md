@@ -71,7 +71,7 @@ plus, for the touched areas, `^(cli\.mgl_|mcp\.)` and `^governance\.(interface_i
 ## Phase 7: Polish
 
 - [x] T022 (gate 32; night B3) Regenerate the interface index for the new CLI command and schema literal `mg.phrase_ends/1` (MODE=write, commit tests/resources/generated/reference/interfaces/interface-index.json, MODE=check "0 defects")
-- [ ] T023 Run each planted fault F1-F6 once, record the failing test in research.md, revert
+- [x] T023 (independent reader, by reading, no fault was run: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 5399 to 5402 Passed. Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.) Run each planted fault F1-F6 once, record the failing test in research.md, revert (the six for today's code: C:/GIT/MidiGenesis-tmp/spec-handover/nf3-plants-2026-12-30/planted-1966-F1-held-note-counts, -F2-spans-from-pickup, -F3-parity-without-cells, -F4-keys-by-text, -F5-plan-key-adopted, -F6-next-note-ignored, each .patch)
 - [x] T024 (gate 32; night B3) Run the feature regex and the touched-area tests (`^(cli\.mgl_|mcp\.)`, `^governance\.(interface_index|r6_test_honesty)$`) through the test token; old `.mgl` goldens unchanged
 
 ## Dependencies
@@ -89,5 +89,5 @@ MVP is US1 (silent span) plus US2 (parity), the two P1 stories; US3 and US4 foll
 
 ## Phase 8: Convergence
 
-- [ ] T025 Extend ai.plan_brief_precheck (or a studio song test) to generate the song with the default decision and read its key (D minor), and with `--accept-plan-value key` (C major), through the studio route (src/cli/studio/studio_song.cpp:422 or src/gui/ai_song_flow.cpp:466); today the test checks only the draft's key per US3/AC1, SC-003 (partial)
-- [ ] T026 Register CLI cases for `mgl validate PLAN --brief BRIEF` with a tempo and a metre contradiction (exit 5, `mgl.sem.brief_tempo_mismatch` / `mgl.sem.brief_metre_mismatch`); only the key case cli.mgl_validate_brief_values is registered per SC-003, US3/AC3 (partial)
+- [x] T025 (gate 38, run 20261231T112840Z at 61ca852466: core.studio_song_accept_plan_value Passed; independent reader: yes, accept_plan_value_check.cpp:255-274, read at 61ca852466, C:/GIT/MidiGenesis-tmp/closeout/reads-night-2-fixed-g38.md, sha256 79f3ca3148, section 34.2) Extend ai.plan_brief_precheck (or a studio song test) to generate the song with the default decision and read its key (D minor), and with `--accept-plan-value key` (C major), through the studio route (src/cli/studio/studio_song.cpp:422 or src/gui/ai_song_flow.cpp:466); today the test checks only the draft's key per US3/AC1, SC-003 (partial)
+- [x] T026 (gate 38, run 20261231T112840Z at 61ca852466: cli.mgl_validate_brief_tempo and cli.mgl_validate_brief_metre Passed; independent reader: yes, tests/mgl/CMakeLists.txt:965-966, read at 61ca852466, C:/GIT/MidiGenesis-tmp/closeout/reads-night-2-fixed-g38.md, sha256 79f3ca3148, section 34.2) Register CLI cases for `mgl validate PLAN --brief BRIEF` with a tempo and a metre contradiction (exit 5, `mgl.sem.brief_tempo_mismatch` / `mgl.sem.brief_metre_mismatch`); only the key case cli.mgl_validate_brief_values is registered per SC-003, US3/AC3 (partial)

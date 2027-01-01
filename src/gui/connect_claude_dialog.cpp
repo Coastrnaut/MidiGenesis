@@ -8,6 +8,7 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
+#include <utility>
 
 #include "accessible_naming.h"
 #include "midigenesis/qt/claude_connect_service.h"
@@ -59,6 +60,32 @@ ConnectClaudeDialog::ConnectClaudeDialog(std::shared_ptr<mg::ai::ClaudeModelsPor
     status_->setWordWrap(true);
     status_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     lay->addWidget(status_);
+    // MG-1302: shown only after the key store did not take a checked key. None is the default button; Enter and Escape choose none.
+    custody_ = new QWidget(this);
+    custody_->setObjectName("connectClaudeCustody");
+    auto* choices = new QVBoxLayout(custody_);
+    choices->setContentsMargins(0, 0, 0, 0);
+    auto* question = new QLabel(tr("The key could not be kept safely on this computer. What do you want to do? Cancel keeps nothing."), custody_);
+    question->setObjectName("connectClaudeCustodyQuestion");
+    question->setWordWrap(true);
+    choices->addWidget(question);
+    const auto choice = [&](const QString& text, const QString& description) {
+        auto* b = new QPushButton(text, custody_);
+        b->setAccessibleName(QString(text).remove(QLatin1Char('&')));
+        b->setAccessibleDescription(description);
+        b->setToolTip(description);
+        b->setAutoDefault(false);
+        choices->addWidget(b);
+        return b;
+    };
+    sessionOnly_ = choice(tr("&Keep it for this session only"), tr(mg::ai::kSessionOnlyKeyText));
+    sessionOnly_->setObjectName("connectClaudeSessionOnly");
+    workOffline_ = choice(tr("&Work offline"), tr("Keeps no key and contacts no AI provider."));
+    workOffline_->setObjectName("connectClaudeWorkOffline");
+    useLocal_ = choice(tr("Use a &local model"), tr("Keeps no key and opens the AI settings, where a model on this computer is set up."));
+    useLocal_->setObjectName("connectClaudeUseLocal");
+    custody_->setVisible(false);
+    lay->addWidget(custody_);
     // MG-828 (R6-252): shown only after a not-ready local detection (showLocalDetection); never the default button.
     openSettings_ = new QPushButton(tr("Open AI &settings"), this);
     openSettings_->setObjectName("connectClaudeOpenAiSettings");
@@ -110,13 +137,20 @@ ConnectClaudeDialog::ConnectClaudeDialog(std::shared_ptr<mg::ai::ClaudeModelsPor
         }
     });
     setTabOrder(key_, connect_);
-    setTabOrder(connect_, close_);
+    setTabOrder(connect_, sessionOnly_);
+    setTabOrder(sessionOnly_, workOffline_);
+    setTabOrder(workOffline_, useLocal_);
+    setTabOrder(useLocal_, close_);
     setTabOrder(close_, openSettings_);
     setTabOrder(openSettings_, composeOffline_);
     setTabOrder(composeOffline_, useOffered_);
     setTabOrder(useOffered_, advanced_);
     QObject::connect(connect_, &QPushButton::clicked, this, &ConnectClaudeDialog::startConnect);
     QObject::connect(useOffered_, &QPushButton::clicked, this, &ConnectClaudeDialog::acceptOffered);
+    QObject::connect(sessionOnly_, &QPushButton::clicked, this, &ConnectClaudeDialog::keepForSession);
+    QObject::connect(workOffline_, &QPushButton::clicked, this, [this] { leaveFor(&ConnectClaudeDialog::composeOfflineRequested); });
+    QObject::connect(useLocal_, &QPushButton::clicked, this, [this] { leaveFor(&ConnectClaudeDialog::openAiSettingsRequested); });
+    QObject::connect(key_, &QLineEdit::textEdited, this, [this] { showCustody(false); });  // another key was not checked
     QObject::connect(close_, &QPushButton::clicked, this, &ConnectClaudeDialog::reject);
     QObject::connect(openSettings_, &QPushButton::clicked, this, &ConnectClaudeDialog::openAiSettingsRequested);
     QObject::connect(composeOffline_, &QPushButton::clicked, this, &ConnectClaudeDialog::composeOfflineRequested);
@@ -175,6 +209,7 @@ void ConnectClaudeDialog::setBusy(bool busy) {
 void ConnectClaudeDialog::startConnect() {
     if (busy_) return;
     useOffered_->setVisible(false);
+    showCustody(false);
     pending_ = {};
     connected_ = false;
     const std::string key = key_->text().toStdString();
@@ -206,8 +241,6 @@ void ConnectClaudeDialog::startConnect() {
 void ConnectClaudeDialog::onChecked() {
     const auto v = watcher_.result();
     setBusy(false);
-    const std::string key = key_->text().toStdString();
-    mg::ai::ClaudeConnector c(*models_, *commit_);
     if (v.error.kind == mg::ai::ConnectErrorKind::NoOpus && v.selection.found) {
         pending_ = v;
         last_ = {};
@@ -222,17 +255,46 @@ void ConnectClaudeDialog::onChecked() {
         emit attemptFinished(false);
         return;
     }
-    showResult(c.commit(key, v, false));
+    commitChecked(v, false, mg::ai::KeyCustody::Stored);
+}
+
+void ConnectClaudeDialog::commitChecked(const mg::ai::ValidationOutcome& v, bool acceptAlternative, mg::ai::KeyCustody custody) {
+    mg::ai::ClaudeConnector c(*models_, *commit_);
+    const auto r = c.commit(key_->text().toStdString(), v, acceptAlternative, custody);
+    if (r.offersSession) {
+        refused_ = v;
+        refusedAlternative_ = acceptAlternative;
+    }
+    showCustody(r.offersSession);
+    showResult(r);
+}
+
+void ConnectClaudeDialog::showCustody(bool shown) {
+    if (!shown) refused_ = {};
+    if (shown == !custody_->isHidden()) return;
+    custody_->setVisible(shown);
+    if (shown) close_->setFocus();  // as with "Use <model>": no key pressed without moving first chooses anything
+}
+
+void ConnectClaudeDialog::keepForSession() {
+    if (busy_ || custody_->isHidden()) return;
+    // The yes of the earlier press still has to stand; a withdrawal since then stops this. Nothing is checked or sent again.
+    commitChecked(mg::ai::ValidationOutcome(refused_), refusedAlternative_, mg::ai::KeyCustody::SessionOnly);
+}
+
+void ConnectClaudeDialog::leaveFor(void (ConnectClaudeDialog::*asked)()) {
+    key_->clear();
+    showCustody(false);
+    emit(this->*asked)();
+    if (isVisible()) QDialog::reject();  // nobody closed it
 }
 
 void ConnectClaudeDialog::acceptOffered() {
     if (busy_ || pending_.error.kind != mg::ai::ConnectErrorKind::NoOpus) return;
     commit_->noteYes();  // MG-5303: this press is a yes of its own
-    mg::ai::ClaudeConnector c(*models_, *commit_);
-    const auto r = c.commit(key_->text().toStdString(), pending_, true);
-    pending_ = {};
+    const auto offered = std::exchange(pending_, {});
     useOffered_->setVisible(false);
-    showResult(r);
+    commitChecked(offered, true, mg::ai::KeyCustody::Stored);
 }
 
 void ConnectClaudeDialog::showResult(const mg::ai::ConnectResult& r) {
@@ -267,6 +329,8 @@ void ConnectClaudeDialog::reject() {
         status_->setText(tr("Stopping..."));
         return;
     }
+    key_->clear();
+    showCustody(false);
     QDialog::reject();
 }
 

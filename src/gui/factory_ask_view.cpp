@@ -395,6 +395,7 @@ void FactoryAskView::runStep() {
     setStatus(tr("Making songs..."));
     state_ = QStringLiteral("running");  // MG-4852: a resumed batch can be paused again
     updateButtons();
+    endTold_ = false;
     worker_.setFuture(QtConcurrent::run([arm = *arm_, cells = plan_->cells, sha = plan_->poolSha256, resolve = env_.resolve, ro] {
         return fac::runFactory(arm, cells, sha, resolve, ro);
     }));
@@ -411,6 +412,7 @@ int FactoryAskView::pilotMissing() const {
 }
 
 void FactoryAskView::finishStep() {
+    endTold_ = true;
     const auto res = worker_.result();
     if (!res.ok()) {
         code_ = QString::fromStdString(res.error().code);
@@ -541,7 +543,7 @@ bool FactoryAskView::waitIdle(int ms) {
     t.start();
     while (t.elapsed() < ms) {
         QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
-        if (!worker_.isRunning() && worker_.isFinished()) {
+        if (endTold_ && !worker_.isRunning() && worker_.isFinished()) {
             QCoreApplication::processEvents();
             return true;
         }

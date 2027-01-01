@@ -10,4 +10,8 @@ README rows. Order sites: two sort rows. Tests: `tests/core_standalone/rhythm_gu
 `tests/rhythm_guide.cmake`), `tests/cli/beat_feel.cmake`.
 
 Requirement to code (moved from spec.md, reader acac 2026-12-23): FR-001 applyBeatFeel; FR-002 GuidedBassControls::maxNotes
-and GuidedBassReport; FR-003 mergeScoped; FR-004 swingRegions; FR-005 measureBassLag.
+and GuidedBassReport; FR-003 mergeScoped; FR-004 swingRegions; FR-005 measureBassLag. 30 ms in ticks:
+`secondsToTick(tickToSeconds(t) + ms)` at the note's own tick t.
+
+2026-12-31: `BassLagReport` gets the kick counts and the ranges in ticks and ms, `SwingRegionResult` the locked notes; the lines of
+`bass-lag` and `beat-feel --regions` in `src/cli/main.cpp` show them. Notes, songs and every other output stay as they are.

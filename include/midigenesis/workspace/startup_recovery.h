@@ -58,7 +58,7 @@ struct RecoveryScan {
     SessionCondition condition = SessionCondition::Clean;
     std::vector<std::string> reasons;              // plain sentences, no paths
     Snapshot head;                                 // the committed boundary to resume from
-    std::optional<CheckpointInfo> checkpoint;      // latest checkpoint of the branch (drafts included)
+    std::optional<CheckpointInfo> checkpoint;      // latest checkpoint of the branch (its drafts when they can be read)
     std::vector<TaskRecord> activeTasks;           // running tasks of active or paused sessions
     std::vector<TaskRecord> interruptedTasks;      // interrupted or uncertain tasks of unfinished sessions
     std::optional<TaskRecord> nextTask;            // first unfinished task of the most recent unfinished session
@@ -66,8 +66,8 @@ struct RecoveryScan {
     std::vector<PendingDecision> pendingDecisions; // MG-341 never_sent / unknown / response_incomplete requests
     std::vector<RecoveryAction> actions;           // recover, open_read_only, export (recover first)
     // MG-2454: the saved score's stored time (head version), the draft's age against it (only with a checkpoint) and the
-    // draft keys of the latest checkpoint with its id and time (sorted key order, at most kRecoveryListLimit; empty
-    // without a checkpoint or when its draft is not a bundle). Keys and times only, never draft text or paths.
+    // draft keys of storedDrafts (MG-4387: the newest checkpoint with drafts that can be read) with that checkpoint's id
+    // and time (sorted key order, at most kRecoveryListLimit). Keys and times only, never draft text or paths.
     UtcTime headTime;
     std::optional<DraftAge> draftAge;
     std::vector<RestoredItem> restoredItems;

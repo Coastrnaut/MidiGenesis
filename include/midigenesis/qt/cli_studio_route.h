@@ -68,6 +68,16 @@ struct CliProgram {
     int maxOutputTokens = 8192;
 };
 
+// MG-1303 (CAP-0017 AC-3): what turning the route on allows: the program, its version, the folder and the command line of a send, as it is
+// built for the settings of now. The person's texts stand as <rules> (the system prompt) and <text> (standard input). Nothing is started or
+// written to make it. `sha256` is the hash of `text`; both are empty while no program was found.
+struct CliSetupSummary {
+    QString workFolder, program;
+    std::string cliVersion;
+    std::vector<std::string> args;
+    std::string text, sha256;
+};
+
 struct CliConsentEntry {
     std::string cliVersion, model, acceptedAt, wordingSha256;
     bool withdrawn = false;
@@ -79,6 +89,7 @@ struct CliRouteState {
     QString programPath;                       // the program the person found or gave (empty: the PATH)
     mg::ai::CliRouteSettings settings;         // model, effort, limits, personal cap, proof run
     std::int64_t personalCallsStarted = 0;
+    std::string setupSha256, setupAt;          // MG-1303: the summary the person last turned the route on with; stored only when set
     std::map<std::string, CliConsentEntry> consents;  // project id -> consent
 };
 
@@ -172,7 +183,11 @@ public:
     QString settingsFile() const { return settingsFile_; }
 
     // ---- choice and settings (the AI settings) ----
-    Status choose(bool on);                                 // the person's own choice; saved
+    Status choose(bool on);                                 // the person's own choice; saved. The window turns the route on with turnOn
+    CliSetupSummary setupSummary() const;                   // MG-1303
+    // MG-1303: turns the route on when `shownSha256` is the summary of now; it is saved with the time and logged. Otherwise
+    // cli.route.setup_not_shown and nothing changes. A route that is on already stays on, also without a stored summary.
+    Status turnOn(const std::string& shownSha256);
     Status setSettings(const mg::ai::CliRouteSettings& s);  // validated (cli.settings.*); cap changes are logged; saved
     QStringList settingsLog() const { return settingsLog_; }
     void setProgram(std::optional<CliProgram> p);           // nullopt: not installed / not found; path saved

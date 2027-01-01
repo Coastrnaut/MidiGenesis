@@ -14,13 +14,13 @@ predecessor check's fixture and public calls, and a `--plant <step>` self-test m
 (include/midigenesis/ai/online_offer.h:79-109); `readSmf` (include/midigenesis/midi/smf.h:52) with the MG-830 marker and
 key-change fixtures (tests/r6/midi_fidelity/smf_import_markers_check.cpp, smf_import_key_changes_check.cpp); region locks
 by track id (include/midigenesis/core/region_locks.h:50-59, tests/r6/locks_identity/lock_by_track_id_check.cpp,
-lock_duplicate_names_check.cpp); MCP/CLI validate parity by running the `midigenesis_ws` and `midigenesis_ws_mcp`
-executables (tests/r6/mgl_parity/parity_check.cpp, registered at tests/mcp/CMakeLists.txt:172-181); per-request cancel
+lock_duplicate_names_check.cpp); MCP/CLI validate parity by running `midigenesis mgl validate` and `midigenesis_ws_mcp`
+(`midigenesis_ws` makes its workspace) (tests/r6/mgl_parity/parity_check.cpp, registered at tests/mcp/CMakeLists.txt:172-181); per-request cancel
 with a scripted slow provider (tests/r6/provider_cancel/cancel_is_per_request_check.cpp); session limit refusal and journal
 records (tests/r6/spend_safety/role_request_journalled_check.cpp, workspace/provider_budget.h, workspace/service.h);
 `promoteDraft` three-way merge (include/midigenesis/orchestration/collaborative_mode.h:96-105) and approval provenance
 (tests/r6/drafts_provenance/approval_provenance_check.cpp). **Testing**: CTest, `mg_core_tests`.
-**Constraints**: mocks only, zero outbound connections, 0 USD; fixtures copied, never modified.
+**Constraints**: scripted providers only, so no outbound connection and 0 USD (by construction, not watched); fixtures copied, never modified.
 **Scale/Scope**: 7 steps, 7 plants.
 
 ## Finding: the not-detected sentence is Qt

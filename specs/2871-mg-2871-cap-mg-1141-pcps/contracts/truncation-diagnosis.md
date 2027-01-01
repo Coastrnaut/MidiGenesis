@@ -9,4 +9,5 @@
   `tokens not reported`.
 - `std::string reasoningShareLine(int64 reasoning, int64 output, int64 limit)`.
 - `Json roleDiagnosisToJson(const RoleDiagnosis&)`: status, material, cause, recoverable_notes ("yes"/"no"), recovered_notes.
+  The name `uncertain` is reserved in `cause` for MG-4907's log lines (a request whose arrival nobody knows); `diagnoseReply` never gives it.
 - No text field of a reply is an input; outputs hold codes and counts only.

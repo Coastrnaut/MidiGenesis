@@ -35,7 +35,14 @@ package, package-check and offline-smoke steps run with TEMP and TMP set to the 
 `mg_repo_check offline-probe` runs each smoke command and samples the Windows IP Helper connection tables (TCP IPv4/IPv6
 and UDP IPv4/IPv6, rows with the owning process id) every 5 ms, keeping rows owned by the command or any of its
 descendants. Violations: a non-loopback remote endpoint, a listener on a non-loopback address, or a UDP socket
-bound to a non-loopback address. No administrator rights, firewall rules, drivers or packet capture are used.
+bound to a non-loopback address. A process that names a watched one as its parent but started before the command is
+foreign, because Windows uses process ids again. Where a start time cannot be read, or the parent has already ended, nobody can
+tell: the process and everything below it are in doubt. `pids_skipped` in the report and `skipped=` in the command's line count
+them. Their endpoints are listed apart (`skipped_endpoints`). They fail the command only when one
+would be a violation, with the line "could not tell whether process N belongs to the program". On Windows the
+start time of each process taken in is kept and read again before one of its endpoints is recorded for the first time. If the
+number has passed to another process by then, that process is judged anew. If the time can't be read, the endpoint counts as in
+doubt. No administrator rights, firewall rules, drivers or packet capture are used.
 
 Smoke commands (package origin unless noted): `midigenesis --version`, `catalog`, `generate` → `validate` →
 `export` in a temporary directory; a full MCP stdio session through `tests/scripts/mcp_end_to_end.cpp`
@@ -50,7 +57,14 @@ every connection, `NO_PROXY` is empty, and inherited variables whose names conta
 The verdict `offline` needs every command to exit as expected with samples > 0, zero violations and zero proxy
 attempts.
 
-**Limit**: polling can miss a connection opened and closed entirely between two samples outside the proxy path.
+**Limit**: polling can miss a connection opened and closed entirely between two samples outside the proxy path. The process
+tree is walked every 10 samples (about 50 ms), and at once when a sample shows a process that no earlier sample showed. A
+process that ends, or whose parent ends, before that walk cannot be traced to the command, and its connection is missed.
+That includes a process whose parent started and ended between two walks. Putting each process with an ended parent into doubt would close this gap, but other programs leave such processes behind
+too (a compiler cache server, an updater), and their listeners and connections would fail the command. On Windows a job object,
+which lists exactly the command's processes, would close it properly.
+If the list of processes can't be read, the probe tries again at once, 10 times within about 50 ms. If it still fails, the
+report carries `observer_error` and the command fails.
 The 5 ms period and the proxy sink reduce this blind spot; they do not remove it. Commands that finish in a few
 milliseconds (`--version`, `catalog`, `validate`) are often observed in a single sample; each command's sample
 count is recorded in `offline-smoke.json` (`samples`) so the strength of the observation is visible, and longer

@@ -1,0 +1,15 @@
+Planted fault of MG-5386, not built (needs the owner's yes).
+Rule taken out: the old folder's approval is withdrawn (FR-013)
+Red: backlog.mg_5386.approval, "the old approval is withdrawn"
+
+--- a/src/ai/factory/factory_watch.cpp
++++ b/src/ai/factory/factory_watch.cpp
+@@ -384,7 +384,7 @@
+     if (!claim.ours()) return no(busy);
+     if (!(all == note.note))  // written only when it changes
+         if (const auto s = saveJson(file, all); !s.ok()) return unwritten(file, s.error());
+-    if (fs::exists(old / "consent.json", there) || there)
++    if (false)
+         if (const auto s = moveApprovalAside(old); !s.ok())
+             return no("the approval of " + shown + " could not be withdrawn (" + s.error().message + "), so this plan is not approved; nothing was sent" + kClosed);
+     if (!(loadJson(old / kTakenOverCopy) == std::optional<Json>(all)))

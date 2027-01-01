@@ -261,6 +261,8 @@ void addRangeCommands(Registry& r);  // MG-3706: range variants|screen|build (sr
 void addScreenCommand(Registry& r);
 // MG-1245: the approved reference sources of an MG-669 references manifest (`sources` only), with the same checks and
 // error codes as `studio screen` (studio.parse/usage/io.reference(s), studio.usage.input_format).
+// MG-2304, MG-2417: --tracks, --features and --record-reference-set, read alike by screen and by export --originality-screen.
+Status readScreenChoice(const Json& params, analysis::ScreenOptions& options);
 Result<std::vector<analysis::ScreenSource>> loadScreenReferences(const std::string& path);  // MG-669 (R6-008): screen (src/cli/studio/studio_screen.cpp)
 // MG-690 (R6-068): branch list|create|switch|promote|merge|diff, revision restore|show, history list|search
 // (src/cli/studio/studio_branch.cpp).
@@ -276,9 +278,11 @@ void addLyricCommands(Registry& r);  // MG-4123: lyric fit (studio_lyric.cpp)
 void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
 // MG-720 (R6-011): lab arm|plant|detect|rank|critic-ablation|critique-loop|qd|retry (src/cli/studio/studio_lab.cpp).
 void addLabCommand(Registry& r);
+void addLabSweepCommand(Registry& r);  // MG-3362
 void addTheoryCommands(Registry& r);  // MG-757: theory check|key|export-notes (studio_theory.cpp)
 void addHarmonyNotesCommand(Registry& r);  // MG-3320: theory harmony-notes (studio_harmony_notes.cpp)
 void addSmfRisksCommand(Registry& r);  // MG-3334: smf risks (studio_smf_risks.cpp)
+void addPreviewOutcomesCommand(Registry& r);  // MG-3327: preview outcomes (studio_preview_outcomes.cpp)
 void addSongMeasureCommands(Registry& r);  // MG-1647..1649: melody expectancy, melody motifs, song dead-sections (studio_song_measure.cpp)
 void addSongReplayCommand(Registry& r);   // MG-2609: song replay (studio_song_replay.cpp)
 void addSongReportCommands(Registry& r);  // MG-3039, MG-2992, MG-3048: song completeness|sections|lineage (studio_song_reports.cpp)

@@ -6,6 +6,8 @@
 //   notesWhileUnchosen   fresh settings file: the panel note is shown and the preview carries its line; the old route goes on
 //   listSaysNotChosenYet (MG-4436)  the list shows "Not chosen yet", which is no entry; opening and closing it stores nothing
 //   messagesNameNoMode (MG-4436)    no text of the panel and no reason says that the mode is Offline before it is chosen
+//   localOfferNeedsAnAgreedMode (MG-4436)  a found local model isn't taken before a mode was agreed to; nothing is stored
+//   otherChangeDoesNotSayOffline (MG-4436)  a composer run that ends because the settings changed doesn't name Offline
 //   firstPickIsStoredAndShown (MG-4436)  each mode is picked with the keyboard, stored and shown, also after a restart
 //   pickStoresOffline    picking Offline stores it, the notes go away and Claude Code refuses net.offline with 0
 //                        programs started; a second window on the same file (restart) keeps it
@@ -25,10 +27,17 @@
 #include <QToolTip>
 #include <QtTest>
 
+#include <atomic>
+#include <chrono>
+#include <thread>
+
+#include "ai_connection.h"
 #include "ai_connection_wiring.h"
 #include "claude_cli_test_util.h"
 #include "cli_send_preview.h"
+#include "composer_session.h"
 #include "mainwindow.h"
+#include "midigenesis/ai/provider.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "panels.h"
@@ -46,6 +55,27 @@ public:
     Result<bool> write(const QString&, const QString&) override { return true; }
     Result<bool> remove(const QString&) override { return false; }
     QString backendName() const override { return "memory (test)"; }
+};
+
+// Scripted MOCK: a request waits until it is cancelled or released (at most 30 s).
+class HoldingMock : public ai::ModelProvider {
+public:
+    std::atomic<bool> entered{false}, released{false}, cancelled{false};
+    std::string name() const override { return "mock-holding"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override {
+        auto c = ai::claudeCapabilities();
+        c.kind = ai::ProviderKind::Mock;
+        c.remote = false;
+        c.requiresConsent = false;
+        return c;
+    }
+    ai::StructuredResponse send(const ai::StructuredRequest&) override {
+        entered = true;
+        for (int i = 0; i < 6000 && !released && !cancelled; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "mock.cancelled", "cancelled (mock)"));
+    }
+    void cancel() override { cancelled = true; }
 };
 
 MainWindow::Options opts(QTemporaryDir& d) {
@@ -175,6 +205,47 @@ private slots:
         const auto p = prepare(*route);  // FR-005: works as before
         QVERIFY2(p.ok(), p.ok() ? "" : p.error().code.c_str());
         QCOMPARE(route->programStarts(), 0);
+    }
+    void localOfferNeedsAnAgreedMode() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        auto* conn = findStudioAiConnection(&w);
+        QVERIFY(conn);
+        LocalModelOffer offer;
+        offer.model.id = QStringLiteral("test-local-model");
+        for (const auto agreed : {std::optional<NetworkMode>(), std::optional(NetworkMode::Offline)}) {
+            const auto r = conn->useLocalOffer(offer, agreed);
+            QVERIFY(!r.ok());
+            QCOMPARE(r.error().code, std::string("connect.network_mode"));
+            QCOMPARE(r.error().message, std::string("the network mode is Offline or was not chosen yet, and no other mode was agreed to; nothing was changed"));
+        }
+        QVERIFY(!modeInFile(d));
+        QSettings s(d.filePath("settings.ini"), QSettings::IniFormat);
+        QVERIFY(loadProviderSettings(s).localModel != offer.model.id);
+        compareNotChosen(w);
+    }
+    void otherChangeDoesNotSayOffline() {
+        QTemporaryDir d;
+        auto mock = std::make_shared<HoldingMock>();
+        MainWindow w(opts(d));
+        auto* session = w.composerSession();
+        QVERIFY(session && w.models());
+        ComposerSessionService::StartParams p;
+        p.useProvider = true;
+        QVERIFY(session->service()->startFromPlanText(
+            QStringLiteral("MGL 1\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nHARMONY { C | Am | F | G }\n"
+                           "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\nTRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n"),
+            p, mock));
+        const bool going = QTest::qWaitFor([&] { return mock->entered.load(); }, 20000);
+        const bool added = w.models()->addCustomHost(QStringLiteral("api.example.test"));
+        const QString status = session->statusText();
+        const bool cancelled = mock->cancelled;
+        mock->released = true;  // never leave the run waiting on the mock
+        QTRY_VERIFY_WITH_TIMEOUT(!session->isRunning(), 30000);
+        QVERIFY(going && added && cancelled);
+        QVERIFY2(status.startsWith(QStringLiteral("The network settings changed while the run was going.")), qPrintable(status));
+        QVERIFY2(!status.contains(QStringLiteral("Offline")), qPrintable(status));
+        QVERIFY(!modeInFile(d));
     }
     void messagesNameNoMode() {
         QTemporaryDir d;

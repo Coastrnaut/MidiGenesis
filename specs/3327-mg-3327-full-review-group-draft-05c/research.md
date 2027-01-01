@@ -6,9 +6,7 @@
   is exact.
 
 ## R2. Engine played
-- Decision: read the compiler's `mgl.compile.engine_fallback` warnings from LoadResult.diagnostics.
-- Rationale: LoadResult carries no ComposeReport, but the compiler always announces a fallback as this warning
-  (src/mgl/compiler.cpp:754-757), naming the track and the section.
+- Decision (2026-12-25, research): `LoadResult::engineSwaps` (MG-4274), the compiler's own list with bars, not the warning text.
 - Fixture: `ra_reversible_palindrome` on a one-bar section refuses and falls back (fallback_stage_check.cpp:91). Plan A
   declares the engine that the warning names as used. Plan B declares `ra_reversible_palindrome`. The cell's random stream is keyed by
   the cell, not by the engine (compiler.cpp:732-735), so both are expected to give the same notes and the label `identical`.
@@ -17,9 +15,9 @@
   key lists are equal) and the engines row.
 
 ## R3. Resolution
-- Decision: rescale to the LCM of all ppq values (int64). MIDI division is at most 32767, so the LCM of 32 values could
-  overflow. When it would pass 2^40, the command refuses with `studio.usage.resolution` (exit 2).
+- Decision (2026-12-25, research): exact fractions of a quarter note (`Rational`), so there is no common multiple that could
+  overflow and nothing to refuse. The largest product compared is a tick (32 bit) times a resolution (15 bit).
 
 ## R4. Shared helpers
-- MG-3335 specifies note and metadata layers for SMF diff. Whichever of MG-3335 and MG-3327 lands first owns a shared
-  note-key helper. Until then, MG-3327 keeps its key in preview_outcomes.cpp.
+- None. MG-3335 compares events of two files by track and order, this feature compares songs whatever track holds a note. MG-3331
+  and this feature both call `orch::wb::loadPlan`, which main has already.

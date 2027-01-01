@@ -157,7 +157,8 @@ midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [
     [--guard-pad-bass | --no-guard-pad-bass] [--one-note-riff ROLE[,ROLE]]
     --guard-pad-bass repairs a pad or bass line that stays on one pitch or one held note. It is on for a new song;
     with --base the setting of the base holds. --one-note-riff names the roles whose one-note line is intended
-    [--seed-keys name|position] --seed-keys position keeps a part's notes when it is renamed (default name)
+    [--seed-keys name|position] --seed-keys position keeps the notes when a part is renamed, not when parts are added
+    in front, removed or moved (default name)
     --sound-rules 1 gives the notes of earlier builds: an arpeggio without a chord plays a major third in a minor key too;
     --sound-rules 3 lets TENSION change no loudness in a section with an ENERGY (default 2)
     --song-theme draws every section of a lead track from one stream for the song and prints its phrase structure
@@ -486,7 +487,8 @@ built-in sketch sound plays the notes with the sound of each track and no contro
   When `DENSITY` removes every strong-beat note of a pitched track in a section, the compiler reports the note
   `mgl.compile.density_strong_beats`. When a cell's own `DENSITY` (or the `ARRANGE ENERGY` thinning) leaves an ENGINE cell
   without any note, the note `mgl.compile.setting_silences` names the track, the section and the setting; `DENSITY 0` is
-  named by `mgl validate` as well. A muted, rested or unplayed section is not named.
+  named by `mgl validate` as well. A muted, rested or unplayed section, or one where a `PATCH` adds notes to the track, is not
+  named.
 - `ARTICULATION STACCATO`, `LEGATO`, `ACCENT`, `TENUTO` and `MARCATO` in a `PATCH` are marks for the score (MusicXML) and for
   instruments with key switches (`midi-export --articulations`). They don't change length or velocity, and the first one in a
   plan gives the note `mgl.compile.mark_only`. For a short note write a shorter `LENGTH`, for an accent a higher `VELOCITY`.

@@ -1978,6 +1978,12 @@
       "value": "MG-3783"
     },
     {
+      "command": "replies",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
+    },
+    {
       "command": "reproduce",
       "coverage": "legacy",
       "program": "midigenesis",
@@ -2892,7 +2898,7 @@
         "studio": 54
       },
       "legacy": {
-        "legacy": 107,
+        "legacy": 108,
         "planned": 5,
         "studio": 21
       },
@@ -2904,7 +2910,7 @@
     },
     "experiments": 18,
     "ia": 164,
-    "legacy": 133,
+    "legacy": 134,
     "mcp": 103,
     "unmapped": 0,
     "violations": 0

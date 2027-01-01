@@ -8,7 +8,9 @@
 #include <set>
 #include <variant>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/preview_sound.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/mgl/compiler.h"
@@ -100,13 +102,33 @@ struct DryRun {
     std::string opPath;
 };
 
-// Replaces the unlocked notes of `trackName` that start in [s0, s1) with `fresh` notes starting there (ends clipped to s1).
+// MG-5404: whether the part of an early first note before `line` lies in a locked section or a locked range of this track. An
+// unreadable lock value counts as locked.
+bool earlyPartLocked(const Composition& c, const Track& t, const Note& n, Tick line) {
+    Note early = n;
+    early.duration = line - n.start;
+    for (const auto& l : lockedSectionRegions(c))
+        if (noteSoundsIn(early, l)) return true;
+    const auto locks = regionLocksOf(c);
+    if (!locks) return true;
+    return std::any_of(locks.value().begin(), locks.value().end(),
+                       [&](const RegionLock& l) { return (l.kinds & kRegionNotes) && regionLockCovers(l, t.id) && noteSoundsIn(early, l); });
+}
+
+// MG-5404: the bars an operation writes, by its rule. A stored patch without a rule keeps the start tick at both edges.
+OwnedBars writtenBars(const Composition& c, const TxOp& op, Tick s0, Tick s1) {
+    return op.earlyNotes.value_or(0) >= 1 ? ownedBars(c, s0, s1) : OwnedBars{s0, s1, false, false};
+}
+
+// Replaces the unlocked notes of `trackName` that belong to `bars` (MG-5404) with the `fresh` notes that belong there (ends
+// clipped to the end of the range). An early first note that sounds in a locked bar before the range stays; a new one starts on the line.
 // Locked track or overlapping locked section: refused. Locked notes are kept; fresh notes overlapping a remaining note of the
 // same pitch are dropped (MIDI cannot represent them); MG-1643: each dropped note is reported in `dropped` (track, 1-based
 // bar and beat, pitch, reason). In a dry run only the checks run and the region is recorded.
-OpResult replaceRegion(Composition& c, const std::string& trackName, Tick s0, Tick s1, const std::vector<Note>& fresh, const DryRun* dry = nullptr,
+OpResult replaceRegion(Composition& c, const std::string& trackName, const OwnedBars& bars, const std::vector<Note>& fresh, const DryRun* dry = nullptr,
                        const std::string& kind = {}, const std::string& section = {}, const std::string& engine = {},
                        std::vector<DroppedNote>* dropped = nullptr) {
+    const Tick s0 = bars.begin, s1 = bars.end;
     Track* t = scoreTrack(c, trackName);
     if (!t) return err("mgl.tx.unknown_track", "the composition has no track '" + trackName + "'");
     if (t->locked) return err("mgl.tx.locked_track", "track '" + trackName + "' is locked", "unlock the track first");
@@ -119,10 +141,21 @@ OpResult replaceRegion(Composition& c, const std::string& trackName, Tick s0, Ti
         dry->changes->push_back(PlannedChange{kind, "", trackName, section, engine, s0, s1, 0, dry->opPath});
         return std::nullopt;
     }
-    std::erase_if(t->notes, [&](const Note& n) { return !n.locked && n.start >= s0 && n.start < s1; });
-    std::vector<Note> add;
+    std::erase_if(t->notes, [&](const Note& n) {
+        return !n.locked && bars.contains(n) && !(bars.earlyForFirst(n) && earlyPartLocked(c, *t, n, s0));
+    });
+    std::vector<Note> written;
     for (Note n : fresh) {
-        if (n.start < s0 || n.start >= s1) continue;
+        if (!bars.contains(n)) continue;
+        if (bars.earlyForFirst(n) && earlyPartLocked(c, *t, n, s0)) {
+            n.duration = n.end() - s0;
+            n.start = s0;
+        }
+        written.push_back(std::move(n));
+    }
+    fitBesideKept(written, t->notes, bars);
+    std::vector<Note> add;
+    for (Note n : written) {
         n.duration = std::min(n.duration, s1 - n.start);
         n.locked = false;
         const bool clash = std::any_of(t->notes.begin(), t->notes.end(), [&](const Note& m) { return m.pitch == n.pitch && m.start < n.end() && n.start < m.end(); }) ||
@@ -221,7 +254,7 @@ OpResult replaceMotif(Project& p, const TxOp& op, const DryRun* dry, std::vector
             const auto th = cellTheme(t, s.name);
             if (th.empty() || !usesTheme(th)) continue;
             const Tick s0 = timeline.barStart(s.startBar).value(), s1 = timeline.barStart(s.startBar + s.bars).value();
-            if (auto e = replaceRegion(p.score, t.name, s0, s1, notes, dry, "retile", s.name, "theme:" + op.theme, dropped)) return e;
+            if (auto e = replaceRegion(p.score, t.name, writtenBars(p.score, op, s0, s1), notes, dry, "retile", s.name, "theme:" + op.theme, dropped)) return e;
         }
     }
     return std::nullopt;
@@ -358,9 +391,10 @@ OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry, std::ve
     }
     const Tick s0 = timeline.barStart(fromBar).value(), s1 = timeline.barStart(toBar + 1).value();
     voicing = voicing && followsVoicing(scoreTrack(p.score, op.track)->role) && !p.score.metadata.count(kVoicingMetadataKey);
+    const OwnedBars owned = writtenBars(p.score, op, s0, s1);
     if (dry) {
         if (voicing) notes.push_back(voicingRegionNote(t.name));
-        return replaceRegion(p.score, t.name, s0, s1, {}, dry, "regenerate", op.section ? *op.section : firstSection, firstEngine);
+        return replaceRegion(p.score, t.name, owned, {}, dry, "regenerate", op.section ? *op.section : firstSection, firstEngine);
     }
     const gen::PadBassGuard guard = gen::padBassGuardOf(p.score);  // MG-1544
     std::vector<gen::PadBassRepair> made1;
@@ -370,7 +404,7 @@ OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry, std::ve
     const Composition& made = std::get<Composition>(fresh);
     if (voicing && made.metadata.count(kVoicingMetadataKey)) notes.push_back(voicingRegionNote(t.name));
     const StableId firstNew = p.score.nextId;
-    if (auto e = replaceRegion(p.score, t.name, s0, s1, notesOf(made, t.name), nullptr, {}, {}, {}, dropped)) return e;
+    if (auto e = replaceRegion(p.score, t.name, owned, notesOf(made, t.name), nullptr, {}, {}, {}, dropped)) return e;
     if (swaps) gen::writeOverEngineSwaps(*swaps, t.name, fromBar, toBar, swapped);  // MG-4274: only the bars written here
     if (guard.on) {
         std::erase_if(made1, [&](const gen::PadBassRepair& r) {  // only the repairs of the bars that were written
@@ -681,7 +715,7 @@ struct Loader {
 
 }  // namespace
 
-static TxLoadResult loadTransactionJsonImpl(std::string_view text) {
+static TxLoadResult loadTransactionJsonImpl(std::string_view text, std::optional<int> earlyNotesUnnamed) {
     TxLoadResult out;
     Loader L;
     if (text.size() > (1u << 20)) {
@@ -695,6 +729,10 @@ static TxLoadResult loadTransactionJsonImpl(std::string_view text) {
         out.diagnostics = L.ds;
         return out;
     }
+    const auto readEarlyNotes = [&](const Json& o, TxOp& op, const std::string& path) {  // MG-5404
+        op.earlyNotes = earlyNotesUnnamed;
+        if (auto e = L.integer(o, "early_notes", path, false, 0, kEarlyNotesRule)) op.earlyNotes = static_cast<int>(*e);
+    };
     const Json& root = j.value();
     if (!root.isObject()) {
         L.fail("mgl.tx.schema.not_object", "a patch is a JSON object", "");
@@ -731,7 +769,8 @@ static TxLoadResult loadTransactionJsonImpl(std::string_view text) {
             TxOp op;
             if (*name == "replace_motif") {
                 op.kind = TxOpKind::ReplaceMotif;
-                L.closed(o, {"op", "theme", "motif", "intervals", "rhythm"}, p);
+                L.closed(o, {"op", "theme", "motif", "intervals", "rhythm", "early_notes"}, p);
+                readEarlyNotes(o, op, p);
                 if (auto t = L.str(o, "theme", p, true)) op.theme = *t;
                 if (o.contains("motif") == o.contains("intervals")) L.fail("mgl.tx.schema.missing_field", "give exactly one of 'motif' or 'intervals'", p);
                 if (o.contains("motif")) op.motif = L.strings(o, "motif", p, true);
@@ -765,7 +804,8 @@ static TxLoadResult loadTransactionJsonImpl(std::string_view text) {
                 op.chords = L.strings(o, "chords", p, true);
             } else if (*name == "regenerate_phrase") {
                 op.kind = TxOpKind::RegeneratePhrase;
-                L.closed(o, {"op", "track", "section", "from", "to", "seed"}, p);
+                L.closed(o, {"op", "track", "section", "from", "to", "seed", "early_notes"}, p);
+                readEarlyNotes(o, op, p);
                 if (auto t = L.str(o, "track", p, true)) op.track = *t;
                 op.section = L.str(o, "section", p, false);
                 if (auto f = L.integer(o, "from", p, false, 1, 1'000'000)) op.from = static_cast<int>(*f);
@@ -836,6 +876,7 @@ Json transactionToJson(const Transaction& tx) {
             Json r = Json::array();
             for (const auto& d : op.rhythm) r.push(Json(d.toString()));
             o["rhythm"] = r;
+            if (op.earlyNotes) o["early_notes"] = *op.earlyNotes;
             break;
         }
         case TxOpKind::ReviseChord:
@@ -849,6 +890,7 @@ Json transactionToJson(const Transaction& tx) {
             if (op.from) o["from"] = *op.from;
             if (op.to) o["to"] = *op.to;
             if (op.seed) o["seed"] = static_cast<std::int64_t>(*op.seed);
+            if (op.earlyNotes) o["early_notes"] = *op.earlyNotes;
             break;
         case TxOpKind::AdjustTrack:
             o["track"] = op.track;
@@ -886,7 +928,13 @@ static PreviewReport previewTransactionImpl(const Project& project, const Transa
 
 // MG-166: results of the public entry points carry bounded, sanitized diagnostics.
 TxLoadResult loadTransactionJson(std::string_view text) {
-    TxLoadResult r = loadTransactionJsonImpl(text);
+    TxLoadResult r = loadTransactionJsonImpl(text, kEarlyNotesRule);
+    boundDiagnostics(r.diagnostics);
+    return r;
+}
+
+TxLoadResult loadRecordedTransactionJson(std::string_view text) {
+    TxLoadResult r = loadTransactionJsonImpl(text, std::nullopt);
     boundDiagnostics(r.diagnostics);
     return r;
 }

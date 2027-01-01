@@ -1824,6 +1824,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         screenOptions.baseline = true;  // MG-3806
         screenOptions.tracks = opt.screenTracks;      // MG-2304
         screenOptions.features = opt.screenFeatures;  // MG-2304
+        if (!opt.screenFeatures.empty()) screenOptions.mode = analysis::ScreenMode::AllVoice;  // only that mode compares features
         screenOptions.recordReferenceSet = opt.screenRecordReferenceSet;  // MG-2417
         auto screen = analysis::originalityScreenJson(c, opt.screenSources, analysis::kScreenDefaultThreshold, false, screenOptions);
         if (!screen) { cleanup(); return failed(screen.error()); }
@@ -1886,13 +1887,12 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         if (const auto others = detail::otherFiles(finalDir); !others.empty()) { cleanup(); return failed(detail::otherFilesError(target.value(), others)); }
     fs::path old = parent / pathFromUtf8(safe + ".previous-" + token);
     swapStep("before_moves");
-    if (oldNow) { fs::rename(finalDir, old, ec); if (ec) { cleanup(); return failed(Error{"bundle.swap", "cannot move existing bundle aside; it was not changed"}); } }
+    // Another program (a virus scanner, a file index) can have a file of either folder open for a moment: each move waits for it (MG-5245).
+    if (oldNow && !platform::renameFolder(finalDir, old)) { cleanup(); return failed(Error{"bundle.swap", "cannot move existing bundle aside; it was not changed"}); }
     swapStep("between_moves");
-    if (opt.failAfterSwap) ec = std::make_error_code(std::errc::io_error);
-    else fs::rename(staging, finalDir, ec);
-    if (ec) {
+    if (opt.failAfterSwap || !platform::renameFolder(staging, finalDir)) {
         bool restored = true;
-        if (oldNow) { std::error_code e3; fs::rename(old, finalDir, e3); restored = !e3 || (fs::exists(finalDir, e3) && !fs::exists(old, e3)); }  // or an exporter outside the lock did it
+        if (oldNow) { std::error_code e3; restored = platform::renameFolder(old, finalDir).ok() || (fs::exists(finalDir, e3) && !fs::exists(old, e3)); }  // or an exporter outside the lock did it
         cleanup();
         return failed(Error{"bundle.swap", oldNow ? (restored ? "cannot move new bundle into place; previous bundle restored"
                                                          : "cannot move new bundle into place; previous bundle NOT restored, it is in " + pathToUtf8(old))

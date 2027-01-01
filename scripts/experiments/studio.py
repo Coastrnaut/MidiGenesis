@@ -481,6 +481,7 @@ def studio_request(catalog, rest, opts):
     while rest and not rest[0].startswith("--"):
         words.append(rest.pop(0))
     entry, extra_words = find_command(catalog, words)
+    declared = (entry.get("params_schema") or {}).get("properties", {})
     params, i = {}, 0
     while i < len(rest):
         t = rest[i]
@@ -496,7 +497,7 @@ def studio_request(catalog, rest, opts):
             if not isinstance(given, dict):
                 raise OpError("validation", "op.validation.params", "field params: expects a JSON object")
             params.update(given)
-        elif name not in HOST_OPTIONS and name != "json":
+        elif name in declared or (name not in HOST_OPTIONS and name != "json"):  # preview outcomes declares its own --input
             params[name] = value
         i += 1 if value is True else 2
     place_words(entry, extra_words, params)
@@ -865,7 +866,7 @@ class api:
         return client.call("analyze", *words, **given(locals()))
 
     @staticmethod
-    def analyze_form_review(client, *words, branch: str = None, **host) -> Result:
+    def analyze_form_review(client, *words, branch: str = None, open_end: str = None, **host) -> Result:
         return client.call("analyze form-review", *words, **given(locals()))
 
     @staticmethod
@@ -995,8 +996,12 @@ class api:
 
     @staticmethod
     def budget_check(client, *words, calls: int = None, max_tokens: int = None, model: str = None, prompt: str = None,
-                     provider: str = None, session: str = None, **host) -> Result:
+                     provider: str = None, retained_tokens: int = None, session: str = None, **host) -> Result:
         return client.call("budget check", *words, **given(locals()))
+
+    @staticmethod
+    def budget_overruns(client, *words, session: str = None, **host) -> Result:
+        return client.call("budget overruns", *words, **given(locals()))
 
     @staticmethod
     def budget_set(client, *words, breaker_threshold: int = None, max_call_cost_micros: int = None,
@@ -1174,9 +1179,10 @@ class api:
     @staticmethod
     def export(client, *words, ai_provenance: bool = None, articulations: str = None, branch: str = None,
                chord_symbols: bool = None, clips: str = None, exclude_muted: bool = None, export_report: bool = None,
-               format: str = None, licence: str = None, no_program_changes: bool = None,
+               features: str = None, format: str = None, licence: str = None, no_program_changes: bool = None,
                originality_screen: bool = None, out: str = None, overwrite: bool = None, phrase: str = None,
-               revision: str = None, song_marks: bool = None, **host) -> Result:
+               record_reference_set: bool = None, references: str = None, revision: str = None, song_marks: bool = None,
+               tracks: str = None, **host) -> Result:
         return client.call("export", *words, **given(locals()))
 
     @staticmethod
@@ -1312,6 +1318,11 @@ class api:
         return client.call("lab seam-table", *words, **given(locals()))
 
     @staticmethod
+    def lab_sweep(client, *words, control: str = None, out: str = None, presets: str = None, seeds: int = None,
+                  settings: int = None, **host) -> Result:
+        return client.call("lab sweep", *words, **given(locals()))
+
+    @staticmethod
     def listen_packet(client, *words, bin_manifest: str = None, branch: str = None, build_branch: str = None,
                       build_commit: str = None, config: str = None, key_dir: str = None, packet: str = None,
                       renderer: str = None, **host) -> Result:
@@ -1435,6 +1446,11 @@ class api:
         return client.call("plan lint", *words, **given(locals()))
 
     @staticmethod
+    def plan_response(client, *words, branch: str = None, from_: str = None, mgl: str = None, param: str = None,
+                      probe: bool = None, section: str = None, to: str = None, **host) -> Result:
+        return client.call("plan response", *words, **given(locals()))
+
+    @staticmethod
     def plan_set(client, *words, branch: str = None, energy: str = None, input: str = None, out: str = None,
                  overwrite: bool = None, param: str = None, probe: bool = None, section: str = None, value: str = None,
                  **host) -> Result:
@@ -1443,6 +1459,10 @@ class api:
     @staticmethod
     def plan_show(client, *words, branch: str = None, revision: str = None, **host) -> Result:
         return client.call("plan show", *words, **given(locals()))
+
+    @staticmethod
+    def preview_outcomes(client, *words, input: list = None, **host) -> Result:
+        return client.call("preview outcomes", *words, **given(locals()))
 
     @staticmethod
     def private_add(client, *words, branch: str = None, end_bar: str = None, kind: str = None, section: str = None,
@@ -1497,8 +1517,8 @@ class api:
 
     @staticmethod
     def provider_send(client, *words, max_tokens: int = None, model: str = None, out: str = None,
-                      overwrite: bool = None, prompt: str = None, provider: str = None, session: str = None,
-                      **host) -> Result:
+                      overwrite: bool = None, prompt: str = None, provider: str = None, retained_tokens: int = None,
+                      session: str = None, **host) -> Result:
         return client.call("provider send", *words, **given(locals()))
 
     @staticmethod
@@ -1703,8 +1723,10 @@ class api:
         return client.call("storage cleanup", *words, **given(locals()))
 
     @staticmethod
-    def theory_check(client, *words, branch: str = None, details: bool = None, humanize: str = None, notes: str = None,
-                     report: bool = None, rules: str = None, style: str = None, **host) -> Result:
+    def theory_check(client, *words, audition: bool = None, branch: str = None, cadence_definitions: str = None,
+                     details: bool = None, humanize: str = None, notes: str = None, preprocessing: str = None,
+                     report: bool = None, rules: str = None, style: str = None, voice_separation: str = None,
+                     **host) -> Result:
         return client.call("theory check", *words, **given(locals()))
 
     @staticmethod

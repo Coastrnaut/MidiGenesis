@@ -20,6 +20,7 @@ public:
     Status whole() override { return in->whole(); }
     Result<std::optional<RevisionRecord>> revision(const RevisionId& id) override { return in->revision(id); }
     Result<std::optional<CheckpointRecord>> latestCheckpoint(const BranchId& branch) override { return in->latestCheckpoint(branch); }
+    Result<std::vector<CheckpointRecord>> draftCheckpoints(const BranchId& branch, std::size_t limit) override { return in->draftCheckpoints(branch, limit); }
     Result<std::uint64_t> maxSequence() override { return in->maxSequence(); }
     Result<std::vector<EventRecord>> events(std::size_t limit) override { return in->events(limit); }
     const BlobStore& blobs() override { return in->blobs(); }

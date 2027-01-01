@@ -28,10 +28,13 @@
 #include <QToolButton>
 #include <QtTest>
 #include <atomic>
+#include <QDirIterator>
+#include <QFile>
 #include <deque>
 #include <map>
 #include <memory>
 #include <mutex>
+#include <tuple>
 
 #include "../support/mock_http_server.h"
 #include "ai_connection.h"
@@ -51,6 +54,7 @@
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/qt/consent.h"
+#include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/providersettings.h"
@@ -68,11 +72,13 @@ const QString kFakeKey = QStringLiteral("sk-ant-api03-fake-integration-key-00000
 class MemoryStore : public qt::CredentialStore {
 public:
     std::map<QString, QString> items;
+    bool refuses = false;  // MG-1302: takes no key
     std::optional<QString> read(const QString& t) const override {
         auto it = items.find(t);
         return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
     }
     Result<bool> write(const QString& t, const QString& s) override {
+        if (refuses) return Result<bool>::fail("cred.write_failed", "the test store takes nothing");
         items[t] = s;
         return true;
     }
@@ -219,6 +225,12 @@ QWidget* tab(MainWindow& w, const char* id) {
         if (tabs->widget(i)->property("mgTab").toString() == QLatin1String(id)) return tabs->widget(i);
     return nullptr;
 }
+template <class T>
+T* visibleNow(QObject* root) {  // a visible one, without waiting
+    for (auto* c : root->findChildren<T*>())
+        if (c->isVisible()) return c;
+    return nullptr;
+}
 void settle() {
     for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
 }
@@ -250,7 +262,11 @@ private slots:
     void nothingContactedBeforeAcceptance();
     void claudeJourney();
     void claudeFailureFallsBackOffline();
+    void keyWithoutModelsKeepsTheWindow();  // MG-1303 AC-1
+    void sessionOnlyKeyUntilTheWindowCloses();  // MG-1302
+    void withdrawnClaudeForgetsTheSessionKey();
     void localJourney();
+    void freeTextLocalFirst();  // MG-1359
     void anotherRecipientIsShownFirst();
     void localFailureOffersClaudeOnce();
     void sharedRouteWaitsWhileSavingFails();  // MG-4707 FR-002
@@ -529,6 +545,124 @@ void TestAiConnectionE2e::claudeFailureFallsBackOffline() {
     QCOMPARE(models->calls.load(), 1);  // never resent
 }
 
+// MG-1303 (CAP-0017 AC-1): a key that can use no model, or that may not list them, is a problem of the key: the window stays open and
+// says so, another key can be tried in it, and nothing says that Claude could not be reached. Planted fault: "no models" counts as unreachable.
+void TestAiConnectionE2e::keyWithoutModelsKeepsTheWindow() {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    MockHttpServer noLocal;
+    noLocal.status = 404;
+    noLocal.reason = "Not Found";
+    noLocal.body = "{}";
+    auto models = std::make_shared<MockModels>();
+    models->script = {okPage(page({})), {ai::makeFailure(ai::FailureKind::Permission, "http.403", "not allowed (mock)", 403), {}}, okPage(claudeList())};
+    MainWindow w(opts(d, "nomodels.mgworkspace", store));
+    StudioAiConnection* conn = findStudioAiConnection(&w);
+    QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });
+    conn->setDetectPorts({port(noLocal)});
+    conn->setModelsPortFactory([models] { return models; });
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    StartScreenDialog* s = w.studioShell()->openStartScreen();
+    s->composeAiButton()->click();
+    QPointer<ConnectClaudeDialog> dlg = waitForChild<ConnectClaudeDialog>(&w);
+    QVERIFY(dlg);
+    const auto tryKey = [&](int calls, ai::ConnectErrorKind kind, const char* words) {
+        dlg->findChild<QLineEdit*>("connectClaudeKey")->setText(kFakeKey);
+        dlg->startConnect();
+        QTRY_COMPARE_WITH_TIMEOUT(models->calls.load(), calls, 10000);
+        QTRY_VERIFY(!dlg || dlg->lastResult().error.kind == kind);
+        QCoreApplication::processEvents();
+        QVERIFY(dlg && dlg->isVisible());
+        QVERIFY2(QString::fromStdString(dlg->lastResult().statusText).contains(words), dlg->lastResult().statusText.c_str());
+        QVERIFY(w.studioShell()->onlineOffer().announcements().empty());
+        QVERIFY(store->items.empty());
+    };
+    tryKey(1, ai::ConnectErrorKind::NoModels, "This key can use no Claude models");
+    if (QTest::currentTestFailed()) return;
+    tryKey(2, ai::ConnectErrorKind::NoAccess, "no permission to list Claude models");
+    if (QTest::currentTestFailed()) return;
+    // The next key works in the same window.
+    dlg->findChild<QLineEdit*>("connectClaudeKey")->setText(kFakeKey);
+    dlg->startConnect();
+    QTRY_COMPARE_WITH_TIMEOUT(w.studioShell()->onlineOffer().mode(), ai::OfferMode::Connected, 10000);
+    QVERIFY(w.studioShell()->onlineOffer().announcements().empty());
+    QCOMPARE(models->calls.load(), 3);
+}
+
+// MG-1302: the key store refuses; the person keeps the key for this session. The studio uses it in this window, it is in no file,
+// and after a restart a stored key is used only after the person's yes.
+void TestAiConnectionE2e::sessionOnlyKeyUntilTheWindowCloses() {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    store->refuses = true;
+    const QString target = QString::fromLatin1(qt::kClaudeCredentialTarget);
+    MockHttpServer noLocal;
+    noLocal.status = 404;
+    noLocal.reason = "Not Found";
+    noLocal.body = "{}";
+    auto models = std::make_shared<MockModels>();
+    models->script = {okPage(claudeList())};
+    const auto said = [](MainWindow& w) {
+        auto* wiring = w.findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly);
+        AiSettingsPage* page = wiring ? wiring->openAiSettings() : nullptr;
+        return page ? page->findChild<QLabel*>("aiKeyState")->text() : QString();
+    };
+    {
+        MainWindow w(opts(d, "session.mgworkspace", store));
+        StudioAiConnection* conn = findStudioAiConnection(&w);
+        QVERIFY(conn);
+        conn->setLocalLookAsk([] { return true; });
+        conn->setDetectPorts({port(noLocal)});
+        conn->setModelsPortFactory([models] { return models; });
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        w.studioShell()->openStartScreen()->composeAiButton()->click();
+        QPointer<ConnectClaudeDialog> dlg = waitForChild<ConnectClaudeDialog>(&w);
+        QVERIFY(dlg);
+        dlg->findChild<QLineEdit*>("connectClaudeKey")->setText(kFakeKey);
+        dlg->startConnect();
+        QTRY_VERIFY_WITH_TIMEOUT(dlg && dlg->lastResult().offersSession, 10000);
+        QVERIFY(dlg->isVisible());
+        QCOMPARE(qt::readClaudeKey(*store, target).error().code, std::string("cred.none"));
+        dlg->findChild<QPushButton*>("connectClaudeSessionOnly")->click();
+        QTRY_COMPARE_WITH_TIMEOUT(w.studioShell()->onlineOffer().mode(), ai::OfferMode::Connected, 10000);
+        QCOMPARE(models->calls.load(), 1);
+        QVERIFY(store->items.empty());
+        const auto key = qt::readClaudeKey(*store, target);  // what every Claude request of this window asks
+        QVERIFY(key.ok());
+        QCOMPARE(key.value(), kFakeKey);
+        QCOMPARE(said(w), QString("This Claude key is kept until the studio closes. Other windows and the command line can't use it."));
+        QVERIFY(w.models()->usesSessionKey());
+    }
+    QDirIterator it(d.path(), QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    int files = 0;
+    while (it.hasNext()) {
+        QFile f(it.next());
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QByteArray all = f.readAll();
+        QVERIFY2(!all.contains(kFakeKey.toUtf8()) && !all.contains(QByteArray(reinterpret_cast<const char*>(kFakeKey.utf16()), kFakeKey.size() * 2)),
+                 qPrintable(f.fileName()));
+        ++files;
+    }
+    QVERIFY(files > 0);
+    // Restart. The key store has a key now (put there by an earlier version or another program).
+    store->refuses = false;
+    store->items[target] = QStringLiteral("sk-ant-api03-fake-older-stored-key-0000000000");
+    MainWindow w(opts(d, "session.mgworkspace", store));
+    QCOMPARE(qt::readClaudeKey(*store, target).error().code, std::string(qt::kKeyNotConfirmedCode));
+    QVERIFY2(said(w).contains("Nothing is sent with it until you confirm it"), qPrintable(said(w)));
+    auto* wiring = w.findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly);
+    AiSettingsPage* settings = wiring->openAiSettings();
+    auto* use = settings->findChild<QPushButton*>("aiKeyUseStored");
+    QVERIFY(use && !use->isHidden());
+    use->click();
+    QVERIFY(use->isHidden());
+    QVERIFY(qt::readClaudeKey(*store, target).ok());
+    QCOMPARE(models->calls.load(), 1);
+}
+
 void TestAiConnectionE2e::localJourney() {
     QTemporaryDir d;
     auto store = std::make_shared<MemoryStore>();
@@ -610,6 +744,130 @@ void TestAiConnectionE2e::localJourney() {
     qInfo("local journey (MOCK loopback LM Studio on port %d): offered, used, context 66048 -> output 16512, plan request to 127.0.0.1 only", port(lm));
 }
 
+// MG-1359: with a model on this computer and Claude both at hand, the song description sent from the song page goes to the model on
+// this computer unless the person chooses Claude. Enter in the question chooses nothing (MG-4864), and never Claude. After a failure
+// of the local server nothing goes to Claude and no offline song is made before the person asks for it.
+void TestAiConnectionE2e::freeTextLocalFirst() {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    MockHttpServer lm;  // MOCK loopback "LM Studio" on a random port
+    auto claude = std::make_shared<RecordingMock>(exampleMgl());
+    auto models = std::make_shared<MockModels>();
+    const auto plans = [&lm] {
+        int n = 0;
+        for (const QByteArray& r : lm.requests) n += requestLine(r).startsWith("POST /v1/chat/completions ") ? 1 : 0;
+        return n;
+    };
+    QCOMPARE(int(storedSettings(d).provider), int(qt::ProviderChoice::Offline));  // FR-003: a new settings file
+    MainWindow w(opts(d, "first.mgworkspace", store));
+    StudioAiConnection* conn = findStudioAiConnection(&w);
+    QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
+    conn->setDetectPorts({port(lm)});
+    conn->setModelsPortFactory([models] { return models; });
+    // Claude is at hand: a key and a recorded consent. Only the person's choice is missing.
+    store->items[QString::fromLatin1(qt::kClaudeCredentialTarget)] = kFakeKey;
+    qt::ProviderSettings cloud;
+    cloud.provider = qt::ProviderChoice::Claude;
+    cloud.claudeModel = "claude-opus-mock-8";
+    w.consentStore().grant(qt::consentRequestFor(cloud), qt::ConsentScope::Persistent);
+    w.providerFactory().setAdapterBuilder([claude](const qt::AdapterSpec& s) -> std::unique_ptr<ai::ModelProvider> {
+        if (s.kind == ai::ProviderKind::LocalCompatible && s.local) return std::make_unique<qt::OpenAiCompatibleProvider>(*s.local);
+        return std::make_unique<Forwarder>(claude);
+    });
+    const auto cloudUntouched = [&] { return claude->calls() == 0 && models->calls.load() == 0; };
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    StartScreenDialog* s = w.studioShell()->openStartScreen();
+
+    // The local model is offered first, and neither Enter nor Esc is an answer.
+    for (const Qt::Key key : {Qt::Key_Return, Qt::Key_Escape}) {
+        lm.script = {reply(200, kLoadedV1)};
+        s->composeAiButton()->click();
+        QPointer<LocalModelOfferDialog> offer = waitForChild<LocalModelOfferDialog>(&w);
+        QVERIFY2(offer, "the model on this computer is offered first");
+        QVERIFY(!visibleNow<ConnectClaudeDialog>(&w));
+        QVERIFY(offer->useButton()->text().contains("Mock Local 27B"));
+        QVERIFY2(!offer->claudeButton()->isDefault() && !offer->claudeButton()->autoDefault(), "Enter would choose Claude");
+        QTest::keyClick(offer.data(), key);
+        QTRY_VERIFY(!offer || !offer->isVisible());
+        settle();
+        QVERIFY(!visibleNow<ConnectClaudeDialog>(&w));
+        QCOMPARE(int(storedSettings(d).provider), int(qt::ProviderChoice::Offline));
+        QCOMPARE(plans(), 0);
+        QVERIFY(cloudUntouched());
+    }
+
+    // The person takes the model on this computer; the song description goes there and nowhere else.
+    lm.script = {reply(200, kLoadedV1), reply(200, chatCompletion(exampleMgl()))};
+    lm.status = 500;
+    lm.reason = "Internal Server Error";
+    lm.body = R"({"error":{"message":"planted failure, mock"}})";  // everything after the first plan
+    s->composeAiButton()->click();
+    auto* offer = waitForChild<LocalModelOfferDialog>(&w);
+    QVERIFY(offer);
+    offer->useButton()->click();
+    QTRY_VERIFY_WITH_TIMEOUT(!s->isVisible(), 10000);
+    QCOMPARE(w.studioShell()->onlineOffer().target()->kind, ai::ProviderKind::LocalCompatible);
+    QVERIFY(!w.studioShell()->onlineOffer().target()->remote);
+    auto* briefTab = qobject_cast<BriefPanel*>(tab(w, "brief"));
+    composer::SongBrief brief;
+    brief.prompt = "A slow ambient piece with soft pads.";
+    briefTab->setBrief(brief);
+    auto* panel = qobject_cast<AiSongFlowPanel*>(tab(w, "ai_song"));
+    AiSongFlow* flow = w.studioShell()->aiSongFlow();
+    QVERIFY2(panel->triggerPrimary(), qPrintable(flow->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!flow->isBusy(), 20000);
+    settle();
+    QVERIFY2(flow->step() == composer::AiFlowStep::Review, qPrintable(flow->statusText()));
+    QCOMPARE(plans(), 1);
+    QVERIFY(lm.requests.last().contains("soft pads"));
+    QVERIFY(cloudUntouched());
+    const std::string firstPlan = flow->proposal()->attempt;
+
+    // The local server answers HTTP 500 to the second plan request: said, not sent again, not sent elsewhere, nothing made offline.
+    brief.prompt = "A quiet ending for two pianos.";
+    briefTab->setBrief(brief);
+    QVERIFY2(flow->askForPlan(), qPrintable(flow->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!flow->isBusy(), 20000);
+    settle();
+    QVERIFY2(flow->fallbackAnnounced(), qPrintable(flow->statusText()));
+    QVERIFY2(!flow->proposal() || flow->proposal()->attempt == firstPlan, "a plan was made from another source");  // none, or still the first one
+    QVERIFY(flow->step() != composer::AiFlowStep::Review && flow->step() != composer::AiFlowStep::Generate);
+    QCOMPARE(plans(), 2);
+    QVERIFY(lm.requests.last().contains("two pianos"));
+    QVERIFY(cloudUntouched());
+    QCOMPARE(int(storedSettings(d).provider), int(qt::ProviderChoice::LocalCompatible));
+
+    // FR-005: a Claude that the person chose earlier stays the stored choice, unchanged, and opening the window contacts nobody.
+    QTemporaryDir earlier;
+    const auto stored = [&earlier] {
+        QSettings f(earlier.filePath("settings.ini"), QSettings::IniFormat);
+        const auto ps = qt::loadProviderSettings(f);
+        return std::make_tuple(int(ps.provider), ps.claudeModel, ps.localEndpoint, ps.localModel, ps.loopbackConsent, ps.limits.maxOutputTokens);
+    };
+    {
+        QSettings f(earlier.filePath("settings.ini"), QSettings::IniFormat);
+        cloud.localEndpoint = "http://127.0.0.1:1/v1";
+        cloud.localModel = "test/mock-local-27b";
+        qt::saveProviderSettings(f, cloud);
+    }
+    const auto before = stored();
+    QCOMPARE(std::get<0>(before), int(qt::ProviderChoice::Claude));
+    {
+        MainWindow second(opts(earlier, "earlier.mgworkspace", store));
+        StudioAiConnection* c2 = findStudioAiConnection(&second);
+        QVERIFY(c2);
+        c2->setModelsPortFactory([models] { return models; });
+        second.providerFactory().setAdapterBuilder([claude](const qt::AdapterSpec&) { return std::make_unique<Forwarder>(claude); });
+        second.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&second));
+        settle();
+        QVERIFY(cloudUntouched());
+    }
+    QVERIFY2(stored() == before, "a stored choice of Claude changed");
+}
+
 // ---- MG-1291 ----
 namespace {
 // A studio window with a model on this computer in use, a Claude connection set up with recorded consent, and scripted
@@ -685,6 +943,25 @@ struct TwoRecipients {
     std::shared_ptr<ai::ModelProvider> last;
 };
 }  // namespace
+
+// MG-1302: taking back the permission for Claude forgets the session's key, also while the local model is the chosen one. Taking back
+// another permission doesn't.
+void TestAiConnectionE2e::withdrawnClaudeForgetsTheSessionKey() {
+    for (const auto chosen : {qt::ProviderChoice::Claude, qt::ProviderChoice::LocalCompatible}) {
+        TwoRecipients t;
+        t.open(chosen);
+        QVERIFY(t.conn);
+        qt::ConsentStore& consent = t.w->consentStore();
+        const auto claude = qt::consentRequestFor(t.settings(qt::ProviderChoice::Claude)), local = qt::consentRequestFor(t.settings(qt::ProviderChoice::LocalCompatible));
+        consent.grant(claude, qt::ConsentScope::Session);
+        consent.grant(local, qt::ConsentScope::Session);
+        QVERIFY(t.store->sessionKey() && t.store->sessionKey()->keep(kFakeKey).ok());
+        (void)consent.revoke(local);
+        QVERIFY(t.store->sessionKey()->held());
+        (void)consent.revoke(claude);
+        QVERIFY2(!t.store->sessionKey()->held(), chosen == qt::ProviderChoice::Claude ? "Claude chosen" : "local model chosen");
+    }
+}
 
 void TestAiConnectionE2e::anotherRecipientIsShownFirst() {
     TwoRecipients t;

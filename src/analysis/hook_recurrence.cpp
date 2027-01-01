@@ -181,30 +181,38 @@ std::optional<int> shiftFrom(const Line& reference, const Line& line, std::size_
     return shift;
 }
 
-// MG-3047: what changed from the reference notes to a place's notes (same count). The speed is the one of the
-// rhythmFits speeds (same, half, double) whose scaled reference gaps are closest to the place's gaps.
+// MG-3047: what changed from the reference notes to a place's notes (same count). The speed is the one whose
+// scaled reference gaps are closest to the place's gaps. Quarter and four times speed are possible because rhythmFits takes places
+// at half to double the recorded speed, and the reference is such a place, not the recorded theme.
+// A length can lie between two ticks at the scaled speed (481 ticks at double speed: 240.5). Both ticks beside it count as equal, so
+// nothing is rounded: place and reference are compared after multiplying out the speed.
 std::vector<std::string> recallChanges(const Line& reference, const Line& place, std::optional<int> semitones) {
     std::vector<std::string> changes;
     if (semitones && *semitones != 0) changes.push_back("transposed");
     if (!semitones) changes.push_back("moved_in_scale");
-    constexpr std::array<std::pair<Tick, Tick>, 3> speeds{{{1, 1}, {2, 1}, {1, 2}}};  // same, half speed, double speed
+    constexpr std::array<std::pair<Tick, Tick>, 5> speeds{{{1, 1}, {2, 1}, {1, 2}, {4, 1}, {1, 4}}};  // same, half, double, quarter, four times
     std::pair<Tick, Tick> speed = speeds[0];
-    Tick best = -1;
+    // How far a length of the place is from the reference's at speed s, in parts of a tick: s.second parts are one tick.
+    const auto apart = [](Tick played, Tick wanted, const std::pair<Tick, Tick>& s) { return std::llabs(played * s.second - wanted * s.first); };
+    const auto differs = [&](Tick played, Tick wanted) { return apart(played, wanted, speed) >= speed.second; };
+    Tick best = -1;  // in quarters of a tick, so that the sums of all speeds compare
     for (const auto& s : speeds) {
         Tick off = 0;
         for (std::size_t i = 1; i < reference.size() && i < place.size(); ++i)
-            off += std::llabs(place[i].start - place[i - 1].start - (reference[i].start - reference[i - 1].start) * s.first / s.second);
+            off += apart(place[i].start - place[i - 1].start, reference[i].start - reference[i - 1].start, s) * (4 / s.second);
         if (best < 0 || off < best) {
             best = off;
             speed = s;
         }
     }
+    if (speed.first == 4) changes.push_back("quarter_speed");
     if (speed.first == 2) changes.push_back("half_speed");
     if (speed.second == 2) changes.push_back("double_speed");
+    if (speed.second == 4) changes.push_back("four_times_speed");
     bool timing = false, durations = false;
     for (std::size_t i = 0; i < reference.size() && i < place.size(); ++i) {
-        if (i > 0 && place[i].start - place[i - 1].start != (reference[i].start - reference[i - 1].start) * speed.first / speed.second) timing = true;
-        if (place[i].duration != reference[i].duration * speed.first / speed.second) durations = true;
+        if (i > 0 && differs(place[i].start - place[i - 1].start, reference[i].start - reference[i - 1].start)) timing = true;
+        if (differs(place[i].duration, reference[i].duration)) durations = true;
     }
     if (timing) changes.push_back("timing_shifted");
     if (durations) changes.push_back("durations_changed");

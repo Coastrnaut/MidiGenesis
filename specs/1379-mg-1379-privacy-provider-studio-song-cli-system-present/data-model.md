@@ -6,7 +6,7 @@
 |---|---|---|
 | `name` | string | `brief`, `provider`, `consent`, `budget` (unchanged) |
 | `status` | string | `ok`, `refused`, `not_checked` (unchanged) |
-| `detail` | string | prose, unchanged byte for byte |
+| `detail` | string | prose, unchanged, except the brief item of a launch refused before a draft exists and the consent item of an unreadable record (FR-004, Edge Cases) |
 | `reason_code` | string | new; present only when `status` is `refused`; equal to the envelope's `error.code`; non-empty |
 
 At most one item is `refused` (consent or budget); the items after it are `not_checked`.

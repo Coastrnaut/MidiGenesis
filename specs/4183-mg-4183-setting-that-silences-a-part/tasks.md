@@ -34,7 +34,7 @@
 ## Phase 7: Polish
 
 - [X] T012 Register the tests in tests/core/CMakeLists.txt and tests/cli/CMakeLists.txt with core-step rows; one sentence in docs/mgl/README.md
-- [ ] T013 After the build: regenerate resources/mgl/diagnostics.json, tests/r6/mgl/diagnostics/locator-baseline.json and tests/resources/generated/engineering/rounds/round6/mgl-diagnostic-quality.md with their write modes, and tests/test-audit.tsv; run the tests
+- [x] T013 After the build: regenerate resources/mgl/diagnostics.json, tests/r6/mgl/diagnostics/locator-baseline.json and tests/resources/generated/engineering/rounds/round6/mgl-diagnostic-quality.md with their write modes, and tests/test-audit.tsv; run the tests
 
 ## Dependencies
 
@@ -42,6 +42,8 @@ T002 -> T003, T004, T005; T006 before T013; tests T007-T011 any time after T002.
 
 ## Phase: the reader's findings of 22 December
 
-- [ ] T014 [US1] Name a DENSITY above 0 that empties a part in the tests (DENSITY 0.01 in tests/core_standalone/setting_silences_check.cpp mode named and in tests/cli/setting_silences.cmake, with its MIDI bytes against the build without MG-4183)
-- [ ] T015 [US2] Record OLD_SHA in tests/cli/setting_silences.cmake from the batch Q try build without MG-4183 (C:/GIT/MidiGenesis-tmp/q-try-9ad061f557)
-- [ ] T016 [US3] Settle FR-002 against FR-004 (a DENSITY 0 cell is named whatever its engine writes) and test it in mode rest
+- [x] T014 [US1] Name a DENSITY above 0 that empties a part in the tests (DENSITY 0.01 in tests/core_standalone/setting_silences_check.cpp mode named and in tests/cli/setting_silences.cmake, with its MIDI bytes against the build without MG-4183)
+- [x] T015 [US2] Record OLD_SHA in tests/cli/setting_silences.cmake from the batch Q try build without MG-4183 (C:/GIT/MidiGenesis-tmp/q-try-9ad061f557)
+- [x] T016 [US3] Settle FR-002 against FR-004 (a DENSITY 0 cell is named whatever its engine writes) and test it in mode rest
+  Note (builder, 2026-12-31): the cases of T014 to T016 have been in the two test files since 3d7dcdce92, and the lists of T013 hold the code. They wait only for a reader.
+- [x] T017 [US1] [US3] Research's two sentences of 2026-12-25: the ENERGY hint of its own (mode named), and no note where a PATCH adds a NOTE to the track in that section (mode rest) (written 2026-12-31, not built or run yet)

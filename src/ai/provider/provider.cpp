@@ -125,6 +125,15 @@ std::string failureKindName(FailureKind k) {
     }
 }
 
+std::optional<FailureKind> failureKindFromName(std::string_view name) {
+    using K = FailureKind;
+    for (K k : {K::None, K::Offline, K::PolicyRefused, K::ConsentRequired, K::CredentialMissing, K::InvalidRequest, K::Authentication,
+                K::Permission, K::NotFound, K::RateLimited, K::SpendLimit, K::Overloaded, K::ServerError, K::Timeout, K::Cancelled,
+                K::Network, K::MalformedResponse, K::Refusal, K::Unsupported, K::RemoteFallbackRefused, K::LimitExceeded, K::ContextExhausted})
+        if (failureKindName(k) == name) return k;
+    return std::nullopt;
+}
+
 bool isRetryable(FailureKind k) {
     return k == FailureKind::RateLimited || k == FailureKind::Overloaded || k == FailureKind::ServerError || k == FailureKind::Timeout ||
            k == FailureKind::Network;

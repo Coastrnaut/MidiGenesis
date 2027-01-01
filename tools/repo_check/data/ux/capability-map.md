@@ -156,6 +156,10 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `candidateDecisionsSections` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 also take section changes in these bars |
 | `candidateDecisionsPreview` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 preview the exact result and every safety problem (Alt+P); nothing saved |
 | `candidateDecisionsAccept` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 accept exactly the previewed part (Alt+A); disabled while unsafe |
+| `candidateDecisionsAddPart` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-3359 add the chosen tracks and bars to the combination; nothing saved |
+| `candidateDecisionsPreviewCombined` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-3359 preview all parts together with every overlap; nothing saved |
+| `candidateDecisionsAcceptCombined` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-3359 accept exactly the combined preview as one version; disabled while unsafe |
+| `candidateDecisionsClearParts` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-3359 empty the combination |
 | `candidateDecisionsReason` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-509 reason for rejecting or restoring (optional) |
 | `candidateDecisionsReject` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-509 reject the selected candidate (Alt+R); music kept, options shown |
 | `candidateDecisionsRestore` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-509 withdraw the rejection (Alt+Z); history keeps both decisions |
@@ -781,6 +785,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `compareMetricsRun` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-502 measure the chosen candidates side by side (no score, nothing written) |
 | `compareMetricsTable` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-502 raw value, units, normalized value, confidence, target fit and difference per metric and column; unknown kept unknown |
 | `compareMetricsSectionNote` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-1385 which metrics are shown by section |
+| `compareMetricsSample` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-2630 the line under the table: one version of each is compared, without a spread between seeds |
 | `compareMetricsSections` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-1385 values of the chosen metrics by section and version |
 | `compareMetricsSectionDrawing` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-1385 drawing of the focused metric by section, with a gap where nothing was measured |
 | `compareMetricsFindings` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-502 localized findings (bar, track, phrase), advisory |
@@ -1018,6 +1023,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `roleConfigModel` | control | Studio 2.0 shell, Roles dock (role settings panel, MG-479) | Compose | Both | View > Roles > Role settings | 2 | MG-479 model of the chosen profile |
 | `roleConfigRequests` | control | Studio 2.0 shell, Roles dock (role settings panel, MG-479) | Compose | Both | View > Roles > Role settings | 2 | MG-479 provider requests per task |
 | `roleConfigTokens` | control | Studio 2.0 shell, Roles dock (role settings panel, MG-479) | Compose | Both | View > Roles > Role settings | 2 | MG-479 output tokens per request (0 = role default) |
+| `roleConfigInputLimit` | control | Studio 2.0 shell, Roles dock (role settings panel, MG-479) | Compose | Both | View > Roles > Role settings | 2 | Input limit of the role as a multiple of its first request (0 = no limit) |
+| `roleConfigInputLimitNote` | control | Studio 2.0 shell, Roles dock (role settings panel, MG-479) | Compose | Both | View > Roles > Role settings | 2 | What the input limit does |
 | `roleConfigTools` | control | Studio 2.0 shell, Roles dock (role settings panel, MG-479) | Compose | Both | View > Roles > Role settings | 2 | MG-479 offer the role's curated tools (propose only); MG-611 on by default for a tool-capable profile |
 | `roleConfigToolsNote` | control | Studio 2.0 shell, Roles dock (role settings panel, MG-611) | Compose | Both | View > Roles > Role settings | 2 | MG-611 cost note under the tools switch (more requests, about 2x the cost) |
 | `roleConfigReason` | control | Studio 2.0 shell, Roles dock (role settings panel, MG-479) | Compose | Both | View > Roles > Role settings | 2 | MG-479 reason for the change |
@@ -1097,6 +1104,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `studioPriceModel` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioRetention` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioRetentionNote` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioWaitAsAsked` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-1369: wait as long as the provider asks |
 | `studioRevoke` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioRevokeAll` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioRevoked` | control | Provider studio dock: what the last withdrawal of a consent did | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Text only |
@@ -1136,6 +1144,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `wbPlanInput` | control | Composer workbench, Plan tab | Compose | Professional | Compose workspace > Workbench > Plan > Load MGL; View menu > Composer workbench | 3 |  |
 | `wbPlanOutline` | control | Composer workbench, Plan tab | Compose | Both | Compose workspace > Workbench > Plan | 2 | Shows the stored plan, not unsaved editor text |
 | `wbPlanView` | control | Composer workbench, Plan tab | Compose | Both | Compose workspace > Workbench > Plan | 2 | Shows the stored plan, not unsaved editor text |
+| `wbRenamedParts` | control | Composer workbench, Plan tab | Compose | Both | Compose workspace > Workbench > Plan | 2 | MG-5374: names the parts that were renamed |
 | `wbProposals` | control | Composer workbench, Proposals tab | Compose | Both | Compose workspace > Workbench > Proposals | 2 |  |
 | `wbReject` | control | Composer workbench, Proposals tab | Compose | Both | Compose workspace > Workbench > Proposals (Tab from Approve) | 2 | MG-568 follow-up (KJ-F3/F4): reject the selected proposal; song unchanged; a stored candidate gets an MG-509 rejection (music kept, withdrawable in Candidate decisions) |
 | `wbRemoveOp` | control | Composer workbench, Proposals tab, revise group | Compose | Professional | Compose workspace > Workbench > Proposals > Revise; View menu > Composer workbench | 3 |  |
@@ -1442,6 +1451,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `costCapTable` | control | Studio 2.0 AI composer dock, tab Cost and tokens | Compose | Both | View menu > Panels > Composer session, then the Cost and tokens tab; Alt+L in the tab | 2 | MG-463 limits, used, held and left per session and role budget |
 | `costAttemptTable` | control | Studio 2.0 AI composer dock, tab Cost and tokens | Compose | Both | View menu > Panels > Composer session, then the Cost and tokens tab; Alt+A in the tab | 2 | MG-463 every recorded attempt with reported or estimated tokens and estimated or unknown cost |
 | `costTotals` | control | Studio 2.0 AI composer dock, tab Cost and tokens | Compose | Both | View menu > Panels > Composer session, then the Cost and tokens tab | 2 | MG-463 totals; lower bound when costs are unknown |
+| `costOverruns` | control | Studio 2.0 AI composer dock, tab Cost and tokens | Compose | Both | View menu > Panels > Composer session, then the Cost and tokens tab | 2 | MG-4017: how often and by how much calls used more than was estimated for them |
 | `aiSongSteps` | control | Studio 2.0 AI composer dock, tab Compose with AI | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 2 | MG-592 the five steps as text (done, current step, to do) |
 | `aiSongStatus` | control | Studio 2.0 AI composer dock, tab Compose with AI | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 2 | MG-592 what happened and what to do next; the fallback announcement |
 | `aiSongOpenNetworkMode` | control | Studio 2.0 AI composer dock, tab Compose with AI | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 2 | MG-4279: shown when "Local only" refused the request; opens the network mode list, changes nothing |
@@ -1634,6 +1644,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `cliRouteSettings` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: the Claude Code section; shown only when the studio offers the route |
 | `cliRouteGroup` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: groups the route settings |
 | `cliRouteChosen` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: opt-in check box; never on by default, never set by detecting a program |
+| `cliRouteSetup` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-1303: what Claude Code will start, before it is turned on |
+| `cliRouteTurnOn` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-1303: turns on Claude Code as shown above it |
 | `cliRouteProgram` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: path of the claude program the person chose |
 | `cliRouteFind` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: Find Claude Code; asks only `--version`, sends nothing |
 | `cliRouteModel` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: model passed to the CLI (default: its newest Opus alias) |
@@ -1664,7 +1676,9 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `cliPreviewStop` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: stops a running send (the attempt still counts) |
 | `cliPreviewCancel` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: closes without sending (default button) |
 | `aiPrivacySummary` | control | AI settings window, what is sent and to whom group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: read-only summary text (recipient, sent, not sent, limits, retention) |
+| `aiConnectAi` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-2576: the same connection flow as File > Connect AI... (asks before it looks for a local model on this computer) |
 | `aiKeyReplace` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: stores the pasted key after the shape check |
+| `aiKeyUseStored` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | Uses the key that is stored on this computer |
 | `aiKeyTest` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: checks the stored key through the MG-587 key check; says "untested" without one |
 | `aiKeyRemove` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: deletes the credential and confirms it is gone |
 | `aiKeyFileStop` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-4823: stops using the chosen key file; the file itself is not deleted |
@@ -1745,6 +1759,11 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `connectClaudeConsent` | control | Connect Claude dialog | Global | Both | Connect Claude | 1 | MG-587: what connecting allows, in words |
 | `connectClaudeStatus` | control | Connect Claude dialog | Global | Both | Connect Claude; Tab reads the outcome | 1 | MG-587: checking, connected model or the typed error (redacted) |
 | `connectClaudeConnect` | control | Connect Claude dialog | Global | Both | Connect Claude, Alt+C (never the default button) | 1 | MG-587: checks the key with the model list, then stores it and records consent |
+| `connectClaudeCustody` | control | Connect Claude dialog | Global | Both | Connect Claude, after the key could not be kept safely | 1 | Shown only then: groups the question and its three choices |
+| `connectClaudeCustodyQuestion` | control | Connect Claude dialog | Global | Both | Connect Claude, after the key could not be kept safely | 1 | Asks what to do when the key could not be kept safely; Cancel keeps nothing |
+| `connectClaudeSessionOnly` | control | Connect Claude dialog | Global | Both | Connect Claude, after the key could not be kept safely, Alt+K | 1 | Keeps the key for this session only |
+| `connectClaudeWorkOffline` | control | Connect Claude dialog | Global | Both | Connect Claude, after the key could not be kept safely, Alt+W | 1 | Keeps no key and contacts no AI provider |
+| `connectClaudeUseLocal` | control | Connect Claude dialog | Global | Both | Connect Claude, after the key could not be kept safely, Alt+L | 1 | Keeps no key and opens the AI settings for a model on this computer |
 | `connectClaudeClose` | control | Connect Claude dialog | Global | Both | Connect Claude; Escape (Stop while checking) | 1 | MG-587: cancels a running check first |
 | `connectClaudeOpenAiSettings` | control | Connect Claude dialog | Global | Both | Connect Claude after a not-ready local detection, Alt+S | 2 | MG-828: opens the AI settings to fix the local model; the journey is withdrawn, nothing contacted |
 | `connectClaudeComposeOffline` | control | Connect Claude dialog | Global | Both | Connect Claude after a not-ready local detection, Alt+F | 2 | MG-828: composes offline (announced); the journey is withdrawn, nothing contacted |
@@ -1913,6 +1932,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `developAnswerAt` | control | Studio 2.0 shell, Compose workspace, Develop an idea | Compose | Both | Compose tab, under the first-song page | 1 | MG-4151 bar where the answer starts |
 | `developAnswerInterval` | control | Studio 2.0 shell, Compose workspace, Develop an idea | Compose | Both | Compose tab, under the first-song page | 1 | MG-4151 how far the answer is moved up or down, in semitones |
 | `developAnswerReport` | control | Studio 2.0 shell, Compose workspace, Develop an idea | Compose | Both | Compose tab, under the first-song page | 1 | MG-4151 relation report of the answer |
+| `developEditReport` | control | Studio 2.0 shell, Compose workspace, Develop an idea | Compose | Both | Compose tab > Develop an idea | 0 | MG-3022 what the last accept changed, in words |
 | `payloadExcludedTitle` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | MG-3941 heading of the bars left out of the request |
 | `payloadExcludedBars` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | MG-3941 the bars left out of the request, with the reason |
 | `payloadExcludedText` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | MG-3941 what the left out bars mean for the request |

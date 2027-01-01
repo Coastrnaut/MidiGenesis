@@ -16,6 +16,7 @@
 #include <optional>
 #include <vector>
 
+#include "midigenesis/ai/connect_reopen.h"
 #include "midigenesis/ai/factory_ask.h"
 #include "midigenesis/ai/online_offer.h"
 #include "midigenesis/pianoroll/layers.h"
@@ -165,7 +166,8 @@ public:
     mg::shell::ViewSession captureViewSession() const;
     bool viewResting() const;  // MG-2211: a view was shown and does not count for Alt+Left yet (the rest time runs)
     void applyViewSession(mg::shell::ViewSession v);
-    bool restoreViewSession();  // true when a saved view was applied
+    // True when a saved view was applied. After a switch of branch the page, the level and the inspector shown stay.
+    bool restoreViewSession(bool keepPage = false);
     bool saveViewSession();     // true when a view was stored (false: untitled, read-only or a refused write)
     QString lastViewMessage() const { return viewMessage_; }
 
@@ -223,7 +225,8 @@ public:
     // Round 4 integration: the window's AI connection (provider route, key check, connect dialog) and File > Connect
     // AI...: runs the connection flow outside the start screen (announced fallback on failure).
     StudioAiConnection* aiConnection() const;
-    bool connectAi();
+    // MG-2576: `entry` says which button started it: File > Connect AI or the settings AI section.
+    bool connectAi(mg::ai::ConnectEntry entry = mg::ai::ConnectEntry::FileConnectAi);
     // File > Start screen...: opens (or raises) the start screen.
     StartScreenDialog* openStartScreen();
     StartScreenDialog* startScreen() const;
