@@ -6,6 +6,7 @@
 #include <memory>
 
 #include "../support/mg4741_counting_stores.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/qt/ai_account.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
@@ -92,18 +93,24 @@ void TestCompatibleToken::everyStoreHasTheSameCheck() {
     const std::shared_ptr<CredentialStore> stores[] = {std::make_shared<SecretServiceCredentialStore>(std::make_shared<MemoryBackend>()),
                                                        std::make_shared<KeychainCredentialStore>(std::make_shared<MemoryBackend>()),
                                                        std::make_shared<MemoryStore>()};
+    // MG-4741: with MG_NO_LIVE_CALLS=1 the platform stores refuse a server-token name whatever is behind them, after the token's
+    // check: a good token then meets the guard (cred.live_refused), a bad one still the check (cred.token_invalid).
+    const bool guarded = mg::ai::noLiveCalls();
     for (const auto& s : stores) {
+        const bool platform = !std::dynamic_pointer_cast<MemoryStore>(s);
+        const QString accepted = guarded && platform ? QString("cred.live_refused") : QString("ok");
         for (const QString& good : {QString("s"), QString("secret"), QString(512, 'a'), QString("!~\"\\/")}) {
-            QCOMPARE(codeOf(s->write(token, good)), QString("ok"));
-            QCOMPARE(s->read(token).value_or(QString()), good);
-            QCOMPARE(codeOf(writeCompatibleToken(*s, kServer, " " + good + " ")), QString("ok"));
-            QCOMPARE(s->read(token).value_or(QString()), good);
+            const QString kept = accepted == "ok" ? good : QString();
+            QCOMPARE(codeOf(s->write(token, good)), accepted);
+            QCOMPARE(s->read(token).value_or(QString()), kept);
+            QCOMPARE(codeOf(writeCompatibleToken(*s, kServer, " " + good + " ")), accepted);
+            QCOMPARE(s->read(token).value_or(QString()), kept);
         }
         for (const QString& bad : {QString(), QString("  "), QString(513, 'a'), QString("two words"), QString("two\nlines"), QString::fromUtf8("caf\xc3\xa9")}) {
             QCOMPARE(codeOf(s->write(token, bad)), QString("cred.token_invalid"));
             QCOMPARE(codeOf(writeCompatibleToken(*s, kServer, bad)), QString("cred.token_invalid"));
         }
-        QCOMPARE(s->read(token).value_or(QString()), QString("!~\"\\/"));  // the refusals kept the stored one
+        QCOMPARE(s->read(token).value_or(QString()), accepted == "ok" ? QString("!~\"\\/") : QString());  // the refusals kept the stored one
         QCOMPARE(codeOf(s->write(key, "secret")), QString("cred.too_short"));
         QVERIFY(!s->read(key).has_value());
     }
