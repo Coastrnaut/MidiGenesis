@@ -5,7 +5,8 @@
 #  - the rows are exactly the registry's melody-category metrics in registry order (the fixed list below, copied from
 #    docs/metrics/metric-registry.json; a registry change that alters it fails here on purpose, PF-2);
 #  - without the flag the result has no melody_metrics and equals the flagged result with that block removed;
-#  - without the flag the diff of leaps.mgl equals golden_plan_diff.json, recorded with a build from before the flag (c3c9a59fe9).
+#  - without the flag the diff of leaps.mgl equals golden_plan_diff.json, recorded with a build from before the flag (c3c9a59fe9);
+#    two fields of later features were added by hand: engine_swap_count (MG-4278) and "Song settings changed" in the summary (MG-4161).
 #    from_hash and to_hash are the hashes of the whole stored song, so they only have to be SHA-256 values; music_hash is compared.
 # Inputs: -DWS=<midigenesis_ws> -DFIXTURES=<tests/fixtures/mg2304> -DWORK=<dir> [-DUPDATE=1: write the golden again]
 cmake_minimum_required(VERSION 3.25)

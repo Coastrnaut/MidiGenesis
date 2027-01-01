@@ -32,9 +32,10 @@
     "locks": 0,
     "plan_changed": true,
     "sections": 0,
-    "summary": "Notes: 10 added, 0 removed, 51 moved, 3 changed. Tracks: 1 changed. Chords: 0 changed. Sections: 0 changed. Constraints: 0 changed. Locks: 0 changed. Plan changed.",
+    "summary": "Notes: 10 added, 0 removed, 51 moved, 3 changed. Tracks: 1 changed. Chords: 0 changed. Sections: 0 changed. Constraints: 0 changed. Locks: 0 changed. Plan changed. Song settings changed: 1.",
     "tracks": 1
   },
+  "engine_swap_count": 0,
   "file": "leaps.mgl",
   "from_hash": "(the stored song)",
   "music_hash": "e61db39bb16af8b601a12f8bca89f31795bab5f5ce68eeb5e15932eb96c3705e",

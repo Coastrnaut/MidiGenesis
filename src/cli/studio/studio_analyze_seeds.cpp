@@ -140,6 +140,13 @@ Result<Json> cmdAnalyzeSeeds(Invocation& inv) {
                 p.sha256 = read->sourceSha256;
                 p.seeds.push_back(static_cast<std::uint64_t>(seed));
                 p.songs.push_back(read->envelope.score);
+                if (!read->engineSwaps.empty()) {  // MG-4278: also for the other plans; `plan` says which
+                    Json entry = Json::object();
+                    entry["plan"] = read->fileName;
+                    entry["seed"] = Json(static_cast<std::uint64_t>(seed));
+                    gen::addEngineSwapList(entry, read->engineSwaps);
+                    swapsBySeed.push(entry);
+                }
             }
             plans.push_back(std::move(p));
         }
@@ -189,7 +196,7 @@ CatalogInfo analyzeSeedsCatalog() {
             "quantile": {"type": "string"}, "statistic": {"type": "string"}}},
         "registry_size": {"type": "integer", "minimum": 0},
         "metric_count": {"type": "integer", "minimum": 0},
-        "engine_swaps_by_seed": {"type": "array", "items": {"type": "object"}, "description": "only seeds in which another engine than the asked one played, or none: seed and engine_swaps (track, section, bars, asked and played engine, reason); every seed was looked at, so a seed that is missing here, or a missing field, means no swap"},
+        "engine_swaps_by_seed": {"type": "array", "items": {"type": "object"}, "description": "only seeds in which another engine than the asked one played, or none: plan (only for a plan of --compare), seed and engine_swaps (track, section, bars, asked and played engine, reason); every seed was looked at, so a seed that is missing here, or a missing field, means no swap"},
         "metrics": {"type": "array", "items": {"type": "object", "required": ["id", "family", "kind", "evidence_status", "known", "unknown", "unknown_all"],
             "description": "also mean, sd, ci_low, ci_high: a number, or null when absent (never 0 for an unknown)", "properties": {
             "id": {"type": "string"}, "family": {"type": "string"}, "kind": {"type": "string"},
