@@ -16,4 +16,5 @@
 ## R3 Span boundaries
 - Decision (corrected 2027-01-01, research's reading ZAA): guard spans are sections (or 8-bar spans), so a flagged span may
   be longer than the marked passage. A flag is covered when it is no longer raised once the passages' notes are out.
-- Rationale: the guard's spans are its unit of evidence; a narrower mark cannot clear a wider flag.
+- Rationale: the guard's spans are its unit of evidence; what a mark leaves in a span is
+  compared again, so a mark never clears material outside its passages.
