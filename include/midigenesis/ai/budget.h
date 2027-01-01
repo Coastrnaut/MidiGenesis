@@ -496,7 +496,7 @@ private:
     };
     std::optional<ProviderFailure> headerPace(const StructuredRequest& req, const std::string& model, const std::string& place, Pace& p);
     void recordResult(const StructuredRequest& req, const std::string& model, int retryIndex, bool approved, std::int64_t waited,
-                      const StructuredResponse& r, bool approvedUnpriced = false, const Pace& pace = {});
+                      const StructuredResponse& r, bool approvedUnpriced, const Pace& pace);  // no default: clang refuses Pace{} inside the class
 };
 
 // True when a failure happened before the provider could have transmitted anything (policy, consent, credential,

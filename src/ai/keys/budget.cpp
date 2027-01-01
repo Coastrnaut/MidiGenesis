@@ -1149,7 +1149,7 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
         auto refuse = [&](ProviderFailure f) {
             auto r = failedResponse(inner_, std::move(f));
             r.credentialReadMs = lookupMs;
-            recordResult(req, model, retry, false, waitBefore, r);
+            recordResult(req, model, retry, false, waitBefore, r, false, Pace{});
             return r;
         };
         if (cancelled_) return refuse(makeFailure(FailureKind::Cancelled, "budget.cancelled", "cancelled before request; nothing was sent"));
