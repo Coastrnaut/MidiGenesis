@@ -34,6 +34,7 @@ inline constexpr std::size_t kMaxSessionText = 2000;
 struct SessionTask {
     std::string role;    // role profile id
     std::string status;  // queued | running | waiting_review | approved | failed | interrupted | skipped | done
+    std::string reason;  // MG-3013: step_budget | not_started | answer_cut_off; empty (not written) for a finished role
 };
 
 // MG-4704: who made a proposal, kept so a reopened session announces the same author on approval. kind is offline_engine,

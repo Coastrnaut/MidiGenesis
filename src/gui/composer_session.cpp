@@ -1461,6 +1461,7 @@ void ComposerSessionService::cancel() {
         const QString offline = offlineAndToolsText();  // MG-4735: it stays beside changes that can still be approved
         setStatus(tr("Cancelled: no further role runs. Staged changes stay pending until you approve or reject them.") +
                   (offline.isEmpty() ? QString() : QLatin1Char(' ') + offline));
+        addRolesSentence();  // MG-3013
         persist();  // MG-1590: after the status, so a failed save is appended instead of hidden
         emit updated();
         return;
@@ -2022,6 +2023,9 @@ void ComposerSessionService::finishRefresh() {
         case orch::SessionStatus::Failed: setStatus(tr("Failed: %1").arg(q(c.error()))); break;
         default: break;
     }
+    // MG-3013: the roles' state as its own sentence after the song line: a session is never shown only as completed
+    // while a role did not finish.
+    if (c.status() != orch::SessionStatus::AwaitingApproval && c.status() != orch::SessionStatus::Idle) addRolesSentence();
     if (c.status() != orch::SessionStatus::Idle && !unusedRoles_.isEmpty()) {  // MG-5293
         const bool one = unusedRoles_.size() == 1;
         setStatus((one ? tr("The answer of %1 could not be used.") : tr("The answers of %1 could not be used.")).arg(unusedRoles_.join(QStringLiteral(", "))) +
@@ -2050,6 +2054,12 @@ void ComposerSessionService::finishRefresh() {
     }
 }
 
+void ComposerSessionService::addRolesSentence() {
+    const auto& c = *coordinator_;
+    const std::string roles = orch::roleCompletionText(orch::roleCompletions(c.roleOrder(), c.usage(), c.roleOutcomes(), c.status()));
+    if (!roles.empty()) setStatus(status_ + QLatin1Char(' ') + q(roles));
+}
+
 std::vector<ComposerSessionService::ProposalRow> ComposerSessionService::proposalRows() const {
     if (isRunning()) return runRows_;  // never read the coordinator while the run's thread changes it
     std::vector<ProposalRow> rows;
@@ -2057,7 +2067,7 @@ std::vector<ComposerSessionService::ProposalRow> ComposerSessionService::proposa
         for (const auto& p : coordinator_->proposals()) {
             QStringList fp;
             for (const auto& x : p.footprint.describe()) fp << q(x);
-            ProposalRow r{q(p.id), q(p.role), q(orch::sessionStageName(p.stage)), q(orch::mergeDecisionName(p.decision)),
+            ProposalRow r{q(p.id), q(orch::roleCellText(p.role, false)), q(orch::sessionStageName(p.stage)), q(orch::mergeDecisionName(p.decision)),
                           q(orch::proposalStatusName(p.status)), q(p.pendingId), fp.join(QStringLiteral(", ")),
                           q(p.summary) + (p.reason.empty() ? QString() : QStringLiteral(" | ") + q(p.reason)) +
                               (p.engineSwaps.empty() ? QString() : QStringLiteral(" | ") + q(gen::engineSwapNotice(p.engineSwaps))) +  // MG-4278
@@ -2076,7 +2086,7 @@ std::vector<ComposerSessionService::ProposalRow> ComposerSessionService::proposa
         for (const auto& p : restored_->proposals) {
             const bool open = (p.status == "staged" || p.status == "restaged") && p.candidateRevision.has_value();
             const QString unknown = p.status == ws::kUnknownProposal ? tr(" | It isn't known whether this change is in the song.") : QString();  // MG-2901
-            ProposalRow r{q(p.id), q(p.role), tr("saved"), QString(), q(p.status), QString(),
+            ProposalRow r{q(p.id), q(orch::roleCellText(p.role, false)), tr("saved"), QString(), q(p.status), QString(),
                           p.candidateRevision ? tr("candidate %1").arg(q(p.candidateBranch)) : tr("no saved candidate"),
                           q(p.summary) + offlineMark(p.offlineByLimit) + unknown, open};
             rows.push_back(std::move(r));
@@ -2101,13 +2111,21 @@ ws::SessionRecord ComposerSessionService::buildRecord() const {
     if (!coordinator_) return r;
     const auto& c = *coordinator_;
     r.status = isRunning() ? std::string("running") : orch::sessionStatusName(c.status());
-    for (const auto& role : c.roleOrder()) {
+    const bool ended = !isRunning() && c.status() != orch::SessionStatus::AwaitingApproval;
+    const auto completions = ended ? orch::roleCompletions(c.roleOrder(), c.usage(), c.roleOutcomes(), c.status())
+                                   : std::vector<orch::RoleCompletion>{};
+    for (std::size_t i = 0; i < c.roleOrder().size(); ++i) {
+        const auto& role = c.roleOrder()[i];
         std::string st = "done";
         if (isRunning()) st = "running";
         else if (c.status() == orch::SessionStatus::AwaitingApproval) st = "waiting_review";
         else if (c.status() == orch::SessionStatus::Cancelled) st = "skipped";
         else if (c.status() == orch::SessionStatus::Failed) st = "failed";
-        r.tasks.push_back({role, st});
+        // MG-3013: an unfinished role is stored with its reason (a budget skip or a turn that never came as "skipped",
+        // a cut-off answer stays "done"); a finished role keeps today's status and writes no reason.
+        std::string reason = i < completions.size() ? completions[i].reason : std::string();
+        if (reason == "step_budget" || reason == "not_started") st = "skipped";
+        r.tasks.push_back({role, st, std::move(reason)});
     }
     for (const auto& p : c.proposals()) {
         ws::SessionProposalRecord pr;
@@ -3404,7 +3422,14 @@ void ComposerSessionPanel::refreshViews() {
         findings_->setRowCount(0);
         if (const auto& rec = svc_->restoredRecord()) {  // MG-330: a session restored from the song workspace
             QStringList tasks;
-            for (const auto& t : rec->tasks) tasks << q(t.role) + QStringLiteral(" (") + q(t.status) + QLatin1Char(')');
+            for (const auto& t : rec->tasks) {  // MG-3013: a stored reason is shown in words; a record without one as before
+                QString shown = q(t.status);
+                if (!t.reason.empty()) {
+                    const QString words = q(orch::roleCompletionReasonText(t.reason));
+                    shown = words.startsWith(shown + QLatin1Char(':')) ? words : shown + QStringLiteral(", ") + words;
+                }
+                tasks << q(t.role) + QStringLiteral(" (") + shown + QLatin1Char(')');
+            }
             plan_->setText(tr("Saved session | status %1 | tasks: %2 | provider: offline (nothing is sent on reopen)")
                                .arg(q(rec->status), tasks.isEmpty() ? tr("none") : tasks.join(QStringLiteral(" > "))));
             log_->setPlainText(tr("Restored from the song workspace. The run log of the previous session is not kept; its outcomes are."));
