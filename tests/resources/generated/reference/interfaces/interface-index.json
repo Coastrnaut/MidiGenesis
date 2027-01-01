@@ -6,9 +6,9 @@
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 463,
+    "schema": 467,
     "sidecar": 1,
-    "studio": 219,
+    "studio": 222,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -6093,6 +6093,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.lab.sweep/1",
+      "owner": "MG-3362",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3362-mg-3362-full-review-group-draft-05b",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.lab_attributes/1",
       "owner": "MG-084",
       "owner_source": "source-header",
@@ -6490,6 +6499,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.plan.response/1",
+      "owner": "MG-686",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/686-mg-686-plan-edit-and-mgl-apply-commands",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.plan.rule_arms/1",
       "owner": "MG-1273",
       "owner_source": "source-header",
@@ -6513,6 +6531,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/2644-mg-2644-extends-mg-675-planted-transform-suite",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.preview.outcomes/1",
+      "owner": "MG-3327",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3327-mg-3327-full-review-group-draft-05c",
       "support": "supported"
     },
     {
@@ -7881,6 +7908,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/1270-mg-1270-theme-check-verifies-that-tagged-notes-realise-the-theme",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.theory.cadence_audition/1",
+      "owner": "MG-2710",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2710-mg-2710-extends-mg-753-located-harmony-and-cadence-checkers",
       "support": "supported"
     },
     {
@@ -9262,6 +9298,15 @@
     },
     {
       "kind": "studio",
+      "name": "lab sweep",
+      "owner": "MG-3362",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/3362-mg-3362-full-review-group-draft-05b",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "listen packet",
       "owner": "MG-1140",
       "owner_source": "spec",
@@ -9487,6 +9532,15 @@
     },
     {
       "kind": "studio",
+      "name": "plan response",
+      "owner": "MG-686",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/686-mg-686-plan-edit-and-mgl-apply-commands",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "plan set",
       "owner": "MG-918",
       "owner_source": "spec",
@@ -9501,6 +9555,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/686-mg-686-plan-edit-and-mgl-apply-commands",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "preview outcomes",
+      "owner": "MG-3327",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/3327-mg-3327-full-review-group-draft-05c",
       "support": "supported"
     },
     {

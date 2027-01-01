@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 219
+Catalog version: mg.studio.catalog/1 minor 222
 
-Commands: 219. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 222. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -6441,6 +6441,10 @@ Output schema (`result`):
         "fail"
       ],
       "type": "string"
+    },
+    "pickup": {
+      "description": "MG-2724, only for a plan with PICKUP: requested {length, ticks}, realised_ticks, downbeat_tick (0 for a song without a pickup bar), first_note_tick, margin_ticks (downbeat - first note), sounds_before_downbeat; ticks in the song's PPQ; fails nothing",
+      "type": "object"
     },
     "plan_vs_brief": {
       "description": "tempo, metre, key, length, sections: {given, requested, actual, pass, margin, unit, tolerance, stated_in_text?}",
@@ -13320,6 +13324,152 @@ Output schema (`result`):
 }
 ```
 
+## studio plan response
+
+what one control of --mgl FILE changes: the plan is made with the control at --from and at --to with one --seed, and each part gets its changes per bar and, apart from them, why the control does not reach it; writes nothing
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio plan response --mgl {song} --param loudness --from 0 --to 1 --json` -> exit 2: loudness is no control of a plan
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "from": {
+      "description": "the first value: 0 to 1 (velocity 0 to 2)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mgl": {
+      "description": "the MGL plan file (MGL text or MGL JSON, at most 1 MiB)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "param": {
+      "description": "density (the share of notes kept), energy, tension, velocity or swing",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "probe": {
+      "description": "add the test part of plan set --probe; without it swing is set nowhere",
+      "type": "boolean"
+    },
+    "section": {
+      "description": "set energy or tension only in sections of this name",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "to": {
+      "description": "the second value",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "mgl",
+    "param",
+    "from",
+    "to"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "engine_swap_count": {
+      "description": "in how many parts of a section another engine than the asked one played, or none",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "engine_swaps": {
+      "description": "when there are any: track, section, bars, asked and played engine, reason",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "from": {
+      "type": "number"
+    },
+    "param": {
+      "type": "string"
+    },
+    "plan_lines_changed": {
+      "items": {
+        "description": "line, a, b",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.plan.response/1"
+      ],
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "unavailable"
+      ],
+      "type": "string"
+    },
+    "text": {
+      "description": "one line per part and per cause",
+      "type": "string"
+    },
+    "to": {
+      "type": "number"
+    },
+    "tracks": {
+      "items": {
+        "description": "name, role, engine, result (changed, same), causes (inactive, not_set, overridden, rounded, unchanged_at_seed), effective values per section, inside and outside totals, and bars: added, removed, length_changed, velocity_changed (counts of notes), paired_velocity_change, notes_per_quarter_a and _b",
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "param",
+    "from",
+    "to",
+    "seed",
+    "status",
+    "plan_lines_changed",
+    "tracks",
+    "text"
+  ],
+  "type": "object"
+}
+```
+
 ## studio plan apply
 
 check, compile (--seed) and commit --mgl FILE as the next version (needs --base-revision unless --dry-run; --replace to replace music not from the current plan)
@@ -17390,6 +17540,112 @@ Output schema (`result`):
 }
 ```
 
+## studio lab sweep
+
+experimental research command: set each control of the composition wizard to several values, make songs for several presets and seeds, and say whether a higher setting makes the music busier (notes per bar) and moves nothing else; exit 5 when a control does not
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lab sweep --control loudness --json` -> exit 2: an unknown control is a usage error
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "control": {
+      "description": "complexity or energy (default both)",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "also write the report to this new file",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "presets": {
+      "description": "genre presets separated by commas (default techno,synthwave,jazz)",
+      "maxLength": 1000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "seeds": {
+      "description": "how many seeds from 20261203 on, 1 to 100 (default 8)",
+      "type": "integer"
+    },
+    "settings": {
+      "description": "how many settings from 0 to 1, 3 to 21 (default 5)",
+      "type": "integer"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "controls": {
+      "items": {
+        "description": "id, verdict (off_target, undetermined, inert, reversed, weak, responsive), named_presets, presets (verdict, cells, available_cells, median_rho), cells (notes_per_bar and loudness per setting, rho) and moved (field, preset, seed, settings)",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "design": {
+      "description": "settings, seeds, presets",
+      "type": "object"
+    },
+    "not_swept": {
+      "items": {
+        "description": "id, reason",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "pass": {
+      "type": "boolean"
+    },
+    "schema": {
+      "enum": [
+        "mg.lab.sweep/1"
+      ],
+      "type": "string"
+    },
+    "target": {
+      "enum": [
+        "notes_per_bar"
+      ],
+      "type": "string"
+    },
+    "text": {
+      "description": "one line per control and per preset",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "design",
+    "target",
+    "controls",
+    "not_swept",
+    "pass",
+    "text"
+  ],
+  "type": "object"
+}
+```
+
 ## studio lab propose-fuzz
 
 experimental research command: one propose-change safety rate over the MCP song.propose route and the in-app song_propose_change route, with argument-validation bypasses (--seed S, --count N per route; outcome safe | unsafe)
@@ -17506,10 +17762,22 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "audition": {
+      "description": "with cad.type: adds cadence_audition to the cadence family: per phrase end what the notes and the chord map say, whether they agree and why not",
+      "type": "boolean"
+    },
     "branch": {
       "description": "branch whose head is checked (--project)",
       "maxLength": 256,
       "minLength": 1,
+      "type": "string"
+    },
+    "cadence_definitions": {
+      "description": "with cad.type: 1 (default), or 2: theory definitions version 2, which reads an MGL plan as a score and a recorded song as performed (MG-2710)",
+      "enum": [
+        "1",
+        "2"
+      ],
       "type": "string"
     },
     "details": {
@@ -17529,6 +17797,13 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "preprocessing": {
+      "description": "with --cadence-definitions 2: move the notes of a performed song to the grid before reading its cadences; without it a performed song is refused with theory.preprocessing_missing",
+      "enum": [
+        "pre/1"
+      ],
+      "type": "string"
+    },
     "report": {
       "description": "adds the readable report: per finding its convention, scope, definitions version and hash, and located notes; one line per selected rule with its outcome and not-applicable reasons (MG-2994)",
       "type": "boolean"
@@ -17544,6 +17819,14 @@ Parameter schema:
       "enum": [
         "none",
         "power_chords"
+      ],
+      "type": "string"
+    },
+    "voice_separation": {
+      "description": "with cad.type: sep/1 reads a part that plays several notes at once as single lines (default none)",
+      "enum": [
+        "none",
+        "sep/1"
       ],
       "type": "string"
     }
@@ -17562,7 +17845,7 @@ Output schema (`result`):
       "type": "object"
     },
     "families": {
-      "description": "voice (mg.theory.voice_report/1), metric (mg.theory.metric_report/1), cadence (both cadence modes); a family is {error: {code, message}} when its checker refuses and {not_applicable: {reason}} when it cannot read the input; families with no selected rule are omitted",
+      "description": "voice (mg.theory.voice_report/1), metric (mg.theory.metric_report/1), cadence (both cadence modes; with --cadence-definitions 2 also definitions_version, definitions_sha256, preprocessing and off_grid_notes_after_pre1: the number of different onset ticks per track whose note starts off the grid; with --audition also cadence_audition); a family is {error: {code, message}} when its checker refuses and {not_applicable: {reason}} when it cannot read the input; families with no selected rule are omitted",
       "type": "object"
     },
     "family_outcomes": {
@@ -26044,7 +26327,7 @@ Output schema (`result`):
       "type": "object"
     },
     "layers": {
-      "description": "MG-3335, --what layers: mg.smf.layers/1 with layer_outcome (identical, metadata_only, structure_only, sounding), bytes_identical and per layer heard, count and changes",
+      "description": "MG-3335, --what layers: mg.smf.layers/1 with layer_outcome (identical, metadata_only, structure_only, order_unknown, sounding), bytes_identical and per layer heard, count and changes",
       "type": "object"
     },
     "lost": {
@@ -26898,6 +27181,85 @@ Output schema (`result`):
     "writer_version",
     "risks",
     "counts",
+    "text"
+  ],
+  "type": "object"
+}
+```
+
+## studio preview outcomes
+
+label several previews (plans or MIDI files) against the first one that has notes: identical (no heard difference), changed (and in what), silent, or unavailable with its reason; names the bars another engine played; writes nothing
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio preview outcomes --input {outdir}/a.mid --json` -> exit 2: one preview cannot be compared with anything
+- `studio preview outcomes --input {outdir}/missing-a.mid --input {outdir}/missing-b.mid --json` -> exit 0: files that cannot be read are labelled unavailable
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "input": {
+      "description": "a preview, 2 to 32 times: a plan (.mgl, .json), made with --seed (default 1), or a MIDI file (.mid, .midi)",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "input"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "also reference, always present: number of the preview the others are compared with, counted from 1, or null when none has notes",
+  "properties": {
+    "previews": {
+      "items": {
+        "description": "name, kind (plan, midi), label (reference, identical, changed, silent, unavailable), notes (heard notes), group (number of its distinct output), changed_in (notes, tempo, programs, controllers), metadata_differs, refusal (code, message) and engines (track, declared, swaps with the bars another engine played or that are silent)",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.preview.outcomes/1"
+      ],
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "summary": {
+      "description": "previews per label, distinct_outputs, and insufficient: fewer than two previews are neither unavailable nor silent",
+      "type": "object"
+    },
+    "text": {
+      "description": "one line per preview",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "seed",
+    "previews",
+    "summary",
     "text"
   ],
   "type": "object"
