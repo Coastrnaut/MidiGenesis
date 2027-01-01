@@ -451,7 +451,10 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> openSongFile(const std::string& db
     const auto file = pathFromUtf8(dbPath);
     R store = SqliteWorkspaceStore::open(dbPath, options);
     const auto state = [&] {  // asked only when the file couldn't be read; "busy" is a session of this program and has its own words
-        if (store.ok() || !songCouldNotBeRead(store.error().code) || store.error().code == "ws.store.busy") return FileState::Unknown;
+        // A file that another program lets others only read is opened by SQLite for reading without a word; whoever wants to
+        // write finds it held (MG-4859 clarification).
+        if (store.ok()) return !options.readOnly && platform::fileStateNow(file, true) == FileState::Held ? FileState::Held : FileState::Unknown;
+        if (!songCouldNotBeRead(store.error().code) || store.error().code == "ws.store.busy") return FileState::Unknown;
         for (const char* part : {"", "-wal", "-shm"}) {
             auto name = file;
             name += part;
