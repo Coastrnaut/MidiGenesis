@@ -23,8 +23,8 @@ description: "Task list for MG-2994 theory check report"
 ## Phase 3: User Story 2 - rules that cannot apply are marked (P1)
 
 - [x] T005 [US2] Rule lines in `src/theory/check_report.cpp`: one per selected rule from `rule_outcomes` ("findings | classified | clean | not_applicable | refused"); not-applicable reasons and causes from each family's `not_applicable` list, tick-level entries with bar and beat; refusals[] with family, code and message
-- [ ] **text changed 12-31, to be read again** T006 [US2] Write `tests/r6/theory/cli/theory_report_cli.cmake` (include `theory_cli_common.cmake`): mode `report` (main-01 song, the dev fixture with a parallel fifth, a note list without a chord map; FR-002 fields on every entry; one rule line per selected rule; `--rules vl.parallel_fifths` lists one rule; result without `--report` equals the result with it minus `report`); mode `planted` per the planted faults; report under 50 ms per song (timestamps around the call)
-- [ ] **text changed 12-31, to be read again** T007 [US2] Register `backlog.mg_2994.ac01_report_named_located` and `backlog.mg_2994.ac01_planted` in `tests/cli/CMakeLists.txt` after line 1213 (PASS "theory_report: OK report", "theory_report: OK planted \\(6 rejected\\)"), TIMEOUT 300, Qt PATH environment as the MG-2700 tests
+- [x] **text changed 12-31, to be read again** T006 [US2] Write `tests/r6/theory/cli/theory_report_cli.cmake` (include `theory_cli_common.cmake`): mode `report` (main-01 song, the dev fixture with a parallel fifth, a note list without a chord map; FR-002 fields on every entry; one rule line per selected rule; `--rules vl.parallel_fifths` lists one rule; result without `--report` equals the result with it minus `report`); mode `planted` per the planted faults; report under 50 ms per song (timestamps around the call)
+- [x] **text changed 12-31, to be read again** T007 [US2] Register `backlog.mg_2994.ac01_report_named_located` and `backlog.mg_2994.ac01_planted` in `tests/cli/CMakeLists.txt` after line 1213 (PASS "theory_report: OK report", "theory_report: OK planted \\(6 rejected\\)"), TIMEOUT 300, Qt PATH environment as the MG-2700 tests
 
 ## Phase 4: Polish
 
@@ -47,11 +47,11 @@ One branch, about 2.5 h; the studio theory view display is a separate studio win
 
 d020c10710 is on main as abb5ab6e3d; nothing of it is repeated here.
 
-- [ ] T010 [US1] tests/r6/theory/cli/theory_report_cli.cmake, mode report: the list of reading, tick and kind of main-01's cadence entries
+- [x] T010 [US1] tests/r6/theory/cli/theory_report_cli.cmake, mode report: the list of reading, tick and kind of main-01's cadence entries
   equals the one read from the check's two cadence reports. Wrong programs it catches: the two readings mixed up; one reading left out;
   a fixed kind. Mode planted: an entry without its kind and one without its reading are refused (6 rejected).
-- [ ] T011 [US1] `checkReport` in src/theory/check_report.cpp.
-- [ ] T012 Run the feature and regression regexes in a build. Way in: `studio theory check --report`. No golden changes (no golden holds a
+- [x] T011 [US1] `checkReport` in src/theory/check_report.cpp.
+- [x] T012 Run the feature and regression regexes in a build. Way in: `studio theory check --report`. No golden changes (no golden holds a
   report); generated lists to renew: none (the catalogue describes `report` without its fields).
 
 T010 and T011 are in the code; no gate has run them yet, and they stay open until an outside reader has read them. After the first run a line was

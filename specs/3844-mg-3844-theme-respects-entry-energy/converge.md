@@ -202,8 +202,7 @@ those at or above the theme track's entry energy, so that three statements remai
 - The pinned `studio analyze --all` report is unchanged by this feature. Since 9d9f64f4f9 the test reads it from the same song made by the earlier rule, asked for by name, so
   tests/fixtures/r6_registry_report/analyze_composite_all_report.json and the Linux and macOS runtime pin sets keep their values. The report of the new song has a pin of its own,
   on Windows only (`_pin_all_new_rule_windows`). The rows "studio analyze --all report" above and "Windows is re-recorded here" in the table of requirements describe the state
-  before that commit. The glibc and macOS values
-  of that pin are still to be recorded on those systems.
+  before that commit.
 - The frozen metric baselines (tests/fixtures/metrics/baseline_v1.txt, baseline_v2.txt and the runtime-pins metric
   baselines) are unchanged. Their `reference_trance` fixture (tests/support/metric_reference_fixtures.h) keeps the earlier
   route (`themeBelowEntryEnergy = true`). Measured with the new route, its `longform.theme_recurrence` would go from 0.5

@@ -6,28 +6,28 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs) (reader T1R, 2026-12-24: right; journal calls are named as evidence of today's code, per the Notes)
-- [ ] Focused on user value and business needs (reader T1R, 2026-12-24: right)
-- [ ] Written for non-technical stakeholders (reader T1R, 2026-12-24: right; the stories and Words are plain)
-- [ ] All mandatory sections completed (reader T1R, 2026-12-24: right)
+- [x] No implementation details (languages, frameworks, APIs) (reader T1R, 2026-12-24: right; journal calls are named as evidence of today's code, per the Notes)
+- [x] Focused on user value and business needs (reader T1R, 2026-12-24: right)
+- [x] Written for non-technical stakeholders (reader T1R, 2026-12-24: right; the stories and Words are plain)
+- [x] All mandatory sections completed (reader T1R, 2026-12-24: right)
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (reader T1R, 2026-12-24: right, none found)
-- [ ] Requirements are testable and unambiguous (writer's note, 2026-12-31: FR-019, FR-021 and FR-022 are left; the others moved, see the table at the top of the spec)
-- [ ] Success criteria are measurable (writer's note, 2026-12-31: SC-004 is left: 100%, 0, and one start per send)
-- [ ] Success criteria are technology-agnostic (no implementation details) (reader T1R, 2026-12-24: right; test and log names are product-facing evidence)
-- [ ] All acceptance scenarios are defined (reader T1R, 2026-12-24: right; Given/When/Then for both stories)
-- [ ] Edge cases are identified (reader T1R, 2026-12-24: right)
-- [ ] Scope is clearly bounded (writer's note, 2026-12-31: the table "Before / Now" names what moved to MG-4789, MG-5228, MG-4774 and MG-4707; FR-021 says what must not change)
-- [ ] Dependencies and assumptions identified (reader T1R, 2026-12-24: right)
+- [x] No [NEEDS CLARIFICATION] markers remain (reader T1R, 2026-12-24: right, none found)
+- [x] Requirements are testable and unambiguous (writer's note, 2026-12-31: FR-019, FR-021 and FR-022 are left; the others moved, see the table at the top of the spec)
+- [x] Success criteria are measurable (writer's note, 2026-12-31: SC-004 is left: 100%, 0, and one start per send)
+- [x] Success criteria are technology-agnostic (no implementation details) (reader T1R, 2026-12-24: right; test and log names are product-facing evidence)
+- [x] All acceptance scenarios are defined (reader T1R, 2026-12-24: right; Given/When/Then for both stories)
+- [x] Edge cases are identified (reader T1R, 2026-12-24: right)
+- [x] Scope is clearly bounded (writer's note, 2026-12-31: the table "Before / Now" names what moved to MG-4789, MG-5228, MG-4774 and MG-4707; FR-021 says what must not change)
+- [x] Dependencies and assumptions identified (reader T1R, 2026-12-24: right)
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria (writer's note, 2026-12-31: FR-019 → US3 scenarios 1 to 4; FR-021 → US4 scenario 3 and SC-004 for the starts, US3 scenario 5 for refusals, the limit and the counting of calls; FR-022 → US4 scenarios 1 and 2)
-- [ ] User scenarios cover primary flows (reader T1R, 2026-12-24: right)
+- [x] All functional requirements have clear acceptance criteria (writer's note, 2026-12-31: FR-019 → US3 scenarios 1 to 4; FR-021 → US4 scenario 3 and SC-004 for the starts, US3 scenario 5 for refusals, the limit and the counting of calls; FR-022 → US4 scenarios 1 and 2)
+- [x] User scenarios cover primary flows (reader T1R, 2026-12-24: right)
 - [ ] Feature meets measurable outcomes defined in Success Criteria (reader T1R, 2026-12-24: right, as written; the code is not built yet)
-- [ ] No implementation details leak into specification (reader T1R, 2026-12-24: right)
+- [x] No implementation details leak into specification (reader T1R, 2026-12-24: right)
 
 ## Notes
 

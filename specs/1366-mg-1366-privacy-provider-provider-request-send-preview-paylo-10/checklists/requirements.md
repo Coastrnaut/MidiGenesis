@@ -14,9 +14,9 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain - none.
-- [ ] Requirements are testable and unambiguous - FR-001/002 state exact stop and content conditions.
+- [x] Requirements are testable and unambiguous - FR-001/002 state exact stop and content conditions.
 - [x] Success criteria are measurable - SC-001..003 counts.
-- [ ] Success criteria are technology-agnostic - replies and answers.
+- [x] Success criteria are technology-agnostic - replies and answers.
 - [x] All acceptance scenarios are defined - 3 + 3 + 1.
 - [x] Edge cases are identified - refusal, streaming, earlier mapping callers, no usage.
 - [x] Scope is clearly bounded - AC-2 is existing (MG-2153); tool-call truncation stays MG-1954.

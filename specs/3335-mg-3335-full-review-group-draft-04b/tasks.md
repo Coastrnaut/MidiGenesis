@@ -114,7 +114,7 @@ MVP is Phase 3, the classifier and its 10 cases. The CLI surface comes next. Abo
 
 Tests first; each planted pair fails on the code before.
 
-- [ ] T013 Tests in tests/core_standalone/smf_layers_check.cpp and tests/core/CMakeLists.txt: `order_in_tick` (bank and program
+- [x] T013 Tests in tests/core_standalone/smf_layers_check.cpp and tests/core/CMakeLists.txt: `order_in_tick` (bank and program
   swapped; controller 7 with 0 and 100 swapped; a program moved behind the note; two channels swapped stays identical),
   `order_unknown` (one channel in two tracks), `hanging_note`, `edge_ppq_fraction` (1920 at 480 against 3841 at 960, both ways),
   `edge_marks_sysex` with every `mg:` text, `not_compared`; a pair that differs only in the order of a note-off and a
@@ -123,23 +123,23 @@ Tests first; each planted pair fails on the code before.
   `sysex_order` (two SysEx swapped; SysEx and a program swapped).
   Wrong programs they catch: order ignored; order compared as raw text (a program and a volume swapped, two channels swapped); `identical`
   without its limits; ticks rounded in one direction only; a hanging note dropped, or listed with an invented length.
-- [ ] T014 FR-001, FR-002, FR-004b to FR-004e and FR-005 in src/midi/smf_layers.cpp and include/midigenesis/midi/smf_layers.h.
-- [ ] T015 Run the feature regex and `cli.r7_smf` in a build; record only after both are green in a gate.
+- [x] T014 FR-001, FR-002, FR-004b to FR-004e and FR-005 in src/midi/smf_layers.cpp and include/midigenesis/midi/smf_layers.h.
+- [x] T015 Run the feature regex and `cli.r7_smf` in a build; record only after both are green in a gate.
   Generated list to renew: tests/resources/generated/reference/cli/command-catalog.md
   (the description of `layers` in `smf diff` names the outcome `order_unknown`).
   The hand edit of that line is taken back; cmake/regen_generated.cmake writes it from the build, in the last commit of the branch.
 
 ### Ruling 453 (built 2026-12-31): the conflict test instead of the orders of the tracks
 
-- [ ] T016 Cases `order_unknown` (the bank example against its format 0 copy in track order and against the mixed one) and
+- [x] T016 Cases `order_unknown` (the bank example against its format 0 copy in track order and against the mixed one) and
   `order_no_conflict` (drums split over tracks, six tracks without a conflict, equal programs, against their format 0 copies) and
   `sysex_order` (SysEx in one track and a program in another) in tests/core_standalone/smf_layers_check.cpp. Wrong programs they catch: the
   permutations of the tracks (the bank example `identical`, six tracks `order_unknown`); every shared tick unknown (split drums).
-- [ ] T017 The conflict test in src/midi/smf_layers.cpp. Plant, as a patch outside the repository
+- [x] T017 The conflict test in src/midi/smf_layers.cpp. Plant, as a patch outside the repository
   (C:/GIT/MidiGenesis-tmp/spec-handover/planted-3335-permutations.patch): the permutations of 662145894b; T016 must be red with it. The
-  red run uses the approved patch planted-group4-part1-old-code.patch instead, which holds the same older smf_layers.cpp (662145894b).
+  red run uses the approved patch planted-group4-part1-old-code.patch instead, which holds the same older smf_layers.cpp (662145894b). (Decision 494, 2026-12-31: not a risk area; the hand run was not made, the ordinary tests `backlog.mg3335.order_unknown` and `backlog.mg3335.order_no_conflict` are enough.)
 
-- [ ] T018 The six points that the outside read of 2026-12-31 found without a test, in case `order_rules` of
+- [x] T018 The six points that the outside read of 2026-12-31 found without a test, in case `order_rules` of
   tests/core_standalone/smf_layers_check.cpp (one printed line per rule), and one `order_unknown` answer through the program (cli.r7_smf
   L3). Wrong programs they catch: a program change that doesn't read bank 0 or 32; a note-off that doesn't read controller 66;
   equal note-ons, or note-offs only, taken for a conflict; any of controllers 96, 97 and 120 to 127 left out of point d (the partner is

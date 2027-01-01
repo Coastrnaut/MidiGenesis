@@ -18,7 +18,7 @@ touched areas: the orchestration and CLI studio suites (`core\.llm_song_plan.*`,
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] Create tests/core_standalone/repair_turn_record_check.cpp skeleton with a scripted mock provider (replies
+- [X] T001 (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-c.md, sha256 5179fc3407; gate 38, no. 6063 Passed) [P] Create tests/core_standalone/repair_turn_record_check.cpp skeleton with a scripted mock provider (replies
   queued in order, `mock = true`, no network) and an in-memory song workspace, as tests/core_standalone/refused_plan_check.cpp does;
   register `ai.repair_turn_record` in tests/refused_plan.cmake (mg_core, PASS_REGULAR_EXPRESSION "repair_turn_record_check: OK",
   TIMEOUT 300) and add its honesty entry to tests/r6/end_user_paths/honesty-reasons.json

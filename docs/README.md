@@ -787,7 +787,7 @@ The Benjamini-Hochberg adjustment of p-values when many tests are run at once.
 
 ### DC
 
-Deceptive cadence: a dominant chord that moves to a chord other than the tonic, often the sixth degree.
+Deceptive cadence: a dominant chord that moves to a chord other than the tonic, usually the sixth degree.
 
 ### HC
 
@@ -827,7 +827,7 @@ Perfect authentic cadence: a dominant-to-tonic ending with the tonic in the top 
 
 ### PC
 
-Plagal cadence: a subdominant-to-tonic ending.
+Plagal cadence: a subdominant-to-tonic ending (IV to I).
 
 ### RT
 

@@ -51,7 +51,7 @@ functions; run them in one slot or in sequence.
 
 - [x] T005 [US1] Add `bool keyTuned = false;` and `int sameKeyOverlaps = 0;` to SmfTuningGap in include/midigenesis/midi/smf.h. In describe(), say "tuned by key"
   when keyTuned is set.
-- [ ] T006 [US1] In applyTuning (src/midi/tuning_table.cpp:294), handle each note with channel < 0:
+- [x] T006 [US1] In applyTuning (src/midi/tuning_table.cpp:294), handle each note with channel < 0:
   - before its note-on, insert an MTS real-time single-note tuning change `F0 7F 7F 08 02 00 01 <key> <xx> <yy> <zz> F7` on its part
     track;
   - after its note-off, insert the restoring message;
@@ -63,7 +63,7 @@ functions; run them in one slot or in sequence.
 - [x] T007 [US1] In makeExportDropReport (src/export/package.cpp:1225), add one item per tuning gap: kind `tuning_gap`, disposition
   `changed` when keyTuned, or `dropped` when the tuning record cannot be read (track -1) or sameKeyOverlaps > 0 (a second item). Use the detail texts of
   data-model.md. dropAudibility(`tuning_gap`) stays `audible` (the default branch, src/export/package.cpp:1145); no change.
-- [ ] T008 [US1] Write tests/core_standalone/tuning_gap_kept_check.cpp.
+- [x] T008 [US1] Write tests/core_standalone/tuning_gap_kept_check.cpp.
   - Build a 19-tone song with more simultaneous distinct bends than there are free channels.
   - Read the file back: every note is within 1 cent of its tuned pitch, from either a bend or a key tuning message.
   - The report has no `dropped` MIDI item.
@@ -82,9 +82,9 @@ functions; run them in one slot or in sequence.
   - wedges from CC 11 / CC 7 runs: one direction, change >= 16, length >= one beat;
   - pedal marks from CC 64: >= 64 is down; not on the drum part;
   - "rit." or "accel." words for two or more successive falling or rising tempo points, on part 1 only.
-- [ ] T011 [US2] Change the `controllers` drop item to "<n> of <m> controller events not written", and leave it out when n = 0, in
+- [x] T011 [US2] Change the `controllers` drop item to "<n> of <m> controller events not written", and leave it out when n = 0, in
   src/export/package.cpp.
-- [ ] T012 [US2] Write tests/core_standalone/musicxml_expression_marks_check.cpp.
+- [x] T012 [US2] Write tests/core_standalone/musicxml_expression_marks_check.cpp.
   - Expect 1 crescendo, pedal start/stop pairs at the bar starts and 1 "rit.".
   - readMusicXml and checkMusicXmlStructure both pass.
   - A song without controllers gives its pre-change bytes (hash in the test).
@@ -96,14 +96,14 @@ functions; run them in one slot or in sequence.
 **Goal**: the bridge keeps its tempo change.
 **Independent test**: AC-5.
 
-- [ ] T014 [US4] Add a `bridge` case to tests/core_standalone/template_tempo_check.cpp, selected by argument: a bridge whose tempo
+- [x] T014 [US4] Add a `bridge` case to tests/core_standalone/template_tempo_check.cpp, selected by argument: a bridge whose tempo
   changes two bars after its start, adapted by a template that moves the bridge. Planted fault: `absolute-bar`.
 - [x] T015 [US4] Register the same program with the argument as `backlog.cap_0501.ac05_keep_relative_tempo_change_when_appl` in
   tests/core/CMakeLists.txt. Leave `backlog.cap_0211.ac02_template_keeps_tempo_ramp` unchanged.
 
 ## Phase 6: Polish
 
-- [ ] T016 Run the feature regex, the touched-area regexes and agent-ninja-product through the test pool. Report per part. No
+- [x] T016 Run the feature regex, the touched-area regexes and agent-ninja-product through the test pool. Report per part. No
   provider calls and no metric rows.
 
 ## Dependencies

@@ -51,7 +51,8 @@ Story 1 alone gives the right number. Story 2 comes in the same build, because t
 
 ## Phase 5: Convergence
 
-- [ ] T010 Refresh planted-4284-preview-old-route.patch so it applies at 8d6b3e0d23 and record a run where cli.mg4284.preview_tempo_equals_file and backlog.mg4284.tempo_line fail with it, per SC-003 (partial)
+- [x] T010 Refresh planted-4284-preview-old-route.patch so it applies at 8d6b3e0d23 and record a run where cli.mg4284.preview_tempo_equals_file and backlog.mg4284.tempo_line fail with it, per SC-003 (partial)
+  - The planted run of backlog.mg4284.tempo_line was not made (cli.mg4284.preview_tempo_equals_file was red with the fault). Decision 494 applies: the preview tempo is in none of the five areas. Ordinary test: backlog.mg4284.tempo_line (gate 41, no. 317).
 
 ## Gate 4c review (2026-12-25)
 

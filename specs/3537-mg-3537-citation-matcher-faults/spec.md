@@ -119,7 +119,7 @@ the same inputs and compare.
 - **FR-006**: Verification MUST run offline with `python -I` on a scratch checkout of research/paper, with no network
   call, no spend, no use of a real key, and no repository write.
 - **FR-007**: MG-3537 is recorded only from a gate whose revision contains research/paper 10779d87b, 8f50caf6a and
-  9aa264845.
+  9aa264845. (Contained by content: on main they are ddff7ab72f, f107012380, afe8185ba0 and e6679ee2e8.)
 - **FR-008**: The items RP-735 leaves open (record each cached file's real format; compare the reference list with
   the register; check manuscript file:line statements by tool; licence and origin notes) are not citation-matcher
   faults and stay with research under RP-735; they are listed, not closed, here.

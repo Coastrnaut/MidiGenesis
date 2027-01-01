@@ -10,9 +10,9 @@
 
 - [x] CHK001 Are all three failures of the ledger (refused, not saved, not applied) named with what the person can then do? [Completeness, Spec §FR-002]
   - FR-002 names the three, with show and copy; scenarios 1.1 to 1.3.
-- [ ] CHK002 Is it defined for both connections who writes the file and when? [Completeness, Spec §FR-001]
+- [x] CHK002 Is it defined for both connections who writes the file and when? [Completeness, Spec §FR-001]
   - FR-001: before anything checks the reply, and what the panel says when it can't be written; FR-006 says where for each connection.
-- [ ] CHK003 Is every moment listed at which the only copy could be lost? [Completeness, Spec §FR-004]
+- [x] CHK003 Is every moment listed at which the only copy could be lost? [Completeness, Spec §FR-004]
   - FR-004: closing the window, closing the studio and the next send. Research D4: a window holds one song for its life, so there is no third moment; a crash is under Edge Cases.
 - [x] CHK004 Is it said what happens when deleting the file fails? [Gap]
   - Was missing. Added to FR-007.
@@ -28,7 +28,7 @@
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do the rules for the Claude API files and for the Claude Code files agree with MG-3588 FR-016? [Consistency, Spec §FR-006]
+- [x] CHK008 Do the rules for the Claude API files and for the Claude Code files agree with MG-3588 FR-016? [Consistency, Spec §FR-006]
   - FR-006 leaves the Claude Code files as MG-3588 defines them; the file of a Claude API reply is MG-5231's, as it came.
 - [x] CHK009 Is deleting consistent with the need to keep call records for the budget? [Consistency, Spec §FR-007]
   - FR-007: the call record stays; clarification 5.
@@ -44,7 +44,7 @@
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Are a failed call with text, a cancelled call and a deliberate discard told apart? [Coverage, Spec §Edge Cases]
+- [x] CHK013 Are a failed call with text, a cancelled call and a deliberate discard told apart? [Coverage, Spec §Edge Cases]
   - Edge Cases 1 to 3.
 - [x] CHK014 Is it defined what the next reply does to an earlier kept one? [Edge Case, Spec §Edge Cases]
   - Edge Cases 5 and FR-004.
@@ -53,7 +53,7 @@
 
 ## Dependencies and Assumptions
 
-- [ ] CHK016 Is the brief part of the same panel explicitly in or out? [Assumption, Spec §Assumptions]
+- [x] CHK016 Is the brief part of the same panel explicitly in or out? [Assumption, Spec §Assumptions]
   - Assumptions, first point: in, with MG-4260 for the how.
 - [x] CHK017 Is it stated how long saved replies stay? [Assumption, Spec §Assumptions]
   - Assumptions, last point: no end date, deleted by the person.

@@ -9,7 +9,7 @@ No new CLI command or MCP tool; one new output field (`reason_code`) on an exist
 
 ## Phase 1: Setup
 
-- [ ] T001 No RESUME.md: the commits and this list hold the state
+- [x] T001 No RESUME.md: the commits and this list hold the state
 
 ## Phase 2: Foundational
 

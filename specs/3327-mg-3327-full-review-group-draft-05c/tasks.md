@@ -24,12 +24,12 @@ whose plan text the fallback fixture copies (read only).
 
 ## Phase 1: Setup
 
-- [ ] T001 Bind `mg_ledger bind MG-3327` to this folder. Re-read include/midigenesis/orchestration/workbench.h:52-69,
+- [x] T001 Bind `mg_ledger bind MG-3327` to this folder. Re-read include/midigenesis/orchestration/workbench.h:52-69,
   src/mgl/compiler.cpp:729-760 and include/midigenesis/midi/song_open.h:45-51.
 
 ## Phase 2: Foundational
 
-- [ ] T002 Create include/midigenesis/orchestration/preview_outcomes.h:
+- [x] T002 Create include/midigenesis/orchestration/preview_outcomes.h:
   - `EngineRow {track, declared, swaps}`;
   - `PreviewInput {name, kind, std::optional<Composition> song, std::optional<Error> refusal, engines, file}`;
   - `PreviewRow`, `OutcomeSummary` and `OutcomeReport`, as in data-model.md. Labels are `reference`, `identical`, `changed`,
@@ -41,14 +41,14 @@ whose plan text the fallback fixture copies (read only).
 
 **Independent test**: the core check builds Compositions in memory and reads the labels.
 
-- [ ] T003 [US1] In src/orchestration/preview_outcomes.cpp, build per song what is heard: the sorted note keys (channel, start, length,
+- [x] T003 [US1] In src/orchestration/preview_outcomes.cpp, build per song what is heard: the sorted note keys (channel, start, length,
   pitch, velocity) with `Rational` quarter notes, without muted tracks and notes of velocity 0; the tempo without repeats; per
   channel with a heard note the program in force and the controllers; the system exclusive messages.
-- [ ] T004 [US1] Label in the order unavailable, silent, reference, identical, changed. Number the groups by distinct
+- [x] T004 [US1] Label in the order unavailable, silent, reference, identical, changed. Number the groups by distinct
   output in input order. Set `metadata_differs` (title, track names, sections, text and markers, key and time signature) and
   `changed_in` (`notes`, `tempo`, `programs`, `controllers`) against the reference. Build the summary counts,
   distinct_outputs and insufficient.
-- [ ] T005 [US1] Create tests/core_standalone/preview_outcomes_check.cpp and register it in tests/core/CMakeLists.txt with the
+- [x] T005 [US1] Create tests/core_standalone/preview_outcomes_check.cpp and register it in tests/core/CMakeLists.txt with the
   `mg_test_program(mg_core_tests preview_outcomes_check core_standalone/preview_outcomes_check.cpp)` pattern (lines 564-568),
   `target_link_libraries(... PRIVATE mg_core)`, `mg_apply_flags`, one test `backlog.mg3327.<case>` per case, and
   PASS_REGULAR_EXPRESSION "preview_outcomes_check: OK". Cases:
@@ -69,7 +69,7 @@ whose plan text the fallback fixture copies (read only).
 
 ## Phase 4: User Story 2 - silence and unchanged are not errors (P1)
 
-- [ ] T006 [US2] In preview_outcomes_check.cpp, add:
+- [x] T006 [US2] In preview_outcomes_check.cpp, add:
   - `ac02_silent` (CX007-0144): no notes gives `silent`; velocity-1 notes are not `silent`;
   - `ac03_intended_rest` (CX015-0123): a silent preview and a same-value preview give `silent` and `identical`. The command
     path (T008) exits 0 for them;
@@ -77,7 +77,7 @@ whose plan text the fallback fixture copies (read only).
 
 ## Phase 5: CLI, fallback visibility and polish
 
-- [ ] T007 Create src/cli/studio/studio_preview_outcomes.cpp with `addPreviewOutcomesCommand(r)` (declared in
+- [x] T007 Create src/cli/studio/studio_preview_outcomes.cpp with `addPreviewOutcomesCommand(r)` (declared in
   src/cli/studio/studio_core.h and called in `addBuiltinCommands`, src/cli/studio/studio_commands.cpp:208). Inputs:
   - `.mgl` or `.json` gives `loadPlan(text, seed)` with `current = nullptr`; on failure, the refusal is `planPathRefusal`.
     Each track's `engine` is the declared engine, and `LoadResult::engineSwaps` gives its swaps;
@@ -85,7 +85,7 @@ whose plan text the fallback fixture copies (read only).
   - anything else, fewer than 2 or more than 32 inputs gives exit 2 `studio.usage.input`.
 
   It writes nothing and exits 0 for any labels. Regenerate the command catalog, the CLI reference and the interface index.
-- [ ] T008 Create tests/cli/studio/preview/preview_outcomes_cli.cmake;
+- [x] T008 Create tests/cli/studio/preview/preview_outcomes_cli.cmake;
   the test makes its files itself (plans, and MIDI files through `studio smf write`). Register
   `cli.studio_preview_outcomes` in tests/cli/CMakeLists.txt beside cli.r6_studio_lab_commands (1081-1090). Cases:
   - the swapped engine (CX016-0012): one plan declares `ra_reversible_palindrome` for one bar, the other the engine that played
