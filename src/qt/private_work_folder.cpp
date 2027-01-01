@@ -78,7 +78,7 @@ QString makeFolder(const QString& parent, QString& problem) {
     QString made;
     DWORD error = 0;
     for (int i = 0; i < 16 && made.isEmpty(); ++i) {
-        const QString path = QDir(parent).filePath(kPrefix + QStringLiteral("%1").arg(QRandomGenerator::system()->generate64(), 16, 16, QLatin1Char('0')));
+        const QString path = QDir(parent).filePath(kPrefix + QStringLiteral("%1").arg(QRandomGenerator::securelySeeded().generate64(), 16, 16, QLatin1Char('0')));
         if (CreateDirectoryW(QDir::toNativeSeparators(path).toStdWString().c_str(), &sa)) {
             made = path;
         } else if ((error = GetLastError()) != ERROR_ALREADY_EXISTS) {

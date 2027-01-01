@@ -104,6 +104,7 @@ gui	timeline	9
 gui	workspace	31	
 gui	workspace_qt	3	
 mcp	ai	7	
+mcp	arrange	1	MG-2502: evaluate.diagnose with motif_check reads the theme check (arrange/motif_lane.h); no arrange -> mcp edge, so no cycle; reviewed at the candidate 40 pre-gate
 mcp	analysis	4	MG-3598: read-only chart analysis
 mcp	core	24	
 mcp	evolution	1	
