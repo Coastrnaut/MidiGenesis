@@ -53,7 +53,7 @@ data-model, contracts/retirement-view.md, quickstart)
 ## Phase 5: Polish
 
 - [x] T014 Regenerate the interface index for claude_connect.h and model_parameters.h (tests/resources/generated/reference/interfaces/interface-index.json) and run `governance.interface_index` (gate 4c review 2026-12-25: governance.interface_index passed in gate 4c, so the index matches the headers)
-- [ ] T015 Try R1-R8 by hand once each and revert; run the quickstart regex through the test token after the final `git merge main`
+- [x] T015 Try R1-R8 by hand once each and revert; run the quickstart regex through the test token after the final `git merge main`
 
 ## Dependencies
 
