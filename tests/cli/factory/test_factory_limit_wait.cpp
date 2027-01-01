@@ -159,7 +159,11 @@ MG_TEST_MAIN_ARGS(factory_limit_wait, int argc, char** argv) {
             // a new start sends the other song only; the refused one stays, and the closing message names no rerun for it
             usage(folder);
             const Out again = run(QStringList{"factory", "run"} + argsOf(armFile, folder) + QStringList{"--jobs", "1", "--fake-claude", fake}, "success.jsonl");
-            check(again.code == 3 && again.out.contains("1 cell was stopped by a usage limit and stays open") && !(again.out + again.err).contains("factory rerun"), what + again.all());
+            check(!(again.out + again.err).contains("factory rerun"), what + again.all());
+            // MG-3675 FR-004 (kept by FR-009): the send of cell 2 waits for its after-send usage reading; with it the next start ends the run.
+            usage(folder);
+            const Out last = run(QStringList{"factory", "run"} + argsOf(armFile, folder) + QStringList{"--jobs", "1", "--fake-claude", fake}, "success.jsonl");
+            check(last.code == 3 && last.out.contains("1 cell was stopped by a usage limit and stays open") && !(last.out + last.err).contains("factory rerun"), what + last.all());
             check(!QDir(folder + "/cells/001/attempt-2").exists() && QFile::exists(attempt(folder, 2) + "/record.json"), what + "only the song that was not sent goes on");
         }
 

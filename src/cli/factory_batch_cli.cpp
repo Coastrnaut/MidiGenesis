@@ -373,7 +373,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         ++i;
     }
     auto has = [&](const char* k) { return opt.count(k) > 0; };
-    if (has("--dry-run") && sub != "plan" && sub != "run" && sub != "interleave")  // MG-5008: ignored before, and the command acted
+    // MG-5008: ignored before, and the command acted. rerun keeps its practice run (MG-4409 FR-010, MG-5423 FR-009): it shows the plan and sends nothing.
+    if (has("--dry-run") && sub != "plan" && sub != "run" && sub != "interleave" && sub != "rerun")
         return refuse(err, "cli.usage", "factory " + sub + " has no practice run (--dry-run); nothing was changed");
     if (has("--auto-usage") && !usageReader)  // MG-3769 FR-010: the reader runs Claude Code, which this program never starts
         return refuse(err, "factory.route_unavailable",

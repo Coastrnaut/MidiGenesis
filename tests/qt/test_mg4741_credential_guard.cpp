@@ -74,8 +74,11 @@ private slots:
         QVERIFY(!r.ok());
         QCOMPARE(QString::fromStdString(r.error().code), QStringLiteral("cred.live_refused"));
         QCOMPARE(s.calls(), 0);
-        // A malformed key keeps its own code.
-        QCOMPARE(QString::fromStdString(s.store->write(target, QStringLiteral("short")).error().code), QStringLiteral("cred.too_short"));
+        // A malformed key keeps its own code. A server token has its own shape (MG-4613: 1 to 512 characters without spaces), so "short"
+        // is a good token there and a token with a space is the malformed one.
+        const bool token = target.startsWith(QLatin1String("MidiGenesis/compatible-token/"));
+        QCOMPARE(QString::fromStdString(s.store->write(target, token ? QStringLiteral("two words") : QStringLiteral("short")).error().code),
+                 token ? QStringLiteral("cred.token_invalid") : QStringLiteral("cred.too_short"));
         // What the callers see: no key.
         QCOMPARE(QString::fromStdString(readClaudeKey(*s.store, target).error().code), QStringLiteral("cred.none"));
         CredentialPolicy policy;

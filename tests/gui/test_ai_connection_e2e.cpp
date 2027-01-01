@@ -470,9 +470,11 @@ void TestAiConnectionE2e::claudeJourney() {
     call.role = "melody";
     call.payload = R"({"schema":"test"})";
     call.count = 1;
-    const auto connected = conn->peek(qt::ProviderEntryPoint::StudioComposeClaude);
-    call.providerProfile = connected.profileId.toStdString();
-    call.model = connected.model.toStdString();
+    {  // the route holds the window's provider chain: it must not outlive the window (it ended the test with an access violation)
+        const auto connected = conn->peek(qt::ProviderEntryPoint::StudioComposeClaude);
+        call.providerProfile = connected.profileId.toStdString();
+        call.model = connected.model.toStdString();
+    }
     auto rep = conn->contextReply(call);
     QCOMPARE(adapter->calls(), before + 1);  // one request through the chain (the MOCK refuses it)
     // MG-4048: the reply carries the failure and the real request count instead of an error; nothing was stored or resent.

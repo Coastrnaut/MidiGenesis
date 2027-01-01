@@ -23,6 +23,7 @@
 #include "../support/protected_folder.h"
 #include "../support/studio_accounts.h"
 #include "compose_record.h"
+#include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/workspace/private_present.h"
 
 using namespace mg;
@@ -132,6 +133,9 @@ ws::ReservationRequest oneRequest(const std::string& period, bool free) {
 // A window that has ended: one paid request with its end, and with `free` one free request without an end.
 void leavePaid(const QString& install, bool free) {
     QVERIFY(QDir().mkpath(QDir(install).filePath("compose-calls/running/0123456789ab")));
+    // That window checked the limits before its paid request left, as every studio does (MG-4650 FR-014, ruling 480): a settled request
+    // from before the first check counts nowhere, so without this moment the paid row would not count against the limit.
+    QVERIFY(qt::songCountFrom(QDir(install).filePath("settings.ini"), ai::ProviderKind::Claude).ok());
     auto store = ws::SqliteWorkspaceStore::open(recordOf(install).toStdString(), {});
     QVERIFY(store.ok());
     ws::ProviderBudgetLedger l(*store.value());

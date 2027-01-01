@@ -97,6 +97,10 @@ void oldestFirst(std::vector<ComposeRecord::Request>& all) {
     std::stable_sort(all.begin(), all.end(), [](const auto& a, const auto& b) { return a.asked < b.asked; });
 }
 
+// Two studios may make the same parent folder at the same moment (the first free and the first paid request, MG-4878): QDir::mkpath then
+// fails for one of them although the folder is there, or leaves its own folder unmade. Once more, with the parents in place.
+bool madeFolder(const QString& dir) { return QDir().mkpath(dir) || QFileInfo(dir).isDir() || QDir().mkpath(dir); }
+
 void removeSignOfLife(const QString& dir) {
     QFile::remove(QDir(dir).filePath(QStringLiteral("workspace.lock")));
     QDir().rmdir(dir);
@@ -148,7 +152,7 @@ ComposeRecord::Look ComposeRecord::look() const {
         // An older form: the first writing call brings it to the new one. Its rows can't be read yet, so it doesn't count as paid here: that
         // guess made the entry take an older record without periods for a missing one (olderRecordGoesOn). Once it has the new form, the
         // next look reads its rows and writes the sign where paid ones stand (ruling 596).
-        if (code == "ws.store.read_only") return {State::Usable, file_, false};
+        if (code == "ws.store.read_only") return {State::Usable, file_, false, true};
         if (code != "ws.store.not_workspace") return {stateOf(code, false), file_};
         // A file without tables, or the database of another program: only the first one opens for a check.
         auto check = openStore(true, true);
@@ -189,7 +193,7 @@ Status ComposeRecord::ready() const {
     // The store itself is never opened as a plain file (MG-4167).
     QTemporaryFile probe(QDir(folder_).filePath(QStringLiteral("probe-XXXXXX")));
     const QFileInfo file(file_);
-    if (!QDir().mkpath(folder_) || !probe.open() || (file.exists() && !file.isWritable())) return refusalOf({State::NotWritable, folder_});
+    if (!madeFolder(folder_) || !probe.open() || (file.exists() && !file.isWritable())) return refusalOf({State::NotWritable, folder_});
     return okStatus();
 }
 
@@ -330,7 +334,7 @@ std::optional<ComposeRecord::Request> ComposeRecord::lastLocal() const {
 std::optional<ComposeRecord::Look> ComposeRecord::holdSignOfLife() {
     if (signOfLife_) return std::nullopt;
     const QString dir = runningFolder(period_);
-    if (!QDir().mkpath(dir)) return Look{State::NotWritable, dir};
+    if (!madeFolder(dir)) return Look{State::NotWritable, dir};
     auto taken = takeLock(period_, kWaitMs);
     if (!taken.ok()) return Look{State::NotWritable, dir};
     if (!taken.value()) return Look{State::Busy, file_};
@@ -339,7 +343,7 @@ std::optional<ComposeRecord::Look> ComposeRecord::holdSignOfLife() {
 }
 
 std::optional<ComposeRecord::Look> ComposeRecord::takeRecordLock(Lock& lock) const {
-    if (!QDir().mkpath(folder_)) return Look{State::NotWritable, folder_};
+    if (!madeFolder(folder_)) return Look{State::NotWritable, folder_};
     auto taken = takeLock(std::nullopt, kWaitMs);
     if (!taken.ok()) return Look{State::NotWritable, folder_};
     if (!taken.value()) return Look{State::Busy, file_};
@@ -371,6 +375,8 @@ Result<ws::ProviderAttemptRecord> ComposeRecord::reserve(ws::ReservationRequest 
     if (now.state == State::FirstTime) {  // one studio begins it; another one may have done so while this one waited
         if (const auto no = takeRecordLock(begins)) return refuse(*no);
         now = look();
+    } else if (now.state != State::Usable || now.older) {  // maybe a record that another studio is making now: look again once it is made
+        if (!takeRecordLock(begins)) now = look();  // without the lock, the first look answers as before
     }
     if (now.state != State::Usable && now.state != State::FirstTime) return refuse(now);
     keepSign(now);
@@ -473,7 +479,7 @@ ComposeRecord::Requests ComposeRecord::unfinished() {
         const bool endedEarly = QFileInfo::exists(dir) && std::any_of(rows->begin(), rows->end(), isLocal);
         if (!endedEarly && std::none_of(rows->begin(), rows->end(), isOpen)) continue;
         // A studio that is running holds its lock. A lock that can't be tried counts as held.
-        if (!QDir().mkpath(dir)) continue;
+        if (!madeFolder(dir)) continue;
         auto ended = takeLock(p.sessionLabel, 0);
         if (!ended.ok() || !ended.value()) continue;
         rows = ledger.attempts(p.sessionLabel);  // again: that studio may have ended in order since

@@ -434,11 +434,15 @@ private slots:
             mock.install(w);
             ready(w, way);
             if (QTest::currentTestFailed()) return;
+            // The plan step asks Claude through the studio connection, which reads the key under its own name (ai_connection.cpp); the
+            // same invented key goes there too, in this test's memory store.
+            if (way == Way::Claude)
+                QVERIFY(o.credentialStore->write(QString::fromLatin1(qt::kClaudeCredentialTarget), "sk-ant-api03-" + QString(40, QLatin1Char('F'))).ok());
             AiSongFlowPanel* panel = planStep(w);
             QVERIFY(panel);
             const QString shown = costLine(panel);
             QCOMPARE(mock.sends.load(), 0);
-            QVERIFY(panel->triggerPrimary());
+            QVERIFY2(panel->triggerPrimary(), qPrintable(QString(wayName(way)) + ": " + panel->findChild<QLabel*>("aiSongStatus")->text()));
             w.studioShell()->aiSongFlow()->waitForIdle();
             QVERIFY(mock.sends.load() >= 1);
             QCOMPARE(first.size(), std::size_t(1));
