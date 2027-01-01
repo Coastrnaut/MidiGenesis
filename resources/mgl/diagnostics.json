@@ -1432,7 +1432,7 @@
       "rule": "motif checks",
       "severity": "error",
       "stage": "motif",
-      "template": "motif references nest deeper than 64 levels"
+      "template": "motif references nest deeper than 64 levels: phrase 'P63'"
     },
     {
       "code": "mgl.motif.too_long",
@@ -2089,6 +2089,15 @@
       "unreachable": "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it"
     },
     {
+      "code": "mgl.sem.brief_no_progression",
+      "hint": "never",
+      "rule": "semantic checks",
+      "severity": "note",
+      "stage": "semantic",
+      "template": "{x} not stated in the brief, so no chord was compared",
+      "unreachable": "raised by the brief chord comparison (MG-2269, `mgl validate --brief`), not by plan input alone; backlog.cap_0627.ac01_brief_progression_per_bar covers it"
+    },
+    {
       "code": "mgl.sem.brief_no_tempo",
       "hint": "never",
       "rule": "semantic checks",
@@ -2096,6 +2105,15 @@
       "stage": "semantic",
       "template": "the brief states no tempo, so TEMPO {x} is the plan's choice",
       "unreachable": "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it"
+    },
+    {
+      "code": "mgl.sem.brief_progression_bar",
+      "hint": "never",
+      "rule": "semantic checks",
+      "severity": "note",
+      "stage": "semantic",
+      "template": "bar {n}: the brief asks for {x} ({x}), the plan has {x}",
+      "unreachable": "raised by the brief chord comparison (MG-2269, `mgl validate --brief`), not by plan input alone; backlog.cap_0627.ac01_brief_progression_per_bar covers it"
     },
     {
       "code": "mgl.sem.brief_style_mismatch",
@@ -2717,6 +2735,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 284,
+  "count": 286,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }
