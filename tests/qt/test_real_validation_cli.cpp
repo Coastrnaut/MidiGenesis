@@ -975,10 +975,14 @@ void TestRealValidationCli::aRefusedAnswerIsNeverSentAgain() {
         QVERIFY2(attempted == sent.size(), result["window_outcomes"].dump().c_str());
         // 2. the restart, now with the right model, and once more over the lines of an older program
         QByteArray text = readAll(cp);
-        QVERIFY(!text.contains("\"before_sending\":true"));
+        // A request that the run's halt held back (real.halted) never left; only the lines of the requests that left are read.
+        for (const auto& l : readLines(cp))
+            if (l["event"].asString() == "failed" && sent.count(l["key"].asString()))
+                QVERIFY2(!l["before_sending"].asBool(true) && l["request_left"].asBool(), l.dump().c_str());
         if (!loop) QVERIFY(text.contains("\"before_sending\":false"));
         if (!loop) QVERIFY(text.contains("\"request_left\":true"));
-        text.replace("\"before_sending\":false", "\"before_sending\":true").replace("\"request_left\":true,", "").replace(",\"request_left\":true", "");
+        text.replace("\"before_sending\":false", "\"before_sending\":true").replace("\"request_left\":true,", "").replace(",\"request_left\":true", "")
+            .replace("\"request_left\":false,", "").replace(",\"request_left\":false", "");  // an older program wrote neither
         QVERIFY(!text.contains("request_left"));
         QFile f(older);
         QVERIFY(f.open(QIODevice::WriteOnly) && f.write(text) == text.size());
