@@ -337,12 +337,34 @@ Status LayeredRollEditor::checkStaysVisible(const NoteEdit& edit, const EditScop
     return okStatus();
 }
 
+bool LayeredRollEditor::dragMayGoOn(const Scene* before, const Scene& now, const Composition& song) const {
+    const RollGesture& g = view_->gesture();
+    if (g.pressedNote() == 0 || !before || !shownTime_) return false;  // a lasso and a note being drawn end as always
+    const EditScope scope = currentScope();
+    if (scope.token() != g.scope().token() || isolatedBars_ != shownBars_) return false;
+    const TimeMap& a = *shownTime_;
+    const TimeMap& b = song.timeMap;
+    const auto sameTempo = [](const TempoChange& x, const TempoChange& y) { return x.tick == y.tick && x.microsPerQuarter == y.microsPerQuarter; };
+    const auto sameMeter = [](const MeterChange& x, const MeterChange& y) {
+        return x.bar == y.bar && x.numerator == y.numerator && x.denominator == y.denominator;
+    };
+    if (a.ppq() != b.ppq() || !std::equal(a.tempos().begin(), a.tempos().end(), b.tempos().begin(), b.tempos().end(), sameTempo) ||
+        !std::equal(a.meters().begin(), a.meters().end(), b.meters().begin(), b.meters().end(), sameMeter))
+        return false;
+    return std::all_of(scope.tracks.begin(), scope.tracks.end(), [&](StableId id) {
+        const TrackItems* x = before->track(id);
+        const TrackItems* y = now.track(id);
+        return x && y && x->trackLocked == y->trackLocked && x->items == y->items;
+    });
+}
+
 void LayeredRollEditor::refresh() {
     const Composition& song = doc_->comp();
     shown_ = &song;
     (void)layers_.reconcile(song);  // keeps settings of known IDs; a duplicate-ID song leaves the model unchanged
     // MG-551 follow-up: tracks the edit did not touch are taken over from the shown scene (exact comparison).
     auto built = scene_ ? Scene::rebuild(song, *scene_) : Scene::build(song);
+    const std::shared_ptr<const Scene> before = scene_;
     if (built.ok()) scene_ = std::make_shared<const Scene>(std::move(built).take());
     preview_.reset();  // MG-417: a quantize preview never survives a song change (the view clears its overlay too)
     view_->refuseGestureForTrackChange(&song, layers_.active());  // MG-2161: a held drag never lands on another track
@@ -356,10 +378,13 @@ void LayeredRollEditor::refresh() {
             std::erase_if(t.notes, [&](const Note& n) { return !overlapsAny(ranges, n.start, n.start + n.duration); });
         if (auto b = Scene::build(part); b.ok()) shown = std::make_shared<const Scene>(std::move(b).take());
     }
-    view_->setScene(shown, &song.timeMap, shown == scene_ ? nullptr : scene_);
-    view_->setLayerModel(effectiveLayers());
-    view_->setDrawTrack(layers_.active());  // MG-420: notes are drawn into the active track
-    view_->setEditScope(currentScope());
+    const bool keepDrag = built.ok() && dragMayGoOn(before.get(), *scene_, song);  // MG-2432; everything else ends a drag (MG-421)
+    shownTime_ = song.timeMap;
+    shownBars_ = isolatedBars_;
+    view_->setScene(shown, &song.timeMap, shown == scene_ ? nullptr : scene_, keepDrag);
+    view_->setLayerModel(effectiveLayers(), keepDrag);
+    if (!keepDrag) view_->setDrawTrack(layers_.active());  // MG-420: notes are drawn into the active track
+    view_->setEditScope(currentScope(), keepDrag);
     view_->setScopeDescription(scopeDescription());
     view_->setIsolation(isolationText(song));
     // MG-1567: authorship from the song workspace's stored versions (read calls only); a detached song has none.
