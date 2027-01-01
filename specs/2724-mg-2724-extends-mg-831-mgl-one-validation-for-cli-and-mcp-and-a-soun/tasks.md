@@ -27,15 +27,14 @@ touched areas: `core\.r6_adherence.*`, `mcp\..*adherence.*`, `cli\.studio.*adher
 
 ## Phase 2: User Story 1 - pickup part (P1)
 
-- [ ] T003 [US1] In include/midigenesis/analysis/brief_adherence.h add `struct PickupTarget {std::string length; Tick ticks;}`
+- [ ] T003 [US1] In include/midigenesis/analysis/brief_adherence.h add `struct PickupTarget {std::string length; Rational quarters;}`
   and `std::optional<PickupTarget> pickup` to `InstrumentPlan`; in src/analysis/adherence/adherence_instrument.cpp
-  `instrumentPlanFromMgl` set it only when `doc.pickup` is set (length as the plan writes it, ticks =
-  `realised.timeMap.barToTick(1)`)
-- [ ] T004 [US1] In `adherenceInstrumentJson` add, only when `plan.pickup`, `out["pickup"]` after every existing part with
-  keys in this order: requested {length, ticks}, realised_ticks, downbeat_tick (`score.timeMap.barToTick(1)`),
-  first_note_tick (earliest note start over every track, drums included, or null), margin_ticks (downbeat - first note, or
-  null), sounds_before_downbeat ("true only when a first note exists and its tick is less than the downbeat tick"); never
-  push it to `failed`
+  `instrumentPlanFromMgl` set it only when `doc.pickup` is set (length as the plan writes it, quarters exact)
+- [ ] T004 [US1] In `adherenceInstrumentJson` add, only when `plan.pickup`, `out["pickup"]`: requested {length, ticks}, realised_ticks,
+  downbeat_tick (the end of the song's first bar when that is shorter than the second, else 0), first_note_tick (earliest note start over
+  every track, drums included, or null), margin_ticks (downbeat - first note, or null), sounds_before_downbeat ("true only when a first
+  note exists and its tick is less than the downbeat tick"). Every tick in the song's PPQ, null when a length gives no whole tick. Never
+  push it to `failed`; the schema name stays (FR-008)
 - [ ] T005 [US1] Cases in tests/core_standalone/adherence_pickup_check.cpp: sounding (PICKUP 1/4, upbeat theme, first note 0,
   downbeat 480, true), on_downbeat (song with the bar 0 note removed: 480, false), drum_pickup (only a drum hit in bar 0:
   true), no_notes (null, false), no_pickup (report bytes equal to the report built by the same code path with
@@ -64,3 +63,14 @@ T001-T002 first; US1 (T003-T005) and US2 (T006-T007) touch different files and c
 ## Implementation strategy
 
 US1 is the new behaviour and the MVP; US2 adds assertions only.
+
+### Added on 2026-12-31, before the build
+
+- [ ] T010 [US1] Cases `no_pickup_bar` (a song that starts with a full bar and a note at tick 0: downbeat 0, margin 0, false) and `other_ppq`
+  (a song at PPQ 96: 96 ticks for 1/4), `one_bar`, `shorter_bar` and `longer_bar` (the change of metre at bar 1), and the schema name
+  (FR-008) in tests/core_standalone/adherence_pickup_check.cpp, and the part through the real command
+  (`studio adherence --plan --score --json`) in tests/cli/studio/adherence/r6_studio_adherence.cmake. Wrong programs: the downbeat always
+  at the second bar; the plan's ticks written beside the song's.
+- [ ] T011 `pickup` in the output schema of `studio adherence` (src/cli/studio/studio_adherence.cpp); renew
+  tests/resources/generated/reference/cli/command-catalog.md and cli-reference.md with the branch's other lists.
+- Planted fault F7: the downbeat taken as the second bar's start in every song → `no_pickup_bar` fails.

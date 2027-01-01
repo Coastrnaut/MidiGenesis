@@ -16,7 +16,8 @@
     "arrangement_beats": 8.0,
     "imported_beats": 6.0,
     "pedal_sustained_beats": 0.0,
-    "repaired_beats": 1.0
+    "repaired_beats": 1.0,
+    "text": "the imported length runs to where the import closed the note; it is not the length of the song"
    },
    "evidence": "notes",
    "location": {

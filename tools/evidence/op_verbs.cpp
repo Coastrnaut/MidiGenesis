@@ -336,6 +336,7 @@ Request studioRequest(const mg::Json& catalog, std::vector<std::string> rest, co
         rest.erase(rest.begin());
     }
     auto [entry, extraWords] = findCommand(catalog, words);
+    const mg::Json declared = entry["params_schema"].isObject() ? entry["params_schema"]["properties"] : mg::Json::object();
     Params params;
     std::size_t i = 0;
     while (i < rest.size()) {
@@ -350,7 +351,7 @@ Request studioRequest(const mg::Json& catalog, std::vector<std::string> rest, co
             if (!given || !given->isObject())
                 throw OpError("validation", "op.validation.params", "field params: expects a JSON object");
             for (const auto& [k, v] : std::get<run::OObject>(given->v)) setParam(params, k, run::toJson(v));
-        } else if (!isHostOption(name) && name != "json") {
+        } else if (declared.contains(name) || (!isHostOption(name) && name != "json")) {  // preview outcomes declares its own --input
             setParam(params, name, value);
         }
         i += flag ? 1 : 2;

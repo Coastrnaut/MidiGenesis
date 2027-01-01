@@ -1721,7 +1721,7 @@ if(TARGET midigenesis_ws)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-2994: `studio theory check --report` (named, versioned, located findings; one line per rule; planted reports).
-    foreach(_mg2994 "ac01_report_named_located;report;theory_report: OK report" "ac01_planted;planted;theory_report: OK planted \\(4 rejected\\)")
+    foreach(_mg2994 "ac01_report_named_located;report;theory_report: OK report" "ac01_planted;planted;theory_report: OK planted \\(6 rejected\\)")
         list(GET _mg2994 0 _mg2994_name)
         list(GET _mg2994 1 _mg2994_mode)
         list(GET _mg2994 2 _mg2994_pass)
@@ -1733,6 +1733,13 @@ if(TARGET midigenesis_ws)
         set_tests_properties(backlog.mg_2994.${_mg2994_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg2994_pass}" TIMEOUT 300 RUN_SERIAL TRUE
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-2710: the cadence options of theory check (--cadence-definitions, --preprocessing, --voice-separation, --audition).
+    add_test(NAME backlog.r8_437.ac01
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DRUNNER=$<TARGET_FILE:mg_core_tests>"
+                "-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "-DPLAYED=${MG_FIXTURE_DIR}/r6/main/songs/main-06.mgl"
+                "-DGOLDENS=${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/goldens" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2710" -P "${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/theory_mg2710_cli.cmake")
+    set_tests_properties(backlog.r8_437.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "theory_mg2710_cli: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2700: the details view, and one good and one refused call per theory command. MG-2696: the key of bars and sections.
     foreach(_mg2700 details commands key_phrase)
         add_test(NAME cli.studio_theory_${_mg2700}
@@ -2142,6 +2149,17 @@ target_link_libraries(validity_budget_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(validity_budget_check)
 add_test(NAME backlog.mg3066.ac01_max_seconds_incomplete COMMAND mg_core_tests validity_budget_check)
 set_tests_properties(backlog.mg3066.ac01_max_seconds_incomplete PROPERTIES PASS_REGULAR_EXPRESSION "validity_budget_check: OK" TIMEOUT 600)
+# MG-2998 backlog.mg_2998.fr004_take_back: `studio metrics batch --coverage` when a save fails after both places were found free: a new
+# report is taken back with the table, and an older pair is told apart. Qt-free, in process.
+mg_test_program(mg_core_tests coverage_take_back_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/metrics_batch/coverage_take_back_check.cpp)
+target_link_libraries(coverage_take_back_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(coverage_take_back_check)
+add_test(NAME backlog.mg_2998.fr004_take_back COMMAND mg_core_tests coverage_take_back_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/reference.mid"
+    "${CMAKE_CURRENT_BINARY_DIR}/mg2998_take_back")
+set_tests_properties(backlog.mg_2998.fr004_take_back PROPERTIES PASS_REGULAR_EXPRESSION "coverage_take_back_check: OK" TIMEOUT 300)
+add_test(NAME backlog.mg_2998.fr004_one_file COMMAND mg_core_tests coverage_take_back_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/reference.mid"
+    "${CMAKE_CURRENT_BINARY_DIR}/mg2998_one_file" one_file)
+set_tests_properties(backlog.mg_2998.fr004_one_file PROPERTIES PASS_REGULAR_EXPRESSION "coverage_take_back_check: OK one_file" TIMEOUT 300)
 # MG-3572 FR-012, MG-3574 FR-010 cli.studio_chart_paths: the sealed-folder refusals (exit 7, before any file is read) and the kept
 # --out file of studio chart parity, manifest and corpus. Qt-free, in process; made-up files in a work folder of its own.
 mg_test_program(mg_core_tests chart_paths_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/chart/chart_paths_check.cpp)
@@ -3627,3 +3645,33 @@ set_tests_properties(cli.mg4907_replies PROPERTIES TIMEOUT 120)
 add_test(NAME cli.adherence.theme_return COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/adherence_theme_return" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/adherence_theme_return.cmake")
 set_tests_properties(cli.adherence.theme_return PROPERTIES TIMEOUT 120)
+
+# MG-3327: `studio preview outcomes` on plans and MIDI files made by the test: the labels with their reasons, the engine that
+# played, too few previews, usage; both studio programs, offline.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_preview_outcomes
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_preview_outcomes" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/preview/preview_outcomes_cli.cmake")
+    set_tests_properties(cli.studio_preview_outcomes PROPERTIES PASS_REGULAR_EXPRESSION "preview_outcomes_cli: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-3331: `studio plan response` on a plan made by the test: the change and, apart from it, the override; an unavailable value,
+# the usage refusals, and a stored song that keeps its newest version; offline.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_plan_response
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_plan_response" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/plan/plan_response_cli.cmake")
+    set_tests_properties(cli.studio_plan_response PROPERTIES PASS_REGULAR_EXPRESSION "studio_plan_response: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-3362: `studio lab sweep` on a small design: the exit code follows the verdict, the same bytes twice, --out never replaces a
+# file, usage; both studio programs, offline.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_lab_sweep
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_lab_sweep" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/lab/control_sweep_cli.cmake")
+    set_tests_properties(cli.studio_lab_sweep PROPERTIES PASS_REGULAR_EXPRESSION "studio_lab_sweep: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

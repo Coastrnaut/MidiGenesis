@@ -46,16 +46,18 @@ II offline/deterministic PASS; III modular (new function in `arrange`, tool opti
 
 - Entries: stored motifs in `Composition::motifs` order, then unknown ids from note tags sorted; status from the lane:
   occurrences > 0 -> checked (count, known count, unknown counts by `unknownReasonText`), stored with none ->
-  skipped "no tagged notes", not stored -> skipped "motif not stored".
+  skipped "no tagged notes", not stored -> skipped "motif not stored", a later definition with an id that an earlier one has -> skipped
+  "an earlier theme has this id".
 - Derived: for motif j, the first i < j with `relateToMotif(motifs[i], steps(j), durations(j), scaleSize).known`;
-  label from `MotifRelation::label()`; further matches under `alsoMatches`.
+  label from `MotifRelation::label()`; further matches under `alsoMatches`. A theme shorter than its source needs three notes, one as long as
+  its source two (changed 2026-12-31).
 - Diagnose: the motif block is computed on the same shown revision as the metric localization; lines clipped with
   the tool's `clip`.
 
 ## Planted fault
 
-`MG2502_PLANT=ac01` swaps the theme check for an MG-440-only listing (lane entries with occurrences only, no skip
-reason, no derived flag) -> ac01 fails.
+Changed 2026-12-31: patches of the product outside the repository (P1 to P3 in tasks.md, T010), no switch in the test. P1 leaves skipped
+themes out, as MG-440 does -> ac01 fails.
 
 ## Splits
 

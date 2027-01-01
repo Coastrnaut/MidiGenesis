@@ -208,6 +208,7 @@ src/generators/textures/rhythm_guide.cpp	1	total	guide onsets are map keys, and 
 src/generators/textures/rhythm_guide.cpp	1	values	whole numbers	std::sort(kicks.begin(), kicks.end());
 src/generators/textures/rhythm_guide.cpp	1	values	whole numbers	std::sort(onsets.begin(), onsets.end());
 src/generators/textures/rhythm_guide.cpp	1	values	whole numbers	std::sort(sorted.begin(), sorted.end());
+src/generators/textures/rhythm_guide.cpp	1	values	numbers	std::sort(sortedMs.begin(), sortedMs.end());
 src/generators/textures/rhythm_guide.cpp	1	values	whole numbers	std::sort(v.begin(), v.end());
 src/generators/tonal_motion.cpp	1	values	whole numbers	bool sameSet(std::vector<int> a, std::vector<int> b) { std::sort(a.begin(), a.end()); std::sort(b.begin(), b.end()); return a == b; }
 src/generators/voice_leading.cpp	1	values	pairs compared by both members	std::sort(ranked.begin(), ranked.end());

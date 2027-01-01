@@ -28,7 +28,7 @@ II PASS (deterministic); V PASS (planted faults); offline, read-only PASS; no me
 ## Design
 
 - `HookPlace` gains `std::string recall; std::vector<std::string> changes; bool reference = false;` (empty by default, so every other reader is unchanged).
-- `recallOf(const Composition& c, const Line& ref, const Line& line, std::size_t at)` (file-local): `speed` = the factor among 1:1, 1:2, 2:1 (the `rhythmFits` speeds) whose scaled reference gaps are closest; changes in fixed order: `transposed` (with `semitones` != 0), `moved_in_scale` (no constant shift), `half_speed` (gaps x2), `double_speed` (gaps /2), `timing_shifted` (some gap differs from the scaled reference gap, within tolerance or as an allowed rest), `durations_changed` (some duration differs from the scaled reference duration). No change = `exact`.
+- `recallOf(const Composition& c, const Line& ref, const Line& line, std::size_t at)` (file-local): `speed` = the factor among same, half, double, quarter and four times (changed 2026-12-31) with the smallest sum of the absolute differences from the scaled reference gaps, the first in this order on a tie; changes in fixed order: `transposed` (with `semitones` != 0), `moved_in_scale` (no constant shift), `quarter_speed` (gaps x4), `half_speed` (gaps x2), `double_speed` (gaps /2), `four_times_speed` (gaps /4), `timing_shifted` (any gap that differs from the scaled reference gap: a moved onset or an added rest), `durations_changed` (some duration differs from the scaled reference duration). "Differs" means by a tick or more; place and reference are compared after multiplying out the speed, so nothing is rounded. No change = `exact`.
 - Set at lines 223 and 398 right after `semitones`; the reference place gets `reference = true` and `exact`.
 - `Json hookRecurrenceJson(const Composition&, const HookRecurrenceReport&, bool recall)`; the two-argument form calls it with false. With true, `placesJson` adds `recall`, `changes`, `reference`, and each theme, `declared_hook` and figure adds `recall_counts` {exact, transformed}.
 - `validateRecallLabels(const Composition&, const Json& report)` (declared in the header, used by the planted test): recomputes labels and counts from `note_ids` and refuses any difference with `recurrence.recall_mismatch`.
@@ -54,3 +54,8 @@ II PASS (deterministic); V PASS (planted faults); offline, read-only PASS; no me
 ## Complexity Tracking
 
 None.
+
+## Change of 2026-12-31
+
+`recallChanges` compares with five speeds instead of the three of `rhythmFits`, because the label compares two places with each other,
+not a place with the recorded theme. `rhythmFits` and so the places stay as they are.

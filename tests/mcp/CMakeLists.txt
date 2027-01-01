@@ -180,6 +180,39 @@ if(TARGET midigenesis_ws_mcp AND MG_QT_BIN_DIR)
         ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${MG_QT_BIN_DIR}")
 endif()
 
+# MG-2721: one person's session through the seven RP-178 fixes (MG-828..MG-834), and the same with each fix taken out. Needs the
+# workspace programs, so the Qt-free build has neither test.
+if(TARGET midigenesis_ws_mcp AND TARGET midigenesis_ws)
+    mg_test_program(mg_core_tests rp178_journey_check "${PROJECT_SOURCE_DIR}/tests/r6/rp178_journey/rp178_journey_check.cpp")
+    target_link_libraries(rp178_journey_check PRIVATE mg_core)
+    mg_apply_flags(rp178_journey_check)
+    add_test(NAME backlog.r8_448.ac01 COMMAND mg_core_tests rp178_journey_check $<TARGET_FILE:midigenesis_ws_mcp> $<TARGET_FILE:midigenesis_ws>
+             $<TARGET_FILE:midigenesis> "${PROJECT_SOURCE_DIR}/tests/r6/mgl_parity/corpus" "${CMAKE_CURRENT_BINARY_DIR}/r8_448")
+    set_tests_properties(backlog.r8_448.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "rp178_journey_check: OK" TIMEOUT 300)
+    add_test(NAME backlog.r8_448.ac01_plants COMMAND ${CMAKE_COMMAND} -DTESTS=$<TARGET_FILE:mg_core_tests> -DWS_MCP=$<TARGET_FILE:midigenesis_ws_mcp>
+             -DWS=$<TARGET_FILE:midigenesis_ws> -DCLI=$<TARGET_FILE:midigenesis> "-DCORPUS=${PROJECT_SOURCE_DIR}/tests/r6/mgl_parity/corpus"
+             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_448_plants" -P "${PROJECT_SOURCE_DIR}/tests/r6/rp178_journey/plants.cmake")
+    set_tests_properties(backlog.r8_448.ac01_plants PROPERTIES TIMEOUT 600)
+    if(MG_QT_BIN_DIR)
+        set_tests_properties(backlog.r8_448.ac01 backlog.r8_448.ac01_plants PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
+            ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${MG_QT_BIN_DIR}")
+    endif()
+endif()
+
+# MG-2724: the words of the hints for an unknown engine and for a missing or other header, from the real command and the real MCP host.
+mg_test_program(mg_core_tests mgl_hint_text_check "${PROJECT_SOURCE_DIR}/tests/r6/mgl_parity/hint_text_check.cpp")
+target_link_libraries(mgl_hint_text_check PRIVATE mg_core)
+mg_apply_flags(mgl_hint_text_check)
+foreach(_mg2724 ac03:engine ac04:header)
+    string(REPLACE ":" ";" _mg2724 "${_mg2724}")
+    list(GET _mg2724 0 _mg2724_ac)
+    list(GET _mg2724 1 _mg2724_mode)
+    add_test(NAME backlog.r8_451.${_mg2724_ac} COMMAND mg_core_tests mgl_hint_text_check ${_mg2724_mode} $<TARGET_FILE:midigenesis>
+             $<TARGET_FILE:midigenesis_mcp> "${CMAKE_CURRENT_BINARY_DIR}/mgl_hint_text_${_mg2724_mode}")
+    set_tests_properties(backlog.r8_451.${_mg2724_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mgl_hint_text_check: OK ${_mg2724_mode}" TIMEOUT 300)
+endforeach()
+
 # MG-3591 (FR-006, SC-004): every MCP tool with a track (lane) field takes "id:<n>"; plan tools refuse a shared name or
 # the id of a shared-name track (lane.ambiguous) and an unknown id (lane.unknown); export.midi returns the channel plan.
 mg_test_program(mg_core_tests lane_id_fields_check mcp/lane_id_fields_check.cpp)

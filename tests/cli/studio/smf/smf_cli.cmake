@@ -11,6 +11,10 @@
 #               output; D3 failure exits 2, 3, 5; D4 a repeat run is byte-identical and no output holds an absolute path.
 #               L1 (MG-3335) diff --what layers: a file against itself and against a copy with another file time is
 #               identical with equal bytes and no file time in the reply; the usage refusals name layers.
+#               L3 (MG-3335, ruling 453) one order_unknown answer with its place, through the program.
+#               L2 (MG-3335 FR-006, SC-003) the replies of --what events, notes, maps and notes --events on two pairs of
+#               different fixtures have the sha256 of the replies written by the build before MG-3335 (c3c9a59fe9, line ends
+#               as LF); --what layers with an unreadable file fails as the other values do and gives no layer report.
 #   MODE write: W1 write --from (a dump) has smf.write's sha256; W2 --like rebuild has the e64 sha256; W3 voices and
 #               control layouts have validity.smf_bytes and e59 write_smf sha256; W4 exits 2, 3, 5, 7; dry run writes
 #               nothing; repeat byte-identical.
@@ -185,6 +189,40 @@ if(MODE STREQUAL "smf")
         if(NOT _rc EQUAL 0 OR NOT _lo STREQUAL "identical" OR NOT _bi STREQUAL "ON" OR _o MATCHES "\"(mtime|modified|file_time)\"")
             fail("L1 ac06_file_time: exit ${_rc}, layer_outcome ${_lo}, bytes_identical ${_bi}")
         endif()
+        # The answer that calls two files identical names in itself what it did not compare (MG-3335 FR-005).
+        get(_nc "${_o}" layers not_compared)
+        foreach(_code note_off_order release_velocity end_of_track time_signature_clocks unmatched_note_off)
+            if(NOT _nc MATCHES "\"${_code}\"")
+                fail("L1 ${_hn} identical without naming ${_code} as not compared: ${_nc}")
+            endif()
+        endforeach()
+        # L3 (MG-3335, ruling 453) two tracks share a channel and a tick, and their order can be heard: the copy in one track is
+        # order_unknown with its place, never identical; the file against itself is identical.
+        execute_process(COMMAND "${RUNNER}" smf_layers_check files "${WORK}" OUTPUT_VARIABLE _so RESULT_VARIABLE _sr)
+        if(NOT _sr EQUAL 0)
+            fail("L3 the two files could not be made: ${_so}")
+        endif()
+        foreach(_case "one-track;order_unknown;different;1" "two-tracks;identical;identical;0")
+            list(GET _case 0 _b)
+            list(GET _case 1 _want)
+            list(GET _case 2 _want_out)
+            list(GET _case 3 _want_n)
+            run(_rc _o "${_h}" studio smf diff --a "${WORK}/two-tracks.mid" --b "${WORK}/${_b}.mid" --what layers)
+            get(_lo "${_o}" layers layer_outcome)
+            get(_out "${_o}" outcome)
+            string(JSON _n ERROR_VARIABLE _e LENGTH "${_o}" result layers order_unknown)
+            if(NOT _rc EQUAL 0 OR NOT "${_lo};${_out};${_n}" STREQUAL "${_want};${_want_out};${_want_n}")
+                fail("L3 ${_hn} two tracks against ${_b}: exit ${_rc}, '${_lo};${_out};${_n}', want '${_want};${_want_out};${_want_n}'")
+            endif()
+            if(_want_n EQUAL 1)
+                get(_ch "${_o}" layers order_unknown 0 channel)
+                get(_bar "${_o}" layers order_unknown 0 bar)
+                get(_beat "${_o}" layers order_unknown 0 beat)
+                if(NOT "${_ch} ${_bar} ${_beat}" STREQUAL "0 1 1")
+                    fail("L3 ${_hn} the unknown place is channel, bar and beat '${_ch} ${_bar} ${_beat}', want '0 1 1'")
+                endif()
+            endif()
+        endforeach()
         run(_rc _o "${_h}" studio smf diff --a "${FIX}/reference.mid" --b "${FIX}/reference.mid" --what bogus)
         # The parameter check refuses the value before the command runs (exit 2) and points to --help, whose choice
         # list for what names layers.
@@ -217,6 +255,39 @@ if(MODE STREQUAL "smf")
         if(NOT _rc EQUAL 3)
             fail("smf risks ${_hn} without a file: exit ${_rc}, want 3")
         endif()
+        foreach(_pin "reference;layered;events;adc20698d59d34bf6c0a39685d43ae4bea1c02955cfd3e44053ea057d9627a38"
+                     "reference;layered;notes;9947ce26e0f596a909f4e0cb38106d8c2f0981d003ad210c8b1337d32996316f"
+                     "reference;layered;maps;13ccb796ca561486799b153388aba6dc3b65ceb23ef1d463a23809fd370d9093"
+                     "reference;layered;notes_events;69b2f7617061478829d5ddc55e05cb9c5ee6a28a33012665c6d1e2701c282898"
+                     "mixed_meter;pickup_compound;events;0666d17c9ab23ee5d1931072687f3a06391f218be7d934ee0716bb8b06dd4205"
+                     "mixed_meter;pickup_compound;notes;df028d93a8d727dfe8f856535351548e4ba2ddff6c0a6ea0700be110bc37749a"
+                     "mixed_meter;pickup_compound;maps;3cea9e6aebff8aacabd9a424e67566fa0d5229e5a8cc7807ca84ae98a9f79adb"
+                     "mixed_meter;pickup_compound;notes_events;ce1c110665a8b4a19722e2ad6a0d2c8a4415f26b9b85dd77d9727427b1f5be05")
+            list(GET _pin 0 _a)
+            list(GET _pin 1 _b)
+            list(GET _pin 2 _what)
+            list(GET _pin 3 _want)
+            set(_opts --what ${_what})
+            if(_what STREQUAL "notes_events")
+                set(_opts --what notes --events)
+            endif()
+            run(_rc _o "${_h}" studio smf diff --a "${FIX}/${_a}.mid" --b "${FIX}/${_b}.mid" ${_opts})
+            string(REPLACE "\r" "" _o "${_o}")
+            string(SHA256 _got "${_o}")
+            if(NOT _rc EQUAL 0 OR NOT _got STREQUAL _want)
+                fail("L2 ${_hn} ${_a} against ${_b} ${_opts}: exit ${_rc}, reply sha256 ${_got}, the build before MG-3335 wrote ${_want}")
+            endif()
+        endforeach()
+        foreach(_pin "${WORK}/missing.mid;3" "${REPO}/tests/fixtures/mgl/compile/reference.mgl;5")
+            list(GET _pin 0 _b)
+            list(GET _pin 1 _want)
+            foreach(_what notes layers)
+                run(_rc _o "${_h}" studio smf diff --a "${FIX}/reference.mid" --b "${_b}" --what ${_what})
+                if(NOT _rc EQUAL _want OR _o MATCHES "layer_outcome")
+                    fail("L2 ${_hn} --what ${_what} with an unreadable file: exit ${_rc}, want ${_want} and no layer report")
+                endif()
+            endforeach()
+        endforeach()
     endforeach()
 elseif(MODE STREQUAL "write")
     file(READ "${REPO}/tests/fixtures/r7/smf/expected/core_oracle.json" _oracle)

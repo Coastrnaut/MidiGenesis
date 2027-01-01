@@ -8,6 +8,7 @@
 // MG-3047 (recall labels, opt-in):
 //   recall          six places of a theme: exact (reference), exact, transposed +7, half speed, transposed +7 and double
 //                   speed, timing shifted; counts exact 2, transformed 4; moved along the scale; default output unchanged;
+//                   four times and a quarter of the speed of the first place;
 //                   a hook marked on a later place: the marked place is the reference, not the earliest
 //   recall_planted  the label check rejects four planted reports
 // Qt-free, offline. Prints "hook_recurrence_check <case>: OK".
@@ -348,6 +349,55 @@ int recallLabels() {
     CHECK(plain == hookRecurrenceJson(c, report, false).dump());
     CHECK(plain.find("recall") == std::string::npos && plain.find("\"reference\"") == std::string::npos);
     CHECK(withoutRecall(j).dump() == plain);
+
+    // Recorded in eighths, first played in quarters and later in sixteenths: against the first place four times as fast, and that is
+    // the one change. The other way round it is a quarter of the speed. With only half and double speed both came out as a wrong
+    // speed with a shifted timing.
+    for (const bool slowFirst : {true, false}) {
+        Composition far = emptySong();
+        recordTheme(far, "THEME", {0, 2, 1, 4, 3});
+        play(far, 0, 0, kTheme, {}, slowFirst ? kQuarter : kEighth / 2);
+        play(far, 0, 8, kTheme, {}, slowFirst ? kEighth / 2 : kQuarter);
+        const Json f = hookRecurrenceJson(far, hookRecurrence(far), true);
+        const Json& fp = f["themes"].asArray().at(0)["places"];
+        CHECK(fp.size() == 2 && fp.asArray()[0]["reference"].asBool() && fp.asArray()[1]["recall"].asString() == "transformed");
+        CHECK(changesOf(fp.asArray()[1]) == V{slowFirst ? "four_times_speed" : "quarter_speed"});
+        CHECK(validateRecallLabels(far, f).ok());
+    }
+
+    // Gaps of 481 ticks can't be halved or quartered in whole ticks. A return played as evenly as ticks allow, with gaps of 240 and 241
+    // (or 120 and 121), is at double (or four times the) speed and nothing else. A gap more than a tick away is shifted all the same.
+    for (const Tick times : {Tick{2}, Tick{4}}) {
+        for (const bool late : {false, true}) {
+            Composition odd = emptySong();
+            recordTheme(odd, "THEME", {0, 2, 1, 4, 3});
+            play(odd, 0, 0, kTheme, {}, kQuarter + 1);
+            play(odd, 0, 8, kTheme, {}, kQuarter / times);
+            auto& notes = odd.tracks[0].notes;
+            for (std::size_t i = 0; i < kTheme.size(); ++i)
+                notes[kTheme.size() + i].start = 8 * kBar + (static_cast<Tick>(i) * (kQuarter + 1) + times - 1) / times;
+            if (late) notes.back().start += 2;
+            const Json o = hookRecurrenceJson(odd, hookRecurrence(odd), true);
+            const Json& op = o["themes"].asArray().at(0)["places"];
+            V expected = {times == 2 ? "double_speed" : "four_times_speed"};
+            if (late) expected.push_back("timing_shifted");
+            CHECK(op.size() == 2 && changesOf(op.asArray()[1]) == expected);
+            CHECK(validateRecallLabels(odd, o).ok());
+        }
+    }
+
+    // A rest added inside a return shifts its timing and nothing else. In bar 5 one rest; in bar 9 a rest after the second and the
+    // fourth note, so that the same speed and half speed fit equally well: the same speed counts.
+    Composition rests = emptySong();
+    recordTheme(rests, "THEME", {0, 2, 1, 4, 3});
+    for (const int bar : {0, 4, 8}) play(rests, 0, bar, kTheme);
+    auto& rested = rests.tracks[0].notes;
+    for (const std::size_t i : {8, 9, 12, 13, 14, 14}) rested[i].start += kEighth;
+    const Json q = hookRecurrenceJson(rests, hookRecurrence(rests), true);
+    const Json& qp = q["themes"].asArray().at(0)["places"];
+    CHECK(qp.size() == 3 && qp.asArray()[0]["reference"].asBool());
+    for (const std::size_t i : {1, 2}) CHECK(qp.asArray()[i]["recall"].asString() == "transformed" && changesOf(qp.asArray()[i]) == V{"timing_shifted"});
+    CHECK(validateRecallLabels(rests, q).ok());
 
     // Moved along the scale (from E): the change has no number.
     Composition scale = emptySong();

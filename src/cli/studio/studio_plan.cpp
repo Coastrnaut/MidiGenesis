@@ -8,6 +8,7 @@
 // --base-revision. `plan diff` previews the same compile without writing. Contract:
 // specs/686-mg-686-plan-edit-and-mgl-apply-commands/contracts/studio-plan.md. Qt-free, offline.
 #include <algorithm>
+#include <charconv>
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -25,6 +26,7 @@
 #include "midigenesis/mgl/exit_codes.h"
 #include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/lint.h"
+#include "midigenesis/mgl/plan_response.h"
 #include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/content_hash.h"
@@ -389,6 +391,44 @@ Result<Json> cmdPlanDiff(Invocation& inv) {
     return out;
 }
 
+// MG-3331: one control of the plan at two values, at one seed. Each song is made as `plan diff` makes it.
+Result<Json> cmdPlanResponse(Invocation& inv) {
+    mgl::ResponseInput in;
+    const std::string name = inv.params["param"].asString();
+    const auto param = mgl::rewrite::planParamFromName(name);
+    if (!param) return Result<Json>::fail("studio.usage.param", "--param must be density, energy, tension, velocity or swing");
+    in.param = *param;
+    for (const auto& [option, value] : {std::pair<const char*, double*>{"from", &in.from}, {"to", &in.to}}) {
+        const std::string t = inv.params[option].asString();
+        const auto [end, error] = std::from_chars(t.data(), t.data() + t.size(), *value);
+        if (error != std::errc() || end != t.data() + t.size())
+            return Result<Json>::fail("studio.usage.value", std::string("--") + option + " must be a number, not '" + t + "'");
+    }
+    if (inv.params["section"].isString()) in.section = inv.params["section"].asString();
+    in.probe = inv.params["probe"].asBool(false);
+    in.seed = seedOf(inv);
+    auto c = checkedPlan(inv);
+    if (!c.ok()) return Result<Json>(c.error());
+    in.text = c->file.text;
+    auto head = inv.service.snapshot(inv.branch());
+    if (!head.ok()) return Result<Json>(head.error());
+    const Composition& song = head->envelope.score;
+    const auto load = [&](const std::string& text, std::uint64_t seed) -> Result<mgl::ResponseSong> {
+        auto r = orch::wb::loadPlan(text, seed, &song, guardOf(inv, song));
+        if (!r.ok()) return orch::wb::planPathRefusal(r);
+        return mgl::ResponseSong{std::move(*r.composition), std::move(r.engineSwaps)};
+    };
+    auto report = mgl::controlResponse(in, load, mgl::registeredEngineParam);
+    if (!report.ok()) {
+        const std::string code = report.error().code, own = "mgl.response.";
+        return Result<Json>::fail(code.rfind(own, 0) == 0 ? "studio.usage." + code.substr(own.size()) : "studio.validation." + code, report.error().message);
+    }
+    Json out = mgl::toJson(report.value());
+    out["file"] = c->file.name;
+    out["sha256"] = c->file.sha256;
+    return out;
+}
+
 Result<Json> cmdPlanApply(Invocation& inv) {
     auto c = checkedPlan(inv);
     if (!c.ok()) return Result<Json>(c.error());
@@ -552,6 +592,29 @@ void addPlanCommands(Registry& r) {
              {{{"studio", "plan", "diff", "--mgl", "{song}", "--input", "{song}", "--json"}, 5,
                "a plan with a lint error is refused before any compile (exit 5); a clean plan prints the change by track and section"}},
              "optional"));
+
+    CommandRow response{"plan response",
+                        "what one control of --mgl FILE changes: the plan is made with the control at --from and at --to with one --seed, and each part "
+                        "gets its changes per bar and, apart from them, why the control does not reach it; writes nothing",
+                        nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdPlanResponse};
+    response.catalog = info(
+        closed(branch + ", " + mgl + R"js(, "param": {"type": "string", "minLength": 1, "maxLength": 32, "description": "density (the share of notes kept), energy, tension, velocity or swing"},
+        "from": {"type": "string", "minLength": 1, "maxLength": 32, "description": "the first value: 0 to 1 (velocity 0 to 2)"},
+        "to": {"type": "string", "minLength": 1, "maxLength": 32, "description": "the second value"},
+        "section": {"type": "string", "minLength": 1, "maxLength": 256, "description": "set energy or tension only in sections of this name"},
+        "probe": {"type": "boolean", "description": "add the test part of plan set --probe; without it swing is set nowhere"})js",
+               "\"mgl\", \"param\", \"from\", \"to\""),
+        std::string(R"js({"type": "object", "required": ["schema", "param", "from", "to", "seed", "status", "plan_lines_changed", "tracks", "text"], "properties": {
+        "schema": {"type": "string", "enum": ["mg.plan.response/1"]}, "param": {"type": "string"}, "from": {"type": "number"}, "to": {"type": "number"},
+        "seed": {"type": "integer"}, "status": {"type": "string", "enum": ["ok", "unavailable"]},
+        "plan_lines_changed": {"type": "array", "items": {"type": "object", "description": "line, a, b"}},
+        "tracks": {"type": "array", "items": {"type": "object", "description": "name, role, engine, result (changed, same), causes (inactive, not_set, overridden, rounded, unchanged_at_seed), effective values per section, inside and outside totals, and bars: added, removed, length_changed, velocity_changed (counts of notes), paired_velocity_change, notes_per_quarter_a and _b"}},
+        "text": {"type": "string", "description": "one line per part and per cause"})js") + kSwapProps + "}}",
+        "read", {{{"studio", "plan", "response", "--mgl", "{song}", "--param", "loudness", "--from", "0", "--to", "1", "--json"}, 2, "loudness is no control of a plan"}},
+        "optional");
+    response.songOptional = true;
+    response.printsText = true;
+    r.add(std::move(response));
 
     const std::string applyOutput = std::string(R"js({"type": "object", "required": ["file", "sha256", "seed", "revision", "token",
         "sequence", "content_hash", "score_hash", "music_hash", "plan_state", "versions", "change", "warnings"], "properties": {"pad_bass_repairs": {"type": "array", "items": {"type": "object"}}, 

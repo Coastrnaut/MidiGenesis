@@ -278,9 +278,11 @@ void addLyricCommands(Registry& r);  // MG-4123: lyric fit (studio_lyric.cpp)
 void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
 // MG-720 (R6-011): lab arm|plant|detect|rank|critic-ablation|critique-loop|qd|retry (src/cli/studio/studio_lab.cpp).
 void addLabCommand(Registry& r);
+void addLabSweepCommand(Registry& r);  // MG-3362
 void addTheoryCommands(Registry& r);  // MG-757: theory check|key|export-notes (studio_theory.cpp)
 void addHarmonyNotesCommand(Registry& r);  // MG-3320: theory harmony-notes (studio_harmony_notes.cpp)
 void addSmfRisksCommand(Registry& r);  // MG-3334: smf risks (studio_smf_risks.cpp)
+void addPreviewOutcomesCommand(Registry& r);  // MG-3327: preview outcomes (studio_preview_outcomes.cpp)
 void addSongMeasureCommands(Registry& r);  // MG-1647..1649: melody expectancy, melody motifs, song dead-sections (studio_song_measure.cpp)
 void addSongReplayCommand(Registry& r);   // MG-2609: song replay (studio_song_replay.cpp)
 void addSongReportCommands(Registry& r);  // MG-3039, MG-2992, MG-3048: song completeness|sections|lineage (studio_song_reports.cpp)

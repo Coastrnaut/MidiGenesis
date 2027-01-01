@@ -560,14 +560,18 @@ Result<std::vector<Note>> swingRegions(const std::vector<Note>& notes, const Tim
         if (r.reason.empty()) {
             for (std::size_t k = 0; k < out.size(); ++k) {
                 const Tick s0 = notes[k].start;  // regions read the original starts
-                if (s0 < g.start || s0 >= g.end || out[k].locked || out[k].start != s0) continue;
+                if (s0 < g.start || s0 >= g.end || out[k].start != s0) continue;
                 const Tick to = swungStart(tm, s0, g.ratio);
                 if (to < 0 || to == s0) continue;
+                if (out[k].locked) {
+                    ++r.lockedLeft;
+                    continue;
+                }
                 moveKeepingEnd(out[k], to);
                 ++r.moved;
             }
             if (r.moved > 0) r.done = true;
-            else r.reason = "nothing to swing";
+            else r.reason = r.lockedLeft > 0 ? "every off-beat eighth is locked" : "nothing to swing";
         }
         res.push_back(r);
     }
@@ -582,32 +586,54 @@ Result<BassLagReport> measureBassLag(const std::vector<Note>& bass, const std::v
     for (const auto& n : drums)
         if (n.pitch == 35 || n.pitch == 36) kicks.push_back(n.start);
     std::sort(kicks.begin(), kicks.end());
+    kicks.erase(std::unique(kicks.begin(), kicks.end()), kicks.end());
     BassLagReport rep;
     rep.bassNotes = static_cast<int>(bass.size());
+    rep.kicks = static_cast<int>(kicks.size());
     std::vector<Tick> offsets;
+    std::vector<double> ms, tickMs;  // per matched note: its distance, and the length of one tick at it
+    std::vector<bool> after(kicks.size(), false), before(kicks.size(), false);
     Tick firstKick = -1;
+    const auto msBetween = [&](Tick a, Tick b) { return (tm.tickToSeconds(b) - tm.tickToSeconds(a)) * 1000.0; };
     for (const auto& n : bass) {
         if (n.start < 0) return R::fail("rhythm.bad_tick", "a note starts before tick 0");
         auto it = std::upper_bound(kicks.begin(), kicks.end(), n.start);
+        const Tick w = window > 0 ? window : std::max<Tick>(1, tm.ticksPerBeat(tm.tickToBar(n.start).bar) / 4);
+        if (it != kicks.end() && *it - n.start < w) before[static_cast<std::size_t>(it - kicks.begin())] = true;
         if (it == kicks.begin()) continue;
         const Tick k = *(it - 1);
-        const Tick w = window > 0 ? window : std::max<Tick>(1, tm.ticksPerBeat(tm.tickToBar(n.start).bar) / 4);
         if (n.start - k > w) continue;
+        after[static_cast<std::size_t>(it - kicks.begin()) - 1] = true;
         offsets.push_back(n.start - k);
+        ms.push_back(msBetween(k, n.start));
+        tickMs.push_back(msBetween(n.start, n.start + 1));
         if (firstKick < 0) firstKick = k;
     }
     rep.matched = static_cast<int>(offsets.size());
+    for (std::size_t i = 0; i < kicks.size(); ++i) {
+        rep.kicksMatched += after[i] ? 1 : 0;
+        rep.kicksWithBassBefore += before[i] && !after[i] ? 1 : 0;
+    }
     if (offsets.empty()) return rep;
     std::vector<Tick> sorted = offsets;
     std::sort(sorted.begin(), sorted.end());
     rep.minOffset = sorted.front();
     rep.maxOffset = sorted.back();
     const Tick median = sorted[sorted.size() / 2];
-    const bool tight = std::all_of(sorted.begin(), sorted.end(), [&](Tick o) { return o >= median - 1 && o <= median + 1; });
-    if (rep.matched >= 2 && 2 * rep.matched >= rep.bassNotes && tight && median > 0) {
+    std::vector<double> sortedMs = ms;
+    std::sort(sortedMs.begin(), sortedMs.end());
+    rep.minMs = sortedMs.front();
+    rep.maxMs = sortedMs.back();
+    const double medianMs = sortedMs[sortedMs.size() / 2], tiny = 1e-6;
+    rep.tempoChanges = std::any_of(tickMs.begin(), tickMs.end(), [&](double x) { return std::fabs(x - tickMs.front()) > tiny; });
+    rep.sameTicks = std::all_of(sorted.begin(), sorted.end(), [&](Tick o) { return o >= median - 1 && o <= median + 1; });
+    bool sameMs = true;
+    for (std::size_t i = 0; i < ms.size(); ++i) sameMs = sameMs && std::fabs(ms[i] - medianMs) <= tickMs[i] + tiny;
+    const bool enough = rep.matched >= 2 && (2 * rep.matched >= rep.bassNotes || 2 * rep.kicksMatched >= rep.kicks);
+    if (enough && (rep.sameTicks || sameMs) && median > 0) {
         rep.constant = true;
         rep.lagTicks = median;
-        rep.lagMs = (tm.tickToSeconds(firstKick + median) - tm.tickToSeconds(firstKick)) * 1000.0;
+        rep.lagMs = rep.sameTicks ? msBetween(firstKick, firstKick + median) : (rep.minMs + rep.maxMs) / 2.0;
     }
     return rep;
 }
