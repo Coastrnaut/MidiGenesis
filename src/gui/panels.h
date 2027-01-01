@@ -15,6 +15,7 @@
 #include "midigenesis/qt/extensions.h"
 #include "midigenesis/qt/library.h"
 #include "midigenesis/qt/llm.h"
+#include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/provider_profile.h"
 #include "midigenesis/qt/provider_factory.h"
@@ -42,6 +43,7 @@ public:
     explicit CompositionWizard(QWidget* parent = nullptr);
     QStringList validate() const;                 // empty = valid
     gen::ComposeRequest request() const;
+    gen::ComposeRequest requestBeforeDials() const;  // MG-2989: the same without Complexity and Creativity
     QString barEstimateText() const;
     void applyPrompt();                           // compiles the prompt into the fields (explicit choices kept)
     QPlainTextEdit* promptEdit() const { return prompt_; }
@@ -85,6 +87,12 @@ private:
     QStringList conflicts_;
     QFormLayout* form_ = nullptr;
     void updateEstimate();
+    // MG-2989: each slider rests on a stop, with its meaning in words below it. `note` is said once, until the next change.
+    QLabel *complexityText_, *creativityText_;
+    ai::WizardDialSteps dialSteps_;
+    void refreshDialRange();
+    void snapDials();
+    void sayDials(const QString& complexityNote = {}, const QString& creativityNote = {});
 };
 
 // ---------------- MG-114 ----------------

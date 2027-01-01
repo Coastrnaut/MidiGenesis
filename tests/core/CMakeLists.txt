@@ -3708,6 +3708,12 @@ foreach(_mg_case ac01_inactive ac02_notes_per_bar ac03_notes_vs_velocity ac04_fi
     add_test(NAME backlog.mg3331.${_mg_case} COMMAND mg_core_tests plan_response_check ${_mg_case})
     set_tests_properties(backlog.mg3331.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "plan_response_check: OK ${_mg_case}" TIMEOUT 120)
 endforeach()
+# MG-2989: the stops and the reachable range of the composition wizard's sliders, against the engine rule.
+mg_test_program(mg_core_tests wizard_dial_steps_check core_standalone/wizard_dial_steps_check.cpp)
+target_link_libraries(wizard_dial_steps_check PRIVATE mg_core)
+mg_apply_flags(wizard_dial_steps_check)
+add_test(NAME backlog.cap_2989.ac01_dial_steps COMMAND mg_core_tests wizard_dial_steps_check)
+set_tests_properties(backlog.cap_2989.ac01_dial_steps PROPERTIES PASS_REGULAR_EXPRESSION "wizard_dial_steps_check: OK" TIMEOUT 300)
 # MG-3362: the wizard's controls against notes per bar, a verdict per preset, planted controls (Qt-free). The full design makes 240 songs.
 mg_test_program(mg_core_tests control_sweep_check core_standalone/control_sweep_check.cpp)
 target_link_libraries(control_sweep_check PRIVATE mg_core)

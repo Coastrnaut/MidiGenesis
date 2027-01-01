@@ -1005,6 +1005,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.r8_518.ac01 COMMAND mg_studio_tests test_wizard_dials)
     set_tests_properties(backlog.r8_518.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2989: both sliders rest on their stops and say in words what they change (offscreen).
+    add_test(NAME backlog.cap_2989.ac01_wizard_sliders COMMAND mg_studio_tests test_wizard_dials slidersSnapAndShowRange)
+    set_tests_properties(backlog.cap_2989.ac01_wizard_sliders PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1412 (CAP-0112 AC-2): completion offers the plan's bars, durations, roles and tracks; each one validates (offscreen).
     add_test(NAME gui.mgl_editor.context_completion COMMAND mg_studio_tests test_mgl_editor contextCompletion)
     set_tests_properties(gui.mgl_editor.context_completion PROPERTIES TIMEOUT 300 ENVIRONMENT
