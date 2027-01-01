@@ -463,6 +463,11 @@ Result<bool> findingsViewStale(ws::WorkspaceService& song, const FindingsView& v
 
 // ---- MG-2990: recorded anchor and fix status ----
 
+namespace {
+// How the texts name a version: the last eight characters of its id. The first ones hold the time and are the same for weeks.
+std::string revisionMark(const std::string& id) { return id.size() > 8 ? id.substr(id.size() - 8) : id; }
+}  // namespace
+
 std::string anchorText(const AgentFinding& f) {
     const NavigationTarget& t = f.target;
     const std::string track = f.track.empty() ? std::string("all tracks") : f.track;
@@ -472,7 +477,7 @@ std::string anchorText(const AgentFinding& f) {
         const int from = std::max(1, f.bar), to = from + std::max(1, f.bars) - 1;
         out = track + (from == to ? ", bar " + std::to_string(from) : ", bars " + std::to_string(from) + "-" + std::to_string(to));
     }
-    return out + " (recorded at revision " + t.revision.substr(0, 8) + ")";
+    return out + " (recorded at revision " + revisionMark(t.revision) + ")";
 }
 
 std::string_view fixKindName(FixKind k) {
@@ -494,7 +499,7 @@ std::string FixStatus::text() const {
         const Removal& r = removals[i];
         std::string ids;
         for (StableId n : r.notes) ids += (ids.empty() ? "" : ", ") + std::to_string(n);
-        out += (i ? "; " : "") + std::string(r.beyondCap ? "by or before revision " : "at revision ") + r.revision.substr(0, 8) + ": cited note" +
+        out += (i ? "; " : "") + std::string(r.beyondCap ? "by or before revision " : "at revision ") + revisionMark(r.revision) + ": cited note" +
                (r.notes.size() == 1 ? " " : "s ") + ids + " no longer present";
     }
     if (kind == FixKind::PartlyRemoved) out += " (" + std::to_string(present) + " of " + std::to_string(cited) + " still present)";

@@ -17,7 +17,7 @@ description: "Task list for MG-2990 findings screen anchor and fix status"
 
 ## Phase 2: User Story 1 - the anchor stays on its bar (P1)
 
-- [ ] T003 [US1] Implement `anchorText` in `src/orchestration/agent_findings.cpp`: "TRACK, bar N" / "TRACK, bars N-M" + " (recorded at revision R8)" with R8 = first 8 characters of the view revision; whole-song findings keep "whole song"
+- [ ] T003 [US1] Implement `anchorText` in `src/orchestration/agent_findings.cpp`: "TRACK, bar N" / "TRACK, bars N-M" + " (recorded at revision R8)" with R8 = the last 8 characters of the view revision's id (the first ones are the time and are the same for weeks); whole-song findings keep "whole song"
 - [ ] T004 [US1] `fixed` mode, part 1: finding on Bass bar 6 citing note 12; after an edit to another track and after deleting note 12 the anchor text is unchanged
 
 ## Phase 3: User Story 2 - the screen shows that a fix removed the fact (P1)

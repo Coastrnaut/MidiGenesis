@@ -8,4 +8,6 @@
     Lead, whole song (recorded at revision 1a2b3c4d): fact present
     Lead, bar 3 (recorded at revision 1a2b3c4d): cannot tell: no cited notes
 
+A version is named by the last eight characters of its id. The first characters hold the time: two versions made within about 49 days share the first eight, two made within about a minute the first twelve.
+
 Errors pass through from the workspace service; nothing is stored.
