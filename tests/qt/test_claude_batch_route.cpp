@@ -447,7 +447,8 @@ private slots:
         using Outcome = ai::BatchStopReply::Outcome;
         const QByteArray begun = R"("cancel_initiated_at":"2026-12-23T14:05:00Z")";
         const auto batch = [](const QByteArray& status, const QByteArray& more = {}) {
-            return R"({"id":"msgbatch_01A","type":"message_batch","processing_status":")" + status + "\"" + (more.isEmpty() ? QByteArray() : "," + more) + "}";
+            // An ordinary string: with a raw one moc miscounts the braces here and finds no test class.
+            return "{\"id\":\"msgbatch_01A\",\"type\":\"message_batch\",\"processing_status\":\"" + status + "\"" + (more.isEmpty() ? QByteArray() : "," + more) + "}";
         };
         struct Case {
             const char* what;
