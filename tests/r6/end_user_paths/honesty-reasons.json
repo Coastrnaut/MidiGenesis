@@ -789,7 +789,21 @@
         "style_band_pinned.cmake",
         "x8_contour_wave_census.cmake",
         "form_review_cli.cmake",
-        "open_end_cli.cmake"
+        "open_end_cli.cmake",
+        "control_sweep_cli.cmake",
+        "help_does_nothing.cmake",
+        "midi_instruments_kept.cmake",
+        "option_numbers.cmake",
+        "plan_apply_keeps_rights.cmake",
+        "plan_limits.cmake",
+        "plan_response_cli.cmake",
+        "practice_run.cmake",
+        "preview_outcomes_cli.cmake",
+        "role_reading_flag.cmake",
+        "short_json_lines.cmake",
+        "small_losses.cmake",
+        "song_folder_spellings.cmake",
+        "theory_mg2710_cli.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
