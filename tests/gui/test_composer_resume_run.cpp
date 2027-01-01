@@ -135,12 +135,14 @@ std::optional<DurableTask> makeDurableTask(ws::WorkspaceService& svc) {
     auto tx = svc.store().write();
     if (!tx.ok()) return std::nullopt;
     const ws::UtcTime t = ws::utcNow();
-    ws::WorkspaceSessionRecord s{g.next<ws::IdKind::Session>().value(), head->branch.id, ws::SessionMode::Guided, std::nullopt, "{}",
+    ws::WorkspaceSessionRecord s{g.next<ws::IdKind::Session>().value(), head->branch.id, ws::SessionMode::Guided, std::nullopt,
+                                 R"({"schema":"mg.session/1","stage":"plan","checkpointSeconds":10,"maxRevisionRounds":2,"seed":1})",  // a readable policy
                                  ws::SessionStatus::Active, t, t};
     ws::TaskRecord tr;
     tr.id = g.next<ws::IdKind::Task>().value();
     tr.session = s.id;
-    tr.role = "composer";
+    tr.role = "lead_composer";  // a built-in role, with a readable plan entry, as a session's own task has
+    tr.scope = R"({"schema":"mg.task.plan/1","key":"form@song","kind":"form","region":{"song":true},"queue":0})";
     tr.baseRevision = head->revision.id;
     tr.providerProfile = "pp_00112233aabbccdd";
     tr.createdAt = tr.updatedAt = t;
