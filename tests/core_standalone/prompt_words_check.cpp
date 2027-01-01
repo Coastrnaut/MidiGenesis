@@ -244,9 +244,7 @@ void meterTable(const Reader& read) {
     for (const char* text : {"a song in 0/4", "a song in 33/4"}) {
         const auto c = read(text);
         int named = 0;
-        const std::string fraction = std::string(text).substr(10), line = "metre " + fraction + " in the text is not used: a metre has 1 to 32 beats";
-        for (const auto& x : c.conflicts) named += x.find(fraction) != std::string::npos ? 1 : 0;
-        check(std::count(c.conflicts.begin(), c.conflicts.end(), line) == 1, std::string("'") + text + "': the whole line \"" + line + "\"");
+        for (const auto& x : c.conflicts) named += x.find(std::string(text).substr(10)) != std::string::npos ? 1 : 0;
         check(!c.meter && named == 1, std::string("'") + text + "': metre " + meterOf(c) + ", " + std::to_string(named) + " conflict(s) naming it");
         // MG-3952 T015, FR-004: the whole sentence that a person reads
         const std::string sentence = "metre " + std::string(text).substr(10) + " in the text is not used: a metre has 1 to 32 beats";
