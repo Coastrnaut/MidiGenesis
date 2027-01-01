@@ -234433,76 +234433,45 @@
       "spec_path": "specs/4112-mg-4112-part-accepted-while-plan-exists",
       "scope": "studio part alternatives makes a part, and studio proposals accept ID --base HEAD then ends with exit 7, plan_not_merged, although nothing else changed: making the part detaches the plan and selective_merge.cpp:829 takes that for a plan conflict. It concerns every song that still has its plan. Way round: merge --answers plan:plan=keep_current",
       "acceptance": "AC-1: import a plan, make one alternative, accept it on the command line and in the studio: accepted, and the plan is shown as detached [planted: today's comparison] | AC-2: a plan that really changed on both sides stays a conflict with its question | AC-3: the proposal is listed as accepted, not as staged",
-      "state": "pending",
-      "attempts": 2,
-      "source_revision": "cd0451833da082ff362e33aa93fd1603e270d158",
+      "state": "pass",
+      "attempts": 3,
+      "source_revision": "766eb9cfae009327e5f4e2b5f031ed32be2a9c82",
       "started_utc": null,
-      "updated_utc": "2026-12-31T13:35:37+00:00",
+      "updated_utc": "2027-01-01T17:54:38+00:00",
       "checks": [
         {
           "name": "configure",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1807/20261224T082002Z/configure.log",
-          "log_sha256": "f57e6ce2fc66e77d685cec7bc6a5453fd82fdc93c7a763b0bff9fb4f4bcf754d",
+          "log": ".autonomy/evidence/MG-1807/20270101T103402Z/configure.log",
+          "log_sha256": "671029ec23eb914c028f58cba2b209a2c3217e767ae34bbf74dea932bbad155b",
           "kind": "native-windows",
-          "run_id": "20261224T082002Z",
-          "tests": "^(backlog\\.mg4112\\..*|test_mg4112_part_accepted_with_plan)$"
-        },
-        {
-          "name": "build-release",
-          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1807/20261224T082002Z/build-release.log",
-          "log_sha256": "27b5ff624447b9bba0340508efd3adb4e9886f449a29a844540af1abf95c91f0",
-          "kind": "native-windows",
-          "run_id": "20261224T082002Z",
-          "tests": "^(backlog\\.mg4112\\..*|test_mg4112_part_accepted_with_plan)$"
-        },
-        {
-          "name": "test-product",
-          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1807/20261224T082002Z/test-product.log",
-          "log_sha256": "d1830bcf6e4dcbd30190c0296fcefaaf6d3be0ab258fc2a1e12669b9469cf2b6",
-          "kind": "native-windows",
-          "run_id": "20261224T082002Z",
-          "tests": "^(backlog\\.mg4112\\..*|test_mg4112_part_accepted_with_plan)$"
-        },
-        {
-          "name": "configure",
-          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1807/20261230T231236Z/configure.log",
-          "log_sha256": "83f104a57e5c407e0bd2a74100b1c7c4847532f7a1e279af3209808286f10694",
-          "kind": "native-windows",
-          "run_id": "20261230T231236Z",
-          "tests": null
+          "run_id": "20270101T103402Z",
+          "tests": "^(backlog\\.mg4112\\..*|test_mg4888_rejected_everywhere|mcp\\.r6_promote_merge)$"
         },
         {
           "name": "build-release",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1807/20261230T231236Z/build-release.log",
-          "log_sha256": "8b59a8d0c4fb2aec296527963fef9d8383b649a89f97a667236f92757556adf3",
+          "log": ".autonomy/evidence/MG-1807/20270101T103402Z/build-release.log",
+          "log_sha256": "fadf5c059c76784b574d5b43ab076ac37f0517b669a97f5fabf22e4f5c1e6a61",
           "kind": "native-windows",
-          "run_id": "20261230T231236Z",
-          "tests": null
+          "run_id": "20270101T103402Z",
+          "tests": "^(backlog\\.mg4112\\..*|test_mg4888_rejected_everywhere|mcp\\.r6_promote_merge)$"
         },
         {
           "name": "test-product",
           "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1807/20261230T231236Z/test-product.log",
-          "log_sha256": "a8c23d45e4e42e4256dfb65da0c936f01e7deba4fec78dd445c7fd659293e3d9",
+          "log": ".autonomy/evidence/MG-1807/20270101T103402Z/test-product.log",
+          "log_sha256": "9fe69dd618183eb4f02855aba2e1dfd2d80f99b22ff246d8f1529a8545a59f69",
           "kind": "native-windows",
-          "run_id": "20261230T231236Z",
-          "tests": null
+          "run_id": "20270101T103402Z",
+          "tests": "^(backlog\\.mg4112\\..*|test_mg4888_rejected_everywhere|mcp\\.r6_promote_merge)$"
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1807/20261224T082002Z/manifest.json",
-        ".autonomy/evidence/MG-1807/20261230T231236Z/manifest.json"
+        ".autonomy/evidence/MG-1807/20270101T103402Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
@@ -278127,7 +278096,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2027-01-01T17:52:35+00:00",
+  "updated_utc": "2027-01-01T17:57:08+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
