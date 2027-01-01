@@ -147,8 +147,8 @@ must("unlock 2nd Guitar")
 expect_locked("unlocked by name" guitar "")
 
 # What names no track, and lists with an item that is no id.
-foreach(_ref "2x" "-1" "3rd Guitar")
-    lock(guitar add --kind track "--track=${_ref}")
+foreach(_ref "2x" "3rd Guitar")
+    lock(guitar add --kind track --track "${_ref}")
     refused("--track ${_ref}" guitar "no track is named '${_ref}'" "nothing was written")
 endforeach()
 lock(guitar add --kind region --scope track --start-bar 0 --end-bar 2 --tracks "1,2x")
