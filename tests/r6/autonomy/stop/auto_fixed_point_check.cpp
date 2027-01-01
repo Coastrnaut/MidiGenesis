@@ -11,6 +11,7 @@
 #include "mg_test_main.h"
 
 #include <atomic>
+#include <set>
 
 #include "../loop/auto_loop_common.h"
 #include "midigenesis/orchestration/autonomy_stop.h"
@@ -175,7 +176,13 @@ MG_TEST_MAIN_ARGS(auto_fixed_point_check, int argc, char** argv) {
             std::vector<std::uint64_t> seeds;
             for (const auto& s : r.steps)
                 if (s.kind == "fresh") seeds.push_back(s.seed);
-            CHECK((seeds == std::vector<std::uint64_t>{2, 3, 4}));  // run seed 1 + k
+            CHECK((seeds == std::vector<std::uint64_t>{5, 6, 7}));  // T016: run seed 1 + last repair iteration 3 + k
+            {  // SC-005: no two evaluated songs share a seed (iteration 0, the repair rounds and the fresh samples)
+                std::set<std::uint64_t> used{1};
+                for (const auto& s : r.steps)
+                    if (s.kind == "repair" || s.kind == "fresh") CHECK(used.insert(s.seed).second);
+                CHECK(used.size() == 7);
+            }
             int freshRecords = 0;
             for (const auto& a : r.anytime) freshRecords += a.phase == "fresh" ? 1 : 0;
             CHECK(freshRecords == 3);
@@ -268,6 +275,50 @@ MG_TEST_MAIN_ARGS(auto_fixed_point_check, int argc, char** argv) {
                     CHECK(count(r, "select", stopIteration(r)) == 1);  // the sample is staged once more
                     std::printf("best kept: seed %llu, sample %zu of %zu is the best and is kept\n", static_cast<unsigned long long>(seed), bestAt,
                                 lastFresh);
+                }
+            }
+            CHECK(found);
+        }
+        {  // T015 (FR-004, SC-003): a repair candidate the selection refused is kept when it is the run's best by the MG-761
+            // objective. The selector refuses every candidate and records each one it saw (they passed the recheck and
+            // the recurrence guard) together with the draft song; search the run seed where a candidate beats iteration 0.
+            struct RefuseAll : CandidateSelector {
+                std::vector<LoopEvaluation> seen;
+                std::string name() const override { return "refuse_all"; }
+                int select(const LoopCandidate& current, const std::vector<LoopCandidate>& pool, std::string& reason) override {
+                    if (seen.empty()) seen.push_back(current.evaluation);
+                    for (const auto& c : pool) seen.push_back(c.evaluation);
+                    reason = "not_better";
+                    return -1;
+                }
+            };
+            bool found = false;
+            for (std::uint64_t seed = 1; seed <= 8 && !found; ++seed) {
+                World w;
+                CHECK(w.ok);
+                RefuseAll sel;
+                auto o = unmet();
+                o.seed = seed;
+                o.selector = &sel;
+                StopRules rules = loose;
+                rules.revisionCap = 4;
+                LoopRun r;
+                CHECK(runWith(w, o, rules, r) == 0);
+                CHECK(r.outcome == "revision_cap");
+                if (sel.seen.size() < 2) continue;
+                std::size_t bestAt = 0;
+                for (std::size_t i = 1; i < sel.seen.size(); ++i)
+                    if (improves(loopObjective(sel.seen[i]), loopObjective(sel.seen[bestAt]), 0.0)) bestAt = i;
+                CHECK(loopObjective(r.final) == loopObjective(sel.seen[bestAt]));
+                CHECK(r.finalRevision == sel.seen[bestAt].revision);
+                CHECK(w.draftRevision() == sel.seen[bestAt].revision);
+                CHECK(r.stateCheck && r.stateCheck->status == "ok");
+                CHECK(r.mainBefore == r.mainAfter);
+                if (bestAt > 0) {
+                    found = true;
+                    CHECK(count(r, "select", stopIteration(r)) == 1);  // staged once more at the stop
+                    std::printf("refused best kept: seed %llu, candidate %zu of %zu is the best and is kept\n",
+                                static_cast<unsigned long long>(seed), bestAt, sel.seen.size() - 1);
                 }
             }
             CHECK(found);
