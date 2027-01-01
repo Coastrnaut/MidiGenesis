@@ -79,6 +79,8 @@ set(KNOWN_PLACES
     "src/workspace/consent_store.cpp|if (auto base = environmentPath(\"APPDATA\"))"
     "src/workspace/consent_store.cpp|if (auto base = environmentPath(\"HOME\"))"
     "src/qt/lmstudio_log.cpp|USERPROFILE"                                  # another program's settings, only read
+    "src/qt/private_work_folder.cpp|FOLDERID_ProgramData"                  # MG-4816: the common program data folder, no person's place
+    "src/qt/private_work_folder.cpp|pathNamesUser(root, currentUser(), QDir::homePath())"  # MG-4816: only to refuse a path that names the user
     "src/qt/usersettings.cpp|s.format() == QSettings::NativeFormat")       # asks for the kind of a settings object
 
 set(KEY_TEXT "\"[^\"]*Credential Manager")
