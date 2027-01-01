@@ -1920,6 +1920,7 @@ if(MIDIGENESIS_BUILD_QT)
     endif()
     # A/B player acceptance tests (MG-1381, MG-1382, MG-1384, MG-1389): one ctest per QTest slot of the same program.
     foreach(_ab "alignment_mode_kept_on_return;alignmentModeKeptOnReturn" "keyboard_accept;keyboardAccept" "fair_pair;fairPairInPanel"
+            "fair_pair_choices;fairPairChoices"
             "judge_and_render_labels;judgeAndRenderLabels")
         list(GET _ab 0 _ab_name)
         list(GET _ab 1 _ab_slot)

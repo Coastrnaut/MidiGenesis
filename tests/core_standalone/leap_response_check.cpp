@@ -117,6 +117,16 @@ MG_TEST_MAIN(leap_response_check) {
         LR_CHECK(!r.reason.empty() && r.leaps.empty() && r.rules[0].unknown && r.rules[1].unknown);
         LR_CHECK(leapReportToJson(r).contains("reason"));
         LR_CHECK(sharesMatch("no-melody", c) == 0);
+        // A song with drums only: every rule gives the melody reason of the top level, not "no leaps".
+        Composition drums = testfx::fxBase();
+        Track t = testfx::fxTrack(drums, TrackRole::Drums, 0);
+        for (int i = 0; i < 4; ++i) testfx::fxNote(drums, t, static_cast<Tick>(i) * 480, 240, 36);
+        drums.tracks.push_back(t);
+        for (const Composition* song : {&c, static_cast<const Composition*>(&drums)}) {
+            const LeapReport s = leapResponses(*song);
+            LR_CHECK(s.reason.starts_with("no melody line"));
+            for (const auto& rule : s.rules) LR_CHECK(rule.reason == s.reason && rule.unknown && !rule.coverage && !rule.share);
+        }
     }
     // Every metric reference fixture song.
     std::size_t songs = 0;

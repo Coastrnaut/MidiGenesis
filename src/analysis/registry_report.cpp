@@ -303,6 +303,13 @@ Json seedComparisonToJson(const SeedComparison& c) {
     sample.interval = n >= 2;
     sample.note = n >= 2 ? std::to_string(n) + " seeds per side: seed spread (SD) and bootstrap intervals where a side has two or more known values"
                          : "one seed per side: no seed spread or interval";
+    // FR-005 (research, 2026-12-25): how far the intervals can be trusted. Only for intervals that are given.
+    const auto few = [](const SeedMetricStats& s) { return s.ciLow && s.known < 10; };
+    if (std::any_of(c.rows.begin(), c.rows.end(), [&](const SeedComparisonRow& r) { return few(r.a) || few(r.b); }))
+        sample.note += "; fewer than 10 seeds, the interval is too narrow to be read as 95 %";
+    if (sample.interval && c.rows.size() > 1)
+        sample.note += "; " + std::to_string(c.rows.size()) +
+                       " metrics are compared, so some intervals leave out 0 by chance; a single row is no proof of a difference";
     j["sample"] = comparisonSampleToJson(sample);
     Json ms = Json::array();
     for (const auto& r : c.rows) {

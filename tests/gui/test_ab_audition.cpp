@@ -22,6 +22,7 @@
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QShortcut>
 #include <QSignalSpy>
 #include <QtTest>
@@ -1100,6 +1101,7 @@ private slots:
         seed->setValue(7);
         make->click();
         QVERIFY2(panel->statusText().contains("A plain version was needed on the way"), qPrintable(panel->statusText()));
+        QVERIFY2(QRegularExpression("Motif of the bar before: [1-9][0-9]* notes? placed").match(panel->statusText()).hasMatch(), qPrintable(panel->statusText()));
         const QStringList lines = panel->originText().split(QLatin1Char('\n'));
         QCOMPARE(lines.size(), 3);
         QCOMPARE(lines[0], QString("A: seed 7, track Lead, bars 3-6, joins the bars around it"));

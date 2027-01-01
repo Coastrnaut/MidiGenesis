@@ -331,8 +331,9 @@ std::string motifOnly() {
     FA_CHECK(a.made == SideMethod::JoinsBars && b.made == SideMethod::JoinsBarsMotif && plain.made == SideMethod::Plain);
     FA_CHECK(a.seed == 7 && b.seed == 7 && judgeFairness(a, b).fair && !judgeFairness(plain, b).fair);
     FA_CHECK(w.head() == head);
+    FA_CHECK(p.value().motifReport.starts_with("Motif of the bar before: ") && p.value().motifReport.find("placed") != std::string::npos);  // MG-1062 FR-007
     auto q = w.make(FairPairRequest{w.track("Lead"), 5, 8, 7, FairSetting::JoinsBars});
-    FA_CHECK(q.ok() && q.value().plain.empty() && w.notes(q.value().b) == w.notes(p.value().a));
+    FA_CHECK(q.ok() && q.value().motifReport.empty() && q.value().plain.empty() && w.notes(q.value().b) == w.notes(p.value().a));
     return {};
 }
 

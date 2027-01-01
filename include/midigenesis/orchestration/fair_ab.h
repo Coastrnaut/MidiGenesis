@@ -44,6 +44,7 @@ struct FairPair {
     std::string a, b;        // MG-363 candidate record hashes
     std::string plain;       // JoinsBarsMotif, ListensMotif: the plain candidate made on the way, kept as an ordinary one; else empty
     std::uint64_t seed = 0;  // recorded, equal for both
+    std::string motifReport; // JoinsBarsMotif: what the motif step did on side B (edit::motifReportText); else empty
     bool sameNotes = false;  // the setting changed nothing; the store keeps equal notes once, so a == b then
 };
 

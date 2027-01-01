@@ -429,6 +429,7 @@ VariantGenerator nativeVariantGenerator(const NativeVariantOptions& options) {
         spec.guardPadBass = options.guardPadBass;  // MG-1544
         auto rep = edit::regenerateRegion(copy, spec);
         if (!rep.ok()) return rep.error();
+        if (options.report) *options.report = rep.value();
         const NotePatch patch = patchBetween(w.base.envelope.score, copy);
         VariantProduct p;
         for (StableId id : spec.tracks)

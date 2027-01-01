@@ -153,6 +153,10 @@ struct RegenReport {
     std::vector<std::string> log;          // one line for each entry: "regenerated ..." only when notes changed, else "unchanged ..."
 };
 
+// MG-1062 FR-007: what the motif step did, in one sentence for the person: "Motif of the bar before: 4 notes placed, moved up
+// 12 semitones; ...". Counts of 0 are left out. Without a placed motif it gives the reason.
+std::string motifReportText(const RegenReport& rep);
+
 // MG-1059 FR-004: the collision and clip rule as a pure function. `retained` are the notes kept on the track (never
 // changed), `fresh` the generator output in onset order. Returns the fresh notes kept (ids untouched) and counts into
 // `rep` (shortened, leftOutForCollision, clippedAtEnd). Fresh notes with an onset outside [a, b) are dropped uncounted.

@@ -30,6 +30,10 @@
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/service.h"
 
+namespace mg::edit {
+struct RegenReport;
+}
+
 namespace mg::orch {
 
 inline constexpr const char* kVariantJobEvent = "variant.job";
@@ -204,6 +208,7 @@ struct NativeVariantOptions {
     bool songMotif = false;  // MG-3560: RegenSpec::songMotif
     std::optional<bool> guardPadBass;  // MG-1544: RegenSpec::guardPadBass (unset = the song's setting)
     std::optional<int> contextSection;  // MG-3852: RegenSpec::contextSection (needs contextAware; unset = unchanged)
+    edit::RegenReport* report = nullptr;  // MG-1062 FR-007: takes the report of the last variant; must outlive the generator; nothing stored changes
 };
 VariantGenerator nativeVariantGenerator(const NativeVariantOptions& options);
 
