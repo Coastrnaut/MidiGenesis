@@ -1257,7 +1257,7 @@
    "name": "evaluate.diagnose",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "0bbe10ff04a4effca905b21d7ffe4d772101f3fdb071087dc32e3c514d823f55",
+   "schema_sha256": "1446723257e857d07bb2c68d64637625fc8041970f1c7109d8300ddc0fe818fa",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,

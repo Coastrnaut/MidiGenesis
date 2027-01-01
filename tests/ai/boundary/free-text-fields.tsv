@@ -702,6 +702,13 @@ tool-result	mcp:evaluate.diagnose:out/flagged/*/label	data-only	mcp-results	-
 tool-result	mcp:evaluate.diagnose:out/flagged/*/suggestion	data-only	mcp-results	-
 tool-result	mcp:evaluate.diagnose:out/flagged/*/track_name	data-only	mcp-results	-
 tool-result	mcp:evaluate.diagnose:out/metric	data-only	mcp-results	-
+tool-result	mcp:evaluate.diagnose:out/motif_check/entries/*/also_matches/*	data-only	mcp-results	-
+tool-result	mcp:evaluate.diagnose:out/motif_check/entries/*/id	data-only	mcp-results	-
+tool-result	mcp:evaluate.diagnose:out/motif_check/entries/*/lineage	data-only	mcp-results	-
+tool-result	mcp:evaluate.diagnose:out/motif_check/entries/*/relation	data-only	mcp-results	-
+tool-result	mcp:evaluate.diagnose:out/motif_check/entries/*/skip_reason	data-only	mcp-results	-
+tool-result	mcp:evaluate.diagnose:out/motif_check/entries/*/source	data-only	mcp-results	-
+tool-result	mcp:evaluate.diagnose:out/motif_check/note	data-only	mcp-results	-
 tool-result	mcp:evaluate.diagnose:out/revision	data-only	mcp-results	-
 tool-result	mcp:evaluate.gate:out/branch	data-only	mcp-results	-
 tool-result	mcp:evaluate.gate:out/diagnostics/*/code	data-only	mcp-results	-
