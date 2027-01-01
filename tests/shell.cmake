@@ -217,6 +217,17 @@ endif()
 if(MIDIGENESIS_BUILD_QT AND TARGET test_panel_help)
     target_compile_definitions(test_panel_help PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
     set_tests_properties(test_panel_help PROPERTIES TIMEOUT 300)
+    # MG-2585: an empty section, the help view, the Session tab, Jobs and the empty library, each by what is shown.
+    get_test_property(test_panel_help ENVIRONMENT _mg2585_env)
+    foreach(_mg2585 "ac01_empty_section_vs_song emptySectionVsSong" "ac01_help_view_fields_escape helpViewFieldsAndEscape"
+                    "ac01_session_tab_guidance sessionTabGuidance" "ac02_jobs_never_rendered jobsNeverRendered"
+                    "ac03_empty_library_rendered emptyLibraryRendered")
+        string(REPLACE " " ";" _mg2585 "${_mg2585}")
+        list(GET _mg2585 0 _mg2585_name)
+        list(GET _mg2585 1 _mg2585_slot)
+        add_test(NAME backlog.r8_312.${_mg2585_name} COMMAND mg_studio_tests test_panel_help ${_mg2585_slot})
+        set_tests_properties(backlog.r8_312.${_mg2585_name} PROPERTIES TIMEOUT 300 ENVIRONMENT "${_mg2585_env}")
+    endforeach()
 endif()
 
 # MG-1075: develop-idea helper (hook bars, accompaniment tracks, scope words, stale refusal).

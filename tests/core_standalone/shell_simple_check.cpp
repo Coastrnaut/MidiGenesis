@@ -306,6 +306,20 @@ int contentAndKey() {
     chords.chords.push_back(ChordEvent{});
     CHECK(songHasContent(chords));
     CHECK(songHasContent(keySong(0)));
+    // MG-2585: one section of a song: notes in sections 0 and 1, none in 2
+    Composition three = keySong(0);
+    three.sections = {Section{"a", "verse", 0, 2}, Section{"b", "chorus", 2, 2}, Section{"c", "outro", 4, 2}};
+    CHECK(sectionHasContent(three, 0) && sectionHasContent(three, 1) && !sectionHasContent(three, 2));
+    CHECK(sectionHasContent(three, -1) && sectionHasContent(three, 3));  // no such section: the whole song
+    ChordEvent held;
+    held.start = three.timeMap.barToTick(6);  // right behind section 2
+    three.chords.push_back(held);
+    CHECK(!sectionHasContent(three, 2));
+    three.chords.back().start = three.timeMap.barToTick(5);
+    CHECK(sectionHasContent(three, 2));
+    Composition bare;
+    bare.sections = three.sections;
+    for (int i = -1; i <= 3; ++i) CHECK(!sectionHasContent(bare, i));
     const auto rows = keyRows(keySong(0));
     CHECK(rows.size() == 3 && rows[0].span == "Song" && rows[1].span == "a" && rows[2].span == "b");
     CHECK(rows[0].estimated && !rows[0].mismatch && rows[1].estimated && !rows[1].mismatch);
