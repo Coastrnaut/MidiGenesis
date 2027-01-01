@@ -288,6 +288,8 @@ private slots:
             for (const Qt::Key key : {Qt::Key_Return, Qt::Key_Enter}) {
                 QVERIFY2(enterActivatesOnce(v.view, key), qPrintable(QString("%1: %2 did not activate the current row once")
                                                                          .arg(v.name, key == Qt::Key_Return ? "Return" : "Enter")));
+                // showing the track list moves the current cell to its first box (Mute); the name cell is the one with text to edit
+                if (v.view == &tracks) tracks.setCurrentCell(0, TrackPanel::Name);
                 const int editing = activationsWhileEditing(v.view);
                 QVERIFY2(editing <= 0, qPrintable(QString("%1: Return in the cell editor activated %2 time(s)").arg(v.name).arg(editing)));
                 if (editing == 0) ++edited;
