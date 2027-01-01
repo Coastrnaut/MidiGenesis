@@ -42,6 +42,7 @@
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/orchestration/approval_inbox.h"
 #include "midigenesis/orchestration/parallel_roles.h"
+#include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/variant_jobs.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/session_record.h"
@@ -353,6 +354,10 @@ void TestAiAnswerInAiSong::session() {
         p.useTools = false;
         p.providerCalls = p.maxSteps = 32;
         p.durationSeconds = 30;
+        // The roles of "Compose with AI": the analysts of the default session may find nothing to change in the plan's song (MG-4378 scenario 5
+        // is about a role that changes something).
+        p.roles = orch::aiSongSessionRoles();
+        p.roles.insert(p.roles.begin(), orch::kLeadComposerRole);
         QVERIFY2(s.startFromBrief(p), qPrintable(s.statusText()));
         QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning(), 120000);
         settle();
