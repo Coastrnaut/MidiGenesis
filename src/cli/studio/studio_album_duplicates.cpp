@@ -57,7 +57,7 @@ Result<Json> cmdAlbumDuplicates(Invocation& inv) {
         if (!in.ok()) return Result<Json>(in.error());
         motifs.push_back(std::move(in).take());
     }
-    auto report = analysis::albumDuplicates(songs, motifs);
+    auto report = analysis::albumDuplicates(songs, motifs, al.repriseMarks);
     if (!report.ok()) return Result<Json>(report.error());
     Json j = Json::object();
     j["outcome"] = report->verdict;
@@ -82,7 +82,7 @@ CatalogInfo duplicatesCatalog() {
     c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "order", "tracks", "report", "note"], "properties": {
         "outcome": {"type": "string", "enum": ["flagged", "clear", "too_few_songs"]},
         "album": {"type": "object"}, "order": {"type": "array", "items": {"type": "string"}},
-        "report": {"type": "object", "description": "mg.album.duplicates/1; a pair whose flags are all contour flags also has level worth_a_look (its verdict stays flagged), bent motif reprises are masked with kind bent, and detector.hints_version names mg-4196/1 then (MG-4196)"}, "note": {"type": "string"},
+        "report": {"type": "object", "description": "mg.album.duplicates/1; a pair whose flags are all contour flags also has level worth_a_look (its verdict stays flagged), bent motif reprises are masked with kind bent, and detector.hints_version names mg-4196/1 then (MG-4196); reprise_marks is there only when the album has reprise marks: each with its status honoured, not_in_notes, too_short, not_covering, unused or stale, and the flags of an honoured mark are listed there instead of under the pair (MG-3338)"}, "note": {"type": "string"},
         "controls": {"type": "object", "description": "mg.album.duplicates.controls/1, only with --controls"},
         "tracks": {"type": "array", "description": "one row per album track: its branch and the song version compared (both null without a song)",
             "items": {"type": "object", "required": ["id"], "description": "also branch and song_revision, always present: strings, or null without a song",

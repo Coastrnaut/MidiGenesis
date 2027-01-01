@@ -309,7 +309,7 @@ Result<Json> albumCheckReport(const album::Album& a, const std::vector<const Com
         motifs.push_back(std::move(in).take());
     }
     if (duplicateGuard) {
-        auto dup = analysis::albumDuplicates(songs, motifs);
+        auto dup = analysis::albumDuplicates(songs, motifs, a.repriseMarks);  // MG-3338: a wanted reprise is not repaired
         if (!dup.ok()) return Result<Json>(dup.error());
         r["duplicates"] = analysis::albumDuplicatesJson(dup.value());
     } else {

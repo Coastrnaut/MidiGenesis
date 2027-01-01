@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "midigenesis/analysis/album_motif_map.h"
+#include "midigenesis/analysis/reprise_mark.h"
 #include "midigenesis/analysis/similarity_representations.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
@@ -92,6 +93,39 @@ struct DupMotifStatus {
     std::string reason;
 };
 
+// MG-3338: what the guard found for one reprise mark. A mark covers a flag when that flag (same kind, representation and
+// spans) is no longer raised after the notes starting inside the two marked passages are taken out, and the two passages,
+// compared alone, reach the limit of its representation. Statuses:
+//   honoured      the mark covers the flags listed in `covered`; they no longer count for the pair
+//   not_in_notes  the passages do not hold the shared material (or a part or the bars are not in the song); see located
+//   too_short     a passage has fewer than kDupMinSpanSet groups in the representation needed: unknown, nothing is lifted
+//   not_covering  the passages share their material, but no flag goes away
+//   unused        the pair has no flag, or one of the songs is not made yet
+//   stale         the album has no track with one of the ids
+struct CoveredFlag {
+    DupFlag flag;
+    bool fewGroupsLeft = false;  // gone only because fewer than kDupMinSpanSet groups are left in a span
+    bool withOtherMarks = false; // gone only when the other marks of the pair are taken out, too
+};
+struct PassageReading {
+    SimRepr repr = SimRepr::Interval;
+    std::size_t groupsFrom = 0, groupsTo = 0;
+    std::optional<double> value;  // larger containment; absent when a passage has fewer than kDupMinSpanSet groups
+    double limit = 0.0;           // span limit, else (onset) the whole-song limit
+};
+struct LocatedSpan {
+    SimRepr repr = SimRepr::Interval;
+    DupSpanRef from, to;  // the guard's own spans; they may be longer than the passage
+};
+struct RepriseMarkResult {
+    RepriseMark mark;
+    std::string status;
+    std::string reason;  // empty when honoured
+    std::vector<PassageReading> passages;
+    std::vector<CoveredFlag> covered;
+    std::vector<LocatedSpan> located;  // not_in_notes only
+};
+
 struct AlbumDupReport {
     std::string verdict;  // flagged | clear | too_few_songs
     std::string level;    // MG-4196: worth_a_look (flagged, and every flagged pair is worth a look) or empty
@@ -99,6 +133,7 @@ struct AlbumDupReport {
     std::vector<MaskedSpan> masked;
     std::vector<std::string> notMeasured;
     std::vector<DupPair> pairs;
+    std::vector<RepriseMarkResult> repriseMarks;  // MG-3338: one per mark given, in the order given
 };
 
 // Removes from `song` the notes of each whole-use occurrence (type not fragmented): the notes of the occurrence's
@@ -110,7 +145,8 @@ Composition maskMotifOccurrences(const Composition& song, const std::vector<Albu
 
 // Errors: those of the motif map and the representations (development.*, simrepr.*); no codes of its own.
 Result<AlbumDupReport> albumDuplicates(const std::vector<AlbumSongInput>& songs,
-                                       const std::vector<AlbumMotifInput>& bibleMotifs);
+                                       const std::vector<AlbumMotifInput>& bibleMotifs,
+                                       const std::vector<RepriseMark>& marks = {});
 
 Json albumDuplicatesJson(const AlbumDupReport& report);
 

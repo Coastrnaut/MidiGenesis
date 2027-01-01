@@ -8,6 +8,7 @@
 #include <QTemporaryDir>
 #include <QToolButton>
 #include <QtTest>
+#include <algorithm>
 #include <atomic>
 
 #include "accessible_alerts.h"
@@ -19,7 +20,9 @@
 #include "midigenesis/qt/midi_devices.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/qt/provider_factory.h"
+#include "midigenesis/shell/presentation.h"
 #include "pianoroll_raster.h"
+#include "studio_pages.h"
 #include "studio_shell.h"
 
 using namespace mg;
@@ -192,7 +195,7 @@ void TestAiConnectionWiring::returnsToTheRollAfterRetry() {
     w.document()->setComposition(song, "test");
     w.resize(1400, 900);
     w.show();
-    w.studioShell()->showPage("edit");
+    w.studioShell()->studioPages()->showPage(mg::shell::StudioPage::Edit);
     w.activateWindow();
     QVERIFY(QTest::qWaitForWindowActive(&w));
     LayeredRollWidget* roll = w.studioShell()->layeredRoll();

@@ -1109,6 +1109,17 @@
         }
       ]
     },
+    "album reprise": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_reprise.cpp",
+          "calls": [
+            "albums.commit("
+          ]
+        }
+      ]
+    },
     "album sequence": {
       "kind": "cli_only",
       "cli": [

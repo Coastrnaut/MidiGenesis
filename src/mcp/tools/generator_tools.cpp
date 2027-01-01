@@ -657,7 +657,8 @@ std::map<std::string, Family> noteFamilies(const Reroll& r, const Candidate& c) 
     count(c.project.score, c.diff.notesAdded, &Family::added);
     count(c.project.score, c.diff.notesModified, &Family::modified);
     for (const auto& t : r.report.tracks)
-        if (const Track* song = before.findTrack(t.track)) out[familyOf(song->role)].leftOutForLocks += t.leftOutForLocks;
+        for (const auto& song : before.tracks)
+            if (song.id == t.track) out[familyOf(song.role)].leftOutForLocks += t.leftOutForLocks;
     return out;
 }
 

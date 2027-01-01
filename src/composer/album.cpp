@@ -283,6 +283,35 @@ bool isArcSlot(std::string_view slot) {
     return slot == "opener" || slot == "up" || slot == "down" || slot == "closer" || slot == "unassigned";
 }
 
+// MG-3338. A mark may name a track that the album no longer has: the guard then calls it stale.
+static Status checkRepriseMarks(const std::vector<analysis::RepriseMark>& marks) {
+    if (marks.size() > kMaxRepriseMarks) return err("ws.album.reprise.count", "an album has at most 16 reprise marks");
+    for (std::size_t i = 0; i < marks.size(); ++i) {
+        const auto& m = marks[i];
+        const std::string where = "reprise mark " + std::to_string(i + 1) + ": ";
+        if (!validTrackId(m.from) || !validTrackId(m.to)) return err("ws.album.reprise.field", where + "both passages need the id of an album track");
+        if (m.from == m.to) return err("ws.album.reprise.field", where + "the two passages must be in two different album tracks");
+        for (const auto* part : {&m.fromPart, &m.toPart})
+            if (auto s = checkText("part", *part, 1, 64, false); !s.ok()) return err("ws.album.reprise.field", where + s.error().message);
+        for (const auto& [first, last] : {std::pair{m.fromBar, m.fromBarLast}, std::pair{m.toBar, m.toBarLast}})
+            if (first < 1 || last > kMaxRepriseBar || first > last)
+                return err("ws.album.reprise.field", where + "bars must be 1..2048, the first not after the last");
+        if (auto s = checkText("note", m.note, 0, kMaxRepriseNoteBytes, false); !s.ok()) return err("ws.album.reprise.field", where + s.error().message);
+        for (std::size_t k = 0; k < i; ++k) {
+            auto samePassages = marks[k];
+            samePassages.note = m.note;
+            auto turned = samePassages;
+            std::swap(turned.from, turned.to);
+            std::swap(turned.fromPart, turned.toPart);
+            std::swap(turned.fromBar, turned.toBar);
+            std::swap(turned.fromBarLast, turned.toBarLast);
+            if (samePassages == m || turned == m)
+                return err("ws.album.reprise.duplicate", where + "mark " + std::to_string(k + 1) + " has the same two passages");
+        }
+    }
+    return okStatus();
+}
+
 Status validateAlbum(const Album& a) {
     if (auto s = checkText("album title", a.title, 1, kMaxTitleBytes, false); !s.ok()) return s;
     if (auto s = checkText("album concept", a.albumConcept, 0, kMaxConceptBytes, true); !s.ok()) return s;
@@ -355,11 +384,30 @@ Status validateAlbum(const Album& a) {
             if (t.song->revision.empty()) return err("ws.album.track", "track " + t.id + ": song values need the song version they were read from");
         }
     }
+    if (auto s = checkRepriseMarks(a.repriseMarks); !s.ok()) return s;
     if (a.laneLayout)
         if (auto s = exporter::checkLayout(*a.laneLayout); !s.ok()) return err("ws.album.lane_layout", s.error().message);
     if (canonicalAlbum(a).size() > kMaxAlbumBytes)
         return err("ws.album.size", std::string("the album's canonical form is larger than 12 KiB") + (a.laneLayout ? "; its lane layout is part of it" : ""));
     return okStatus();
+}
+
+Json repriseMarkToJson(const analysis::RepriseMark& m) {
+    Json j = Json::object();
+    const auto bars = [](int first, int last) {
+        Json b = Json::array();
+        b.push(Json(first));
+        b.push(Json(last));
+        return b;
+    };
+    j["from"] = m.from;
+    j["from_part"] = m.fromPart;
+    j["from_bars"] = bars(m.fromBar, m.fromBarLast);
+    j["to"] = m.to;
+    j["to_part"] = m.toPart;
+    j["to_bars"] = bars(m.toBar, m.toBarLast);
+    if (!m.note.empty()) j["note"] = m.note;
+    return j;
 }
 
 Json albumToJson(const Album& a) {
@@ -372,6 +420,11 @@ Json albumToJson(const Album& a) {
     if (a.orderProfile) j["order_profile"] = *a.orderProfile;  // MG-695: only when chosen
     if (a.relations) j["relations"] = relationPlanToJson(*a.relations);  // MG-759: only when set
     if (a.laneLayout) j["lane_layout"] = exporter::layoutToJson(*a.laneLayout);  // MG-3542: only when set
+    if (!a.repriseMarks.empty()) {  // MG-3338: only when there is one
+        Json marks = Json::array();
+        for (const auto& m : a.repriseMarks) marks.push(repriseMarkToJson(m));
+        j["reprise_marks"] = marks;
+    }
     Json b = Json::object();
     Json motifs = Json::array();
     for (const auto& m : a.bible.motifs) {
@@ -432,11 +485,34 @@ Json albumToJson(const Album& a) {
 std::string canonicalAlbum(const Album& a) { return albumToJson(a).dump(); }
 std::string albumHash(const Album& a) { return sha256Hex(canonicalAlbum(a)); }
 
+static Result<analysis::RepriseMark> repriseMarkFromJson(const Json& j) {
+    const auto bad = [](const std::string& why) { return err("ws.album.reprise.field", why); };
+    if (auto s = onlyKeys(j, "reprise mark", {"from", "from_part", "from_bars", "to", "to_part", "to_bars", "note"}); !s.ok())
+        return bad(s.error().message);
+    analysis::RepriseMark m;
+    for (const auto& [key, text] : {std::pair<const char*, std::string*>{"from", &m.from}, {"from_part", &m.fromPart}, {"to", &m.to},
+                                    {"to_part", &m.toPart}, {"note", &m.note}}) {
+        auto v = str(j, key, "reprise mark", text != &m.note);
+        if (!v.ok()) return bad(v.error().message);
+        *text = v.value();
+    }
+    for (const auto& [key, first, last] : {std::tuple<const char*, int*, int*>{"from_bars", &m.fromBar, &m.fromBarLast}, {"to_bars", &m.toBar, &m.toBarLast}}) {
+        const Json& b = j[key];
+        if (!b.isArray() || b.size() != 2 || !b.asArray()[0].isInt() || !b.asArray()[1].isInt())
+            return bad(std::string("reprise mark: '") + key + "' must be two whole numbers");
+        const auto lo = b.asArray()[0].asInt(), hi = b.asArray()[1].asInt();
+        if (lo < 1 || hi < lo || hi > kMaxRepriseBar) return bad("reprise mark: bars must be 1..2048, the first not after the last");
+        *first = static_cast<int>(lo);
+        *last = static_cast<int>(hi);
+    }
+    return m;
+}
+
 Result<Album> albumFromJson(const Json& j) {
     if (!j.isObject()) return err("ws.album.field", "an album is a JSON object");
     if (!j.contains("schema") || !j["schema"].isString() || j["schema"].asString() != kAlbumSchema)
         return err("ws.album.schema", "schema must be \"mg.album/1\"");
-    if (auto s = onlyKeys(j, "album", {"schema", "title", "concept", "arc_template", "margin", "order_profile", "relations", "lane_layout", "bible", "tracks"});
+    if (auto s = onlyKeys(j, "album", {"schema", "title", "concept", "arc_template", "margin", "order_profile", "relations", "lane_layout", "reprise_marks", "bible", "tracks"});
         !s.ok())
         return s.error();
     Album a;
@@ -461,6 +537,14 @@ Result<Album> albumFromJson(const Json& j) {
         auto layout = exporter::layoutFromJson(j["lane_layout"]);
         if (!layout.ok()) return err("ws.album.lane_layout", layout.error().message);
         a.laneLayout = std::move(layout).take();
+    }
+    if (j.contains("reprise_marks")) {  // MG-3338
+        if (!j["reprise_marks"].isArray()) return err("ws.album.reprise.field", "reprise_marks must be a list");
+        for (const auto& e : j["reprise_marks"].asArray()) {
+            auto m = repriseMarkFromJson(e);
+            if (!m.ok()) return m.error();
+            a.repriseMarks.push_back(std::move(m).take());
+        }
     }
 
     if (!j.contains("bible")) return err("ws.album.field", "album: missing 'bible'");

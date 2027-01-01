@@ -278,6 +278,7 @@ void addBuiltinCommands(Registry& r) {
     addAlbumMotifMapCommand(r);  // MG-703
     addAlbumLinksCommand(r);  // MG-1234
     addAlbumDuplicatesCommand(r);  // MG-746
+    addAlbumRepriseCommand(r);  // MG-3338
     addAlbumSequenceCommand(r);  // MG-765
     addAlbumBoundariesCommand(r);  // MG-1422
     addAlbumSeamWindowCommand(r);  // MG-1983
