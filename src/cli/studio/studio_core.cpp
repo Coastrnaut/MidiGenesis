@@ -212,6 +212,8 @@ int exitCodeFor(std::string_view codeView) {
     if (startsWith(code, "orch.form.")) return kExitValidation;
     // MG-3852: region regeneration context refusals keep their library code (part alternatives --context-section).
     if (code == "regen.context_section" || code == "regen.context_required") return kExitValidation;
+    // MG-4918 (contracts/part-alternatives-options.md: "Refusals (exit 5, ...)"): the register and motif refusals keep their code.
+    if (code == "regen.bad_register" || code == "regen.context_conflict") return kExitValidation;
     // MG-1140: studio listen packet|unblind (contracts/studio-listen.md).
     if (startsWith(code, "listen.")) {
         if (code == "listen.usage") return kExitUsage;
