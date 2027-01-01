@@ -303,7 +303,9 @@ Instances: 4000 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.sem.brief_no_genre` | semantic | raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it |
 | `mgl.sem.brief_no_key` | semantic | raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it |
 | `mgl.sem.brief_no_metre` | semantic | raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it |
+| `mgl.sem.brief_no_progression` | semantic | raised by the brief chord comparison (MG-2269, `mgl validate --brief`), not by plan input alone; backlog.cap_0627.ac01_brief_progression_per_bar covers it |
 | `mgl.sem.brief_no_tempo` | semantic | raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it |
+| `mgl.sem.brief_progression_bar` | semantic | raised by the brief chord comparison (MG-2269, `mgl validate --brief`), not by plan input alone; backlog.cap_0627.ac01_brief_progression_per_bar covers it |
 | `mgl.sem.brief_style_mismatch` | semantic | raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it |
 | `mgl.sem.brief_tempo_mismatch` | semantic | raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it |
 | `mgl.sem.brief_unstated` | semantic | raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it |
