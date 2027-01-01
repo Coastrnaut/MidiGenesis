@@ -296,23 +296,25 @@ int checkDraftsStayReadable() {
     // Each kind of character fills the branch as far as it goes.
     for (const std::string_view s : {std::string_view("\n"), std::string_view("\""), std::string_view("\\"), std::string_view("\t"), std::string_view("\x01"),
                                      std::string_view("\xC3\xA4\xE6\x9B\xB2\xF0\x9F\x8E\xB5"), std::string_view("a \"b\"\r\n")}) {
+        // Each kind on a song of its own: a newer empty bundle does not clear a branch, the older texts are still offered (MG-4387).
+        Fixture each;
+        auto& ws = *each.svc;
         std::map<std::string, std::string> taken;
         bool refused = false;
         for (int i = 0; i < 9 && !refused; ++i) {
             const std::string key = "k" + std::to_string(i), text = repeated(s, kMaxDraftTextBytes / 2);
-            const auto saved = saveDraft(svc, "main", key, text);
+            const auto saved = saveDraft(ws, "main", key, text);
             if (saved.ok()) taken[key] = text;
             else {
                 CHECK(CODE(saved, "ws.draft.limit"));
                 refused = true;
             }
-            const auto read = latestDrafts(svc, "main");
+            const auto read = latestDrafts(ws, "main");
             CHECK(read.ok() && read->all().size() == taken.size());
             CHECK(read->storedBytes() == read->dump().size() && read->storedBytes() <= kMaxDraftBundleBytes);
             for (const auto& [k, v] : taken) CHECK(read->get(k) == v);
         }
         CHECK(refused);
-        CHECK(svc.checkpoint("main", CheckpointReason::Manual, DraftBundle{}.dump(), Actor::user()).ok());
     }
     // To the byte: the last one that fits is taken, one more is refused and changes nothing.
     DraftBundle full;
