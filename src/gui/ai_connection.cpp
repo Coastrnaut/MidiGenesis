@@ -840,7 +840,7 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         if (!self) return Status::fail(orch::kContextCancelled, "the window was closed");
         if (Status st = account.still(); !st.ok()) return st;
         if (self->providerSettings().provider == qt::ProviderChoice::Offline)
-            return Status::fail("ctx.provider_unavailable", "AI was switched off; the rest was not asked for");
+            return Status::fail(orch::kContextSwitchedOff, "AI was switched off; the rest was not asked for");
         return call.stillAllowed ? call.stillAllowed() : okStatus();
     };
     for (int i = 0; i < n; ++i) {

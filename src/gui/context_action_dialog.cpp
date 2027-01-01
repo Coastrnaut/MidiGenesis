@@ -337,12 +337,16 @@ QString ContextActionDialog::storedStatusText(const orch::ContextActionView& vie
                                              : QString();
     if (view.failure.empty())
         return tr("%n candidate(s) stored; they wait in Approvals. The song has not changed.", nullptr, n) + refused;
+    const QString more = view.unstored > 0 ? QLatin1Char(' ') + QString::fromStdString(view.unstoredText()) : QString();
+    if (view.failure == orch::kContextSwitchedOff)  // MG-4844
+        return tr("%1 of %2 alternatives stored; they wait in Approvals. AI was switched off; the rest was not asked for. The song has not changed.")
+                   .arg(n).arg(view.count) + more + refused;
     return tr("%1 of %2 alternatives stored; they wait in Approvals. The rest stopped: %3 after %4 request(s); nothing was sent again. "
               "The song has not changed.")
         .arg(n)
         .arg(view.count)
         .arg(QString::fromStdString(view.failure))
-        .arg(view.requests) + (view.unstored > 0 ? QLatin1Char(' ') + QString::fromStdString(view.unstoredText()) : QString()) + refused;
+        .arg(view.requests) + more + refused;
 }
 
 // MG-4443: the status after Cancel, when an alternative is missing because of it.
