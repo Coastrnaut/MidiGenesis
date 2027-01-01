@@ -4,11 +4,8 @@
 #include "secret.h"
 
 #include "canonjson.h"
-<<<<<<< HEAD
 #include "midigenesis/core/build_provenance.h"
-=======
 #include "midigenesis/core/help_request.h"
->>>>>>> ac2caed2c5
 
 #include <algorithm>
 
