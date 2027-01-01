@@ -228,7 +228,7 @@ private slots:
         QVERIFY2(b.press("studioBatchSend").contains("Sent once"), qPrintable(b.note()));
         b.server.script = {{200, "OK", b.ended(), {}}, {200, "OK", b.ended(), {}}, {200, "OK", result(R"("model":"another-model",)"), {}}};
         const QString stopped = b.press("studioBatchStop");
-        QVERIFY2(stopped.contains("Answered: status-check") && stopped.contains("'another-model' answered"), qPrintable(stopped));
+        QVERIFY2(stopped.contains("had ended before the stop") && stopped.contains("'another-model' answered"), qPrintable(stopped));  // MG-4316: the state says ended
         QCOMPARE(posts(b), 4);
     }
 
