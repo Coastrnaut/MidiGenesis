@@ -356,8 +356,31 @@ TrackPanel::TrackPanel(StudioDocument* doc, QWidget* parent) : QTableWidget(pare
         const int row = ix.row();
         if (row >= 0 && row < static_cast<int>(doc_->comp().tracks.size())) emit trackActivated(doc_->comp().tracks[static_cast<std::size_t>(row)].id);
     });
+    // MG-2432: Mute, Solo and Lock are never cut; the name and the role give way first (the whole name is in the tool tip).
+    for (const int col : {Mute, Solo, Lock}) horizontalHeader()->setSectionResizeMode(col, QHeaderView::ResizeToContents);
+    connect(horizontalHeader(), &QHeaderView::sectionResized, this, [this](int col, int, int) {
+        if (!fitting_ && (col == Name || col == Role)) ownWidths_ = true;  // the person's own width stays
+    });
     refresh();
 }
+
+void TrackPanel::resizeEvent(QResizeEvent* e) {
+    QTableWidget::resizeEvent(e);
+    fitTextColumns();
+}
+
+void TrackPanel::fitTextColumns() {
+    if (ownWidths_) return;
+    int room = viewport()->width();
+    for (const int col : {Mute, Solo, Lock}) room -= std::max(sizeHintForColumn(col), horizontalHeader()->sectionSizeHint(col));
+    const int usual = horizontalHeader()->defaultSectionSize();
+    const int role = std::clamp(room * 2 / 5, 32, usual);
+    fitting_ = true;
+    setColumnWidth(Role, role);
+    setColumnWidth(Name, std::clamp(room - role, 48, usual));
+    fitting_ = false;
+}
+
 void TrackPanel::refresh() {
     if (updating_) return;
     updating_ = true;
@@ -373,6 +396,7 @@ void TrackPanel::refresh() {
             const roll::TrackStyle st = roll::trackStyle(roll::TrackPalette::builtin(), t.id, colorTheme_);
             nameItem->setData(Qt::DecorationRole, QColor(st.color.r, st.color.g, st.color.b));
             nameItem->setData(Qt::AccessibleTextRole, QString::fromStdString(roll::trackDescription(st, t.name, roleName(t.role), roll::TrackStates{t.muted, t.solo, t.locked})));
+            nameItem->setToolTip(QStringLiteral("<qt>%1</qt>").arg(QString::fromStdString(t.name).toHtmlEscaped()));
             setItem(i, Name, nameItem);
         }
         setItem(i, Role, new QTableWidgetItem(QString::fromStdString(roleName(t.role))));
@@ -425,6 +449,7 @@ void TrackPanel::refresh() {
         });
         setCellWidget(i, Channel, ch);
     }
+    fitTextColumns();
     updating_ = false;
 }
 
