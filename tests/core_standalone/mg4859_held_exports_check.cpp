@@ -61,7 +61,7 @@ public:
                 held_ = std::make_unique<HeldFile>(it->path(), Shares::Everything, howLong);
                 return;
             }
-            std::this_thread::sleep_for(1ms);
+            std::this_thread::yield();  // no sleep: a timer tick (about 15 ms) can be longer than the whole export on a fast disk
         }
     }) {}
     ~Scanner() { end(); }
@@ -78,11 +78,11 @@ private:
     std::thread thread_;
 };
 
-// The export runs until the scanner has caught it once (at most 10 times); every one must succeed, or, with `refused`, be refused by name.
+// The export runs until the scanner has caught it once (at most 30 times); every one must succeed, or, with `refused`, be refused by name.
 template <class Export>
 void whileScanned(const fs::path& root, std::chrono::milliseconds hold, bool refused, const std::string& name, const Export& run) {
     bool caught = false;
-    for (int attempt = 0; attempt < 10 && !caught; ++attempt) {
+    for (int attempt = 0; attempt < 30 && !caught; ++attempt) {
         const fs::path parent = root / (name + std::to_string(attempt));
         fs::create_directories(parent);
         Scanner scanner(parent, hold);
@@ -98,7 +98,7 @@ void whileScanned(const fs::path& root, std::chrono::milliseconds hold, bool ref
         check(took < 4s, name + ": the window's thread waits about a second");
         for (const auto& e : fs::directory_iterator(parent)) check(has(mg::pathToUtf8(e.path()), ".partial"), name + ": no finished folder");
     }
-    check(caught, name + ": the scanner never caught the export in 10 tries");
+    check(caught, name + ": the scanner never caught the export in 30 tries");
 }
 
 }  // namespace
