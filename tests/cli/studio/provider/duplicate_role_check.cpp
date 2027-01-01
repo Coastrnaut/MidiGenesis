@@ -108,7 +108,7 @@ MG_TEST_MAIN_ARGS(studio_budget_duplicate_role_check, int, char**) {
     std::ostringstream words, err;
     std::istringstream in;
     EXPECT(st::run({"studio", "budget", "show", "--project", "p"}, song.host, words, err, in) == 0, "without --json the exit status is 0 too");
-    EXPECT(words.str().find("so session \"pair\" holds 3 limits for one role. Nothing was changed.") != std::string::npos,
+    EXPECT(words.str().find("so session \\\"pair\\\" holds 3 limits for one role. Nothing was changed.") != std::string::npos,
            "the person reads the message without --json: " + words.str().substr(0, 600));
     EXPECT(words.str().find("planted-1") == std::string::npos, "a role that looks like a key isn't printed there either");
     EXPECT(song.rows() == before, "no budget was changed, joined or removed");
