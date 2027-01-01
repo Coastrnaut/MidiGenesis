@@ -43,7 +43,7 @@
 ## Phase 6: Polish
 
 - [x] T012 (text: docs/guides/ai-composer.md:218-219; g34d; the owner's answer of 12-30 21:08 on text-only boxes, closeout/owner-answers-gate-17.txt) Update the interface comments and the sentence about rejections in the guide under docs/guides
-- [ ] T013 Run the neighbours of quickstart.md and the planted faults, one log each
+- [x] T013 Run the neighbours of quickstart.md and the planted faults, one log each
 - [x] T014 (gate 32: governance.interface_index no. 877, governance.test_audit_selftest no. 3589, governance.test_audit_planted no. 3590; g34d) Renew the generated lists as the last commit when the build changes them
 
 ## Dependencies
