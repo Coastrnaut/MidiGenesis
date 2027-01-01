@@ -76,6 +76,9 @@ std::size_t linesOf(StudioDocument& doc) { return doc.workspaceService()->branch
 const Track* bassOf(const Composition& song) {
     for (const auto& t : song.tracks)
         if (t.role == TrackRole::Bass) return &t;
+    // A chart's lanes have no bass role (chart_smf: drums or other): the lane named for the bass that plays.
+    for (const auto& t : song.tracks)
+        if (!t.notes.empty() && t.name.find("bass") != std::string::npos) return &t;
     return nullptr;
 }
 // The AI's notes of the bass in bars 5 and 6.
@@ -381,6 +384,7 @@ void TestAiAnswerInAiSong::actions() {
     auto* connection = findStudioAiConnection(&w);
     QVERIFY(connection);
     connection->setDetectPorts({int(model.port())});
+    connection->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a model on this computer
     w.setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
     w.show();
     QVERIFY(QTest::qWaitForWindowExposed(&w));
