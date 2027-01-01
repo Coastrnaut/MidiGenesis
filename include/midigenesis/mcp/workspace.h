@@ -236,6 +236,7 @@ public:
 private:
     WorkspaceSessions() = default;
     std::string newId(const char* prefix);
+    const Candidate* keepCandidate(Session& s, Candidate c);  // gives it an id and stores it
     std::vector<std::filesystem::path> roots_;
     WorkspaceLimits limits_;
     bool offersSong_ = false;

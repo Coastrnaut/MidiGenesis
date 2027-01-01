@@ -500,14 +500,12 @@ std::string transactionRefusal(const std::vector<mgl::Diagnostic>& diagnostics) 
 
 std::string lockRefusal(const std::string& message) { return message + " " + kWhoUnlocks; }
 
-namespace {
-const Candidate* keepCandidate(Session& s, Candidate c) {
+const Candidate* WorkspaceSessions::keepCandidate(Session& s, Candidate c) {
     do c.id = newId("c_");
     while (s.candidates.count(c.id));
     const std::string id = c.id;
     return &s.candidates.emplace(id, std::move(c)).first->second;
 }
-}  // namespace
 
 Status WorkspaceSessions::candidateRoom(const std::string& sessionId) {
     const Session* s = session(sessionId);

@@ -209,13 +209,13 @@ Passage passageIn(const Composition& song, const std::string& songId, const std:
     }
     const auto& track = song.tracks[static_cast<std::size_t>(found)];
     if (!pitchedTrack(track)) {
-        p.reason = part + " in " + songId + " is a drum part; drum parts are not compared";
+        p.reason = songId + ": " + part + " is a drum part; drum parts are not compared";
         return p;
     }
     p.start = song.timeMap.barToTick(bar - 1);
     p.end = song.timeMap.barToTick(barLast);
     if (std::none_of(track.notes.begin(), track.notes.end(), [&](const Note& n) { return n.start >= p.start && n.start < p.end; })) {
-        p.reason = part + " in " + songId + " has no notes in bars " + std::to_string(bar) + "-" + std::to_string(barLast);
+        p.reason = songId + ": " + part + " has no notes in bars " + std::to_string(bar) + "-" + std::to_string(barLast);
         return p;
     }
     p.track = found;
