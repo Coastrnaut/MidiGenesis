@@ -1697,7 +1697,9 @@ void AiSongFlowPanel::refreshGoesTo() {
     // A page out of sight names nothing yet: the AI may change before the person comes to it.
     const QString plan = isVisible() ? flow_->planGoesTo() : QString();
     goesTo_->setText(plan.isEmpty() ? flow_->rolesGoTo() : plan);
-    goesTo_->setAccessibleName(plan.isEmpty() ? tr("The AI that the roles ask") : tr("The AI that is asked for the plan"));
+    const QString what = plan.isEmpty() ? tr("The AI that the roles ask") : tr("The AI that is asked for the plan");
+    // The spoken name holds the shown text too, so a screen reader hears which AI it is (accessibility rule label.hidden).
+    goesTo_->setAccessibleName(goesTo_->text().isEmpty() ? what : what + QStringLiteral(": ") + goesTo_->text());
     goesTo_->setVisible(!goesTo_->text().isEmpty());
 }
 
