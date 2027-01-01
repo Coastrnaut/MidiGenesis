@@ -589,6 +589,10 @@ International Organization for Standardization; ISO 14977 is its standard for EB
 
 International Telecommunication Union: the standards body whose recommendation BS.1770 says how loudness is measured.
 
+### JIS
+
+Japanese Industrial Standards; Shift JIS is an older Japanese text encoding.
+
 ### JSON
 
 JavaScript Object Notation: a plain text data format of objects, lists, strings and numbers.
@@ -781,6 +785,10 @@ Area under the curve: a score from 0.5 (chance) to 1 (perfect) of how well a mea
 
 The Benjamini-Hochberg adjustment of p-values when many tests are run at once.
 
+### DC
+
+Deceptive cadence: a dominant chord that moves to a chord other than the tonic, often the sixth degree.
+
 ### HC
 
 Half cadence: a phrase ending on the dominant chord.
@@ -816,6 +824,10 @@ Multitrait-multimethod matrix: correlations that show whether different measures
 ### PAC
 
 Perfect authentic cadence: a dominant-to-tonic ending with the tonic in the top voice.
+
+### PC
+
+Plagal cadence: a subdominant-to-tonic ending.
 
 ### RT
 
