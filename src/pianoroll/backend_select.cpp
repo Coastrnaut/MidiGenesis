@@ -48,6 +48,7 @@ bool isSoftwareRenderer(std::string_view renderer, std::string_view vendor) {
 }
 
 BackendDecision decideBackend(RenderPreference pref, const RenderProbe& p) {
+    if (p.glTurnedOff) return software("gl_turned_off", "OpenGL turned off at start");
     if (pref == RenderPreference::Off) return software("preference_off", "acceleration off");
     if (!p.moduleAvailable) return software("module_unavailable", "built without OpenGL widgets");
     if (p.remoteSession) return software("remote_session", "remote session");
@@ -65,6 +66,7 @@ BackendDecision decideBackend(RenderPreference pref, const RenderProbe& p) {
 }
 
 std::string fallbackReasonText(std::string_view reason) {
+    if (reason == "gl_turned_off") return "OpenGL was turned off at start";
     if (reason == "context_lost") return "the graphics context was lost";
     if (reason == "remote_session") return "a remote desktop session is active";
     if (reason == "no_context") return "no OpenGL context could be created";

@@ -250,6 +250,7 @@ public:
     const mg::roll::BackendDecision& renderDecision() const { return decision_; }
     QString renderPathText() const { return QString::fromStdString(decision_.text); }
     bool isAccelerated() const { return glSurface_ != nullptr; }
+    int paintedFrames() const { return paintedFrames_; }  // MG-2329: frames this widget drew in software
     QWidget* renderSurface() const { return glSurface_; }
     const mg::roll::GridCache& gridCache() const { return gridCache_; }  // MG-430 (hits/misses for diagnostics)
     void simulateContextLossForTest();
@@ -426,6 +427,7 @@ private:
     mg::roll::RenderPreference renderPref_ = mg::roll::RenderPreference::Off;  // MG-429
     mg::roll::BackendDecision decision_;
     QWidget* glSurface_ = nullptr;
+    int paintedFrames_ = 0;
     bool contextLostBefore_ = false;
     bool probeInjected_ = false;
     mg::roll::RenderProbe injectedProbe_;

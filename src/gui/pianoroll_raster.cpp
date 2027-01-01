@@ -243,7 +243,7 @@ LayeredRollWidget::LayeredRollWidget(QWidget* parent) : QWidget(parent) {
     vp_.width = width();
     vp_.height = height();
     // MG-429: software by default; MIDIGENESIS_ROLL_RENDER=off|auto|on (testing and owner validation) overrides.
-    decision_ = decideBackend(RenderPreference::Off, RenderProbe{});
+    applyRenderDecision();
     const QByteArray env = qgetenv("MIDIGENESIS_ROLL_RENDER");
     if (!env.isEmpty()) setRenderPreference(parseRenderPreference(env.toStdString()));
 }
@@ -259,6 +259,7 @@ void LayeredRollWidget::setRenderPreference(RenderPreference pref, const RenderP
 
 void LayeredRollWidget::applyRenderDecision() {
     RenderProbe probe = probeInjected_ ? injectedProbe_ : (renderPref_ == RenderPreference::Off ? RenderProbe{} : probeRendering());
+    probe.glTurnedOff = probe.glTurnedOff || openGlTurnedOff();  // MG-2329: whatever the preference, and for an injected probe
     probe.contextLostBefore = probe.contextLostBefore || contextLostBefore_;
     probe.remoteSession = probe.remoteSession || remoteNow_;  // MG-549: a remote session seen by the watch
     const BackendDecision before = decision_;
@@ -2058,6 +2059,7 @@ void LayeredRollWidget::paintEvent(QPaintEvent*) {
     }
     QPainter p(this);
     paintDrawListFramed(p, currentDrawList(), frame_);
+    ++paintedFrames_;
 }
 
 void LayeredRollWidget::resizeEvent(QResizeEvent*) {

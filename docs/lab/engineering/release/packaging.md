@@ -147,7 +147,9 @@ Windows Sandbox needs Windows Pro, Enterprise or Education with virtualization e
 without the host's installed software, and everything is discarded on close (S972). Turn networking off with a `.wsb`
 configuration file (`<Networking>Disable</Networking>`) and map the folder holding the ZIP read-only. In the sandbox:
 extract the ZIP, run `bin\midigenesis.exe --version` and `bin\midigenesis.exe catalog`, start
-`bin\midigenesis_studio.exe --smoke-test`, then open the studio normally. Record what you saw with the date and the ZIP
+`bin\midigenesis_studio.exe --smoke-test` and `bin\midigenesis_studio.exe --smoke-roll --no-gl` (both exit 0; the second
+opens the piano roll and draws it without OpenGL), then open the studio normally. `--no-gl` turns OpenGL off for one start and
+also helps a person whose graphics driver is broken. Record what you saw with the date and the ZIP
 SHA-256 under `.autonomy/evidence/MG-123/`. It proves that the ZIP starts on a pristine Windows without developer tools
 or the VC++ redistributable; it does not prove other Windows editions or languages, power-loss behavior (use the
 Hyper-V script) or anything about sound.

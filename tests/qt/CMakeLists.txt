@@ -1326,6 +1326,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME gui.insert_fill_preview_keep_undo COMMAND mg_studio_tests test_insert_fill)
     set_tests_properties(gui.insert_fill_preview_keep_undo PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2329 (R8-056 AC-1): the piano roll start check draws in software with OpenGL turned off (offscreen).
+    add_test(NAME backlog.r8_056.ac01 COMMAND mg_studio_tests test_layered_roll_accel glTurnedOffDrawsSoftware)
+    set_tests_properties(backlog.r8_056.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2966: the nine additions to the multi-track roll in the roll of the studio window, one slot each (offscreen).
     add_test(NAME gui.roll_additions COMMAND mg_studio_tests test_roll_additions)
     set_tests_properties(gui.roll_additions PROPERTIES TIMEOUT 300 ENVIRONMENT
