@@ -151,12 +151,14 @@ struct Project {
     std::shared_ptr<FaultStore> store;
 };
 std::map<std::string, Project> g_projects;
+std::map<std::string, std::string> g_dryTwins;  // project -> the song a --dry-run of it gets (the program gives it a scratch copy)
 
 st::Host testHost() {
     st::Host h;
     h.program = "mg4363_paid_answer_check";
-    h.openProject = [](const std::string& dir, bool, bool) -> mg::Result<st::ProjectAccess> {
-        auto k = g_projects.find(dir);
+    h.openProject = [](const std::string& dir, bool, bool dryRun) -> mg::Result<st::ProjectAccess> {
+        const auto twin = dryRun ? g_dryTwins.find(dir) : g_dryTwins.end();
+        auto k = g_projects.find(twin == g_dryTwins.end() ? dir : twin->second);
         if (k == g_projects.end()) return mg::Error{"ws.cli.not_found", "no such test project"};
         st::ProjectAccess a;
         a.store = k->second.store;
@@ -1085,6 +1087,9 @@ void takenUpMode() {
     {  // A dry run shows the same (the program gives it a scratch copy of the song; here it has a song of its own).
         const std::string name = "taken-dry";
         const auto w = waitingSong(name);
+        const auto copy = waitingSong(name + "-copy");  // its scratch copy: the same song, made the same way
+        EXPECT(copy.id == w.id, name + ": the copy waits with the same request");
+        g_dryTwins[name] = name + "-copy";
         const auto dry = run(again(name, "plan", {"--dry-run"}));
         EXPECT(dry.env["dry_run"].asBool(), name + ": a dry run: " + dry.out);
         expectTakenUp(dry, name, w.id, 1, true);
