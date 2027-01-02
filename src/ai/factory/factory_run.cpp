@@ -3003,6 +3003,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             // given"); a negative number is no count, so it is left out and shows as missing.
             if (resp.usage.reported && resp.usage.reasoningReported && resp.usage.reasoningTokens >= 0)
                 usageBlock["reasoning_tokens"] = Json(resp.usage.reasoningTokens);
+            // MG-4563: the cached input stands beside input_tokens, only when there is some
+            if (resp.usage.reported && resp.usage.cacheCreationInputTokens > 0) usageBlock["cache_creation_input_tokens"] = Json(resp.usage.cacheCreationInputTokens);
+            if (resp.usage.reported && resp.usage.cacheReadInputTokens > 0) usageBlock["cache_read_input_tokens"] = Json(resp.usage.cacheReadInputTokens);
             rec["usage"] = Json(std::move(usageBlock));
             if (!out.identity.isNull()) rec["send_identity"] = out.identity;
             rec["cost_usd_eq"] = out.costUsdEq && std::isfinite(*out.costUsdEq) ? Json(*out.costUsdEq) : Json();  // amendment 002

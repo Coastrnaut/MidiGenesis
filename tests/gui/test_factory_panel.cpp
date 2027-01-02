@@ -22,6 +22,8 @@
 #include <filesystem>
 #include <ctime>
 #include <fstream>
+#include <functional>
+#include <sstream>
 #include <iterator>
 #include <set>
 
@@ -183,6 +185,7 @@ private slots:
     void runPageTypedFiguresHonourTheStoredHold();
     void runPagePlanVersions();
     void runPageUsesThePlannedDialect();
+    void runPageCostIsTheRunnersCost();
 };
 
 void TestFactoryPanel::briefsBuildCheckSave() {
@@ -887,6 +890,51 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     QCOMPARE(asked, 1);
     QVERIFY(fs::exists(fac::attemptFolder(run, 1, next + 1) / "record.json"));
     QVERIFY(!fs::exists(fac::attemptFolder(run, 1, next + 2)));
+}
+
+// MG-4563: the Cost column shows the runner's cost_usd_eq. No reported cost is "unknown", and only a reported 0 is shown as 0.
+void TestFactoryPanel::runPageCostIsTheRunnersCost() {
+    QTemporaryDir tmp;
+    const fs::path root(tmp.path().toStdString());
+    runFixtures(root);
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    auto* page = new FactoryRunPage(&switchable, &panel);
+    page->setSynchronous(true);
+    panel.setRunPage(page);
+    panel.show();
+    const fs::path run = root / "run";
+    panel.setRunDir(QString::fromStdString(run.string()));
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
+    child<QLineEdit>(page, "factoryPoolFile")->setText(QString::fromStdString((root / "cells.json").string()));
+    QVERIFY2(page->plan() && page->approve() && page->start(), qPrintable(page->runStateText()));
+
+    const fs::path file = fac::attemptFolder(run, 1, 1) / "record.json";
+    const auto record = [&] {
+        std::ifstream in(file, std::ios::binary);
+        std::stringstream ss;
+        ss << in.rdbuf();
+        return Json::parse(ss.str()).value();
+    };
+    QVERIFY2(record().contains("cost_usd_eq"), "the runner writes the cost under the name that the page reads");
+    const auto shown = [&](const std::function<void(JsonObject&)>& change) {
+        Json r = record();
+        change(r.mutObject());
+        put(file, r.dump(2));
+        page->refresh();
+        return page->cells()->item(0, 7)->text();
+    };
+    QCOMPARE(shown([](JsonObject& r) { r["cost_usd_eq"] = Json(0.12345); }), QStringLiteral("0.1235"));
+    QCOMPARE(shown([](JsonObject& r) { r["cost_usd_eq"] = Json(0); }), QStringLiteral("0.0000"));
+    QCOMPARE(shown([](JsonObject& r) { r["cost_usd_eq"] = Json(0.00001); }), QStringLiteral("< 0.0001"));
+    QCOMPARE(shown([](JsonObject& r) { r["cost_usd_eq"] = Json(); }), QStringLiteral("unknown"));
+    QCOMPARE(shown([](JsonObject& r) { r["cost_usd_eq"] = Json(-1); }), QStringLiteral("unknown"));
+    QCOMPARE(shown([](JsonObject& r) { r["cost_usd_eq"] = Json("2"); }), QStringLiteral("unknown"));
+    QCOMPARE(shown([](JsonObject& r) { r.erase("cost_usd_eq"); r["cost_usd"] = Json(3.0); }), QString());  // no outcome yet; the old name is nobody's
+    (void)shown([](JsonObject& r) {
+        r["usage"] = Json(JsonObject{{"reported", Json(true)}, {"input_tokens", Json(10)}, {"cache_creation_input_tokens", Json(200)},
+                                     {"cache_read_input_tokens", Json(3000)}, {"output_tokens", Json(40000)}});
+    });
+    QCOMPARE(page->cells()->item(0, 6)->text(), QStringLiteral("43210"));  // the cached input counts too
 }
 
 void TestFactoryPanel::runRouteUnavailableAndFlags() {
