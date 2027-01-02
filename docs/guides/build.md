@@ -615,6 +615,18 @@ Replace MG-1000 with the batch's evidence ID. The default gate configures, build
 suite. The configure step checks the Qt-free link boundary. CI also builds the core independently. Full,
 extended and registered-run checks are outside the product suite. Debug compilation runs in CI.
 
+To show that a Ninja gate and a Visual Studio gate of the same commit give the same results (MG-1202), compare their run
+folders. Each is a folder `.autonomy/evidence/<id>/<run>`.
+
+```powershell host=windows
+cmake -DPARITY_VS=<VS run folder> -DPARITY_NINJA=<Ninja run folder> -P cmake/gate_family_parity.cmake
+```
+
+It compares every test result, the pinned files and the golden tests, and writes `family-parity.txt` into the Ninja run
+folder. `family-parity: PASS` (exit 0) means no difference. Both runs must be clean, of the same revision and with every step
+at exit code 0. The Ninja gate was allowed only after a Visual Studio gate had passed with the Ninja presets in place: that was
+gate G-R8-10 at 280442f82205e9a03d2c0e1e5ad5ff2babd1d645.
+
 Check the revision, clean-tree flag, step results and log hashes in
 `.autonomy/evidence/<id>/<run>/manifest.json`. Check skips and retries in the product log. Its `build` block (MG-3693)
 records the compiler banner (`compiler_version`, `unknown` when it cannot be read), the Qt version, the preset, the
