@@ -57,6 +57,7 @@ struct BatchOutcome {
 // Composes and exports each item into outputRoot/<safe name> with bounded concurrency; cancellable; records
 // every item in the library ("running" -> "done"/"failed"/"cancelled"). MG-2321: the library entry is tagged
 // "take:<index>" and "origin:<name, commas as _>"; the export itself is the same as a single export of the request.
+// Called only by tests in this version (MG-4362).
 std::vector<BatchOutcome> runBatchExport(const std::vector<BatchItem>& items, const QString& outputRoot, LibraryDb& db, int maxConcurrent,
                                          const std::atomic<bool>* cancel = nullptr, const exporter::BundleOptions& opt = {});
 // Resolves a user-supplied name to a path that stays inside root (path traversal refused).
