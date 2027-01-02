@@ -14,30 +14,30 @@ touched areas: `cli\.mgl.*`, `mgl\..*` (includes the MG-166 campaign `cli.mgl_fu
 
 ## Phase 1: Setup
 
-- [ ] T001 Add fixtures tests/fixtures/mgl/robust/sharp.mgl (`F♯4` in a melody), flat.mgl (`B♭3`), natural.mgl (`F♮4`),
+- [x] T001 Add fixtures tests/fixtures/mgl/robust/sharp.mgl (`F♯4` in a melody), flat.mgl (`B♭3`), natural.mgl (`F♮4`),
   other.mgl (`TRACK é`), chain70.mgl (PHRASE P70 declared first, each Pk refers to Pk-1, P1 plays THEME T),
   chain64.mgl (64 levels), theme_chain70.mgl (THEME T70 FROM T69 ... ), all UTF-8 without BOM
-- [ ] T002 Add tests/mgl/cli/robust_hints.cmake (inputs -DMG, -DFX, -DCASE=ac01|ac02) running `midigenesis mgl validate`
+- [x] T002 Add tests/mgl/cli/robust_hints.cmake (inputs -DMG, -DFX, -DCASE=ac01|ac02) running `midigenesis mgl validate`
   text and `--json` per fixture and checking exit code, code, line:column and the hint or message text; register
   `backlog.r8_075.ac01` and `backlog.r8_075.ac02` in tests/mgl/CMakeLists.txt (TIMEOUT 300)
 
 ## Phase 2: User Story 1 - ASCII accidental hint (P1)
 
-- [ ] T003 [US1] In src/mgl/lexer.cpp at the `uc >= 0x80` branch (:188), read the next three bytes; for E2 99 AF give
+- [x] T003 [US1] In src/mgl/lexer.cpp at the `uc >= 0x80` branch (:188), read the next three bytes; for E2 99 AF give
   "write the sharp as '#', as in F#4", for E2 99 AD "write the flat as 'b', as in Bb3", for E2 99 AE "MGL has no natural
   sign; write the plain letter, as in F4"; any other code point keeps "names and keywords are ASCII; put free text in a
   quoted string"; code, message and location unchanged; `advanceCodePoint()` as today
 
 ## Phase 3: User Story 2 - name the too-deep chain (P1)
 
-- [ ] T004 [US2] In src/mgl/motif.cpp change `tooDeep(depth, path, loc)` to also take the item kind and name; message
+- [x] T004 [US2] In src/mgl/motif.cpp change `tooDeep(depth, path, loc)` to also take the item kind and name; message
   "references nest deeper than 64 levels: <kind> '<start>' reaches <kind> '<name>'" with start = `path_.front()` (the
   item itself, named once, when `path_` is empty); update the four calls: `theme()` (:295, :306) and `phrase()` (:417, :430); hint, code
   `mgl.motif.too_deep`, path and location unchanged; limit `kMaxMotifDepth` = 64 unchanged
 
 ## Phase 4: Polish
 
-- [ ] T005 Run planted faults F1-F5, record and revert
+- [x] T005 (decision 494, amendment 001: planted runs not made) Run planted faults F1-F5, record and revert
 - [ ] T006 Run the feature regex, touched areas and the product preset through the test token; `git diff` shows no change
   under tests/fixtures/mgl/lex/ or tests/r6/mgl/diagnostics/
 
@@ -51,6 +51,6 @@ US1 and US2 are both small and independent; either is a complete increment.
 
 ## Phase 5: Convergence
 
-- [ ] T007 Regenerate resources/mgl/diagnostics.json (with its hash row in resources/MANIFEST.json) once for the whole
+- [x] T007 Regenerate resources/mgl/diagnostics.json (with its hash row in resources/MANIFEST.json) once for the whole
   group: the template of `mgl.motif.too_deep` now ends in the name of the chain's item; `governance.r6_mgl_diag_registry_fresh`
   is red until then, per plan: message of `mgl.motif.too_deep` (partial)
