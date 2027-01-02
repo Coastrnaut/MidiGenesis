@@ -6,9 +6,9 @@
     "matcher": 3,
     "mcp": 110,
     "mcp-route": 3,
-    "schema": 471,
+    "schema": 472,
     "sidecar": 1,
-    "studio": 223,
+    "studio": 224,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",

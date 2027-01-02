@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <initializer_list>
 #include <random>
 #include <sstream>
 #include <thread>
@@ -117,9 +118,44 @@ std::optional<RightsAnswer> rightsFromJson(const Json& j) {
     return r;
 }
 
+Json importToJson(const ConsentImportMarker& m) {
+    Json e = Json::object();
+    e["item"] = m.item;
+    e["imported_at"] = m.importedAt;
+    return e;
+}
+
+// MG-4794: the members of `read` that `written`, this build's own text of the same entry, doesn't have. Null: none.
+Json unknownMembers(const Json& read, const Json& written) {
+    Json rest;
+    for (const auto& [key, value] : read.asObject()) {
+        if (written.contains(key)) continue;
+        if (rest.isNull()) rest = Json::object();
+        rest[key] = value;
+    }
+    return rest;
+}
+
+Json withUnknown(Json written, const Json& unknown) {
+    if (unknown.isObject())
+        for (const auto& [key, value] : unknown.asObject())
+            if (!written.contains(key)) written[key] = value;
+    return written;
+}
+
+// MG-4794: an entry this build can't read, by what it names: the same provider, address and model, or the same song and source.
+bool names(const Json& entry, std::initializer_list<std::pair<const char*, std::string_view>> fields) {
+    if (!entry.isObject()) return false;
+    return std::all_of(fields.begin(), fields.end(), [&](const auto& f) { return entry[f.first].asString() == f.second; });
+}
+
 auto grantKey(const ConsentGrant& g) {
     return std::tie(g.kind, g.provider, g.destination, g.model, g.project, g.anchor, g.scope, g.place);
 }
+
+// MG-4794: the file's list of answers has another form than a list, so this build can neither read it nor add to it.
+bool answersOfAnotherForm(const ConsentSnapshot& s) { return s.unknown.isObject() && s.unknown.contains("rights_answers"); }
+Error answersNotWritten() { return err("ws.consent.store_io", "the consent store cannot be written"); }
 
 std::string serialize(ConsentSnapshot s) {
     std::sort(s.grants.begin(), s.grants.end(), [](const ConsentGrant& a, const ConsentGrant& b) { return grantKey(a) < grantKey(b); });
@@ -127,24 +163,23 @@ std::string serialize(ConsentSnapshot s) {
     Json j = Json::object();
     j["schema"] = kConsentStoreSchema;
     Json grants = Json::array();
-    for (const auto& g : s.grants) grants.push(grantToJson(g));
+    for (const auto& g : s.grants) grants.push(withUnknown(grantToJson(g), g.unknown));
+    for (const auto& g : s.unreadGrants) grants.push(g);
     j["grants"] = grants;
     Json imports = Json::array();
-    for (const auto& m : s.imports) {
-        Json e = Json::object();
-        e["item"] = m.item;
-        e["imported_at"] = m.importedAt;
-        imports.push(e);
-    }
+    for (const auto& m : s.imports) imports.push(withUnknown(importToJson(m), m.unknown));
+    for (const auto& m : s.unreadImports) imports.push(m);
     j["imports"] = imports;
-    if (!s.rightsAnswers.empty()) {  // MG-1290: a store without an answer keeps its bytes
+    if (!s.rightsAnswers.empty() || !s.unreadAnswers.empty()) {  // MG-1290: a store without an answer keeps its bytes
         std::sort(s.rightsAnswers.begin(), s.rightsAnswers.end(), [](const RightsAnswer& a, const RightsAnswer& b) {
             return std::tie(a.project, a.anchor, a.origin) < std::tie(b.project, b.anchor, b.origin);
         });
         Json answers = Json::array();
-        for (const auto& r : s.rightsAnswers) answers.push(rightsToJson(r));
+        for (const auto& r : s.rightsAnswers) answers.push(withUnknown(rightsToJson(r), r.unknown));
+        for (const auto& r : s.unreadAnswers) answers.push(r);
         j["rights_answers"] = answers;
     }
+    j = withUnknown(std::move(j), s.unknown);
     return j.dump(2) + "\n";
 }
 
@@ -392,19 +427,37 @@ Result<ConsentSnapshot> ConsentStoreFile::readFile(WhenHeld held) const {
     if (!in) return err("ws.consent.store_io", "the consent store cannot be opened");
     std::ostringstream ss;
     ss << in.rdbuf();
-    auto j = Json::parse(ss.str());
+    const auto j = Json::parse(ss.str());  // const: a read with [] adds no key
     if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kConsentStoreSchema || !j.value()["grants"].isArray() ||
         !j.value()["imports"].isArray())
         return err("ws.consent.store_damaged", "the consent store is damaged (not " + std::string(kConsentStoreSchema) + "); no consent is read from it");
     ConsentSnapshot s;
     for (const auto& g : j.value()["grants"].asArray())
-        if (auto grant = grantFromJson(g)) s.grants.push_back(*grant);
+        if (auto grant = grantFromJson(g)) {
+            grant->unknown = unknownMembers(g, grantToJson(*grant));
+            s.grants.push_back(std::move(*grant));
+        } else {
+            s.unreadGrants.push_back(g);
+        }
     for (const auto& m : j.value()["imports"].asArray())
-        if (m.isObject() && m["item"].isString() && !m["item"].asString().empty())
-            s.imports.push_back({m["item"].asString(), m["imported_at"].asString()});
+        if (m.isObject() && m["item"].isString() && !m["item"].asString().empty()) {
+            ConsentImportMarker mark{m["item"].asString(), m["imported_at"].asString()};
+            mark.unknown = unknownMembers(m, importToJson(mark));
+            s.imports.push_back(std::move(mark));
+        } else {
+            s.unreadImports.push_back(m);
+        }
     if (j.value()["rights_answers"].isArray())
         for (const auto& r : j.value()["rights_answers"].asArray())
-            if (auto answer = rightsFromJson(r)) s.rightsAnswers.push_back(*answer);
+            if (auto answer = rightsFromJson(r)) {
+                answer->unknown = unknownMembers(r, rightsToJson(*answer));
+                s.rightsAnswers.push_back(std::move(*answer));
+            } else {
+                s.unreadAnswers.push_back(r);
+            }
+    const Json known(JsonObject{{"schema", Json()}, {"grants", Json()}, {"imports", Json()}});
+    s.unknown = unknownMembers(j.value(), known);
+    if (j.value()["rights_answers"].isArray() && s.unknown.isObject()) s.unknown.mutObject().erase("rights_answers");
     return s;
 }
 
@@ -448,6 +501,7 @@ Status ConsentStoreFile::rewrite(const std::function<Status(ConsentSnapshot&)>& 
         s.grants = std::move(counting);
     }
     if (auto st = change(s); !st.ok()) return st;
+    if (answersOfAnotherForm(s) && !(s.rightsAnswers.empty() && s.unreadAnswers.empty())) return answersNotWritten();  // never overwritten
     std::vector<ConsentSubject> newYes;
     for (const auto& g : s.grants)
         if (g.after == kAfterAtStoring) newYes.push_back(subjectOf(g));
@@ -507,7 +561,15 @@ ConsentStoreFile::Withdrawn ConsentStoreFile::withdraw(const Withdrawal& w, cons
     std::error_code ec;
     // What was taken back leaves the file. Without an entry in the record it leaves all the same, so that a restart doesn't
     // bring it back; with one, a yes that another program has got since then stays.
-    if (fs::exists(path_, ec) || ec) out.cleared = rewrite([](ConsentSnapshot&) { return okStatus(); }, out.stored.ok() ? nullptr : &w);
+    if (fs::exists(path_, ec) || ec) 
+        out.cleared = rewrite([&w](ConsentSnapshot& s) {
+            // MG-4794: also the grants this build can't read; the record of withdrawals can't be asked about those
+            std::erase_if(s.unreadGrants, [&w](const Json& g) {
+                return w.covers == Withdrawal::Covers::All ||
+                       (w.covers == Withdrawal::Covers::Provider && names(g, {{"provider", w.provider}, {"destination", w.destination}, {"model", w.model}}));
+            });
+            return okStatus();
+        }, out.stored.ok() ? nullptr : &w);
     return out;
 }
 
@@ -549,6 +611,7 @@ Status ConsentStoreFile::recordProvider(std::string_view provider, std::string_v
         }
         s.grants.erase(std::remove_if(s.grants.begin(), s.grants.end(), [&](const ConsentGrant& e) { return sameProvider(e, provider, destination, model); }),
                        s.grants.end());
+        std::erase_if(s.unreadGrants, [&](const Json& e) { return names(e, {{"provider", provider}, {"destination", destination}, {"model", model}}); });  // MG-4794
         s.grants.push_back(g);
         return okStatus();
     }, yes);
@@ -570,6 +633,9 @@ Status ConsentStoreFile::forgetProvider(std::string_view provider, std::string_v
                            return sameProvider(e, provider, destination, model) && (recordedAt.empty() || e.recordedAt == recordedAt);
                        }),
                        s.grants.end());
+        std::erase_if(s.unreadGrants, [&](const Json& e) {  // MG-4794
+            return names(e, {{"provider", provider}, {"destination", destination}, {"model", model}}) && (recordedAt.empty() || e["recorded_at"].asString() == recordedAt);
+        });
         return okStatus();
     });
 }
@@ -691,6 +757,9 @@ Status recordSongConsent(ConsentStoreFile& store, WorkspaceService& song, std::s
                                           return sameSong(e, g.project, g.anchor, g.scope) && !e.place.empty() && samePlace(e, place);
                                       }),
                        s.grants.end());
+        std::erase_if(s.unreadGrants, [&](const Json& e) {  // MG-4794: the same song at the same place
+            return names(e, {{"kind", g.kind}, {"project", g.project}, {"anchor", g.anchor}, {"scope", g.scope}, {"place", g.place}, {"file", g.file}});
+        });
         s.grants.push_back(g);
         return okStatus();
     });
@@ -708,11 +777,13 @@ Status recordRightsAnswer(ConsentStoreFile& store, WorkspaceService& song, std::
     if (origin.empty()) return err("ws.consent.not_imported", "this song is the person's own material: there is no rights question");
     if (!validActor(actor)) return err("ws.consent.actor", "unknown actor");
     if (auto s = store.loadWithoutWithdrawals(); !s.ok()) return s.error();  // a damaged store is refused before the song is touched
+    else if (answersOfAnotherForm(s.value())) return answersNotWritten();     // MG-4794
     auto anchor = ensureAnchor(song);
     if (!anchor.ok()) return anchor.error();
     const RightsAnswer r{song.info().id.str(), anchor.value(), std::string(origin), yes, kConsentRightsStatement, std::string(actor), formatUtc(at)};
     return store.update([&](ConsentSnapshot& s) -> Status {
         std::erase_if(s.rightsAnswers, isAnswerOf(r.project, r.anchor, r.origin));
+        std::erase_if(s.unreadAnswers, [&](const Json& e) { return names(e, {{"project", r.project}, {"anchor", r.anchor}, {"origin", r.origin}}); });  // MG-4794
         s.rightsAnswers.push_back(r);
         return okStatus();
     });
@@ -735,7 +806,9 @@ Status clearRightsAnswer(ConsentStoreFile& store, WorkspaceService& song, std::s
     if (!anchor.ok()) return anchor.error();
     if (!anchor.value()) return okStatus();  // never answered
     return store.update([&](ConsentSnapshot& s) -> Status {
+        if (answersOfAnotherForm(s)) return answersNotWritten();  // MG-4794: an answer may be in it, so it isn't said to be cleared
         std::erase_if(s.rightsAnswers, isAnswerOf(song.info().id.str(), *anchor.value(), std::string(origin)));
+        std::erase_if(s.unreadAnswers, [&](const Json& e) { return names(e, {{"project", song.info().id.str()}, {"anchor", *anchor.value()}, {"origin", origin}}); });  // MG-4794
         return okStatus();
     });
 }

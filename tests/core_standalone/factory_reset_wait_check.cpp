@@ -15,9 +15,12 @@
 #include <thread>
 #include <vector>
 
+#include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/consent_store.h"
+#include "midigenesis/workspace/consent_withdrawals.h"
 
 namespace {
 
@@ -583,6 +586,78 @@ void approvals(const fs::path& root) {
         check(ended(r.wait(), "paused", "consent.stale", 4) && r.sent.empty(), "a consent past its age: paused, nothing sent");
         check(!r.printed.empty() && r.printed[0].find("The consent holds until") != std::string::npos,
               "the first message says until when the consent holds");
+        check(r.readAt.back() <= kStart + 86400 + 60, "MG-4672: no usage reading after the consent ran out");
+    }
+    // MG-4672: a usage reading starts Claude Code, so it needs the approval too, and is asked for it right before each start.
+    for (const std::string how : {"taken back", "gone", "between two tries"}) {
+        Rig r(root, "no_reading_" + how, 2);
+        const fs::path store = root / ("consents " + how) / "consent-store.json";
+        check(writeConsent(r.run, r.planSha, r.clock, kTestProgramSha256, store).ok(), "consent recorded");
+        const auto takeBack = [&] {
+            if (how == "gone") fs::remove(r.run / "consent.json");
+            else check(ws::ConsentStoreFile(store).withdraw(ws::Withdrawal::all("studio")).stored.ok(), "the consents are taken back");
+        };
+        int starts = 0;
+        r.figures = [&](int call) -> std::optional<UsageReading> {
+            ++starts;
+            if (call == 3) takeBack();
+            if (call == 3 && how == "between two tries") {  // as the reader of the command line: a failed try, a wait, the next try
+                if (!UsageConsent::refusal()) ++starts;
+                return std::nullopt;
+            }
+            return r.reading(100);
+        };
+        const auto res = r.wait([&](RunOptions& o) {
+            o.consentStore = store;
+            o.resetMaxWaitSeconds = 7200;
+        });
+        check(ended(res, "paused", "consent.stale", 4) && r.sent.empty() && starts == 3 && countOf(r.events(), "\tconsent_stale\t") == 1,
+              "MG-4672: the approval " + how + " while the run waits: no further reading, paused (" + std::to_string(starts) + " starts)");
+        check(res.ok() && res.value().message.find("the consent no longer covers") != std::string::npos, "MG-4672: an existing message says why");
+    }
+    for (const bool full : {false, true}) {  // after a song: it is paid and keeps its record; the reading after it isn't started
+        Rig r(root, full ? "after_song_full" : "after_song", 2);
+        int fullReadings = 0;
+        r.figures = [&](int) -> std::optional<UsageReading> { return r.reading(10); };
+        const auto plain = r.answer;
+        r.answer = [&](int cell) {
+            if (cell == 1) fs::remove(r.run / "consent.json");
+            return plain(cell);
+        };
+        const auto options = [&](RunOptions& o) {
+            o.waitForReset = !full;
+            if (full) o.usageFull = [&](std::int64_t) -> std::optional<UsageReading> {
+                ++fullReadings;
+                return r.reading(10);
+            };
+        };
+        check(ended(r.wait(options), "paused", "consent.stale", 4) && r.sent == std::vector<int>({1}) && r.readAt.size() == 1 && fullReadings == 0,
+              "MG-4672: the approval is gone when a song comes back: no reading after it, paused (" + std::to_string(r.readAt.size()) + ", " +
+                  std::to_string(fullReadings) + ")");
+        const Json rec = r.record(1);
+        check(rec["state"].asString() == "replied" && rec["reply_sha256"].isString() && !rec["budget"]["settled"].asBool(true),
+              "MG-4672: the song that was paid keeps its record: " + rec["state"].asString());
+        r.approve();
+        check(ended(r.wait(options), "done", "", 0) && r.sent == std::vector<int>({1, 2}) && r.attempts() == 2,
+              "MG-4672: approved again, the run goes on with the song that wasn't sent, and sends nothing twice");
+    }
+    {  // before a song: the first reading has no five-hour figure, and the approval goes while it is read
+        Rig r(root, "before_full", 1);
+        int fullReadings = 0;
+        r.figures = [&](int) -> std::optional<UsageReading> {
+            fs::remove(r.run / "consent.json");
+            UsageReading u = r.reading(10);
+            u.fiveHourReported = false;
+            return u;
+        };
+        const auto res = r.wait([&](RunOptions& o) {
+            o.waitForReset = false;
+            o.usageFull = [&](std::int64_t) -> std::optional<UsageReading> {
+                ++fullReadings;
+                return r.reading(10);
+            };
+        });
+        check(ended(res, "paused", "consent.stale", 4) && r.sent.empty() && fullReadings == 0, "MG-4672: the second reading before a song asks too");
     }
     {  // the same wait, but the person approves the same plan again during it
         Rig r(root, "renewed", 1);

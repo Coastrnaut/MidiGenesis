@@ -11,11 +11,18 @@
 #include <QStringList>
 
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/qt/claude_cli.h"
 #include "midigenesis/qt/private_work_folder.h"
 
 namespace mg::test::cli {
+
+// MG-4672: the yes of a test that reads the usage itself, as the send window and the batch ask it. The test's route starts only the
+// stand-in and has its recorded consent. It belongs to the thread: a thread that reads needs its own.
+struct ConsentGiven {
+    const mg::ai::UsageConsent question{[] { return std::optional<mg::Error>(); }};
+};
 
 inline QString fakeProgram() { return QStringLiteral(MG_FAKE_CLAUDE); }
 inline QString fakeName() { return QStringLiteral(MG_FAKE_CLAUDE_PROGRAM); }

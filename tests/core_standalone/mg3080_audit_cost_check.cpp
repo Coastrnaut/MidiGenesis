@@ -122,6 +122,16 @@ std::vector<Key> answerKey() {
     k.push_back({"the same with reservation ceilings (one on a known call)", audit(mixed, true), {{1, 9.0}, {2, 0.5}, {3, 0.25}},
                  4.5, 1, 2, 0, 2, 1, 5.25, 1, none, "cost unknown", 5.25,
                  {{1, "known", 4.5, 4.5}, {2, "upper_bound", none, 0.5}, {3, "upper_bound", none, 0.25}}});
+    // MG-5035: a call refused before it was sent costs 0, and the amount set aside for it is unused; one that may have gone out stays open.
+    AuditRecord refused = call(1, "cloud", kPriced, false), doubtful = refused;
+    refused.failureKind = "consent_required";
+    refused.failureCode = "consent.required";
+    k.push_back({"a refused call beside an answered one", audit({refused, call(2, "cloud", kPriced, true)}, true), {{1, 9.0}},
+                 4.5, 2, 0, 0, 0, 1, 4.5, 1, 4.5, "", 4.5,
+                 {{1, "known", 0.0, 0.0}, {2, "known", 4.5, 4.5}}});
+    k.push_back({"a doubtful call beside an answered one", audit({doubtful, call(2, "cloud", kPriced, true)}, true), {},
+                 4.5, 1, 0, 1, 0, 0, none, 1, none, "cost unknown", none,
+                 {{1, "unbounded", none, none}, {2, "known", 4.5, 4.5}}});
     k.push_back({"empty audit", audit({}, false), {}, 0.0, 0, 0, 0, 0, 0, 0.0, 0, none, "no approvals", none, {}});
     return k;
 }

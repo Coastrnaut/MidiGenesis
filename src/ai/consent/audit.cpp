@@ -908,12 +908,24 @@ Json tokensJson(const TokenUsage& u) {
     return t;
 }
 
+}  // namespace
+
+// MG-5035: the call was refused before it was sent, so it cost nothing. Only what the record proves: a program of Claude Code that
+// may have run, a stop whose moment isn't recorded and every unknown kind stay "unknown".
+bool neverSent(const AuditRecord& r) {
+    if (r.failureCode.empty() || r.usage.reported || cliEndedAfterStart(r.failureCode)) return false;
+    const auto kind = failureKindFromName(r.failureKind);
+    return kind && failedBeforeSending(makeFailure(*kind, r.failureCode, {}, r.failureStatus));
+}
+
+namespace {
 struct Totals {
     Json configuration;
     std::int64_t calls = 0, failures = 0;
     std::int64_t input = 0, output = 0, cacheCreation = 0, cacheRead = 0, reasoning = 0, unreported = 0;
     double usd = 0;
     std::int64_t usdUnknown = 0;
+    std::int64_t notSent = 0;  // MG-5035
     std::int64_t millisTotal = 0, millisKnown = 0;
     std::map<std::string, std::int64_t> stopReasons;
     std::map<std::string, std::int64_t> effortSent;  // MG-2646: by sent effort; "none" for calls that sent none
@@ -962,6 +974,9 @@ AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices) {
         std::string pricedAs;
         if (cls == "mock" || cls == "replay" || cls == "offline") {
             usd = 0.0;
+        } else if (neverSent(r)) {
+            usd = 0.0;
+            c["not_sent"] = Json(true);  // MG-5035: written only for such a call
         } else if (r.usage.reported) {
             const std::string priced = billedModel(prices, r.requestedModel, r.model);  // MG-4842: the same rule as the song's record
             const auto est = estimateCost(r.usage, prices, priced);
@@ -1011,6 +1026,7 @@ AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices) {
         t.reasoning += r.usage.reasoningTokens;
         if (!r.usage.reported) ++t.unreported;
         if (usd) t.usd += *usd; else ++t.usdUnknown;
+        if (c.contains("not_sent")) ++t.notSent;
         if (r.latencyMs) {
             t.millisTotal += *r.latencyMs;
             ++t.millisKnown;
@@ -1040,6 +1056,7 @@ AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices) {
         s["tokens"] = tok;
         s["usd"] = t.usdUnknown == 0 ? Json(t.usd) : Json();
         s["usd_unknown_calls"] = Json(t.usdUnknown);
+        if (t.notSent > 0) s["not_sent_calls"] = Json(t.notSent);  // MG-5035
         s["millis_total"] = Json(t.millisTotal);
         s["millis_known_calls"] = Json(t.millisKnown);
         Json sr = Json::object();

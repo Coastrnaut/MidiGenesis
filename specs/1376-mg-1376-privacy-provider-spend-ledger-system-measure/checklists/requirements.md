@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria — FR-001..FR-009 map to US1-US3 scenarios
 - [x] User scenarios cover primary flows — US1 retries, US2 discards and fallbacks, US3 unknown costs and mocks
-- [ ] Feature meets measurable outcomes defined in Success Criteria — SC-001 planted values, SC-002 planted fault, SC-003 unknowns, SC-004 read-only
+- [x] Feature meets measurable outcomes defined in Success Criteria — SC-001 planted values, SC-002 planted fault, SC-003 unknowns, SC-004 read-only (gate 43, run 20270102T033636Z: both tests passed; reader's report closeout/reads-nb0101.md)
 - [x] No implementation details leak into specification — only product-facing names, as item 1
 
 ## Notes
