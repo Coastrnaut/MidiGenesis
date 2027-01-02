@@ -47,7 +47,7 @@ description: "Task list for MG-4754: port files never replace a file silently"
 ## Phase 6: Polish
 
 - [x] T011 (text: docs/cli/README.md:2927; g34d; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) [P] Update the existing-files paragraph and the `--ports` line in `docs/cli/README.md`
-- [ ] T012 Run the plants `C:/GIT/MidiGenesis-tmp/w-4754/P4754-*.patch`: no name check (US1 red), no question (US2 red), one-by-one writing (US3 red); then the export, CLI and studio area tests
+- [x] T012 Run the plants `C:/GIT/MidiGenesis-tmp/w-4754/P4754-*.patch`: no name check (US1 red), no question (US2 red), one-by-one writing (US3 red); then the export, CLI and studio area tests
 
 ## Dependencies
 

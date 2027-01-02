@@ -86,6 +86,7 @@ private slots:
     void cancelKeepsTheSong();
     void keyboardOnly();
     void overALimitNamesTheLimit();
+    void anMglPlanIsNamedAndNotOpened();
 
 private:
     // Runs the import; `act` gets the open preview and must close it.
@@ -219,6 +220,35 @@ void TestImportPreview::overALimitNamesTheLimit() {
     QVERIFY2(said.startsWith("Not imported: many.mid is over a limit for MIDI files: track count exceeds limit: 65535 tracks, limit 256 tracks"), qPrintable(said));
     QVERIFY2(said.endsWith("The song is unchanged.") && !said.contains("standard MIDI file"), qPrintable(said));
     QCOMPARE(toJson(w.document()->comp()).dump(), before);
+}
+
+// MG-2238: an MGL plan is known by its content on every way to open or import a file, and the song stays as it was.
+void TestImportPreview::anMglPlanIsNamedAndNotOpened() {
+    QTemporaryDir d;
+    MainWindow w(options(d));
+    Composition open;
+    open.title = "Mine";
+    open.tracks = {part("Keys", 0, 0, 60)};
+    w.document()->setComposition(open, "test");
+    const std::string before = toJson(w.document()->comp()).dump();
+    const QByteArray plan = "/* mine */\nMGL 1\nCOMPOSITION \"Plan\"\nKEY C_MAJOR\nTEMPO 100\nSECTION A 4 BARS\nHARMONY main { C | F | G | C }\n";
+    for (const char* file : {"plan.txt", "plan.mid", "plan.mgproj", "plan"}) {
+        const QString path = d.filePath(file);
+        {
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write(plan) == plan.size());
+        }
+        const auto refused = [&](const char* way, const Status& st) {
+            QVERIFY2(!st.ok() && st.error().code == "input.mgl_plan", way);
+            QCOMPARE(w.statusBar()->currentMessage(),
+                     QStringLiteral("Not opened: %1: this is an MGL plan; paste its text into the \"MGL plan\" panel. The song is unchanged.").arg(file));
+            QCOMPARE(toJson(w.document()->comp()).dump(), before);
+        };
+        refused("import MIDI", w.importMidiFile(path));
+        refused("song text", w.importSongText(path));
+        refused("open", w.openProject(path));
+        refused("library", w.openLibraryEntry(path));
+    }
 }
 
 MG_QTEST_MAIN(test_import_preview, TestImportPreview)

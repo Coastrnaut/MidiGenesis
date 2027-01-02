@@ -17167,3 +17167,19 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5431 — An older song backup goes only when the new one is safely on the disk
 
 **Dependency:** MG-348. **Spec slug:** mg-5431-backup-safe-on-disk-before-rotation. **Scope:** LOST WORK. The rotation deletes an older backup right after the new one was checked, but neither the copied files nor the folder are flushed to the disk before (src/workspace backup.cpp, writeNewFile and the store's copy). A power cut just then can leave the new backup empty and the older one gone; it takes a second damage of the live song to lose work. The guard also compares versions only: a saved text or draft that is only in the older backup doesn't keep it. **Acceptance:** AC-1: the backup's files and its folder are flushed to the disk before the rename and before anything older is deleted; if a flush fails, nothing older is deleted and the person is told | AC-2: an older backup that alone holds a saved text or draft stays, or that text is carried over first, and the list says why it stays | AC-3: planted faults for both, only with the owner's yes.
+
+#### MG-5432 — The AI's own song example names the chords it means in a minor key
+
+**Dependency:** MG-5166. **Spec slug:** mg-5432-ai-song-example-minor-chords. **Scope:** CHECKS. The song instruction shows D_MINOR with the loop i | bVI | III | bVII (src/orchestration/prompt_kit.cpp:192), but MGL reads bVI in D minor as A, a semitone below B flat (MG-5166). Found 2027-01-01 by the builder of MG-5166. **Acceptance:** AC-1: it is shown with a test whether a song made from this instruction gets A or B flat for bVI | AC-2: if it gets the wrong chord, the example uses names that sound as meant; the new words go to the owner before they are sent to an AI | AC-3: the instruction gets a new version, older records keep theirs.
+
+#### MG-5433 — A Claude key changed by another program asks before it pays
+
+**Dependency:** MG-587. **Spec slug:** mg-5433-key-changed-elsewhere-asks. **Scope:** MONEY. Ruling 639 notices a replaced key only inside one process. A key replaced by another program, or by a second studio while a window is open, isn't noticed before the paid press. **Acceptance:** AC-1: at the press the stored entry's change time or a fingerprint kept in memory is compared; if it differs, the person is asked before anything is sent | AC-2: the key is not read before the press and never logged or stored | AC-3: a No sends nothing and books nothing.
+
+#### MG-5434 — Two cells replayed in reverse order give the same results
+
+**Dependency:** MG-1146. **Spec slug:** mg-5434-two-cells-reverse-order. **Scope:** CHECKS. Split from MG-1146's acceptance: the read-only guard alone can't show that the order of cells doesn't matter. **Acceptance:** AC-1: two cells replayed in both orders give byte-equal records | AC-2: a planted state shared between the two cells turns the test red.
+
+#### MG-5435 — The repair request carries nothing over into a fresh project
+
+**Dependency:** MG-1146. **Spec slug:** mg-5435-repair-payload-fresh-project. **Scope:** CHECKS. Split from MG-1146's acceptance: what a repair request contains across the fresh-project boundary isn't checked. **Acceptance:** AC-1: the repair payload holds only the failed answer and the named errors of its own cell | AC-2: a planted line of another cell or an earlier project is refused with a code.

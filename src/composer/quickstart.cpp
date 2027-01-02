@@ -135,12 +135,14 @@ std::string proposeFolderName(std::string_view title) {
     if (!mgl::isValidUtf8(s)) s.clear();
     s = trimNameEnds(s);
     s = trimNameEnds(truncateChars(s, kMaxFolderChars));
+    s = trimNameEnds(mg::cutUtf8(s, kMaxFolderBytes));  // MG-1615: at most 128 bytes, cut at a whole character
     if (s.empty()) return kUntitledFolder;
     if (mg::isReservedDeviceName(s)) {
         const auto dot = s.find('.');
         const std::string stem = dot == std::string::npos ? s : s.substr(0, dot);
         const std::string ext = dot == std::string::npos ? std::string() : s.substr(dot);
         s = truncateChars(stem + " song" + ext, kMaxFolderChars);
+        s = trimNameEnds(mg::cutUtf8(s, kMaxFolderBytes));  // MG-1615 FR-003: " song" may push it past the byte limit
     }
     return s;
 }

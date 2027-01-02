@@ -48,8 +48,18 @@ void writeOutcome(const Json& report, QStringList& lines) {
     const std::string outcome = report["outcome"].asString();
     if (outcome == "hit") lines << QObject::tr("Outcome: hit. The song shares a passage with a reference.");
     else if (outcome == "clear") lines << QObject::tr("Outcome: clear. No shared passage was found in the chosen references.");
+    else if (outcome == "not_compared") lines << QObject::tr("Outcome: not compared. No reference could be compared with the song in this mode.");
+    else if (outcome == "not_all_compared")
+        lines << QObject::tr("Outcome: not all compared. No shared passage was found, but some references could not be compared.");
     else lines << QObject::tr("Outcome: not screened.");
     lines << QObject::tr("Mode: %1").arg(text(report["mode"]));
+}
+
+// MG-5009: a report without the list compared every reference.
+void writeLeftOut(const Json& report, QStringList& lines) {
+    if (!report.contains("left_out")) return;
+    lines << QString() << QObject::tr("References that were not compared");
+    for (const Json& e : report["left_out"].asArray()) lines << QObject::tr("- %1: %2").arg(text(e["source"]), text(e["text"]));
 }
 
 void writeHits(const Json& report, QStringList& lines) {
@@ -105,7 +115,7 @@ OriginalityPanel::OriginalityPanel(StudioDocument* doc, QWidget* parent) : QWidg
 
     auto* about = new QLabel(tr("Compares the song with reference songs that you choose. It finds near-literal copies only and is no "
                                 "judgement of rights or merit. References are kept until the program closes. The bundle export writes "
-                                "originality_screen.json with the same references, always in the mode Top line."),
+                                "originality_screen.json with the same references, in the mode chosen here."),
                              this);
     about->setWordWrap(true);
 
@@ -242,11 +252,15 @@ void OriginalityPanel::removeReference(int row) {
     referencesChanged();
 }
 
+analysis::ScreenMode OriginalityPanel::mode() const {
+    return *analysis::screenModeFromName(mode_->currentData().toString().toStdString());
+}
+
 bool OriginalityPanel::runScreen() {
     if (running_ || references_.empty() || doc_->comp().tracks.empty()) return false;
     const Composition song = doc_->comp();
     analysis::ScreenOptions options;
-    options.mode = *analysis::screenModeFromName(mode_->currentData().toString().toStdString());
+    options.mode = mode();
     options.baseline = true;  // as in the exported file
     running_ = true;
     say(tr("The screen is running..."));
@@ -301,6 +315,7 @@ void OriginalityPanel::showResult() {
     QStringList lines;
     if (resultIsOld()) lines << oldBecause_ << QString();
     writeOutcome(*report_, lines);
+    writeLeftOut(*report_, lines);
     writeHits(*report_, lines);
     writeReuse(*report_, lines);
     writeRecord(*report_, lines);

@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 222
+Catalog version: mg.studio.catalog/1 minor 223
 
-Commands: 222. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 223. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -399,7 +399,7 @@ Output schema (`result`):
 
 ## studio analyze seeds
 
-seed variance of every registered metric over seeds 1..N of an MGL plan (--spec FILE --n N)
+seed variance of every registered metric over seeds 1..N of an MGL plan (--spec FILE --n N [--compare PLAN,...])
 
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project no
@@ -420,6 +420,12 @@ Parameter schema:
     "branch": {
       "description": "branch whose head the envelope reports",
       "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "compare": {
+      "description": "other MGL plans to compare, comma-separated, 1..7",
+      "maxLength": 32768,
       "minLength": 1,
       "type": "string"
     },
@@ -478,8 +484,112 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "distance_comparison": {
+      "description": "only with --compare: invariant fingerprint distances between songs of the same plan (between_seed) and of two plans (between_plan); every pair, a distance of null is unknown and never in a mean",
+      "properties": {
+        "between_plan": {
+          "description": "pooled and per_pair groups {pairs, unknown, mean, min, max}; difference (not declared): the pooled between_plan mean minus the pooled between_seed mean, a number or null when either is unknown",
+          "type": "object"
+        },
+        "between_seed": {
+          "description": "pooled and per_plan groups {pairs, unknown, mean, min, max}",
+          "type": "object"
+        },
+        "distance": {
+          "enum": [
+            "invariant_fingerprint"
+          ],
+          "type": "string"
+        },
+        "pairs": {
+          "items": {
+            "description": "distance (not declared: a number from 0 to 1, or null when unknown)",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "between_seed",
+                  "between_plan"
+                ],
+                "type": "string"
+              },
+              "plan_a": {
+                "type": "integer"
+              },
+              "plan_b": {
+                "type": "integer"
+              },
+              "seed_a": {
+                "type": "integer"
+              },
+              "seed_b": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "plan_a",
+              "seed_a",
+              "plan_b",
+              "seed_b"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "plans": {
+          "items": {
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file",
+              "sha256"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "seeds": {
+          "items": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "statement": {
+          "type": "string"
+        },
+        "unit_steps": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "string"
+        },
+        "voices": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "distance",
+        "version",
+        "unit_steps",
+        "voices",
+        "statement",
+        "seeds",
+        "plans",
+        "pairs",
+        "between_seed",
+        "between_plan"
+      ],
+      "type": "object"
+    },
     "engine_swaps_by_seed": {
-      "description": "only seeds in which another engine than the asked one played, or none: seed and engine_swaps (track, section, bars, asked and played engine, reason); every seed was looked at, so a seed that is missing here, or a missing field, means no swap",
+      "description": "only seeds in which another engine than the asked one played, or none: plan (only for a plan of --compare), seed and engine_swaps (track, section, bars, asked and played engine, reason); every seed was looked at, so a seed that is missing here, or a missing field, means no swap",
       "items": {
         "type": "object"
       },
@@ -10229,6 +10339,156 @@ Output schema (`result`):
 }
 ```
 
+## studio metrics details
+
+the details of one metric: inputs, blocks, signed pairs or sampled span (<metric-id> [--track NAME] --input SONG)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio metrics details harmony.chord_tone_duration --input {song} --json` -> exit 0: the tracks, roles and chord events harmony.chord_tone_duration rests on, with the metric's own raw and value
+- `studio metrics details groove.complementary_coverage --input {song} --json` -> exit 0: how many bars and grid slots groove.complementary_coverage sampled, against the song's bars
+- `studio metrics details no.such_metric --input {song} --json` -> exit 2: an id without details is refused with analysis.details.unknown_metric, listing the four ids
+- `studio metrics details texture.onset_alignment_excess --track NoSuchTrack --input {song} --json` -> exit 2: a track name that is not in the song is refused with analysis.details.track, listing the track names
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the metric id (positional word): harmony.chord_tone_duration, form.repeated_block_coverage, texture.onset_alignment_excess or groove.complementary_coverage",
+      "items": {
+        "maxLength": 256,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "branch": {
+      "description": "branch whose head is read (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "id": {
+      "description": "the metric id, request form",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "track": {
+      "description": "texture.onset_alignment_excess only: keep the pairs this track leads and give their mean (--track NAME)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "mg.metric.details/1: raw and value equal the metric's value in analyze --all (null when unknown), unknown_reason the metric's own reason or null; these three, track, track_mean, sampled_bars, sampled_slots and coverage_share can be null and are not declared; harmony: tracks, chord_source; form: blocks, covered_bars, nonempty_bars, compared_bars, song_bars, cap_reached, compared; alignment: pairs, span, track, track_mean; grid: sampled_bars, sampled_slots, full_bars, coverage_share; text: the lines printed without --json",
+  "properties": {
+    "blocks": {
+      "items": {
+        "description": "statement_start_bar, repeat_start_bar, length_bars, lag_bars, tracks_statement, tracks_repeat",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "cap_reached": {
+      "type": "boolean"
+    },
+    "chord_source": {
+      "properties": {
+        "kind": {
+          "enum": [
+            "song chord events",
+            "none"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "compared": {
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "compared_bars": {
+      "type": "integer"
+    },
+    "covered_bars": {
+      "type": "integer"
+    },
+    "full_bars": {
+      "type": "integer"
+    },
+    "metric": {
+      "type": "string"
+    },
+    "nonempty_bars": {
+      "type": "integer"
+    },
+    "pairs": {
+      "items": {
+        "description": "lead, other, excess (signed), share, reference",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.metric.details/1"
+      ],
+      "type": "string"
+    },
+    "song_bars": {
+      "type": "integer"
+    },
+    "span": {
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "text": {
+      "type": "string"
+    },
+    "tracks": {
+      "items": {
+        "description": "name, role, overlap_ticks, chord_tone_ticks, chord_tone_share",
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "metric",
+    "text"
+  ],
+  "type": "object"
+}
+```
+
 ## studio metrics batch
 
 every registered metric of many song files as one table (analyze --all values; no song needed)
@@ -10949,7 +11209,7 @@ near-literal originality screen against labelled reference sources, not a judgem
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project no
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `hit`, `clear`
+- Outcomes (`result.outcome`): `hit`, `clear`, `not_all_compared`, `not_compared`, `not_screened`
 
 Examples:
 
@@ -11065,6 +11325,13 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "left_out": {
+      "items": {
+        "description": "MG-5009, only when a reference could not be compared: source, reason (song_no_pitched_notes, reference_no_pitched_notes, song_too_short, reference_too_short or no_common_rule), text",
+        "type": "object"
+      },
+      "type": "array"
+    },
     "local_summary": {
       "items": {
         "description": "combined (MG-3382): one per reference: source, global {value, threshold, threshold_status, note without top-line rows}, status (local_under_global, global_and_local, global_only or no_local_match), maximum_run {notes_equal, notes_changed, beats, song_bars, reference_bars} when a passage was found, places, total_equal_notes, places_listed [{song_bars, reference_bars, notes_equal}], places_dropped, statement",
@@ -11093,7 +11360,10 @@ Output schema (`result`):
     "outcome": {
       "enum": [
         "hit",
-        "clear"
+        "clear",
+        "not_all_compared",
+        "not_compared",
+        "not_screened"
       ],
       "type": "string"
     },
@@ -14668,8 +14938,8 @@ Parameter schema:
       "type": "string"
     },
     "track": {
-      "description": "track id (kind track)",
-      "maxLength": 32,
+      "description": "track id, track name or id:N (kind track)",
+      "maxLength": 256,
       "minLength": 1,
       "type": "string"
     },
@@ -14816,8 +15086,8 @@ Parameter schema:
       "type": "string"
     },
     "track": {
-      "description": "track id (kind track)",
-      "maxLength": 32,
+      "description": "track id, track name or id:N (kind track)",
+      "maxLength": 256,
       "minLength": 1,
       "type": "string"
     },
@@ -19510,6 +19780,10 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "authors": {
+      "description": "MG-1628: who produced the phrase, from the listed steps only: roles (every assistant role once, in first-touch order), person, import, system",
+      "type": "object"
+    },
     "history": {
       "description": "walked (versions read), status (closed: every one could be read; open), open_at, problem",
       "type": "object"

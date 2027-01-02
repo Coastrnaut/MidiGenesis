@@ -43,7 +43,9 @@
 
 - [x] T016 Extend docs/cli/README.md, docs/mcp/README.md and docs/guides/quickstart.md; let `reading` accept 4 in src/mcp/tools/evaluation_tools.cpp and renew tests/fixtures/mcp/interop/tools.catalog.txt with its pin
 - [ ] T017 Planted faults, noted in plan.md "Results": `localBrief` drops the metre found (`read` red); the line left out (`named` and `write` red); the words read under reading 3 (`stored` red); only the profile check asked (`write` and `test_proof_e_gui` red); the upper number 1 counts again (`read` and `cli.metre_words` red)
+  Note 2027-01-01: decision 494 closes this (not one of the five risk areas); what was run and what it showed is in plan.md, "Results"
 - [ ] T018 Run `metre_words|prompt_|plan_length|adherence|brief|request_reading|proof_e|failure_class|mcp`
+  Note 2027-01-01: these areas ran in gate 42 (20270101T234137Z, 994a631da9), without the tests labelled `full` or `history`; see plan.md, "Results"
 
 ## Dependencies
 

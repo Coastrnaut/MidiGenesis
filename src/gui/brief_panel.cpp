@@ -356,6 +356,7 @@ void BriefPanel::updateIssues() {
     // MG-4134, MG-4136: what the text says that the plan does not take (a refused part, a corrected or refused tempo, a length
     // the plan does not follow) is shown here too, as notes: never counted as issues, never blocking Plan song.
     for (const auto& n : composer::requestNotes(b)) l << tr("Note: %1").arg(qs(n));
+    for (const auto& n : composer::meterNotes(b)) l << tr("Note: %1").arg(qs(n));  // MG-3952
     const auto bare = [](const std::string& n) { return n.rfind("note: ", 0) == 0 ? n.substr(6) : n; };
     if (const std::string n = composer::lengthNote(b); !n.empty()) l << tr("Note: %1").arg(qs(bare(n)));
     if (const std::string n = composer::readingNote(b); !n.empty()) l << tr("Note: %1").arg(qs(bare(n)));  // a stored brief

@@ -3,6 +3,20 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "evidence-listing-denied-mg4089",
+      "programs": [
+        "denied.cmake"
+      ],
+      "reason": "MG-4089, MG-5003. Every wrong check, also the one that the folder is really closed to this account, adds its text to the list of failures and prints a FAIL line, which the test refuses by itself; a list that is not empty ends the script with message(FATAL_ERROR) (non-zero exit) before the OK line, which is its last line."
+    },
+    {
+      "id": "evidence-e32-not-compared-mg5009",
+      "programs": [
+        "mg_evidence_e32_not_compared_tests.exe"
+      ],
+      "reason": "MG-5009. Every wrong check prints a FAIL: line, which the test refuses by itself, and adds to the failure count; a count above 0 makes main return 1 before the OK line, which is the last output of the program."
+    },
+    {
       "id": "theory-cadence-v2-mg2710",
       "programs": [
         "theory_mg2710_cli.cmake"
@@ -1639,6 +1653,13 @@
       "reason": "MG-4283 the help of midigenesis_ws against what the commands do: each failed check is counted, and a count above 0 calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Read 2026-12-23 (integ/big-gate)."
     },
     {
+      "id": "lock-by-name-mg4479",
+      "programs": [
+        "lock_by_name.cmake"
+      ],
+      "reason": "MG-4479 a track locked by its name or id:N: each failed check is counted, and a count above 0 calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Written 2027-01-01 by its builder, not read by another reader yet."
+    },
+    {
       "id": "locked-bars-mg4112",
       "programs": [
         "merge_locked_bars.cmake",
@@ -1984,6 +2005,27 @@
         "studio_harmony_report.cmake"
       ],
       "reason": "MG-2303. Each wrong value of the report and a changed song file is printed and counted, and one or more of them ends the script with message(FATAL_ERROR) and the number (non-zero exit) before the OK line, which is the last line of the script."
+    },
+    {
+      "id": "seed-plan-distance-mg2309",
+      "programs": [
+        "seed_plan_distance.cmake"
+      ],
+      "reason": "MG-2309 studio analyze seeds --compare through midigenesis_ws, the saved answer checked by mg_core_tests seed_plan_distance_check file. Every failed check is counted and the script ends with message(FATAL_ERROR) when any failed; the OK line is printed only after that."
+    },
+    {
+      "id": "metrics-details-cli-mg2997",
+      "programs": [
+        "metrics_details_cli.cmake"
+      ],
+      "reason": "MG-2997 studio metrics details through midigenesis_ws. Every failed check is counted and the script ends with message(FATAL_ERROR) when any failed; the OK line is printed only after that."
+    },
+    {
+      "id": "ledger-references-mg2151",
+      "programs": [
+        "references.cmake"
+      ],
+      "reason": "MG-2151 mg_ledger reference add, relabel, list and validate through the real program. Every failed check is counted and the script ends with message(FATAL_ERROR) when any failed; the last line is printed only after that."
     }
   ]
 }

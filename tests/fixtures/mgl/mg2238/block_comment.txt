@@ -1,0 +1,11 @@
+
+/* A note of the person who wrote the plan,
+   over two lines. */
+// and a second comment
+MGL 1
+COMPOSITION "Plan as a song"
+KEY C_MAJOR
+TEMPO 100
+SECTION A 4 BARS
+HARMONY main { C | F | G | C }
+TRACK LEAD { ENGINE contour_arch; ROLE LEAD; REGISTER C4..C6 }

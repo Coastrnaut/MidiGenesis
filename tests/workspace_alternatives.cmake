@@ -44,6 +44,14 @@ mg_apply_flags(merge_song_parts_check)
 add_test(NAME ws.merge_song_parts COMMAND mg_core_tests merge_song_parts_check)
 set_tests_properties(ws.merge_song_parts PROPERTIES PASS_REGULAR_EXPRESSION "merge_song_parts_check: OK")
 
+# MG-1626 (CAP-0227 AC-1): a region merge names every changed note, chord and section that starts before the region and
+# sounds or lasts into it (partial_overlap); items starting inside are taken whole.
+mg_test_program(mg_core_tests partial_overlap_check core_standalone/partial_overlap_check.cpp)
+target_link_libraries(partial_overlap_check PRIVATE mg_core)
+mg_apply_flags(partial_overlap_check)
+add_test(NAME backlog.cap_0227.ac01_partial_overlap_detected COMMAND mg_core_tests partial_overlap_check)
+set_tests_properties(backlog.cap_0227.ac01_partial_overlap_detected PROPERTIES PASS_REGULAR_EXPRESSION "partial_overlap_check: OK" TIMEOUT 300)
+
 # MG-385: three-way conflict contract - rows with base/current/incoming text and allowed options, deterministic over
 # repeats and seeded merges, every choice applied exactly, invalid resolution sets refused, locked rows keep current,
 # no rows without a common ancestor (pure call and a separate-root branch), resolving writes nothing, merge commit.
@@ -61,6 +69,20 @@ target_link_libraries(workspace_revision_restore_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_revision_restore_core_check)
 add_test(NAME core.workspace_revision_restore_standalone COMMAND mg_core_tests workspace_revision_restore_core_check)
 set_tests_properties(core.workspace_revision_restore_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_revision_restore_check: OK")
+
+# MG-2479 (extends MG-386): looking back and listening to an earlier version leave the song, its history and the playback
+# position alone; the planted copies (a browse that restores or moves the position, an audition that changes the song) are rejected.
+mg_test_program(mg_core_tests revision_audition_check core_standalone/revision_audition_check.cpp)
+target_link_libraries(revision_audition_check PRIVATE mg_core)
+mg_apply_flags(revision_audition_check)
+add_test(NAME backlog.r8_206.ac01_browse_keeps_playback_and_song COMMAND mg_core_tests revision_audition_check browse)
+set_tests_properties(backlog.r8_206.ac01_browse_keeps_playback_and_song PROPERTIES PASS_REGULAR_EXPRESSION "revision_audition_check: OK browse" TIMEOUT 300)
+add_test(NAME backlog.r8_206.ac01_planted_browse_rejected COMMAND mg_core_tests revision_audition_check planted_browse)
+set_tests_properties(backlog.r8_206.ac01_planted_browse_rejected PROPERTIES PASS_REGULAR_EXPRESSION "revision_audition_check: OK planted_browse" TIMEOUT 300)
+add_test(NAME backlog.r8_206.ac02_audition_prior_version COMMAND mg_core_tests revision_audition_check audition)
+set_tests_properties(backlog.r8_206.ac02_audition_prior_version PROPERTIES PASS_REGULAR_EXPRESSION "revision_audition_check: OK audition" TIMEOUT 300)
+add_test(NAME backlog.r8_206.ac02_planted_audition_rejected COMMAND mg_core_tests revision_audition_check planted_audition)
+set_tests_properties(backlog.r8_206.ac02_planted_audition_rejected PROPERTIES PASS_REGULAR_EXPRESSION "revision_audition_check: OK planted_audition" TIMEOUT 300)
 
 # MG-387: history search - planted agent, provider, time-edge, instrument, section and decision filters; 200 seeded
 # histories x 20 queries equal to the reference scan (content and order), paging without repeats or gaps, examined

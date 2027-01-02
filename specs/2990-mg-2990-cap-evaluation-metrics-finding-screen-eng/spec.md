@@ -19,6 +19,17 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 - Q: Is the status built for every view? → A: Only when asked (an opt-in call or flag on the view); the default view and its text stay byte-identical.
 - Q: How is the anchor worded? → A: "TRACK, bar N" (or "bars N-M") followed by "(recorded at revision R)", R being the short revision id; whole-song findings keep "whole song".
 
+### Session 2026-12-31
+
+Documented, reversible defaults found while building.
+
+- Q: A cited note is deleted, put back and deleted again: which revision removed it? → A: The last deletion. The removal
+  that was undone did not remove the fact for good, so FR-003 counts from the newest revision that still holds the note.
+- Q: Several cited notes went in different revisions: which one is named? → A: Each one, oldest first, with its own notes;
+  naming only the first would say that all of them went there.
+- Q: How does a whole-song finding read? → A: "TRACK, whole song", as the findings view writes it since MG-2243, with the
+  recorded revision behind it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The MG-472 agent findings view lists stored findings with a navigation target, and MG-2526 resolves a finding on the
@@ -74,7 +85,7 @@ note 12 no longer present"; before the edit it shows "fact present".
 
 - **FR-001**: Each finding MUST keep its recorded anchor (track, first bar, bars) and the revision it was resolved on (the revision of the findings view it was shown in, MG-2526), independent of later edits.
 - **FR-002**: Each finding MUST carry a fix status: fact present, fact partly removed, fact removed, or cannot tell (with the reason), computed by comparing its cited notes at the recorded revision and at the head of the view's branch.
-- **FR-003**: For removed notes the status MUST name the earliest revision on the branch after the recorded one in which the note is absent.
+- **FR-003**: for each removed note the status MUST name the revision on the branch that removed it: the one after the newest revision, from the recorded one on, that still holds the note.
 - **FR-004**: Nothing is recomputed or measured; no metric runs; storage is read only; no provider is contacted.
 - **FR-005**: The existing findings view text, its order and stored findings stay unchanged; the status is an added, opt-in part of the view.
 - **FR-006**: No metric registry row, metric value or CHART input changes.

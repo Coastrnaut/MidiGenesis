@@ -1,0 +1,50 @@
+{
+  "change": {
+    "by_section": [
+      {
+        "added": 10,
+        "label": "A",
+        "modified": 3,
+        "moved": 51,
+        "removed": 0,
+        "start_bar": 0
+      }
+    ],
+    "by_track": [
+      {
+        "added": 0,
+        "modified": 3,
+        "moved": 29,
+        "name": "Lead",
+        "removed": 0,
+        "track": 1
+      },
+      {
+        "added": 10,
+        "modified": 0,
+        "moved": 22,
+        "name": "Bass",
+        "removed": 0,
+        "track": 2
+      }
+    ],
+    "chords": 0,
+    "locks": 0,
+    "plan_changed": true,
+    "sections": 0,
+    "summary": "Notes: 10 added, 0 removed, 51 moved, 3 changed. Tracks: 1 changed. Chords: 0 changed. Sections: 0 changed. Constraints: 0 changed. Locks: 0 changed. Plan changed. Song settings changed: 1.",
+    "tracks": 1
+  },
+  "engine_swap_count": 0,
+  "file": "leaps.mgl",
+  "from_hash": "(the stored song)",
+  "music_hash": "e61db39bb16af8b601a12f8bca89f31795bab5f5ce68eeb5e15932eb96c3705e",
+  "seed": 7,
+  "sha256": "90d03abbec7a753e52bd2aa0ea657e318573d9f9c80311ec9f6fd83278e0513e",
+  "to_hash": "(the stored song)",
+  "warnings": [
+    "lint.theme.strong_beat_chord: THEME LEAPS note 1 (C5) falls on a strong beat over G in section A (bar 3, beat 1) and is not a chord tone",
+    "lint.theme.strong_beat_chord: THEME LEAPS note 5 (D5) falls on a strong beat over C in section A (bar 1, beat 3) and is not a chord tone",
+    "lint.register.missing: track 'Bass' runs engine bass_octave without REGISTER, so it may use the whole E1..G4 (28..67) range"
+  ]
+}

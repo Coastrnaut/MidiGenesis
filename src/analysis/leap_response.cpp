@@ -77,7 +77,8 @@ LeapReport leapResponses(const Composition& c) {
         r->unknown = !v || v->unknown || !std::isfinite(v->value);
         if (r->leaps > 0) r->coverage = static_cast<double>(r->qualified) / static_cast<double>(r->leaps);
         if (!r->unknown && r->qualified > 0) r->share = static_cast<double>(r->answered) / static_cast<double>(r->qualified);
-        if (r->leaps == 0) r->reason = "no leaps";
+        if (line.empty()) r->reason = out.reason;  // FR-009: no melody line is the reason, not a melody without leaps
+        else if (r->leaps == 0) r->reason = "no leaps";
         else if (r->unknown) r->reason = v ? v->explanation : "not registered";
         else if (!r->share) r->reason = "no qualified leap";
     }

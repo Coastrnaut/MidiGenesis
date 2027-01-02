@@ -487,6 +487,8 @@ ToolOutcome screen(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
     const Composition& c = t.value().shown();
+    analysis::ScreenOptions options;  // MG-4007
+    if (a.contains("mode")) options.mode = *analysis::screenModeFromName(a["mode"].asString());  // the input form lets only the three words in
     std::vector<analysis::ScreenSource> sources;
     for (const auto& e : a["references"].asArray()) {
         analysis::ScreenSource s;
@@ -507,12 +509,18 @@ ToolOutcome screen(const Json& a, ToolContext& ctx) {
         Composition ref;
         ref.tracks.push_back(std::move(tr));
         s.lines = analysis::screenLinesOf(ref);
+        s.notesGiven = true;  // MG-4009: the report calls the grid stated or assumed
+        if (e.contains("ppq")) s.ppq = static_cast<int>(e["ppq"].asInt());
+        if (options.mode != analysis::ScreenMode::Top) {  // MG-4007: these modes also read the notes below the top line
+            if (s.ppq && *s.ppq >= 1 && *s.ppq <= 32767) ref.timeMap = TimeMap(*s.ppq);  // any other ppq is refused by the screen
+            s.score = std::move(ref);
+        }
         sources.push_back(std::move(s));
     }
     if (sources.empty()) return fail("mcp.screen.references", "give 1 to 64 reference sources");
     const bool callerThreshold = a.contains("threshold");
     auto rep = analysis::originalityScreenJson(c, sources, callerThreshold ? a["threshold"].asDouble() : analysis::kScreenDefaultThreshold,
-                                               callerThreshold);
+                                               callerThreshold, options);
     if (!rep.ok()) return fail(rep.error());
     Json r = Json::object();
     r["revision"] = Json(t.value().revision);
@@ -654,7 +662,9 @@ void registerInspectionTools(ToolRegistry& r) {
         notesArr["items"] = std::move(note);
         Json ref = objectSchema({{"label", stringSchema(1, analysis::kMaxScreenLabelBytes, "source label, unique, kept in the report")},
                                  {"provenance", stringSchema(1, 256, "declared provenance: original or approved:<note> (others are refused)")},
-                                 {"notes", std::move(notesArr)}},
+                                 {"notes", std::move(notesArr)},
+                                 // MG-4009: wide limits here, so that the refusal with the label comes from the screen (1 to 32767)
+                                 {"ppq", intSchema(-1000000000, 1000000000, "ticks per quarter note of start and duration; 480 is assumed when left out")}},
                                 {"label", "provenance", "notes"});
         Json refs = Json::object();
         refs["type"] = Json("array");
@@ -662,20 +672,26 @@ void registerInspectionTools(ToolRegistry& r) {
         refs["maxItems"] = Json(static_cast<std::int64_t>(analysis::kMaxScreenSources));
         refs["items"] = std::move(ref);
         Json thr = numberSchema(0.000001, 1, "hit threshold in (0, 1]; default 0.35, uncalibrated until E04");
+        Json mode = enumSchema({"top", "all_voice", "combined"},
+                               "which notes are searched: top = the highest line of each pitched track (default); all_voice = also every voice line; "
+                               "combined = all tracks read together, also inner voices");
         addTool(r, "score.screen", "Near-literal originality screen",
                 "Screens an opened project or candidate against reference melodies given inline (label, declared provenance "
                 "original or approved:<note>, notes) with the shipped near-literal n-gram detector (top line of each pitched "
                 "track, intervals and duration ratios, so transposition-invariant). Reports the detector name and version, the "
                 "threshold with its status (0.35 uncalibrated, or caller_set), every source with its label and provenance, every "
-                "match with its overlap, and outcome hit or clear. A near-literal screen, not a judgement of overlap risk or "
+                "match with its overlap, and the outcome: hit, clear (every reference was compared), not_all_compared, not_compared or "
+                "not_screened. mode top searches only the highest line of each pitched track; all_voice and combined also search inner "
+                "voices. Drums are never searched. A near-literal screen, not a judgement of overlap risk or "
                 "merit. Read only.",
-                targetSchema({{"references", std::move(refs)}, {"threshold", std::move(thr)}}, {"references"}),
+                targetSchema({{"references", std::move(refs)}, {"threshold", std::move(thr)}, {"mode", std::move(mode)}}, {"references"}),
                 parse(R"({"type":"object","required":["revision","screen"],"properties":{"revision":{"type":"string"},
-                  "screen":{"type":"object","required":["schema","kind","statement","disclaimer","detector","threshold","outcome","max_overlap","song_lines","sources","matches"],"properties":{
+                  "screen":{"type":"object","required":["schema","kind","statement","disclaimer","mode","detector","threshold","outcome","max_overlap","song_lines","sources","matches","error_rates"],"properties":{
+                    "mode":{"type":"string","enum":["top","all_voice","combined"]},"error_rates":{"type":"object"},
                     "schema":{"type":"string"},"kind":{"type":"string"},"statement":{"type":"string"},"disclaimer":{"type":"string"},
                     "detector":{"type":"object","required":["name","version"],"properties":{"name":{"type":"string"},"version":{"type":"string"}}},
                     "threshold":{"type":"object","required":["value","status"],"properties":{"value":{"type":"number"},"status":{"type":"string"}}},
-                    "outcome":{"type":"string","enum":["hit","clear"]},"max_overlap":{"type":"number"},
+                    "outcome":{"type":"string","enum":["hit","clear","not_all_compared","not_compared","not_screened"]},"left_out":{"type":"array","items":{"type":"object"}},"max_overlap":{"type":"number"},
                     "song_lines":{"type":"array","items":{"type":"object"}},"sources":{"type":"array","items":{"type":"object"}},"matches":{"type":"array","items":{"type":"object"}}}}}})"),
                 scoreCaps(), SideEffect::ReadOnly, screen);
     }

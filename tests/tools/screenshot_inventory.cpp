@@ -52,6 +52,7 @@
 #include <QPixmap>
 #include <QPointer>
 #include <QSaveFile>
+#include <QRegularExpression>
 #include <QScreen>
 #include <QScrollArea>
 #include <QSet>
@@ -147,6 +148,77 @@ QString safeName(QString s) {
         if (!c.isLetterOrNumber() && c != QLatin1Char('-')) c = QLatin1Char('_');
     while (s.contains(QStringLiteral("__"))) s.replace(QStringLiteral("__"), QStringLiteral("_"));
     return s.left(90);
+}
+
+// MG-3443: what Windows says about its own contrast theme. Read only: nothing here changes the setting.
+struct ContrastReading {
+    QString why;  // empty when it was read
+    bool on = false;
+    QString scheme;  // as Windows gives it; may be empty, a name or the path of a theme file
+    bool operator==(const ContrastReading&) const = default;
+};
+ContrastReading readContrast(bool dryRun) {
+    if (dryRun) return {QStringLiteral("offscreen dry run"), false, {}};
+#ifdef _WIN32
+    HIGHCONTRASTW hc{};
+    hc.cbSize = sizeof(hc);
+    if (!SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(hc), &hc, 0)) return {QStringLiteral("the system query failed"), false, {}};
+    return {{}, (hc.dwFlags & HCF_HIGHCONTRASTON) != 0, hc.lpszDefaultScheme ? QString::fromWCharArray(hc.lpszDefaultScheme) : QString()};
+#else
+    return {QStringLiteral("not a Windows host"), false, {}};
+#endif
+}
+// A name of Windows' own as it is, any other name as "custom" (it may be a person's own); never a path.
+QString contrastSchemeName(const QString& given) {
+    QString name = given.section(QRegularExpression(QStringLiteral("[\\\\/]")), -1).trimmed();
+    if (name.endsWith(QStringLiteral(".theme"), Qt::CaseInsensitive)) name.chop(6);
+    static const QStringList own = {"High Contrast Black", "High Contrast White", "High Contrast #1", "High Contrast #2", "Aquatic", "Desert",
+                                    "Dusk", "Night sky", "hcblack", "hcwhite", "hc1", "hc2"};
+    return own.contains(name, Qt::CaseInsensitive) ? name : QStringLiteral("custom");
+}
+// The record of a run from the reading before its first shot and the one after its last.
+QJsonObject contrastRecord(const ContrastReading& before, const ContrastReading& after) {
+    const QString why = !before.why.isEmpty()  ? before.why
+                        : !after.why.isEmpty() ? after.why
+                        : before == after      ? QString()
+                                               : QStringLiteral("the Windows contrast state changed during the run");
+    QJsonObject o;
+    o["observed"] = why.isEmpty();
+    o["on"] = why.isEmpty() ? QJsonValue(before.on) : QJsonValue();
+    o["scheme"] = why.isEmpty() && before.on && !before.scheme.isEmpty() ? QJsonValue(contrastSchemeName(before.scheme)) : QJsonValue();
+    o["source"] = why.isEmpty() ? QStringLiteral("SPI_GETHIGHCONTRAST") : QStringLiteral("unavailable");
+    if (!why.isEmpty()) o["reason"] = why;
+    return o;
+}
+// The dry run asks the rules above with fixed readings; a wrong answer is a tool error, which the plan check refuses.
+QStringList contrastRuleProblems() {
+    const ContrastReading off{{}, false, "High Contrast Black"}, black{{}, true, "High Contrast Black"}, own{{}, true, "Pat's theme"},
+        file{{}, true, "C:\\Windows\\resources\\Ease of Access Themes\\hcwhite.theme"}, unnamed{{}, true, {}}, failed{"the system query failed", false, {}};
+    struct Case {
+        const char* what;
+        ContrastReading before, after;
+        bool observed;
+        QJsonValue on, scheme;
+        QString reason;
+    };
+    const QJsonValue none;
+    const Case cases[] = {
+        {"off", off, off, true, false, none, {}},
+        {"on", black, black, true, true, "High Contrast Black", {}},
+        {"a person's own name", own, own, true, true, "custom", {}},
+        {"a theme file", file, file, true, true, "hcwhite", {}},
+        {"no name", unnamed, unnamed, true, true, none, {}},
+        {"changed", off, black, false, none, none, "the Windows contrast state changed during the run"},
+        {"another scheme", black, own, false, none, none, "the Windows contrast state changed during the run"},
+        {"failed after", black, failed, false, none, none, "the system query failed"},
+    };
+    QStringList out;
+    for (const Case& c : cases) {
+        const QJsonObject r = contrastRecord(c.before, c.after);
+        if (r["observed"].toBool() != c.observed || r["on"] != c.on || r["scheme"] != c.scheme || r["reason"].toString() != c.reason)
+            out << QStringLiteral("contrast rule: ") + QString::fromLatin1(c.what);
+    }
+    return out;
 }
 
 bool g_dryRun = false;       // MG-609: offscreen walk, planned captures only (no image written)
@@ -1236,6 +1308,7 @@ MG_TEST_MAIN_ARGS(screenshot_inventory, int argc, char** argv) {
     watchdog.start(timeoutS * 1000);
 
     QDir().mkpath(outDir);
+    const ContrastReading contrastBefore = readContrast(g_dryRun);
     Capture cap;
     cap.outDir = outDir;
     const QDateTime started = QDateTime::currentDateTimeUtc();
@@ -1251,6 +1324,10 @@ MG_TEST_MAIN_ARGS(screenshot_inventory, int argc, char** argv) {
         r4.run();
         for (const QString& e : r4.errors) errors.append(QStringLiteral("round4: %1").arg(e));
     }
+
+    const ContrastReading contrastAfter = readContrast(g_dryRun);
+    if (g_dryRun)
+        for (const QString& e : contrastRuleProblems()) errors.append(e);
 
     QJsonObject root;
     root["schema_version"] = 1;
@@ -1268,6 +1345,8 @@ MG_TEST_MAIN_ARGS(screenshot_inventory, int argc, char** argv) {
 #else
     root["remote_session"] = false;
 #endif
+    root["studio_themes"] = QJsonArray{"dark", "high-contrast", "light"};  // MG-3443: what the studio applied
+    root["os_contrast"] = contrastRecord(contrastBefore, contrastAfter);   // and, apart from it, what Windows had on
     if (QScreen* s = QGuiApplication::primaryScreen()) {
         QJsonObject sc;
         sc["logical_dpi"] = s->logicalDotsPerInch();

@@ -321,6 +321,62 @@ MG_TEST_MAIN(motif_continuity_check) {
             CHECK(!unk.ok() && unk.error().code == "regen.unknown_strategy" && canonicalEventHash(u) == hu);
         }
         {
+            // A motif note that would collide with a locked note is left out and counted; the locked note stays as it was.
+            gen::GeneratorRegistry testReg;
+            gen::StrategyInfo info;
+            info.id = "test_four_notes";
+            info.name = "Test four notes";
+            info.category = "test";
+            info.roles = {TrackRole::Lead};
+            info.description = "MG-1062 fixture: four fixed notes in the region's first bar";
+            info.provenance = "MG-1062 test fixture, hand-chosen notes";
+            CHECK(testReg.add(info, [](const gen::StrategyInput& in, RandomStream&) -> Result<std::vector<Note>> {
+                std::vector<Note> out(4);
+                for (std::size_t i = 0; i < out.size(); ++i) {
+                    out[i].start = in.ctx.timeMap.barToTick(in.startBar) + static_cast<Tick>(i) * 480;
+                    out[i].duration = 240;
+                    out[i].pitch = 60;
+                    out[i].velocity = 90;
+                }
+                return out;
+            }).ok());
+            Composition open = fixture();
+            RegenSpec r = contextSpec(open, true);
+            r.strategy = "test_four_notes";
+            auto free = regenerateRegion(open, r, testReg);
+            CHECK(free.ok() && free.value().motifPlaced == 4 && free.value().leftOutForCollision == 0);
+            const auto all = inRegion(open, a, b);
+            CHECK(all.size() == 4 && motifMatches(all, a, b));
+            Composition held = fixture();
+            const Note lock = mk(held, a + kHook[1].start, kHook[1].dur, all[1].pitch, true);
+            held.tracks.front().notes.push_back(lock);
+            held.tracks.front().sortEvents();
+            auto beside = regenerateRegion(held, r, testReg);
+            CHECK(beside.ok() && beside.value().motifPlaced == 4 && beside.value().leftOutForCollision == 1);
+            const auto left = inRegion(held, a, b);
+            CHECK(left.size() == 4 && left[1].id == lock.id && left[1].locked && left[1].pitch == lock.pitch && left[1].duration == lock.duration);
+            for (std::size_t i : {0u, 2u, 3u}) CHECK(!left[i].locked && left[i].start == all[i].start && left[i].pitch == all[i].pitch);
+            CHECK(motifReportText(free.value()) == "Motif of the bar before: 4 notes placed.");
+            CHECK(motifReportText(beside.value()) == "Motif of the bar before: 4 notes placed; 1 new note left out beside kept or locked notes.");
+            std::printf("us2: %s\n", motifReportText(beside.value()).c_str());
+            // FR-007: every field of the report is in the sentence when it is not 0, and each reason in words.
+            RegenReport some;
+            some.motifPlaced = 1;
+            some.motifOctaveShift = -12;
+            some.registerFolded = 2;
+            some.leftOutRegister = 3;
+            some.finalBeatRetargeted = 1;
+            CHECK(motifReportText(some) == "Motif of the bar before: 1 note placed, moved down 12 semitones; 2 new notes moved by octaves into the "
+                                           "register; 3 new notes left out, because the motif or the register left no room; 1 last note moved to a chord tone.");
+            for (const auto& [code, words] : {std::pair{"no_hook", "fewer than two notes"}, std::pair{"no_fresh_notes", "no new note to place it on"},
+                                              std::pair{"song_start", "no bar before the chosen bars"}, std::pair{"empty_window", "the bar before is empty"}}) {
+                RegenReport none;
+                none.motifUnavailable = code;
+                const std::string text = motifReportText(none);
+                CHECK(text.starts_with("Motif of the bar before: not placed, because ") && text.find(words) != std::string::npos);
+            }
+        }
+        {
             // Drums: rhythm only; each placed note keeps its own pitch.
             std::vector<Note> fresh = {mk(c, a, 240, 36), mk(c, a + 480, 240, 38), mk(c, a + 960, 240, 42), mk(c, a + 1440, 240, 46)};
             RegionContext drumCtx = ctx;

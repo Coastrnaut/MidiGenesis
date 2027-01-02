@@ -15,7 +15,13 @@ mg_test_program(mg_core_tests composer_quickstart_check core_standalone/composer
 target_link_libraries(composer_quickstart_check PRIVATE mg_core)
 mg_apply_flags(composer_quickstart_check)
 add_test(NAME core.composer_quickstart COMMAND mg_core_tests composer_quickstart_check)
-set_tests_properties(core.composer_quickstart PROPERTIES PASS_REGULAR_EXPRESSION "composer_quickstart_check: OK" TIMEOUT 300)
+set_tests_properties(core.composer_quickstart PROPERTIES PASS_REGULAR_EXPRESSION "composer_quickstart_check: OK" TIMEOUT 300 RESOURCE_LOCK composer_quickstart)
+# MG-2777 ac03/ac06: a POSIX song location is accepted: proven on Linux and macOS CI; on Windows the same check proves a
+# POSIX path is still refused there.
+foreach(_ac ac03 ac06)
+  add_test(NAME backlog.r8_504.${_ac} COMMAND mg_core_tests composer_quickstart_check)
+  set_tests_properties(backlog.r8_504.${_ac} PROPERTIES PASS_REGULAR_EXPRESSION "composer_quickstart_check: OK" TIMEOUT 300 RESOURCE_LOCK composer_quickstart)
+endforeach()
 
 # MG-449: prompt templates (schema refusals, hidden-character / override / artist tables, every built-in template
 # renders a valid brief equal to its preview, typed-value refusals, catalogue properties).
@@ -151,3 +157,10 @@ target_link_libraries(album_cues_check PRIVATE mg_core)
 mg_apply_flags(album_cues_check)
 add_test(NAME core.album_cues COMMAND mg_core_tests album_cues_check)
 set_tests_properties(core.album_cues PROPERTIES PASS_REGULAR_EXPRESSION "album_cues_check: OK" TIMEOUT 300)
+# MG-1615 (CAP-0224 AC-1): six long Unicode titles give valid song folders, created and found in a scratch folder, and
+# every song keeps its full title. Runs on Windows, Linux and macOS CI.
+mg_test_program(mg_core_tests unicode_title_folder_check core_standalone/unicode_title_folder_check.cpp)
+target_link_libraries(unicode_title_folder_check PRIVATE mg_core)
+mg_apply_flags(unicode_title_folder_check)
+add_test(NAME backlog.cap_0224.ac01_unicode_title_valid_folder COMMAND mg_core_tests unicode_title_folder_check)
+set_tests_properties(backlog.cap_0224.ac01_unicode_title_valid_folder PROPERTIES PASS_REGULAR_EXPRESSION "unicode_title_folder_check: OK" TIMEOUT 300)

@@ -203,6 +203,7 @@ std::vector<std::string> checkReport(const Value& data, bool record) {
             if (!py::eq(get(r, "effects_verified"), I(want - none)))
                 errs.push_back(name + ": effects_verified must equal samples x runs" + (none ? " - no_effect" : "") + " (" +
                                std::to_string(want - none) + ")");
+            if (none > 0 && none >= want) errs.push_back(name + ": at least one zoom must have changed the view (no_effect is every sample)");
         }
     }
     if (v3) checkV3(data, rows, runs, errs);
@@ -226,6 +227,7 @@ const ReportSpec& spec() {
          // MG-2563 (schema v3: zoom, feedback and durable rows apart, backends, undock/redock, hit-test parity)
          {"interaction_latency_v3_valid.json", true, true},
          {"interaction_latency_v3_missing_zoom.json", false, false},
+         {"interaction_latency_v3_zoom_without_effect.json", false, false},
          {"interaction_latency_v3_verdict_on_durable.json", false, false},
          {"interaction_latency_v3_merged_commit.json", false, false},
          {"interaction_latency_v3_backend_missing.json", false, false},

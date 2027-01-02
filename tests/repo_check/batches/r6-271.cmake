@@ -26,6 +26,11 @@ if(MIDIGENESIS_BUILD_QT)
     mg_add_repo_check(NAME governance.screenshot_inventory_selftest CHECK screenshot-inventory ARGS self-test
         PASS_REGULAR_EXPRESSION "screenshot_inventory selftest: all [0-9]+ defects detected")
     set_tests_properties(governance.screenshot_inventory_selftest PROPERTIES TIMEOUT 120)
+    # MG-3443: the studio's own theme list and the observed contrast theme of Windows are kept apart. The self-test must name
+    # all three planted mix-ups as detected ('.' also matches a line end in a CMake pattern).
+    mg_add_repo_check(NAME backlog.mg_3443.ac01 CHECK screenshot-inventory ARGS self-test
+        PASS_REGULAR_EXPRESSION "defect os contrast in the studio theme list: detected.*defect os contrast malformed: detected.*defect os contrast without studio themes: detected")
+    set_tests_properties(backlog.mg_3443.ac01 PROPERTIES TIMEOUT 120 FAIL_REGULAR_EXPRESSION "MISSED|selftest: FAIL")
     add_test(NAME ux.screenshot_inventory_plan
         COMMAND ${CMAKE_COMMAND}
             -DMODE=plan-run

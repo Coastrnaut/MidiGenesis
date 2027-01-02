@@ -157,7 +157,24 @@ Result<PhraseLineage> phraseLineage(WorkspaceService& service, const Snapshot& s
         out.steps.push_back(std::move(step));
     }
     std::sort(out.steps.begin(), out.steps.end(), [](const LineageStep& a, const LineageStep& b) { return a.sequence < b.sequence; });
+    out.authors = phraseAuthorsOf(out.steps);  // MG-1628
     return out;
+}
+
+PhraseAuthors phraseAuthorsOf(const std::vector<LineageStep>& steps) {
+    PhraseAuthors a;
+    for (const LineageStep& s : steps) {
+        if (s.authorType == "agent") {
+            if (!s.role.empty() && std::find(a.roles.begin(), a.roles.end(), s.role) == a.roles.end()) a.roles.push_back(s.role);
+        } else if (s.authorType == "system") {
+            a.system = true;
+        } else if (s.author == "import") {
+            a.imported = true;
+        } else {
+            a.person = true;
+        }
+    }
+    return a;
 }
 
 Status verifyPhraseLineage(WorkspaceService& service, const PhraseLineage& record) {
@@ -191,6 +208,7 @@ Status verifyPhraseLineage(WorkspaceService& service, const PhraseLineage& recor
         if (std::none_of(fresh->steps.begin(), fresh->steps.end(), [&](const LineageStep& w) { return w.revision == s.revision; }))
             return Status::fail("lineage.step", "version " + s.revision + " did not change the phrase, but the record lists it");
     if (record.steps != fresh->steps) return Status::fail("lineage.step", "the versions are not listed once each, oldest first");
+    if (record.authors != phraseAuthorsOf(record.steps)) return Status::fail("lineage.roles", "the roles are not the ones of the listed versions");
     if (record.references != fresh->references) return Status::fail("lineage.references", "the references are not the ones declared for version " + record.revision);
     return okStatus();
 }
@@ -221,6 +239,13 @@ Json phraseLineageJson(const PhraseLineage& record) {
         j["notes_removed"] = Json(s.notesRemoved);
         steps.push(j);
     }
+    Json authors = Json::object();  // MG-1628
+    Json roles = Json::array();
+    for (const std::string& r : record.authors.roles) roles.push(Json(r));
+    authors["roles"] = roles;
+    authors["person"] = Json(record.authors.person);
+    authors["import"] = Json(record.authors.imported);
+    authors["system"] = Json(record.authors.system);
     Json declared = Json::array();
     for (const LicenceDeclaration& d : record.references) {
         Json j = Json::object();
@@ -246,6 +271,7 @@ Json phraseLineageJson(const PhraseLineage& record) {
     out["token"] = Json(record.token);
     out["phrase"] = phrase;
     out["steps"] = steps;
+    out["authors"] = authors;  // MG-1628
     out["references"] = references;
     out["history"] = history;
     return out;

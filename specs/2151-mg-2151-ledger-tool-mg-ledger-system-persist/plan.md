@@ -10,11 +10,10 @@ mg_ledger (tools/ledger, Qt-free, no mg_core) gains an optional top-level ledger
 1. **New tools/ledger/references.h / references.cpp** (added to `mg_ledger_lib` in tools/ledger/CMakeLists.txt after archive.cpp):
    - `std::vector<std::string> referenceViolations(const Value& doc)`: empty when the doc has no `references` key; else one
      message per reference or label whose origin is missing or has an empty or malformed field, naming the reference id,
-     the label index and the field (`obtained_from`, `obtained_on`, `recorded_by`, `licence_source`).
+     the label index and the field (`obtained_from`, `obtained_how`, `obtained_on`, `recorded_by`, `licence_source`).
    - `int cmdReference(const Paths&, const std::vector<std::string>& rest)`: parses `add`, `relabel`, `list` (spec
      Clarifications), checks every rule BEFORE loading for write (missing field, date form via a strict YYYY-MM-DD with a
-     real calendar day, forbidden values case-insensitive "out/r6-holdout", "holdout-backup", "MidiGenesis-out",
-     "chart2/lock", duplicate id, unknown id); a refusal prints the code and reason on stderr, exits 2 and never calls
+     real calendar day, forbidden values and contacts of the spec's session of 2026-12-31, duplicate id, unknown id); a refusal prints the code and reason on stderr, exits 2 and never calls
      saveLedger, so the ledger file is byte-identical. On success `loadLedger` → append → `saveLedger` (byte-faithful
      writer, keeps key order and line endings).
 2. **tools/ledger/validate.cpp**: after the `path_repins` block (~439), when `d_.find("references")`, append
@@ -25,7 +24,7 @@ mg_ledger (tools/ledger, Qt-free, no mg_core) gains an optional top-level ledger
 Stored shape (one entry):
 ```json
 {"id": "REF-0001", "kind": "dataset", "title": "...",
- "labels": [{"licence": "CC-BY-4.0", "origin": {"obtained_from": "...", "obtained_on": "2026-12-18",
+ "labels": [{"licence": "CC-BY-4.0", "origin": {"obtained_from": "...", "obtained_how": "...", "obtained_on": "2026-12-18",
              "recorded_by": "agent:engineering", "licence_source": "..."}}]}
 ```
 The current label is the last; relabel appends (FR-006).
@@ -33,8 +32,8 @@ The current label is the last; relabel appends (FR-006).
 Test: tests/ledger_cpp/references.cmake (cmake -P driver), registered in tests/ledger_cpp/CMakeLists.txt as
 `backlog.cap_0519.ac01_record_origin_datasheet_reference_li` with PASS_REGULAR_EXPRESSION "references.cmake: all reference
 checks behave", labels governance;ledger_cpp. It copies a small fixture ledger (tests/ledger_cpp/fixtures, an existing
-minimal one) into SCRATCH with a fresh `git init`, then: a complete `add` exits 0 and `list --json` shows it; each of the 5
-incomplete forms (no origin flags at all, then each of the 4 fields empty) plus a bad date and a forbidden value exit 2 with
+minimal one) into SCRATCH with a fresh `git init`, then: a complete `add` exits 0 and `list --json` shows it; each of the 6
+incomplete forms (no origin flags at all, then each of the 5 fields empty) plus a bad date and a forbidden value exit 2 with
 the named code and the file hash unchanged; a duplicate id is refused; `relabel` keeps both labels; a planted ledger with a
 label missing `recorded_by` makes `validate` fail naming REF id and field; the fixture without `references` gives the same
 `validate` output and exit code as before the change (compared with the recorded expected output of the validate case set).

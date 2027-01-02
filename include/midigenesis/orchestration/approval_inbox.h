@@ -56,6 +56,9 @@ struct InboxItem {
     std::string planDigest;  // plan only
     std::optional<DecisionChoice> lastPlanChoice;  // plan only: newest decision on the current plan (reject / revise)
     bool stale = false;      // the candidate's base is no longer the head of the session's branch
+    // MG-2010 (in memory only, never stored): stale, and the head's whole stored content (envelope hash) is the
+    // candidate's base content again (after an undo, a redo or a restore): repreviewEquivalent() carries it onto the head.
+    bool equivalentHead = false;
     std::string harmony;     // stale only: MG-1623 warning naming the bars whose chords or key changed ("" when none)
     // MG-1454: the replacement preview this candidate led to (record hash), or the candidate it replaces ("" = none).
     std::string replacedBy, replaces;
@@ -141,6 +144,13 @@ public:
     // keeps its record and stays stale. Errors: orch.inbox.not_permitted (not the person), orch.inbox.not_stale (not a
     // candidate, or its base is the newest version), orch.inbox.gone, cand.*, ws.*.
     Result<ReplacementPreview> previewReplacement(const InboxItem& item, const TaskActor& actor);
+    // MG-2010 (CAP-0435): the system's re-preview of waiting work after the head returned to a candidate's base content
+    // (undo, redo or restore). Rebuilds the inbox; for every waiting, undecided, stale candidate with an equivalent
+    // head and no replacement yet, re-checks it on the head as previewReplacement does and stores the result as a new
+    // candidate of the same task (the original keeps its record and gets replacedBy). Decides nothing, approves
+    // nothing, calls no provider, never resends a request; only the person approves. A second run for the same
+    // candidate and head stores nothing new. Errors: as previewReplacement (cand.*, ws.*).
+    Result<std::vector<ReplacementPreview>> repreviewEquivalent();
     // MG-1456: the person's explicit promotion of a recovered candidate (item from ApprovalInbox::recovered) to a new
     // draft branch "recovered/<task key>" whose head is the candidate's version. The session, its branch, the task and
     // the candidate (still undecided) are unchanged. Errors: orch.inbox.not_permitted (not the person),
@@ -148,6 +158,8 @@ public:
     Result<RecoveredPromotion> promoteRecovered(const InboxItem& item, const TaskActor& actor);
 
 private:
+    // The re-check of one waiting, stale patch item on the head of its session's branch (MG-1454, MG-2010).
+    Result<ReplacementPreview> replay(const InboxItem& waiting);
     ws::UtcTime now() const;
     ws::WorkspaceService* song_;
     SessionService* sessions_;

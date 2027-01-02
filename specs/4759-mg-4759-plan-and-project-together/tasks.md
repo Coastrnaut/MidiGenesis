@@ -45,6 +45,8 @@ description: "Task list for MG-4759: plan and project are replaced together or n
 
 - [x] T007 (text; g34d; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) [P] Say in `docs/mgl/README.md` that both files are replaced together or not at all
 - [ ] T008 Run the plants `C:/GIT/MidiGenesis-tmp/w-4754/P4759-*.patch`: today's order (US1 red), no name check (US2 red), compile and generate one file after the other (US3 red); then the MGL area tests
+  Note 2027-01-01: with the third plant `cli.mgl_pair_together` stayed green (closeout/plant-MG-4759-P4759-3-one-after-the-other.log), because no case let `mgl compile`,
+  `mgl import` or `generate` fail at the second file. Part 4 of tests/cli/mgl_pair_together.cmake does so now (not built, not run yet). The third plant must be run again: part 4 must turn red
 
 ## Phase 7: Joined with MG-5271 (2026-12-29)
 

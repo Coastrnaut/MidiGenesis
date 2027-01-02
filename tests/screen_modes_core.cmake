@@ -30,3 +30,11 @@ mg_screen_mode_test(backlog.r8_360.ac07_both_spans_and_within_song_reuse both_sp
 mg_screen_mode_test(backlog.r8_360.ac09_all_voices_combined_fingerprint combined)
 # MG-2634 AC-4 is met on main by MG-1242: the ledger's name over the existing weighting check (no source change).
 mg_screen_mode_test(backlog.r8_361.ac04 weighted)
+# MG-5009: "clear" only when every reference was compared; the readers case runs the command and the assistant tool in process.
+mg_test_program(mg_core_tests mg5009_nothing_compared_check core_standalone/mg5009_nothing_compared_check.cpp)
+target_link_libraries(mg5009_nothing_compared_check PRIVATE mg_studio_cli mg_mcp)
+mg_apply_flags(mg5009_nothing_compared_check)
+foreach(_case nothing_compared limits some_compared same_bytes readers)
+    add_test(NAME core.mg5009.${_case} COMMAND mg_core_tests mg5009_nothing_compared_check ${_case} "${CMAKE_CURRENT_BINARY_DIR}/mg5009_${_case}")
+    set_tests_properties(core.mg5009.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg5009_nothing_compared_check ${_case}: OK" TIMEOUT 300)
+endforeach()

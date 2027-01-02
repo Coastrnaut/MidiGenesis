@@ -9,6 +9,9 @@
 
 #include "midigenesis/core/json.h"
 
+#include <array>
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -30,5 +33,15 @@ mg::Json rtAuc(const std::vector<double>& positive, const std::vector<double>& r
 // t_interval(): mean +/- t(df) sd / sqrt(n) as [lo, hi] and the SD. Fewer than two values, or a non-finite bound, give
 // a null interval (the SD is then NaN when n < 2).
 std::pair<mg::Json, double> tInterval(const std::vector<double>& vals, double level = 0.95);
+
+// MG-5009: what one result of the screen says about a pair. Found: "hit" (the planted records of an old simulator say "flagged"; no
+// product build writes that word here). NotFound: "clear". NotCompared: "not_all_compared", "not_compared" or "not_screened"; the pair
+// counts as not found and is counted apart. Unknown: any other word, which stops the analysis.
+enum class ScreenWord { Found, NotFound, NotCompared, Unknown };
+ScreenWord screenWord(const mg::Json& outcome);
+
+// MG-5009: `pairs_not_compared` {guard {planted, negative}, screen {planted, negative}} from the four counts in that order: pairs
+// without a measured value, and pairs with a result NotCompared. Absent when all four are 0, so such a result keeps its bytes.
+void countNotCompared(mg::Json& secondary, const std::array<std::int64_t, 4>& counts);
 
 }  // namespace mgevidence::entries::e32guards

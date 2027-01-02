@@ -1,11 +1,11 @@
 # Converge: MG-2432
 
-From reading, 2026-12-23. The code and tests passed the compiler's syntax check only. Nothing is built or run, so every task and
-checklist box is open and no row below counts as passed.
+From reading, 2026-12-23; corrected 2027-01-01. Built and run: backlog.r8_159.ac01 (1280x720 and 1920x1080) and ac02 are green on
+feat/small-rest-0101 (small-rest-t3.log and t7.log).
 
 | Item | Code | Test |
 |---|---|---|
-| FR-001, FR-002, US1/AC1 to AC3, SC-001 | no change made: the Tracks dock as it is | tests/gui/test_track_solo_compact.cpp:107, 129, 64 |
+| FR-001, FR-002, US1/AC1 to AC3, SC-001 | src/gui/editors.cpp `TrackPanel::fitTextColumns`: in a narrow Tracks dock the name and the role give way, and the headings become M, S, L with the word in the tool tip | tests/gui/test_track_solo_compact.cpp:107, 129, 64 |
 | US1/AC4 | planted-2432-solo-cut (outside the repository) | tests/gui/test_track_solo_compact.cpp:109 |
 | FR-003, US2/AC1 | src/gui/pianoroll_edit.cpp:340, 381 | tests/gui/test_layered_roll_drag_kept.cpp:156, 159 |
 | Edges: undo, redo, another track removed or added | src/gui/pianoroll_edit.cpp:354 | tests/gui/test_layered_roll_drag_kept.cpp:162, 166 |
@@ -20,6 +20,5 @@ checklist box is open and no row below counts as passed.
 
 ## Open
 
-- The build, the tests, each planted fault once.
-- Whether every Solo box is in sight at 1280x720 shows only the built studio. If the first test is red there, the prepared change prepared-2432-track-columns.patch narrows the columns.
+- The planted faults were not run (decision 494: outside the five risk areas an ordinary test is enough).
 - A change of articulation alone keeps the drag (it moves nothing on the roll); a new row in the folded drum view ends it. Both are the builder's choice.

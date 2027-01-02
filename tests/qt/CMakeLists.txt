@@ -168,6 +168,9 @@ if(MIDIGENESIS_BUILD_QT)
     # any file after quitting; plaintext settings fallback plant found (mock keyring and model list only).
     mg_add_backlog_qtest(backlog.cap_0014.ac01_keyring_unavailable_no_canary key_custody_recovery_check qt/key_custody_recovery_check.cpp)
     target_link_libraries(key_custody_recovery_check PRIVATE mg_qtsupport Qt6::Network)
+    # MG-2435 (R8-162 AC-1): a copied song folder is a song of its own; every spelling of a path opens the same song.
+    mg_add_backlog_qtest(backlog.r8_162.ac01_copied_folder_and_path workspace_copy_path_check qt/workspace_copy_path_check.cpp)
+    target_link_libraries(workspace_copy_path_check PRIVATE mg_workspace_qt)
     # MG-1302: the same mocks; a key kept for this session only, gone after a restart and in no file; a stored key waits for a yes.
     mg_add_backlog_qtest(backlog.cap_0016.ac01_keep_key_session_only_without_keyrin session_key_check qt/session_key_check.cpp)
     target_link_libraries(session_key_check PRIVATE mg_qtsupport Qt6::Network)
@@ -827,6 +830,11 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1522 (CAP-0173 AC-1): the ledger name of the keyboard-only guided export test (tests/gui/test_export_dialog_keyboard.cpp, offscreen).
     add_test(NAME backlog.cap_0173.ac01_export_dialog_keyboard_only COMMAND mg_studio_tests test_export_dialog_keyboard)
     set_tests_properties(backlog.cap_0173.ac01_export_dialog_keyboard_only PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2432 (R8-159): Solo at hand in the Tracks dock on a laptop screen; a held roll drag outlives another track's change (offscreen).
+    add_test(NAME backlog.r8_159.ac01 COMMAND mg_studio_tests test_track_solo_compact)
+    add_test(NAME backlog.r8_159.ac02 COMMAND mg_studio_tests test_layered_roll_drag_kept)
+    set_tests_properties(backlog.r8_159.ac01 backlog.r8_159.ac02 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1528 (CAP-0173 AC-7): the ledger name of the guided export CLI test (tests/gui/test_cli_guided_export.cpp, offscreen).
     add_test(NAME backlog.cap_0173.ac07_cli_guided_export_matches_studio COMMAND mg_studio_tests test_cli_guided_export)
@@ -1490,6 +1498,16 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.mg_1602.studio_estimates_on_request COMMAND mg_studio_tests test_import_estimate estimatesOnlyWhenTicked)
     set_tests_properties(backlog.mg_1602.studio_estimates_on_request PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2587 (R8-314): start-screen announcements, Enter in the five named views, drop-down names and dialog button contrast
+    # (tests/gui/test_mg2587_a11y.cpp, offscreen; the accessibility update handler stands in for a screen reader).
+    foreach(_a11y "ac01;startScreenAnnounces" "ac02;enterInNamedViews" "ac03;comboNames" "ac04;dialogButtonsContrast"
+                  "ac05;enterInNamedViews" "ac06;comboNames" "ac07;dialogButtonsContrast")
+        list(GET _a11y 0 _a11y_ac)
+        list(GET _a11y 1 _a11y_slot)
+        add_test(NAME backlog.r8_314.${_a11y_ac} COMMAND mg_studio_tests test_mg2587_a11y ${_a11y_slot})
+        set_tests_properties(backlog.r8_314.${_a11y_ac} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-3525: Enter on the current row of the instrument browser, the Panels tree, the recent songs and the settings results.
     add_test(NAME backlog.mg_3525.ac02_enter_in_lists COMMAND mg_studio_tests test_enter_key)
     set_tests_properties(backlog.mg_3525.ac02_enter_in_lists PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -1657,6 +1675,7 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_composer_accessibility_ext PRIVATE Qt6::GuiPrivate)  # MG-2522
     target_link_libraries(test_mg4443_actions_reach_the_model PRIVATE Qt6::GuiPrivate)  # MG-4443: a click as the desktop sends it
     target_link_libraries(test_ai_results_announced PRIVATE Qt6::GuiPrivate)  # MG-4866
+    target_link_libraries(test_mg2587_a11y PRIVATE Qt6::GuiPrivate)  # MG-2587: announcements of the start screen
     # Studio-window tests run side by side (gate speed-up, 2026-12-20). MG-1197 had put them under one RESOURCE_LOCK,
     # qt-offscreen, so they ran one at a time: the offscreen platform is per process, but the programs shared one
     # settings store (QSettings() without a settings file: the registry under HKCU on Windows) and one set of
@@ -1906,6 +1925,7 @@ if(MIDIGENESIS_BUILD_QT)
     endif()
     # A/B player acceptance tests (MG-1381, MG-1382, MG-1384, MG-1389): one ctest per QTest slot of the same program.
     foreach(_ab "alignment_mode_kept_on_return;alignmentModeKeptOnReturn" "keyboard_accept;keyboardAccept" "fair_pair;fairPairInPanel"
+            "fair_pair_choices;fairPairChoices"
             "judge_and_render_labels;judgeAndRenderLabels")
         list(GET _ab 0 _ab_name)
         list(GET _ab 1 _ab_slot)
@@ -2065,6 +2085,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.mg_4050.window_history_unreadable COMMAND mg_studio_tests test_damage_names_version windowNamesUnreadableHistory)
     set_tests_properties(backlog.mg_4050.window_history_unreadable PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2524 user path (group 14 part 2): the studio window's Task cards tab shows a damaged result on its own card.
+    add_test(NAME gui.mg2524.window_unreadable_card COMMAND mg_studio_tests test_g14_task_cards_window damagedResultStaysOnItsCard)
+    set_tests_properties(gui.mg2524.window_unreadable_card PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-4186: the Kept candidates tab names a damaged kept candidate; the others stay usable.
     foreach(_dc "backlog.mg_4186.ac01_tab_names_damaged;tabNamesDamaged" "backlog.mg_4186.ac02_damaged_not_applied;damagedNotApplied")
         list(GET _dc 0 _dc_name)
@@ -2084,7 +2108,8 @@ if(MIDIGENESIS_BUILD_QT)
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-3808: the page Originality in the studio window, and the screen file of the window's bundle export.
-    foreach(_op "backlog.r8_360.ac10_studio_reference_picker;referencePicker" "backlog.r8_360.ac11_studio_export_screen_file;exportScreenFile")
+    foreach(_op "backlog.r8_360.ac10_studio_reference_picker;referencePicker" "backlog.r8_360.ac11_studio_export_screen_file;exportScreenFile"
+            "backlog.mg5009.window_not_compared;notCompared" "backlog.mg4007.window_export_mode;exportMode")  # MG-5009, MG-4007
         list(GET _op 0 _op_name)
         list(GET _op 1 _op_slot)
         add_test(NAME ${_op_name} COMMAND mg_studio_tests test_originality_panel ${_op_slot})

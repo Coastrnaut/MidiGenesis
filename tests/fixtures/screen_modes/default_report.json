@@ -147,6 +147,8 @@
       "track": "LEAD"
      }
     ],
+    "ppq": 480,
+    "ppq_source": "song",
     "provenance": "original",
     "sha256": "cc34fb2a83bcaa652eb29180ca610f0563a1cb62e3194289ceed5bd0397a4c32",
     "version": "sha256:72c12ef30c0c5de316310e11fa044233c8e1faa490d21de2986161be3e96ca10",
@@ -164,6 +166,8 @@
       "track": "LEAD"
      }
     ],
+    "ppq": 480,
+    "ppq_source": "song",
     "provenance": "approved:screen-fixture",
     "sha256": "97203e6ac69a593481f5e8b4a509825723ab62a5de3fadc79b54c4696dd9d1bb",
     "version": "sha256:af4fa9d4a0c612e944753b4f89d9e97ee2be4c1104466fb63526ae3949af29a3",
@@ -181,6 +185,8 @@
       "track": "LEAD"
      }
     ],
+    "ppq": 480,
+    "ppq_source": "song",
     "provenance": "original",
     "sha256": "b966a927421b9d67395168e10a20a0055fcdac21d35ddc1a6bc16422a0c0cf93",
     "version": "sha256:03ad3ea756782d5cd4b0d33edeb24803bc61054c578b65669e926b0702672f6c",

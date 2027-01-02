@@ -356,8 +356,46 @@ TrackPanel::TrackPanel(StudioDocument* doc, QWidget* parent) : QTableWidget(pare
         const int row = ix.row();
         if (row >= 0 && row < static_cast<int>(doc_->comp().tracks.size())) emit trackActivated(doc_->comp().tracks[static_cast<std::size_t>(row)].id);
     });
+    // MG-2432: Mute, Solo and Lock take only the width they need; the name and the role give way first (the whole name is in the tool tip).
+    for (const int col : {Mute, Solo, Lock}) horizontalHeader()->setSectionResizeMode(col, QHeaderView::ResizeToContents);
+    horizontalHeader()->setMinimumSectionSize(16);  // the style's own least width is wider than a check box
+    connect(horizontalHeader(), &QHeaderView::sectionResized, this, [this](int col, int, int) {
+        if (!fitting_ && (col == Name || col == Role)) ownWidths_ = true;  // the person's own width stays
+    });
     refresh();
 }
+
+void TrackPanel::resizeEvent(QResizeEvent* e) {
+    QTableWidget::resizeEvent(e);
+    fitTextColumns();
+}
+
+void TrackPanel::fitTextColumns() {
+    if (ownWidths_) return;
+    constexpr int kLeastRole = 20, kLeastName = 36;
+    const auto head = [this](bool letters) {
+        const QString words[] = {tr("Mute"), tr("Solo"), tr("Lock")};
+        int room = viewport()->width();
+        for (const int col : {Mute, Solo, Lock}) {
+            QTableWidgetItem* item = horizontalHeaderItem(col);
+            const QString& word = words[col - Mute];
+            item->setText(letters ? word.left(1) : word);
+            item->setToolTip(word);
+            item->setData(Qt::AccessibleTextRole, word);
+            room -= std::max(sizeHintForColumn(col), horizontalHeader()->sectionSizeHint(col));
+        }
+        return room;
+    };
+    fitting_ = true;
+    int room = head(false);
+    if (room < kLeastRole + kLeastName) room = head(true);  // a narrow dock: M, S, L, with the word in the tool tip
+    const int usual = horizontalHeader()->defaultSectionSize();
+    const int role = std::clamp(room * 2 / 5, kLeastRole, usual);
+    setColumnWidth(Role, role);
+    setColumnWidth(Name, std::clamp(room - role, kLeastName, usual));
+    fitting_ = false;
+}
+
 void TrackPanel::refresh() {
     if (updating_) return;
     updating_ = true;
@@ -373,6 +411,7 @@ void TrackPanel::refresh() {
             const roll::TrackStyle st = roll::trackStyle(roll::TrackPalette::builtin(), t.id, colorTheme_);
             nameItem->setData(Qt::DecorationRole, QColor(st.color.r, st.color.g, st.color.b));
             nameItem->setData(Qt::AccessibleTextRole, QString::fromStdString(roll::trackDescription(st, t.name, roleName(t.role), roll::TrackStates{t.muted, t.solo, t.locked})));
+            nameItem->setToolTip(QStringLiteral("<qt>%1</qt>").arg(QString::fromStdString(t.name).toHtmlEscaped()));
             setItem(i, Name, nameItem);
         }
         setItem(i, Role, new QTableWidgetItem(QString::fromStdString(roleName(t.role))));
@@ -425,6 +464,7 @@ void TrackPanel::refresh() {
         });
         setCellWidget(i, Channel, ch);
     }
+    fitTextColumns();
     updating_ = false;
 }
 

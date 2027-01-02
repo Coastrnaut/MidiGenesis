@@ -20,6 +20,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLockFile>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QTemporaryDir>
@@ -104,10 +105,13 @@ QString planSha(const QString& text) {
 
 // A run of the factory with cell 1's stream.jsonl blocked: the folder is made as soon as cell 1's attempt folder appears
 // (before the route opens the stream file). Returns false when the folder came too late (the rig lost; the caller tries
-// again in a fresh folder). killAfterStop ends the runner as soon as the stop is in events.log.
+// again in a fresh folder). killAfterStop ends the runner during the held reading: the stop is in events.log and the lock of the
+// readings has had its owner in it for 1 s. Ended while it takes that lock, the runner would leave a file without an owner, and on
+// Linux and macOS such a file is never taken (MG-5236; cli.factory_usage_lock_leftover): the last run here would wait past its limit.
 struct Blocked {
     bool rigged = false;
     bool eventDuringRead = false;  // reply_unsaved in events.log before cell 1's usage reading had ended
+    bool readingHeld = false;      // killAfterStop: the lock had its owner for 1 s when the runner was ended
     int code = -1;
     QString out;
 };
@@ -133,6 +137,16 @@ Blocked runBlocked(const QString& ws, const QStringList& args, const QStringList
     }
     b.eventDuringRead = log.contains(kStopLine) && !log.contains("\tend\t1\t1\t");
     if (killAfterStop) {
+        const QLockFile lock(gHome + "/midigenesis-claude-usage.lock");  // only read here
+        QElapsedTimer owned;
+        t.restart();
+        while (!b.readingHeld && t.elapsed() < 20000 && !p.waitForFinished(10)) {
+            qint64 pid = 0;
+            QString host, program;
+            if (!lock.getLockInfo(&pid, &host, &program)) owned.invalidate();
+            else if (!owned.isValid()) owned.start();
+            b.readingHeld = owned.isValid() && owned.elapsed() >= 1000;
+        }
         p.kill();
         p.waitForFinished(10000);
         return b;
@@ -225,6 +239,7 @@ MG_TEST_MAIN_ARGS(factory_unsaved_two_jobs, int argc, char** argv) {
             b = runBlocked(ws, prepared(r), {ok, "FAKE_CLAUDE_COUNT=" + count, "FAKE_CLAUDE_USAGE_DELAY_MS=5000@3"}, r, true);
         }
         check(b.rigged && b.eventDuringRead, "KILL: the stop was recorded before the runner was ended");
+        check(b.readingHeld, "KILL: the runner was ended while it held the lock of the usage readings");
         // The second job may not have booked cell 2 yet; cell 2 is then sent after the restart, and only then.
         check(sent(r, 1, 1) && !startAfterStop(read(r + "/events.log")), "KILL: no send started between the stop and the end");
         const QByteArray before = read(r + "/events.log"), kept = read(cellDir(r, 1, 1) + "/record.json");

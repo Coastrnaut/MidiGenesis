@@ -108,3 +108,12 @@ set_tests_properties(backlog.mg_2526.ac01_revision_link PROPERTIES TIMEOUT 300
 add_test(NAME backlog.mg_2526.ac01_planted COMMAND mg_core_tests findings_revision_link_check planted)
 set_tests_properties(backlog.mg_2526.ac01_planted PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "findings_revision_link_check: OK planted \\(head resolver caught\\)")
+
+# MG-2990: a finding's recorded anchor and its fix status at the branch head (library part; the screen is a studio split).
+mg_test_program(mg_core_tests findings_fix_status_check core_standalone/findings_fix_status_check.cpp)
+target_link_libraries(findings_fix_status_check PRIVATE mg_core)
+mg_apply_flags(findings_fix_status_check)
+add_test(NAME backlog.mg_2990.ac01_anchor_fix_removed COMMAND mg_core_tests findings_fix_status_check fixed)
+set_tests_properties(backlog.mg_2990.ac01_anchor_fix_removed PROPERTIES PASS_REGULAR_EXPRESSION "findings_fix_status_check: OK fixed" TIMEOUT 300)
+add_test(NAME backlog.mg_2990.ac01_planted COMMAND mg_core_tests findings_fix_status_check planted)
+set_tests_properties(backlog.mg_2990.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "findings_fix_status_check: OK planted" TIMEOUT 300)

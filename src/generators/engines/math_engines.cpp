@@ -1,6 +1,7 @@
 // MG-051 registry and MG-052..MG-058 mathematical composition engines.
 #include <algorithm>
 #include <cmath>
+#include <cctype>
 #include <functional>
 #include <numeric>
 #include <set>
@@ -76,7 +77,21 @@ Status GeneratorRegistry::setEnabled(const std::string& id, bool en) {
     Entry* e = find(id);
     if (!e) return Status::fail("registry.unknown", "unknown strategy '" + id + "'");
     e->enabled = en;
+    e->disabledReason.clear();
     return okStatus();
+}
+Status GeneratorRegistry::disable(const std::string& id, std::string reason) {
+    Entry* e = find(id);
+    if (!e) return Status::fail("registry.unknown", "unknown strategy '" + id + "'");
+    if (std::all_of(reason.begin(), reason.end(), [](unsigned char ch) { return std::isspace(ch) != 0; }))
+        return Status::fail("registry.bad_reason", "disabling '" + id + "' needs a reason");
+    e->enabled = false;
+    e->disabledReason = std::move(reason);
+    return okStatus();
+}
+std::string GeneratorRegistry::disabledReason(const std::string& id) const {
+    const Entry* e = find(id);
+    return e && !e->enabled ? e->disabledReason : std::string();
 }
 Status GeneratorRegistry::declareSeedPolicy(const std::string& id, SeedPolicy policy, std::string reason) {
     Entry* e = find(id);

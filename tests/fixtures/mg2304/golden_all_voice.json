@@ -156,6 +156,8 @@
       "track": "Line"
      }
     ],
+    "ppq": 480,
+    "ppq_source": "song",
     "provenance": "original",
     "sha256": "c4239d0187a0feba8b7a773df197910b811c579c679d196618ba42915d495012",
     "version": "sha256:72c12ef30c0c5de316310e11fa044233c8e1faa490d21de2986161be3e96ca10",

@@ -33,6 +33,7 @@ inline constexpr const char* kProviderDraftKey = "composer.provider";
 inline constexpr std::size_t kMaxTitleBytes = 128;
 inline constexpr std::size_t kMaxParentBytes = 1024;
 inline constexpr std::size_t kMaxFolderChars = 80;       // characters (UTF-8 code points) of a proposed folder name
+inline constexpr std::size_t kMaxFolderBytes = 128;  // MG-1615: bytes of a proposed folder name; Linux and macOS allow 255 per name
 inline constexpr std::size_t kMaxWorkspacePathBytes = 240;  // parent + separator + folder; leaves room for the database file
 inline constexpr const char* kUntitledFolder = "Untitled song";
 

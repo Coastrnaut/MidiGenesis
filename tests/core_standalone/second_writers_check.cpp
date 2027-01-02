@@ -96,6 +96,7 @@ int childMain(const std::string& mode, const fs::path& dir, const std::string& w
         put(dir / "race" / ("ready-" + who), "1");
         if (!waitForFile(dir / "race" / "go")) return 6;
         const auto r = monitor::FolderMonitorSource(dir).rollback("146", seen);
+        if (!r.ok()) put(dir / "race" / ("why-" + who), r.error().message);
         std::printf("%s", r.ok() ? "done" : r.error().code.c_str());
         return 0;
     }
@@ -256,6 +257,13 @@ std::string storeResults(const fs::path& d) {
     return first.value().id;
 }
 
+// What the two programs of a failed race answered, and what they left.
+void tellRace(const std::string& mode, int number, const fs::path& d, const std::vector<std::string>& said, const fs::path& selection, const fs::path& journal) {
+    std::printf("%s: race %d failed: answers '%s' and '%s'; reasons a '%s', b '%s'\n  selection: %s\n  journal: %s\n", mode.c_str(), number + 1,
+                said[0].c_str(), said[1].c_str(), slurp(d / "race" / "why-a").c_str(), slurp(d / "race" / "why-b").c_str(), slurp(selection).c_str(),
+                slurp(journal).c_str());
+}
+
 void rollback(const fs::path& work) {
     int good = 0;
     for (int i = 0; i < 20; ++i) {
@@ -268,6 +276,7 @@ void rollback(const fs::path& work) {
         if (said == std::vector<std::string>{"done", "monitor.rollback.stale"} && now.ok() && now.value()["generation"].asInt() == 6 &&
             now.value()["revision"].asString() == "r1" && journal.size() == 1 && Json::parse(journal[0]).ok())
             ++good;
+        else tellRace("rollback", i, d, said, d / "pointers" / "146.json", d / "pointers" / "146.journal");
     }
     std::printf("rollback: one step in %d of 20 races\n", good);
     check(good == 20, "rollback: one succeeds, the other is told that the selection changed");
@@ -286,6 +295,7 @@ void rollback(const fs::path& work) {
         if (said == std::vector<std::string>{"done", "monitor.rollback.stale"} && now.ok() && now.value() && now.value()->revision == first &&
             now.value()->generation == storeGeneration + 1 && prepared == 1)
             ++stored;
+        else tellRace("rollback_store", i, d, said, d / "pointers" / "146.json", d / "journal" / "146.jsonl");
     }
     std::printf("rollback: one step in %d of 20 races with a revision store\n", stored);
     check(stored == 20, "rollback: the same with a revision store");
