@@ -4190,12 +4190,18 @@ END OF SONG
                     return x;
                 };
                 (void)r.go(carm, pool(1), o);
-                const Json rec = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
-                const Json& est = rec["bench"]["estimate_usd"];
-                check(rec["bench"].isObject() && est.dump() == rec["cost_usd_eq"].dump() && est.isNumber() == cc.number && (!cc.number || est.asDouble() == cc.cost) &&
-                          rec["bench"]["charge"]["billed_usd"].isNull(),
-                      std::string("the reported cost in the bench part, ") + cc.name + ": " + rec["bench"].dump() + " " + rec["cost_usd_eq"].dump());
+                const Json stored = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
+                const Json& est = stored["bench"]["estimate_usd"];
+                check(stored["bench"].isObject() && est.dump() == stored["cost_usd_eq"].dump() && est.isNumber() == cc.number && (!cc.number || est.asDouble() == cc.cost) &&
+                          stored["bench"]["charge"]["billed_usd"].dump() == Json(0.0).dump(),  // the practice service bills 0, whatever it reports
+                      std::string("the reported cost in the bench part, ") + cc.name + ": " + stored["bench"].dump() + " " + stored["cost_usd_eq"].dump());
             }
+        }
+
+        {
+            const Json b = benchPart(carm, "cli", "1", "h", "replied", "ok", 0.25, true), n = benchPart(carm, "cli", "1", "h", "replied", "ok", std::nullopt, true);
+            check(b["estimate_usd"].asDouble() == 0.25 && b["charge"]["billed_usd"].isNull() && n["estimate_usd"].isNull() && n["charge"]["billed_usd"].isNull(),
+                  "MG-4261: what Claude Code reported is an estimate, never a billed amount: " + b.dump());
         }
 
         // --- reading Claude Code's cell record leaves it as it is, with and without a stream
