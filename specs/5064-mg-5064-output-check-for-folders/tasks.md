@@ -40,7 +40,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Run the tests of quickstart.md and each plant of plan.md (SC-003, SC-004)
+- [x] T010 Run the tests of quickstart.md and each plant of plan.md (SC-003, SC-004)
 
 ## Dependencies & Execution Order
 
