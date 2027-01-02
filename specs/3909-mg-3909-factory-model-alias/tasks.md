@@ -10,7 +10,7 @@ description: "Task list for MG-3909: factory CLI arms may name a model alias"
 
 ## Phase 1: Setup
 
-- [ ] T001 Re-run `cmake --preset windows-msvc-ninja` after adding the new source and test files (sources are globbed; CMAKE_SUPPRESS_REGENERATION is ON)
+- [x] T001 Re-run `cmake --preset windows-msvc-ninja` after adding the new source and test files (sources are globbed; CMAKE_SUPPRESS_REGENERATION is ON)
 
 ## Phase 2: Foundational (blocking)
 
@@ -52,9 +52,9 @@ description: "Task list for MG-3909: factory CLI arms may name a model alias"
 
 - [X] T017 [P] Create tests/core_standalone/factory_model_alias_check.cpp and register `core.factory_model_alias` in tests/core/CMakeLists.txt: parseArm (alias accepted, label differs, fixed id unchanged, "opus-latest" refused), buildCliArgs (alias only with opt-in), parseCliStream (family and in-cell checks), runFactory with an in-process cli route stub (boundary, pause, gate refusal, consent acceptance, no resend), scanCliPackage over planted files
 - [X] T018 Create tests/cli/factory/test_factory_model_alias.cpp and register `cli.factory_model_alias` in tests/cli/CMakeLists.txt: midigenesis_ws plan line, `--model opus` via FAKE_CLAUDE_RECORD, the 5-5 then 5-6 sequence pause at one job, consent then continue with no resend, and `factory models --claude <planted>` with the fake never started
-- [ ] T019 Add rows for the new tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops them, and honesty entries in tests/r6/end_user_paths/honesty-reasons.json if needed
-- [ ] T020 Regenerate tests/resources/generated/reference/interfaces/interface-index.json (new schemas, command and codes) and check it prints 0 defects
-- [ ] T021 Build the touched targets through the build token and run the targeted tests (own tests, factory|cli_send|cli_args|cli_usage|mg3769|mg3773, ^governance\.(interface_index|r6_test_honesty)$, product guards because tests/ and CMake change)
+- [x] T019 Add rows for the new tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops them, and honesty entries in tests/r6/end_user_paths/honesty-reasons.json if needed
+- [x] T020 (amendment 002) Regenerate tests/resources/generated/reference/interfaces/interface-index.json (new schemas, command and codes) and check it prints 0 defects
+- [x] T021 Build the touched targets through the build token and run the targeted tests (own tests, factory|cli_send|cli_args|cli_usage|mg3769|mg3773, ^governance\.(interface_index|r6_test_honesty)$, product guards because tests/ and CMake change)
 
 ## Dependencies
 
@@ -72,4 +72,4 @@ MVP = US1 (alias arm sends and records the model). US2 makes it safe for batches
 
 ## Phase 7: Convergence
 
-- [ ] T022 Make the interface index (tests/resources/generated/reference/interfaces/interface-index.json, driver tests/mcp/governance/interface_index/interface_index.cmake) name the `factory models` command and the codes `factory.model.resolved_changed` and `cli.model_invalid`/`cli.model_swap` for alias arms, or record in the spec why batch commands and codes are outside the index; today it holds only the two new schemas, per FR-013 (partial)
+- [x] T022 (amendment 002) Make the interface index (tests/resources/generated/reference/interfaces/interface-index.json, driver tests/mcp/governance/interface_index/interface_index.cmake) name the `factory models` command and the codes `factory.model.resolved_changed` and `cli.model_invalid`/`cli.model_swap` for alias arms, or record in the spec why batch commands and codes are outside the index; today it holds only the two new schemas, per FR-013 (partial)
