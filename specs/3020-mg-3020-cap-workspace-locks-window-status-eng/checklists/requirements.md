@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (opened on 2026-12-31: FR-007 and FR-008 are newer than the tick)
 - [x] User scenarios cover primary flows (opened on 2026-12-31: the answers of the command and the tool are newer than the tick)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (opened on 2026-12-31: SC-006 and SC-007 have no build and no run yet)
+- [x] Feature meets measurable outcomes defined in Success Criteria (gate 42, run 20270101T234137Z)
 - [x] No implementation details leak into specification
 
 ## Notes
