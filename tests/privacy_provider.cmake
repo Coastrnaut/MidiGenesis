@@ -171,6 +171,13 @@ set_tests_properties(backlog.mg4201.ac04_no_consent_lost PROPERTIES PASS_REGULAR
 
 # MG-4365: a withdrawn consent never comes back by itself: the record of withdrawals beside the consent store, two real
 # processes, every way that a song goes to an AI except Claude Code's window (tests/qt). The two cases of the command
+# MG-4794: an update of the consent store keeps the entries and members that this build doesn't know.
+mg_test_program(mg_core_tests mg4794_consent_unknown_check core_standalone/mg4794_consent_unknown_check.cpp)
+target_link_libraries(mg4794_consent_unknown_check PRIVATE mg_core)
+mg_apply_flags(mg4794_consent_unknown_check)
+add_test(NAME backlog.mg4794.keeps_unknown COMMAND mg_core_tests mg4794_consent_unknown_check "${CMAKE_CURRENT_BINARY_DIR}/mg4794_consent_unknown_work")
+set_tests_properties(backlog.mg4794.keeps_unknown PROPERTIES PASS_REGULAR_EXPRESSION "mg4794_consent_unknown_check: OK" TIMEOUT 300)
+
 # `studio consent withdraw` run the built program and are registered in tests/cli/studio/consent/consent.cmake.
 mg_test_program(mg_core_tests mg4365_withdrawal_check core_standalone/mg4365_withdrawal_check.cpp)
 target_link_libraries(mg4365_withdrawal_check PRIVATE mg_core)
