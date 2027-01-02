@@ -446,10 +446,12 @@ Result<Json> briefAdherenceJson(const AdherenceBrief& brief, const Composition& 
                 const bool notRun = name == "key" && i["actual"].asString().rfind("not run", 0) == 0;
                 row(name, "prompt", i["requested"].asString(), notRun ? "unmeasured" : i["satisfied"].asBool() ? "met" : "not_met", notRun ? kKeyNotRun : "");
             }
-        if (out.contains("structure"))
-            for (const auto& i : out["structure"]["items"].asArray())
+        if (out.contains("structure")) {
+            for (const auto& i : out["structure"]["items"].asArray()) {
                 if (!i["judged"].asBool(true)) row(i["constraint"].asString(), "structure", i["requested"].asString(), "unmeasured", kModeNotJudged);
                 else row(i["constraint"].asString(), "structure", i["requested"].asString(), i["satisfied"].asBool() ? "met" : "not_met", "");
+            }
+        }
         for (const auto& u : brief.unmeasured) row(u.ask, u.source.c_str(), u.requested, "unmeasured", u.reason);
         const int total = met + notMet + unmeasured;
         out["asks"] = Json(JsonObject{{"items", Json(std::move(rows))}, {"met", Json(met)}, {"not_met", Json(notMet)},

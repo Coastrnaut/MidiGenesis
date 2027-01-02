@@ -447,14 +447,16 @@ Result<ConsentSnapshot> ConsentStoreFile::readFile(WhenHeld held) const {
         } else {
             s.unreadImports.push_back(m);
         }
-    if (j.value()["rights_answers"].isArray())
-        for (const auto& r : j.value()["rights_answers"].asArray())
+    if (j.value()["rights_answers"].isArray()) {
+        for (const auto& r : j.value()["rights_answers"].asArray()) {
             if (auto answer = rightsFromJson(r)) {
                 answer->unknown = unknownMembers(r, rightsToJson(*answer));
                 s.rightsAnswers.push_back(std::move(*answer));
             } else {
                 s.unreadAnswers.push_back(r);
             }
+        }
+    }
     const Json known(JsonObject{{"schema", Json()}, {"grants", Json()}, {"imports", Json()}});
     s.unknown = unknownMembers(j.value(), known);
     if (j.value()["rights_answers"].isArray() && s.unknown.isObject()) s.unknown.mutObject().erase("rights_answers");
