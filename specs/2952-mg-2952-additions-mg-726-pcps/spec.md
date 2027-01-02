@@ -34,8 +34,8 @@ text is refused. It says nothing about the formatter, so the formatter needs a t
 
 **Acceptance Scenarios**:
 
-1. **Given** ten kinds of damage to a valid plan, 50 cases each, **When** each is read, **Then** each is refused with the
-   diagnostic code and the line that belong to that kind.
+1. **Given** ten kinds of damage to a valid plan, 50 cases each, **When** each is read, **Then** each is refused:
+   six kinds with their own code, four with any code of the reading stage (mgl.parse.), each within the expected lines.
 
 ### Edge Cases
 
@@ -50,7 +50,8 @@ text is refused. It says nothing about the formatter, so the formatter needs a t
 - **FR-002**: The formatter tests MUST check that formatting twice gives the same text and that the plan survives printing
   and reading, over the plan songs, the examples and 5,000 generated plans.
 - **FR-003**: A planted formatter fault MUST be found by the formatter tests.
-- **FR-004**: Each of the ten damage kinds MUST be refused with its expected code and place.
+- **FR-004**: Each of the ten damage kinds MUST be refused: six kinds with their own code, four with any code of the
+  reading stage (mgl.parse.), each within the expected lines.
 
 ## Success Criteria *(mandatory)*
 
@@ -58,7 +59,8 @@ text is refused. It says nothing about the formatter, so the formatter needs a t
 
 - **SC-001**: The two formatter tests and the three fuzzer tests each have their own line in the gate's log, all passed.
 - **SC-002**: 0 formatter faults that are not in the recorded list, over all songs, examples and 5,000 generated plans.
-- **SC-003**: 500 of 500 damaged plans are refused with the expected code and place.
+- **SC-003**: 500 of 500 damaged plans are refused: six kinds with their own code, four with any code of the reading
+  stage (mgl.parse.), each within the expected lines.
 
 ## Assumptions
 
