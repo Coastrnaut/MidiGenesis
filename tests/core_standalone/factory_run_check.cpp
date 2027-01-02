@@ -1119,6 +1119,24 @@ MG_TEST_MAIN(factory_run_check) {
         check(throttled.ok() && throttled.value().code == "factory.rate_limited" && busy.planted.sends == 1 &&
                   throttled.value().message.find("own limit was not reached") != std::string::npos,
               "a throttle pauses; the run says that the login's own limit was not reached");
+        // MG-4047 FR-017: kind and code decide. A temporary server limit pauses, also when its words name a limit of the account;
+        // the words count only for another provider's invalid request or server error, never for our own codes, and "login" never.
+        struct Wording { const char* folder; FailureKind kind; const char* code; const char* words; const char* outcome; };
+        for (const Wording& w : {Wording{"words-rate", FailureKind::RateLimited, "cli.rate_limited", "too many requests; your usage limit and login are fine", "factory.rate_limited"},
+                                 Wording{"words-429", FailureKind::RateLimited, "http.429", "slow down; this is not the spend limit of your credit balance", "factory.rate_limited"},
+                                 Wording{"words-busy", FailureKind::Overloaded, "http.529", "overloaded; no usage_limit or spending limit was reached", "factory.rate_limited"},
+                                 Wording{"words-credit", FailureKind::InvalidRequest, "http.400", "Your credit balance is too low", "factory.spend_refusal"},
+                                 Wording{"words-own", FailureKind::InvalidRequest, "cli.exit_1", "the usage limit was not read", ""},
+                                 Wording{"words-login", FailureKind::InvalidRequest, "http.400", "the login page was returned", ""}}) {
+            Runner said;
+            said.run = root / w.folder;
+            said.planted.answer = [&w](int) { return failed(w.kind, w.code, w.words); };
+            const auto end = said.go(arm, pool(3), o);
+            const std::string got = end.ok() ? end.value().code : end.error().code, wanted = w.outcome;
+            check(wanted.empty() ? got != "factory.spend_refusal" && got != "factory.rate_limited"
+                                 : got == wanted && said.planted.sends == 1 && end.value().exitCode == (wanted == "factory.rate_limited" ? 4 : 5),
+                  std::string("the kind and code of a refusal decide, not its words, ") + w.folder + ": " + got);
+        }
         q.planted.sends = 0;
         auto resume = q.go(arm, pool(3), o);
         check(resume.ok() && q.planted.sends == 2, "resume sends only the cells without an attempt (cell 1 not resent)");
