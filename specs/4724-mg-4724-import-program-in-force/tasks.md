@@ -142,7 +142,7 @@ been ticked for the old base; each needs a run and a reader here. The checklists
 
 - [x] T023 [P] Document `--role-reading` on `analyze` and `midigenesis_ws import` and the v2 warning text in
   docs/cli/README.md (near the `import.bass_from_register` paragraph)
-- [ ] T024 Run the targeted tests of cycle-time rule 2 (quickstart 2-3) including the product guards; Qt-free guards
+- [x] T024 Run the targeted tests of cycle-time rule 2 (quickstart 2-3) including the product guards; Qt-free guards
   `governance.qt_free_core` and `build.qt_free_core_guard` stay green
 - [x] T025 One-off smoke check (quickstart 4; not a committed test, not evidence for v2): the 183 songs of
   C:/GIT/MidiGenesis-tmp/research-r/R261/r261-songs.tsv under both readings; roles from the import's per-part roles
