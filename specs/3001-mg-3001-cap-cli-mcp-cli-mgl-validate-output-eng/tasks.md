@@ -21,17 +21,17 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Re-read src/cli/mgl_cli.cpp:347-414 and src/mgl/semantic.cpp:240-257 on the merged branch; stop and re-plan if
+- [x] T001 Re-read src/cli/mgl_cli.cpp:347-414 and src/mgl/semantic.cpp:240-257 on the merged branch; stop and re-plan if
   the MG-1723 printer or `table()` moved.
-- [ ] T002 [P] Write tests/fixtures/mgl/mg3001/five_duplicates.mgl: one duplicate each of SECTION, HARMONY, THEME, PHRASE,
+- [x] T002 [P] Write tests/fixtures/mgl/mg3001/five_duplicates.mgl: one duplicate each of SECTION, HARMONY, THEME, PHRASE,
   TRACK, no other error (plain `mgl validate` must list exactly the five `mgl.sem.duplicate_name` errors; adjust
   engines, instruments and lengths until it does).
-- [ ] T003 [P] Write tests/fixtures/mgl/mg3001/theme_phrase.mgl: a PHRASE named like a THEME, no other error.
-- [ ] T004 [P] Write the planted outputs tests/fixtures/mgl/mg3001/planted_double.txt and planted_skipped.txt (F1, F2).
+- [x] T003 [P] Write tests/fixtures/mgl/mg3001/theme_phrase.mgl: a PHRASE named like a THEME, no other error.
+- [x] T004 [P] Write the planted outputs tests/fixtures/mgl/mg3001/planted_double.txt and planted_skipped.txt (F1, F2).
 
 ## Phase 2: Foundational
 
-- [ ] T005 Write tests/cli/mgl_validate_duplicates_mg3001.cmake with one checker function over a text (both streams):
+- [x] T005 Write tests/cli/mgl_validate_duplicates_mg3001.cmake with one checker function over a text (both streams):
   every duplicate line has exactly one `: error ` line; `errors=` equals the error lines; no two `skipped` lines share a
   reason; a group line has the form `skipped N rules: <r>, ...: <reason>`. MODE=run runs `midigenesis mgl validate
   <plan> --lint` on T002 and T003 (expect 5 and 1 duplicate lines, one skipped line) and plain `mgl validate` on T002
@@ -43,10 +43,10 @@
 **Independent test**: `cli.mgl_validate_duplicates_once` on five_duplicates.mgl shows 5 duplicate error lines and
 `errors=5`.
 
-- [ ] T006 [US1] In src/cli/mgl_cli.cpp `kPairs` (:382-384) add `{"mgl.sem.duplicate_name", "lint.names.duplicate"}` and
+- [x] T006 [US1] In src/cli/mgl_cli.cpp `kPairs` (:382-384) add `{"mgl.sem.duplicate_name", "lint.names.duplicate"}` and
   `{"mgl.motif.duplicate_name", "lint.names.duplicate"}` (data-model: "printed once when the lint finding is on the same
   known line").
-- [ ] T007 [US1] Register in tests/mgl/CMakeLists.txt after the MG-1723 block (:668-680): `cli.mgl_validate_duplicates_once`
+- [x] T007 [US1] Register in tests/mgl/CMakeLists.txt after the MG-1723 block (:668-680): `cli.mgl_validate_duplicates_once`
   (MODE=run) and `cli.mgl_validate_duplicates_planted` (MODE=planted), `-DEXE=$<TARGET_FILE:midigenesis>
   -DFX=${MG_MGL_FX}/mg3001 -DDIR=${MG_MGL_OUT}/mg3001_<mode>`, PASS_REGULAR_EXPRESSION `mgl_validate_duplicates_mg3001: OK`,
   TIMEOUT 300. Re-run `cmake --preset windows-msvc-ninja`.
@@ -55,7 +55,7 @@
 
 **Independent test**: the same run shows one skipped line for the shared reason.
 
-- [ ] T008 [US2] Replace the loop at src/cli/mgl_cli.cpp:409 by grouping `lint.rulesSkipped` by reason, first-appearance
+- [x] T008 [US2] Replace the loop at src/cli/mgl_cli.cpp:409 by grouping `lint.rulesSkipped` by reason, first-appearance
   order; one rule → `<file>: skipped <rule>: <reason>`; N ≥ 2 → `<file>: skipped N rules: <r1>, <r2>, ...: <reason>`
   (data-model: "one line per reason; `skipped N rules: ...` when N ≥ 2"). Leave src/orchestration/llm_song_plan.cpp:278
   alone.
@@ -64,12 +64,12 @@
 
 **Independent test**: plain `mgl validate` on five_duplicates.mgl prints `duplicate harmony name 'H'`.
 
-- [ ] T009 [US3] In src/mgl/semantic.cpp `table()` (:240-250) take the singular kind as a parameter and pass "section",
+- [x] T009 [US3] In src/mgl/semantic.cpp `table()` (:240-250) take the singular kind as a parameter and pass "section",
   "harmony", "theme", "track", "phrase" from `symbols()` (:253-257); keep the plural for `idx(kind, i)` paths.
 
 ## Phase 6: Polish
 
-- [ ] T010 Apply F3, F4, F5 by hand, confirm each fails the run mode, revert.
+- [x] T010 (decision 494, amendment 001: planted runs not made) Apply F3, F4, F5 by hand, confirm each fails the run mode, revert.
 - [ ] T011 Run the feature regex and the touched areas through the test token; confirm `git diff` touches no JSON
   printer (:350-378), no MCP or studio file and no llm_song_plan.cpp.
 
