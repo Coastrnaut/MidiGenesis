@@ -107281,15 +107281,48 @@
       "spec_path": "specs/1146-mg-1146-gen-adapter-b-g3-read-only-context",
       "scope": "G3 consumes MG-1133's validated read-only snapshot (no extra optional schemas); G4 ReadOnly enforcement and transitive-metric (scoring) refusal; no hidden tool-only constraint",
       "acceptance": "`gen.readonly_context`: planted mutating handler and transitive metric call refused with codes; hidden-state/stale/other-cell snapshot refused; spy = 0 | Read-only cross-cell guard alone cannot establish order independence.; reverse-order two-cell replay not specified; belongs to MG-1147 | fresh-project boundary repair payload not covered; repair payload scope across fresh project not checked",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "e6849466322618f3ac898f475f125cbd05d02b8f",
       "started_utc": "2026-12-11T01:06:01+00:00",
-      "updated_utc": "2026-12-12T17:09:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2027-01-02T05:01:41+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/configure.log",
+          "log_sha256": "be5b3a47d485205752e50e40384efb58b6f228936adfc4dbda8612eb4ffd1b09",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^gen\\.(readonly_context|no_hidden_constraint)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/build-release.log",
+          "log_sha256": "073dce10572aa96d2b3d1c45b302541a40e83123458a6d03f3de7dab204d82d3",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^gen\\.(readonly_context|no_hidden_constraint)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/test-product.log",
+          "log_sha256": "f2ae7783a94f82b4d7ba0badbc0997b5707f942d22ec3a79292a16d5bcfd846e",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^gen\\.(readonly_context|no_hidden_constraint)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20270102T033636Z/manifest.json"
+      ],
       "blocker": null,
-      "divergence": null,
+      "divergence": "Two clauses of its acceptance have rows of their own: two cells in reverse order is MG-5434, the repair payload in a fresh project is MG-5435 (ruling 655). Any open predecessor only waits for its own record.",
       "notes": [
         "Allocated from the engineering allocation draft alloc-eng.md (steer.md 844e3741f + a6314cbee) for the owner, PM session 18:48 EST: 'both research and engineering needs to put all these features on the ledger'. Priority P1. Kind: new. Research table B2. Predecessors as drafted: MG-1145",
         "full review a RR18-0028 (codex-handoff-2-review:236): narrow or add acceptance for the residual",
@@ -107315,10 +107348,10 @@
       "scope": "G5 deterministic replay on disjoint fixtures, no cross-cell cache; G6 complete mock F16 (16/16 windows; 15/16 is a fail); G7 receipts written into the MG-1134 log. Census replay is an AC here, not an id (R9). Guard: census/mock runs pause in quiet windows and never touch the frozen bin-root",
       "acceptance": "`gen.replay_no_cache`, `gen.mock_f16_complete`: replay byte-equal; planted cross-cell cache hit fails; 15/16 mock fails; receipt rows present in the 1134 tool-result log | selected-suggestion and merge-revision history not covered; selected suggestion and merge revision in history not covered",
       "state": "pending",
-      "attempts": 4,
-      "source_revision": "0aaef06a6510c47abf2ffad8e642f3e893ce48ee",
+      "attempts": 5,
+      "source_revision": "e6849466322618f3ac898f475f125cbd05d02b8f",
       "started_utc": "2026-12-11T01:06:53+00:00",
-      "updated_utc": "2026-12-20T22:22:55+00:00",
+      "updated_utc": "2027-01-02T05:02:09+00:00",
       "checks": [
         {
           "name": "configure",
@@ -107349,10 +107382,41 @@
           "kind": "native-windows",
           "run_id": "20261220T204502Z",
           "tests": "^(core\\.final_turn|core\\.full_song_standalone|core\\.role_tool_use|gen\\.mock_f16_complete|gen\\.replay_no_cache|governance\\.qt_free_core)$"
+        },
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/configure.log",
+          "log_sha256": "be5b3a47d485205752e50e40384efb58b6f228936adfc4dbda8612eb4ffd1b09",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^(gen\\.(replay_no_cache|mock_f16_complete)|fullsong\\.fsc_tool_log)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/build-release.log",
+          "log_sha256": "073dce10572aa96d2b3d1c45b302541a40e83123458a6d03f3de7dab204d82d3",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^(gen\\.(replay_no_cache|mock_f16_complete)|fullsong\\.fsc_tool_log)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/test-product.log",
+          "log_sha256": "f2ae7783a94f82b4d7ba0badbc0997b5707f942d22ec3a79292a16d5bcfd846e",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^(gen\\.(replay_no_cache|mock_f16_complete)|fullsong\\.fsc_tool_log)$"
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1445/20261220T204502Z/manifest.json"
+        ".autonomy/evidence/MG-1445/20261220T204502Z/manifest.json",
+        ".autonomy/evidence/MG-1807/20270102T033636Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
@@ -185766,7 +185830,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
+      "updated_utc": "2027-01-02T04:56:13+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -185776,7 +185840,8 @@
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G064 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-10 (352bcde3df), merged with integ/specs-only. The feature stays open: nothing is built.",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md.",
-        "Research 2026-12-26: don't record."
+        "Research 2026-12-26: don't record.",
+        "Recorded for the advisory lead report only. No registry metric and no CHART value reads the trace. AC-3 covers bars written out again. Length reached with marked repeats is not flagged; `distinct_bars` beside `bars` shows it."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -249042,7 +249107,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4441-closing-keeps-every-running-paid-request",
-      "spec_path": "specs/4441-mg-4441-closing-keeps-every-running-paid-request",
+      "spec_path": "specs/4441-mg-4441-closing-asks-about-running-ai-work",
       "scope": "LOST PAID ANSWERS. A Compose job with Claude or the local model, a plan request, a revision request and a batch are stopped at closing and their answers lost without a question",
       "acceptance": "AC-1: closing asks at each of the 11 places, also when an answer arrives while another question is open [planted: one place left out] | AC-2: Cancel in \"Compose with AI\" sends no repair [planted: a second send] | AC-3: a new session that would replace an unsaved answer asks first when the song has no folder or is open read-only [planted: no question] | AC-4: when Windows logs off, the person's own edits are kept first, then each unkept paid answer is tried once more; only if one is still held by the window alone does the question hold up the log-off [planted: the studio closes without the question]",
       "state": "pending",
@@ -265228,7 +265293,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4935-r6-fixture-manifest-test",
-      "spec_path": "specs/4935-mg-4935-r6-fixture-manifest-test",
+      "spec_path": "specs/4935-mg-4935-frozen-fixtures-checked",
       "scope": "governance.r6_fixture_manifest isn't registered, yet tests/fixtures/r6/README.md:9 says it fails on a change to the frozen 24 briefs and 24 songs",
       "acceptance": "AC-1: the test is registered and in the gate's product run | AC-2: a planted change to a frozen file makes it fail",
       "state": "pending",
@@ -267195,7 +267260,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5003-folder-walks-report-unlisted",
-      "spec_path": "specs/5003-mg-5003-folder-walks-report-unlisted",
+      "spec_path": "specs/5003-mg-5003-evidence-walks-refuse-partial-lists",
       "scope": "Six more folder walks pass over a folder that can't be listed without a word (from MG-4089)",
       "acceptance": "AC-1: each of the six walks names a planted folder that can't be listed",
       "state": "pending",
@@ -267222,14 +267287,14 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5004-lineage-own-file-hash",
-      "spec_path": "specs/5004-mg-5004-lineage-own-file-hash",
+      "spec_path": "specs/5004-mg-5004-lineage-hash-of-named-file",
       "scope": "lineage.cpp:180 writes the hash of result.json for each file, not each file's own hash (from MG-4089)",
       "acceptance": "AC-1: each file's record holds its own hash, checked against planted files",
-      "state": "pending",
-      "attempts": 1,
+      "state": "pass",
+      "attempts": 2,
       "source_revision": "e6849466322618f3ac898f475f125cbd05d02b8f",
       "started_utc": null,
-      "updated_utc": "2027-01-02T04:54:23+00:00",
+      "updated_utc": "2027-01-02T04:55:57+00:00",
       "checks": [
         {
           "name": "configure",
@@ -267268,7 +267333,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "split from MG-4089, reserved 2026-12-25"
+        "split from MG-4089, reserved 2026-12-25",
+        "Its tests are outside the gate's product tier; they passed by name on gate 43's own build at the same commit (closeout/g43-byname.log, sha256 32b72cb7b7ec68e9; ruling 570)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -267403,14 +267469,14 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5009-originality-screen-not-clear",
-      "spec_path": "specs/5009-mg-5009-originality-screen-not-clear",
+      "spec_path": "specs/5009-mg-5009-originality-nothing-compared",
       "scope": "The originality screen says \"clear\" when nothing could be compared",
       "acceptance": "AC-1: with no comparable reference it says not_screened with a reason; with some left out it names them",
-      "state": "pending",
-      "attempts": 1,
+      "state": "pass",
+      "attempts": 2,
       "source_revision": "e6849466322618f3ac898f475f125cbd05d02b8f",
       "started_utc": null,
-      "updated_utc": "2027-01-02T04:53:10+00:00",
+      "updated_utc": "2027-01-02T04:55:23+00:00",
       "checks": [
         {
           "name": "configure",
@@ -280570,9 +280636,121 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5432",
+      "name": "The AI's own song example names the chords it means in a minor key",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5166"
+      ],
+      "slug": "mg-5432-ai-song-example-minor-chords",
+      "spec_path": "specs/5432-mg-5432-ai-song-example-minor-chords",
+      "scope": "CHECKS. The song instruction shows D_MINOR with the loop i | bVI | III | bVII (src/orchestration/prompt_kit.cpp:192), but MGL reads bVI in D minor as A, a semitone below B flat (MG-5166). Found 2027-01-01 by the builder of MG-5166",
+      "acceptance": "AC-1: it is shown with a test whether a song made from this instruction gets A or B flat for bVI | AC-2: if it gets the wrong chord, the example uses names that sound as meant; the new words go to the owner before they are sent to an AI | AC-3: the instruction gets a new version, older records keep theirs",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2027-01-02T04:57:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "ruling 664; this number was reserved and unused before (ruling 650)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5433",
+      "name": "A Claude key changed by another program asks before it pays",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-587"
+      ],
+      "slug": "mg-5433-key-changed-elsewhere-asks",
+      "spec_path": "specs/5433-mg-5433-key-changed-elsewhere-asks",
+      "scope": "MONEY. Ruling 639 notices a replaced key only inside one process. A key replaced by another program, or by a second studio while a window is open, isn't noticed before the paid press",
+      "acceptance": "AC-1: at the press the stored entry's change time or a fingerprint kept in memory is compared; if it differs, the person is asked before anything is sent | AC-2: the key is not read before the press and never logged or stored | AC-3: a No sends nothing and books nothing",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2027-01-02T04:57:46+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "rulings 639 and 642"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5434",
+      "name": "Two cells replayed in reverse order give the same results",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1146"
+      ],
+      "slug": "mg-5434-two-cells-reverse-order",
+      "spec_path": "specs/5434-mg-5434-two-cells-reverse-order",
+      "scope": "CHECKS. Split from MG-1146's acceptance: the read-only guard alone can't show that the order of cells doesn't matter",
+      "acceptance": "AC-1: two cells replayed in both orders give byte-equal records | AC-2: a planted state shared between the two cells turns the test red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2027-01-02T04:58:24+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "ruling 655; from MG-1146 and MG-1147"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5435",
+      "name": "The repair request carries nothing over into a fresh project",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1146"
+      ],
+      "slug": "mg-5435-repair-payload-fresh-project",
+      "spec_path": "specs/5435-mg-5435-repair-payload-fresh-project",
+      "scope": "CHECKS. Split from MG-1146's acceptance: what a repair request contains across the fresh-project boundary isn't checked",
+      "acceptance": "AC-1: the repair payload holds only the failed answer and the named errors of its own cell | AC-2: a planted line of another cell or an earlier project is refused with a code",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2027-01-02T04:59:35+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "ruling 655; from MG-1146"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2027-01-02T04:54:23+00:00",
+  "updated_utc": "2027-01-02T05:02:09+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -281016,7 +281194,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4145,
+    "count": 4149,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
