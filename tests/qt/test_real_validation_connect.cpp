@@ -834,6 +834,11 @@ void TestRealValidationConnect::preflightProbeStopsBeforeDispatch() {
     const QString target = prefix + QStringLiteral("k1");
     const auto cleanUp = qScopeGuard([&] { (void)store->remove(target); });  // also after a failed check (MG-4741)
     QVERIFY(store->write(target, QString::fromStdString(mockKey)).ok());
+    {  // MG-5221: a fault of the store is named as one, not as used-up keys
+        const auto back = store->read(target);
+        QVERIFY2(back.has_value(), "the credential store of the test did not give back the mock key it has just stored");
+        QVERIFY2(*back == QString::fromStdString(mockKey), "the credential store of the test gave back another text than the mock key it has just stored");
+    }
     const QString out = path("preflight");
     const QStringList base{"aisong", "--preflight", "yes", "--provider", "claude", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes",
                            "--vault-prefix", prefix};
