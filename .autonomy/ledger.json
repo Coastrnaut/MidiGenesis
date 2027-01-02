@@ -123950,12 +123950,45 @@
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor musician; artifact build, gate and release; class product; drafted by research. Source CAP-0132; source units: R-IDEA-6608. Nearest: MG-1149; MG-509; MG-234; MG-159; MG-815. Start: owner-start",
       "acceptance": "AC-1: map brief genre preset offline: briefs map to matching genre presets, not one default. Test backlog.cap_0132.ac01_map_brief_genre_preset_offline [fail: every brief maps to the pop preset]",
       "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "attempts": 1,
+      "source_revision": "994a631da9a7eb69c99ffe1f52de54fe9f94fb18",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2027-01-02T01:26:20+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T234137Z/configure.log",
+          "log_sha256": "fc1f4c6a5af721dd9ac2a8ae3c87ce65fb80d180058ec31ea830eb6b1b1de9f7",
+          "kind": "native-windows",
+          "run_id": "20270101T234137Z",
+          "tests": "^core\\.preset_aliases$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 8",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T234137Z/build-release.log",
+          "log_sha256": "6df5fcb63d70be60814b46370dfafa458ba53ce1c64a2fda5c6f6c9d6c89fdd9",
+          "kind": "native-windows",
+          "run_id": "20270101T234137Z",
+          "tests": "^core\\.preset_aliases$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T234137Z/test-product.log",
+          "log_sha256": "7aaedf8b709af4b3312acd924259833cebcef26c562d4602ed000c2298304b93",
+          "kind": "native-windows",
+          "run_id": "20270101T234137Z",
+          "tests": "^core\\.preset_aliases$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20270101T234137Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -135014,12 +135047,45 @@
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor musician; artifact studio window; class product; drafted by eng. Source CAP-0250; source units: codex-wave-009:263; CX014-0087; P-E-0113; codex-wave-009:427; RR05-0016; RR05-0033; RR04-0028; codex-wave-009:264. Nearest: MG-537; MG-371; MG-534; MG-465. Start: owner-start; split from CAP-0250 by the full review; artifact start screen (first launch)",
       "acceptance": "AC-3: On first launch the start screen appears with compose with AI focused and the provider state shown as not connected. Test backlog.cap_0250.ac03_first_launch_start_screen [fail: The first launch opens the editor, or shows a connected state.]",
       "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "attempts": 1,
+      "source_revision": "994a631da9a7eb69c99ffe1f52de54fe9f94fb18",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2027-01-02T01:22:22+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T234137Z/configure.log",
+          "log_sha256": "fc1f4c6a5af721dd9ac2a8ae3c87ce65fb80d180058ec31ea830eb6b1b1de9f7",
+          "kind": "native-windows",
+          "run_id": "20270101T234137Z",
+          "tests": "^(test_start_screen|test_studio_own_profile)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 8",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T234137Z/build-release.log",
+          "log_sha256": "6df5fcb63d70be60814b46370dfafa458ba53ce1c64a2fda5c6f6c9d6c89fdd9",
+          "kind": "native-windows",
+          "run_id": "20270101T234137Z",
+          "tests": "^(test_start_screen|test_studio_own_profile)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T234137Z/test-product.log",
+          "log_sha256": "7aaedf8b709af4b3312acd924259833cebcef26c562d4602ed000c2298304b93",
+          "kind": "native-windows",
+          "run_id": "20270101T234137Z",
+          "tests": "^(test_start_screen|test_studio_own_profile)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20270101T234137Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -140496,12 +140562,45 @@
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor operator; artifact user documentation; class product; drafted by eng. Source CAP-0343; source units: P-E-0086; RR06-0001. Nearest: MG-1076; MG-332; MG-662; MG-336. Start: owner-start; split from CAP-0343 by the full review; artifact UX capability map (mg_repo_check ux-capability)",
       "acceptance": "AC-2: Every panel row in the capability map names its shell workspace (Compose, Edit, Arrange, Analyze, History or Global), and a row marked not placed fails the check. Test ux.capability_map_negative [fail: A panel row with no workspace, or marked not placed, passes.]",
       "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "attempts": 1,
+      "source_revision": "994a631da9a7eb69c99ffe1f52de54fe9f94fb18",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2027-01-02T01:24:23+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T234137Z/configure.log",
+          "log_sha256": "fc1f4c6a5af721dd9ac2a8ae3c87ce65fb80d180058ec31ea830eb6b1b1de9f7",
+          "kind": "native-windows",
+          "run_id": "20270101T234137Z",
+          "tests": "^ux\\.capability_map(_negative)?$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 8",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T234137Z/build-release.log",
+          "log_sha256": "6df5fcb63d70be60814b46370dfafa458ba53ce1c64a2fda5c6f6c9d6c89fdd9",
+          "kind": "native-windows",
+          "run_id": "20270101T234137Z",
+          "tests": "^ux\\.capability_map(_negative)?$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270101T234137Z/test-product.log",
+          "log_sha256": "7aaedf8b709af4b3312acd924259833cebcef26c562d4602ed000c2298304b93",
+          "kind": "native-windows",
+          "run_id": "20270101T234137Z",
+          "tests": "^ux\\.capability_map(_negative)?$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20270101T234137Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -279416,7 +279515,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2027-01-02T01:20:29+00:00",
+  "updated_utc": "2027-01-02T01:26:20+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
