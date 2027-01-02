@@ -215,7 +215,10 @@ a build from before the change.
   each with MIDI equal to that of the filled row.
 - **SC-002**: For each of them the person finds the line and the two step counts in four places: the output, the record, the index and the
   studio.
-- **SC-003**: Songs without such a row give the same MIDI, messages and records as before, with no difference. The one exception is a row
+- **SC-003**: Songs without such a row give the same MIDI as before, byte for byte, and neither their messages nor their records name a
+  filled row: no warning is counted or printed, and the song's record has no remark. (Reworded 2027-01-01 to what the tests compare: the
+  MIDI with hashes of the build before the feature, the messages and the record with the made-up song that has no such row. Messages and
+  records were never compared as a whole with that older build.) The one exception is a row
   that was refused only because its step size was rounded (see Edge Cases): it is now read as whole bars.
 - **SC-004**: All join cases and all proofs of archived songs give the results they gave before.
 - **SC-005**: Each command and tool of FR-006 names the row of a made-up chart, and none of them names a row that was filled with dots.
