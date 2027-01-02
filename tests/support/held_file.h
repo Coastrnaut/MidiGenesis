@@ -44,6 +44,7 @@ public:
 #ifdef _WIN32
             if (handle_ != INVALID_HANDLE_VALUE) CloseHandle(handle_);
 #endif
+            ended_ = Clock::now();
         });
     }
     HeldFile(const HeldFile&) = delete;
@@ -51,6 +52,10 @@ public:
     ~HeldFile() { release(); }  // the test is done with it: a hold planned for longer ends here
     bool held() const { return held_; }             // false: the test itself failed
     Clock::time_point until() const { return until_; }  // the file is free from here on
+    long long lateMs() {    // how much later than planned the file really was let go; waits for it
+        wait();
+        return std::chrono::duration_cast<std::chrono::milliseconds>(ended_ - until_).count();
+    }
     void release() {  // earlier than planned
         released_ = true;
         wait();
@@ -60,7 +65,7 @@ public:
     }
 
 private:
-    Clock::time_point until_;
+    Clock::time_point until_, ended_;
     bool held_ = false;
     std::atomic<bool> released_{false};
 #ifdef _WIN32

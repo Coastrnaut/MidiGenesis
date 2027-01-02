@@ -97,25 +97,60 @@ MG_TEST_MAIN(held_file_check) {
         check(get(file) == "old" && filesIn(root) == 1, "the old file is whole and nothing is left beside it");
     }
     if constexpr (kHoldsBlock) {  // a guard: the window's own thread
-        // The time includes the flush to the disk, which a busy disk can stretch by a second: the shortest of up to three
-        // saves counts. A window that waited out the hold would need more than 1 s in each of them.
-        long long ms = 0;
-        for (int attempt = 0; attempt < 3 && (attempt == 0 || ms > 500); ++attempt) {
+        // A save also creates, writes and flushes its new file, which a busy disk can stretch by seconds. So the same save of the same
+        // held file is timed without any waiting, too: what the other one takes longer is the wait. The shortest of up to five each.
+        // The file stays held until both are done, so both are refused.
+        long long waiting = 0, plain = 0;
+        for (int attempt = 0; attempt < 5 && (attempt == 0 || waiting - plain > 500); ++attempt) {
             put(file, "old");
-            HeldFile held(file, Shares::ReadWrite, 1500ms);
+            HeldFile held(file, Shares::ReadWrite, 60s);
             check(held.held(), "the test holds the file while the window saves");  // else a quick save would prove nothing
-            long long took = 0;
+            const auto timedSave = [&] {
+                const auto t = Clock::now();
+                const mg::Status s = mg::platform::saveAtomic(file, "new");
+                check(!s.ok() && s.error().code == "io.rename", "the window's save of a file that stays held is refused");
+                return msSince(t);
+            };
+            long long took = 0, without = 0;
             std::thread window([&] {
                 mg::jobs::registerUiThread();
-                const auto t = Clock::now();
-                (void)mg::platform::saveAtomic(file, "new");
-                took = msSince(t);
+                took = timedSave();
+                {
+                    const mg::platform::HeldFileWait none(0ms);
+                    without = timedSave();
+                }
                 mg::jobs::unregisterUiThread();
             });
             window.join();
-            ms = attempt == 0 ? took : (std::min)(ms, took);
+            waiting = attempt == 0 ? took : (std::min)(waiting, took);
+            plain = attempt == 0 ? without : (std::min)(plain, without);
+            held.release();
+            check(get(file) == "old" && filesIn(root) == 1, "after the window's refused save the old file is whole and alone");
         }
-        check(ms <= 500, "the window's thread waited " + std::to_string(ms) + " ms");
+        check(waiting >= 200, "the window's thread did wait a little: " + std::to_string(waiting) + " ms");
+        check(waiting - plain <= 500, "the window's thread waited " + std::to_string(waiting - plain) + " ms (the save took " + std::to_string(waiting) +
+                                          " ms, without waiting " + std::to_string(plain) + " ms)");
+    }
+    if constexpr (kHoldsBlock) {  // a busy machine: a try that began during the hold takes longer than the whole limit
+        put(file, "text");
+        HeldFile held(file, Shares::Nothing, 500ms);
+        int tries = 0;
+        const bool done = mg::platform::tryWhileHeld({file}, [&] {
+            const bool open = get(file) == "text";
+            if (++tries == 2) std::this_thread::sleep_for(3s);
+            return open;
+        });
+        check(done && tries == 3, "the hold ended during a slow try: one more try, not a refusal (" + std::to_string(tries) + " tries)");
+    }
+    if constexpr (kHoldsBlock) {  // and a file that stays held is still given up after one such try more
+        put(file, "text");
+        HeldFile held(file, Shares::Nothing, 60s);
+        int tries = 0;
+        const bool done = mg::platform::tryWhileHeld({file}, [&] {
+            if (++tries == 2) std::this_thread::sleep_for(3s);
+            return false;
+        });
+        check(!done && tries == 3, "a hold that stays ends the tries (" + std::to_string(tries) + " tries)");
     }
     for (const int hold : {700, 4000}) {  // ruling 463: a folder's final rename may take the window's thread a second
         const fs::path made = root / (".made-" + std::to_string(hold)), named = root / ("named-" + std::to_string(hold));
@@ -165,7 +200,7 @@ MG_TEST_MAIN(held_file_check) {
                           std::chrono::milliseconds(hold));
             check(held.held(), name + ": the test could not hold it");
             const mg::Status s = mg::platform::renameFolder(made, named);
-            check(s.ok() && get(named / "copy.db") == "copy" && !fs::exists(made), name + ": it has its name after the hold" + (s.ok() ? "" : ": " + s.error().message));
+            check(s.ok() && get(named / "copy.db") == "copy" && !fs::exists(made), name + ": it has its name after the hold" + (s.ok() ? "" : ": " + s.error().message + " (let go " + std::to_string(held.lateMs()) + " ms late)"));
             if constexpr (kHoldsBlock) check(Clock::now() >= held.until(), name + ": the hold really was in the way");
             held.wait();
             if (before) before->wait();

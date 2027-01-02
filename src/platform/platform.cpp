@@ -252,6 +252,7 @@ bool tryWhile(const std::vector<std::filesystem::path>& files, const std::functi
     if (step()) return true;
     if constexpr (!kWindows) return false;
     const auto start = Clock::now();
+    auto tried = start;  // when the last try began; the first one was before
     bool wasHeld = false;
     for (milliseconds pause{1};; pause = std::min(pause * 2, milliseconds(50))) {
         bool held = false, there = false, refused = false;
@@ -267,9 +268,12 @@ bool tryWhile(const std::vector<std::filesystem::path>& files, const std::functi
         // A hold can end between the try and the look: then the limit of a hold still counts for one more try.
         const milliseconds limit = held || (there && wasHeld) ? heldFileWait : there ? std::min(heldFileWait, milliseconds(31)) : milliseconds(0);
         wasHeld = held;
-        const auto left = std::chrono::duration_cast<milliseconds>(limit - (Clock::now() - start));
-        if (left.count() <= 0) return false;
-        std::this_thread::sleep_for(std::min(pause, left));
+        // The time is over only after a try that began when it was over: on a busy machine the try or the look before can itself take seconds,
+        // and the hold can have ended meanwhile.
+        if (limit.count() <= 0 || tried - start >= limit) return false;
+        const auto left = limit - (Clock::now() - start);
+        if (left.count() > 0) std::this_thread::sleep_for(std::min<Clock::duration>(pause, left));
+        tried = Clock::now();
         if (step()) return true;
     }
 }
