@@ -33,7 +33,7 @@ tracks together. Seven entries still said that one lead track counts, which was 
 
 ### Functional Requirements
 
-- **FR-001**: No entry of the catalogue MUST name the source from before MG-617 (one lead track).
+- **FR-001**: The catalogue MUST NOT name, in any entry, the source from before MG-617 (one lead track).
 - **FR-002**: An entry whose scope says which tracks make the melody line MUST name the source of MG-617.
 - **FR-003**: At least one entry with the short scope "melody line" MUST say in full which notes that is.
 - **FR-004**: The printed catalogue, its exported file and the metric cards MUST carry the corrected text.
