@@ -41,6 +41,7 @@ constexpr const char* kNames = "the census plans have no invisible title charact
 constexpr const char* kRegisterFit = "register cannot host engine (MG-1972): the census plans give every engine a register it plays; mgl.register_warning covers it";
 constexpr const char* kEngineCells = "raised only when the lint is asked for engine cells (MG-3793: `mgl validate --lint`, MCP `mgl.lint`); the census lints with the default options; mgl_lint_engine_preconditions_check covers it";
 constexpr const char* kCadenceCells = "raised only when the lint is asked for engine cells (`mgl validate --lint`, MCP `mgl.lint`); the census lints with the default options; mg4837_true_guides_check covers it";
+constexpr const char* kFlatNumeral = "the recorded quality census keeps its sample (MG-5166); mgl.harm.flat_on_lowered covers it";
 constexpr const char* kScaffold = "raised by the template skeleton call (MG-3761, `mgl scaffold`), not by plan input; mgl_arrange_group_check covers it";
 
 // clang-format off
@@ -149,6 +150,7 @@ const Row kRows[] = {
     {"mgl.harm.bar_range", 'e', 'a', "", ""},
     {"mgl.harm.cadence_mismatch", 'e', 'a', "", ""},
     {"mgl.harm.duplicate_modulation", 'e', 'a', "", ""},
+    {"mgl.harm.flat_on_lowered", 'w', 'a', "{x} in {x} is {x}: the key's own {x} chord {x} is already {x}, and the b lowers it once more", kFlatNumeral},
     {"mgl.harm.inexact_split", 'e', 'a', "", ""},
     {"mgl.harm.lock_range", 'e', 'a', "", ""},
     {"mgl.harm.locked", 'e', 'n', "locked chord {x} at tick {n} would change; the harmony was not applied",

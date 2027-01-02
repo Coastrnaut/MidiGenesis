@@ -76,6 +76,15 @@ Result<RomanChord> parseRoman(const std::string& text);
 // Realize in key: major keys use the major scale, minor keys natural minor with raised leading tone for V/vii°.
 Result<Chord> romanToChord(const RomanChord& r, const KeySignature& key);
 Result<Chord> romanToChord(const std::string& text, const KeySignature& key);
+// MG-5166: a flat on a degree that the key has already lowered (bIII, bVI, bVII in minor; the lowered degrees of the modes)
+// lowers it twice: bVI in D minor is A, while VI is Bb. nullopt for every other numeral, for secondary ones (bVII/V) and for
+// text that is no numeral. romanToChord is unchanged; the two chords named are the ones it gives.
+struct LoweredTwice {
+    std::string plain;    // the numeral without the flat
+    std::string message;  // "bVI in D minor is A: the key's own sixth chord VI is already Bb, and the b lowers it once more"
+    std::string hint;     // "write VI for Bb, or the chord name A if you mean that"
+};
+std::optional<LoweredTwice> loweredTwice(const std::string& numeral, const KeySignature& key);
 enum class Cadence { None, Authentic, Plagal, Half, Deceptive };
 Cadence classifyCadence(const std::string& penultimate, const std::string& final);
 // MG-4137: the same rule on parsed numerals; the string form parses and calls this one.

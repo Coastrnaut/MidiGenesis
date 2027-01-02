@@ -23,7 +23,8 @@ recorded only) is in [coverage-matrix.md](../../tests/resources/generated/refere
   `1/8.` (dotted), `1/2..` (double dotted), `1/8t` and `1/8t3:2` (tuplets). Fractions cannot be negative.
 - Strings are `"double quoted"` on one line (escapes `\n`, `\t`, `\r`, `\"`, `\\` and `\u{XXXX}`).
 - Symbols: pitches (`C4` = MIDI 60, `F#3`, `Bb-1`), chords (`Dm7`, `Bb/D`, `Gsus4`, `Bm7b5`) and roman numerals (`ii`,
-  `V7/V`, `#iv`, `bVII`).
+  `V7/V`, `#iv`, `bVII`). In a minor key `III`, `VI` and `VII` are already the lowered chords (`VI` in D minor is Bb); a `b` lowers
+  them once more, and the plan is warned (`mgl.harm.flat_on_lowered`).
 - Punctuation: `{ } [ ] ; , | = ..`. Anything else (`$`, `` ` ``, `\`, `&`, `<`, `>`, `!`) is
   `mgl.lex.unexpected_char`: MGL has no expressions, paths or shell syntax.
 
@@ -521,7 +522,8 @@ lexer keyword is missing here, and validates every `mgl` example below with `mid
   `1/8.` (dotted), `1/2..` (double dotted), `1/8t` and `1/8t3:2` (tuplets). Fractions cannot be negative.
 - Strings are `"double quoted"` on one line (escapes `\n`, `\t`, `\r`, `\"`, `\\` and `\u{XXXX}`).
 - Symbols: pitches (`C4` = MIDI 60, `F#3`, `Bb-1`), chords (`Dm7`, `Bb/D`, `Gsus4`, `Bm7b5`) and roman numerals (`ii`,
-  `V7/V`, `#iv`, `bVII`).
+  `V7/V`, `#iv`, `bVII`). In a minor key `III`, `VI` and `VII` are already the lowered chords (`VI` in D minor is Bb); a `b` lowers
+  them once more, and the plan is warned (`mgl.harm.flat_on_lowered`).
 - Punctuation: `{ } [ ] ; , | = ..`. Anything else (`$`, `` ` ``, `\`, `&`, `<`, `>`, `!`) is
   `mgl.lex.unexpected_char`: MGL has no expressions, paths or shell syntax.
 

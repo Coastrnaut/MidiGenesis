@@ -71,13 +71,21 @@ Result<RomanChord> parseRoman(const std::string& text) {
     return r;
 }
 
+namespace {
+// The seven degrees numerals count from: natural minor for every minor key, the mode's own scale for a mode, else major.
+std::vector<int> numeralDegrees(const KeySignature& key) {
+    if (isMinorKey(key.scale)) return kNatMinor;
+    if (key.scale != "major" && key.scale != "ionian") {
+        auto s = findScale(key.scale);
+        if (s && s.value().heptatonic()) return s.value().intervals;
+    }
+    return kMajor;
+}
+}  // namespace
+
 Result<Chord> romanToChord(const RomanChord& r, const KeySignature& key) {
     bool minor = isMinorKey(key.scale);
-    std::vector<int> scale = minor ? kNatMinor : kMajor;
-    if (!minor && key.scale != "major" && key.scale != "ionian") {
-        auto s = findScale(key.scale);
-        if (s && s.value().heptatonic()) scale = s.value().intervals;
-    }
+    const std::vector<int> scale = numeralDegrees(key);
     int root;
     if (r.secondaryOf) {
         int targetRoot = key.tonic + scale[static_cast<std::size_t>(r.secondaryOf - 1)];
@@ -94,6 +102,28 @@ Result<Chord> romanToChord(const std::string& text, const KeySignature& key) {
     auto r = parseRoman(text);
     if (!r) return r.error();
     return romanToChord(r.value(), key);
+}
+
+std::optional<LoweredTwice> loweredTwice(const std::string& numeral, const KeySignature& key) {
+    static const char* const ordinal[] = {"first", "second", "third", "fourth", "fifth", "sixth", "seventh"};
+    const auto r = parseRoman(numeral);
+    if (!r || r.value().accidental != -1 || r.value().secondaryOf) return std::nullopt;
+    const auto degree = static_cast<std::size_t>(r.value().degree - 1);
+    const std::vector<int> scale = numeralDegrees(key);
+    if (scale[degree] >= kMajor[degree]) return std::nullopt;
+    LoweredTwice out;
+    out.plain = numeral.substr(1);
+    const auto written = romanToChord(r.value(), key), own = romanToChord(out.plain, key);
+    // viio in minor stands on the raised leading tone, so it isn't what bviio means: nothing to advise.
+    if (!written || !own || pc(own.value().root) != pc(key.tonic + scale[degree])) return std::nullopt;
+    const bool flats = keyPrefersFlats(key.tonic, key.scale);
+    std::string mode = key.scale;
+    std::replace(mode.begin(), mode.end(), '_', ' ');
+    const std::string sounds = written.value().symbol(flats), plainChord = own.value().symbol(flats);
+    out.message = numeral + " in " + spellPitchClass(key.tonic, flats) + " " + mode + " is " + sounds + ": the key's own " + ordinal[degree] + " chord " +
+                  out.plain + " is already " + plainChord + ", and the b lowers it once more";
+    out.hint = "write " + out.plain + " for " + plainChord + ", or the chord name " + sounds + " if you mean that";
+    return out;
 }
 
 Cadence classifyCadence(const std::string& pen, const std::string& fin) {

@@ -673,6 +673,18 @@ struct FitSetup {
     Json parent;                      // null, or {sha256, section, lane}
 };
 
+// MG-5166: names each numeral of --chords whose flat lowers a degree that the key has already lowered (bVI in D minor).
+void noteLoweredNumerals(const std::string& plan, const KeySignature& key) {
+    std::set<std::string> said;
+    std::stringstream entries(plan);
+    for (std::string text; std::getline(entries, text, ',');) {
+        text.erase(0, text.find_first_not_of(" \t"));
+        text.erase(text.find_last_not_of(" \t") + 1);
+        if (const auto note = theory::loweredTwice(text, key); note && said.insert(text).second)
+            std::cerr << "note: " << note->message << "; " << note->hint << "\n";
+    }
+}
+
 bool fitAsked(const Args& a, bool preview) {
     return a.has("chords") || a.has("fit-parent") || (preview && a.has("key"));
 }
@@ -891,6 +903,7 @@ int cmdGenerate(const Args& a) {
             auto plan = gen::parseChordPlan(text, song.key, song.timeMap, 0, entries);  // one chord per entry, in order
             if (!plan) return fail(5, "[" + plan.error().code + "] " + plan.error().message);
             f.barPlan = plan.value();
+            noteLoweredNumerals(text, song.key);
         }
         song.chords = gen::cyclePlan(f.barPlan, song.timeMap, std::max(1, song.totalBars()));
         gen::Context ctx;
@@ -2175,6 +2188,7 @@ int cmdBeatFeel(const Args& a) {
     if (!felt) return fail(5, "[" + felt.error().code + "] " + felt.error().message);
     track->notes = felt.value();
     std::vector<gen::SwingRegionResult> regionResults;
+    const std::vector<Note> beforeRegions = track->notes;
     if (a.has("regions")) {
         std::vector<gen::SwingRegion> regions;
         for (const auto& item : splitOn(a.get("regions"), ',')) {
@@ -2198,12 +2212,26 @@ int cmdBeatFeel(const Args& a) {
     // MG-4570: the counts compare the notes that are stored with the input, so a note put back counts as unchanged.
     int stayedOutside = 0, delayed = 0, swung = 0;
     for (std::size_t i = 0; i < original.size(); ++i) {
+        const Tick from = original[i].start, middle = beforeRegions[i].start, to = track->notes[i].start;
         track->notes[i].locked = original[i].locked;
         if (inLockedBars(track->notes[i]) && !inLockedBars(original[i])) {  // MG-3558: nothing is moved into locked bars
             track->notes[i] = original[i];
             ++stayedOutside;
+            if (to != middle)
+                for (auto& r : regionResults)
+                    if (r.done && middle >= r.region.start && middle < r.region.end) --r.moved;
+        } else if (to != from) {
+            const bool byDelay = middle != from && std::find(rep.delayedFrom.begin(), rep.delayedFrom.end(), from) != rep.delayedFrom.end();
+            ++(byDelay ? delayed : swung);
         }
-    const std::vector<Note> beforeRegions = track->notes;
+    }
+    int lockedKept = rep.lockedKept;
+    for (auto& r : regionResults) {
+        lockedKept += r.lockedLeft;
+        if (r.done && r.moved == 0) {
+            r.done = false;
+            r.reason = "its notes would have moved into locked bars";
+        }
     }
     track->sortEvents();
     if (int rc = refuseLocked(before, comp); rc != 0) return rc;
@@ -2226,25 +2254,10 @@ int cmdBeatFeel(const Args& a) {
 
 // MG-3496 AC-6: how late the bass plays against the kick; a constant lag is printed with its amount.
 int cmdBassLag(const Args& a) {
-        const Tick from = original[i].start, middle = beforeRegions[i].start, to = track->notes[i].start;
     if (a.positional.size() != 1 || !a.has("bass") || !a.has("drums")) return usage();
     Tick window = 0;
     if (a.has("window")) {
         auto v = cli::wholeOption("window", a.get("window"), true, nullptr);
-            if (to != middle)
-                for (auto& r : regionResults)
-                    if (r.done && middle >= r.region.start && middle < r.region.end) --r.moved;
-        } else if (to != from) {
-            const bool byDelay = middle != from && std::find(rep.delayedFrom.begin(), rep.delayedFrom.end(), from) != rep.delayedFrom.end();
-            ++(byDelay ? delayed : swung);
-        }
-    }
-    int lockedKept = rep.lockedKept;
-    for (auto& r : regionResults) {
-        lockedKept += r.lockedLeft;
-        if (r.done && r.moved == 0) {
-            r.done = false;
-            r.reason = "its notes would have moved into locked bars";
         if (auto* f = std::get_if<cli::ParseFailure>(&v)) return fail(f->exitCode, f->message);
         if (std::get<long long>(v) < 1 || std::get<long long>(v) > 100000) return fail(5, "[bass_lag.bad_window] --window must be 1..100000 ticks");
         window = static_cast<Tick>(std::get<long long>(v));
@@ -3707,6 +3720,7 @@ int cmdPreview(const Args& a) {
                 auto plan = gen::parseChordPlan(a.get("chords"), f.key, fx.timeMap, from, bars);
                 if (!plan) return fail(5, "[" + plan.error().code + "] " + plan.error().message);
                 fx.chords = plan.value();
+                noteLoweredNumerals(a.get("chords"), f.key);
             } else {
                 f.planSource = "diatonic";
                 fx.chords = gen::diatonicPlan(f.key, fx.timeMap, from, bars);
