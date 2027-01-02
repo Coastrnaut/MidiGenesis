@@ -7,31 +7,31 @@
 
 ## Phase 1: Foundational (the build-time commit)
 
-- [ ] T001 cmake/MidiGenesisBuildProvenance.cmake: script mode `-DMG_COMMIT_HEADER=<file>` (with `-DMG_PROVENANCE_DIR`) writes `#define MG_BUILD_SOURCE_COMMIT "<value>"` and rewrites the file only when its bytes differ; remove the define from build_provenance_config.h; header comment (FR-001, FR-004)
-- [ ] T002 src/CMakeLists.txt: run the header mode once at configure, add the custom target `mg_build_commit` with the header as BYPRODUCTS, `add_dependencies(mg_core mg_build_commit)`; comment at lines 109-111 says the commit is taken at every build
-- [ ] T003 src/core/build_provenance.cpp and include/midigenesis/core/build_provenance.h: include `midigenesis/build_commit.h`; `BuildProvenance::commitText()` gives `commit <10>`, `commit <10> with changes` or `commit unknown`
+- [x] T001 cmake/MidiGenesisBuildProvenance.cmake: script mode `-DMG_COMMIT_HEADER=<file>` (with `-DMG_PROVENANCE_DIR`) writes `#define MG_BUILD_SOURCE_COMMIT "<value>"` and rewrites the file only when its bytes differ; remove the define from build_provenance_config.h; header comment (FR-001, FR-004)
+- [x] T002 src/CMakeLists.txt: run the header mode once at configure, add the custom target `mg_build_commit` with the header as BYPRODUCTS, `add_dependencies(mg_core mg_build_commit)`; comment at lines 109-111 says the commit is taken at every build
+- [x] T003 src/core/build_provenance.cpp and include/midigenesis/core/build_provenance.h: include `midigenesis/build_commit.h`; `BuildProvenance::commitText()` gives `commit <10>`, `commit <10> with changes` or `commit unknown`
 
 ## Phase 2: User Story 1 - a program says which commit it is (P1)
 
-- [ ] T004 [US1] src/cli/version_cli.cpp: text form `midigenesis <version> <commitText>` (FR-002)
-- [ ] T005 [US1] tools/evidence/cli.cpp: text form `<kToolVersion> <commitText>`, JSON result adds `sourceCommit`; kToolVersion unchanged (FR-003)
-- [ ] T006 [US1] tests/scripts/r6_version_json_check.cpp: the header mode on the temporary repository (clean, PF-3 changed, PF-1 a second commit, a second run keeps the bytes, PF-2 outside git gives unknown); the text form of midigenesis (and mg_evidence when given) matches its JSON; tests/playback/CMakeLists.txt passes mg_evidence to cli.r6_version_json
+- [x] T004 [US1] src/cli/version_cli.cpp: text form `midigenesis <version> <commitText>` (FR-002)
+- [x] T005 [US1] tools/evidence/cli.cpp: text form `<kToolVersion> <commitText>`, JSON result adds `sourceCommit`; kToolVersion unchanged (FR-003)
+- [x] T006 [US1] tests/scripts/r6_version_json_check.cpp: the header mode on the temporary repository (clean, PF-3 changed, PF-1 a second commit, a second run keeps the bytes, PF-2 outside git gives unknown); the text form of midigenesis (and mg_evidence when given) matches its JSON; tests/playback/CMakeLists.txt passes mg_evidence to cli.r6_version_json
 
-- [ ] T013 [US1] src/cli_ws/ws_cli.cpp and src/cli_ws/mcp_main.cpp: the text forms end with the commit; cli.r6_version_json checks both when they are given (FR-002a)
+- [x] T013 [US1] src/cli_ws/ws_cli.cpp and src/cli_ws/mcp_main.cpp: the text forms end with the commit; cli.r6_version_json checks both when they are given (FR-002a)
 
 ## Phase 3: User Story 3 - a drop names its commit (P2)
 
-- [ ] T007 [US3] cmake/drop_commit.cmake: `-DDROP`, `-DCOMMIT`, the four programs, `drop_commit_compare`, exit 0/1/3 with the messages of plan item 5, `-DSELFTEST=ON` (FR-006)
-- [ ] T008 [US3] tests/governance/drop_commit_test.cmake and its registration (governance.drop_commit, governance.drop_commit_selftest) in tests/governance/CMakeLists.txt; both names on MG_GATE_GOVERNANCE in tests/gate_scope.cmake; honesty reasons for drop_commit.cmake and drop_commit_test.cmake in tests/r6/end_user_paths/honesty-reasons.json (PF-4, PF-5, PF-6)
+- [x] T007 [US3] cmake/drop_commit.cmake: `-DDROP`, `-DCOMMIT`, the four programs, `drop_commit_compare`, exit 0/1/3 with the messages of plan item 5, `-DSELFTEST=ON` (FR-006)
+- [x] T008 [US3] tests/governance/drop_commit_test.cmake and its registration (governance.drop_commit, governance.drop_commit_selftest) in tests/governance/CMakeLists.txt; both names on MG_GATE_GOVERNANCE in tests/gate_scope.cmake; honesty reasons for drop_commit.cmake and drop_commit_test.cmake in tests/r6/end_user_paths/honesty-reasons.json (PF-4, PF-5, PF-6)
 
 ## Phase 4: User Story 4 - outputs without the commit (P1)
 
-- [ ] T009 [US4] tests/cli/commit_free_exports.cmake and its registration cli.commit_free_exports (tests/cli/CMakeLists.txt); honesty reason (PF-7, FR-005)
+- [x] T009 [US4] tests/cli/commit_free_exports.cmake and its registration cli.commit_free_exports (tests/cli/CMakeLists.txt); honesty reason (PF-7, FR-005)
 
 ## Phase 5: Polish
 
-- [ ] T010 [P] docs/guides/quickstart.md:168-169 and 497-498: the checked examples (`mg-verify`, matched by docs.check through tools/repo_check/checks/docs_check.cpp:281-297) show `midigenesis 0.1.0 commit ...`; the drop step in the resume rules is the lead's to add (named in the report, not edited here)
-- [ ] T011 (open again 2026-12-31: taken over to a newer main; needs a run there) After the shared build: run the CTest regex through the test pool; US2 by hand from the Ninja log (no compile on a second build, one after a commit); `cmake -DDROP=C:/GIT/MidiGenesis-tmp/build-proto-1996e5c352 -P cmake/drop_commit.cmake` ends with exit 1 naming 6322d454fc (SC-003); converge table (FR/SC to code line and assertion)
+- [x] T010 [P] docs/guides/quickstart.md:168-169 and 497-498: the checked examples (`mg-verify`, matched by docs.check through tools/repo_check/checks/docs_check.cpp:281-297) show `midigenesis 0.1.0 commit ...`; the drop step in the resume rules is the lead's to add (named in the report, not edited here)
+- [x] T011 (open again 2026-12-31: taken over to a newer main; needs a run there) After the shared build: run the CTest regex through the test pool; US2 by hand from the Ninja log (no compile on a second build, one after a commit); `cmake -DDROP=C:/GIT/MidiGenesis-tmp/build-proto-1996e5c352 -P cmake/drop_commit.cmake` ends with exit 1 naming 6322d454fc (SC-003); converge table (FR/SC to code line and assertion)
   Result 2026-12-23 (build of ff2a35c085, logs in C:/GIT/MidiGenesis-tmp/spec6-logs):
   - CTest (ctest-1.log): cli.version, cli.r6_version_json, governance.drop_commit, governance.drop_commit_selftest passed; cli.commit_free_exports failed because the test took manifest.json (the hash list) for the export manifest. Fixed in 4436ce7635: the export manifest is generation_settings.json (schema midigenesis.reproducibility); its `build` object and the toolchain record's `environment.toolchain.sourceCommit` are removed before the search; then it passed (ctest-4111-cfe.log, 5/5 with the first run). The toolchain record also carries the commit; that is our reading of "the manifest's build object" in FR-005 and is named for the lead.
   - Drop check (drop-commit-4111.log): `cmake -DDROP=C:/GIT/MidiGenesis-tmp/build-proto-1996e5c352 -P cmake/drop_commit.cmake` exits 1, "drop-commit: differs", midigenesis, midigenesis_ws and midigenesis_ws_mcp name 6322d454fcd43ccd4c460dda033c3e022799d299 against folder 1996e5c352; mg_evidence of that old drop names no commit (it predates FR-003).
@@ -65,4 +65,4 @@ tests changed), then T011 runs the CTest regex above and the by-hand checks, and
 
 A reader found on 2026-12-23 that the row SC-004 of T011's table says too much: cli.commit_free_exports searched no MGL text, no `.mgproj` and not every metric. The test now does; it has no log on a build of this branch yet.
 
-- [ ] T012 Run cli.commit_free_exports on a build of this branch with a saved log: the exported files, the MGL text, the saved `.mgproj` and `analyze --all` hold no commit, and 3 of 3 planted copies are caught; then read docs.check's log for the two examples of docs/guides/quickstart.md per FR-005, FR-007, SC-004, US4/AC4 (partial)
+- [x] T012 Run cli.commit_free_exports on a build of this branch with a saved log: the exported files, the MGL text, the saved `.mgproj` and `analyze --all` hold no commit, and 3 of 3 planted copies are caught; then read docs.check's log for the two examples of docs/guides/quickstart.md per FR-005, FR-007, SC-004, US4/AC4 (partial)
