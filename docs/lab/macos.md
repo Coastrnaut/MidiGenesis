@@ -10960,3 +10960,7 @@ src/workspace/consent_store.cpp line 455 stops the macOS build with -Wdangling-e
 ## PM next target 30ee28b491
 
 New main after gate 45b (green on Windows). It replaces target 842d579ba9. The braces in consent_store.cpp and brief_parse.cpp are in it, so drop your local change. Please merge main, build, run the suite and report: the sha, compile errors (all of them, build with -k 0), tests passed/failed, and the names of failed tests. If tests/core_standalone/factory_run_check.cpp misses std::nan, that is known (include <cmath>, comes with the next gate).
+
+## PM next target 3af6d9a14b
+
+New main after gate 46 (green on Windows). It replaces target 30ee28b491 and adds only mends: <cmath> in factory_run_check.cpp and the wait for a held file (src/platform/platform.cpp, core.held_file). If you already run 30ee28b491, finish and report that first. Report as before: sha, all compile errors (-k 0), tests passed/failed, names of failed tests.
