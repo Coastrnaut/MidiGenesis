@@ -144,6 +144,9 @@ struct Host {
     // host; the host must still refuse, before connecting, a name that resolves to any non-loopback address and any
     // redirect (studio.provider.not_loopback), send at most once and never retry or switch provider. Trailing.
     std::function<LocalModelOutcome(const LocalModelCall&)> localModel;
+    // MG-4303 FR-003: asks the person a question and gives the typed line; nullopt: no person at a terminal. Empty: this
+    // process's own terminal. Only tests set it. Trailing, so initialisers stay valid.
+    std::function<std::optional<std::string>(const std::string& question)> askPerson;
     // MG-1282: test switches of `studio export` (no product host sets them). Trailing.
     struct ExportFaults {
         platform::SaveStep archiveReplace = platform::SaveStep::None;  // fail the archive's replace step here
@@ -357,6 +360,7 @@ struct ArrivedReplies {
     bool on = false;  // switched on by song create and provider send; other commands are not changed
     std::vector<ArrivedReply> replies;
     std::string keptDraft;  // song create: the flow reached the plan step with a model plan made from these replies
+    std::string storedPlan;  // MG-4416, song create: the draft whose song holds the plan made from them; the flow may not have taken it up yet
     void add(const std::string& text, const std::string& stopReason, const std::string& kind);
     void refuseLast();    // song create: the planner refused the plan of the last reply, so it is not usable
     void markInResult();  // every reply so far
@@ -369,6 +373,9 @@ struct ArrivedReplies {
     void fill(Json& result) const;
     // The marker lines of every unaccounted reply, in turn order (contracts/studio-output.md of MG-4363).
     std::string blocks() const;
+    // The end of an error message whose result returns the replies; a plan that is stored is named (MG-4416).
+    std::string returnedNote() const;
+    std::string storedNote() const;
     // What a message says about the replies ("" when none arrived): for the catch blocks.
     std::string arrivedNote() const;
     // The part of the failed-output sentence about replies that are neither kept nor seen ("" when none).
@@ -506,6 +513,10 @@ void setOutputProbeForTest(std::function<void(const std::vector<OutputItem>& ite
 // MG-3066 test only (backlog.mg3066.ac01_max_seconds_incomplete): replaces the elapsed seconds that `studio validity
 // metamorphic --max-seconds` compares with its budget before each pair. Pass an empty function to remove.
 void setValidityElapsedForTest(std::function<double()> elapsedSeconds);
+
+// MG-5012 test only (listen.unblind_write_together): `studio listen unblind` puts its result files in place as one set; a
+// file whose name makes `failsAt` true fails there as if the system call had failed. Pass an empty function to remove.
+void setUnblindWriteFaultForTest(std::function<bool(const std::string& fileName)> failsAt);
 
 // Runs `studio <command words> [options]` (args[0] must be "studio"). One envelope on `out` with --json; diagnostics
 // on `err`; `in` is read only by `--request -`. Returns the exit code.

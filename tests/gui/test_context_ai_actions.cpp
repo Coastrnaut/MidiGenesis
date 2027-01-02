@@ -475,6 +475,82 @@ private slots:
         QCOMPARE(create.latestOpenSession()->str(), full.value().str());
     }
 
+    // MG-4844: the window names A; B is connected, then nothing. Create asks only a model that the window names, and an imported song's
+    // question names that one too.
+    void changedModelIsShownFirst() {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto svc = ws::WorkspaceService::create(store, "ctx", ids).take();
+        auto person = ws::DocumentBridge::attach(svc).take();
+        Composition imported = song();
+        imported.metadata["source"] = "midi-import";
+        QVERIFY(person.edit(imported, "seed").ok());
+        QWidget host;
+        StudioDocument doc;
+        doc.setComposition(svc.snapshot("main").value().envelope.score, QStringLiteral("seed"));
+        auto* timeline = new ArrangementTimelineView(&doc, &host);
+        ContextAiActions acts([&svc]() -> ws::WorkspaceService* { return &svc; }, &host);
+        acts.attach(timeline, ContextSurface::Timeline, [] {
+            EditorContext c;
+            c.surface = ContextSurface::Timeline;
+            c.fromBar = 13;
+            c.toBar = 20;
+            return c;
+        });
+        QStringList asked;
+        const auto connect = [&](const QString& model, const QString& profile) {
+            acts.setProviderSeam([&asked, model](const ContextProviderCall& call) -> Result<ContextProviderReply> {
+                asked << model + "/" + QString::fromStdString(call.model);
+                return Error{"test.end", "enough"};
+            }, profile, model, true);
+        };
+        const QString a = QStringLiteral("model-a"), b = QStringLiteral("model-b");
+        connect(a, QStringLiteral("pp_00000000000000aa"));
+        ContextActionDialog* dlg = acts.openAction(timeline, ContextActionKind::Regenerate, ContextTargetKind::Section);
+        QVERIFY(dlg);
+        QTemporaryDir records;
+        dlg->setRightsRecordDir(records.path());
+        QStringList questions;
+        std::function<void()> meanwhile;
+        dlg->setRightsRunner([&](const QString& text) {
+            questions << text;
+            if (meanwhile) meanwhile();
+            return true;
+        });
+        dlg->routeBox()->setCurrentIndex(1);
+        dlg->wordsBox()->setPlainText(QStringLiteral("a pickup into the chorus"));
+        QVERIFY2(dlg->createButton()->isEnabled(), qPrintable(dlg->statusText()));
+
+        connect(b, QStringLiteral("pp_00000000000000bb"));
+        QVERIFY(!dlg->createCandidates());
+        QVERIFY(asked.isEmpty() && questions.isEmpty());
+        QVERIFY2(dlg->statusText().contains("Nothing was sent") && dlg->statusText().contains("It was model-a; now it is model-b") &&
+                     dlg->statusText().contains("Press Create candidate again"), qPrintable(dlg->statusText()));
+        QVERIFY(dlg->routeBox()->currentText().contains(b));
+
+        // The question names B. While it is open, the same model moves to another address: still nothing is sent.
+        meanwhile = [&] { connect(b, QStringLiteral("pp_00000000000000cc")); };
+        QVERIFY(!dlg->createCandidates());
+        QCOMPARE(questions.size(), 1);
+        QVERIFY2(questions.front().contains(b) && !questions.front().contains(a), qPrintable(questions.front()));
+        QVERIFY(asked.isEmpty());
+        QVERIFY2(dlg->statusText().contains("the connection to model-b has changed"), qPrintable(dlg->statusText()));
+
+        // Nothing changed since: one press, one request, to the model that is named and recorded.
+        meanwhile = {};
+        QVERIFY(!dlg->createCandidates());  // the stand-in has no answer
+        QCOMPARE(asked, QStringList{"model-b/model-b"});
+
+        // AI is switched off: the window says so, and there is no model to press Create for.
+        QVERIFY(dlg->refreshPreview());
+        acts.setProviderSeam({}, {}, {}, false, QStringLiteral("AI is switched off"));
+        QVERIFY(!dlg->createCandidates());
+        QCOMPARE(asked.size(), 1);
+        QVERIFY2(dlg->statusText().contains("Nothing was sent.") && dlg->statusText().contains("AI is switched off"), qPrintable(dlg->statusText()));
+        QVERIFY(!dlg->createButton()->isEnabled());
+        dlg->close();
+    }
+
     void noWorkspace() {
         QWidget host;
         auto* layered = new LayeredRollWidget(&host);

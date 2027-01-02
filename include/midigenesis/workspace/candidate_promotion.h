@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/changed_since_draft.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/selective_merge.h"
@@ -46,9 +47,11 @@ struct StagedPromotion {
     std::optional<ProviderRef> provider;
     StagedMerge merge;   // target <- candidate
     std::vector<HarmonicInterference> interference;  // MG-1240, sorted by track id; advisory
+    ChangedSinceDraft changed;                       // MG-4737: what the person should know before accepting; advisory
 };
 struct PromotionStageOptions {
     bool checkHarmony = true;  // MG-1240 harmonic-interference check (false only for the planted-failure test)
+    bool checkSinceDraft = true;  // MG-4737 `changed` (false where only the state of a proposal is asked for, such as a list)
 };
 // Reads only. Errors: verifyCandidate errors, ws.merge.* (no_ancestor, nothing, scope), ws.service.branch.
 Result<StagedPromotion> stagePromotion(WorkspaceService& service, std::string_view target, std::string_view candidate,

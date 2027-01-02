@@ -220,7 +220,16 @@ Result<AssignmentRecord> AssignmentService::reassign(const ws::TaskId& task, std
     if (auto s = checkTransitionReason(reason); !s.ok()) return s.error();
     auto tx = store_->write();
     if (!tx.ok()) return tx.error();
-    auto& t = *tx.value();
+    auto stored = reassignIn(*tx.value(), task, expectedVersion, std::move(next), actor, std::move(reason));
+    if (!stored.ok() || stored.value().version == expectedVersion) return stored;  // identical: nothing is stored
+    if (auto s = tx.value()->commit(); !s.ok()) return s.error();
+    return stored;
+}
+
+Result<AssignmentRecord> AssignmentService::reassignIn(ws::StoreTransaction& t, const ws::TaskId& task, std::uint32_t expectedVersion,
+                                                       TaskAssignment next, const TaskActor& actor, std::string reason) {
+    if (actor.kind == TaskActorKind::Agent) return fail("orch.assign.actor", "only the user or the system assigns tasks");
+    if (auto s = checkTransitionReason(reason); !s.ok()) return s.error();
     auto row = t.task(task);
     if (!row.ok()) return row.error();
     if (!row.value()) return fail("orch.session.not_found", "no task " + task.str());
@@ -240,8 +249,12 @@ Result<AssignmentRecord> AssignmentService::reassign(const ws::TaskId& task, std
         return fail("orch.assign.scope", "only the user may widen a task scope beyond its planned region");
     if (auto s = baseOnBranch(t, view.value().record.branch, next.baseRevision); !s.ok()) return s.error();
     if (next == tv->assignment) {
-        tx.value().reset();
-        return current(task);
+        auto events = t.eventsFor(task.str());
+        if (!events.ok()) return events.error();
+        auto h = assignmentHistoryFrom(task, events.value());
+        if (!h.ok()) return h.error();
+        if (h.value().empty()) return fail("orch.session.corrupt", "task " + task.str() + " has no recorded assignment");
+        return h.value().back();
     }
     const ws::UtcTime at = clock_ ? clock_() : ws::utcNow();
     ws::TaskRecord updated = tv->record;
@@ -250,7 +263,6 @@ Result<AssignmentRecord> AssignmentService::reassign(const ws::TaskId& task, std
     if (auto s = t.updateTask(updated); !s.ok()) return s.error();
     const std::uint32_t version = expectedVersion + 1;
     if (auto s = t.appendEvent(assignmentEvent(*ids_, task, version, next, actor.label(), reason, at)); !s.ok()) return s.error();
-    if (auto s = t.commit(); !s.ok()) return s.error();
     return AssignmentRecord{task, version, std::move(next), actor.label(), std::move(reason), at};
 }
 

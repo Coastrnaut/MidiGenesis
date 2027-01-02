@@ -32,6 +32,7 @@
 #include "accessible_alerts.h"
 #include "ai_answer_box.h"
 #include "ai_connection.h"
+#include "ai_connection_wiring.h"
 #include "ai_new_song_window.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_transport.h"
@@ -328,6 +329,7 @@ private slots:
     void changedSettingsLeaveTheRunningRequest_data();  // MG-4260 FR-032
     void changedSettingsLeaveTheRunningRequest();
     void newSongWithoutAPlaceForTheAnswer();     // ruling 488
+    void searchForClaudeCodeSendsNothingToTheApi();
     void briefPartNamesTheSettingThatStopped();  // MG-4260 FR-032, reader HH 1
     void cancelledApiRequestSaysItWent();      // MG-4865
     void windowNetworkChangeRetiresPreview();  // MG-4105 FR-001: another network mode (not Offline) in the Models panel
@@ -1120,6 +1122,27 @@ void TestVerbApiRouteFollowsLimits::cancelledApiRequestSaysItWent() {
                                                               "Nothing was written and nothing will be resent.")),
              qPrintable(st.panel->statusText()));
     QCOMPARE(st.adapter->calls(), 1);
+}
+
+// MG-4844: "Use Claude Code" is stored before its program is found, and the search may take over a minute. A request prepared for the
+// paid API meanwhile stays unsent.
+void TestVerbApiRouteFollowsLimits::searchForClaudeCodeSendsNothingToTheApi() {
+    Studio st;
+    QVERIFY(st.open(false));
+    AiNewSongWindow window(st.w->document(), [folder = st.d.filePath("songs")] { return folder; });
+    window.panel()->answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    window.prepareCreate(QStringLiteral("a funk song at 100 BPM"));
+    ProofEPanel* brief = window.panel()->proofE();
+    brief->setSentence(QStringLiteral("a funk song at 100 BPM"));
+    QVERIFY2(brief->prepareAiBrief(), qPrintable(brief->statusText()));
+    auto* wiring = st.w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly);
+    QVERIFY(wiring);
+    QVERIFY(wiring->cliRoute()->choose(true).ok());  // the settings page then searches; no program is known yet
+    QVERIFY(!currentVerbTransport());
+    QVERIFY(!brief->confirmSend());
+    qInfo("%s", qPrintable(brief->statusText()));
+    QCOMPARE(st.adapter->calls(), 0);
+    QVERIFY2(brief->statusText().contains("no AI can be used now"), qPrintable(brief->statusText()));
 }
 
 // MG-4105 FR-001, FR-002: Approved remote changed to Local only in the Models panel after the preview: the kept Claude API

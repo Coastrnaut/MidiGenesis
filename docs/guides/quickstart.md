@@ -113,6 +113,7 @@ takes back; rejecting changes nothing. Locked tracks, chords and notes are never
    <kbd>Ctrl+Right</kbd> and <kbd>Ctrl+Left</kbd> and move them with <kbd>Up</kbd>, <kbd>Down</kbd>, <kbd>Left</kbd>
    and <kbd>Right</kbd>; <kbd>Delete</kbd> removes them.
 4. Or ask the AI about a selection: open the context menu and choose **AI Regenerate**, **AI Vary** or **AI Revise**.
+   They work on what you selected last, notes in the roll or bars in the timeline; the window names it before anything is sent.
    They use the model you connected, Claude or a local one; with none connected the window says how to connect one, and
    the offline engine still works.
    You see a preview first, and the result is a candidate for your approval, as in step 8. While a connected model works,
@@ -200,9 +201,12 @@ $env:PATH = "$PWD\build\windows-msvc\Release;$env:PATH"    # installed copy: use
 Then type `midigenesis` followed by a command, as in the sessions below. There, `...` stands for text that differs
 between runs or machines.
 
+`--version` names the version and the commit the program was built from (`commit` and its first 10 characters,
+`with changes` when the source had uncommitted changes, or `commit unknown`).
+
 ```console mg-verify host=windows,linux,macos
 $ midigenesis --version
-midigenesis 0.1.0
+midigenesis 0.1.0 commit ...
 ```
 
 ### Generate
@@ -469,6 +473,7 @@ Tested by `test_approval_inbox_panel`, `core.approval_inbox` and `test_ai_song_f
    <kbd>Ctrl+Right</kbd> and <kbd>Ctrl+Left</kbd> and move them with <kbd>Up</kbd>, <kbd>Down</kbd>, <kbd>Left</kbd>
    and <kbd>Right</kbd>; <kbd>Delete</kbd> removes them.
 4. Or ask the AI about a selection: open the context menu and choose **AI Regenerate**, **AI Vary** or **AI Revise**.
+   They work on what you selected last, notes in the roll or bars in the timeline; the window names it before anything is sent.
    They use the model you connected, Claude or a local one; with none connected the window says how to connect one, and
    the offline engine still works.
    You see a preview first, and the result is a candidate for your approval, as in step 8. While a connected model works,
@@ -565,7 +570,7 @@ In the sessions below `midigenesis` is the command-line tool. In PowerShell, poi
 
 ```console mg-verify host=windows,linux,macos
 $ midigenesis --version
-midigenesis 0.1.0
+midigenesis 0.1.0 commit ...
 ```
 
 #### 1. Generate

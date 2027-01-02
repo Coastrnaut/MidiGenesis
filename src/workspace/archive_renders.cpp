@@ -4,7 +4,6 @@
 #include <algorithm>
 #include <deque>
 #include <map>
-#include <set>
 #include <string_view>
 
 #include "midigenesis/core/json.h"
@@ -127,7 +126,43 @@ ScoreRender renderScore(const Composition& score, const std::string& revisionId,
     return r;
 }
 
-Result<ArchiveRenderSet> renderHeads(StoreReader& reader, std::size_t maxHeads) {
+std::string branchNamesText(const std::vector<std::string>& names) {
+    constexpr std::size_t kNamed = 10;
+    std::string text;
+    for (std::size_t i = 0; i < std::min(names.size(), kNamed); ++i) text += (i ? ", '" : "'") + names[i] + "'";
+    if (names.size() > kNamed) text += " and " + std::to_string(names.size() - kNamed) + " more";
+    return text;
+}
+
+std::vector<std::string> headsWithoutCopyLines(const std::vector<HeadWithoutCopy>& heads) {
+    std::vector<std::string> lines;
+    for (const bool room : {true, false}) {
+        std::vector<std::string> names;
+        for (const auto& h : heads)
+            if ((h.reason == "room") == room) names.push_back(h.branch);
+        if (names.empty()) continue;
+        const bool one = names.size() == 1;
+        lines.push_back("the readable copies (MIDI file and list of notes) of " + std::to_string(names.size()) + (one ? " branch" : " branches") + ", because " +
+                        (room ? "an archive has room for " + std::to_string(kMaxRenderedHeads)
+                              : "a file would be larger than " + std::to_string(kMaxRenderEntryBytes / (1024u * 1024u)) + " MiB") +
+                        ": " + branchNamesText(names) + "; a restore returns " + (one ? "this branch" : "these branches") + " with every version");
+    }
+    return lines;
+}
+
+Json headsWithoutCopyJson(const std::vector<HeadWithoutCopy>& heads) {
+    Json out = Json::array();
+    for (const auto& h : heads) {
+        Json o = Json::object();
+        o["branch"] = Json(h.branch);
+        o["revision"] = Json(h.revision);
+        o["reason"] = Json(h.reason);
+        out.push(o);
+    }
+    return out;
+}
+
+Result<ArchiveRenderSet> renderHeads(StoreReader& reader, std::size_t maxHeads, std::uint64_t maxFileBytes) {
     using R = Result<ArchiveRenderSet>;
     auto branches = reader.branches();
     if (!branches.ok()) return branches.error();
@@ -136,23 +171,22 @@ Result<ArchiveRenderSet> renderHeads(StoreReader& reader, std::size_t maxHeads) 
         if (b.head) withHead.push_back(b);
     ArchiveRenderSet set;
     set.headCount = withHead.size();
-    // Newest branches first when the distinct heads exceed the cap.
+    // main first, then the newest branches, when not every head can have files.
     std::vector<BranchRecord> byAge = withHead;
     std::stable_sort(byAge.begin(), byAge.end(), [](const BranchRecord& a, const BranchRecord& b) {
+        if ((a.kind == BranchKind::Main) != (b.kind == BranchKind::Main)) return a.kind == BranchKind::Main;  // MG-4921
         return a.createdAt != b.createdAt ? b.createdAt < a.createdAt : b.id.str() < a.id.str();
     });
-    std::set<std::string> chosen;
+    std::map<std::string, std::string> without;  // rev -> reason
+    std::map<std::string, Json> takes;           // by rev
+    std::map<std::string, std::pair<std::string, std::string>> rendered;  // rev -> (score hash, notes entry)
     for (const auto& b : byAge) {
         const std::string rev = b.head->str();
-        if (chosen.count(rev)) continue;
-        if (chosen.size() >= maxHeads) {
-            set.truncated = true;
+        if (rendered.count(rev) || without.count(rev)) continue;
+        if (rendered.size() >= maxHeads) {
+            without[rev] = "room";
             continue;
         }
-        chosen.insert(rev);
-    }
-    std::map<std::string, std::pair<std::string, std::string>> rendered;  // rev -> (score hash, notes entry)
-    for (const auto& rev : chosen) {
         auto id = RevisionId::parse(rev);
         if (!id.ok()) return R::fail("ws.archive.render", "a branch head has an invalid revision id");
         auto rec = reader.revision(id.value());
@@ -166,19 +200,25 @@ Result<ArchiveRenderSet> renderHeads(StoreReader& reader, std::size_t maxHeads) 
         auto score = compositionFromJson(sj.value());
         if (!score.ok()) return R::fail("ws.archive.render", "a head score does not load");
         auto r = renderScore(score.value(), rev, scoreHash);
+        if (r.midi.size() > maxFileBytes || r.notesJson.size() > maxFileBytes) {  // the check could not read it
+            without[rev] = "size";
+            continue;
+        }
         auto events = takeFileEvents(score.value(), r.midi, r.notesJson, midiEntry(rev), notesEntry(rev));  // MG-2645
         if (!events.ok()) return events.error();
         Json take = Json::object();
         take["revision"] = Json(rev);
         take["files"] = std::move(events).take();
-        set.takes.push(take);
+        takes[rev] = std::move(take);
         set.files.push_back({midiEntry(rev), std::move(r.midi)});
         set.files.push_back({notesEntry(rev), std::move(r.notesJson)});
         rendered[rev] = {scoreHash, notesEntry(rev)};
     }
     std::sort(set.files.begin(), set.files.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
-    set.renderedHeads = chosen.size();
-    // Index: every branch with a head, sorted by name; branches whose head was not rendered (cap) are listed with
+    for (auto& [rev, take] : takes) set.takes.push(std::move(take));
+    set.renderedHeads = rendered.size();
+    set.truncated = !without.empty();
+    // Index: every branch with a head, sorted by name; branches whose head was not rendered are listed with
     // null entry names.
     std::sort(withHead.begin(), withHead.end(), [](const BranchRecord& a, const BranchRecord& b) { return a.name < b.name; });
     Json idx = Json::object();
@@ -193,6 +233,7 @@ Result<ArchiveRenderSet> renderHeads(StoreReader& reader, std::size_t maxHeads) 
         o["branch"] = Json(b.name);
         o["kind"] = Json(std::string(branchKindName(b.kind)));
         o["revision"] = Json(rev);
+        if (const auto w = without.find(rev); w != without.end()) set.withoutCopy.push_back({b.name, rev, w->second});
         const auto it = rendered.find(rev);
         if (it != rendered.end()) {
             o["score_hash"] = Json(it->second.first);

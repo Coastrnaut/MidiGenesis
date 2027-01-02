@@ -133,11 +133,15 @@ struct StructuredRequest {
     // (MG-4740: the locks). An error ends this request only, with its code and message; nothing was sent. Asked again after each
     // Resume, on the sending thread. Empty = no question. Never serialised or hashed.
     std::function<Status()> lastCheck;
+    // MG-5429: asked by the adapter with the very key that it is about to send, so nothing can change in between. An error sends nothing.
+    // Empty = no question. Never serialised or hashed.
+    std::function<Status(const std::string& key)> keyCheck;
     // MG-4749: the song already holds a record of this request, where its answer goes. Never serialised or hashed.
     bool recorded = false;
 };
 struct ProviderFailure;
 std::optional<ProviderFailure> refusedAtLast(const StructuredRequest& req);  // MG-4749: the answer of lastCheck; nothing = send it
+std::optional<ProviderFailure> refusedKey(const StructuredRequest& req, const std::string& key);  // MG-5429: the answer of keyCheck
 bool validReasoningSetting(std::string_view value);  // "", off, low, medium, high
 
 enum class StopReason { None, EndTurn, MaxTokens, StopSequence, ToolUse, PauseTurn, Refusal, ContextWindowExceeded, Unknown };
@@ -191,6 +195,7 @@ struct ProviderFailure {
     int retryAfterMs = -1;  // -1: none given
     bool held = false;  // MG-2354: sent and possibly processed; not repeated unless the person chooses to retry
     bool knownFree = false;  // MG-5240: true only when the service is known not to bill this failure; in memory only
+    bool requestLeft = false;  // MG-3020: the request (or the program that sends it) had started, whatever `kind` says; in memory only
     TokenUsage usage;        // MG-5240: what the service said about the cost, in an error or in an answer that is refused; in memory only
 };
 ProviderFailure makeFailure(FailureKind kind, std::string code, std::string message, int httpStatus = 0, int retryAfterMs = -1);

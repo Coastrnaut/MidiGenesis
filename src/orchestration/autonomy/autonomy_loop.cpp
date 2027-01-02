@@ -12,8 +12,10 @@
 
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/seam_metrics.h"
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/reference_licence.h"
 #include "midigenesis/evolution/campaign_guards.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/lint.h"
@@ -164,6 +166,7 @@ Json seamValues(const Composition& c) {
 }  // namespace
 
 std::optional<PlanTextError> checkPlanText(const std::string& text, std::uint64_t seed, bool guardPadBass) {
+    if (planTextHoldsKey(text)) return PlanTextError{0, "ws.plan.key_text", keyIssueText("plan text")};  // MG-5023: a version would keep it
     Realised r = realise(text, seed, {guardPadBass, {}});
     if (r.project && r.project->score.tracks.empty()) {
         PlanTextError none;
@@ -776,6 +779,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
             s.code = "plan_malformed:" + first.error.code;
             return finish(0, "plan_malformed", s.code);
         }
+        keepSongRights(first.project->score, head.value().envelope.score);  // MG-4351: before its revision is taken, so the end check finds the stored song
         s.revisionOut = mgl::revisionOf(*first.project);
     }
     analysis::AdherenceTargets brief;
@@ -1013,6 +1017,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
                 }
             }
         }
+        if (cand) keepSongRights(cand->score, head.value().envelope.score);  // MG-4351
         if (cand && o.candidateHook) o.candidateHook(*cand, i);
         if (cand && someBars) renewNoteWarnings(candWarnings, current.project.plan, current.project.score, cand->score);
         {

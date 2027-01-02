@@ -1,0 +1,146 @@
+# MG-4111: a published drop's programs must name the drop folder's commit. Run before build-proto-LATEST.txt is updated.
+#
+#   cmake -DDROP=<drop folder> [-DCOMMIT=<sha, 7+ hex>] -P cmake/drop_commit.cmake
+#   cmake -DSELFTEST=ON -P cmake/drop_commit.cmake            (the comparison rule on planted values)
+#
+# The commit is -DCOMMIT, else the folder name build-proto-<sha>. Reads bin/<program> for midigenesis,
+# midigenesis_ws, midigenesis_ws_mcp and mg_evidence (with the platform's program suffix); a missing one is named and
+# skipped. Each found program's `--version --json` gives sourceCommit (mg_evidence: result.sourceCommit). It matches
+# when it is 40 hex characters without "-dirty" and starts with the folder commit (case ignored): a drop built from a
+# changed tree, or with an unknown commit, is refused like another commit.
+# Prints "drop-commit: match <n> programs", "drop-commit: differs" (one line per program that differs) or
+# "drop-commit: refused: <reason>" first. Exit 0 match, 1 differs, 3 refused. Reads only; writes nothing.
+cmake_minimum_required(VERSION 3.29)  # cmake_language(EXIT)
+
+# <out> is "match" or the reason the program commit <program> does not name the folder commit <folder>.
+function(drop_commit_compare folder program out)
+    string(TOLOWER "${folder}" _f)
+    string(TOLOWER "${program}" _p)
+    if(_p STREQUAL "unknown" OR _p STREQUAL "")
+        set(${out} "the commit is unknown" PARENT_SCOPE)
+    elseif(_p MATCHES "-dirty$")
+        set(${out} "built from a tree with uncommitted changes" PARENT_SCOPE)
+    elseif(NOT _p MATCHES "^[0-9a-f]+$" OR NOT _p MATCHES "^........................................$")
+        set(${out} "not a full commit" PARENT_SCOPE)
+    elseif(NOT _f MATCHES "^[0-9a-f]+$")
+        set(${out} "the folder commit is not hex" PARENT_SCOPE)
+    else()
+        string(LENGTH "${_f}" _n)
+        string(SUBSTRING "${_p}" 0 ${_n} _head)
+        if(_head STREQUAL _f)
+            set(${out} "match" PARENT_SCOPE)
+        else()
+            set(${out} "another commit" PARENT_SCOPE)
+        endif()
+    endif()
+endfunction()
+
+macro(_dc_exit rc)
+    if(NOT ${rc} EQUAL 0)
+        cmake_language(EXIT ${rc})
+    endif()
+    return()
+endmacro()
+
+macro(dc_refuse reason)
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E echo "drop-commit: refused: ${reason}")
+    _dc_exit(3)
+endmacro()
+
+if(SELFTEST)
+    set(_full "0123456789abcdef0123456789abcdef01234567")
+    set(_cases
+        "0123456789|${_full}|match"
+        "0123456|${_full}|match"
+        "0123456789ABCDEF|${_full}|match"
+        "0123456789|${_full}-dirty|built from a tree with uncommitted changes"
+        "0123456789|unknown|the commit is unknown"
+        "1111111111|${_full}|another commit"
+        "0123456789|0123456789ab|not a full commit"
+        "0123456789|${_full}0|not a full commit")
+    set(_fails 0)
+    foreach(_c IN LISTS _cases)
+        string(REPLACE "|" ";" _parts "${_c}")
+        list(GET _parts 0 _f)
+        list(GET _parts 1 _p)
+        list(GET _parts 2 _want)
+        drop_commit_compare("${_f}" "${_p}" _got)
+        if(NOT _got STREQUAL _want)
+            message("drop-commit self-test: FAIL folder ${_f} program ${_p}: got '${_got}', want '${_want}'")
+            math(EXPR _fails "${_fails} + 1")
+        endif()
+    endforeach()
+    list(LENGTH _cases _n)
+    if(_fails EQUAL 0)
+        message("drop commit self-test: OK (${_n} cases)")
+        return()
+    endif()
+    cmake_language(EXIT 1)
+endif()
+
+if("${DROP}" STREQUAL "" OR NOT IS_DIRECTORY "${DROP}")
+    dc_refuse("no drop folder '${DROP}'")
+endif()
+if("${COMMIT}" STREQUAL "")
+    get_filename_component(_name "${DROP}" NAME)
+    if(_name MATCHES "^build-proto-([0-9A-Fa-f]+)$")
+        set(COMMIT "${CMAKE_MATCH_1}")
+    endif()
+endif()
+if(NOT COMMIT MATCHES "^[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]+$")
+    dc_refuse("the folder names no commit (build-proto-<sha>, 7+ hex) and -DCOMMIT is not given")
+endif()
+
+set(_found 0)
+set(_bad "")
+set(_missing "")
+foreach(_prog IN ITEMS midigenesis midigenesis_ws midigenesis_ws_mcp mg_evidence)
+    set(_exe "${DROP}/bin/${_prog}${CMAKE_EXECUTABLE_SUFFIX}")
+    if(WIN32 AND NOT EXISTS "${_exe}")
+        set(_exe "${DROP}/bin/${_prog}.exe")
+    endif()
+    if(NOT EXISTS "${_exe}")
+        list(APPEND _missing "${_prog}")
+        continue()
+    endif()
+    math(EXPR _found "${_found} + 1")
+    execute_process(COMMAND "${_exe}" --version --json RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_QUIET
+                    TIMEOUT 60)
+    set(_commit "")
+    if(_rc EQUAL 0)
+        if(_prog STREQUAL "mg_evidence")
+            string(JSON _commit ERROR_VARIABLE _jerr GET "${_out}" result sourceCommit)
+        else()
+            string(JSON _commit ERROR_VARIABLE _jerr GET "${_out}" sourceCommit)
+        endif()
+        if(_jerr)
+            set(_commit "")
+        endif()
+    endif()
+    if(_commit STREQUAL "")
+        list(APPEND _bad "${_prog}: names no commit (--version --json exit ${_rc}), folder ${COMMIT}")
+        continue()
+    endif()
+    drop_commit_compare("${COMMIT}" "${_commit}" _why)
+    if(NOT _why STREQUAL "match")
+        list(APPEND _bad "${_prog}: names ${_commit}, folder ${COMMIT} (${_why})")
+    endif()
+endforeach()
+
+if(_found EQUAL 0)
+    dc_refuse("no program of the drop found in ${DROP}/bin")
+endif()
+set(_note "")
+if(_missing)
+    string(REPLACE ";" ", " _m "${_missing}")
+    set(_note " (not in the drop: ${_m})")
+endif()
+if(_bad STREQUAL "")
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E echo "drop-commit: match ${_found} programs${_note}")
+    return()
+endif()
+execute_process(COMMAND "${CMAKE_COMMAND}" -E echo "drop-commit: differs${_note}")
+foreach(_l IN LISTS _bad)
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E echo "${_l}")
+endforeach()
+_dc_exit(1)

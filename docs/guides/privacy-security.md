@@ -91,6 +91,9 @@ A record of each batch is kept in the folder "batches" of the open song: names, 
 address and its name for the batch, never text or keys. Archives and backup copies do not hold it. When you open the song
 again, an open batch still counts against your limits and you can get its results; nothing is contacted until you ask. A
 batch whose answer never came is shown as uncertain and is not sent again.
+If the record of a batch can't be written, the window names its file and tries it again at the next save. No new batch is
+sent before. If MidiGenesis closes first, the batch is shown at the next start as it was last saved; it is not sent again.
+When the song's folder is gone for good, close MidiGenesis and start it again.
 
 ## What is sent and what is not
 
@@ -172,7 +175,7 @@ the text without saying so.
 | The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
 | The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and for each call one record line before the start and one at the end. Of an answer that a check denied only the record lines are kept, without its words. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent, one record per call without the request's text, and every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Delete** in the answer area, or deleting the song's AI exchanges |
-| The folder `compose-calls` in your application data folder | Only with **Generate > Compose** and Claude, for songs without a song folder: one record per request (model, time, tokens, cost), without the text of requests or answers. A damaged record that you replaced, and the safety copy of an update, stay there too | You |
+| The folder `compose-calls` in your application data folder | Only for songs without a song folder: one record per request of **Generate > Compose** with Claude, and per request of the composer session to a model on this computer (model, time, tokens, cost), without the text of requests or answers. A damaged record that you replaced, and the safety copy of an update, stay there too. You can delete the folder. If it held requests to Claude, Compose with Claude then sends nothing for songs without a song folder until you choose **Start a new count**. If it held only requests to a model on this computer, Compose with Claude works as before | You |
 | The folder `compose-plans` in your application data folder | Only with **Generate > Compose** and Claude: every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Generate > Kept AI plans...** shows and deletes the answers |
 | The files `recovery.mgj`, `recovery-<number>.mgj` and `recovery.unreadable-<date and time>.mgj` in your application data folder | Songs without a song folder, as plain text, for the time after a crash. The one that the window uses goes when you save the song or close the studio normally. One that you keep for later, that can't be opened, or that was moved aside because it couldn't be read stays | You: delete the file |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
@@ -231,7 +234,9 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
 
 - **Your briefs.** When you ask for a song plan from the brief, or use the quick start, the words of the brief are kept in
   the song's prompt history. The **History** tab of the Composer lists them. **Delete words** erases the text of one
-  entry; the song does not change.
+  entry; the song does not change. The same words can still stand in other entries of the list, in the brief, in saved song
+  plans, in composer sessions, and in a title or folder name made from them. MidiGenesis can't erase them there: plans and
+  sessions are records that are only added to. Archives you make later contain them too.
 - **Refused and unfinished plans.** When the AI's answer to a plan request can't be used, because it was refused, cut
   off or holds no plan, its text is kept in the song so that you can read and repair it with **Show refused plan**. At
   most the first 64 KiB are kept. An answer that a safety check refused, or a server's reply that can't be read, isn't
@@ -249,6 +254,10 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
   in the song; see the next section.
 - **The Claude API in the tab AI verbs.** Every answer is kept as a file in your application data folder; see
   [the tab AI verbs with the Claude API](#the-tab-ai-verbs-with-the-claude-api).
+- **Claude in Generate > Compose.** Every answer is kept as a file in your application data folder. **Generate > Kept AI plans...**
+  shows and deletes these files.
+- **What an AI wrote into the song.** The chart, the song plans that were saved, and the findings and summaries of the composer roles
+  are kept in the song.
 
 
 ### Claude Code (subscription)
@@ -270,12 +279,13 @@ window asks Claude Code for your usage when it opens. This can take a few minute
 given your consent for a song, Claude Code is not started: press **Send**, answer the question, look at your usage and press
 **Send** again. If your usage can't be read, the window says why and nothing is sent. You can also type both figures in from
 Claude Code. Claude Code sends the text to Anthropic over its own connection. MidiGenesis never reads the sign-in of Claude
-Code. Its own tools are switched off for these calls, and it is told not to save the session. What Anthropic keeps follows from your agreement with Anthropic.
+Code. Its own tools are switched off for these calls, and it is told not to save the session. A call may run for 10 minutes. When Claude Code
+writes nothing for 5 minutes, the window says so; the call goes on until it ends or you press **Stop**. What Anthropic keeps follows from your agreement with Anthropic.
 
 **Your consent.** Before the first send for a song you are asked once. The question also says where the answers are stored
 and that the song can contain parts of them (**What is kept** below). Your consent holds for this song, this version of Claude
-Code and this model, also after a restart. A song made in the window **New song with AI** gets a new id when you apply it, so you
-are asked once more at its first send. When an update of the studio changes the text of the question, you are asked
+Code and this model, also after a restart. When you apply a song in the window **New song with AI**, the consent you gave there goes
+with that song. The next song from the same window asks again. When an update of the studio changes the text of the question, you are asked
 again. **Withdraw consent** in AI settings withdraws it for all songs, and **Revoke all** in the Provider studio does so too.
 
 **Limits.** You set them in AI settings.
@@ -322,6 +332,9 @@ model, settings and what is known about the server, no text. If the line can't b
 They stay when you delete the song, with **Delete** in the library or by deleting its folder. No setting turns them off, and
 they have no expiry date. Delete the files yourself when you do not need them; the song does not change. An archive
 (`.mgarchive`), a backup and a copy of the song folder do not hold these files.
+
+**Tools > Claude Code replies...** lists the kept answers for all songs, also after a restart, and shows and copies their text. It changes, deletes and
+sends nothing.
 
 **What the song itself holds.** Parts of an answer are also stored in the song, some of them before you accept them:
 
@@ -378,9 +391,14 @@ these files.
 
 This tab has its own consent and its own cost limit.
 
-- **Consent.** You are asked once for each song. The question names the model, the cost limit and the highest possible cost of
-  this request. It comes again when you change the model or the limit, and when an update of the studio changes the text
-  of the question. It does not come again when you change the account or the key: the question calls every key "studio".
+- **Consent.** You are asked once for each song. A consent given in the window **New song with AI** goes with the first song you
+  apply there. The question names the model, the account that pays, the cost limit and the
+  highest possible cost of this request. The account has the name you see in the provider studio: its e-mail address from
+  the key file, or "Windows Credential Manager key". The question comes again when you change the model, the limit, the
+  account or the key, and when an update of the studio changes the text of the question. A new key for the same address
+  counts as another account. Each song keeps one consent: after you allow a second account, the question comes again for the
+  first one. The cost limit counts for all accounts together. The stored consent recognises the account by a checksum; it
+  holds neither the account's name nor any part of the key.
 - **Cost limit.** It is **Max cost** in the provider studio. The label there says "Cost limit, this window and the open song (0 = unlimited)", but for
   this tab that is not right: everything the tab ever sent through the Claude API counts, for all songs and all sessions, and
   with 0 it sends nothing. Raise the number to go on. It also sends nothing when the model has no price, and it stops after
@@ -442,6 +460,8 @@ Both transcript mechanisms are **off by default**.
   every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
   history and what was spent stay; the song then no longer tells which exchange an accepted score came from. The stored answers
   of the Claude API for this song are deleted too, also those you didn't use. The answers of the AI roles stay in the song.
+  Records outside the song stay: its folder in `claude-api` (your consent and one record per request, none of the words; the cost
+  limit needs it) and its folder in `claude-cli` (Claude Code's answers as plain text; you can delete them yourself). The window names both folders.
 
 **Older per-session files** (provider studio): redacted files in your application data folder, written only when you set
 **Keep transcripts** to 1 to 365 days there, and today only by **Check status**. The studio deletes entries that are older: when
@@ -674,7 +694,7 @@ API keys go only in the request header, never in the body. Audio, MIDI and proje
 | The files `recovery.mgj`, `recovery-<number>.mgj` and `recovery.unreadable-<date and time>.mgj` in your application data folder | Songs without a song folder, as plain text, for the time after a crash. The one that the window uses goes when you save the song or close the studio normally. One that you keep for later, that can't be opened, or that was moved aside because it couldn't be read stays | You |
 | The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and for each call one record line before the start and one at the end. Of an answer that a check denied only the record lines are kept, without its words. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent, one record per call without the request's text, and every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Delete** in the answer area, or deleting the song's AI exchanges |
-| The folder `compose-calls` in your application data folder | Only with **Generate > Compose** and Claude, for songs without a song folder: one record per request (model, time, tokens, cost), without the text of requests or answers. A damaged record that you replaced, and the safety copy of an update, stay there too | You |
+| The folder `compose-calls` in your application data folder | Only for songs without a song folder: one record per request of **Generate > Compose** with Claude, and per request of the composer session to a model on this computer (model, time, tokens, cost), without the text of requests or answers. A damaged record that you replaced, and the safety copy of an update, stay there too. You can delete the folder. If it held requests to Claude, Compose with Claude then sends nothing for songs without a song folder until you choose **Start a new count**. If it held only requests to a model on this computer, Compose with Claude works as before | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server on this computer | Whatever that server's own settings keep | You, through the server's settings |
 | Anthropic (Claude) | Whatever Anthropic's terms say; quoted in the privacy notice | Anthropic and your agreement with it |
@@ -699,6 +719,8 @@ There are two transcript mechanisms. Both are **off by default**.
   every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
   history and what was spent stay; the song then no longer tells which exchange an accepted score came from. The stored answers
   of the Claude API for this song are deleted too, also those you didn't use. The answers of the AI roles stay in the song.
+  Records outside the song stay: its folder in `claude-api` (your consent and one record per request, none of the words; the cost
+  limit needs it) and its folder in `claude-cli` (Claude Code's answers as plain text; you can delete them yourself). The window names both folders.
 - The ciphertext opens only for the same Windows account, normally on the same computer; with a roaming profile it
   may open on another computer of that account.
 - Every control in the dialog can be reached by keyboard and has an accessible name.

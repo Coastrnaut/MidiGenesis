@@ -231,7 +231,7 @@ void TestReviewHub::reachabilityByKeyboard() {
     PointerCounter pointer;
     qApp->installEventFilter(&pointer);
     const QStringList items = reviewItems();
-    QCOMPARE(items.size(), 47);
+    QCOMPARE(items.size(), 48);  // with Salvage report (review/history)
     int reached = 0, maxSteps = 0;
     for (const QString& item : items) {
         auto r = rv::routeFor(item.toStdString());
@@ -278,12 +278,12 @@ void TestReviewHub::reachabilityByKeyboard() {
         ++reached;
     }
     qApp->removeEventFilter(&pointer);
-    QCOMPARE(reached, 47);
+    QCOMPARE(reached, 48);
     QCOMPARE(pointer.count, 0);
     QVERIFY(maxSteps <= 2);
     QCOMPARE(w.presentation()->revision(), revision);  // no section switch changed the song
     QVERIFY(hub->findChildren<QNetworkAccessManager*>().isEmpty());
-    qInfo("reachability: %d/47 Review items within %d steps by keyboard, %d pointer events", reached, maxSteps, pointer.count);
+    qInfo("reachability: %d/48 Review items within %d steps by keyboard, %d pointer events", reached, maxSteps, pointer.count);
 }
 
 void TestReviewHub::inboxAndHistoryCommands() {

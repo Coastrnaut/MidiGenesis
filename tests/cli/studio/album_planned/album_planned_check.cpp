@@ -294,6 +294,15 @@ int modeTogether(const fs::path& fixture, const fs::path& scratch) {
     auto five = p.run({"album", "add-track", "--mgl", (fixture / "four.mgl").generic_string(), "--id", "five"});
     EXPECT(five.code == 0, "add-track five: " + five.err + five.out);
     added["five"] = five.result();
+    // MG-5023: a plan file with an access key makes no song version and no track.
+    const fs::path keyed = scratch / "keyed.mgl";
+    std::ofstream(keyed, std::ios::binary) << readFile(fixture / "four.mgl") << "\n// sk-ant-fake0123456789\n";  // an MGL comment line
+    const auto before = p.head();
+    auto six = p.run({"album", "add-track", "--mgl", keyed.generic_string(), "--id", "six"});
+    const auto after = p.head();
+    EXPECT(six.code != 0 && (six.out + six.err).find("ws.plan.key_text") != std::string::npos && (six.out + six.err).find("fake0123456789") == std::string::npos,
+           "add-track with a key: " + six.err + six.out);
+    EXPECT(before && after && before->album.tracks.size() == after->album.tracks.size(), "add-track with a key: the album stays");
     for (const auto& [id, r] : added)
         EXPECT(togetherDefect(r["plan"], r["song_revision"].asString()).empty(), "add-track " + id + ": " + togetherDefect(r["plan"], r["song_revision"].asString()));
     EXPECT(added["five"]["plan"]["planned"] == added["five"]["plan"]["song"] && differsOf(added["five"]["plan"]).empty(), "five: a new slot's plan is its song");

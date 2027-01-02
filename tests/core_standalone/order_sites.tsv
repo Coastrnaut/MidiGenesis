@@ -244,6 +244,7 @@ src/mgl/song_flags.cpp	1	values	ticks	std::sort(onsets.begin(), onsets.end());
 src/mgl/timeline.cpp	1	total	a second meter at one bar is refused	std::sort(segs.begin(), segs.end(), [](const MeterSegment& a, const MeterSegment& b) { return a.startBar < b.startBar; });
 src/mgl/timeline.cpp	1	values	pairs compared by both members	std::sort(tempos.begin(), tempos.end());
 src/midi/loopback_check.cpp	1	values	whole numbers	std::sort(delays.begin(), delays.end());
+src/midi/smf.cpp	1	total	(tick, track, event) is unique for every program change	std::sort(list.begin(), list.end(), [](const SharedProgram& a, const SharedProgram& b) {
 src/midi/smf_doc.cpp	1	values	compares every member of the event	std::sort(ev.begin(), ev.end(), [](const Ev& x, const Ev& y) { return std::tie(x.tick, x.order, x.data) < std::tie(y.tick, y.order, y.data); });
 src/midi/smf_doc.cpp	1	values	compares every member of the note	std::sort(out.begin(), out.end());
 src/midi/tuning_table.cpp	1	values	whole numbers	std::sort(channels.begin(), channels.end());

@@ -10,6 +10,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -147,11 +148,14 @@ MG_TEST_MAIN_ARGS(factory_cli_effort, int argc, char** argv) {
     if (!replied(none)) std::printf("factory_cli_effort: no-effort run exit %d: %s\n", none.code, none.err.left(600).toUtf8().constData());
     check(replied(none), "no effort: the cell is sent");
     check(!none.args.contains("--effort"), "no effort: no --effort");
+    // MG-4816: a factory cell starts in a private folder too
+    const QString folder = QDir::fromNativeSeparators(none.fakeRec["cwd"].toString());
+    check(QFileInfo(folder).fileName().startsWith("mg-claude-cli-") && !QFileInfo::exists(folder) &&
+              !folder.startsWith(QDir::homePath() + "/", Qt::CaseInsensitive), "the cell's folder is private and gone");
     check(none.cliCell["effort_control"].toString() == "not_requested", "no effort: effort_control not_requested");
     check(none.cliCell.contains("effort") && none.cliCell["effort"].toString().isEmpty(), "no effort: the record's effort is empty");
     const QString system = systemOf(none.args);
-    // MG-3719: the factory sends the system text on standard input before the request (no --system-prompt), so the
-    // stdin hash below covers both the request and the system bytes.
+    // This arm's sheet has no system text, so there is no --system-prompt; a sheet with one passes it there.
     check(none.args == expectedArgs(system, QString()), "no effort: the exact full argument list");
 
     QString highArgv, maxArgv, highPlan;

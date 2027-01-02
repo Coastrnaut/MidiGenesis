@@ -158,6 +158,7 @@ mg::shell::InspectorSelection ContextInspectorPanel::currentSelection() const {
     s.activeTrack = selection_->activeTrack();
     s.range = selection_->range();
     s.notes = selection_->notes();
+    s.barsFirst = selection_->newest() == mg::tl::SelectionPart::Range;  // MG-4079
     return s;
 }
 

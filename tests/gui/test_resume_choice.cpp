@@ -88,7 +88,7 @@ private slots:
         ResumeChoiceDialog d(items, QSize(1366, 768));
         QCOMPARE(d.thumbnailCount(), 2);
         QCOMPARE(d.thumbnailNames(), QStringList({"form@song: interrupted", "melody@song: queued"}));
-        QCOMPARE(d.countText(), QString("2 item(s) will continue from the saved records."));
+        QCOMPARE(d.countText(), QString("2 item(s) are not finished. To continue from the saved records: 2."));
         QCOMPARE(d.windowTitle(), QString("Resume this run?"));
         // A changed state changes its mark (and its drawn picture).
         v.tasks[0].state = TaskState::Uncertain;
@@ -100,6 +100,24 @@ private slots:
         for (int i = 0; i < 12; ++i) many.tasks.push_back(task("t" + std::to_string(i), "form", TaskState::Ready));
         ResumeChoiceDialog m(resumableItems(many), QSize(1366, 768));
         QCOMPARE(m.thumbnailCount(), 12);
+    }
+
+    // MG-4951: an uncertain or a waiting item isn't counted among those that continue; the parts add up.
+    void countsWhatContinues() {
+        const auto line = [](std::vector<TaskState> states) {
+            std::vector<ResumeItem> items;
+            for (const TaskState s : states) items.push_back(ResumeItem{"form@song", "form", s, 1});
+            return ResumeChoiceDialog(items, QSize(1366, 768)).countText();
+        };
+        QCOMPARE(line({TaskState::Interrupted, TaskState::WaitingApproval, TaskState::Uncertain}),
+                 QString("3 item(s) are not finished. To continue from the saved records: 1. Waiting for your approval: 1. "
+                         "Uncertain, never sent again without your decision: 1."));
+        QCOMPARE(line({TaskState::Queued, TaskState::Ready, TaskState::Interrupted}),
+                 QString("3 item(s) are not finished. To continue from the saved records: 3."));
+        QCOMPARE(line({TaskState::Uncertain}), QString("1 item(s) are not finished. To continue from the saved records: 0. "
+                                                       "Uncertain, never sent again without your decision: 1."));
+        QCOMPARE(line({TaskState::WaitingApproval, TaskState::WaitingApproval}),
+                 QString("2 item(s) are not finished. To continue from the saved records: 0. Waiting for your approval: 2."));
     }
 
     // US2: the size class follows the available screen area, read once.
@@ -164,6 +182,14 @@ private slots:
             QVERIFY(bar.start());
             QVERIFY(mgtest::moveTask(*p.sessions, sid, "form@song", TaskState::Ready, orch::TaskActor::systemActor()).ok());
             QVERIFY(mgtest::moveTask(*p.sessions, sid, "form@song", TaskState::Running, orch::TaskActor::systemActor()).ok());
+            // MG-4951 scenario 4 ("a saved session with an uncertain item"): the request may have gone out (the send intent is
+            // recorded), so the restart rule (MG-357) makes it uncertain; a running task without one would only be interrupted.
+            {
+                const auto form = mgtest::taskId(*p.sessions, sid, "form@song");
+                const auto v = p.sessions->load(sid);
+                QVERIFY(v.ok() && v.value().task(form));
+                QVERIFY(p.sessions->markDispatchIntent(form, v.value().task(form)->transitionCount()).ok());
+            }
             bar.refresh();
             QVERIFY(bar.saveAndClose());
         }
@@ -193,12 +219,15 @@ private slots:
         };
         const std::size_t historyBefore = transitions();
         int shown = 0;
+        QString countLine;
         bar.setResumeChooser([&](ResumeChoiceDialog& d) {
             shown = d.thumbnailCount();
+            countLine = d.countText();
             return false;
         });
         QVERIFY(!bar.resume());
         QVERIFY(shown > 0);
+        QVERIFY2(countLine.endsWith("Uncertain, never sent again without your decision: 1."), qPrintable(countLine));  // form@song (MG-4951)
         QCOMPARE(bar.statusText(), QString("Nothing was resumed."));
         QVERIFY(snapshot(*p.sessions, sid) == before);
         QCOMPARE(transitions(), historyBefore);

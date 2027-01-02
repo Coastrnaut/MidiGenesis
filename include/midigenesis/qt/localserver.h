@@ -55,7 +55,17 @@ ModelListResult listCompatibleModels(const LlmEndpointConfig& c, const std::atom
 
 // Credential Manager target for an endpoint's token: MidiGenesis/compatible-token/<host>:<port>.
 QString compatibleTokenTarget(const QString& baseUrl);
-// Reads the token on demand; missing or blank -> nullopt (the token is optional).
+// MG-4613: every target under which this server's token may be stored: compatibleTokenTarget(baseUrl) first; for localhost,
+// 127.0.0.1 and [::1], which are one computer, also the targets of the other two on the same port.
+QStringList compatibleTokenTargets(const QString& baseUrl);
+// Reads the token on demand; missing or blank -> nullopt (the token is optional). MG-4613: a token read is registered for
+// masking (redactSecrets).
 SecretSource makeCompatibleTokenSource(std::shared_ptr<CredentialStore> store, QString target);
+// MG-4613: the one way to store a local server's token, under compatibleTokenTarget(baseUrl). Trimmed first; refused with
+// cred.token_invalid by validateCompatibleToken, the check that every store makes itself too, and with
+// cred.token_needs_tls when the address is http and not on this computer (a token never goes off it in clear text). On a
+// refusal the store is not touched, so the old token stays. Then it is registered for masking, written once and read back
+// (cred.write_failed when it is not there); a store error keeps its code and its text is masked.
+Result<bool> writeCompatibleToken(CredentialStore& store, const QString& baseUrl, const QString& token);
 
 }  // namespace mg::qt

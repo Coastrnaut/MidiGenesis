@@ -14,6 +14,7 @@
 #include "composer_session.h"
 #include "document.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 
 using namespace mg;
@@ -65,6 +66,7 @@ class TestComposerSaveStatus : public QObject {
     Q_OBJECT
 private slots:
     void restoredDecisionStatusMatchesSave();
+    void aRecordWithoutRoomSaysWhatHelps();
     void cancelKeepsNotSavedNote();
 };
 
@@ -104,6 +106,25 @@ void TestComposerSaveStatus::restoredDecisionStatusMatchesSave() {
     QVERIFY(!rows.empty());
     QVERIFY(svc2.rejectRow(rows.front()));
     QVERIFY2(svc2.statusText().endsWith(QStringLiteral("The decision is saved in the song.")), qPrintable(svc2.statusText()));
+}
+
+// MG-5018: the other texts of the branch leave no room for the record of the run.
+void TestComposerSaveStatus::aRecordWithoutRoomSaysWhatHelps() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc(&doc);
+    svc.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    QVERIFY(svc.startFromPlan({}));
+    waitIdle(svc);
+    QVERIFY(doc.saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QStringLiteral("{}")).ok());
+    const int most = static_cast<int>(ws::kMaxDraftTextBytes);
+    for (int i = 1; i <= 3; ++i) QVERIFY(doc.saveDraft(QStringLiteral("full.%1").arg(i), QString(most, QLatin1Char('x'))).ok());
+    QVERIFY(doc.saveDraft(QStringLiteral("full.4"), QString(most - 500, QLatin1Char('x'))).ok());
+    svc.cancel();
+    const QString st = svc.statusText();
+    QVERIFY2(st.contains(QStringLiteral("(session not saved: the texts of this branch would need more than 4 MiB")) && st.contains(QStringLiteral("shorten one of them")),
+             qPrintable(st));
 }
 
 void TestComposerSaveStatus::cancelKeepsNotSavedNote() {

@@ -9,6 +9,7 @@
 
 #include "../core_standalone/batch_send_cases.h"
 #include "../core_standalone/private_canary.h"
+#include "../core_standalone/private_closed_copy.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/private_gate.h"
@@ -222,6 +223,42 @@ private slots:
         QVERIFY(song.svc->changePrivateMarks(undo, ws::Actor::user()).ok());
         QVERIFY(c.chain->send(waiting).ok);
         QCOMPARE(c.counter->calls, 2);
+    }
+
+    // A restored copy that nobody compared with its original: every kind of connection and a batch refuse it, though the song has no mark.
+    void closed_copy() {
+        namespace batch = mg::test::batch;
+        Song song;
+        const auto waiting = request(song.content());
+        QVERIFY(pc::closeAsRestoredCopy(song.store));
+        int built = 0;
+        for (int e = 0; e <= static_cast<int>(ProviderEntryPoint::StudioVerbApi); ++e) {
+            Chain c;
+            c.options.entry = static_cast<ProviderEntryPoint>(e);
+            if (!c.build().isEmpty()) {
+                c.options.local.reset();
+                c.options.claude = ClaudeConfig{};
+                if (!c.build().isEmpty()) continue;  // the Claude Code entry takes only its own program: private.route.r2_cli
+            }
+            ++built;
+            const auto r = c.chain->send(waiting);
+            QVERIFY2(!r.ok && r.failure.code == "private.unreadable" && c.counter->calls == 0, entryPointName(c.options.entry).data());
+            QVERIFY2(r.failure.message.find(pc::kClosedCopyWords) != std::string::npos, r.failure.message.c_str());
+        }
+        QVERIFY2(built >= 10, qPrintable(QString::number(built)));
+        batch::MockRoute route;
+        BudgetLedger ledger;
+        BatchSender sender(route, [](const std::string&) { return batch::ready(); }, batch::prices(), PrivacyPolicy{}, [](const BatchRecord&) { return okStatus(); }, ledger);
+        std::vector<BatchItem> items{batch::item("a", "first"), batch::item("b", "second")};
+        items[1].request.content = song.content();
+        QCOMPARE(QString::fromStdString(sender.offer(items).code), QString("private.unreadable"));
+        QCOMPARE(route.submissions, 0);
+        // Compared with its original, the same request may leave.
+        QVERIFY(song.svc->openRestoredCopy().ok());
+        Chain c;
+        QCOMPARE(c.build(), QString());
+        QVERIFY(c.chain->send(waiting).ok);
+        QCOMPARE(c.counter->calls, 1);
     }
 
     // A mark set while an answer is being repaired: the repair isn't sent.

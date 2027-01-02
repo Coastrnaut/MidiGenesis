@@ -55,6 +55,9 @@ Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::p
     return replaceFile(tmp, target);
 }
 
+namespace detail {
+FileState fileStateNow(const std::filesystem::path&, bool) { return FileState::Unknown; }  // MG-4859
+}  // namespace detail
 std::filesystem::path heldFile(const std::filesystem::path&) { return {}; }  // an open file stops nothing here (MG-5245)
 
 // A rename replaces read-only and open files here; only a folder stays in the way.
@@ -535,6 +538,9 @@ int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::pat
     sys = std::generic_category().message(e);
     return e == ENOSYS || e == EINVAL || e == ENOTSUP ? 2 : 3;
 }
+
+// MG-4880: POSIX has no mandatory lock that keeps writers out; the set-aside name already keeps new opens by name away.
+std::shared_ptr<void> holdWithoutWriters(const std::filesystem::path&, std::string&) { return std::make_shared<int>(0); }
 
 }  // namespace detail
 

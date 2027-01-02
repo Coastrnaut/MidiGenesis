@@ -589,6 +589,10 @@ International Organization for Standardization; ISO 14977 is its standard for EB
 
 International Telecommunication Union: the standards body whose recommendation BS.1770 says how loudness is measured.
 
+### JIS
+
+Japanese Industrial Standards; Shift JIS is an older Japanese text encoding.
+
 ### JSON
 
 JavaScript Object Notation: a plain text data format of objects, lists, strings and numbers.

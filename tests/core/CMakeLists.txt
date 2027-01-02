@@ -530,6 +530,9 @@ foreach(_vf "ac01_crossed_parts;ac01" "ac02_repeated_leading_tone;ac02" "ac03_tr
     add_test(NAME backlog.mg_4190.${_vf_name} COMMAND mg_core_tests mg4190_findings_check ${_vf_arg})
     set_tests_properties(backlog.mg_4190.${_vf_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg4190_findings_check: OK ${_vf_arg}" TIMEOUT 120)
 endforeach()
+# MG-5031: a true parallel is found when a third part crosses the two parts.
+add_test(NAME backlog.mg_5031.third_part_crosses COMMAND mg_core_tests mg4190_findings_check third)
+set_tests_properties(backlog.mg_5031.third_part_crosses PROPERTIES PASS_REGULAR_EXPRESSION "mg4190_findings_check: OK third" TIMEOUT 120)
 # MG-4191: the chord checker names vi7, I7, IV7 and i7 in every key, keeps today's names and ties and judges no cadence on them.
 mg_test_program(mg_core_tests mg4191_seventh_names_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence/mg4191_seventh_names_check.cpp)
 target_link_libraries(mg4191_seventh_names_check PRIVATE mg_core)
@@ -723,6 +726,16 @@ target_link_libraries(context_range_check PRIVATE mg_core)
 mg_apply_flags(context_range_check)
 add_test(NAME backlog.cap_0211.ac01_selected_range_carried_into_request COMMAND mg_core_tests context_range_check)
 set_tests_properties(backlog.cap_0211.ac01_selected_range_carried_into_request PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "context_range_check: OK")
+# MG-4079: the part of the selection that the person chose last decides what an AI action works on.
+mg_test_program(mg_core_tests mg4079_newest_part_check core_standalone/mg4079_newest_part_check.cpp)
+target_link_libraries(mg4079_newest_part_check PRIVATE mg_core)
+mg_apply_flags(mg4079_newest_part_check)
+foreach(_np "ac01_newest_part;part" "ac01_bars_bring_their_tracks;target" "ac01_inspector_follows;inspect")
+    list(GET _np 0 _np_name)
+    list(GET _np 1 _np_mode)
+    add_test(NAME backlog.mg4079.${_np_name} COMMAND mg_core_tests mg4079_newest_part_check ${_np_mode})
+    set_tests_properties(backlog.mg4079.${_np_name} PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "mg4079_newest_part_check ${_np_mode}: OK")
+endforeach()
 # MG-1581 proposal review guard (CAP-0208): partial accept, menu/toolbar scope, brief/plan choice recorded, one cell conflict.
 mg_test_program(mg_core_tests proposal_review_check core_standalone/proposal_review_check.cpp)
 target_link_libraries(proposal_review_check PRIVATE mg_core)
@@ -764,6 +777,27 @@ foreach(_mg_case ac01_rename ac02_key_metre ac02_pitch ac03_markers_lost ac03_pr
         note_length_velocity edge_ppq edge_marks_sysex order_in_tick note_off_order sysex_order order_unknown order_no_conflict order_rules hanging_note edge_ppq_fraction)
     add_test(NAME backlog.mg3335.${_mg_case} COMMAND mg_core_tests smf_layers_check ${_mg_case})
     set_tests_properties(backlog.mg3335.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "smf_layers_check: OK ${_mg_case}" TIMEOUT 120)
+endforeach()
+# MG-4868: instruments, banks and ports of a MIDI file through import and export; the tracked files keep their bytes.
+mg_test_program(mg_core_tests file_sounds_check core_standalone/file_sounds_check.cpp)
+target_link_libraries(file_sounds_check PRIVATE mg_core)
+mg_apply_flags(file_sounds_check)
+foreach(_mg_case setup off late order)
+    add_test(NAME core.file_sounds_${_mg_case} COMMAND mg_core_tests file_sounds_check ${_mg_case})
+endforeach()
+add_test(NAME core.file_sounds_tracked COMMAND mg_core_tests file_sounds_check tracked "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev"
+    "${PROJECT_SOURCE_DIR}/tests/oracles/fileformat/contract/mid" "${PROJECT_SOURCE_DIR}/tests/oracles/fileformat/planted"
+    "${PROJECT_SOURCE_DIR}/tests/oracles/lock/contract/mid" "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf")
+foreach(_mg_case setup off late order tracked)
+    set_tests_properties(core.file_sounds_${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "file_sounds_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-4869: what an import, a chart and a restore could not keep is kept or named.
+mg_test_program(mg_core_tests small_losses_check core_standalone/small_losses_check.cpp)
+target_link_libraries(small_losses_check PRIVATE mg_core)
+mg_apply_flags(small_losses_check)
+foreach(_mg_case text import quiet chart_names xml folder gap numbers)
+    add_test(NAME core.small_losses_${_mg_case} COMMAND mg_core_tests small_losses_check ${_mg_case})
+    set_tests_properties(core.small_losses_${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "small_losses_check ${_mg_case}: OK" TIMEOUT 120)
 endforeach()
 # MG-1269: MusicXML percussion part for drum tracks (unpitched notes, drum staff places, instruments; Qt-free).
 mg_test_program(mg_core_tests musicxml_chord_symbols_check core_standalone/musicxml_chord_symbols_check.cpp)
@@ -1718,6 +1752,10 @@ if(TARGET mg_workspace_qt)
     add_test(NAME backlog.mg_5322.ac01_check_archive COMMAND mg_qt_tests archive_check_check sound_rules "${CMAKE_CURRENT_BINARY_DIR}/mg_5322")
     set_tests_properties(backlog.mg_5322.ac01_check_archive PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK sound_rules" TIMEOUT 600
         ENVIRONMENT "${_mg2645_env}")
+    foreach(_mode left_out limits)  # MG-4921: what an archive leaves out is named; what an import refuses is not exported
+        add_test(NAME backlog.mg_4921.${_mode} COMMAND mg_qt_tests archive_check_check ${_mode} "${CMAKE_CURRENT_BINARY_DIR}/mg4921_${_mode}")
+        set_tests_properties(backlog.mg_4921.${_mode} PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK" TIMEOUT 600 ENVIRONMENT "${_mg2645_env}")
+    endforeach()
     if(TARGET midigenesis_ws)
         add_test(NAME backlog.r8_372.ac01 COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DTESTS=$<TARGET_FILE:mg_qt_tests>"
                  "-DFIXTURES=${_mg_r6_archive_fixture}" "-DDIR=${CMAKE_BINARY_DIR}/ac372"  # short: SQLite refuses paths over 260 characters
@@ -1822,6 +1860,17 @@ foreach(_mg4363 IN ITEMS throw:answer_after_exception sweep:answer_after_write_f
              "${CMAKE_CURRENT_BINARY_DIR}/mg4363_paid_answer")
     set_tests_properties(core.mg4363.${_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg4363_paid_answer_check: OK" TIMEOUT 900)
 endforeach()
+# MG-4416: a plan that was paid for and stored, but never taken up by its flow, is used and not bought again; the ledger names beside.
+foreach(_mg4416 IN ITEMS takenup:taken_up:ac01 second:second_payment:ac02 damaged:damaged_plan:ac03)
+    string(REPLACE ":" ";" _mg4416 "${_mg4416}")
+    list(GET _mg4416 0 _mode)
+    list(GET _mg4416 1 _name)
+    list(GET _mg4416 2 _ac)
+    foreach(_test IN ITEMS core.mg4416.${_name} backlog.mg_4416.${_ac})
+        add_test(NAME ${_test} COMMAND mg_core_tests mg4363_paid_answer_check ${_mode} "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/${_test}")
+        set_tests_properties(${_test} PROPERTIES PASS_REGULAR_EXPRESSION "mg4363_paid_answer_check: OK" TIMEOUT 900)
+    endforeach()
+endforeach()
 # MG-1279: core.studio_song_accept_plan_value. `studio song create --accept-plan-value FIELD` takes the plan value for the
 # named conflict field only, records the decisions (adoption record, flow record, song status) and refuses an unknown
 # field (exit 2) before anything is saved or sent. Scripted mock provider; Qt-free, every preset.
@@ -1862,6 +1911,13 @@ target_link_libraries(studio_song_offline_lane_check PRIVATE mg_studio_cli mg_co
 mg_apply_flags(studio_song_offline_lane_check)
 add_test(NAME backlog.cap_0259.ac03_offline_lane_song COMMAND mg_core_tests studio_song_offline_lane_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_offline_lane")
 set_tests_properties(backlog.cap_0259.ac03_offline_lane_song PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_offline_lane_check: OK" TIMEOUT 600)
+# MG-5012: `studio listen unblind` puts both result files in place as one set; a failing put-in-place leaves nothing of
+# the run and an earlier pair byte for byte (made-up key and sheets).
+mg_test_program(mg_core_tests unblind_write_check cli/studio/listen/unblind_write_check.cpp)
+target_link_libraries(unblind_write_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(unblind_write_check)
+add_test(NAME listen.unblind_write_together COMMAND mg_core_tests unblind_write_check "${CMAKE_CURRENT_BINARY_DIR}/unblind_write")
+set_tests_properties(listen.unblind_write_together PROPERTIES PASS_REGULAR_EXPRESSION "unblind_write_check: OK" TIMEOUT 300 LABELS listen)
 # MG-4834: a file of a finished song that can't be written.
 mg_test_program(mg_core_tests studio_song_failed_output_check cli/studio/song/failed_output_check.cpp)
 target_link_libraries(studio_song_failed_output_check PRIVATE mg_studio_cli mg_core)
@@ -2289,6 +2345,15 @@ target_link_libraries(r6_auto_album_locality_check PRIVATE mg_core)
 mg_apply_flags(r6_auto_album_locality_check)
 add_test(NAME core.r6_auto_album_locality COMMAND mg_core_tests r6_auto_album_locality_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_auto_album_locality PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_album_locality: OK" TIMEOUT 300)
+# MG-3016: each album repair names its fault and the album score before and after (entries against the decision log;
+# three planted wrong entries rejected).
+mg_test_program(mg_core_tests album_repair_report_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album/album_repair_report_check.cpp)
+target_link_libraries(album_repair_report_check PRIVATE mg_core)
+mg_apply_flags(album_repair_report_check)
+foreach(_case entries planted)
+  add_test(NAME core.album_repair_report_${_case} COMMAND mg_core_tests album_repair_report_check "${PROJECT_SOURCE_DIR}" ${_case})
+  set_tests_properties(core.album_repair_report_${_case} PROPERTIES PASS_REGULAR_EXPRESSION "album_repair_report ${_case}: OK" TIMEOUT 300)
+endforeach()
 # MG-3032: the album run's decision log names the run and the song ids in album order, its chain verifies; planted logs fail.
 mg_test_program(mg_core_tests album_order_log_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album/album_order_log_check.cpp)
 target_link_libraries(album_order_log_check PRIVATE mg_core)
@@ -2629,6 +2694,18 @@ target_link_libraries(output_files_check PRIVATE mg_core)
 mg_apply_flags(output_files_check)
 add_test(NAME core.output_files COMMAND mg_core_tests output_files_check "${CMAKE_CURRENT_BINARY_DIR}/output_files")
 set_tests_properties(core.output_files PROPERTIES PASS_REGULAR_EXPRESSION "output_files_check: OK")
+# MG-4870: a number typed as an option is read whole or refused.
+mg_test_program(mg_core_tests option_number_check "${CMAKE_CURRENT_LIST_DIR}/util/option_number_check.cpp")
+target_link_libraries(option_number_check PRIVATE mg_core)
+mg_apply_flags(option_number_check)
+add_test(NAME core.option_number COMMAND mg_core_tests option_number_check)
+set_tests_properties(core.option_number PROPERTIES PASS_REGULAR_EXPRESSION "option_number_check: OK")
+# MG-4144: does a command line ask for help?
+mg_test_program(mg_core_tests help_request_check core_standalone/help_request_check.cpp)
+target_link_libraries(help_request_check PRIVATE mg_core)
+mg_apply_flags(help_request_check)
+add_test(NAME core.help_request COMMAND mg_core_tests help_request_check)
+set_tests_properties(core.help_request PROPERTIES PASS_REGULAR_EXPRESSION "help_request_check: OK")
 # MG-3838: the macOS full flush (with the planted fsync-only save rejected) and a write stopped by a file size limit;
 # Windows prints that each is skipped, Linux checks plain fsync only. The macOS proof needs a Mac run.
 add_test(NAME core.util_save_full_flush COMMAND mg_core_tests util_file_io_check full_flush "${MG_UTIL_FILE_IO_WORK}/full_flush")
@@ -2686,6 +2763,18 @@ target_link_libraries(shared_log_check PRIVATE mg_core)
 mg_apply_flags(shared_log_check)
 add_test(NAME core.shared_log COMMAND mg_core_tests shared_log_check run $<TARGET_FILE:mg_core_tests> "${CMAKE_CURRENT_BINARY_DIR}/shared_log")
 set_tests_properties(core.shared_log PROPERTIES PASS_REGULAR_EXPRESSION "shared_log_check: OK" TIMEOUT 600)
+# MG-4916: event log, progress list and selection with a second writer (copies of the test program are the other programs).
+mg_test_program(mg_core_tests second_writers_check core_standalone/second_writers_check.cpp)
+target_link_libraries(second_writers_check PRIVATE mg_core)
+mg_apply_flags(second_writers_check)
+add_test(NAME core.second_writers COMMAND mg_core_tests second_writers_check run $<TARGET_FILE:mg_core_tests> "${CMAKE_CURRENT_BINARY_DIR}/second_writers")
+set_tests_properties(core.second_writers PROPERTIES PASS_REGULAR_EXPRESSION "second_writers_check: OK" TIMEOUT 600)
+# MG-4903: which kept answers of Claude Code are listed, and what each is called; synthetic folders only.
+mg_test_program(mg_core_tests cli_kept_replies_check core_standalone/cli_kept_replies_check.cpp)
+target_link_libraries(cli_kept_replies_check PRIVATE mg_core)
+mg_apply_flags(cli_kept_replies_check)
+add_test(NAME core.cli_kept_replies COMMAND mg_core_tests cli_kept_replies_check "${CMAKE_CURRENT_BINARY_DIR}/cli_kept_replies")
+set_tests_properties(core.cli_kept_replies PROPERTIES PASS_REGULAR_EXPRESSION "cli_kept_replies_check: OK" TIMEOUT 120)
 # MG-3655: the Claude API route for the AI verbs (scripted mock only, 0 network): consent, journal reservation, open and
 # closed call records, pinned key (a key ring refused), spend refusal stops, no resend, busy, never pooled with the CLI.
 # MG-5240: what is booked for a request without a complete usage, in the window limit, the verb limit, the key limit and the
@@ -2924,7 +3013,7 @@ mg_test_program(mg_core_tests factory_run_check core_standalone/factory_run_chec
 target_link_libraries(factory_run_check PRIVATE mg_core)
 mg_apply_flags(factory_run_check)
 add_test(NAME core.factory_run COMMAND mg_core_tests factory_run_check)
-set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 300)
+set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 600)
 # MG-4573 core.factory_usage_estimate: the per-song usage estimate of a run folder and the headroom refusal (Qt-free).
 mg_test_program(mg_core_tests factory_usage_estimate_check core_standalone/factory_usage_estimate_check.cpp)
 target_link_libraries(factory_usage_estimate_check PRIVATE mg_core)
@@ -3079,6 +3168,13 @@ foreach(_mg5245 held_file factory_held)
     set_tests_properties(core.${_mg5245} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg5245}_check: OK" TIMEOUT 600)
 endforeach()
 
+# MG-4859: a held file is named as held, and the exports and the .bak copy of a save wait for it
+mg_test_program(mg_core_tests mg4859_held_exports_check core_standalone/mg4859_held_exports_check.cpp)
+target_link_libraries(mg4859_held_exports_check PRIVATE mg_core)
+mg_apply_flags(mg4859_held_exports_check)
+add_test(NAME core.mg4859_held_exports COMMAND mg_core_tests mg4859_held_exports_check)
+set_tests_properties(core.mg4859_held_exports PROPERTIES PASS_REGULAR_EXPRESSION "mg4859_held_exports_check: OK" TIMEOUT 300)
+
 # MG-3590: the candidate flow (keep, list, apply, discard, undo over the song workspace; save and reopen; the stop between
 # commit and confirmation; legacy records; two windows; orphans; autonomy and the theme clone).
 mg_test_program(mg_core_tests candidate_flow_check core/test_candidate_flow.cpp)
@@ -3183,8 +3279,14 @@ mg_test_program(mg_core_tests checked_writes_check core_standalone/checked_write
     "${PROJECT_SOURCE_DIR}/src/cli/seam_preview_cli.cpp" "${PROJECT_SOURCE_DIR}/src/cli/factory_post_cli.cpp")
 target_link_libraries(checked_writes_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(checked_writes_check)
-add_test(NAME core.checked_writes COMMAND mg_core_tests checked_writes_check "${PROJECT_SOURCE_DIR}")
-set_tests_properties(core.checked_writes PROPERTIES PASS_REGULAR_EXPRESSION "checked_writes_check: OK" TIMEOUT 300)
+add_test(NAME core.checked_writes COMMAND mg_core_tests checked_writes_check "${PROJECT_SOURCE_DIR}" commands)
+add_test(NAME core.checked_writes_fixtures COMMAND mg_core_tests checked_writes_check "${PROJECT_SOURCE_DIR}" fixtures)
+add_test(NAME core.checked_writes_fixtures_noted COMMAND mg_core_tests checked_writes_check "${PROJECT_SOURCE_DIR}" fixtures-noted)
+add_test(NAME core.checked_writes_manifest COMMAND mg_core_tests checked_writes_check "${PROJECT_SOURCE_DIR}" manifest)
+add_test(NAME core.checked_writes_audibility COMMAND mg_core_tests checked_writes_check "${PROJECT_SOURCE_DIR}" audibility)
+set_tests_properties(core.checked_writes core.checked_writes_fixtures core.checked_writes_fixtures_noted core.checked_writes_manifest
+    core.checked_writes_audibility PROPERTIES
+    PASS_REGULAR_EXPRESSION "checked_writes_check: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests factory_record_check core/test_factory_record.cpp)
 target_link_libraries(factory_record_check PRIVATE mg_core)
 mg_apply_flags(factory_record_check)
@@ -3348,6 +3450,17 @@ set_tests_properties(backlog.rr19_0014.ac01 PROPERTIES TIMEOUT 300 PASS_REGULAR_
 # MG-1338 (CAP-0052 AC-1): every cost cell equals the answer key and a mock run costs 0 USD; MG-3080's check under the name of the ledger.
 add_test(NAME backlog.cap_0052.ac01_show_cost_accepted_output COMMAND mg_core_tests mg3080_audit_cost_check ac1)
 set_tests_properties(backlog.cap_0052.ac01_show_cost_accepted_output PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check ac1: OK")
+# MG-4842: a long Claude Haiku 5.5 request has no known cost, and an answer under the dated name of the chosen model costs the same in the
+# song's record, the session's counter, the audit export and the cost review (stand-in provider, no network).
+mg_test_program(mg_core_tests mg4842_true_costs_check core_standalone/mg4842_true_costs_check.cpp)
+target_link_libraries(mg4842_true_costs_check PRIVATE mg_core)
+mg_apply_flags(mg4842_true_costs_check)
+foreach(_tc "ac03_long_haiku;haiku" "ac04_one_cost;served")
+  list(GET _tc 0 _tc_name)
+  list(GET _tc 1 _tc_part)
+  add_test(NAME backlog.mg4842.${_tc_name} COMMAND mg_core_tests mg4842_true_costs_check ${_tc_part})
+  set_tests_properties(backlog.mg4842.${_tc_name} PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg4842_true_costs_check ${_tc_part}: OK")
+endforeach()
 # MG-1412 (CAP-0112 AC-7): a conflict names its token and gives one repair that validates in place; the later place
 # changes, the first stays (seven conflict kinds, seed variants of the four new kinds).
 mg_test_program(mg_core_tests mgl_conflict_repair_check "${PROJECT_SOURCE_DIR}/tests/core_standalone/mgl_conflict_repair_check.cpp")

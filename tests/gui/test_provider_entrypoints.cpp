@@ -200,6 +200,60 @@ private slots:
         QCOMPARE(identityRecords(d), rec.adapterSends.load());
     }
 
+    // MG-1318: the box in Generate > Compose names the AI that is asked, for the eye and for a screen reader, usable or not.
+    void composeBoxNamesTheAi() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        Recorder rec;
+        rec.install(w.providerFactory());
+        QStringList asked;
+        w.setConsentPrompter([&asked](const qt::ConsentRequest& r) {
+            asked << r.providerName;
+            return qt::ConsentScope::Session;
+        });
+        const QString local = QStringLiteral("Plan with local LLM"), claude = QStringLiteral("Plan with Claude");
+        const auto opened = [&w](const QString& name, bool usable) {
+            auto wz = std::make_unique<CompositionWizard>();
+            w.configureWizard(*wz);
+            [&] {
+                QCOMPARE(wz->llmCheck()->text(), name);
+                QCOMPARE(wz->llmCheck()->accessibleName(), name);
+                QCOMPARE(wz->llmCheck()->isEnabled(), usable);
+                QVERIFY(!wz->llmCheck()->toolTip().isEmpty());
+            }();
+            return wz;
+        };
+        const auto compose = [&w](CompositionWizard& wz) {
+            wz.promptEdit()->setPlainText("ambient at 70 bpm in C major, 1 minute");
+            wz.applyPrompt();
+            wz.llmCheck()->setChecked(true);
+            const int id = w.composeFromWizard(wz);
+            QVERIFY(id > 0);
+            QVERIFY(w.jobs()->waitFor(id, 60000));
+            settle();
+            QCOMPARE(w.jobs()->state(id), QString("done"));
+        };
+        (void)opened(local, false);  // no provider chosen
+        if (QTest::currentTestFailed()) return;
+        w.models()->setProvider(qt::ProviderChoice::Claude);  // chosen, no key yet
+        (void)opened(claude, false);
+        if (QTest::currentTestFailed()) return;
+        readyForClaude(w.models());
+        auto wz = opened(claude, true);
+        if (QTest::currentTestFailed()) return;
+        compose(*wz);
+        if (QTest::currentTestFailed()) return;
+        QCOMPARE(asked.size(), 1);
+        QVERIFY2(asked.front().contains(QStringLiteral("claude"), Qt::CaseInsensitive), qPrintable(asked.front()));
+        QCOMPARE(rec.entries(), std::vector<std::string>{"studio_compose_claude"});
+        readyForLocal(w.models());
+        wz = opened(local, true);
+        if (QTest::currentTestFailed()) return;
+        compose(*wz);
+        if (QTest::currentTestFailed()) return;
+        QCOMPARE(rec.entries(), (std::vector<std::string>{"studio_compose_claude", "studio_compose_local"}));
+    }
+
     // MG-3830: Generate > Compose... with "Drums follow the other parts" on each of its three ways to a song.
     void drumsFollowPartsReachesEverySong() {
         struct Song {

@@ -221,8 +221,8 @@ bool ProviderHandoffDialog::handOff() {
     }
     auto r = mg::orch::applyHandoff(song_, sessions_, scope(), t, budgetLabel_.toStdString(), consented, mg::orch::TaskActor::user());
     if (!r.ok()) {
+        refreshPreview();  // MG-4854: first, because it writes its own status line
         setStatus(tr("Nothing was handed off: %1").arg(QString::fromStdString(r.error().message)));
-        refreshPreview();
         return false;
     }
     const auto moved = r.value().switched.size();

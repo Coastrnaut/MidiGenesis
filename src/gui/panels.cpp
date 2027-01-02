@@ -13,6 +13,7 @@
 #include "typed_again.h"
 #include "typed_limit.h"
 #include "private_line.h"
+#include "promotion_notice.h"
 #include <algorithm>
 #include <memory>
 #include <QSignalBlocker>
@@ -35,6 +36,7 @@
 #include <QListWidget>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QSlider>
 #include <QSpinBox>
@@ -128,9 +130,9 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     estimate_->setObjectName("barEstimate");
     estimate_->setWordWrap(true);  // MG-535
     estimate_->setAccessibleName(tr("Bar estimate"));
-    llm_ = new QCheckBox(tr("Plan with local LLM"), this);
+    llm_ = new QCheckBox(this);
     llm_->setObjectName("planWithLocalLlm");
-    llm_->setAccessibleName(tr("Plan with local LLM"));
+    setPlannerName(tr("Plan with local LLM"));
     setLocalLlmAvailable(false, tr("No approved loopback LLM endpoint is configured in the Model manager."));
     auto* compile = new QPushButton(tr("Apply prompt"), this);
     compile->setAccessibleName(tr("Apply prompt to fields"));
@@ -248,6 +250,10 @@ void CompositionWizard::setLocalLlmAvailable(bool available, const QString& note
     llm_->setEnabled(available);
     llm_->setToolTip(available ? tr("Sends the prompt to %1; falls back to the offline planner on any failure. The result is labelled with its provenance.").arg(note) : note);
 }
+void CompositionWizard::setPlannerName(const QString& name) {
+    llm_->setText(name);
+    llm_->setAccessibleName(name);
+}
 bool CompositionWizard::planWithLlm() const { return llm_->isEnabled() && llm_->isChecked(); }
 
 QString CompositionWizard::barEstimateText() const {
@@ -364,12 +370,17 @@ Status VariationBrowser::useCandidate(std::size_t i) {
         return st;
     };
     if (i >= cands_.size()) return refuse(Status::fail("variant.unknown", "there is no such variant; nothing was changed"));
-    const auto stale = [] {
-        return Status::fail("variant.stale", "the song changed after these variations were made; nothing was changed. Make variations again.");
+    bool saved = false;  // MG-4931: waiting edits became a version just now
+    const auto stale = [&saved] {
+        return Status::fail("variant.stale", "the song changed after these variations were made" +
+                                                 (saved ? ". " + savedEditsKept().toStdString() : std::string("; nothing was changed.")) +
+                                                 " Make variations again.");
     };
+    const QString was = doc_->committedRevisionToken();
     // MG-4132: an edit that can't be saved is never written along with the variant.
     if (const QString why = doc_->storePendingEdits(); !why.isEmpty())
         return refuse(Status::fail("variant.unsaved_edits", why.toStdString() + " Nothing was changed."));
+    saved = doc_->committedRevisionToken() != was;
     if (doc_->revisionToken() != baseToken_) return refuse(stale());
     auto p = edit::adoptVariant(doc_->comp(), baseToken_.toStdString(), cands_[i].comp);
     if (!p) return refuse(p.error());
@@ -1389,6 +1400,7 @@ void ModelManager::removeApiKey() {
         refreshProvider();
         return;
     }
+    qt::noteKeyChange(credentialTarget_);
     const auto removed = store_->remove(credentialTarget_);
     const bool left = store_->read(credentialTarget_).has_value();
     applyKeySelection();
@@ -1431,14 +1443,7 @@ QString ModelManager::providerGateReason() const {
             return llmGateReason();
         case qt::ProviderChoice::Claude: break;
     }
-    if (!qt::validateModelId(prov_.claudeModel).ok()) return tr("no Claude model id entered");
-    if (const QString held = qt::savedModelHold(prov_); !held.isEmpty()) return held;  // MG-2576 (T011): never used silently
-    if (net_.mode == qt::NetworkMode::Offline && net_.modeLost) return qt::networkModeLostText();  // MG-4379
-    if (!modeStored_) return tr("no network mode was chosen yet; choose a network mode first");  // MG-4436
-    if (net_.mode == qt::NetworkMode::Offline) return tr("networking is off (offline network mode); choose a network mode first");
-    const QString base = prov_.claudeEndpoint.trimmed().isEmpty() ? QString(qt::kAnthropicApiBase) : prov_.claudeEndpoint.trimmed();
-    const auto d = qt::evaluateEndpoint(base + "/v1/messages", net_);
-    if (!d.allowed) return tr("the endpoint is refused by the network policy: %1").arg(d.reason);
+    if (const QString why = claudeGateReason(); !why.isEmpty()) return why;
     if (pool_->exhausted())
         return tr("every key-file account was rejected (401/403); fix the keys, reload the key file or use Switch account");
     if (const QString why = chosenAccountProblem(); !why.isEmpty()) return why;  // MG-4286: never another account's key
@@ -1450,6 +1455,16 @@ QString ModelManager::providerGateReason() const {
                   "was used. Store the key again or choose an account of the key file there"));
     if (!hasUsableKey()) return tr("no API key stored; paste your key and choose Save key, or load a key file");
     return QString();
+}
+QString ModelManager::claudeGateReason() const {
+    if (!qt::validateModelId(prov_.claudeModel).ok()) return tr("no Claude model id entered");
+    if (const QString held = qt::savedModelHold(prov_); !held.isEmpty()) return held;  // MG-2576 (T011): never used silently
+    if (net_.mode == qt::NetworkMode::Offline && net_.modeLost) return qt::networkModeLostText();  // MG-4379
+    if (!modeStored_) return tr("no network mode was chosen yet; choose a network mode first");  // MG-4436
+    if (net_.mode == qt::NetworkMode::Offline) return tr("networking is off (offline network mode); choose a network mode first");
+    const QString base = prov_.claudeEndpoint.trimmed().isEmpty() ? QString(qt::kAnthropicApiBase) : prov_.claudeEndpoint.trimmed();
+    const auto d = qt::evaluateEndpoint(base + "/v1/messages", net_);
+    return d.allowed ? QString() : tr("the endpoint is refused by the network policy: %1").arg(d.reason);
 }
 std::optional<qt::ClaudeConfig> ModelManager::claudeConfig(qt::ConsentCheck consent) const {
     if (prov_.provider != qt::ProviderChoice::Claude || !providerGateReason().isEmpty()) return std::nullopt;
@@ -1497,20 +1512,19 @@ QString ModelManager::chosenAccountProblem() const {
         .arg(who, file, why);
 }
 
-std::uint64_t ModelManager::sessionKeyNumber() const { return credentialManagerChosen() && usesSessionKey() ? store_->sessionKey()->number() : 0; }
+std::uint64_t ModelManager::heldSessionKeyNumber() const { return usesSessionKey() ? store_->sessionKey()->number() : 0; }
 
 qt::CredentialSource ModelManager::onlyWithKey(std::uint64_t number, qt::CredentialSource key) const {
     const bool claudeTarget = credentialTarget_ == QLatin1String(qt::kClaudeCredentialTarget);
-    return [number, key = std::move(key), choice = claudeKeyChoice_, store = store_, claudeTarget]() -> std::optional<QString> {
+    return [number, key = std::move(key), store = store_, claudeTarget]() -> std::optional<QString> {
         auto k = key ? key() : std::nullopt;  // read first: a number that is still the same then belongs to this key
-        const bool session = claudeTarget && *choice == ClaudeKeyChoice::CredentialManager && store->sessionKey();
-        return (session ? store->sessionKey()->number() : 0) == number ? k : std::nullopt;
+        return (claudeTarget && store->sessionKey() ? store->sessionKey()->number() : 0) == number ? k : std::nullopt;
     };
 }
 
-QString ModelManager::keyInUseText() const {
-    if (!credentialManagerChosen()) return tr("the key of %1").arg(activeAccountEmail());
-    return sessionKeyNumber() != 0 ? tr("the key kept for this session") : tr("the stored key");
+QString ModelManager::keyInUseText(const QString& account) const {
+    if (account != QLatin1String(mg::ai::kCredentialManagerAccount)) return tr("the key of %1").arg(account);
+    return heldSessionKeyNumber() != 0 ? tr("the key kept for this session") : tr("the stored key");
 }
 
 qt::CredentialSource ModelManager::chosenAccountKey(qt::CredentialSource credentialManager) const {
@@ -1521,6 +1535,74 @@ qt::CredentialSource ModelManager::chosenAccountKey(qt::CredentialSource credent
         return std::nullopt;  // never another key
     };
 }
+
+QString ModelManager::chosenAccountName() const {
+    if (!hasUsableKey()) return QString();
+    return credentialManagerChosen() ? QString::fromLatin1(mg::ai::kCredentialManagerAccount) : activeAccountEmail();
+}
+
+QString ModelManager::accountProblem(const QString& account) const {
+    if (account == QLatin1String(mg::ai::kCredentialManagerAccount))
+        return hasApiKey() ? QString() : tr("no usable API key is stored there; nothing was sent and no other key was used. Store the key again");
+    if (pool_->keyFor(account.toStdString())) return QString();
+    QString why;
+    if (prov_.keyFilePath.isEmpty()) why = tr("no key file is loaded");
+    else if (pool_->size() > 0) why = tr("the account is not in the key file");
+    else why = keyFileIssues_.isEmpty() ? tr("the key file holds no account") : QString(keyFileIssues_).replace(QLatin1Char('\n'), QStringLiteral("; "));
+    const QString file = prov_.keyFilePath.isEmpty() ? tr("none") : QFileInfo(prov_.keyFilePath).fileName();  // never the full path
+    return tr("key file %1: %2; nothing was sent and no other key was used. Load the key file with this account again").arg(file, why);
+}
+
+std::optional<qt::ClaudeConfig> ModelManager::claudeConfigFor(const QString& account, qt::ConsentCheck consent) const {
+    if (prov_.provider != qt::ProviderChoice::Claude || !claudeGateReason().isEmpty() || !accountProblem(account).isEmpty()) return std::nullopt;
+    qt::CredentialSource key = [pool = pool_, email = account.toStdString()]() -> std::optional<QString> {
+        if (auto k = pool->keyFor(email)) return QString::fromStdString(*k);
+        return std::nullopt;  // never another key
+    };
+    if (account == QLatin1String(mg::ai::kCredentialManagerAccount)) key = qt::makeCredentialSource(store_, {credentialTarget_, false});
+    auto cfg = qt::claudeConfigFrom(prov_, net_, std::move(key), std::move(consent));
+    cfg.streamIdleTimeoutMs = streamIdleMs_;
+    return cfg;
+}
+
+QString ModelManager::storedKeyName() { return qt::keyStoreWords(tr("Windows Credential Manager key")); }
+
+std::function<mg::ai::PayingAccount()> ModelManager::chosenAccount(qt::CredentialSource credentialManager) const {
+    return [choice = claudeKeyChoice_, pool = pool_, credentialManager = std::move(credentialManager), stored = storedKeyName().toStdString()] {
+        const ClaudeKeyChoice now = *choice;
+        if (now == ClaudeKeyChoice::KeyFile) return pool->activeAccount().value_or(mg::ai::PayingAccount{});
+        const auto key = now == ClaudeKeyChoice::CredentialManager && credentialManager ? credentialManager() : std::nullopt;
+        return key ? mg::ai::PayingAccount{stored, key->trimmed().toStdString()} : mg::ai::PayingAccount{};
+    };
+}
+
+AccountInUse ModelManager::makeAccount(bool namedOnly) const {
+    AccountInUse::Read read = chosenAccount(qt::makeCredentialSource(store_, {credentialTarget_, false}));
+    AccountInUse::Ask ask = [self = QPointer<const ModelManager>(this)](const QString& question) {
+        if (!self) return false;
+        if (self->accountAsk_) return self->accountAsk_(question);
+        QMessageBox box(QMessageBox::Question, tr("Another Claude account"), question, QMessageBox::Yes | QMessageBox::No, self->window());
+        box.setAccessibleName(tr("Question about the Claude account that pays"));
+        box.setTextFormat(Qt::PlainText);
+        box.setDefaultButton(QMessageBox::No);
+        box.setEscapeButton(QMessageBox::No);
+        return box.exec() == QMessageBox::Yes;
+    };
+    AccountInUse::NameOf nameOf = [pool = pool_, stored = qt::makeCredentialSource(store_, {credentialTarget_, false})](const std::string& mark) {
+        if (const std::string name = pool->nameOf(mark); !name.empty()) return QString::fromStdString(name);
+        const auto key = stored();
+        return key && mg::ai::sameAccount(mark, {storedKeyName().toStdString(), key->trimmed().toStdString()}) ? storedKeyName() : QString();
+    };
+    if (namedOnly)
+        return AccountInUse::namedOnly(std::move(read), std::move(ask), std::move(nameOf), storedKeyName().toStdString(),
+                                       [target = credentialTarget_] { return qt::keyChanges(target); });
+    return {std::move(read), std::move(ask), std::move(nameOf)};
+}
+
+AccountInUse ModelManager::accountInUse() const { return makeAccount(false); }
+
+// Ruling 620: the key file's accounts are in memory, so only the Credential Manager key waits for the press.
+AccountInUse ModelManager::accountNamedOnly() const { return makeAccount(credentialManagerChosen()); }
 
 bool ModelManager::reloadKeyFile() {
     keyFileIssues_.clear();

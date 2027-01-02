@@ -7,9 +7,13 @@
 #include <string>
 
 #include "midigenesis/orchestration/contextual_actions.h"
+#include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/timeline/hierarchy.h"
 #include "midigenesis/timeline/range.h"
 #include "midigenesis/timeline/selection.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace/service.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -74,11 +78,20 @@ MG_TEST_MAIN(context_range_check) {
     std::printf("%s\n", line.c_str());
     CHECK(line == "bars 4-6 (bar 4 in 4/4, bars 5-6 in 3/4), from bar 4 beat 1 to the end of bar 6");  // SC-002
 
-    // The preview prints the line under its first line.
-    ContextActionPreview p;
-    p.target = target.value();
-    p.rangeText = line;
-    const std::string text = p.text();
+    // The preview prints the line under its first line. MG-4079: read from the product's preview.
+    ws::MemoryWorkspaceStore store;
+    ws::IdGenerator ids;
+    auto service = ws::WorkspaceService::create(store, "range", ids).take();
+    auto person = ws::DocumentBridge::attach(service).take();
+    CHECK(person.edit(s, "seed").ok());
+    SessionService sessions(store, ids);
+    ContextActionService actions(service, sessions, ids);
+    const auto previewOf = [&](const EditorContext& context, ContextTargetKind kind) {
+        const auto p = actions.preview("main", contextActionRequest(context, ContextActionKind::Regenerate, kind, 1), false);
+        return p.ok() ? p.value().text() : "no preview: " + p.error().message;
+    };
+    const std::string text = previewOf(ctx, ContextTargetKind::Section);
+    std::printf("%s\n", text.c_str());
     CHECK(text.find("\nRange: " + line + "\n") != std::string::npos);
 
     // SC-003: one meter; a mid-bar selection is widened to whole bars.
@@ -100,6 +113,15 @@ MG_TEST_MAIN(context_range_check) {
     const std::string l2 = contextRangeText(s, t2.value(), c2.widened);
     std::printf("%s\n", l2.c_str());
     CHECK(l2.find("widened to whole bars") != std::string::npos && l2.find("bar 4 in 4/4, bar 5 in 3/4") != std::string::npos);
+    // MG-4079: "widened" is said for the section target only, never for a track or for notes.
+    CHECK(previewOf(c2, ContextTargetKind::Section).find("; the selection was widened to whole bars\n") != std::string::npos);
+    EditorContext others = c2;
+    others.activeTrack = s.tracks[0].id;
+    others.notes = {s.tracks[0].notes[1].id};
+    for (const auto kind : {ContextTargetKind::Track, ContextTargetKind::Selection}) {
+        const std::string other = previewOf(others, kind);
+        CHECK(other.find("\nRange: ") != std::string::npos && other.find("widened") == std::string::npos);
+    }
     std::printf("context_range_check: OK\n");
     return 0;
 }

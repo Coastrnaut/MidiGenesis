@@ -16,6 +16,7 @@
 #include <fstream>
 #include <sstream>
 
+#include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/json.h"
 #include "ws_cli.h"
 
@@ -156,7 +157,9 @@ private slots:
         QCOMPARE(res["source"].asString(), std::string("workspace"));
         QCOMPARE(res["seed"].asInt(), std::int64_t(20261203));
         QCOMPARE(res["outcome"].asString(), std::string("reproduced"));
-        QCOMPARE(res["build_match"].asString(), std::string("same"));
+        // MG-4748: a build with uncommitted changes, or without a commit, cannot say that it wrote the record.
+        const std::string& commit = mg::thisBuild().sourceCommit;
+        QCOMPARE(res["build_match"].asString(), mg::compareSourceCommit(commit, commit).state);
         // Against the stand-alone recording too.
         const std::string mid = compiled("main-02", kSeed);
         auto f = ws({"studio", "reproduce", "--project", dir, "--recorded", mid, "--json"}, "studio reproduce --project <dir> --recorded <x.mid>");

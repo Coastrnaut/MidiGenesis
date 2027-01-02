@@ -490,6 +490,10 @@ int keepInputsRule(const fs::path& scratch) {
     const std::string odd = at("keep_e,f.json");  // a name that holds a comma
     CHECK(code({{"set", "funk200=" + a + "," + odd}, {"out", odd}}, odd) == refused);
     CHECK(code({{"coverage", a}, {"out", a}}, a) == refused);  // range gate reads --coverage; metrics batch says that it writes it
+    for (const std::string kind : {"mock:", "replay:"}) {  // MG-4870: the file after the kind of provider
+        CHECK(code({{"provider", kind + a}, {"out", a}}, a) == refused);
+        CHECK(code({{"provider", kind + a}, {"out", b}}, b).empty());
+    }
     CHECK(code({{"out", at("keep_new.json")}}, at("keep_new.json")).empty());
     return 0;
 }

@@ -8,6 +8,8 @@
 #include <QUrl>
 #include <algorithm>
 
+#include "midigenesis/ai/privacy.h"
+
 namespace mg::qt {
 
 using mg::ai::FailureKind;
@@ -111,7 +113,20 @@ ModelListResult listCompatibleModels(const LlmEndpointConfig& c, const std::atom
 QString compatibleTokenTarget(const QString& baseUrl) {
     const QUrl u(baseUrl);
     const int port = u.port(u.scheme().compare("https", Qt::CaseInsensitive) == 0 ? 443 : 80);
-    return QString("MidiGenesis/compatible-token/%1:%2").arg(u.host().toLower()).arg(port);
+    return QLatin1String(kCompatibleTokenPrefix) + QString("%1:%2").arg(u.host().toLower()).arg(port);
+}
+
+QStringList compatibleTokenTargets(const QString& baseUrl) {
+    QStringList targets{compatibleTokenTarget(baseUrl)};
+    const QStringList here{QStringLiteral("127.0.0.1"), QStringLiteral("localhost"), QStringLiteral("::1")};
+    QUrl u(baseUrl);
+    if (!here.contains(u.host().toLower())) return targets;
+    for (const QString& host : here) {
+        u.setHost(host);
+        const QString target = compatibleTokenTarget(u.toString());
+        if (!targets.contains(target)) targets.append(target);
+    }
+    return targets;
 }
 
 SecretSource makeCompatibleTokenSource(std::shared_ptr<CredentialStore> store, QString target) {
@@ -119,8 +134,25 @@ SecretSource makeCompatibleTokenSource(std::shared_ptr<CredentialStore> store, Q
         if (!store) return std::nullopt;
         auto v = store->read(target);
         if (!v || v->trimmed().isEmpty()) return std::nullopt;
+        mg::ai::registerSessionSecret(v->trimmed().toStdString());  // MG-4613: masked wherever it could show
         return v->trimmed();
     };
+}
+
+Result<bool> writeCompatibleToken(CredentialStore& store, const QString& baseUrl, const QString& token) {
+    const auto v = validateCompatibleToken(token);
+    if (!v.ok()) return Result<bool>::fail(v.error().code, v.error().message);
+    const QString t = v.value();
+    const QUrl u(baseUrl);
+    if (u.scheme().compare("https", Qt::CaseInsensitive) != 0 && !endpointIsLoopback(baseUrl))
+        return Result<bool>::fail("cred.token_needs_tls", "a token for a server on another computer needs an https address");
+    mg::ai::registerSessionSecret(t.toStdString());
+    const QString target = compatibleTokenTarget(baseUrl);
+    auto w = store.write(target, t);
+    if (!w) return Result<bool>::fail(w.error().code, redactSecrets(QString::fromStdString(w.error().message), {t}).toStdString());
+    if (store.read(target) != std::optional<QString>(t))
+        return Result<bool>::fail("cred.write_failed", "the token is not in the credential store after it was written");
+    return true;
 }
 
 }  // namespace mg::qt

@@ -77,7 +77,10 @@ StructuredResponse OneRequestProvider::send(const StructuredRequest& req) {
     if (used_.exchange(true))
         return failedResponse(*this, makeFailure(FailureKind::PolicyRefused, "offer.decision_needed",
                                                  "you allowed one request to this AI and it was used; nothing more was sent"));
-    return inner_->send(req);
+    if (!keyCheck_) return inner_->send(req);
+    StructuredRequest asked = req;  // its sender compared the account of the person's own AI, which has none
+    asked.keyCheck = keyCheck_;
+    return inner_->send(asked);
 }
 
 namespace {

@@ -52,6 +52,7 @@ std::size_t appendLyricEvents(const Track& track, const LyricEntry& entry, RawTr
 std::string fittedWordsText(const Composition& c);
 
 // The sentence for a person after a compile that dropped `words` (a fittedWordsText); empty when `words` is empty.
-std::string droppedWordsText(const std::string& words);
+// MG-4820: `keeper` is what still has them; empty when nothing does.
+std::string droppedWordsText(const std::string& words, const std::string& keeper = "the version before this one");
 
 }  // namespace mg::midi

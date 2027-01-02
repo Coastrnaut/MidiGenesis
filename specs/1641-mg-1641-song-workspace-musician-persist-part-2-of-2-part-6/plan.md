@@ -12,10 +12,10 @@ Strict restore is unchanged: `restoreBackupAsNewWorkspace` (`include/midigenesis
 versions (`inventory`, `branches`, `graph`), classifies each version with `snapshotAt` plus the content check of
 `verifyGraph(true)` (`service.h:323`), then builds the new song in a staging folder next to the target (the
 `checkTarget` and staging-rename pattern of restore.cpp:82 and :167): `WorkspaceService::create`, then per branch in
-fork order and per version in sequence order one `commit` of the kept version's envelope (kind manual edit, person,
+fork order and per version in sequence order one stored copy of the kept version's envelope (kind restore, person,
 reason "Salvaged version #N (<source id>)"), forks with `createBranchFromVersion`/`createBranch` from the nearest intact
 ancestor, and one `workspace.salvaged` event in the last transaction; then the staging folder is renamed to the target.
-The studio's choice and report view are the GUI split MG-1641-gui.
+The studio's choice and report view are an MG id of their own.
 
 ## Technical Context
 
@@ -35,7 +35,7 @@ The studio's choice and report view are the GUI split MG-1641-gui.
 
 - Qt-free core: salvage in `src/workspace`; Qt only in the test. PASS
 - Single durable Song Workspace Service, atomic validated commits: every kept version is written by
-  `WorkspaceService::commit` (validation, lock and content checks as for any edit) into the new song; the source is
+  the service's own store step (validation and base check as for any edit; no lock rule, FR-008) into the new song; the source is
   never opened writable. PASS
 - No destructive default: strict stays the default; salvage is explicit, creates a new folder only, refuses an
   existing target. PASS

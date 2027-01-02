@@ -165,6 +165,10 @@ RoleConfigPanel::RoleConfigPanel(ws::WorkspaceService& song, orch::SessionServic
             const bool capable = p && p->kind != ai::ProviderKind::Offline && p->caps.toolUse &&
                                  !orch::roleToolNames(role_->currentData().toString().toStdString()).empty();
             tools_->setChecked(capable);
+            // MG-1313: 0 requests now means offline in a run, so choosing an AI doesn't leave the 0 of "offline" behind.
+            const bool ai = p && p->kind != ai::ProviderKind::Offline;
+            if (!ai) requests_->setValue(0), tokens_->setValue(0);
+            else if (requests_->value() == 0) requests_->setValue(orch::kDefaultRoleToolTurns);
         }
         updatePreview();
     });
@@ -203,7 +207,7 @@ void RoleConfigPanel::loadRole() {
         status_->setText(tr("The saved provider profile %1 is not configured on this computer; choose again.").arg(q(c.providerProfile)));
     else
         status_->setText(current_ ? tr("%1: saved version %2.").arg(role_->currentText()).arg(current_->version)
-                                  : tr("%1: no settings saved for this song (offline).").arg(role_->currentText()));
+                                  : tr("%1: nothing is saved for this role. It follows the run.").arg(role_->currentText()));
     updatePreview();
 }
 
@@ -286,7 +290,7 @@ bool RoleConfigPanel::save() {
     }
     reason_->clear();
     loadRole();
-    status_->setText(tr("Saved %1 settings as version %2. Existing tasks keep their provider until you apply.")
+    status_->setText(tr("Saved %1 settings as version %2. A new run takes these settings. Existing tasks keep their provider until you apply.")
                          .arg(role_->currentText())
                          .arg(r.value().version));
     return true;

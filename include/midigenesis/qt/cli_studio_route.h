@@ -21,6 +21,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -55,7 +56,7 @@ struct CliProgram {
     bool fake = false;
     mg::ai::EnvMap extraEnv;        // test seam (fake replay settings); never credential-named
     std::function<mg::ai::EnvMap()> environmentSource;  // test seam; default: this process
-    QString workRoot;               // parent of the cell folder; empty = the system temporary folder
+    QString workRoot;               // parent of the cell folder; empty = the private place of private_work_folder.h (MG-4816)
     mg::ai::CliOptionalSupport support;
     bool helpRead = false;          // MG-3915: `--help` answered (exit 0, some text); support.effort comes from it
     // MG-4116 (lead ruling 2026-12-23): where each help read in full is stored under the program file's SHA-256 and
@@ -64,7 +65,10 @@ struct CliProgram {
     bool helpProbed = false;        // MG-4116: probeHelp ran for this program (confirmProgram runs it when not)
     int questionMs = 20000;         // how long --version and each --help may take (test seam)
     int timeoutMs = 600000;
-    int idleTimeoutMs = 120000;
+    // MG-4999 (ruling 359): as long as the wall limit. An answer may come as one piece at its end, and a call that is stopped for its
+    // silence has used up the allowance. A test may set less.
+    int idleTimeoutMs = 600000;
+    int noOutputMs = 300000;  // MG-4999: after this long without output CliSendPreview::onSilence is told; 0 = never
     int maxOutputTokens = 8192;
 };
 
@@ -111,6 +115,9 @@ struct CliSendPreview {
     // Ruling 488: a send for a new song that has no folder yet (the new-song window). Its answer is kept in `projectDir`, so it asks
     // whether saving works and whether that place can be written; any other send wants a song with a folder (ruling 369).
     bool answerKeptBesideSongs = false;
+    // MG-4999: called on the send's thread with false when nothing has come for CliProgram::noOutputMs, and with true when output comes
+    // after that. It only tells: the call goes on and nothing is sent again.
+    std::function<void(bool outputCame)> onSilence;
     std::function<Status()> lastCheck;  // MG-4805: the sender's last look, asked directly before the call is counted and started
     std::string proofRecordProblem;    // MG-4775: why the proof sends left are not known (the record can't be read)
     bool networkModeChosen = true;     // MG-4110: false while the studio has no stored network mode (the send goes online)
@@ -190,10 +197,14 @@ public:
     Status turnOn(const std::string& shownSha256);
     Status setSettings(const mg::ai::CliRouteSettings& s);  // validated (cli.settings.*); cap changes are logged; saved
     QStringList settingsLog() const { return settingsLog_; }
-    void setProgram(std::optional<CliProgram> p);           // nullopt: not installed / not found; path saved
+    // nullopt: not installed / not found, or `whyNone` says why it could not be asked (MG-4816); path saved.
+    void setProgram(std::optional<CliProgram> p, std::string whyNone = {});
     // Looks for the program (the given path, else `claude` on the PATH) and asks it for its version only (`--version`:
     // no prompt, nothing sent to a model). nullopt when it is missing or does not answer.
     static std::optional<CliProgram> findProgram(const QString& givenPath);
+    // MG-4816: the same, with the reason. cli.private_folder: it was found, but not started, because no private working folder
+    // could be made; cli.not_connected: every other reason (kCliNotConnectedText).
+    static Result<CliProgram> lookForProgram(const QString& givenPath);
     // MG-3915: asks the program for its option listing (`--help`: a local listing, no prompt, nothing sent to a model),
     // under the same live-call refusal and time limits as the version probe, and fills support.effort and
     // support.effortLevels and helpRead. support.maxTurns is left as it is. Returns helpRead.
@@ -239,6 +250,9 @@ public:
     // window may have asked anew.
     bool hasConsent(const std::string& projectId) const;
     Status recordConsent(const std::string& projectId);   // after the person accepted the wording; saved
+    // MG-4440: the song `from` of the New song window was stored as the song `to`: its consent becomes that of `to`, unchanged, and `from`
+    // has none any more. A consent that was taken back isn't moved. When it can't be read or saved, neither song has one: both ask.
+    Status moveConsent(const std::string& from, const std::string& to);
     // MG-4365: `stored` is the entry in the record of withdrawals (for every song and batch over Claude Code), `cleared` the old
     // entries of the settings file. withdrawAllConsent() gives the first error of the two.
     struct ConsentWithdrawal {
@@ -392,10 +406,13 @@ private:
     std::filesystem::path consentPlace_;
     CliRouteState state_;
     std::optional<CliProgram> program_;
+    std::string whyNoProgram_ = kCliNotConnectedText;  // shown while program_ is empty
     QStringList settingsLog_;
     std::optional<Error> problem_;  // MG-4793; set on the window's thread only
     mutable std::atomic<bool> seen_{false};  // MG-4833: this route has seen or written the settings file
     mutable std::mutex stateMutex_;  // MG-4793: a send reads state_ and problem_, and counts, beside the window's thread
+    mutable std::mutex endedMutex_;
+    std::set<std::string> ended_;    // MG-4440: songs whose consent was moved away, whatever the file still says; a new yes ends it
     bool problemSaysOff_ = false;
     bool shownIsOld_ = false;        // MG-4793: the settings page may still show values from while the file could not be read
     bool sessionStopped_ = false;

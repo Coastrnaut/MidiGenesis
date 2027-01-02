@@ -4,6 +4,7 @@
 #include "midigenesis/qt/claude_cli.h"
 #include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/qt/private_work_folder.h"
 #include "stop_key_child.h"
 
 #include <QCryptographicHash>
@@ -17,7 +18,6 @@
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QStandardPaths>
-#include <QTemporaryDir>
 
 #include <map>
 #ifdef _WIN32
@@ -115,6 +115,8 @@ bool cliProgramIsPlantedStandIn(const QString& program) {
     return found;
 }
 
+bool cliProgramMissing(const QString& program) { return !QFileInfo::exists(program); }
+
 std::optional<mg::Error> cliLiveCallRefusal(const QString& program) {
     if (!mg::ai::noLiveCalls()) return std::nullopt;  // off: the file is not even read
     return mg::ai::liveCallRefusal(mg::ai::LiveRoute::ClaudeCli, QFileInfo(program).fileName().toStdString(),
@@ -133,6 +135,10 @@ bool insideGitRepository(const QString& path) {
         if (!d.cdUp()) break;
     }
     return false;
+}
+
+std::string privateFolderText(const QString& problem) {
+    return "no private working folder without your user name in its path could be made for Claude Code: " + problem.toStdString() + "; nothing was started";
 }
 
 CliRunResult refused(CliRunResult r, FailureKind kind, std::string code, std::string message) {
@@ -166,6 +172,9 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
 
     // MG-1209: auth preflight after the argument checks, before the cell folder and the start (contracts/preflight.md).
     const EnvMap parent = cfg.environmentSource ? cfg.environmentSource() : processEnvironmentMap();
+    // MG-5149: no file at the path is reported before any other program check (same reason as an unreadable file).
+    if (cliProgramMissing(cfg.program))
+        return refused(std::move(r), FailureKind::Unsupported, "cli.binary_unreadable", kCliProgramMissingText);
     r.binarySha256 = cliBinarySha256(cfg.program);
     if (r.binarySha256.empty())
         return refused(std::move(r), FailureKind::Unsupported, "cli.binary_unreadable",
@@ -187,14 +196,14 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     }
     r.authMode = pre.authMode;
 
-    const QString root = cfg.workRoot.isEmpty() ? QDir::tempPath() : cfg.workRoot;
+    const QString root = cfg.workRoot.isEmpty() ? PrivateWorkFolder::defaultParent() : cfg.workRoot;
     if (insideGitRepository(root))
         return refused(std::move(r), FailureKind::PolicyRefused, "cli.cwd_in_repo",
                        "the CLI cell folder would lie inside a git repository; nothing was started");
-    QDir().mkpath(root);
-    QTemporaryDir cell(QDir(root).filePath(QStringLiteral("mg-claude-cli-XXXXXX")));
-    if (!cell.isValid())
-        return refused(std::move(r), FailureKind::Unsupported, "cli.start_failed", "the CLI cell folder could not be created");
+    // MG-4816: Claude Code's own instructions can name this folder, so its path holds no user name; never the temporary folder instead.
+    PrivateWorkFolder cell(cfg.workRoot);
+    if (!cell.valid())
+        return refused(std::move(r), FailureKind::Unsupported, "cli.private_folder", privateFolderText(cell.problem()));
     r.cellFolder = cell.path();
     if (insideGitRepository(cell.path()))
         return refused(std::move(r), FailureKind::PolicyRefused, "cli.cwd_in_repo",
@@ -329,6 +338,13 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     bool silent = false, spoke = false;  // MG-4200: what was told
     const auto tellSilence = [&](bool running) {
         if (!cfg.onNoOutput || cfg.noOutputMs <= 0 || spoke) return;
+        if (cfg.everySilence) {  // MG-4999
+            if (const bool now = idle.elapsed() >= cfg.noOutputMs; running && now != silent) {
+                silent = now;
+                cfg.onNoOutput(!now);
+            }
+            return;
+        }
         if (!out.isEmpty()) {
             spoke = true;  // output that came in time ends the watching, too
             if (silent) cfg.onNoOutput(true);

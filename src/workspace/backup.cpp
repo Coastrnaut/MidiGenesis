@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <random>
 #include <system_error>
 
@@ -123,6 +124,40 @@ Result<std::string> readSmallFile(const fs::path& p, std::size_t limit) {
     in.read(out.data(), static_cast<std::streamsize>(out.size()));
     if (static_cast<std::size_t>(in.gcount()) != out.size()) return fail<std::string>("ws.backup.io", "a backup file could not be read completely");
     return out;
+}
+
+// Summary of the store without the history description (MG-4084: also the live song's, for the size estimate).
+Result<SnapshotSummary> summarizeWithoutHistory(StoreReader& reader) {
+    using R = Result<SnapshotSummary>;
+    auto w = reader.workspace();
+    if (!w.ok()) return w.error();
+    if (!w.value()) return R::fail("ws.backup.integrity", "the store holds no workspace record");
+    auto inv = reader.inventory();
+    if (!inv.ok()) return inv.error();
+    auto branches = reader.branches();
+    if (!branches.ok()) return branches.error();
+    SnapshotSummary s;
+    s.workspaceId = w.value()->id.str();
+    s.schemaVersion = inv->schemaVersion;
+    for (const auto& b : branches.value()) s.branches.push_back({b.name, b.id.str(), b.head ? b.head->str() : std::string()});
+    std::sort(s.branches.begin(), s.branches.end(), [](const BackupBranch& a, const BackupBranch& b) { return a.name < b.name; });
+    for (const auto& r : inv->revisions) s.revisions.push_back(r.str());
+    std::vector<std::string> hashes = inv->blobHashes;
+    std::sort(hashes.begin(), hashes.end());
+    std::string joined;
+    for (std::size_t i = 0; i < hashes.size(); ++i) {
+        if (i) joined.push_back('\n');
+        joined += hashes[i];
+    }
+    s.blobCount = hashes.size();
+    s.blobDigest = sha256Hex(joined);
+    s.events = inv->events;
+    s.candidates = inv->candidates;
+    s.proposals = inv->proposals;
+    s.decisions = inv->decisions;
+    s.sessions = inv->sessions;
+    s.tasks = inv->tasks;
+    return s;
 }
 
 Status writeNewFile(const fs::path& p, const std::string& bytes) {
@@ -282,10 +317,15 @@ std::string manifestToJson(const BackupManifest& m) {
     return j.dump(2) + "\n";
 }
 
-Result<BackupManifest> manifestFromJson(std::string_view text) {
+Result<BackupManifest> manifestFromJson(std::string_view text, std::size_t limit) {
     using R = Result<BackupManifest>;
-    if (text.size() > kMaxManifestBytes) return R::fail("ws.backup.manifest", "the backup manifest is too large");
-    auto j = Json::parse(text);
+    if (text.size() > limit) return R::fail("ws.backup.manifest", "the backup manifest is too large");
+    // MG-4084: the JSON limits move with the file limit (Json::parse has its own 64 MiB default).
+    Json::Limits jl;
+    const std::size_t factor = std::max<std::size_t>(1, (limit + kMaxManifestBytes - 1) / kMaxManifestBytes);
+    jl.maxBytes = std::max(limit, jl.maxBytes);
+    jl.maxElements = jl.maxElements * factor;
+    auto j = Json::parse(text, jl);
     if (!j.ok() || !j.value().isObject()) return R::fail("ws.backup.manifest", "the backup manifest is not a JSON object");
     const Json& o = j.value();
     if (o["schema"].asString() != kBackupManifestSchema) return R::fail("ws.backup.manifest", "unknown backup manifest schema");
@@ -312,36 +352,16 @@ Result<BackupManifest> manifestFromJson(std::string_view text) {
     return m;
 }
 
+Result<BackupManifest> readBackupManifest(const std::string& directory, std::size_t limit) {
+    auto text = readSmallFile(u8path(directory) / kBackupManifestFile, limit);
+    if (!text.ok()) return text.error();
+    return manifestFromJson(text.value(), limit);
+}
+
 Result<SnapshotSummary> summarizeSnapshot(StoreReader& reader) {
-    using R = Result<SnapshotSummary>;
-    auto w = reader.workspace();
-    if (!w.ok()) return w.error();
-    if (!w.value()) return R::fail("ws.backup.integrity", "the store holds no workspace record");
-    auto inv = reader.inventory();
-    if (!inv.ok()) return inv.error();
-    auto branches = reader.branches();
-    if (!branches.ok()) return branches.error();
-    SnapshotSummary s;
-    s.workspaceId = w.value()->id.str();
-    s.schemaVersion = inv->schemaVersion;
-    for (const auto& b : branches.value()) s.branches.push_back({b.name, b.id.str(), b.head ? b.head->str() : std::string()});
-    std::sort(s.branches.begin(), s.branches.end(), [](const BackupBranch& a, const BackupBranch& b) { return a.name < b.name; });
-    for (const auto& r : inv->revisions) s.revisions.push_back(r.str());
-    std::vector<std::string> hashes = inv->blobHashes;
-    std::sort(hashes.begin(), hashes.end());
-    std::string joined;
-    for (std::size_t i = 0; i < hashes.size(); ++i) {
-        if (i) joined.push_back('\n');
-        joined += hashes[i];
-    }
-    s.blobCount = hashes.size();
-    s.blobDigest = sha256Hex(joined);
-    s.events = inv->events;
-    s.candidates = inv->candidates;
-    s.proposals = inv->proposals;
-    s.decisions = inv->decisions;
-    s.sessions = inv->sessions;
-    s.tasks = inv->tasks;
+    auto basic = summarizeWithoutHistory(reader);
+    if (!basic.ok()) return basic.error();
+    SnapshotSummary s = std::move(basic).take();
     auto history = buildHistoryManifest(reader);  // MG-390
     if (!history.ok()) return history.error();
     s.history = std::move(history).take();
@@ -360,7 +380,32 @@ Result<BackupInfo> createBackup(WorkspaceStore& live, const BackupRequest& reque
     } else if (!fs::create_directories(root, ec) || ec) {
         return R::fail("ws.backup.root", "the backup folder cannot be created");
     }
-    // Identity of the live workspace (read before the snapshot; the copy must be the same workspace).
+    const UtcTime now = request.now.value_or(utcNow());
+    std::random_device rnd;
+    const std::string name = request.name.value_or(backupFolderName(now, static_cast<std::uint32_t>(rnd())));
+    if (name.empty() || name.front() == '.' || name.find_first_of("/\\:") != std::string::npos)
+        return R::fail("ws.backup.root", "invalid backup folder name");
+    std::vector<std::string> scrub;
+    if (!request.includeTranscripts)
+        for (auto t : workspaceExportExclusions()) scrub.emplace_back(t);
+    if (!request.includeLocalOnlyDrafts) scrub.emplace_back(kLocalOnlyDraftsExclusion);  // MG-624
+    if (!request.includeExchangeRecords) scrub.emplace_back(kExchangeRecordsExclusion);  // MG-4207, after the transcripts
+    const auto makeManifest = [&](SnapshotSummary summary, std::string sha, std::uint64_t bytes) {
+        BackupManifest m;
+        m.backupId = name;
+        m.createdAt = now;
+        m.reason = request.reason;
+        m.label = request.label;
+        m.fileSha256 = std::move(sha);
+        m.fileBytes = bytes;
+        m.excluded = scrub;
+        m.snapshot = std::move(summary);
+        return m;
+    };
+    const char* kTooLarge = "the backup manifest is too large even without the history description";
+    // Identity of the live workspace (read before the snapshot; the copy must be the same workspace). MG-4084: the live
+    // song's summary without the history description, with the hash and size at full width, is the smallest manifest
+    // this backup can have; over the limit, nothing is copied and no folder is made.
     std::string liveId;
     {
         auto rd = live.read();
@@ -369,41 +414,34 @@ Result<BackupInfo> createBackup(WorkspaceStore& live, const BackupRequest& reque
         if (!w.ok()) return w.error();
         if (!w.value()) return R::fail("ws.backup.identity", "the live store holds no workspace record");
         liveId = w.value()->id.str();
+        auto basic = summarizeWithoutHistory(*rd.value());
+        if (!basic.ok()) return basic.error();
+        const BackupManifest estimate = makeManifest(std::move(basic).take(), std::string(64, '0'),
+                                                     static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()));
+        if (manifestToJson(estimate).size() > request.manifestLimit) return R::fail("ws.backup.manifest", kTooLarge);
     }
-    const UtcTime now = request.now.value_or(utcNow());
-    std::random_device rnd;
-    const std::string name = request.name.value_or(backupFolderName(now, static_cast<std::uint32_t>(rnd())));
-    if (name.empty() || name.front() == '.' || name.find_first_of("/\\:") != std::string::npos)
-        return R::fail("ws.backup.root", "invalid backup folder name");
     const fs::path finalDir = root / u8path(name);
     const fs::path staging = root / u8path(".staging-" + name);
     if (fs::exists(finalDir, ec) || fs::exists(staging, ec)) return R::fail("ws.backup.exists", "a backup with this name already exists; nothing is overwritten");
     if (!fs::create_directory(staging, ec) || ec) return R::fail("ws.backup.io", "the backup staging folder cannot be created");
 
+    bool historyLeftOut = false;
+    const auto fault = [&](std::string_view step) -> std::optional<Error> {
+        if (!request.faultForTest) return std::nullopt;
+        return request.faultForTest(step, u8string(staging));
+    };
     auto run = [&]() -> Result<BackupManifest> {
         const fs::path dbFile = staging / kBackupDatabaseFile;
-        std::vector<std::string> scrub;
-        if (!request.includeTranscripts)
-            for (auto t : workspaceExportExclusions()) scrub.emplace_back(t);
-        if (!request.includeLocalOnlyDrafts) scrub.emplace_back(kLocalOnlyDraftsExclusion);  // MG-624
-        if (!request.includeExchangeRecords) scrub.emplace_back(kExchangeRecordsExclusion);  // MG-4207, after the transcripts
         // The engine's own message can name the target file: keep the code, use a plain sentence (FR-008).
         if (auto s = live.snapshotInto(u8string(dbFile), scrub); !s.ok())
             return err(s.error().code.c_str(), "the backup snapshot could not be written (" + s.error().code + ")");
+        if (auto f = fault("copied")) return *f;
         auto hash = sha256File(u8string(dbFile));
         if (!hash.ok()) return err("ws.backup.io", "the backup copy cannot be read");
         auto summary = checkCopy(u8string(dbFile), open);
         if (!summary.ok()) return summary.error();
         if (summary->workspaceId != liveId) return err("ws.backup.identity", "the backup copy is another workspace");
-        BackupManifest m;
-        m.backupId = name;
-        m.createdAt = now;
-        m.reason = request.reason;
-        m.label = request.label;
-        m.fileSha256 = hash->first;
-        m.fileBytes = hash->second;
-        m.excluded = scrub;
-        m.snapshot = std::move(summary).take();
+        BackupManifest m = makeManifest(std::move(summary).take(), hash->first, hash->second);
         // Verification only read the copy: the file must be byte-identical to what was hashed.
         auto again = sha256File(u8string(dbFile));
         if (!again.ok() || again.value() != hash.value()) return err("ws.backup.mismatch", "the backup copy changed while it was verified");
@@ -414,7 +452,22 @@ Result<BackupInfo> createBackup(WorkspaceStore& live, const BackupRequest& reque
             ++entries;
         }
         if (ec || entries != 1) return err("ws.backup.io", "unexpected files in the backup staging folder");
-        if (auto s = writeNewFile(staging / kBackupManifestFile, manifestToJson(m)); !s.ok()) return s.error();
+        // MG-4084: the history description is optional; a manifest over the limit is written without it.
+        std::string text = manifestToJson(m);
+        if (text.size() > request.manifestLimit && m.snapshot.history) {
+            m.snapshot.history.reset();
+            historyLeftOut = true;
+            text = manifestToJson(m);
+        }
+        if (text.size() > request.manifestLimit) return err("ws.backup.manifest", kTooLarge);
+        if (auto f = fault("manifest")) return *f;
+        if (auto s = writeNewFile(staging / kBackupManifestFile, text); !s.ok()) return s.error();
+        if (auto f = fault("written")) return *f;
+        // MG-4084: the backup counts as made only when the reading step of listing, verification and restore gives the
+        // written manifest back from the staging folder.
+        auto back = readBackupManifest(u8string(staging), request.manifestLimit);
+        if (!back.ok()) return back.error();
+        if (!(back.value() == m)) return err("ws.backup.manifest", "the backup manifest does not read back as written");
         return m;
     };
     auto manifest = run();
@@ -427,7 +480,7 @@ Result<BackupInfo> createBackup(WorkspaceStore& live, const BackupRequest& reque
         removeQuietly(staging);
         return R::fail("ws.backup.io", "the backup could not be finished: " + s.error().message);
     }
-    return BackupInfo{u8string(finalDir), std::move(manifest).take()};
+    return BackupInfo{u8string(finalDir), std::move(manifest).take(), historyLeftOut};
 }
 
 Result<BackupManifest> verifyBackupFolder(const std::string& directory, const StoreOpener& open) {
@@ -444,9 +497,7 @@ Result<BackupManifest> verifyBackupFolder(const std::string& directory, const St
         ++entries;
     }
     if (ec || entries != 2) return R::fail("ws.backup.missing", "the backup folder is incomplete");
-    auto text = readSmallFile(dir / kBackupManifestFile, kMaxManifestBytes);
-    if (!text.ok()) return text.error();
-    auto m = manifestFromJson(text.value());
+    auto m = readBackupManifest(directory);
     if (!m.ok()) return m.error();
     const std::string dbFile = u8string(dir / kBackupDatabaseFile);
     auto hash = sha256File(dbFile);
@@ -475,14 +526,9 @@ Result<std::vector<BackupListing>> listBackups(const std::string& root) {
         if (name.empty() || name.front() == '.' || !e.is_directory(ec)) continue;
         BackupListing l;
         l.directory = u8string(e.path());
-        auto text = readSmallFile(e.path() / kBackupManifestFile, kMaxManifestBytes);
-        if (!text.ok()) {
-            l.problem = text.error();
-        } else {
-            auto m = manifestFromJson(text.value());
-            if (m.ok() && m->backupId == name) l.manifest = std::move(m).take();
-            else l.problem = m.ok() ? Error{"ws.backup.manifest", "the manifest names another backup"} : m.error();
-        }
+        auto m = readBackupManifest(l.directory);
+        if (m.ok() && m->backupId == name) l.manifest = std::move(m).take();
+        else l.problem = m.ok() ? Error{"ws.backup.manifest", "the manifest names another backup"} : m.error();
         out.push_back(std::move(l));
     }
     if (ec) return Result<std::vector<BackupListing>>::fail("ws.backup.io", "the backup folder cannot be listed");

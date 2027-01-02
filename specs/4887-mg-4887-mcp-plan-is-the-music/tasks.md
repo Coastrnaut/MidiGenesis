@@ -35,7 +35,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T010 Build, run `ctest -R "mg_4887|mcp|engine_that_played"` and show each plant red (all SC)
+- [x] T010 Build, run `ctest -R "mg_4887|mcp|engine_that_played"` and show each plant red (all SC)
 - [x] T011 (gate 32; g34d) Renew the pinned schema lines of `edit.apply`, `export.midi`, `workspace.open_project` and `workspace.open_song` in tests/fixtures/mcp/interop/tools.catalog.txt with the built program, in the last commit
 
 ## Dependencies

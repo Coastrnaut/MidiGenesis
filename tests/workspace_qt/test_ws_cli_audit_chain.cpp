@@ -5,6 +5,9 @@
 // writes). Planted negative: the store's own integrity check, which ignores the chain, finds nothing wrong with the
 // edited row, so only the chain catches it. The in-memory store computes the same chain values as SQLite.
 // Contract: specs/1718-mg-1718-mgl-plan-and-diagnostics-operator-measure/contracts/audit-chain.md.
+// MG-4643: the build record of a row (MG-2609) is the witness that the row was there with a chain value; emptied chains and
+// removed rows are broken, songs from before both and songs without exchange records stay without a problem.
+// Contract: specs/4643-mg-4643-audit-chain-null-and-last-row/contracts/audit-chain-witness.md.
 #include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QDir>
@@ -20,9 +23,11 @@
 
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace/transcripts.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "ws_cli.h"
@@ -298,8 +303,12 @@ private slots:
         {
             const QString d = freshCopy();
             QVERIFY(sql(d, {QStringLiteral("DELETE FROM provider_audit WHERE seq = 2")}));
-            const Verdict v = validate(d);
+            Verdict v = validate(d);  // MG-4643: the removed row itself, named by its build record
             QCOMPARE(v.code, kExitValidationForTest());
+            QCOMPARE(v.brokenAt, std::int64_t(2));
+            QCOMPARE(v.reason, std::string("row_missing"));
+            QVERIFY(sql(d, {QStringLiteral("DELETE FROM events WHERE kind = 'provider.audit.build'")}));
+            v = validate(d);  // as in a song from before MG-2609: the next row no longer matches
             QCOMPARE(v.brokenAt, std::int64_t(3));
             QCOMPARE(v.reason, std::string("chain_mismatch"));
         }
@@ -355,10 +364,26 @@ private slots:
         const QString d = tmp_.filePath(QStringLiteral("legacy"));
         QVERIFY(QDir().mkpath(d));
         const Fixture f = buildWorkspace(d, 2);
-        QVERIFY(sql(d, {QStringLiteral("UPDATE provider_audit SET chain_hash = NULL")}));  // as written before 0011
+        // as written before 0011: no chain value and no build record
+        QVERIFY(sql(d, {QStringLiteral("UPDATE provider_audit SET chain_hash = NULL"), QStringLiteral("DELETE FROM events WHERE kind = 'provider.audit.build'")}));
+        Verdict v = validate(d);  // MG-4643 AC-3: nothing was checked, and that is no problem
+        QCOMPARE(v.code, 0);
+        QCOMPARE(v.status, std::string("unchecked"));
+        QCOMPARE(v.unchained, std::int64_t(2));
+        QVERIFY(v.unchangedFile);
+        Out text = runCli({"validate", u8(d)});
+        QCOMPARE(text.code, 0);
+        QVERIFY(text.out.find("audit chain: unchecked, 2 rows from an older version\n") != std::string::npos);
+        QVERIFY(text.out.find("no problems found") != std::string::npos);
+        const QString one = tmp_.filePath(QStringLiteral("legacy-one"));
+        QVERIFY(copyWorkspace(d, one));
+        QVERIFY(sql(one, {QStringLiteral("DELETE FROM provider_audit WHERE seq = 2")}));
+        text = runCli({"validate", u8(one)});
+        QCOMPARE(text.code, 0);
+        QVERIFY(text.out.find("audit chain: unchecked, 1 row from an older version\n") != std::string::npos);
         QVERIFY(appendRow(d, 3));
         QVERIFY(linkRow(d, 1, f));
-        Verdict v = validate(d);
+        v = validate(d);
         QCOMPARE(v.code, 0);
         QCOMPARE(v.status, std::string("intact"));
         QCOMPARE(v.unchained, std::int64_t(2));
@@ -378,6 +403,111 @@ private slots:
         QCOMPARE(v.code, kExitValidationForTest());
         QCOMPARE(v.brokenAt, std::int64_t(2));
         QCOMPARE(v.reason, std::string("chain_missing"));
+    }
+
+    // MG-4643 AC-1, AC-2 (planted): an edit behind emptied chain values, and removed rows. The build records name what was there.
+    void clearedChainAndRemovedRowsAreBroken() {
+        struct Case {
+            const char* name;
+            QStringList edits;
+            bool append;  // a new exchange is stored after the edit
+            std::int64_t at;
+            const char* reason;
+        };
+        const QString clear = QStringLiteral("UPDATE provider_audit SET chain_hash = NULL");
+        const QString dropLast = QStringLiteral("DELETE FROM provider_audit WHERE seq = 3");
+        const Case cases[] = {
+            {"all chain values emptied, row 2 edited", {QStringLiteral("UPDATE provider_audit SET output_tokens = 5 WHERE seq = 2"), clear}, false, 1, "chain_missing"},
+            {"the first two chain values emptied", {clear + QStringLiteral(" WHERE seq < 3")}, false, 1, "chain_missing"},
+            {"the last row removed", {dropLast}, false, 3, "row_missing"},
+            {"the last row removed, its number given again", {dropLast}, true, 3, "row_missing"},
+            {"every row removed", {QStringLiteral("DELETE FROM provider_audit")}, false, 1, "row_missing"},
+            {"the first row removed", {QStringLiteral("DELETE FROM provider_audit WHERE seq = 1")}, false, 1, "row_missing"},
+        };
+        for (const auto& c : cases) {
+            const QString d = freshCopy();
+            QVERIFY2(sql(d, c.edits), c.name);
+            if (c.append) QVERIFY2(appendRow(d, 4), c.name);
+            const Verdict v = validate(d);
+            const std::string said = std::string(c.name) + ": " + v.status + " at " + std::to_string(v.brokenAt) + " " + v.reason;
+            QVERIFY2(v.code == kExitValidationForTest() && v.status == "broken" && v.brokenAt == c.at && v.reason == c.reason, said.c_str());
+            QVERIFY2(v.problemNamed && v.unchangedFile, said.c_str());
+            const Out text = runCli({"validate", u8(d)});
+            QVERIFY2(text.out.find("audit chain: broken at row " + std::to_string(c.at) + " (" + c.reason + ")") != std::string::npos, c.name);
+        }
+        const Out json = runCli({"validate", u8(freshCopy()), "--json"});  // control: the same song without an edit
+        QCOMPARE(json.code, 0);
+        QCOMPARE(json.json()["auditChain"]["status"].asString(), std::string("intact"));
+    }
+
+    // MG-4643 (planted): build records that can't be read never leave "intact", also when a row is gone or the chain is emptied.
+    void unreadableBuildRecordsAreNeverIntact() {
+        const QString noRead = QStringLiteral("UPDATE events SET id = 'evt_ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ' WHERE seq = "
+                                              "(SELECT max(seq) FROM events WHERE kind = 'provider.audit.build')");
+        const QString damaged = QStringLiteral("UPDATE events SET payload = '{}' WHERE kind = 'provider.audit.build'");
+        const QStringList edits = {QString(), QStringLiteral("DELETE FROM provider_audit WHERE seq = 3"),
+                                   QStringLiteral("UPDATE provider_audit SET chain_hash = NULL"), QStringLiteral("DELETE FROM provider_audit")};
+        for (const QString& how : {noRead, damaged}) {
+            for (const QString& edit : edits) {
+                const QString d = freshCopy();
+                QVERIFY(sql(d, edit.isEmpty() ? QStringList{how} : QStringList{edit, how}));
+                const Verdict v = validate(d);
+                const std::string said = u8(how.left(30) + QStringLiteral(" / ") + edit) + ": exit " + std::to_string(v.code) + ", " + v.status;
+                QVERIFY2(v.code == kExitValidationForTest() && v.status == "incomplete" && v.unchangedFile, said.c_str());
+                const Out text = runCli({"validate", u8(d)});
+                QVERIFY2(text.code == kExitValidationForTest(), said.c_str());
+                QVERIFY2(text.out.find("audit chain: not fully checked, because the build records of AI exchanges can't all be read\n") != std::string::npos, text.out.c_str());
+                QVERIFY2(text.out.find("no problems found") == std::string::npos && text.out.find("problem: ") != std::string::npos, text.out.c_str());
+            }
+        }
+        const QString d = freshCopy();  // what the chain values alone show is still named
+        QVERIFY(sql(d, {QStringLiteral("UPDATE provider_audit SET output_tokens = 5 WHERE seq = 2"), noRead}));
+        const Verdict v = validate(d);
+        QCOMPARE(v.status, std::string("broken"));
+        QCOMPARE(v.brokenAt, std::int64_t(2));
+    }
+
+    // MG-4643 AC-4: rows removed on purpose take their build records along: no problem, before and after the next exchange.
+    void recordsRemovedOnPurposeAreNoProblem() {
+        const QString d = freshCopy();
+        const QString root = tmp_.filePath(QStringLiteral("backups"));
+        std::string copy;
+        {
+            auto opened = openWorkspaceDirectory(u8(d), "test-audit-chain");
+            QVERIFY(opened.ok() && !opened->readOnly);
+            BackupRequest request;
+            request.root = u8(root);
+            request.includeExchangeRecords = false;
+            auto backup = createBackup(*opened->store, request, sqliteStoreOpener());
+            QVERIFY2(backup.ok(), backup.ok() ? "" : backup.error().message.c_str());
+            copy = backup->directory;
+            auto removed = TranscriptVault(*opened->store).removeRecords();
+            QVERIFY2(removed.ok(), removed.ok() ? "" : removed.error().message.c_str());
+            QCOMPARE(removed.value(), 3);
+        }
+        Verdict v = validate(d);
+        QCOMPARE(v.code, 0);
+        QCOMPARE(v.status, std::string("empty"));
+        QVERIFY(appendRow(d, 4));
+        v = validate(d);
+        QCOMPARE(v.code, 0);
+        QCOMPARE(v.status, std::string("intact"));
+        QCOMPARE(v.chained, std::int64_t(1));
+        {
+            auto store = SqliteWorkspaceStore::open(u8(QDir(d).filePath(QString::fromUtf8(kDatabaseFileName))));
+            QVERIFY(store.ok());
+            QVERIFY(store.value()->read().value()->providerAudit(4).value().has_value());  // its number is not 1
+        }
+        // The copy without the records holds neither rows nor witnesses, although the song had both.
+        const auto files = QDir(QString::fromStdString(copy)).entryList({QStringLiteral("*.sqlite")}, QDir::Files);
+        QCOMPARE(files.size(), qsizetype(1));
+        auto store = SqliteWorkspaceStore::open(u8(QDir(QString::fromStdString(copy)).filePath(files.front())));
+        QVERIFY(store.ok());
+        auto rd = store.value()->read();
+        QVERIFY(rd.ok());
+        const auto builds = auditBuilds(*rd.value());
+        QVERIFY(builds.ok() && builds->byRow.empty() && builds->repeated.empty() && builds->damaged == 0);
+        QCOMPARE(verifyAuditChain(rd.value()->providerAuditEntries(100).value(), builds.value()).status, std::string("empty"));
     }
 
     // FR-010: the Qt-free core gives the same values in the in-memory store; an empty audit is "empty".

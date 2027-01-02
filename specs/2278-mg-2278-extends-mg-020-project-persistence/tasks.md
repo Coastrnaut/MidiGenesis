@@ -5,7 +5,7 @@
 
 Feature regex: `^backlog\.r8_005\.ac01$|^test_recovery_decline_keeps$`
 Regression regex: `test_recovery_journal_kept|test_studio_recovery|^backlog\.cap_0228\.`
-Planted: `planted-decline-deletes`.
+Planted patch, not run (decision 484): `MG-2278-a-decline-deletes.patch`.
 
 ## Phase 1: Setup
 
@@ -18,13 +18,13 @@ Planted: `planted-decline-deletes`.
 - [ ] T002 [US1] Slot `classicDeclineKeeps`: for each of no, esc, close: crash, new MainWindow, answer, compare recovery.mgj bytes (unchanged), then a second MainWindow on the same folder reports a recovery offer (FR-001, FR-003)
 - [ ] T003 [US1] Slot `workspaceDeclineKeeps`: MainWindow with `workspaceDir` and `workspaceRecoveryPrompt = true`; for each of the "Open read-only" button, Escape and the close button on the "Recover song" box: every workspace file hash unchanged after the window closes, and a second open asks again (Answerer count 1); regression: Export to a scratch .mgproj leaves every workspace file unchanged (Clarifications) (FR-002, FR-003)
 - [ ] T004 [US1] Slot `onlyConfirmedDiscardRemoves`: Discard then confirm removes the journal; Discard then Escape keeps it; a confirmed Discard whose delete fails (journal opened without share-delete on Windows, read-only folder elsewhere) keeps the journal and the status line says so (FR-004, Edge Cases)
-- [ ] T005 [US1] Slot `plantedDeclineDeletes`: `setRecoveryOfferDecider([]{ return JournalOffer::Discard; })` (MG-020's passed decline) on a crashed folder; the oracle of T002 must report "journal gone"; the slot passes only when it does and prints `planted-decline-deletes: rejected` (FR-005)
+- [ ] T005 [US1] Slot `theOracleSeesALostJournal`: `setRecoveryOfferDecider([]{ return JournalOffer::Discard; })` on a crashed folder; the oracle of T002 must report "journal gone" (FR-005). MG-020's passed decline is a planted patch, not run (decision 484)
 - [ ] T006 [US1] Register `add_test(NAME backlog.r8_005.ac01 COMMAND mg_studio_tests test_recovery_decline_keeps)` in tests/workspace_saving.cmake beside the MG-1632 block (lines 264-272), copying its ENVIRONMENT (offscreen) and TIMEOUT 300; mark RUN_SERIAL if the classic journal path is shared
 - [ ] T007 [US1] If any slot of T002-T004 fails on the current product, fix the decline path in src/gui/mainwindow.cpp (`recoveryOffer_` ~763, `checkRecovery` ~1479 or the workspace decider ~146-167) without new wording
 
 ## Phase 3: Polish
 
-- [ ] T008 Run the feature and regression regexes through the test pool (quickstart.md); report the planted line
+- [ ] T008 Run the feature and regression regexes through the test pool (quickstart.md)
 
 ## Dependencies
 

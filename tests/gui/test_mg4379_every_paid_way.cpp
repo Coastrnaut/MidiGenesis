@@ -99,6 +99,9 @@ QString reviseRegion(StudioWindow& s) {
     call.content = ai::SongContent::noSong();  // MG-4338
     auto* connection = findStudioAiConnection(s.w.get());
     if (!connection) return "no connection";
+    const auto connected = connection->peek(qt::ProviderEntryPoint::StudioComposeClaude);  // MG-4844: the model it is made for
+    call.providerProfile = connected.profileId.toStdString();
+    call.model = connected.model.toStdString();
     const auto r = connection->contextReply(call);
     if (!r.ok()) return QString::fromStdString(r.error().message);
     return r.value().failure ? QString::fromStdString(r.value().failure->message) : QString();

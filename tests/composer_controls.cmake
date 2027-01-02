@@ -15,6 +15,13 @@ target_link_libraries(variant_distinct_check PRIVATE mg_core)
 mg_apply_flags(variant_distinct_check)
 add_test(NAME core.variant_distinct COMMAND mg_core_tests variant_distinct_check "${CMAKE_BINARY_DIR}/evidence/variant_distinct")
 set_tests_properties(core.variant_distinct PROPERTIES PASS_REGULAR_EXPRESSION "variant_distinct_check: OK" TIMEOUT 300)
+# MG-1458 (CAP-0137 AC-1): a near-identical pair of variants names what bound it (lock, plan field, range), 14 planted cases
+# and one real job of stored variants; nothing stored.
+mg_test_program(mg_core_tests variant_binding_check core_standalone/variant_binding_check.cpp)
+target_link_libraries(variant_binding_check PRIVATE mg_core)
+mg_apply_flags(variant_binding_check)
+add_test(NAME core.variant.binding_constraint_named COMMAND mg_core_tests variant_binding_check)
+set_tests_properties(core.variant.binding_constraint_named PROPERTIES PASS_REGULAR_EXPRESSION "variant_binding_check: OK" TIMEOUT 300)
 
 # MG-458: run policy (permission statements, main refusal, milestones before the run, future-only changes, staging).
 mg_test_program(mg_core_tests run_policy_check core_standalone/run_policy_check.cpp)

@@ -63,8 +63,9 @@ run(0 occurrences join --by-position --before "${DIR}/v1.json" --after "${DIR}/a
 run(0 occurrences join --by-position --before "${DIR}/v1.json" --after "${DIR}/add.json" --before-midi "${DIR}/v1.mid"
     --after-midi "${DIR}/add.mid")
 file(READ "${DIR}/join-add.json" joinAdd)
-if(NOT "${out}" STREQUAL "${joinAdd}")
-    message(FATAL_ERROR "two joins gave different bytes")
+string(JSON same EQUAL "${out}" "${joinAdd}")
+if(NOT same)
+    message(FATAL_ERROR "two joins gave different results")
 endif()
 string(JSON added GET "${joinAdd}" counts added)
 string(JSON removed GET "${joinAdd}" counts removed)

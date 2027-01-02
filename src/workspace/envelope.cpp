@@ -6,6 +6,7 @@
 #include <set>
 #include <stdexcept>
 
+#include "midigenesis/core/reference_licence.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/workspace/blob_store.h"
@@ -248,7 +249,7 @@ RevisionToken tokenFor(const RevisionEnvelope& e, std::uint64_t sequence) { retu
 
 Result<RevisionEnvelope> applyManualEdit(const RevisionEnvelope& base, Composition edited, std::string reason) {
     if (auto v = orch::lockViolations(base.score, edited); !v.empty())
-        return failR<RevisionEnvelope>("ws.envelope.locked", "the edit changes locked material: " + v.front());
+        return failR<RevisionEnvelope>("ws.envelope.locked", "the edit changes locked material: " + orch::lockKeyInWords(base.score, edited, v.front()));
     if (auto st = orch::checkHeardAsBefore(base.score, edited); !st.ok()) return failR<RevisionEnvelope>("ws.envelope.locked", st.error().message);  // MG-3561
     // MG-4053: the same plan rule as an edit in the studio (the same music stays attached; changed music detaches the plan
     // and removes the score's plan text; a detached version keeps its first reason and loses any text left).
@@ -258,6 +259,7 @@ Result<RevisionEnvelope> applyManualEdit(const RevisionEnvelope& base, Compositi
 Result<RevisionEnvelope> attachPlan(const RevisionEnvelope& base, const mgl::Project& compiled) {
     RevisionEnvelope e = base;
     e.score = compiled.score;
+    keepSongRights(e.score, base.score);  // MG-4351: here, so that no way of applying a plan can forget it
     e.locks = orch::lockSummaryOf(e.score);
     e.plan = compiled.plan;
     e.planState = PlanState::Attached;

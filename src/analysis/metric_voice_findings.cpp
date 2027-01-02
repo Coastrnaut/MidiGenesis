@@ -59,6 +59,48 @@ std::vector<int> tracksSounding(const Composition& c, Tick t, int pitch) {
     return !((mp > 0) == (mq > 0) && ia == ib && (ia == 0 || ia == 7));
 }
 
+// MG-5031: what each pitched track sounds at every pitched onset (the onsets of sonorityStream).
+struct TrackLine {
+    int track;
+    std::vector<std::vector<int>> sounding;
+};
+
+struct PartPair {
+    int lowTrack, highTrack;
+    std::size_t lowBefore, highBefore, lowAfter, highAfter;  // ranks in the two sonorities
+    int interval;                                            // 0 or 7
+};
+
+// MG-5031: the pairs of parts that move in parallel octaves or fifths from onset s - 1 to s while a third part has crossed
+// one of them, so that the formula's pairing by rank compares other notes. Both parts sound one pitch at both onsets, no
+// other part sounds that pitch, and the two don't cross each other.
+std::vector<PartPair> parallelByPart(const std::vector<TrackLine>& lines, std::size_t s, const std::vector<int>& x, const std::vector<int>& y) {
+    const auto alone = [&](std::size_t at, int pitch) {
+        std::size_t n = 0;
+        for (const auto& l : lines) n += std::count(l.sounding[at].begin(), l.sounding[at].end(), pitch) > 0 ? 1 : 0;
+        return n == 1;
+    };
+    const auto rank = [](const std::vector<int>& p, int pitch) {
+        return static_cast<std::size_t>(std::find(p.begin(), p.end(), pitch) - p.begin());
+    };
+    std::vector<const TrackLine*> single;
+    for (const auto& l : lines)
+        if (l.sounding[s - 1].size() == 1 && l.sounding[s].size() == 1 && alone(s - 1, l.sounding[s - 1].front()) && alone(s, l.sounding[s].front()))
+            single.push_back(&l);
+    std::vector<PartPair> out;
+    for (const auto* lo : single)
+        for (const auto* hi : single) {
+            const int l0 = lo->sounding[s - 1].front(), h0 = hi->sounding[s - 1].front();
+            const int l1 = lo->sounding[s].front(), h1 = hi->sounding[s].front();
+            if (l0 >= h0 || l1 >= h1 || l0 == l1 || h0 == h1 || (l1 > l0) != (h1 > h0)) continue;
+            const int interval = (h0 - l0) % 12;
+            if (interval != (h1 - l1) % 12 || (interval != 0 && interval != 7)) continue;
+            const PartPair p{lo->track, hi->track, rank(x, l0), rank(x, h0), rank(y, l1), rank(y, h1), interval};
+            if (p.lowBefore != p.lowAfter || p.highBefore != p.highAfter) out.push_back(p);  // else the formula pairs them itself
+        }
+    return out;
+}
+
 void locate(const Composition& c, MetricFinding& f) {
     const auto bp = c.timeMap.tickToBar(f.tick);
     const Tick perBeat = c.timeMap.ticksPerBeat(bp.bar);
@@ -91,6 +133,12 @@ MetricReport checkVoiceLeadingMetric(const Composition& c) {
     // voice.parallel_perfect_rate: transitions between differing consecutive sonorities of equal size n >= 2.
     {
         std::size_t pairs = 0;
+        std::vector<TrackLine> lines;  // MG-5031
+        {
+            const auto onsets = pitchedOnsets(c);
+            for (std::size_t i = 0; i < c.tracks.size(); ++i)
+                if (isPitched(c.tracks[i])) lines.push_back({static_cast<int>(i), soundingAt(onsets, pitchedNotes(c.tracks[i]))});
+        }
         for (std::size_t s = 1; s < son.size(); ++s) {
             const auto& x = son[s - 1].pitches;
             const auto& y = son[s].pitches;
@@ -127,6 +175,23 @@ MetricReport checkVoiceLeadingMetric(const Composition& c) {
                     f.witness = Json(std::move(w));
                     add(std::move(f));
                 }
+            // MG-5031: a finding the formula does not count; "by_part" says so, and no value or observation changes.
+            for (const auto& p : parallelByPart(lines, s, x, y)) {
+                MetricFinding f;
+                f.ruleId = p.interval == 7 ? "metric.voice.parallel_fifths" : "metric.voice.parallel_octaves_unisons";
+                f.metric = "voice.parallel_perfect_rate";
+                f.tick = son[s].tick;
+                f.voices = {"r" + std::to_string(p.highAfter), "r" + std::to_string(p.lowAfter)};
+                f.tracks = {std::min(p.lowTrack, p.highTrack), std::max(p.lowTrack, p.highTrack)};
+                JsonObject w;
+                w["from"] = Json(JsonObject{{"pitches", intArray(x)}, {"tick", Json(son[s - 1].tick)}});
+                w["to"] = Json(JsonObject{{"pitches", intArray(y)}, {"tick", Json(son[s].tick)}});
+                w["ranks"] = intArray({static_cast<int>(p.highAfter), static_cast<int>(p.lowAfter)});
+                w["ranks_before"] = intArray({static_cast<int>(p.highBefore), static_cast<int>(p.lowBefore)});
+                w["by_part"] = Json(true);
+                f.witness = Json(std::move(w));
+                add(std::move(f));
+            }
         }
         r.observations["voice.parallel_perfect_rate"] = pairs;
     }

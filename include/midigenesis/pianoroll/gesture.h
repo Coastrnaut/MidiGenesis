@@ -36,6 +36,7 @@ struct GestureResult {
     std::string code;     // Kind::Refused: pianoroll.no_edit_scope | track_locked | ghost_not_editable | note_locked | empty_selection
     std::string message;  // human-readable reason (also for the status line)
     std::vector<PickEntry> picks;  // Kind::Ambiguous
+    bool chose = false;  // MG-4079: the person selected something, also when that was selected already (Kind::None)
 };
 
 // MG-420 draw tool.

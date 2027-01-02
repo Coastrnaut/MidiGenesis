@@ -1,0 +1,16 @@
+Planted fault of MG-5423 (AC-4): the studio asks but doesn't hand the yes to the runner, which then refuses. Kept as a patch; not applied, not built, not run (needs the owner's yes).
+It must turn test_factory_panel red: the rerun after a yes returns false, with the runner's message.
+
+diff --git a/src/gui/factory_run_page.cpp b/src/gui/factory_run_page.cpp
+index e15291ed31..9611f4a734 100644
+--- a/src/gui/factory_run_page.cpp
++++ b/src/gui/factory_run_page.cpp
+@@ -498,7 +498,7 @@ bool FactoryRunPage::rerunSelected() {
+         const bool yes = rerunAsk_ ? rerunAsk_(cell) : makeRerunQuestion(this, cell, true)->exec() == QMessageBox::Yes;
+         if (!yes) return refuse("factory.rerun_cancelled", "the cell keeps its stored answer; nothing was sent");
+     }
+-    return launch(cell, stored, uncertain || limit);  // MG-4409, MG-5423: only a yes to one of these questions; when the folder has gone on since, the runner refuses
++    return launch(cell, stored, uncertain);  // MG-4409, MG-5423: only a yes to one of these questions; when the folder has gone on since, the runner refuses
+ }
+ 
+ bool FactoryRunPage::launch(std::optional<int> rerunCell, bool payAgain, bool acceptUncertain) {

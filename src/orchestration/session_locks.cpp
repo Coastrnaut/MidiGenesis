@@ -5,6 +5,7 @@
 #include <iterator>
 #include <vector>
 
+#include "midigenesis/core/reference_licence.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/orchestration/lock_check.h"
@@ -38,10 +39,11 @@ SongCompile compileOverSong(const mgl::Document& plan, mgl::CompileOptions optio
     options.base = nullptr;
     if (!mgl::compositionHasLocks(song)) {
         out.made = mgl::compile(plan, options);
+        if (out.made.ok()) keepSongRights(*out.made.composition, song);  // MG-4351; with locks the compiler does it (its base)
         return out;
     }
     if (!regionLocksOf(song).ok()) {
-        out.lockReason = "the region locks of this song cannot be read, so nobody can tell what is protected";
+        out.lockReason = kRegionLocksUnreadable;
         return out;
     }
     options.base = &song;

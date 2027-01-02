@@ -7,9 +7,11 @@
 #include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
+#include <functional>
 #include <map>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/orchestration/plan_editing.h"
@@ -297,6 +299,64 @@ MG_TEST_MAIN(plan_editing_check) {
         store.setReadOnly(false);
     }
 
+    // MG-5023: no text of a plan is stored with an access key (made up), whichever way it comes; the message names the field only.
+    {
+        const std::string key = "a slow songsk-ant-fake0123456789";
+        ws::MemoryWorkspaceStore s4;
+        auto svc = ws::WorkspaceService::create(s4, "keys", ids).take();
+        PlanEditor e4(svc, ids, StepClock{});
+        auto good = e4.save("", d, "", TaskActor::user()).take();
+        const std::size_t n = countEvents(s4);
+        const std::pair<const char*, std::function<void(PlanDraft&)>> fields[] = {
+            {"name", [&](PlanDraft& x) { x.name = key; }},
+            {"brief.prompt", [&](PlanDraft& x) { x.brief.prompt = key; }},
+            {"brief.genre", [&](PlanDraft& x) { x.brief.genre = key; }},
+            {"brief.mood", [&](PlanDraft& x) { x.brief.mood = key; }},
+            {"brief.key", [&](PlanDraft& x) { x.brief.key = key; }},
+            {"brief.tuning", [&](PlanDraft& x) { x.brief.tuning = key; }},
+            {"brief.instruments[0]", [&](PlanDraft& x) { x.brief.instruments = {key, key}; }},
+            {"brief.constraints[0]", [&](PlanDraft& x) { x.brief.constraints = {key}; }},
+            {"sections[1].label", [&](PlanDraft& x) { x.sections[1].label = key; }},
+            {"sections[1].from", [&](PlanDraft& x) { x.sections[1].from = key; }}};
+        for (const auto& [field, put] : fields) {
+            PlanDraft x = d;
+            put(x);
+            auto r = e4.save(good.id, x, good.headHash, TaskActor::user());
+            CHECK(!r.ok() && r.error().code == "orch.plan.invalid_text" && r.error().message.rfind(std::string(field) + ": ", 0) == 0);
+            CHECK(r.error().message.find("sk-ant") == std::string::npos);
+            for (const auto& p : validatePlanDraft(x)) CHECK(p.message.find("sk-ant") == std::string::npos);
+        }
+        CHECK(e4.createAlternative(good.id, key, TaskActor::user()).error().code == "orch.plan.invalid_text");
+        CHECK(countEvents(s4) == n);
+
+        // A plan that an earlier version stored with one: shown whole, not started, saved again without the key.
+        PlanDraft old = d;
+        old.brief.prompt = key;
+        const std::string bytes = planDraftToJson(old).dump();
+        const auto id = ids.next<ws::IdKind::Event>().take();
+        {
+            auto tx = s4.write().take();
+            CHECK(tx->writeBlobs().put(ws::BlobKind::Brief, bytes).ok());
+            Json p = Json::object();
+            p["schema"] = Json(kPlanEventSchema);
+            p["plan"] = Json(id.str());
+            p["hash"] = Json(planDraftHash(old));
+            p["parent"] = Json();
+            p["name"] = Json(old.name);
+            p["actor"] = Json("user");
+            CHECK(tx->appendEvent(ws::EventRecord{id, kPlanRevisionEvent, svc.info().id.str(), p.dump(), StepClock{}()}).ok());
+            CHECK(tx->commit().ok());
+        }
+        auto loaded = e4.load(id.str());
+        CHECK(loaded.ok() && loaded.value().draft == old);
+        SessionService runs(s4, ids, StepClock{});
+        const std::size_t before = countEvents(s4);
+        CHECK(e4.start(id.str(), planDraftHash(old), DurableSessionConfig{}, runs, TaskActor::user()).error().code == "orch.plan.invalid_text");
+        CHECK(countEvents(s4) == before);
+        old.brief.prompt = "a slow song";
+        CHECK(e4.save(id.str(), old, loaded.value().record.headHash, TaskActor::user()).ok());
+    }
+
     // Damaged revision: reported, never silently used.
     {
         ws::MemoryWorkspaceStore s2;
@@ -326,7 +386,7 @@ MG_TEST_MAIN(plan_editing_check) {
             const std::string subj = svc.info().id.str();
             for (int i = 0; i < 100001; ++i) {
                 std::optional<std::string> s = (i % 2 == 0) ? std::optional<std::string>(subj) : std::nullopt;
-                CHECK(tx->appendEvent(ws::EventRecord{ids.next<ws::IdKind::Event>().take(), "test.filler", s, "{}",
+                CHECK(tx->appendEvent(ws::EventRecord{ids.next<ws::IdKind::Event>().take(), "judge.pair.result", s, "{}",
                                                       ws::UtcTime{1800000000000 + i}})
                           .ok());
             }

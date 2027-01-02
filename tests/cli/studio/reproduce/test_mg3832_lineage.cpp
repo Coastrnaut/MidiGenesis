@@ -12,6 +12,7 @@
 #include <fstream>
 #include <sstream>
 
+#include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/workspace/lineage_check.h"
 #include "ws_cli.h"
@@ -39,6 +40,12 @@ Out ws(std::vector<std::string> args) {
     r.code = mg::wscli::run(args, o, e, in);
     r.out = o.str();
     return r;
+}
+
+// MG-4748: a build with uncommitted changes, or without a commit, cannot say that it wrote the record.
+bool committedBuild() {
+    const std::string& commit = mg::thisBuild().sourceCommit;
+    return mg::compareSourceCommit(commit, commit).state == "same";
 }
 
 QStringList unpacked() { return QDir::temp().entryList({QStringLiteral("mg-reproduce-*")}, QDir::Dirs); }
@@ -91,7 +98,7 @@ private slots:
         QVERIFY(lineage["archive"]["versions"].asInt() >= 1);
         QVERIFY(lineage["archive"]["added_since"].asInt() == 0);
         QVERIFY(lineage["builds"].size() == 1);
-        QCOMPARE(own.answer("replay"), std::string("valid"));
+        QCOMPARE(own.answer("replay"), std::string(committedBuild() ? "valid" : "limited"));
 
         // A version made after the archive is counted and changes nothing.
         const std::string head = own.result()["revision"].asString();
@@ -111,7 +118,7 @@ private slots:
         const Out changed = ws(older);
         QVERIFY2(changed.code == 0, changed.out.c_str());
         QCOMPARE(changed.answer("output"), std::string("identical"));
-        QCOMPARE(changed.result()["build_match"].asString(), std::string("same"));
+        QCOMPARE(changed.result()["build_match"].asString(), std::string(committedBuild() ? "same" : "unknown"));
         QCOMPARE(changed.answer("replay"), std::string("invalid"));
         const mg::Json broken = changed.result()["lineage"];
         QCOMPARE(broken["state"].asString(), std::string("changed"));

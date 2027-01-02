@@ -15,6 +15,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/role_schedule.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
 namespace mg::orch {
@@ -456,6 +457,20 @@ Error withKeptParts(Error e, const KeptParts& parts) {
 
 }  // namespace
 
+// MG-4768: the MG-1259 check on the scopes of the writing jobs; every route that runs role tasks side by side passes here.
+static Status refuseDeclaredOverlap(const std::vector<RoleJob>& jobs, const Composition& song) {
+    int lastBar = std::max(1, song.totalBars());
+    for (const auto& j : jobs)
+        if (!j.scope.wholeSong) lastBar = std::max(lastBar, j.scope.toBar);
+    RoleSchedule s;
+    for (const auto& j : jobs) {
+        if (j.kind != JobKind::Generation) continue;
+        const bool whole = j.scope.wholeSong;
+        s.entries.push_back({j.key, j.role, j.scope.tracks, whole ? 1 : j.scope.fromBar, whole ? lastBar : j.scope.toBar, static_cast<int>(s.entries.size()) + 1});
+    }
+    return validateRoleSchedule(s);
+}
+
 Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenerator& ids, const TaskGraph& plan, const ws::Snapshot& base,
                                      const std::vector<RoleJob>& jobs, SharedBudget& budget, const ParallelOptions& options) {
     using R = Result<BatchReport>;
@@ -472,6 +487,8 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
             if (!plan.independent(jobs[a].key, jobs[b].key))
                 return R::fail("orch.parallel.dependent", "plan tasks " + jobs[a].key + " and " + jobs[b].key +
                                                               " depend on each other and cannot run in one parallel batch");
+    if (!options.allowDeclaredOverlap)
+        if (auto apart = refuseDeclaredOverlap(jobs, base.envelope.score); !apart.ok()) return apart.error();
 
     if (options.roleShares) {  // MG-3523
         std::vector<std::string> order;

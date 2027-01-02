@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <iostream>
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
@@ -30,6 +31,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/compiler.h"
@@ -64,19 +66,13 @@
 #include "midigenesis/orchestration/fix_preview.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "option_table.h"
+#include "command_usage.h"
 
 using namespace mg;
 using mg::mgl::CliExit;
 
-namespace {
-
-constexpr std::size_t kMaxInputBytes = 16u * 1024u * 1024u;
-
-int code(CliExit e) { return static_cast<int>(e); }
-
-int usage(const std::string& why = {}) {
-    if (!why.empty()) std::cerr << "error: " << why << "\n";
-    std::cerr << "usage:\n"
+void writeMglUsage(std::ostream& os) {
+    os << "usage:\n"
                  "  midigenesis mgl validate PLAN [--lint] [--json] [--value-ranges] [--brief BRIEF.json]\n"
                  "      --value-ranges lists numbers of the plan that can be changed without changing a note\n"
                  "      validate and compile print 'flag:' lines for a song without notes and the like; no flag is no proof of a good song\n"
@@ -127,6 +123,17 @@ int usage(const std::string& why = {}) {
                  "      shows what an offered fix would change (lines, metre, locked music, notes) and writes nothing;\n"
                  "      N counts the problems as validate lists them (default: the first with a fix); 0 = safe to apply, 5 = not\n"
                  "  midigenesis mgl scaffold --template ID [--key KEY] [--out FILE]\n";
+}
+
+namespace {
+
+constexpr std::size_t kMaxInputBytes = 16u * 1024u * 1024u;
+
+int code(CliExit e) { return static_cast<int>(e); }
+
+int usage(const std::string& why = {}) {
+    if (!why.empty()) std::cerr << "error: " << why << "\n";
+    writeMglUsage(std::cerr);
     return code(CliExit::Usage);
 }
 
@@ -293,29 +300,9 @@ std::optional<mgl::Document> loadPlan(const std::string& path, int& exitCode, st
     auto text = readInput(path, exitCode);
     if (!text) return std::nullopt;
     if (textOut) *textOut = *text;
-    std::vector<mgl::Diagnostic> ds;
-    std::optional<mgl::Document> doc;
-    if (looksLikeJson(*text)) {
-        auto j = Json::parse(*text);
-        if (!j.ok()) {
-            mgl::Diagnostic d;
-            d.code = "mgl.schema.json_parse";
-            d.message = j.error().message;
-            ds.push_back(d);
-        } else {
-            auto m = mgl::migrateJson(j.value());
-            ds.insert(ds.end(), m.diagnostics.begin(), m.diagnostics.end());
-            if (m.ok()) {
-                auto l = mgl::fromJson(*m.json);
-                ds.insert(ds.end(), l.diagnostics.begin(), l.diagnostics.end());
-                doc = l.document;
-            }
-        }
-    } else {
-        auto r = mgl::parseText(*text);
-        ds = r.diagnostics;
-        doc = r.document;
-    }
+    mgl::PlanLoad loaded = mgl::loadPlanSource(*text);  // MG-4674: the one loading, with its limits
+    const std::vector<mgl::Diagnostic>& ds = loaded.diagnostics;
+    std::optional<mgl::Document>& doc = loaded.document;
     printDiagnostics(path, ds, textOut ? std::string_view(*text) : std::string_view());
     if (!doc) {
         CliExit e = mgl::cliExitCode(ds);
@@ -643,10 +630,11 @@ int cmdDiff(const Args& a) {
 int cmdFormat(const Args& a) {
     if (a.positional.size() != 1) return usage("format takes exactly one PLAN");
     if (a.has("check") && a.has("out")) return usage("--check and --out cannot be combined");
-    if (a.has("out") && isSameFile(pathFromUtf8(a.get("out")), pathFromUtf8(a.positional[0]))) {  // MG-1716
-        std::cerr << "error: --out is the input file '" << a.positional[0] << "'; format never overwrites the plan it reads\n";
-        return code(CliExit::Usage);
-    }
+    if (a.has("out"))  // MG-1716, MG-4870
+        if (const auto why = fileClash(a.get("out"), {a.positional[0]}, "--out is the input file '" + a.positional[0] + "'; format never overwrites the plan it reads"); !why.empty()) {
+            std::cerr << "error: " << why << "\n";
+            return code(CliExit::Usage);
+        }
     int ec = 0;
     if (!planSizeOk(a.positional[0], ec)) return ec;  // every form (print, --check, --out), before any write
     auto text = readInput(a.positional[0], ec);
@@ -775,6 +763,12 @@ int cmdCompile(const Args& a) {
     const Composition& c = *r.composition;
     if (base)
         if (int rc = refuseLocked(*base, c, orch::ControllerSource::PlanOnly); rc != 0) return rc;  // MG-3558: before the first file
+    if (base) {  // MG-4820: a plan has no place for fitted words; the base file keeps them unless --project writes over it
+        std::error_code ec2;
+        const bool over = a.has("project") && std::filesystem::equivalent(pathFromUtf8(a.get("project")), pathFromUtf8(a.get("base")), ec2);
+        const std::string lost = midi::droppedWordsText(midi::fittedWordsText(*base), over ? "" : "the base song");
+        if (!lost.empty()) std::cerr << "note: " << lost << "\n";
+    }
     if (base && o.cellSeedKeys == mgl::CellSeedKeys::Name) {  // MG-4160, MG-5373: a renamed part draws its engine notes again; say so first
         if (const auto parts = mgl::renamedParts(*base, *doc); !parts.empty()) {
             const std::string added = mgl::joinedNames(parts.added);
@@ -1143,10 +1137,9 @@ int cmdTransitions(const Args& a) {
         }
     }
     if (a.has("out")) {
-        const fs::path out = pathFromUtf8(a.get("out"));
         for (const auto& f : files)
-            if (isSameFile(out, f)) {
-                std::cerr << "error: --out is the input file '" << pathToUtf8(f) << "'; transitions never writes over a plan it reads\n";
+            if (const auto why = fileClash(a.get("out"), {pathToUtf8(f)}, "--out is the input file '" + pathToUtf8(f) + "'; transitions never writes over a plan it reads"); !why.empty()) {
+                std::cerr << "error: " << why << "\n";
                 return code(CliExit::Usage);
             }
     }
@@ -1521,8 +1514,12 @@ int cmdRegisters(const Args& a) {
         if (o.seeds.empty() || o.seeds.size() > mgl::kMaxRegisterSeeds) return usage("--seeds must be 1 to 3 comma-separated decimal integers");
     }
     const std::string& plan = a.positional[0];
-    if (a.has("out") && isSameFile(pathFromUtf8(plan), pathFromUtf8(a.get("out")))) {  // MG-4755: links count too
-        std::cerr << "error registers.same_path: --out must name a new file; the planner never overwrites the plan '" << plan << "'\n";
+    if (const auto same = a.has("out") ? compareFiles(pathFromUtf8(plan), pathFromUtf8(a.get("out"))) : SameFile::No; same != SameFile::No) {
+        // MG-4755, MG-4870: links and network paths count too, and "not known" is never taken for another file
+        std::cerr << "error registers.same_path: "
+                  << (same == SameFile::Yes ? "--out must name a new file; the planner never overwrites the plan '" + plan + "'"
+                                            : "cannot tell whether --out and the plan are one file: " + a.get("out") + "; choose another name for --out; nothing was written")
+                  << "\n";
         return code(CliExit::Validation);
     }
     int ec = 0;
@@ -1539,86 +1536,57 @@ int cmdRegisters(const Args& a) {
     return 0;
 }
 
+// MG-5008: every subcommand with the options that it reads. An option that it does not read is refused, so no line that asks
+// for a practice run or a check replaces a file.
+struct Verb {
+    const char* name;
+    std::set<std::string> valued, flags;
+    std::function<int(const Args&)> run;
+};
+const std::vector<Verb>& verbs() {
+    static const std::vector<Verb> all = {
+        {"validate", {"brief"}, {"json", "lint", "value-ranges"}, cmdValidate},
+        {"format", {"out"}, {"json", "check"}, cmdFormat},
+        {"diff", {}, {}, cmdDiff},
+        {"compile",
+         {"out", "seed", "project", "base", "source-map", "engine-mode", "drum-feel", "sound-rules", "one-note-riff", "seed-keys"},
+         {"follow-chords", "song-theme", "guard-pad-bass", "no-guard-pad-bass"},
+         cmdCompile},
+        {"inspect", {"base"}, {}, cmdInspect},
+        {"revision", {}, {}, cmdRevision},
+        {"patch", {"out-plan", "out-project"}, {"dry-run"}, cmdPatch},
+        {"decompile", {"out"}, {"json", "notes", "overlap-lanes"}, cmdDecompile},
+        {"import", {"out", "format", "project"}, {}, cmdImport},
+        {"schema", {"out"}, {}, [](const Args& a) { return cmdGenerated(a, "schema", mgl::mglSchemaText()); }},
+        {"examples", {"out"}, {}, [](const Args& a) { return cmdGenerated(a, "examples", mgl::modelReferenceLintClean()); }},  // MG-3809
+        {"coverage", {"out"}, {}, [](const Args& a) { return cmdGenerated(a, "coverage", mgl::coverageMatrix()); }},
+        {"grammar", {"out"}, {"json", "schema"}, cmdGrammar},
+        {"fuzz", {"seed", "iterations"}, {}, cmdFuzz},
+        {"registers", {"out", "seeds"}, {"json"}, cmdRegisters},
+        {"contrast", {"seed"}, {"json"}, cmdContrast},
+        {"effects", {"seed", "sound-rules"}, {"json"}, cmdEffects},
+        {"spec", {"plan", "prompt", "brief", "prompt-version"}, {"json"}, cmdSpec},
+        {"phrase-ends", {}, {"json"}, cmdPhraseEnds},
+        {"transitions", {"out"}, {"json"}, cmdTransitions},
+        {"fill", {"track", "before", "seed", "bars", "strategy", "out-plan", "out-project"}, {"dry-run"}, cmdFill},
+        {"fix-preview", {"problem", "bars", "base", "seed"}, {"json"}, cmdFixPreview},
+        {"scaffold", {"template", "key", "out"}, {}, cmdScaffold},
+    };
+    return all;
+}
+
 }  // namespace
 
 // Entry for `midigenesis mgl ...`; argv[1] is "mgl".
 int runMglCommand(int argc, char** argv) {
     if (argc < 3) return usage("missing subcommand");
     const std::string sub = argv[2];
-    if (sub == "grammar") {  // MG-724: own option set, so no other subcommand starts accepting --schema
-        Args g = parseArgs(argc, argv, 3, {"out"}, {"json", "schema"});
-        if (!g.error.empty()) return usage(g.error);
-        return cmdGrammar(g);
+    for (const auto& v : verbs()) {
+        if (sub != v.name) continue;
+        const Args a = parseArgs(argc, argv, 3, v.valued, v.flags);
+        if (a.error.empty()) return v.run(a);
+        const bool unknown = a.error.rfind("unknown option", 0) == 0;
+        return usage(unknown ? a.error + " for mgl " + sub + "; nothing was written" : a.error);
     }
-    if (sub == "decompile") {  // MG-1398: own option set (--notes)
-        Args d = parseArgs(argc, argv, 3, {"out"}, {"json", "notes", "overlap-lanes"});
-        if (!d.error.empty()) return usage(d.error);
-        return cmdDecompile(d);
-    }
-    if (sub == "import") {  // MG-1600: own option set
-        Args i = parseArgs(argc, argv, 3, {"out", "format", "project"}, {});
-        if (!i.error.empty()) return usage(i.error);
-        return cmdImport(i);
-    }
-    if (sub == "contrast") {  // MG-3756
-        Args k = parseArgs(argc, argv, 3, {"seed"}, {"json"});
-        if (!k.error.empty()) return usage(k.error);
-        return cmdContrast(k);
-    }
-    if (sub == "spec") {  // MG-3790
-        Args s = parseArgs(argc, argv, 3, {"plan", "prompt", "brief", "prompt-version"}, {"json"});
-        if (!s.error.empty()) return usage(s.error);
-        return cmdSpec(s);
-    }
-    if (sub == "effects") {  // MG-3833
-        Args e = parseArgs(argc, argv, 3, {"seed", "sound-rules"}, {"json"});
-        if (!e.error.empty()) return usage(e.error);
-        return cmdEffects(e);
-    }
-    if (sub == "transitions") {  // MG-1973
-        Args p = parseArgs(argc, argv, 3, {"out"}, {"json"});
-        if (!p.error.empty()) return usage(p.error);
-        return cmdTransitions(p);
-    }
-    if (sub == "phrase-ends") {  // MG-1966
-        Args p = parseArgs(argc, argv, 3, {}, {"json"});
-        if (!p.error.empty()) return usage(p.error);
-        return cmdPhraseEnds(p);
-    }
-    if (sub == "fill") {  // MG-3758
-        Args f = parseArgs(argc, argv, 3, {"track", "before", "seed", "bars", "strategy", "out-plan", "out-project"}, {"dry-run"});
-        if (!f.error.empty()) return usage(f.error);
-        return cmdFill(f);
-    }
-    if (sub == "fix-preview") {  // MG-2708
-        Args p = parseArgs(argc, argv, 3, {"problem", "bars", "base", "seed"}, {"json"});
-        if (!p.error.empty()) return usage(p.error);
-        return cmdFixPreview(p);
-    }
-    if (sub == "diff") {  // MG-2341
-        Args d = parseArgs(argc, argv, 3, {}, {});
-        if (!d.error.empty()) return usage(d.error);
-        return cmdDiff(d);
-    }
-    if (sub == "scaffold") {  // MG-3761
-        Args t = parseArgs(argc, argv, 3, {"template", "key", "out"}, {});
-        if (!t.error.empty()) return usage(t.error);
-        return cmdScaffold(t);
-    }
-    const std::set<std::string> valued = {"out", "brief", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode", "drum-feel", "sound-rules", "one-note-riff", "seed-keys"};
-    const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords", "song-theme", "guard-pad-bass", "no-guard-pad-bass"};
-    Args a = parseArgs(argc, argv, 3, valued, boolean);
-    if (!a.error.empty()) return usage(a.error);
-    if (sub == "validate") return cmdValidate(a);
-    if (sub == "format") return cmdFormat(a);
-    if (sub == "compile") return cmdCompile(a);
-    if (sub == "inspect") return cmdInspect(a);
-    if (sub == "revision") return cmdRevision(a);
-    if (sub == "patch") return cmdPatch(a);
-    if (sub == "schema") return cmdGenerated(a, "schema", mgl::mglSchemaText());
-    if (sub == "examples") return cmdGenerated(a, "examples", mgl::modelReferenceLintClean());  // MG-3809
-    if (sub == "coverage") return cmdGenerated(a, "coverage", mgl::coverageMatrix());
-    if (sub == "fuzz") return cmdFuzz(a);
-    if (sub == "registers") return cmdRegisters(a);
     return usage("unknown subcommand '" + sub + "'");
 }

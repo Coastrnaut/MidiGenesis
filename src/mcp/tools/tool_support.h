@@ -20,6 +20,7 @@
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
+#include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/directives.h"
 
 namespace mg::mcp::support {
@@ -247,10 +248,12 @@ inline Result<Target> resolveTarget(const Json& args, ToolContext& ctx) {
 
 // MG-3551 (MG-1518): what the person should hear about the sound, such as that VOICING now shapes the chords. `heard` is in the
 // answer only when there is something to say.
-inline void addHeard(Json& answer, const std::vector<mgl::Diagnostic>& found) {
+// `lost` comes first when it is not empty (MG-4820: the words that a compile dropped).
+inline void addHeard(Json& answer, const std::vector<mgl::Diagnostic>& found, const std::string& lost = {}) {
     JsonArray heard;
+    if (!lost.empty()) heard.emplace_back(lost);
     for (const auto& d : found)
-        if (heard.size() < 20 && (d.code == mgl::kVoicingHeardCode || d.code == "mgl.tx.voicing_region")) heard.emplace_back(d.message);
+        if (heard.size() < 20 && (d.code == mgl::kVoicingHeardCode || d.code == "mgl.tx.voicing_region" || d.code == mgl::kTuningKeptCode)) heard.emplace_back(d.message);
     if (!heard.empty()) answer["heard"] = Json(std::move(heard));
 }
 inline Json heardSchema() {

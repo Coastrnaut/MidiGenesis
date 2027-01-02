@@ -17,6 +17,7 @@
 #include <deque>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <optional>
 #include <set>
@@ -76,6 +77,7 @@ void put32(std::vector<std::uint8_t>& o, std::uint32_t v) {
     o.push_back(static_cast<std::uint8_t>(v >> 8)); o.push_back(static_cast<std::uint8_t>(v));
 }
 void put16(std::vector<std::uint8_t>& o, std::uint16_t v) { o.push_back(static_cast<std::uint8_t>(v >> 8)); o.push_back(static_cast<std::uint8_t>(v)); }
+constexpr Tick kLongestDelta = 0x0FFFFFFF;  // what the format can say between two events
 int dataBytesFor(std::uint8_t status) {
     int k = status & 0xF0;
     return (k == 0xC0 || k == 0xD0) ? 1 : 2;
@@ -93,11 +95,14 @@ Status readTrack(const std::vector<std::uint8_t>& b, const ReadLimits& lim, std:
                  bool rescue = false) {
     Tick tick = 0;
     std::uint8_t running = 0;
+    bool longGapStep = false;  // MG-4869: the last event is a step of a long gap, as writeSmf writes it
     while (pos < end) {
         const std::size_t eventStart = pos;
         t.next = eventStart;
         auto d = readVlq(b, pos, end);
         if (!d) return d.error();
+        if (longGapStep && d.value() > 0) t.track.events.pop_back();  // only a help to write the gap, no event of the song
+        longGapStep = false;
         tick += d.value();
         if (tick > lim.maxTick) return Status::fail("midi.tick_overflow", atOffset(overLimit("absolute tick exceeds limit", tick, lim.maxTick, "ticks"), eventStart));
         if (pos >= end) return Status::fail("midi.truncated", atOffset("event missing after delta time", end));
@@ -121,6 +126,7 @@ Status readTrack(const std::vector<std::uint8_t>& b, const ReadLimits& lim, std:
             running = 0;  // meta/sysex cancel running status
             t.track.events.push_back(std::move(e));
             if (t.track.events.back().metaType == 0x2F) { t.sawEnd = true; break; }
+            longGapStep = d.value() == kLongestDelta && t.track.events.back().metaType == 0x01 && t.track.events.back().data.empty();
             continue;
         }
         if (s == 0xF0 || s == 0xF7) {
@@ -365,6 +371,14 @@ std::vector<std::uint8_t> writeSmf(const SmfFile& f) {
             return eventOrderRank(x, f.bankSelectFirst) < eventOrderRank(y, f.bankSelectFirst);
         });
         std::vector<std::uint8_t> body;
+        // MG-4869: a longer gap is written in steps, each closed by an empty text event; readTrack takes them out again.
+        const auto writeGap = [&body](Tick gap) {
+            for (; gap > kLongestDelta; gap -= kLongestDelta) {
+                writeVlq(body, static_cast<std::uint32_t>(kLongestDelta));
+                body.insert(body.end(), {0xFF, 0x01, 0x00});
+            }
+            writeVlq(body, static_cast<std::uint32_t>(gap));
+        };
         Tick last = 0;
         bool wroteEot = false;
         Tick maxTick = 0;
@@ -372,7 +386,7 @@ std::vector<std::uint8_t> writeSmf(const SmfFile& f) {
         for (std::size_t i : idx) {
             const auto& e = tr.events[i];
             if (e.isMeta() && e.metaType == 0x2F) continue;  // re-emitted at the end
-            writeVlq(body, static_cast<std::uint32_t>(e.tick - last));
+            writeGap(e.tick - last);
             last = e.tick;
             body.push_back(e.status);
             if (e.isMeta()) {
@@ -384,7 +398,7 @@ std::vector<std::uint8_t> writeSmf(const SmfFile& f) {
             body.insert(body.end(), e.data.begin(), e.data.end());
         }
         if (!wroteEot) {
-            writeVlq(body, static_cast<std::uint32_t>(std::max<Tick>(0, maxTick - last)));
+            writeGap(std::max<Tick>(0, maxTick - last));
             body.insert(body.end(), {0xFF, 0x2F, 0x00});
         }
         out.insert(out.end(), {'M', 'T', 'r', 'k'});
@@ -815,9 +829,60 @@ TrackRole inferRole(int channel, int program) {
     if (program < 96) return TrackRole::Pad;
     return TrackRole::Other;
 }
+
+// MG-4724 (program_v2 only): every program change of the file per (port, channel byte), channel 10 left out, in merged
+// order (tick, then file track, then event). The port of a file track is its first port meta event with one data byte,
+// else 0 (MG-3591); a set-up track without one sets nothing for tracks on port 1.
+struct SharedProgram {
+    Tick tick;
+    std::size_t track;
+    std::size_t event;
+    int program;
+};
+using SharedPrograms = std::map<std::pair<int, int>, std::vector<SharedProgram>>;
+int filePort(const RawTrack& t) {
+    for (const auto& e : t.events)
+        if (e.isMeta() && e.metaType == 0x21 && e.data.size() == 1) return e.data[0];
+    return 0;
+}
+SharedPrograms sharedPrograms(const SmfFile& smf) {
+    SharedPrograms out;
+    for (std::size_t ti = 0; ti < smf.tracks.size(); ++ti) {
+        const int port = filePort(smf.tracks[ti]);
+        const auto& events = smf.tracks[ti].events;
+        for (std::size_t ei = 0; ei < events.size(); ++ei) {
+            const auto& e = events[ei];
+            if (e.isMeta() || e.isSysEx() || e.kind() != 0xC0 || e.data.empty() || e.channel() == kPercussionChannel) continue;
+            out[{port, e.channel()}].push_back({e.tick, ti, ei, e.data[0]});
+        }
+    }
+    for (auto& [key, list] : out)
+        std::sort(list.begin(), list.end(), [](const SharedProgram& a, const SharedProgram& b) {
+            return std::tie(a.tick, a.track, a.event) < std::tie(b.tick, b.track, b.event);
+        });
+    return out;
+}
+// The last program change on (port, channel) at or before `tick` in merged order, so the later one wins at equal ticks.
+std::optional<int> sharedProgramAt(const SharedPrograms& all, int port, int channel, Tick tick) {
+    const auto it = all.find({port, channel});
+    if (it == all.end()) return std::nullopt;
+    const auto& list = it->second;
+    const auto after = std::upper_bound(list.begin(), list.end(), tick, [](Tick t, const SharedProgram& p) { return t < p.tick; });
+    if (after == list.begin()) return std::nullopt;
+    return std::prev(after)->program;
+}
 }  // namespace
 
-std::string roleReadingName(RoleReading r) { return r == RoleReading::NamesV2 ? "names_v2" : "program_v1"; }
+std::string roleReadingName(RoleReading r) {
+    if (r == RoleReading::ProgramV2) return "program_v2";
+    return r == RoleReading::NamesV2 ? "names_v2" : "program_v1";
+}
+
+std::optional<RoleReading> parseRoleReading(const std::string& name) {
+    if (name == "program_v1") return RoleReading::ProgramV1;
+    if (name == "program_v2") return RoleReading::ProgramV2;
+    return std::nullopt;
+}
 
 std::optional<TrackRole> roleNamedByTrackName(const std::string& name) {
     std::size_t b = 0, e = name.size();
@@ -1042,12 +1107,36 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             c.sections.push_back(std::move(s));
         }
     }
+    // MG-4724: the whole file's program changes, gathered only under program_v2 (names_v2 keeps its program_v1 fallback and
+    // reads no programs from other tracks; spec Clarifications).
+    const bool programV2 = options.roleReading == RoleReading::ProgramV2;
+    const SharedPrograms shared = programV2 ? sharedPrograms(smf) : SharedPrograms{};
+    // MG-4868: the last program at tick 0 for each port and channel, over all file tracks; the songs of a format 2 file share none.
+    std::map<std::pair<int, int>, int> openingPrograms;
+    std::set<std::pair<int, int>> laterPrograms;  // with a program after tick 0, in any file track
+    std::set<std::pair<int, int>> playedChannels;
+    if (options.keepFileSounds) {
+        rep.sounds.emplace();
+        for (const auto& track : smf.tracks) {
+            const auto portMeta = std::find_if(track.events.begin(), track.events.end(),
+                                               [](const RawEvent& e) { return e.isMeta() && e.metaType == 0x21 && e.data.size() == 1; });
+            const int filePort = portMeta == track.events.end() ? 0 : portMeta->data[0];
+            for (const auto& e : track.events) {
+                if (e.isMeta() || e.isSysEx() || e.kind() != 0xC0) continue;
+                rep.sounds->named = true;
+                if (e.tick == 0 && smf.format != 2) openingPrograms[{filePort, e.channel()}] = e.data[0];
+                else if (smf.format != 2) laterPrograms.insert({filePort, e.channel()});
+            }
+        }
+    }
     // Pass 2: channel events per (source track, channel) -> canonical tracks.
     for (std::size_t ti = 0; ti < smf.tracks.size(); ++ti) {
+        std::map<int, std::vector<std::pair<Tick, int>>> ownPrograms;  // MG-4724 (program_v2): channel -> (tick, program) in event order
         const std::size_t tracksBefore = c.tracks.size();  // MG-3581: whether this file track gave a score track
         std::string name;
         std::map<int, Track> byChannel;
         std::set<int> hasProgram;  // channels that have had a program change
+        std::set<int> opensWithProgram;  // MG-4868: channels whose first program change stands at tick 0
         std::map<std::pair<int, int>, std::deque<std::pair<Tick, int>>> open;  // (ch,pitch) -> (start,vel)
         Tick lastTick = 0;
         int port = -1;  // MG-3591: the first MIDI port meta (FF 21) of this file track; none means port 0
@@ -1108,8 +1197,12 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             } else if (kind == 0xC0) {
                 // F3-05: the first tick-0 program is the track program even after tick-0 controls (bank select).
                 const bool firstProgram = hasProgram.insert(ch).second;
-                if (e.tick == 0 && firstProgram) tr.program = e.data[0];
-                else tr.controls.push_back({e.tick, ControlType::ProgramChange, e.data[0], 0});
+                if (programV2) ownPrograms[ch].emplace_back(e.tick, e.data[0]);
+                // MG-4868: with the file's sounds kept, the last tick-0 program of the channel counts, as for a set-up track.
+                if (e.tick == 0 && (firstProgram || (options.keepFileSounds && opensWithProgram.count(ch) > 0))) {
+                    tr.program = e.data[0];
+                    opensWithProgram.insert(ch);
+                } else tr.controls.push_back({e.tick, ControlType::ProgramChange, e.data[0], 0});
             } else if (kind == 0xB0) {
                 tr.controls.push_back({e.tick, ControlType::ControlChange, e.data[0], e.data[1]});
             } else if (kind == 0xE0) {
@@ -1139,7 +1232,31 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             tr.id = c.allocateId();
             for (auto& n : tr.notes) n.id = c.allocateId();
             const bool changesProgram = std::any_of(tr.controls.begin(), tr.controls.end(), [](const ControlEvent& ce) { return ce.type == ControlType::ProgramChange; });
-            if (!changesProgram && hasProgram.count(ch) == 0) rep.tracksWithoutProgram.push_back(tr.id);
+            // MG-4724 (program_v2): a part with notes, not on channel 10, takes the program in force at its first note: the
+            // last change on its channel in its own file track at or before that tick, else the last one on its (port,
+            // channel) in any file track in merged order. The change events stay controls at their ticks.
+            bool tookProgram = false;
+            if (programV2 && !tr.notes.empty() && ch != kPercussionChannel) {
+                Tick firstNote = tr.notes.front().start;
+                for (const Note& n : tr.notes) firstNote = std::min(firstNote, n.start);
+                std::optional<int> took;
+                for (const auto& [tick, program] : ownPrograms[ch])
+                    if (tick <= firstNote) took = program;
+                if (!took) took = sharedProgramAt(shared, filePort(smf.tracks[ti]), ch, firstNote);
+                if (took) {
+                    tr.program = *took;
+                    tookProgram = true;
+                }
+            }
+            if (!tookProgram && !changesProgram && hasProgram.count(ch) == 0) rep.tracksWithoutProgram.push_back(tr.id);
+            if (rep.sounds) {
+                playedChannels.insert({std::max(port, 0), ch});
+                if (!tookProgram && opensWithProgram.count(ch) == 0) {  // what program_v2 found stays (MG-4724)
+                    const auto opening = openingPrograms.find({std::max(port, 0), ch});
+                    if (opening != openingPrograms.end() && (changesProgram || !tr.notes.empty())) rep.sounds->parts.push_back({tr.id, opening->second});
+                    else if (changesProgram || (!tr.notes.empty() && laterPrograms.count({std::max(port, 0), ch}) > 0)) rep.sounds->parts.push_back({tr.id, -1});
+                }
+            }
             if (const auto marked = markedRole(smf.tracks[ti], ch)) {
                 tr.role = *marked;  // MG-4177: a mark wins over the name, without a remark
             } else {
@@ -1153,6 +1270,8 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
                     rep.namedRoles.push_back(tr.id);
                 } else {
                     tr.role = inferRole(ch, tr.program);
+                    // MG-4724 (program_v2): a part without notes (a set-up part) is no bass by its program; a mark still wins
+                    if (programV2 && tr.notes.empty() && tr.role == TrackRole::Bass) tr.role = TrackRole::Other;
                     if (saysDrums) rep.drumNamesOffChannel10.push_back(tr.id);
                 }
             }
@@ -1221,6 +1340,13 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             c.tracks.push_back(std::move(lane));
         }
     }
+    std::string unplayed;  // MG-4868: channels that get a program at tick 0 and have no part
+    for (const auto& [place, program] : openingPrograms)
+        if (playedChannels.count(place) == 0)
+            unplayed += (unplayed.empty() ? "" : ", ") + (place.first > 0 ? "port " + std::to_string(place.first + 1) + ": " : std::string()) +
+                        std::to_string(place.second + 1);
+    if (!unplayed.empty())
+        rep.warnings.push_back({kProgramUnused, "the file sets instruments on channels that no part plays: " + unplayed + "; they are not kept", -1, 0, {}});
     readChordMarks(smf, c, rep);
     readDeclarationMarks(smf, c, rep);  // MG-2421
     readPlanMarks(smf, c, rep);  // MG-2723
@@ -1312,7 +1438,8 @@ Status writeFileAtomic(const std::string& path, const std::vector<std::uint8_t>&
     if (code == "io.open") return Status::fail("io.open", "cannot write temporary file for '" + path + "'");
     if (code == "io.write") return Status::fail("io.write", "write failed for '" + path + "'");
     if (code == "io.folder_flush") return st;  // MG-1282: the new file is in place, so this is no failed replace
-    return Status::fail("io.rename", "atomic rename failed for '" + path + "'");
+    const bool held = st.error().message.ends_with(platform::kHeldText);  // MG-4859
+    return Status::fail("io.rename", "atomic rename failed for '" + path + "'" + (held ? ": " + std::string(platform::kHeldText) : std::string()));
 }
 
 }  // namespace mg::midi

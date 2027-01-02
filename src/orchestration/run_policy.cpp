@@ -320,15 +320,14 @@ Result<PolicyChange> RunPolicyService::apply(const ws::SessionId& session, const
         finalStatements = permissionStatements(effective, b.value().name, b.value().kind);
     }
 
-    const ws::SessionMode previousMode = v.record.mode;
-    if (previousMode != effective.mode)
-        if (auto s = sessions_->setMode(session, effective.mode, actor); !s.ok()) return s.error();
+    // MG-4854: mode, milestones and policy are one decision of the person: one transaction, so a failure leaves all three as they were.
+    auto tx = song_->store().write();
+    if (!tx.ok()) return tx.error();
+    if (v.record.mode != effective.mode)
+        if (auto s = sessions_->setModeIn(*tx.value(), session, effective.mode, actor); !s.ok()) return s.error();
     if (defineMs) {
         CollaborativeMode cm(*song_, *sessions_, *ids_, clock_);
-        if (auto s = cm.defineMilestones(session, effective.milestones, actor); !s.ok()) {
-            if (previousMode != effective.mode) (void)sessions_->setMode(session, previousMode, actor);
-            return s.error();
-        }
+        if (auto s = cm.defineMilestonesIn(*tx.value(), session, effective.milestones, actor); !s.ok()) return s.error();
     }
 
     PolicyVersion next;
@@ -344,17 +343,12 @@ Result<PolicyChange> RunPolicyService::apply(const ws::SessionId& session, const
             ++change.futureTasks;
         }
     }
-    {
-        auto tx = song_->store().write();
-        if (!tx.ok()) return tx.error();
-        auto eid = ids_->next<ws::IdKind::Event>();
-        if (!eid.ok()) return eid.error();
-        next.at = now();
-        if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kRunPolicyEvent, session.str(), policyJson(next).dump(), next.at});
-            !s.ok())
-            return s.error();
-        if (auto s = tx.value()->commit(); !s.ok()) return s.error();
-    }
+    auto eid = ids_->next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    next.at = now();
+    if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kRunPolicyEvent, session.str(), policyJson(next).dump(), next.at}); !s.ok())
+        return s.error();
+    if (auto s = commitDecision(std::move(tx).take(), song_->store(), eid.value(), session.str()); !s.ok()) return s.error();
     change.version = next;
     change.changed = true;
     return change;

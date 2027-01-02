@@ -69,6 +69,57 @@ MG_TEST_MAIN(composer_quickstart_check) {
         QuickStartDraft longTitle = sample();
         longTitle.title = std::string(kMaxTitleBytes + 1, 't');
         CHECK(parseQuickStart(quickStartToText(longTitle)).error().code == "composer.quickstart.limit");
+        // MG-4932: the wizard's own reader gives every over-long text back whole, with the strict reader's code
+        const auto keptWhole = [](const QuickStartDraft& typed, const char* code) {
+            const std::string text = quickStartToText(typed);
+            std::vector<Error> over;
+            const auto kept = parseKeptQuickStart(text, over);
+            const auto strict = parseQuickStart(text);
+            return kept.ok() && kept.value() == typed && quickStartToText(kept.value()) == text && over.size() == 1 && over[0].code == code &&
+                   !strict.ok() && strict.error().code == code && strict.error().message == over[0].message;
+        };
+        CHECK(keptWhole(longTitle, "composer.quickstart.limit"));
+        QuickStartDraft longFolder = sample(), longPrompt = sample(), longMood = sample(), longInstrument = sample(), longConstraint = sample(), manyLines = sample();
+        longFolder.parent = "C:\\" + std::string(kMaxParentBytes, 'f');
+        longPrompt.brief.prompt = std::string(kMaxPromptBytes, 'p') + "!";
+        longMood.brief.mood = std::string(kMaxMoodBytes + 1, 'm');
+        longInstrument.brief.instruments = {"Piano", std::string(kMaxInstrumentBytes + 1, 'i')};
+        longConstraint.brief.constraints = {std::string(kMaxConstraintBytes + 1, 'c'), "no drums"};
+        manyLines.brief.constraints = std::vector<std::string>(kMaxConstraints + 1, "no drums");
+        CHECK(keptWhole(longFolder, "composer.quickstart.limit"));
+        CHECK(keptWhole(longPrompt, "composer.brief.limit"));
+        CHECK(keptWhole(longMood, "composer.brief.limit"));
+        CHECK(keptWhole(longInstrument, "composer.brief.limit"));
+        CHECK(keptWhole(longConstraint, "composer.brief.limit"));
+        CHECK(keptWhole(manyLines, "composer.brief.limit"));
+        std::vector<Error> over;
+        QuickStartDraft huge = longPrompt;  // over the strict reader's 256 KiB for the whole text as well
+        huge.title = longTitle.title;
+        huge.brief.prompt = std::string(1024u * 1024u, 'p') + "!";
+        auto hugeBack = parseKeptQuickStart(quickStartToText(huge), over);
+        CHECK(hugeBack.ok() && hugeBack.value() == huge && over.size() == 2);
+        CHECK(parseQuickStart(quickStartToText(huge)).error().code == "composer.quickstart.json");
+        over.clear();
+        QuickStartDraft full = sample();  // exactly at the limits: nothing to say
+        full.title = std::string(kMaxTitleBytes, 't');
+        full.brief.prompt = std::string(kMaxPromptBytes, 'p');
+        CHECK(parseKeptQuickStart(quickStartToText(full), over).value() == full && over.empty() && parseQuickStart(quickStartToText(full)).ok());
+        // what is damaged, unknown or not text is refused by both, with the same code
+        const std::string good = quickStartToText(longPrompt);
+        const auto swapped = [&](const std::string& from, const std::string& to) {
+            std::string s = good;
+            const auto at = s.find(from);
+            return at == std::string::npos ? std::string() : s.replace(at, from.size(), to);
+        };
+        for (const std::string& bad : {std::string("nope"), withKey, good.substr(0, good.size() / 2), swapped("\"plan_now\":true", "\"plan_now\":1"),
+                                       swapped("\"tempo\":100.0", "\"tempo\":\"100\""), swapped("\"tempo\":100.0", "\"tempi\":100.0"),
+                                       swapped("\"constraints\":[]", "\"constraints\":[],\"reading\":99")}) {
+            CHECK(!bad.empty());
+            const auto kept = parseKeptQuickStart(bad, over);
+            CHECK(!kept.ok());
+            const auto strict = parseQuickStart(bad);
+            CHECK(!strict.ok() && (strict.error().code == kept.error().code || strict.error().code == "composer.brief.limit"));
+        }
         // a secret-looking field in the provider reference is refused by the profile parser
         std::string secret = quickStartToText(sample());
         const auto pos = secret.find("\"provider\":{");
@@ -215,6 +266,75 @@ MG_TEST_MAIN(composer_quickstart_check) {
         QuickStartDraft badTitle = d;
         badTitle.title = "a\x01";
         CHECK(f.next(badTitle, reg, none).error().code == "composer.quickstart.title");
+        // MG-4498: a title or a brief that looks like an access key (made up) goes no further, and no message repeats it
+        QuickStartDraft keyTitle = d;
+        keyTitle.title = "Song sk-ant-fake0123456789";
+        CHECK(quickStartHoldsKey(keyTitle) && !quickStartHoldsKey(d));
+        const auto refused = f.next(keyTitle, reg, none);
+        CHECK(refused.error().code == "composer.quickstart.title_key");
+        CHECK(refused.error().message.find("sk-ant") == std::string::npos);
+        QuickStartDraft keyWords = d;
+        keyWords.brief.lyrics = "sing sk-ant-fake0123456789 now";
+        CHECK(quickStartHoldsKey(keyWords));
+        CHECK(f.next(keyWords, reg, none).error().code == "composer.brief.lyrics");
+        keyWords.brief.lyrics = "sing sk-ant--fake0123456789 now";  // the lyric's own message would repeat this word
+        const auto empties = f.next(keyWords, reg, none);
+        CHECK(empties.error().code == "composer.brief.lyrics" && empties.error().message.find("sk-ant") == std::string::npos);
+        QuickStartDraft keyGenre = d;
+        keyGenre.brief.genre = "sk-ant-fake0123456789";
+        CHECK(quickStartHoldsKey(keyGenre));
+        CHECK(f.next(keyGenre, reg, none).error().message.find("sk-ant") == std::string::npos);
+        QuickStartDraft honest = d;
+        honest.title = "sk-1234567";  // 7 characters after "sk-": no key
+        honest.brief.prompt = "a task-oriented piece";
+        CHECK(!quickStartHoldsKey(honest));
+        CHECK(unreadableDraftHoldsKey("{\"title\": \"a\\nsk-ant-fake0123456789"));
+        CHECK(!unreadableDraftHoldsKey("{not a draft") && !unreadableDraftHoldsKey(""));
+        // Ruling 371, on made-up text: "sk-ant-" anywhere, or another "sk-" at a word start with 16 characters and a digit.
+        for (const char* key : {"a slow songsk-ant-fake0123456789", "MY_KEY_SK-Ant-abcdefgh", "sk-ant-12345678", "x sk-abcdefghijklmno1", "(SK-0123456789abcdef)"})
+            CHECK(looksLikeKey(key));
+        for (const char* words : {"a ballad for SK-Bratislava", "a task-anthology piece", "sk-ant-1234567", "sk-abcdefghijklmn1", "sk-abcdefghijklmnopqrst",
+                                  "tasksk-0123456789abcdef", "sk-", "sk-ant-", ""})
+            CHECK(!looksLikeKey(words) && mg::withoutKeys(words) == words);
+        CHECK(mg::withoutKeys("a slow songsk-ant-fake0123456789, warm\nsk-0123456789abcdef end") == "a slow song[secret], warm\n[secret] end");
+        // An invisible character inside a key doesn't hide it; one beside it stays. Long made-up runs are read once.
+        for (const char* mark : {"\xC2\xAD", "\xE2\x80\x8B", "\xE2\x80\x8C", "\xE2\x80\x8D", "\xE2\x81\xA0", "\xEF\xBB\xBF"}) {
+            const std::string m = mark;
+            CHECK(mg::withoutKeys("a sk-ant-api03" + m + "-fake0123456789" + m + " b") == "a [secret]" + m + " b");
+            CHECK(mg::withoutKeys("a s" + m + "k-01234567" + m + m + "89abcdef b") == "a [secret] b");
+            CHECK(!looksLikeKey("sk-ant-1234567" + m) && !looksLikeKey("a slow" + m + " song"));
+        }
+        std::string run;
+        for (int i = 0; i < 300000; ++i) run += "sk-";
+        CHECK(!looksLikeKey(run));
+        CHECK(!looksLikeKey("sk-ant-fake\n0123456789"));  // known limit: a line break ends a key
+        CHECK(mg::planTextWithoutKeys("\"one\\nsk-0123456789abcdef\"") == "\"one\\n[secret]\"" && mg::planTextHoldsKey("\\sk-0123456789abcdef"));
+        CHECK(!mg::planTextHoldsKey("MGL 1\nCOMPOSITION \"SK-Bratislava\\n\""));
+        QuickStartDraft all = d;
+        all.title = "Kept sk-ant-fake0123456789";
+        all.parent = "/songs/sk-ant-fake0123456789";
+        all.brief.prompt = "one\nsk-ant-fake0123456789 two";
+        all.brief.genre = "sk-ant-fake0123456789";
+        all.brief.mood = "calm sk-ant-fake0123456789";
+        all.brief.instruments = {"piano", "sk-ant-fake0123456789"};
+        all.brief.constraints = {"no drums sk-ant-fake0123456789"};
+        all.brief.lyrics = "sing sk-ant-fake0123456789 now";
+        const QuickStartDraft cleaned = withoutKeys(all);
+        CHECK(!quickStartHoldsKey(cleaned) && parseQuickStart(quickStartToText(cleaned)).ok());
+        CHECK(cleaned.parent == "/songs/[secret]" && quickStartKeyIssue(d).empty());
+        QuickStartDraft place = d;
+        place.parent = all.parent;
+        CHECK(quickStartHoldsKey(place) && quickStartKeyIssue(place) == mg::keyIssueText("location"));
+        CHECK(cleaned.title == "Kept [secret]" && cleaned.brief.prompt == "one\n[secret] two" && !cleaned.brief.genre);
+        CHECK(*cleaned.brief.mood == "calm [secret]" && *cleaned.brief.lyrics == "sing [secret] now");
+        CHECK(cleaned.brief.instruments == (std::vector<std::string>{"piano", "[secret]"}) && cleaned.brief.constraints.front() == "no drums [secret]");
+        CHECK(withoutKeys(d) == d);
+        const std::string torn = quickStartToText(all).substr(0, quickStartToText(all).size() - 1);
+        CHECK(!parseQuickStart(torn).ok() && unreadableDraftHoldsKey(torn));
+        const std::string mended = unreadableDraftWithoutKeys(torn);
+        CHECK(mended.find("sk-ant") == std::string::npos && mended.find("one\\n[secret] two") != std::string::npos && !unreadableDraftHoldsKey(mended));
+        CHECK(unreadableDraftWithoutKeys("{\"a\\u000bsk-0123456789abcdef") == "{\"a\\u000b[secret]" && unreadableDraftWithoutKeys("\\u00") == "\\u00");
+        CHECK(unreadableDraftWithoutKeys("{\"a\\nsk-0123456789abcdef") == "{\"a\\n[secret]" && unreadableDraftWithoutKeys("{not a draft") == "{not a draft");
         CHECK(f.step() == QuickStartStep::Brief);
         CHECK(f.next(d, reg, none).ok());
         CHECK(f.step() == QuickStartStep::Provider);

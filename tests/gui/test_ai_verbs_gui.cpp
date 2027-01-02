@@ -35,6 +35,7 @@
 #include <sstream>
 #include <thread>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #include "accessible_naming.h"
@@ -132,6 +133,24 @@ private:
     std::shared_ptr<VerbTransport> inner_;
 };
 
+// MG-4929: runs `whenNamed` once when its name is read. Apply reads it for the new song's author, after its check of the open song and
+// before the store: the last moment at which another version can arrive.
+class NamedLateTransport : public VerbTransport {
+public:
+    explicit NamedLateTransport(std::shared_ptr<VerbTransport> inner) : inner_(std::move(inner)) {}
+    QString label() const override {
+        if (const auto run = std::exchange(whenNamed, nullptr)) run();
+        return inner_->label();
+    }
+    bool isMock() const override { return inner_->isMock(); }
+    VerbSendResult send(const v::VerbRequest& r) override { return inner_->send(r); }
+    void cancel() override { inner_->cancel(); }
+    mutable std::function<void()> whenNamed;
+
+private:
+    std::shared_ptr<VerbTransport> inner_;
+};
+
 // Blocks until cancelled (bounded), then reports a cancelled call.
 class BlockingTransport : public VerbTransport {
 public:
@@ -188,6 +207,24 @@ public:
 private:
     std::shared_ptr<VerbTransport> inner_;
     std::function<void()> asked_;
+};
+
+// Runs `then` in the window's thread after the AI got the request and before its answer reaches the panel.
+class AfterSendTransport : public VerbTransport {
+public:
+    AfterSendTransport(std::shared_ptr<VerbTransport> inner, std::function<void()> then) : inner_(std::move(inner)), then_(std::move(then)) {}
+    QString label() const override { return inner_->label(); }
+    bool isMock() const override { return inner_->isMock(); }
+    VerbSendResult send(const v::VerbRequest& r) override {
+        VerbSendResult out = inner_->send(r);
+        QMetaObject::invokeMethod(qApp, then_, Qt::BlockingQueuedConnection);
+        return out;
+    }
+    void cancel() override { inner_->cancel(); }
+
+private:
+    std::shared_ptr<VerbTransport> inner_;
+    std::function<void()> then_;
 };
 
 std::string bytesOf(const QString& path) {
@@ -651,6 +688,34 @@ private slots:
         QCOMPARE(created.count(), 1);
         QCOMPARE(s.score().sections.size(), std::size_t{2});
         QCOMPARE(s.score().metadata.at(cp::kWriterKey), std::string("claude-code"));
+    }
+
+    // MG-4929 FR-007: a version that arrives between Apply's check and its store stays; the new song is not stored over it.
+    void createKeepsAChangeOfTheLastMoment() {
+        Song s;
+        AiVerbPanel panel(*s.svc, "main");
+        auto late = std::make_shared<NamedLateTransport>(mock(fixture("replies/create_valid.txt")));
+        panel.setTransport(late);
+        panel.setVerb(v::Verb::Create);
+        panel.setSentence("an industrial metal song at 140 BPM with a half-time bridge");
+        QVERIFY(panel.prepare() && panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && panel.preview()->applyEnabled(), 10000);
+        std::string theirs;
+        panel.setBeforeWrite([&] {  // the first step of Apply
+            late->whenNamed = [&] {
+                const auto now = s.svc->snapshot("main").value();
+                ws::RevisionEnvelope e = now.envelope;
+                e.score.title = "Changed meanwhile";
+                const auto done = s.svc->commit({"main", now.token.str(), e, ws::ChangeKind::ManualEdit, "another window", "song", {}}, ws::Actor::user());
+                if (done.ok()) theirs = done->revision.str();
+            };
+            return QString();
+        });
+        QVERIFY(!panel.applyResult());
+        QVERIFY2(!theirs.empty(), "the change arrived after the check");
+        QCOMPARE(s.svc->snapshot("main").value().revision.id.str(), theirs);
+        QCOMPARE(s.score().title, std::string("Changed meanwhile"));
+        QVERIFY2(panel.statusText().contains("Apply refused (ws.service.stale)"), qPrintable(panel.statusText()));
     }
 
     // MG-3781 (CAP-0247 AC-3): an applied edit whose request the studio could not check keeps its difference on show: the
@@ -1128,13 +1193,13 @@ private slots:
         const std::string before = s.hash();
         std::shared_ptr<ai::ScriptedModelProvider> provider;
         AiVerbPanel panel(*s.svc, "main");
-        panel.setTransport(counted(sectionReply(s, "section_valid.txt"), provider));
+        // The records fail after the AI got the request (ruling 636); before it, see storeThatFailsBeforeTheSend.
+        panel.setTransport(std::make_shared<AfterSendTransport>(counted(sectionReply(s, "section_valid.txt"), provider), [&] { s.store.failSubjectReadsForTest(); }));
         panel.setVerb(v::Verb::SectionEdit);
         panel.setSelection(drums(s));
         panel.setSentence("make the drums half-time here");
         QVERIFY(panel.prepare());
-        s.store.failSubjectReadsForTest();
-        QVERIFY(!orch::CandidateFlow::open(*s.svc, "main").ok());
+        QVERIFY(orch::CandidateFlow::open(*s.svc, "main").ok());
         QVERIFY(panel.confirmSend());
         QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
         QVERIFY(!panel.keptCandidate().has_value());
@@ -1148,6 +1213,27 @@ private slots:
         QCOMPARE(panel.outcomes().size(), std::size_t{1});
         QCOMPARE(panel.outcomes()[0].kind, std::string("refused"));
         QCOMPARE(provider->calls(), 1);
+    }
+
+    // MG-4303 (ruling 636): the song's records can't be read before the send, so nobody can tell what is private: nothing is sent.
+    void storeThatFailsBeforeTheSend() {
+        Song s;
+        const std::string before = s.hash();
+        std::shared_ptr<ai::ScriptedModelProvider> provider;
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(counted(sectionReply(s, "section_valid.txt"), provider));
+        panel.setVerb(v::Verb::SectionEdit);
+        panel.setSelection(drums(s));
+        panel.setSentence("make the drums half-time here");
+        QVERIFY(panel.prepare());
+        s.store.failSubjectReadsForTest();
+        (void)panel.confirmSend();
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+        QVERIFY2(panel.statusText().contains("private.unreadable"), qPrintable(panel.statusText()));
+        QCOMPARE(provider->calls(), 0);
+        QVERIFY(!panel.keptCandidate().has_value());
+        QVERIFY(!panel.applyResult());
+        QCOMPARE(s.hash(), before);
     }
 
     // MG-4132 FR-007 (the person's way): in the studio window, the AI's reply is ready, the person changes a note and

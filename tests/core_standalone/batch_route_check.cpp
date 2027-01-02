@@ -5,6 +5,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <optional>
 #include <string>
 
 #include "midigenesis/ai/audit.h"
@@ -223,11 +224,15 @@ void collects() {
         const auto c = b.sender.collect("batch-1");
         check(!c.ok && c.code == kBatchResultsMismatchCode && c.items.empty() && b.ledger.attempts().empty(), std::string("US2-11 ") + extra);
     }
-    {  // Cancelled: nothing resent, what is missing is booked at the worst case.
+    {  // Cancelled: nothing resent, what is missing is booked at the worst case. MG-4316: only when the provider has ended it.
         Bench b;
         check(b.sender.send(b.accepted(), b.items).ok, "sent");
-        const auto c = b.sender.cancel("batch-1");
-        check(b.route.cancels == 1 && b.route.submissions == 1 && c.items.size() == 3 && b.ledger.totals().outputTokens == 300, "cancelled batch");
+        auto c = b.sender.cancel("batch-1");
+        check(b.route.cancels == 1 && b.route.submissions == 1 && c.pending && !c.closed && c.items.empty() && b.ledger.attempts().empty(),
+              "a stop that was only accepted closes and books nothing");
+        b.route.answer = {true, true, {}, ""};
+        c = b.sender.collect("batch-1");
+        check(b.route.submissions == 1 && c.items.size() == 3 && b.ledger.totals().outputTokens == 300, "cancelled batch");
         check(b.saved.back().state == BatchState::Cancelled, "cancelled state");
     }
     {  // Replay: recorded answers come back to their own requests; an untrusted reply is denied.
@@ -245,6 +250,197 @@ void collects() {
         check(c.ok && c.items.size() == 3 && c.items[0].response.text == "first" && c.items[2].missing, "replayed answers");
         check(c.items.size() == 3 && !c.items[1].response.ok && c.items[1].response.text.empty(), "FR-014 oversized reply denied");
         check(ledger.attempts().size() == 3 && ledger.attempts()[1].usageReported, "a denied reply is still booked");
+    }
+}
+
+// MG-4948: a record that could not be written is named, kept and written later; until then nothing new is sent.
+void unsavedRecords() {
+    for (const bool stop : {true, false}) {
+        const std::string what = stop ? "stopped: " : "collected: ";
+        Bench b;
+        check(b.sender.send(b.accepted(), b.items).ok && b.sender.unsavedRecords().empty(), what + "sent and recorded");
+        const std::string key = b.sender.recordKey("batch-1");
+        b.route.answer = {true, true, {{"a", batch::answer("one")}, {"b", batch::answer("two")}, {"c", batch::answer("three")}}, ""};
+        const int waiting = b.accepted();  // accepted before the failure
+        b.saveWorks = false;
+        const auto c = stop ? b.sender.cancel("batch-1") : b.sender.collect("batch-1");
+        check(c.ok && c.items.size() == 3 && c.unsavedRecord == key, what + "the results are there and the record is named");
+        check(b.route.cancels == (stop ? 1 : 0), what + "the provider is asked to stop although the write fails");
+        check(b.sender.unsavedRecords() == std::vector<std::string>{key} && !b.sender.saveAgain(), what + "kept while writing fails");
+        const auto booked = b.ledger.attempts().size();
+        const auto o = b.sender.offer(b.items);
+        check(!o.allowed && o.code == kBatchRecordUnsavedCode && o.text().find("nothing was sent") != std::string::npos, what + "no offer");
+        check(b.sender.send(waiting, b.items).code == kBatchRecordUnsavedCode && b.route.submissions == 1, what + "no new batch");
+        // A restart now: the file still says "submitted". The batch is open again and never sent again.
+        check(b.saved.back().state == BatchState::Submitted, what + "the file holds the older state");
+        Bench later;
+        check(later.sender.resume(b.saved.back()) == BatchState::Submitted && later.sender.openBatches().size() == 1 && later.route.submissions == 0,
+              what + "open after a restart, not sent");
+        b.saveWorks = true;
+        const std::size_t before = b.saved.size();
+        check(b.sender.saveAgain() && b.saved.size() == before + 1, what + "written once");
+        check(b.saved.back().key == key && b.saved.back().state == (stop ? BatchState::Cancelled : BatchState::Finished), what + "with its newest state");
+        check(b.sender.saveAgain() && b.saved.size() == before + 1, what + "nothing left to write");
+        check(b.ledger.attempts().size() == booked && booked == 3 && b.route.submissions == 1, what + "booked once, sent once");
+        b.route.reply.batchId = "batch-2";
+        check(b.sender.send(waiting, b.items).ok, what + "the accepted offer was not used up");
+    }
+    {  // The record can't be updated just after sending: it holds the provider's name, so it is kept too.
+        batch::MockRoute route;
+        BudgetLedger ledger;
+        std::vector<BatchRecord> saved;
+        int writes = 0;
+        bool works = true;
+        BatchSender sender(route, [](const std::string&) { return batch::ready(); }, batch::prices(), PrivacyPolicy{},
+                           [&](const BatchRecord& r) -> mg::Status {
+                               if (++writes > 1 && !works) return mg::Status::fail("disk", "full");
+                               saved.push_back(r);
+                               return mg::okStatus();
+                           },
+                           ledger);
+        const std::vector<BatchItem> items{batch::item("a", "One.")};
+        const auto o = sender.offer(items);
+        sender.accept(o.id);
+        works = false;
+        check(sender.send(o.id, items).ok && sender.unsavedRecords().size() == 1 && saved.size() == 1, "after sending: kept");
+        route.answer = {true, true, {{"a", batch::answer("one")}}, ""};  // MG-4316: only an ended batch is closed
+        (void)sender.cancel("batch-1");  // the newer state replaces the older
+        check(sender.unsavedRecords().size() == 1, "after sending: one record, one state");
+        works = true;
+        check(sender.saveAgain() && saved.size() == 2 && saved.back().state == BatchState::Cancelled && saved.back().batchId == "batch-1",
+              "after sending: only the newest state is written");
+        check(BatchRecord::fromJson(saved.back().toJson()).ok(), "after sending: a closed record can be read again");
+    }
+    {  // MG-4948 with MG-4316: the disk works again when Stop is accepted. The older unsaved state is not written over the mark.
+        batch::MockRoute route;  // still working after the stop
+        BudgetLedger ledger;
+        std::vector<BatchRecord> saved;
+        bool works = true;
+        BatchSender sender(route, [](const std::string&) { return batch::ready(); }, batch::prices(), PrivacyPolicy{},
+                           [&](const BatchRecord& r) -> mg::Status {
+                               if (!works) return mg::Status::fail("disk", "full");
+                               saved.push_back(r);
+                               if (r.state == BatchState::Saved) works = false;  // the record is on the disk, its next state is not
+                               return mg::okStatus();
+                           },
+                           ledger);
+        const std::vector<BatchItem> items{batch::item("a", "One.")};
+        const auto o = sender.offer(items);
+        sender.accept(o.id);
+        check(sender.send(o.id, items).ok && sender.unsavedRecords().size() == 1, "stop after a failed save: sent, not recorded");
+        const std::string key = sender.recordKey("batch-1");
+        auto c = sender.cancel("batch-1");
+        check(!c.closed && !c.stopAccepted.empty() && c.recordUnsaved && c.unsavedRecord == key, "stop after a failed save: the open batch's record is named");
+        works = true;
+        c = sender.cancel("batch-1");
+        check(!c.closed && !c.recordUnsaved && c.unsavedRecord.empty() && sender.unsavedRecords().empty(), "stop after a failed save: saved now");
+        check(!saved.back().stopAccepted.empty() && saved.back().stopAccepted == sender.stopAccepted("batch-1"), "stop after a failed save: with the mark");
+    }
+    {  // The same, and the disk works again before the first Stop.
+        batch::MockRoute route;
+        BudgetLedger ledger;
+        std::vector<BatchRecord> saved;
+        bool works = true;
+        BatchSender sender(route, [](const std::string&) { return batch::ready(); }, batch::prices(), PrivacyPolicy{},
+                           [&](const BatchRecord& r) -> mg::Status {
+                               if (!works) return mg::Status::fail("disk", "full");
+                               saved.push_back(r);
+                               return mg::okStatus();
+                           },
+                           ledger);
+        const std::vector<BatchItem> items{batch::item("a", "One.")};
+        const auto o = sender.offer(items);
+        sender.accept(o.id);
+        route.whileSubmitting = [&] { works = false; };
+        check(sender.send(o.id, items).ok && sender.unsavedRecords().size() == 1 && saved.size() == 1, "first stop after a failed save: sent, not recorded");
+        works = true;
+        const auto c = sender.cancel("batch-1");
+        check(!c.closed && !c.recordUnsaved && sender.unsavedRecords().empty(), "first stop after a failed save: saved");
+        check(saved.back().state == BatchState::Submitted && !saved.back().stopAccepted.empty(), "first stop after a failed save: the mark is the last thing written");
+    }
+}
+
+// MG-4316: what a stop does to the record (data-model.md): what the provider answered to the stop, and what it says of the batch.
+void stops() {
+    using mg::Json;
+    using mg::JsonObject;
+    using Outcome = BatchStopReply::Outcome;
+    enum class At { Working, WorkingStopBegun, Ended, EndedStopBegun, Mismatch, NoAnswer };
+    struct Row {
+        const char* what;
+        Outcome stop;
+        At at;
+        std::optional<BatchState> closed;  // empty: stays open
+        bool marked;                       // the open record says that a stop was accepted
+    };
+    const Row rows[] = {
+        {"accepted, ended", Outcome::Accepted, At::Ended, BatchState::Cancelled, false},
+        {"accepted, working", Outcome::Accepted, At::Working, std::nullopt, true},
+        {"accepted, state not known", Outcome::Accepted, At::NoAnswer, std::nullopt, true},
+        {"accepted, results do not match", Outcome::Accepted, At::Mismatch, std::nullopt, true},
+        {"refused, ended", Outcome::Refused, At::Ended, BatchState::Finished, false},
+        {"refused, working", Outcome::Refused, At::Working, std::nullopt, false},
+        {"refused, stop begun elsewhere", Outcome::Refused, At::EndedStopBegun, BatchState::Cancelled, false},
+        {"not sent, state not known", Outcome::NotSent, At::NoAnswer, std::nullopt, false},
+        {"not sent, ended", Outcome::NotSent, At::Ended, BatchState::Finished, false},
+        {"unknown, working", Outcome::Unknown, At::Working, std::nullopt, false},
+        {"unknown, stopping", Outcome::Unknown, At::WorkingStopBegun, std::nullopt, false},
+        {"unknown, ended after a begun stop", Outcome::Unknown, At::EndedStopBegun, BatchState::Cancelled, false},
+        {"unknown, results do not match", Outcome::Unknown, At::Mismatch, std::nullopt, false},
+    };
+    for (const Row& row : rows) {
+        const std::string what = std::string("MG-4316 ") + row.what;
+        Bench b;
+        check(b.sender.send(b.accepted(), b.items).ok, "sent");
+        const std::string before = b.saved.back().toJson().dump();
+        const auto savedBefore = b.saved.size();
+        b.route.stopReply = {row.stop, row.stop == Outcome::Accepted ? "" : "because"};
+        BatchResultsReply& a = b.route.answer;
+        a.ok = row.at != At::NoAnswer;
+        a.finished = row.at == At::Ended || row.at == At::EndedStopBegun || row.at == At::Mismatch;
+        a.stopBegun = row.at == At::WorkingStopBegun || row.at == At::EndedStopBegun;
+        if (a.finished) a.results = {{row.at == At::Mismatch ? "zzz" : "a", batch::answer("kept")}};
+        const auto c = b.sender.cancel("batch-1");
+        check(b.route.cancels == 1 && b.route.submissions == 1, what + ": one stop, nothing sent again");
+        check(c.stop && c.stop->outcome == row.stop, what + ": the answer is handed on");
+        check(!c.recordUnsaved && c.unsavedRecord.empty(), what + ": saved");
+        check(c.closed == row.closed, what + ": closed as the provider says");
+        const BatchRecord& last = b.saved.back();
+        if (row.closed) {
+            check(b.sender.openBatches().empty() && last.state == *row.closed && last.stopAccepted.empty(), what + ": closed record");
+            check(BatchRecord::fromJson(last.toJson()).ok(), what + ": the closed record can be read again");
+            check(c.items.size() == 3 && c.items[0].response.text == "kept" && c.items[1].missing, what + ": every answer is kept");
+            check(b.ledger.attempts().size() == 3 && b.ledger.totals().outputTokens == 220, what + ": booked, the missing ones at the worst case");
+            const bool outcomes = last.requests[0].outcome == std::optional<std::string>("answered") && last.requests[1].outcome == std::optional<std::string>("cancelled");
+            check(outcomes == (*row.closed == BatchState::Cancelled), what + ": outcomes only of a stopped batch");
+        } else {
+            check(b.sender.openBatches().size() == 1 && c.items.empty() && b.ledger.attempts().empty() && b.sender.openWorst().requestsSent == 3,
+                  what + ": open, counted, nothing booked");
+            check(b.sender.stopAccepted("batch-1").empty() != row.marked && c.stopAccepted == b.sender.stopAccepted("batch-1"), what + ": the mark");
+            check(row.marked ? b.saved.size() == savedBefore + 1 && !last.stopAccepted.empty() : last.toJson().dump() == before, what + ": the record");
+        }
+    }
+    {  // A second press keeps the first time; a record that cannot be saved is said.
+        Bench b;
+        check(b.sender.send(b.accepted(), b.items).ok, "sent");
+        (void)b.sender.cancel("batch-1");
+        const std::string first = b.sender.stopAccepted("batch-1");
+        const auto saves = b.saved.size();
+        b.route.stopReply = {Outcome::Refused, "no"};
+        const auto c = b.sender.cancel("batch-1");
+        check(!first.empty() && c.stopAccepted == first && b.saved.size() == saves, "MG-4316 the first accepted stop stays");
+        // The record: read back as written; another form or another state is not read.
+        const Json good = b.saved.back().toJson();
+        const auto back = BatchRecord::fromJson(good);
+        check(back.ok() && back.value().stopAccepted == first && back.value().toJson().dump() == good.dump(), "MG-4316 the mark is read back");
+        for (const char* wrong : {"", "yesterday", "2026-12-23 14:05:00", "2026-12-23T14:05:00", "2026-12-23T14:05:0xZ"}) {
+            JsonObject o = good.asObject();
+            o["stop_accepted"] = Json(std::string(wrong));
+            check(!BatchRecord::fromJson(Json(o)).ok(), std::string("MG-4316 not a time: ") + wrong);
+        }
+        JsonObject o = good.asObject();
+        o["state"] = Json(std::string("finished"));
+        check(!BatchRecord::fromJson(Json(o)).ok(), "MG-4316 the mark belongs to a submitted batch");
     }
 }
 }  // namespace
@@ -299,6 +495,8 @@ MG_TEST_MAIN(batch_route_check) {
     offers();
     sends();
     collects();
+    unsavedRecords();
+    stops();
     // The cache-prefix option is hashed only when set.
     StructuredRequest r;
     r.model = "m";

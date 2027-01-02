@@ -19,6 +19,7 @@
 #include "midigenesis/orchestration/factory_picks.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 #include "midigenesis/orchestration/factory_record.h"
+#include "command_usage.h"
 #include "option_table.h"
 
 using namespace mg;

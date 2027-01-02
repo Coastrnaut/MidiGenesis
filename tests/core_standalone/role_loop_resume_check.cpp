@@ -1205,6 +1205,58 @@ MG_TEST_MAIN(role_loop_resume_check) {
             if (o.source == "offline") check(!o.limitText.empty(), "nothing is made offline without a word");
     }
 
+    // ---- MG-1313: a role with two reviews is offline now. What each review answered before the stop is used, and nothing is sent; a second
+    // review without an answer is made offline ----
+    for (const bool answered : {true, false}) {
+        Fixture f;
+        check(f.setup(), "fixture (second review of an offline role)");
+        const std::string firstText = R"({"commentary":"The first review."})", secondText = R"({"commentary":"The second review."})";
+        std::vector<std::string> used;
+        const auto run = [&](ai::ModelProvider& p, bool resume) {
+            const auto records = [&] {
+                auto c = f.records("dk");
+                c.resumed = resume;
+                c.taskFor = [task = f.task](ws::WorkspaceStore&, std::string_view) { return std::optional(task); };
+                return c;
+            };
+            SessionConfig cfg;
+            cfg.roles = {kHarmonicAnalystRole};
+            cfg.provider = &p;
+            const auto policy = f.policy(records(), 2);
+            policy->runner = [&used, inner = policy->runner](std::string_view role, ai::ModelProvider& provider, const ai::StructuredRequest& req,
+                                                                   const std::vector<ai::ClientTool>& tools, const ai::ToolLoopOptions& opts) {
+                auto r = inner(role, provider, req, tools, opts);
+                if (r.ok) used.push_back(r.text);
+                return r;
+            };
+            cfg.tools = policy;
+            cfg.recorder = policy->runner;
+            cfg.storedRequest = storedRequests(records());
+            cfg.budget.providerCallsPerSession = 8;
+            cfg.budget.providerCallsPerRole = 2;
+            cfg.resumed = resume;
+            if (resume) cfg.roleLimits[kHarmonicAnalystRole] = RoleRunLimit{true, kRoleOfflineSet};
+            auto st = CompositionState::create(project());
+            Coordinator coord(*st.state, cfg);
+            coord.run();
+            check(coord.stoppedAt().empty(), "the run goes on to its end");
+            return coord.roleOutcomes();
+        };
+        ai::ScriptedModelProvider first("qwen-mock", ai::localCompatibleCapabilities(false),
+                                        {endTurn(firstText), answered ? endTurn(secondText) : failed(ai::FailureKind::NotFound, "test.gone", 404)});
+        run(first, false);
+        check(first.calls() == 2, "the first part asks for both reviews");
+        const auto expected = answered ? std::vector<std::string>{firstText, secondText} : std::vector<std::string>{firstText};
+        check(used == expected, "and gets the answers");
+        used.clear();
+        const int recorded = answeredRecords(f.store, f.task);
+        ai::ScriptedModelProvider rest("qwen-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>(4, endTurn(firstText)));
+        const auto roles = run(rest, true);
+        check(rest.calls() == 0 && answeredRecords(f.store, f.task) == recorded, "offline: nothing is sent, and no new answer is recorded");
+        check(used == expected, "each review gets its own stored answer");
+        check(roles.size() >= 2 && roles[0].source != "offline" && (roles[1].source != "offline") == answered, "a stored answer counts as the model's");
+    }
+
     // ---- MG-4765: the decisions about two lost answers are stored together or not at all ----
     {
         Fixture f;

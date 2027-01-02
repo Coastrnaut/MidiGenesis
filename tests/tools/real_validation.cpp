@@ -1980,6 +1980,12 @@ private:
     static bool startsWithAny(const std::string& key, const std::vector<std::string>& starts) {
         return std::any_of(starts.begin(), starts.end(), [&](const std::string& s) { return key.rfind(s, 0) == 0; });
     }
+    // MG-3020: a line of today says whether the request left. An older program judged by the kind of the failure and wrote
+    // "before_sending" also where Claude Code had run; there the code decides, and one that isn't known counts as sent.
+    static bool nothingLeft(const Json& failed) {
+        if (failed["request_left"].isBool()) return !failed["request_left"].asBool();
+        return failed["before_sending"].asBool() && !ai::cliEndedAfterStart(failed["code"].asString());
+    }
     void apply(const Json& o) {
         const std::string ev = o["event"].asString();
         if (ev == "checkpoint_build") {  // MG-4369: no answer and no dispatch; it leaves the checkpoint fresh or not
@@ -1999,7 +2005,7 @@ private:
         }
         // never sent (refused before sending), or a local request whose failure was received (HTTP status): the
         // outcome is known and nothing was answered, so it is not an uncertain request
-        else if (ev == "failed" && (o["before_sending"].asBool() || (o["provider"].asString() == "local" && o["http_status"].asInt() > 0)))
+        else if (ev == "failed" && (nothingLeft(o) || (o["provider"].asString() == "local" && o["http_status"].asInt() > 0)))
             dispatched.erase(o["key"].asString());
     }
     // A cut-off line may be the dispatch line of a request that was sent. Its fields are written in the order event,
@@ -2154,6 +2160,7 @@ public:
             f["code"] = r.failure.code;
             f["http_status"] = r.failure.httpStatus;
             f["before_sending"] = ai::failedBeforeSending(r.failure);
+            f["request_left"] = !ai::failedBeforeSending(r.failure);  // MG-3020: marks a line whose writer knew it
             f["utc"] = nowUtc();
             recordLine(cp_->path, f);
         }
@@ -2881,6 +2888,7 @@ struct CliBackend {
     std::function<std::string(const ai::StructuredRequest&)> mockSingle;
     std::function<Json(const ai::StructuredRequest&, const std::vector<ai::ClientTool>&, int budget)> mockLoop;
 };
+std::string g_mockAnswerModel;      // mgrv::testing::setMockAnswerModel (tests only)
 std::unique_ptr<CliBackend> g_cli;  // set for --backend cli runs only (reset by every run)
 std::string g_backend = "api";
 std::optional<int> g_loopBudget;  // --loop-turn-budget
@@ -3324,7 +3332,7 @@ private:
     }
     void writeMockFixture(const ai::StructuredRequest& req) {
         const std::string text = g_cli->mockSingle(req);
-        const std::string model = req.model.empty() ? std::string("claude-opus-5-5") : req.model;
+        const std::string model = !g_mockAnswerModel.empty() ? g_mockAnswerModel : req.model.empty() ? std::string("claude-opus-5-5") : req.model;
         const std::string session = "mock-cli-" + std::to_string(g_cli->cells.load() + 1);
         Json init = Json::object();
         init["type"] = "system";
@@ -3553,7 +3561,10 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
             rr.stopReason = ai::parseStopReason(rr.stopReasonRaw);
             rr.iterations = static_cast<int>(sv["iterations"].asInt());
             rr.replayedTurns = rr.iterations;
-            if (!rr.ok) rr.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, sv["failure_code"].asString(), "replayed loop outcome");
+            if (!rr.ok) {
+                rr.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, sv["failure_code"].asString(), "replayed loop outcome");
+                rr.failure.requestLeft = true;  // MG-3020: the first run sent it
+            }
             return rr;
         }
         if (cp->mayStarted(cpKey)) {
@@ -6393,7 +6404,8 @@ int addFullsongRecords(const FullsongRun& x, const Result<orch::FullSongReport>&
     if (!error.empty()) g["error"] = error;
     out["generation"] = g;
     out["final"] = fin;
-    out["window_outcomes"] = orch::windowOutcomesJson(windows);
+    // MG-3020: each window's attempt state and the recorded response it came from
+    out["window_outcomes"] = orch::windowOutcomesJson(windows, rec.requests, r.ok() && r.value().timeStop ? &*r.value().timeStop : nullptr);
     if (!x.fo.pauseFile.isEmpty()) {
         Json p = Json::object();
         p["paused"] = paused;
@@ -7165,7 +7177,6 @@ struct MockAdapterState {
 };
 
 std::function<void(int)> g_mockSendHook;  // mgrv::testing::setMockSendHook (tests only)
-std::string g_mockAnswerModel;            // mgrv::testing::setMockAnswerModel (tests only)
 
 std::string mockPlanMgl() {
     for (const auto& e : mgl::modelExamples())
@@ -7478,6 +7489,7 @@ void installCliMocks(CliBackend& c, const std::string& script) {
         s["session"] = "mock-cli-loop";
         s["turns"] = turns;
         s["final"] = final;
+        if (!g_mockAnswerModel.empty()) s["model"] = g_mockAnswerModel;
         return s;
     };
 }

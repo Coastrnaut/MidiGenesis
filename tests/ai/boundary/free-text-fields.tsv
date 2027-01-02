@@ -371,6 +371,7 @@ schema	mcp:memory.check:in/question	data-only	mcp-args	-
 schema	mcp:memory.check:in/title	data-only	mcp-args	-
 schema	mcp:metrics.catalog:in/family	data-only	mcp-args	-
 schema	mcp:mgl.compile_candidate:in/base_revision	data-only	mcp-args	-
+schema	mcp:mgl.compile_candidate:in/made_from	data-only	mcp-args	-
 schema	mcp:mgl.compile_candidate:in/project_id	data-only	mcp-args	-
 schema	mcp:mgl.compile_candidate:in/reason	data-only	mcp-args	-
 schema	mcp:mgl.compile_candidate:in/session_id	data-only	mcp-args	-

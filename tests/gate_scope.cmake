@@ -217,7 +217,9 @@ set(MG_GATE_GOVERNANCE
     # MG-961: the operator's skill texts, without Python
     operator_skills_table
     # MG-138, away from cf1b87619f, back since 2026-12-29: the owner's rule against specialized neural music models
-    active_scope active_scope_negative)
+    active_scope active_scope_negative
+    # MG-4111: a published folder's programs name its commit
+    drop_commit drop_commit_selftest)
 set(MG_GATE_DOCS
     ai_verbs_consent artwork audit_fields audit_fields_selftest bench_field_name build_guide_commands_exist check check_negative
     mg_4554_budget_text mg_4558_ai_guide_text mg_4405_save_and_close_text

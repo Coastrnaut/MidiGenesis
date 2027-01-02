@@ -338,6 +338,55 @@ Json withRecoveredReply(const fs::path& dir, Json record) {
 }
 }  // namespace
 
+namespace {
+// MG-4885: the owner-pending defaults of MG-4725 ("Visible wording"); the owner's words replace them here, in one place.
+constexpr const char* kUncertainCommon =
+    "The request may have been sent, but how it ended is not known. It may have been charged or counted against your plan. "
+    "It was not sent again.";
+constexpr const char* kKeptIncomplete = "This answer may be incomplete.";
+// MG-4885 FR-007: a receipt on disk that MG-1373 refuses; not in MG-4725 (new words, owner-pending).
+constexpr const char* kKeptUnmatched = "It could not be matched to this request, so it is not used.";
+constexpr const char* kRerunCost = ". Sending this song again is a new request and uses allowance again.";  // MG-4745's sentence
+bool readable(const fs::path& file) {
+    std::error_code none;
+    if (!fs::is_regular_file(file, none)) return false;
+    return platform::readLimited(file, std::size_t{64} << 20).ok();
+}
+}  // namespace
+
+std::vector<std::string> keptReplyFiles(const fs::path& dir) {
+    std::vector<std::string> kept;
+    if (readable(dir / "reply.txt")) kept.push_back("reply.txt");
+    std::vector<std::pair<long long, std::string>> numbered;
+    std::error_code none;
+    for (fs::directory_iterator it(dir, none), end; !none && it != end; it.increment(none)) {
+        const std::string name = it->path().filename().string();
+        if (name.size() < 11 || name.rfind("reply-", 0) != 0 || name.substr(name.size() - 4) != ".txt") continue;
+        const std::string digits = name.substr(6, name.size() - 10);
+        if (digits.empty() || digits.size() > 9 || digits[0] == '0' ||
+            !std::all_of(digits.begin(), digits.end(), [](char ch) { return ch >= '0' && ch <= '9'; }))
+            continue;
+        if (readable(it->path())) numbered.emplace_back(std::stoll(digits), name);
+    }
+    std::sort(numbered.begin(), numbered.end());
+    for (auto& n : numbered) kept.push_back(n.second);
+    return kept;
+}
+
+std::string keptFilesSentence(const std::vector<std::string>& kept, bool unmatched) {
+    if (kept.empty()) return "";
+    std::string out = " Kept: ";
+    for (std::size_t i = 0; i < kept.size(); ++i) out += (i ? ", " : "") + kept[i];
+    out += ". ";
+    return out + (unmatched ? kKeptUnmatched : kKeptIncomplete);
+}
+
+std::string uncertainNextAction(int cell, const std::vector<std::string>& kept, bool unmatched) {
+    std::string out = kUncertainCommon + keptFilesSentence(kept, unmatched);
+    out += " Check your account first, then: factory rerun --cell " + std::to_string(cell) + kRerunCost;
+    return out;
+}
+
 Json withAcceptedJoin(const fs::path& dir, Json r) {
     r = withRecoveredReply(dir, std::move(r));
     if (r["class"].asString() == "safety_retried") {  // MG-4119: an answer of Claude Code's own second try, accepted by a person

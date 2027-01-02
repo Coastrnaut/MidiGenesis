@@ -133,6 +133,8 @@ StructuredResponse ClaudeCodeCliProvider::send(const StructuredRequest& req) {
     } else {
         resp = std::move(stream.response);
     }
+    // MG-3020: Claude Code ran, so the request may have left and used up plan, also when the answer is refused by a rule.
+    if (!resp.ok && r.started) resp.failure.requestLeft = true;
     resp.providerName = name();
     resp.providerKind = ProviderKind::Claude;
     resp.isMock = cfg_.fake;

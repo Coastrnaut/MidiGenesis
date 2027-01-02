@@ -13,7 +13,10 @@
 //   listedOrNoEffortPasses        no effort, or one that --help lists: both pages give a route, and nothing is sent by that
 //   findKeepsTheWindowAlive       Find Claude Code waits for a slow program without holding the window still
 #include "mg_test_main.h"
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QScopeGuard>
 #include <QLineEdit>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -29,6 +32,7 @@
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/factory_cli_route.h"
+#include "midigenesis/qt/private_work_folder.h"
 
 using namespace mg;
 using namespace mg::qt;
@@ -269,6 +273,30 @@ private slots:
         QVERIFY2(ask.ok(), ask.ok() ? "" : ask.error().message.c_str());
         QVERIFY(ask.value() && ask.value()->name() == "cli");
         QVERIFY(s.nothingSent());
+    }
+    // MG-4816: Find Claude Code with the studio's own search: no private folder, so the panel names the reason and the program
+    // (a planted script that would write a file) is not started. Planted fault: 4816-panel-says-not-found.
+    void findNamesTheMissingFolder() {
+        const QByteArray before = qgetenv("MG_NO_LIVE_CALLS");
+        qunsetenv("MG_NO_LIVE_CALLS");  // the planted script only; never the real program
+        const auto again = qScopeGuard([before] {
+            PrivateWorkFolder::setCommonPlaceForTest({});
+            if (!before.isEmpty()) qputenv("MG_NO_LIVE_CALLS", before);
+        });
+        QTemporaryDir d;
+        const QString place = QFileInfo(d.path()).canonicalFilePath() + "/common", program = d.filePath("claude-planted.cmd");
+        QVERIFY(QDir().mkpath(place + "/.claude"));
+        QFile f(program);
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write("@echo started> \"%~dp0started.txt\"\r\n") > 0);
+        f.close();
+        PrivateWorkFolder::setCommonPlaceForTest(place);
+        auto route = std::make_shared<CliStudioRoute>(d.filePath("cli-route.json"), d.filePath("data"));
+        QVERIFY(route->load().ok());
+        CliRouteSettingsPanel panel(route);
+        panel.findChild<QLineEdit*>("cliRouteProgram")->setText(program);
+        const QString said = panel.findProgram();
+        QVERIFY2(said.startsWith("Claude Code was found but not started: ") && said.contains(".claude"), qPrintable(said));
+        QVERIFY(!QFileInfo::exists(d.filePath("started.txt")) && !route->program());
     }
     void findKeepsTheWindowAlive() {
         QTemporaryDir d;

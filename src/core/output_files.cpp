@@ -17,7 +17,7 @@ namespace mg {
 
 namespace fs = std::filesystem;
 
-std::string outputClash(const std::vector<NamedFile>& given, const std::vector<NamedFile>& inputs) {
+std::string outputClash(const std::vector<NamedFile>& given, const std::vector<NamedFile>& inputs, FileIdentityQuestion ask) {
     std::vector<NamedFile> outputs = given;
     std::error_code ec;
     for (const auto& out : given)
@@ -28,35 +28,46 @@ std::string outputClash(const std::vector<NamedFile>& given, const std::vector<N
     struct Seen {
         NamedFile file;
         fs::path path;
-        bool exists = false;
+        bool exists = false, known = true;  // known: the disk could say both
         std::uintmax_t size = 0;
-        std::string lowerName{};
+        std::string lowerName{}, lowerLast{};  // the full name and its last part
     };
-    const auto look = [&ec](const std::vector<NamedFile>& files) {
+    const auto look = [](const std::vector<NamedFile>& files) {
         std::vector<Seen> all;
         for (const auto& f : files) {
             if (f.path.empty()) continue;
             Seen s{f, pathFromUtf8(f.path)};
-            s.exists = fs::exists(s.path, ec);
-            if (s.exists) s.size = fs::file_size(s.path, ec);
+            std::error_code asked, sized;
+            s.exists = fs::exists(s.path, asked);
+            if (s.exists) s.size = fs::file_size(s.path, sized);
+            s.known = !asked && !sized;
             s.lowerName = pathToUtf8(fullPathName(s.path));
             for (char& c : s.lowerName)
                 if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+            s.lowerLast = s.lowerName.substr(s.lowerName.find_last_of("/\\") + 1);
             all.push_back(std::move(s));
         }
         return all;
     };
-    const auto same = [](const Seen& a, const Seen& b) {
-        if (a.exists && b.exists ? a.size != b.size : a.lowerName != b.lowerName) return false;
-        return isSameFile(a.path, b.path);
+    const auto compared = [ask](const Seen& a, const Seen& b) {
+        // Two new names can be one file only when their last parts are equal (a network path to one folder).
+        if (a.known && b.known && (a.exists && b.exists ? a.size != b.size : a.exists != b.exists ? a.lowerName != b.lowerName : a.lowerLast != b.lowerLast))
+            return SameFile::No;
+        return compareFiles(a.path, b.path, ask);
+    };
+    const auto unknown = [](const NamedFile& x, const NamedFile& y) {  // MG-4870: never guessed
+        return "cannot tell whether " + x.what + " and " + y.what + " are one file: " + x.path + "; choose another name for " + x.what + "; nothing was written";
     };
     const auto written = look(outputs), read = look(inputs);
     for (const auto& out : written)
         for (const auto& in : read)
-            if (same(out, in)) return out.file.what + " is " + in.file.what + ": " + out.file.path + "; nothing was written";
+            if (const auto s = compared(out, in); s != SameFile::No)
+                return s == SameFile::Unknown ? unknown(out.file, in.file) : out.file.what + " is " + in.file.what + ": " + out.file.path + "; nothing was written";
     for (std::size_t i = 0; i < written.size(); ++i)
         for (std::size_t k = i + 1; k < written.size(); ++k)
-            if (same(written[i], written[k]))
+            if (const auto s = compared(written[i], written[k]); s == SameFile::Unknown)
+                return unknown(written[k].file, written[i].file);
+            else if (s == SameFile::Yes)
                 return written[i].file.what + " and " + written[k].file.what + " are the same file: " + written[k].file.path + "; nothing was written";
     return {};
 }
@@ -111,13 +122,36 @@ std::string midiOverSong(const NamedFile& out, const std::string& projectWay) {
     return {};
 }
 
-bool insideFolder(const std::string& file, const std::string& folder) {
+std::string fileClash(const std::string& output, const std::vector<std::string>& others, const std::string& same, FileIdentityQuestion ask) {
+    if (output.empty()) return same;
+    std::string unknown;
+    for (const auto& other : others) {
+        if (other.empty()) continue;
+        const auto answer = compareFiles(pathFromUtf8(output), pathFromUtf8(other), ask);
+        if (answer == SameFile::Yes) return same;
+        if (answer == SameFile::Unknown && unknown.empty())
+            unknown = "cannot tell whether " + output + " and " + other + " are one file; choose another name for " + output + "; nothing was written";
+    }
+    return unknown;
+}
+
+std::string placeText(SameFile answer, const fs::path& target, const std::string& inside) {
+    if (answer != SameFile::Unknown) return inside;
+    return "cannot tell whether '" + pathToUtf8(target) + "' lies in the song's folder; choose another place; nothing was written";
+}
+
+bool insideFolder(const std::string& file, const std::string& folder, FileIdentityQuestion ask) {
     const fs::path root = pathFromUtf8(folder);
     std::error_code ec;
-    if (file.empty() || !fs::is_directory(root, ec)) return false;
-    const auto below = [&root](fs::path p) {
-        for (fs::path up = p.parent_path(); up != p; p = up, up = p.parent_path())
-            if (isSameFile(up, root)) return true;
+    if (file.empty()) return false;
+    if (!fs::exists(root, ec)) return static_cast<bool>(ec);
+    if (!fs::is_directory(root, ec)) return false;
+    const auto below = [&root, ask](fs::path p) {
+        bool nearest = true;
+        for (fs::path up = p.parent_path(); up != p; p = up, up = p.parent_path(), nearest = false) {
+            const auto answer = compareFiles(up, root, ask);
+            if (answer == SameFile::Yes || (nearest && answer == SameFile::Unknown)) return true;  // never guessed
+        }
         return false;
     };
     const fs::path name = pathFromUtf8(file);
@@ -257,8 +291,8 @@ Status writeFilesTogether(const std::vector<FileToWrite>& files, const ReplaceFa
     }
     for (std::size_t i = 0; i < set.size(); ++i)
         for (std::size_t k = i + 1; k < set.size(); ++k)
-            if (isSameFile(set[i].target, set[k].target))
-                return Status::fail("io.same_file", "'" + set[i].name + "' and '" + set[k].name + "' are the same file; no file was changed");
+            if (const auto why = fileClash(pathToUtf8(set[k].target), {pathToUtf8(set[i].target)}, "'" + set[i].name + "' and '" + set[k].name + "' are the same file; no file was changed"); !why.empty())
+                return Status::fail("io.same_file", why);
 
     const auto cleanUp = [&set] {
         for (const auto& m : set) {

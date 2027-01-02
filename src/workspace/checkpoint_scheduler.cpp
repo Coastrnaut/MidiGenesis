@@ -20,11 +20,13 @@ bool isReservedOutcomeKey(std::string_view key) {
 Result<CheckpointScheduler> CheckpointScheduler::create(WorkspaceService& service, std::string branch, SaveTracker* tracker,
                                                         CheckpointOptions options, std::int64_t nowMs) {
     if (auto st = validateCheckpointOptions(options); !st) return st.error();
-    auto b = draftsToExtend(service, branch);
+    bool keysRemoved = false;
+    auto b = draftsToExtend(service, branch, &keysRemoved);
     CheckpointScheduler s(service, std::move(branch), tracker, options);
     s.baseMs_ = nowMs;
     if (b.ok()) {
         s.bundle_ = std::move(b).take();
+        s.view_.dirty = keysRemoved && !service.readOnly();  // MG-5023: the next checkpoint stores the drafts without the key
         return s;
     }
     s.heldBack_ = b.error();
@@ -54,6 +56,7 @@ Status CheckpointScheduler::setDraft(std::string key, std::string text) {
     if (isReservedOutcomeKey(key))
         return Status::fail("ws.checkpoint.kind", "AI results are saved when they arrive, never by the checkpoint timer");
     if (auto cur = draft(key); cur && *cur == text) return okStatus();
+    if (auto st = draftHoldsNoKey(key, text); !st) return st;  // MG-5023: whichever way it comes; the last draft without a key stays
     if (auto st = bundle_.set(std::move(key), std::move(text)); !st) return st;
     view_.dirty = true;
     return okStatus();

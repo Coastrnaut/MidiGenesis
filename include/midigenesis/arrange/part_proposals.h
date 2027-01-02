@@ -44,6 +44,9 @@ struct AlternativesRequest {
     std::optional<bool> guardPadBass;  // MG-1544: edit::RegenSpec::guardPadBass (unset = the song's setting)
     bool contextAware = false;           // MG-3852: edit::RegenSpec::contextAware (the context arm; off = unchanged)
     std::optional<int> contextSection;   // MG-3852: edit::RegenSpec::contextSection (1-based; unset = unchanged)
+    // MG-4918: edit::RegenSpec::motif, registerLow and registerHigh (MG-1062; context arm only, checked by the library).
+    bool motif = false;
+    std::optional<int> registerLow, registerHigh;  // MIDI note numbers, both included; unset = no register
 };
 inline constexpr int kMostAlternatives = 5;
 

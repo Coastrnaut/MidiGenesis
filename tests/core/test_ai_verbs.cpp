@@ -19,6 +19,7 @@
 
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/midi/smf.h"
@@ -679,6 +680,18 @@ int locksBeforeSending(const Composition& song) {
     create.replaces = &lane;
     CHECK(refusedFor(create, "track '02 Snare'"));
     CHECK(v::lockInTheWay(v::Verb::Ask, {}, all).empty());
+
+    // MG-5098: region locks that cannot be read. Planted faults: 5098-new-song-says-unlock, 5098-part-says-unlock.
+    Composition broken = song;
+    broken.metadata[kRegionLocksKey] = "{";
+    create.replaces = &broken;
+    global.song = &broken;
+    for (const v::VerbInput& each : {create, global, editInput(broken, "w1-2-test")}) {
+        const auto r = v::buildVerbRequest(each);
+        CHECK(!r.ok() && r.error().code == "ai.verb.locked");
+        CHECK(r.error().message.find("Remove them in the Region locks panel, or go back to a version") != std::string::npos);
+        CHECK(r.error().message.find("nlock") == std::string::npos);
+    }
     return 0;
 }
 }  // namespace

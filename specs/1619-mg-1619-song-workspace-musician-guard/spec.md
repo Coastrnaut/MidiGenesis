@@ -76,7 +76,8 @@ version that changes only the intro) is filtered by the chorus; exactly the five
 - **SC-001**: In the planted history, filtering by the chorus returns exactly the 5 chorus versions (tempo change, key change, opening key,
   sustained note, note start) among the versions after the one that created the song, and not the intro-only version; 0 misses, 0 extra.
 - **SC-002**: Every query result of the existing history-search check is unchanged or gains only versions that sound in the section.
-- **SC-003**: Each planted fault (sustained rule removed, tempo rule removed, key rule removed) makes the test fail.
+- **SC-003**: Each planted fault (sustained rule removed, tempo rule removed, key rule removed) has its own version in the test
+  history that only this rule finds. The faults are patches outside the repository, run only with the owner's yes (decision 484).
 
 ## Assumptions
 

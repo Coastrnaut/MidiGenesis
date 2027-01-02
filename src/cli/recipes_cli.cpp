@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "midigenesis/core/exit_codes.h"
+#include "midigenesis/core/option_number.h"
 #include "midigenesis/core/output_files.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/fs.h"
@@ -23,18 +24,24 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/theory/theory.h"
 #include "option_table.h"
+#include "command_usage.h"
 
 using namespace mg;
 
-namespace {
-
-int recipesUsage() {
-    std::cout << "usage:\n"
+void writeRecipesUsage(std::ostream& os) {
+    os << "usage:\n"
                  "  midigenesis recipes list [--json]\n"
                  "  midigenesis recipes show ID [--json]\n"
                  "  midigenesis recipes validate (ID | --file RECIPE.json) [--json]\n"
                  "  midigenesis recipes compose (ID | --file RECIPE.json) [--seed N] [--tempo BPM] [--title T] [--out FILE.mid] [--manifest FILE.json]\n"
+                 "  midigenesis recipes status [--table FILE.json] [--use-case NAME] [--json]\n"
                  "  Recipes are curated combinations of existing strategies (mg.recipe/1). Offline; never contacts a model.\n";
+}
+
+namespace {
+
+int recipesUsage() {
+    writeRecipesUsage(std::cout);
     return exitcode::kUsage;
 }
 
@@ -189,13 +196,9 @@ int cmdCompose(const cli::ParsedOptions& p) {
         }
     }
     if (p.values.count("tempo")) {
-        try {
-            std::size_t used = 0;
-            o.tempo = std::stod(p.values.at("tempo"), &used);
-            if (used != p.values.at("tempo").size()) throw std::invalid_argument("tempo");
-        } catch (const std::exception&) {
-            return recipesFail(exitcode::kUsage, "--tempo needs a number (BPM)");
-        }
+        const auto tempo = readNumber("--tempo", p.values.at("tempo"));  // MG-4870
+        if (!tempo.ok()) return recipesFail(exitcode::kUsage, tempo.error().message);
+        o.tempo = tempo.value();
     }
     // MG-1544: a new song has the pad and bass guard (owner 2026-12-21).
     if (p.flags.count("guard-pad-bass") && p.flags.count("no-guard-pad-bass"))

@@ -45,9 +45,20 @@ struct QuickStartDraft {
     bool operator==(const QuickStartDraft& o) const;
 };
 
+// MG-4498: true when the title, the location or a text of the brief looks like an access key. Such a draft is kept nowhere.
+bool quickStartHoldsKey(const QuickStartDraft& d);
+std::string quickStartKeyIssue(const QuickStartDraft& d);  // which text it is (briefKeyIssue); empty without a key
+// Every key in the title, the location and the brief replaced by kKeyMark; everything else stays.
+QuickStartDraft withoutKeys(QuickStartDraft d);
+// The same for the raw JSON text of a kept draft that parseQuickStart refuses.
+std::string unreadableDraftWithoutKeys(std::string_view text);
+bool unreadableDraftHoldsKey(std::string_view text);  // is there one?
 std::string quickStartToText(const QuickStartDraft& d);
 // Errors: composer.quickstart.json, .schema, .unknown, .field, .limit (and composer.brief.* / profile.* of the parts).
 Result<QuickStartDraft> parseQuickStart(std::string_view text);
+// MG-4932: what the wizard shows again. A title, folder or brief text over its limit is kept whole and its error (the code and
+// words of parseQuickStart) is added to `overLimit`; everything else is refused as above. The steps still refuse such a text.
+Result<QuickStartDraft> parseKeptQuickStart(std::string_view text, std::vector<Error>& overLimit);
 
 // ---------------- location ----------------
 std::string proposeFolderName(std::string_view title);

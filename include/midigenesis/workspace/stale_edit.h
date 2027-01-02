@@ -38,9 +38,10 @@ struct Reapplication {
 // part was made around. Refusals: ws.proposal.context_stale (something the part read changed in its bars, a scope track is
 // gone, or the song has its own track of a new track's role), ws.service.locked (a scope track is locked),
 // ws.proposal.semantic (a clash that neither the head nor the part on its first base had), regen.* (protected notes).
+// MG-4968: `source`: the bars a motif answer was made from; other notes there on the head: ws.proposal.context_stale.
 Result<Reapplication> prepareReapplication(const edit::ScopedProposal& stale, const std::vector<StableId>& newTracks,
                                            const std::vector<StableId>& readTracks, const Composition& head,
-                                           const std::string& headToken);
+                                           const std::string& headToken, const std::optional<edit::RegenScope>& source = std::nullopt);
 
 // `candidate` was made on `base`; `merged` is its three-way merge into the newer `head` (mergeEnvelopes, without conflicts).
 // ws.proposal.context_stale: in the bars of the candidate's changed notes the chords, key, meter, sections or notes of

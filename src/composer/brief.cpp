@@ -46,26 +46,6 @@ bool hasControl(std::string_view s, bool allowLines) {
     return false;
 }
 
-// A token that looks like an API key: starts with "sk-" (any case) followed by at least 8 key characters.
-bool hasKeyShape(std::string_view s) {
-    for (std::size_t i = 0; i + 3 <= s.size(); ++i) {
-        if (i > 0) {
-            const unsigned char p = static_cast<unsigned char>(s[i - 1]);
-            if (std::isalnum(p) || p == '-' || p == '_') continue;
-        }
-        if (std::tolower(static_cast<unsigned char>(s[i])) != 's' || std::tolower(static_cast<unsigned char>(s[i + 1])) != 'k' || s[i + 2] != '-')
-            continue;
-        std::size_t n = 0;
-        for (std::size_t j = i + 3; j < s.size(); ++j) {
-            const unsigned char c = static_cast<unsigned char>(s[j]);
-            if (std::isalnum(c) || c == '-' || c == '_') ++n;
-            else break;
-        }
-        if (n >= 8) return true;
-    }
-    return false;
-}
-
 bool knownGenre(const std::string& g) {  // MG-4135: every style of the program's list
     const std::string want = lowerAscii(g);
     for (const auto& id : gen::genreProfileIds())
@@ -81,21 +61,33 @@ std::string knownGenreList() {
 
 bool validDenominator(int d) { return d == 1 || d == 2 || d == 4 || d == 8 || d == 16 || d == 32; }
 
-Result<std::string> textField(const Json& v, const char* name, std::size_t limit) {
+// MG-4932: a size over its limit is an error, or, when the caller collects them, kept and noted in `over`.
+bool overLimit(std::vector<Error>* over, Error e) {
+    if (over) over->push_back(std::move(e));
+    return !over;
+}
+
+Result<std::string> textField(const Json& v, const char* name, std::size_t limit, std::vector<Error>* over = nullptr) {
     if (!v.isString()) return err("composer.brief.field", std::string("field '") + name + "' must be text");
     std::string s = v.asString();
-    if (s.size() > limit) return err("composer.brief.limit", std::string("field '") + name + "' is longer than " + std::to_string(limit) + " bytes");
+    if (s.size() > limit) {
+        Error e = err("composer.brief.limit", std::string("field '") + name + "' is longer than " + std::to_string(limit) + " bytes");
+        if (overLimit(over, e)) return e;
+    }
     if (!mgl::isValidUtf8(s)) return err("composer.brief.limit", std::string("field '") + name + "' is not valid UTF-8");
     return s;
 }
 
-Result<std::vector<std::string>> listField(const Json& v, const char* name, std::size_t maxItems, std::size_t itemLimit) {
+Result<std::vector<std::string>> listField(const Json& v, const char* name, std::size_t maxItems, std::size_t itemLimit,
+                                           std::vector<Error>* over = nullptr) {
     if (!v.isArray()) return err("composer.brief.field", std::string("field '") + name + "' must be a list of texts");
-    if (v.asArray().size() > maxItems)
-        return err("composer.brief.limit", std::string("field '") + name + "' has more than " + std::to_string(maxItems) + " entries");
+    if (v.asArray().size() > maxItems) {
+        Error e = err("composer.brief.limit", std::string("field '") + name + "' has more than " + std::to_string(maxItems) + " entries");
+        if (overLimit(over, e)) return e;
+    }
     std::vector<std::string> out;
     for (const auto& e : v.asArray()) {
-        auto t = textField(e, name, itemLimit);
+        auto t = textField(e, name, itemLimit, over);
         if (!t.ok()) return t.error();
         out.push_back(std::move(t).take());
     }
@@ -178,9 +170,11 @@ Json briefToJson(const SongBrief& b) {
 std::string canonicalBriefText(const SongBrief& b) { return briefToJson(b).dump(); }
 std::string briefHash(const SongBrief& b) { return sha256Hex(canonicalBriefText(b)); }
 
-Result<SongBrief> parseBrief(std::string_view text) {
+namespace {
+// parseBrief (over == nullptr) and parseKeptBrief: one list of fields for both.
+Result<SongBrief> readBrief(std::string_view text, std::vector<Error>* over) {
     Json::Limits lim;
-    lim.maxBytes = 256u * 1024u;
+    if (!over) lim.maxBytes = 256u * 1024u;
     lim.maxDepth = 8;
     auto parsed = Json::parse(text, lim);
     if (!parsed.ok()) return err("composer.brief.json", "the brief is not readable JSON: " + parsed.error().message);
@@ -197,16 +191,16 @@ Result<SongBrief> parseBrief(std::string_view text) {
     }
     SongBrief b;
     if (!j.contains("prompt")) return err("composer.brief.field", "the brief has no prompt field");
-    auto p = textField(j["prompt"], "prompt", kMaxPromptBytes);
+    auto p = textField(j["prompt"], "prompt", kMaxPromptBytes, over);
     if (!p.ok()) return p.error();
     b.prompt = std::move(p).take();
     if (j.contains("genre")) {
-        auto g = textField(j["genre"], "genre", kMaxGenreBytes);
+        auto g = textField(j["genre"], "genre", kMaxGenreBytes, over);
         if (!g.ok()) return g.error();
         b.genre = std::move(g).take();
     }
     if (j.contains("mood")) {
-        auto m = textField(j["mood"], "mood", kMaxMoodBytes);
+        auto m = textField(j["mood"], "mood", kMaxMoodBytes, over);
         if (!m.ok()) return m.error();
         b.mood = std::move(m).take();
     }
@@ -229,12 +223,12 @@ Result<SongBrief> parseBrief(std::string_view text) {
         b.durationSeconds = t.value();
     }
     if (j.contains("tuning")) {
-        auto t = textField(j["tuning"], "tuning", 32);
+        auto t = textField(j["tuning"], "tuning", 32, over);
         if (!t.ok()) return t.error();
         b.tuning = std::move(t).take();
     }
     if (j.contains("lyrics")) {  // MG-1613
-        auto t = textField(j["lyrics"], "lyrics", gen::kMaxLyricBytes * 4);  // the lyric rules are briefIssues'
+        auto t = textField(j["lyrics"], "lyrics", gen::kMaxLyricBytes * 4, over);  // the lyric rules are briefIssues'
         if (!t.ok()) return t.error();
         b.lyrics = std::move(t).take();
     }
@@ -254,17 +248,38 @@ Result<SongBrief> parseBrief(std::string_view text) {
         b.reading = static_cast<int>(n.asInt());
     }
     if (j.contains("instruments")) {
-        auto l = listField(j["instruments"], "instruments", b.layers ? kMaxInstrumentsWithLayers : kMaxInstruments, kMaxInstrumentBytes);
+        auto l = listField(j["instruments"], "instruments", b.layers ? kMaxInstrumentsWithLayers : kMaxInstruments, kMaxInstrumentBytes, over);
         if (!l.ok()) return l.error();
         b.instruments = std::move(l).take();
     }
     if (j.contains("constraints")) {
-        auto l = listField(j["constraints"], "constraints", kMaxConstraints, kMaxConstraintBytes);
+        auto l = listField(j["constraints"], "constraints", kMaxConstraints, kMaxConstraintBytes, over);
         if (!l.ok()) return l.error();
         b.constraints = std::move(l).take();
     }
     return b;
 }
+}  // namespace
+
+Result<SongBrief> parseBrief(std::string_view text) { return readBrief(text, nullptr); }
+Result<SongBrief> parseKeptBrief(std::string_view text, std::vector<Error>& overLimit) { return readBrief(text, &overLimit); }
+
+namespace {
+std::string listKeyIssueText(std::string_view what) { return "One of the " + std::string(what) + " looks like an access key; remove it."; }
+}  // namespace
+
+std::string briefKeyIssue(const SongBrief& b) {
+    auto any = [](const std::vector<std::string>& l) { return std::any_of(l.begin(), l.end(), [](const std::string& s) { return looksLikeKey(s); }); };
+    if (looksLikeKey(b.prompt)) return keyIssueText("description");
+    if (looksLikeKey(b.genre.value_or(""))) return keyIssueText("genre");
+    if (looksLikeKey(b.mood.value_or(""))) return keyIssueText("mood");
+    if (any(b.instruments)) return listKeyIssueText("instruments");
+    if (any(b.constraints)) return listKeyIssueText("constraints");
+    if (looksLikeKey(b.lyrics.value_or(""))) return listKeyIssueText("lyrics");
+    return {};
+}
+
+bool briefHoldsKey(const SongBrief& b) { return !briefKeyIssue(b).empty(); }
 
 std::vector<BriefIssue> briefIssues(const SongBrief& b) {
     std::vector<BriefIssue> out;
@@ -273,15 +288,16 @@ std::vector<BriefIssue> briefIssues(const SongBrief& b) {
     };
     if (b.prompt.size() > kMaxPromptBytes) add("prompt", "The description is longer than 16 KiB.");
     else if (!mgl::isValidUtf8(b.prompt) || hasControl(b.prompt, true)) add("prompt", "The description contains control characters.");
-    else if (hasKeyShape(b.prompt)) add("prompt", "The description contains something that looks like an access key; remove it.");
+    else if (looksLikeKey(b.prompt)) add("prompt", keyIssueText("description"));
     if (b.genre) {
         if (b.genre->empty()) add("genre", "Choose a genre or leave it unset.");
+        else if (looksLikeKey(*b.genre)) add("genre", keyIssueText("genre"));  // MG-4498: never repeated in the message below
         else if (!knownGenre(*b.genre)) add("genre", "'" + b.genre->substr(0, 64) + "' is not a known genre profile; known: " + knownGenreList());
     }
     if (b.mood) {
         if (b.mood->empty() || b.mood->size() > kMaxMoodBytes || !mgl::isValidUtf8(*b.mood) || hasControl(*b.mood, false))
             add("mood", "The mood must be 1 to 128 characters without control characters.");
-        else if (hasKeyShape(*b.mood)) add("mood", "The mood contains something that looks like an access key; remove it.");
+        else if (looksLikeKey(*b.mood)) add("mood", keyIssueText("mood"));
     }
     if (b.tempo && !(std::isfinite(*b.tempo) && *b.tempo >= kMinBriefTempo && *b.tempo <= kMaxBriefTempo))
         add("tempo", "The tempo must be between 20 and 300 BPM.");
@@ -299,8 +315,8 @@ std::vector<BriefIssue> briefIssues(const SongBrief& b) {
                 add(field, std::string("Each of the ") + what + " must be 1 to " + std::to_string(itemLimit) + " characters without control characters.");
                 return;
             }
-            if (hasKeyShape(s)) {
-                add(field, std::string("One of the ") + what + " looks like an access key; remove it.");
+            if (looksLikeKey(s)) {
+                add(field, listKeyIssueText(what));
                 return;
             }
         }
@@ -309,8 +325,13 @@ std::vector<BriefIssue> briefIssues(const SongBrief& b) {
     if (b.layers && (*b.layers < orch::kMinSongLayers || *b.layers > orch::kMaxSongLayers)) add("layers", "The number of layers must be between 2 and 32.");
     checkList("instruments", b.instruments, b.layers ? kMaxInstrumentsWithLayers : kMaxInstruments, kMaxInstrumentBytes, "instruments");
     checkList("constraints", b.constraints, kMaxConstraints, kMaxConstraintBytes, "constraints");
-    if (b.lyrics)  // MG-1613
-        if (auto l = gen::parseLyric(*b.lyrics); !l.ok()) add("lyrics", "The " + l.error().message.substr(4) + ".");
+    if (b.lyrics) {  // MG-1613
+        if (looksLikeKey(*b.lyrics)) {  // MG-4498: first, as the next message can repeat a word
+            add("lyrics", listKeyIssueText("lyrics"));
+        } else if (auto l = gen::parseLyric(*b.lyrics); !l.ok()) {
+            add("lyrics", "The " + l.error().message.substr(4) + ".");
+        }
+    }
     return out;
 }
 

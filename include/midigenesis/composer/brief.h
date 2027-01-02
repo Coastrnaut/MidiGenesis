@@ -18,6 +18,7 @@
 
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/plan_editing.h"
@@ -84,6 +85,10 @@ std::string briefHash(const SongBrief& b);           // sha256Hex(canonicalBrief
 // over its size bound, invalid UTF-8), composer.brief.reading (MG-3948: a reading this version does not know). Out-of-range numbers are kept (a draft may hold what was typed) and reported by
 // briefIssues().
 Result<SongBrief> parseBrief(std::string_view text);
+// MG-4932: for the form that a person is still filling in (the new-song wizard's kept draft). Reads like parseBrief, but a
+// text or list over its size bound is kept whole and its composer.brief.limit error is added to `overLimit`, so the person
+// can shorten it. validateBrief() still refuses such a brief. Never for a stored brief of a song.
+Result<SongBrief> parseKeptBrief(std::string_view text, std::vector<Error>& overLimit);
 
 // ---------------- validation ----------------
 struct BriefIssue {
@@ -95,6 +100,13 @@ struct BriefIssue {
 std::vector<BriefIssue> briefIssues(const SongBrief& b);
 // The first issue as an error; ok when there is none.
 Status validateBrief(const SongBrief& b);
+// MG-4498: true when any free text of the brief, of any length, has the shape of an API key. Such a brief is never stored as a draft.
+bool briefHoldsKey(const SongBrief& b);
+// Which text it is, in the words of briefIssues, also when briefIssues names something else about that text; empty without a key.
+std::string briefKeyIssue(const SongBrief& b);
+// The rule behind it, for one text, and its message (core/key_text.h).
+using mg::keyIssueText;
+using mg::looksLikeKey;
 // The phrase that asks to imitate an artist or a work (MG-249 detector) in the prompt, mood or constraints.
 std::optional<std::string> briefArtistReference(const SongBrief& b);
 // Field-by-field conversion for the offline lead composer (MG-203): prompt -> text, genre, mood, tempo, meter,

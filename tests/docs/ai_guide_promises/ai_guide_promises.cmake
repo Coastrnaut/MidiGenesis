@@ -18,7 +18,8 @@ endif()
 
 set(_document "${SRC}/docs/guides/ai-composer.md")
 if(WHICH STREQUAL "4554")
-    set(_statements "When a role's tokens left are below one turn, its request is sent without tools, so no tool round is cut off and paid for.")
+    # MG-4950 FR-007 replaced MG-4554's sentence (tools are left out below two turns, not one).
+    set(_statements "When a role's tokens left are below two turns, its request is sent without tools and asks for the answer, so no tool round is paid for without an answer after it.")
 elseif(WHICH STREQUAL "4558")
     set(_statements "a request whose outcome is uncertain is never resent by itself. The status bar counts such requests of the open song folder, and a role's model change is named before its send.")
 elseif(WHICH STREQUAL "4405")

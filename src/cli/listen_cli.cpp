@@ -10,20 +10,26 @@
 #include <string>
 
 #include "midigenesis/analysis/preference_loop.h"
+#include "midigenesis/core/option_number.h"
 #include "midigenesis/core/project.h"
+#include "command_usage.h"
 
 using namespace mg;
 
-namespace {
-
-int listenUsage() {
-    std::cout << "usage:\n"
+void writeListenUsage(std::ostream& os) {
+    os << "usage:\n"
                  "  midigenesis listen package --variants VARIANTS.json --out DIR --key KEY.json [--repeats N] [--seed N]\n"
                  "  midigenesis listen rank --key KEY.json --sheet SHEET.csv [--text]\n"
                  "  VARIANTS.json: {\"variants\":[{\"id\":\"v1\",\"clip\":\"v1.wav\"},...],\"pairs\":[[\"v1\",\"v2\"],...]}\n"
                  "  (clip paths relative to the VARIANTS.json folder; pairs optional, default all pairs).\n"
                  "  The key must lie outside DIR. Fill the sheet with A, B or = (or same) per trial and set provenance to\n"
                  "  owner-run when you filled it yourself; synthetic-test sheets are labelled fixtures, never owner listening.\n";
+}
+
+namespace {
+
+int listenUsage() {
+    writeListenUsage(std::cout);
     return 2;
 }
 
@@ -47,13 +53,23 @@ int cmdPackage(std::map<std::string, std::string>& opts) {
     for (const auto& [k, v] : opts)
         if (k != "variants" && k != "out" && k != "key" && k != "repeats" && k != "seed") return listenUsage();
     if (!opts.count("variants") || !opts.count("out") || !opts.count("key")) return listenUsage();
+    pref::LoopDesign d;
+    if (opts.count("repeats")) {  // MG-4870: a number is read whole, before any file
+        const auto n = readWhole("--repeats", opts["repeats"]);
+        if (!n.ok()) return listenFail(2, n.error());
+        d.repeats = static_cast<std::size_t>(n.value());
+    }
+    if (opts.count("seed")) {
+        const auto n = readWhole("--seed", opts["seed"]);
+        if (!n.ok()) return listenFail(2, n.error());
+        d.seed = n.value();
+    }
     auto text = readText(opts["variants"], pref::kMaxLoopTextBytes);
     if (!text.ok()) return listenFail(3, text.error());
     auto j = Json::parse(text.value());
     if (!j.ok() || !j.value().isObject() || !j.value()["variants"].isArray())
         return listenFail(4, Error{"pref.loop.variants", "VARIANTS.json must be an object with a \"variants\" array"});
     const std::filesystem::path base = std::filesystem::path(opts["variants"]).parent_path();
-    pref::LoopDesign d;
     for (const auto& v : j.value()["variants"].asArray()) {
         if (!v.isObject() || !v["id"].isString() || !v["clip"].isString())
             return listenFail(4, Error{"pref.loop.variants", "every variant needs a string id and clip"});
@@ -69,8 +85,6 @@ int cmdPackage(std::map<std::string, std::string>& opts) {
             d.pairs.push_back({p.asArray()[0].asString(), p.asArray()[1].asString()});
         }
     }
-    if (opts.count("repeats")) d.repeats = static_cast<std::size_t>(std::stoul(opts["repeats"]));
-    if (opts.count("seed")) d.seed = std::stoull(opts["seed"]);
     auto p = pref::planListeningPackage(d);
     if (!p.ok()) return listenFail(5, p.error());
     if (auto s = pref::writeListeningPackage(p.value(), opts["out"], opts["key"]); !s.ok())

@@ -583,15 +583,14 @@ static FormatResult formatSourceImpl(std::string_view source, OutputForm form, c
                                                                         std::to_string(limits.lex.maxBytes), "", "split the plan"));
             return out;
         }
-        Json::Limits jl;
-        jl.maxBytes = limits.lex.maxBytes;
-        auto parsed = Json::parse(source.substr(i), jl);
-        if (!parsed.ok()) {
-            out.diagnostics.push_back(error("mgl.schema.json_parse", parsed.error().message + " (" + parsed.error().code + ")", "",
-                                            "the document must be one well-formed JSON object"));
+        LoadLimits first;  // MG-4674
+        first.maxBytes = limits.lex.maxBytes;
+        PlanJson read = readPlanJson(source.substr(i), first);
+        if (!read.json) {
+            out.diagnostics = std::move(read.diagnostics);
             return out;
         }
-        MigrationResult m = migrateJson(parsed.value());
+        MigrationResult m = migrateJson(*read.json);
         out.diagnostics = m.diagnostics;
         if (!m.ok()) return out;
         LoadResult loaded = fromJson(*m.json);

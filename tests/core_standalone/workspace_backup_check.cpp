@@ -59,9 +59,13 @@ public:
         out << "placeholder database copy " << snapshots;
         return mg::okStatus();
     }
-    mg::Result<std::vector<std::string>> integrityProblems() override { return problems; }
+    mg::Result<std::vector<std::string>> integrityProblems() override {
+        if (checkError) return *checkError;
+        return problems;
+    }
     MemoryWorkspaceStore* inner_;
     std::vector<std::string> problems;
+    std::optional<mg::Error> checkError;  // MG-5015: damage stopped the check
     std::vector<std::string> lastScrub;
     bool failSnapshot = false;
     int snapshots = 0;
@@ -74,6 +78,7 @@ struct Fixture {
     std::optional<ScriptedStore> live;
     fs::path root;
     std::vector<std::string> copyProblems;
+    std::optional<mg::Error> copyCheckError;
     bool openFails = false;
     bool openOther = false;
     int opens = 0;
@@ -99,6 +104,7 @@ struct Fixture {
             if (openFails) return mg::Result<std::unique_ptr<WorkspaceStore>>::fail("ws.store.corrupt", "not a database");
             auto s = std::make_unique<ScriptedStore>(openOther ? other : mem);
             s->problems = copyProblems;
+            s->checkError = copyCheckError;
             return std::unique_ptr<WorkspaceStore>(std::move(s));
         };
     }
@@ -260,6 +266,11 @@ int checkFailuresPublishNothing() {
     f.copyProblems = {"integrity_check: page 3 is never used"};
     CHECK(expectNothing(createBackup(*f.live, f.request(), f.opener()), "ws.backup.integrity"));
     f.copyProblems.clear();
+    for (const char* code : {"ws.store.corrupt", "ws.store.sql"}) {  // MG-5015: a check that damage stopped still refuses the backup
+        f.copyCheckError = mg::Error{code, "the check stopped"};
+        CHECK(expectNothing(createBackup(*f.live, f.request(), f.opener()), code));
+    }
+    f.copyCheckError.reset();
     f.openOther = true;
     CHECK(expectNothing(createBackup(*f.live, f.request(), f.opener()), "ws.backup.identity"));
     f.openOther = false;

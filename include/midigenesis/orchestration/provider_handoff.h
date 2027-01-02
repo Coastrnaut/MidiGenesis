@@ -129,7 +129,8 @@ struct HandoffResult {
 };
 // The person's decision: rechecks consent and budget now, then reassigns every switchable task. Errors:
 // orch.handoff.not_permitted, orch.handoff.consent, orch.handoff.budget, orch.handoff.nothing, ws.service.read_only, and
-// the errors of ResumeRouter::switchProvider (a task already switched stays switched; the error names the task).
+// the errors of ResumeRouter::switchProvider (the error names the task). MG-4854: every task and the approval are stored in one
+// transaction; after an error no task has moved.
 // MG-2518: after the switches (also before such an error, for the tasks already moved) one orch.handoff.applied event
 // records the approval.
 Result<HandoffResult> applyHandoff(ws::WorkspaceService& song, SessionService& sessions, const HandoffScope& scope, const HandoffTarget& target,

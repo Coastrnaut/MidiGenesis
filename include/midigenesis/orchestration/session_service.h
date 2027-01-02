@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -114,6 +115,8 @@ public:
 
     Status setStage(const ws::SessionId& id, DurableSessionStage stage, const TaskActor& actor);      // orch.session.stage / actor
     Status setMode(const ws::SessionId& id, ws::SessionMode mode, const TaskActor& actor);     // user only; main needs guided
+    // MG-4854: setMode written into a transaction the caller owns and commits.
+    Status setModeIn(ws::StoreTransaction& tx, const ws::SessionId& id, ws::SessionMode mode, const TaskActor& actor);
     Status pause(const ws::SessionId& id, const TaskActor& actor);                             // user only, from active
     Status resume(const ws::SessionId& id, const TaskActor& actor);                            // user only, from paused/interrupted
     Status cancel(const ws::SessionId& id, const TaskActor& actor, std::string reason);        // user or system
@@ -130,6 +133,10 @@ private:
     ws::IdGenerator* ids_;
     Clock clock_;
 };
+
+// MG-4854: commits a decision written in several steps whose last event is `event` of `subject`. A store can report a failure although
+// the commit was stored: the event is then read back, and the decision counts as stored when it is there.
+Status commitDecision(std::unique_ptr<ws::StoreTransaction> tx, ws::WorkspaceStore& store, const ws::EventId& event, const std::string& subject);
 
 // Shared with the assignment layer (MG-360): reconstructs a session from an open reader or transaction.
 Result<SessionView> loadSessionFrom(ws::StoreReader& reader, const ws::SessionId& id);

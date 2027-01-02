@@ -27,6 +27,7 @@ namespace mg::ws {
 
 inline constexpr std::string_view kDurabilityEventKind = "durability.verified";
 inline constexpr std::string_view kNetworkLocationWarning = "network_location";
+inline constexpr std::string_view kSyncFolderWarning = "sync_folder";  // MG-1309: in a synced cloud folder; listed after network_location
 
 enum class DurabilityClass { Durable, Fallback, ReadOnly, Refused };
 std::string_view durabilityClassName(DurabilityClass c);  // durable | fallback | read_only | refused
@@ -43,6 +44,7 @@ struct DurabilityRequest {
     bool readOnly = false;
     bool allowRollbackFallback = false;  // explicit opt-in; default off
     bool networkPath = false;
+    bool syncFolder = false;  // MG-1309: mg::locationRisk of the full path names a synced folder
 };
 
 struct DurabilityReport {
@@ -71,6 +73,10 @@ struct SaveView {
     // MG-2447: true when the last Saved state came from a read-back that proved a version whose acknowledgement was
     // lost (resolveLostSave, save_resolution.h); cleared by the next committed(). In memory only.
     bool confirmedByReadBack = false;
+    // MG-1835: the caller's clock time (ms) of the last confirmed save and its delay from the oldest edit it stored. Set only
+    // by confirmedAt(); kept through later pending, saving, failed and committed() until the next confirmedAt(). Empty when
+    // no clock is set. In memory only; never stored and never in the badge text.
+    std::optional<std::int64_t> confirmedAtMs, confirmDelayMs;
 };
 
 class SaveTracker {
@@ -90,6 +96,9 @@ public:
     // Only from Failed: Saved with `token`, error cleared, commits + 1, failures unchanged, confirmedByReadBack set.
     // In any other state it does nothing.
     void confirmedFromReadBack(RevisionToken token);
+    // MG-1835: records when the save that just reached Saved was confirmed (delay = max(0, atMs - oldestEditMs)). Only in
+    // state Saved; in any other state it does nothing.
+    void confirmedAt(std::int64_t atMs, std::int64_t oldestEditMs);
     template <class T>
     void finish(const Result<T>& result) {
         if (!result.ok()) return failed(result.error());

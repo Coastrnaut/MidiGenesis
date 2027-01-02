@@ -59,7 +59,8 @@ protected:
 
 private:
     void showStep();
-    void keepDraft();
+    void keepDraft();  // MG-4498: never while the title or the brief holds something that looks like a key
+    void refreshKeyNote();
     void loadKeptDraft();
     void refreshLocation();
     void refreshReview();
@@ -86,10 +87,15 @@ private:
     QPushButton* next_ = nullptr;
     QPushButton* create_ = nullptr;
     QPushButton* cancel_ = nullptr;
+    QLabel* keyNote_ = nullptr;
     QLabel* status_ = nullptr;
     QString createdDir_;
     std::function<bool()> planGate_;
     bool done_ = false;
+    void showRefusal(const QString& text, const Error& e);  // the words on the status line; the code in the tooltip, the description and the log
+    // MG-4932: the kept draft could not be read; it stays stored until the form differs from how it opened.
+    bool keptUnread_ = false;
+    std::string openedText_;
 };
 
 }  // namespace mg::gui

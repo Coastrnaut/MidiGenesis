@@ -5,13 +5,14 @@
 ## Summary
 
 One Qt-free function computes the rescue note for an export of one version; the workspace command line (`midigenesis_ws export`) and the
-studio command family (`snapshot --out`) print it and add `not_kept` to their JSON. The studio dialogs show it (split, studio window slot).
+studio command family (`snapshot --project ... --out`) print it and add `not_kept` to their JSON. The studio window shows it after a
+project copy was written.
 
 ## Technical Context
 
 **Language/Version**: C++20 | **Primary Dependencies**: mg_core (src/workspace), mg_ws_cli, studio CLI | **Storage**: read-only |
 **Testing**: core standalone check (new) plus the CLI run in workspace.rescue_procedure | **Target Platform**: Windows x64 (CI Linux,
-macOS) | **Constraints**: exported bytes unchanged; stdout unchanged without --json | **Scale/Scope**: about 2 h core and CLI, 30 min GUI split
+macOS) | **Constraints**: exported bytes unchanged; stdout unchanged without --json
 
 ## Code read
 
@@ -27,35 +28,41 @@ macOS) | **Constraints**: exported bytes unchanged; stdout unchanged without --j
 
 ## Design
 
-- include/midigenesis/workspace/rescue_note.h + src/workspace/rescue_note.cpp: `struct RescueNote { std::size_t otherVersions, otherBranches,
-  pendingProposals; std::string text; }`; `Result<RescueNote> rescueNote(WorkspaceService&, const RevisionId& exported)`: distinct revision
-  ids over `history(b, kRescueHistoryLimit)` of every non-archived branch, minus the exported one; branches other than main, not archived;
-  `store().read()->proposals(ProposalStatus::Pending, ...)` size. Text: "This file holds only this version's music. <a> other versions, <b>
-  drafts or other branches and <c> pending proposals stay only in the song workspace; export a whole-song archive (.mgarchive) to keep
-  them." or "This file holds this version's music; the workspace holds nothing else." `Json rescueNoteJson(const RescueNote&)` ->
-  {other_versions, other_branches, pending_proposals, text}.
-- ws_cli.cpp `cmdExport` after a successful one-version write: print `text` to `c.err`; JSON adds `not_kept`. studio_commands.cpp
-  `cmdSnapshot` with `--out`: `j["output"]["not_kept"]`.
-- Split (studio window slot): mainwindow.cpp recovery "Export..." and "Export song" show the note text in the dialog before the save picker.
+(as built on the base of 2026-12-31; the code read above names older line numbers)
+
+- include/midigenesis/workspace/rescue_note.h + src/workspace/rescue_note.cpp: `RescueNote` (data-model.md); `Result<RescueNote>
+  rescueNote(WorkspaceService&, const RevisionId& exported)`: the versions of `service.graph()` (no page limit) minus the exported one; a
+  parent that is not stored makes the count incomplete; branches other than main, not archived; saved drafts per branch through
+  `draftReopenReport` (MG-1638); damaged drafts through the new read `StoreReader::checkpointDrafts()`; pending proposals up to 10000.
+  Texts in contracts/rescue-note.md. `rescueNoteJson`, `rescueNoteFailedText`, `rescueNoteResultJson` (never silent).
+- `StoreReader::checkpointDrafts()` (store.h, store.cpp, sqlite_store.cpp): each draft that a checkpoint names, once, with the newest
+  checkpoint that names it. Read-only; a store without it answers ws.store.not_supported and the note is then incomplete. No schema change.
+- ws_cli.cpp `cmdExport` after a successful one-version write: `not_kept: <text>` to `c.err`; JSON adds `not_kept`. studio_commands.cpp
+  `cmdSnapshot` with `--out` on a project: `j["output"]["not_kept"]`, and the field in the command's output schema.
+- document.cpp: `rescueNoteText()` for the version shown; the note of the recovery question's Export is kept in `recoveryExportNote()`.
+  mainwindow.cpp: `saveProjectAs` and `announceExportFailure` show it in the status line and as one notice.
 
 ## Constitution Check
 
 Read-only open; exported bytes unchanged. PASS. Song kinds: workspace songs (classic .mgproj has nothing left behind). PASS. Qt-free core
-function; offline; no provider, spend or metric rows. PASS. GUI part split. PASS. Post-design: PASS.
+function; offline; no provider, spend or metric rows. PASS. Post-design: PASS.
 
 ## Project Structure
 
 ```text
 include/midigenesis/workspace/rescue_note.h
 src/workspace/rescue_note.cpp
+include/midigenesis/workspace/store.h, src/workspace/store.cpp, src/workspace_qt/sqlite_store.cpp
 src/cli_ws/ws_cli.cpp
 src/cli/studio/studio_commands.cpp
 tests/core_standalone/rescue_note_check.cpp
 tests/workspace/CMakeLists.txt
 tests/workspace_qt/mg3070_rescue_procedure.cpp
-src/gui/mainwindow.cpp            (split, studio window slot)
+tests/gui/test_mg1624_window_note.cpp
+src/gui/document.h, src/gui/document.cpp, src/gui/mainwindow.cpp
+docs/cli/README.md
 ```
 
 ## Complexity Tracking
 
-About 2 h without the split; no further split.
+None.

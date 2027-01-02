@@ -84,10 +84,13 @@ struct PreparedSend {
     std::optional<LocalShare> localShare;
 };
 
-// Creates the draft branch from main. Errors: the workspace's (ws.service.*), proof_e.locked.
+// Creates the draft branch from main and marks it as this run's own line (MG-4447: only the person's run may). Errors: the
+// workspace's (ws.service.*), proof_e.locked.
 // MG-4740: proof_e.locked, here and in every function below that prepares or sends: the open song or the draft holds a lock, so it
 // could not take a new song. Nothing is sent and no sent event is recorded. A repair request is held back in the same way; the run then
 // ends "declined" with this code and Run::lockInTheWay, and the song already written stays on the draft.
+// MG-4447: ws.service.read_only in the same way, and for the AI brief and Write every reason for which the run's draft line could not take a whole new
+// song (specs/4447-mg-4447-write-in-an-ai-song/contracts/own-run-line.md).
 Result<Run> startRun(ws::WorkspaceService& service, std::string backend, bool mock, const ws::Actor& person);
 // The same question for the last moment before a request leaves (StructuredRequest::lastCheck). A window asks it in its own thread.
 // The error names the lock and doesn't say what was sent. A transport that is refused by it answers DispatchStatus::NotSent: the

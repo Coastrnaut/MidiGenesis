@@ -12,6 +12,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <map>
+#include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -151,6 +154,21 @@ struct ChangeRequest {
     // MG-3053: kind mgl_compile only: the exact compiled input and its source identity, recorded with the event digest
     // of the proposed score (ws.service.recall otherwise or when invalid). Absent: unchanged behaviour.
     std::optional<CompileRecall> recall;
+    // MG-4447: kind agent_patch only: the run of the brief part whose writer stores this change (ws.service.own_run
+    // otherwise). It counts only on that run's own draft line (createRunBranch) while the line holds only the copy it was
+    // made from; then the owner's rule on AI-written notes gives way for this change. Never stored.
+    std::optional<std::string> ownRun;
+    // MG-4378: the person pressed Apply on this plan in the studio: their acceptance of the change to notes that an AI wrote.
+    // It counts only for kind mgl_compile and a person in an interactive program. A command leaves it false. Never stored.
+    bool personAccepts = false;
+};
+
+// MG-4378: the AI step of the person that an answer belongs to: a composer session, a contextual action or a job of Vary.
+// Only the studio's windows give one; a command, the MCP server, a script or an agent never does. Never stored as such:
+// the id becomes the mark of the proposal's own draft line (MG-4447).
+struct PersonsStep {
+    Actor person;    // the person in an interactive program
+    std::string id;  // 1..64 bytes without control characters
 };
 
 struct StagedChange {
@@ -168,6 +186,8 @@ struct CommitResult {
     RevisionToken token;
     EventId event;
     std::optional<DecisionId> decision;  // MG-338: set when the request carried a decision
+    std::optional<BranchId> branch = {};  // MG-1835: where the version was stored, and its time
+    UtcTime storedAt = {};
 };
 
 struct Snapshot {
@@ -270,12 +290,13 @@ struct PromotionResult {
 struct CleanupPlan;  // MG-389, storage_budget.h
 
 // MG-4303: one step of a person on the private marks of the song: set one mark, remove marks, or settle marks that can't be
-// read or lost their place (they become one mark on the whole song). Exactly one of the three.
+// read or lost their place (they become one mark on the whole song), or open a restored copy to AI. Exactly one of the four.
 struct PrivateMarksChange {
     std::string branch;               // `add`: the branch whose newest version the mark's place belongs to
     std::optional<PrivateMark> add;   // number, author and time are set by the service
     std::vector<std::string> remove;  // numbers
     bool settle = false;
+    bool openCopy = false;  // the person opens a restored copy that is closed to AI; marks of its own stay. No new version
 };
 struct PrivateMarksChanged {
     std::string mark;                     // the number of the new mark (add, settle)
@@ -332,18 +353,28 @@ public:
 
     // New branch whose head is `from` (revision id or branch name/id). Kind Draft or Alternative.
     // Errors: ws.service.name (empty, too long, control characters, duplicate), ws.service.revision, ws.service.branch.
+    // MG-4303: when the song has private marks that `from` lacks, the branch gets one version of its own that adds them; `head` is that version then.
     Result<BranchRecord> createBranch(std::string name, BranchKind kind, std::string_view from, const Actor& caller);
     // MG-4109: createBranch and commit of `request` on that new branch (`request.branch` is set to it) in one transaction:
     // either the branch, its branch.created event and the version are stored, or nothing is. Errors: those of createBranch
     // and of commit. Contract: specs/4109-mg-4109-draft-and-first-version-together/contracts/draft-together.md.
+    // MG-4378: with `step` the draft line is the person's, marked with the step's id as createRunBranch does, and `request`
+    // (an agent_patch by `caller`) is stored on it as the step's proposal: the owner's rule on AI-written notes gives way for
+    // this one version. Further errors: ws.service.not_permitted and ws.service.own_run (as createRunBranch),
+    // ws.service.kind (not a draft). Contract: specs/4378-mg-4378-paid-new-song-has-a-place-to-be-stored/contracts/proposal-line.md.
     Result<CommitResult> commitOnNewBranch(std::string name, BranchKind kind, std::string_view from, ChangeRequest request,
-                                           const Actor& caller);
+                                           const Actor& caller, const std::optional<PersonsStep>& step = std::nullopt);
     // MG-4256: createBranch (as `creator`) and the ordered `requests` on that new branch (as `caller`) in one transaction, for a
     // change that is stored as several versions: everything is stored, or nothing. The first base token is checked against
     // `from`, later requests build on the version before them, as in commitSequence. Errors: those of both.
     Result<std::vector<CommitResult>> commitSequenceOnNewBranch(std::string name, BranchKind kind, std::string_view from,
                                                                 std::vector<ChangeRequest> requests, const Actor& creator,
                                                                 const Actor& caller);
+    // MG-4447: a draft branch like createBranch, marked in its branch.created event as the own line of the person's run
+    // `runId` (1..64 bytes without control characters). Errors: createBranch errors, ws.service.not_permitted (the caller is
+    // not the person in an interactive program, or is a file import), ws.service.own_run (the run id).
+    // Contract: specs/4447-mg-4447-write-in-an-ai-song/contracts/own-run-line.md.
+    Result<BranchRecord> createRunBranch(std::string name, std::string_view from, std::string runId, const Actor& caller);
     // MG-381: an alternative (or draft) starting at a named version (MG-380). Like createBranch, it only adds a branch
     // record and an event: no head, version, name or stored content changes, and the source content is verified first.
     // Errors: createBranch errors, ws.version.unknown, ws.version.content.
@@ -420,37 +451,79 @@ public:
     // MG-4338: the same answer at the time of each call, on any thread and also after this service is gone. For ai::SongContent.
     std::function<PrivateMarks()> privateMarksSource() const;
     // Sets, removes or settles marks on every branch whose newest version isn't a draft of a role or assistant, in one
-    // transaction. Person only; a session of an assistant can add but not remove or settle. Errors: private.not_a_person,
+    // transaction. Person only; a command removes, settles or opens only as CliDriver::Person (it asked at a terminal). Errors: private.not_a_person,
     // private.bad_mark, private.no_mark, private.unreadable, private.unsettled, private.draft and those of commit.
     Result<PrivateMarksChanged> changePrivateMarks(const PrivateMarksChange& change, const Actor& caller);
+    // FR-012: this song was restored from a backup or an archive; it takes the marks that `original` holds now. False: `original` is
+    // another song, or itself a restored copy (its marks are taken over, but it doesn't know what the original got later). Errors: private.unreadable (nothing is taken over), ws.store.* and those of commit.
+    Result<bool> takePrivateMarksOf(WorkspaceStore& original, const Actor& caller);
+    // After that: a restored copy counts as private as a whole until this step (private_present.h, kPrivateMarksOpenField). Ends only the
+    // last restore; private.unreadable when an earlier one is still open.
+    Status openRestoredCopy();
 
     WorkspaceStore& store() { return *store_; }
+
+    // MG-1835: the newest version that this service object itself stored on `branch`; never another program's, whose versions
+    // go through a service of its own. In memory only, for any thread. forgetStoredHere() starts over (a song was just opened).
+    struct StoredHere {
+        RevisionId revision;
+        UtcTime at;
+    };
+    std::optional<StoredHere> lastStoredHere(const BranchId& branch) const;
+    bool storedAnythingHere() const;
+    void forgetStoredHere();
+    // The notes behind the three calls above, to be shared: a service that works for this one on another thread and on a store
+    // of its own (the studio's album loop) notes its versions here from then on, so they are versions of this window too.
+    struct StoredHereNotes {
+        std::mutex m;
+        std::map<std::string, StoredHere> byBranch;
+    };
+    std::shared_ptr<StoredHereNotes> storedHereNotes() const { return storedHere_; }
+    void noteStoredIn(std::shared_ptr<StoredHereNotes> notes) {
+        if (notes) storedHere_ = std::move(notes);
+    }
 
 private:
     WorkspaceService(WorkspaceStore& store, IdGenerator& ids, Clock clock, WorkspaceRecord info)
         : store_(&store), ids_(&ids), clock_(std::move(clock)), info_(std::move(info)) {}
     struct Prepared;
-    // `privateStep`: the person's own step on the private marks (changePrivateMarks), the only one that may drop a mark.
-    Result<Prepared> prepare(StoreReader& reader, const ChangeRequest& request, const Actor& caller, bool privateStep = false);
+    enum class StepKind {
+        Change,
+        PrivateMarks,  // the person's own step on the private marks (changePrivateMarks), the only one that may drop a mark
+        // MG-1641: a version that another song already holds, stored again as it is. No rule about a new change is asked (locks,
+        // notes written by an AI, private marks); its content is validated and its base checked as for every version.
+        StoredCopy,
+    };
+    // `newBranch`: the first version of a new branch, which takes the present marks of the whole song along.
+    Result<Prepared> prepare(StoreReader& reader, const ChangeRequest& request, const Actor& caller, StepKind step = StepKind::Change,
+                             bool newBranch = false);
     static Result<RevisionEnvelope> envelopeAt(StoreReader& reader, const RevisionRecord& revision);
     // The writes of one commit inside an open write transaction (no store commit). ws.service.noop before any write.
-    Result<CommitResult> writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, bool privateStep = false);
+    Result<CommitResult> writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, StepKind step = StepKind::Change,
+                                     bool newBranch = false);
+    // MG-4303 FR-012: a branch that was just made gets a version of its own with the present private marks, unless it has them all.
+    Status writeMarksThatFollow(StoreTransaction& w, BranchRecord& branch, const Actor& caller);
+    // MG-1641: one version of a damaged song, stored in the new one (StepKind::StoredCopy). Only salvage_restore.cpp calls it.
+    Result<CommitResult> commitStoredCopy(const ChangeRequest& request, const Actor& caller);
+    friend struct SalvageStep;
     Result<BranchRecord> branchAt(std::string name, BranchKind kind, std::string_view from, const std::optional<NamedVersion>& version,
-                                  const Actor& caller);
+                                  const Actor& caller, const std::string& runId = {});
     // MG-4256: the writes of a sequence on one branch inside an open write transaction (no store commit).
-    Result<std::vector<CommitResult>> writeSequence(StoreTransaction& w, std::vector<ChangeRequest>& requests, const Actor& caller);
+    Result<std::vector<CommitResult>> writeSequence(StoreTransaction& w, std::vector<ChangeRequest>& requests, const Actor& caller, bool newBranch = false);
     // MG-4109: the checks and writes of one new branch inside an open write transaction (no store commit).
     Result<BranchRecord> writeBranch(StoreTransaction& w, std::string name, BranchKind kind, std::string_view from,
-                                     const std::optional<NamedVersion>& version, const Actor& caller);
+                                     const std::optional<NamedVersion>& version, const Actor& caller, const std::string& runId = {});
     // One checkpoint: with `draft`, or with `keepDraft` with the text of the branch's newest checkpoint that holds one (MG-4387).
     Result<CheckpointRecord> writeCheckpoint(std::string_view branch, CheckpointReason reason, std::optional<std::string> draft, bool keepDraft,
                                              const Actor& caller, std::optional<SessionId> session);
     UtcTime now() const;
+    void noteStored(const CommitResult& stored);  // after the store's commit succeeded
 
     WorkspaceStore* store_;
     IdGenerator* ids_;
     Clock clock_;
     WorkspaceRecord info_;
+    std::shared_ptr<StoredHereNotes> storedHere_ = std::make_shared<StoredHereNotes>();
 };
 
 }  // namespace mg::ws

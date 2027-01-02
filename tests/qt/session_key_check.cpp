@@ -18,6 +18,7 @@
 #include "midigenesis/qt/claude_connect_service.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/usersettings.h"
 #include "midigenesis/workspace/consent_store.h"
 
 using namespace mg;
@@ -214,6 +215,40 @@ private slots:
         QCOMPARE(w.code(), std::string(kKeyNotConfirmedCode));
         QVERIFY(account.replaceKey(kStoredKey).ok());  // a key that the person enters is confirmed by that
         QCOMPARE(w.code(), std::string("ok"));
+    }
+
+    // Amendment 001 of MG-1302: after a damaged settings file a batch without a note counts as unknown, also when everything was confirmed
+    // again. A batch noted afterwards doesn't. In settings that this run only has, a session's batch can't be noted.
+    void lostBatchNotesAreUnknown() {
+        using Key = SessionOnlyKey::BatchKey;
+        QTemporaryDir dir;
+        const QString file = dir.filePath("settings.ini"), a(32, QLatin1Char('a')), b(32, QLatin1Char('b')), c(32, QLatin1Char('c'));
+        const SessionOnlyKey key(file);
+        QVERIFY(key.batchKey(a) == Key::None);
+        QVERIFY(key.noteBatch(a, Key::Session).ok() && key.batchKey(a) == Key::Session && key.batchKey(b) == Key::None);
+        const auto tear = [&] {
+            QFile f(file);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            const QByteArray text = f.readAll();
+            f.close();
+            const auto at = text.indexOf("[sessionKeyBatches]");
+            QVERIFY(at >= 0 && f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            QVERIFY(f.write(text.left(at + 6)) == at + 6);
+        };
+        tear();
+        QVERIFY(key.batchKey(a) == Key::Unknown);
+        {
+            const auto s = openUserSettings(file);
+            s->remove(kUnconfirmedKey);  // as after the limits were confirmed and a mode was chosen
+            s->remove(kModeLostKey);
+        }
+        QVERIFY(key.batchKey(a) == Key::Unknown);
+        QVERIFY(key.noteBatch(c, Key::Other).ok() && key.batchKey(c) == Key::Other && key.batchKey(a) == Key::Unknown);
+        QVERIFY(key.noteBatch(c, Key::None).ok() && key.noteBatch(b, Key::Session).ok() && key.batchKey(b) == Key::Session);
+        // A folder in place of the file can't be copied or written anew: a temporary file stands in for it until the program ends.
+        QVERIFY(QFile::remove(file) && QDir().mkdir(file));
+        QVERIFY(settingsForThisRunOnly(*openUserSettings(file)));
+        QVERIFY(!key.noteBatch(b, Key::Session).ok() && key.batchKey(a) == Key::Unknown);
     }
 
     // The record can't be cleared: the entered key is stored and waits, and the message says what to do.

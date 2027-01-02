@@ -98,6 +98,9 @@ struct VersionDiff {
     std::string summary() const;          // plain text with counts per category (screen-reader friendly)
 };
 
+// The changed fields of one note, as in NoteChange::fields; `a` in track `trackA`, `b` in track `trackB`.
+std::vector<std::string> changedNoteFields(const Note& a, StableId trackA, const Note& b, StableId trackB);
+
 // Pure comparison; never fails. `from` is the older (base) side, `to` the newer side.
 VersionDiff diffEnvelopes(const RevisionEnvelope& from, const RevisionEnvelope& to);
 

@@ -2,7 +2,8 @@
 #  - clean-4 offline: envelope mg.studio.cli/1, result.schema mg.auto.album_run/1, outcome satisfied, branch
 #    auto-album/run-1, cost 0, main unchanged; a rerun on a fresh project gives the same outcome, final revision and
 #    track branches.
-#  - seam-1-2 with its scripts (provider mock): outcome satisfied after an accepted repair of t2.
+#  - seam-1-2 with its scripts (provider mock): outcome satisfied after an accepted repair of t2, which names its fault
+#    and the album score before and after (MG-3016).
 #  - exit codes: provider claude 7 (orch.auto.provider_refused), budget cost 9 (orch.auto.budget_cap), malformed brief 4
 #    (studio.parse.album_brief), --passes 0 exit 2, mock without --scripts exit 2; main head unchanged and no promote
 #    record on main.
@@ -89,6 +90,14 @@ expect_exit("${o}" "${rc}" 0 "" "seam-1-2")
 expect_json("${o}" "satisfied" "seam-1-2 outcome" result outcome)
 expect_json("${o}" "t2" "seam-1-2 repaired track" result repairs 0 track)
 expect_json("${o}" "accepted" "seam-1-2 repair reason" result repairs 0 reason)
+# MG-3016: the answer names the repaired fault and says that the album got better by it.
+expect_json("${o}" "a declared song-to-song key, tempo or seam relation fails (located to the seam)" "seam-1-2 repair name" result repairs 0 name)
+expect_json("${o}" "after" "seam-1-2 repair kept" result repairs 0 kept)
+string(JSON _more ERROR_VARIABLE _e GET "${o}" result repairs 0 score_difference satisfied)
+string(JSON _fewer ERROR_VARIABLE _e GET "${o}" result repairs 0 score_difference faults)
+if(NOT (_more GREATER 0 OR (_more EQUAL 0 AND _fewer LESS 0)))
+    fail("seam-1-2 repair: ${_more} checks and ${_fewer} faults more is not better")
+endif()
 
 # ---- exit codes ----
 set(_p "${WORK}/codes")

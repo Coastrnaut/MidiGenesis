@@ -47,7 +47,7 @@ public:
         return it == keys_.constEnd() ? std::nullopt : std::optional<QString>(*it);
     }
     Result<bool> write(const QString& target, const QString& secret) override {
-        const auto key = validateApiKey(secret);
+        const auto key = validateStoredSecret(target, secret);  // MG-4613
         if (!key) return Result<bool>::fail(key.error().code, key.error().message);
         const QMutexLocker lock(&mutex_);
         keys_[target] = key.value();

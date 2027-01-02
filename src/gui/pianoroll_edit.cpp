@@ -89,30 +89,37 @@ void LayeredRollEditor::setSharedSelection(mg::tl::SharedSelection* sel) {
     if (shared_) shared_->unsubscribe(sharedToken_);
     shared_ = sel;
     sharedToken_ = 0;
-    lastRange_.clear();
     if (!shared_) return;
     sharedToken_ = shared_->subscribe([this](const mg::tl::SharedSelection& s) { adoptShared(s); });
-    connect(view_, &LayeredRollWidget::selectionChanged, this, &LayeredRollEditor::publishSelection, Qt::UniqueConnection);
-    if (shared_->range()) lastRange_ = shared_->range()->fingerprint;
-    publishSelection();
+    using Cause = mg::tl::SelectionCause;
+    disconnect(onChosen_);
+    disconnect(onDropped_);
+    onDropped_ = connect(view_, &LayeredRollWidget::selectionChanged, this, [this] { publishSelection(Cause::Derived); });
+    onChosen_ = connect(view_, &LayeredRollWidget::selectionChosen, this, [this] { publishSelection(Cause::Person); });
+    seenGesture_ = shared_->gesture();
+    publishSelection(Cause::Derived);
 }
 
-void LayeredRollEditor::publishSelection() {
+void LayeredRollEditor::publishSelection(mg::tl::SelectionCause cause) {
     if (!shared_ || adopting_) return;
+    // MG-4079: the notes of a range are shown as selected here, but the person chose the bars. When some of them drop out
+    // by themselves, the notes chosen before stay as they are.
+    if (cause == mg::tl::SelectionCause::Derived && shared_->newest() == mg::tl::SelectionPart::Range) return;
     publishing_ = true;
-    shared_->setNotes(view_->gesture().selectedIds());
+    shared_->setNotes(view_->gesture().selectedIds(), cause);
     publishing_ = false;
+    seenGesture_ = shared_->gesture();
 }
 
 void LayeredRollEditor::adoptShared(const mg::tl::SharedSelection& s) {
     if (publishing_) return;
-    std::vector<StableId> want = s.notes();
-    // A newly set timeline range selects its notes (MG-435 range scope).
-    const std::string fp = s.range() ? s.range()->fingerprint : std::string();
-    if (fp != lastRange_) {
-        lastRange_ = fp;
-        if (s.range()) want = s.range()->notes;
-    }
+    // A range that the person chose selects its notes (MG-435 range scope). A range that was derived again after a song
+    // change leaves what is shown (MG-4079).
+    const bool chosen = s.gesture() != seenGesture_;
+    seenGesture_ = s.gesture();
+    const bool bars = s.newest() == mg::tl::SelectionPart::Range;
+    if (bars && !chosen) return;
+    const std::vector<StableId> want = bars ? s.range()->notes : s.notes();
     if (want == view_->gesture().selectedIds()) return;
     adopting_ = true;
     view_->adoptSelection(want);

@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 #include "midigenesis/workspace/content_hash.h"
@@ -113,8 +114,30 @@ void checkLine(std::vector<PlanDiagnostic>& out, std::string_view value, std::si
     else if (!cleanText(value, false)) add(out, code, field, what + " must be one line of text without control characters");
 }
 
+// MG-5023: every text of a plan that looks like it holds an access key, by its field. The message doesn't repeat the text.
+void keyRules(const PlanDraft& d, std::vector<PlanDiagnostic>& out) {
+    const auto check = [&](const std::string& text, const char* code, const std::string& field) {
+        if (looksLikeKey(text)) add(out, code, field, keyIssueText("plan"));
+    };
+    const auto& b = d.brief;
+    check(d.name, "plan.name", "name");
+    check(b.prompt, "plan.prompt", "brief.prompt");
+    check(b.genre, "plan.genre", "brief.genre");
+    check(b.mood, "plan.mood", "brief.mood");
+    check(b.key, "plan.key", "brief.key");
+    check(b.tuning, "plan.tuning", "brief.tuning");
+    for (std::size_t i = 0; i < b.instruments.size(); ++i) check(b.instruments[i], "plan.instruments", "brief.instruments[" + std::to_string(i) + "]");
+    for (std::size_t i = 0; i < b.constraints.size(); ++i) check(b.constraints[i], "plan.constraints", "brief.constraints[" + std::to_string(i) + "]");
+    for (std::size_t i = 0; i < d.sections.size(); ++i) {
+        check(d.sections[i].label, "plan.section_label", "sections[" + std::to_string(i) + "].label");
+        check(d.sections[i].from, "plan.section_label", "sections[" + std::to_string(i) + "].from");
+    }
+}
+
 // Text-shape rules only (shared by validation and save).
 void textRules(const PlanDraft& d, std::vector<PlanDiagnostic>& out) {
+    keyRules(d, out);
+    if (!out.empty()) return;  // first, because another message can repeat a word
     checkLine(out, d.name, kMaxPlanNameBytes, true, "plan.name", "name", "The plan name");
     const auto& b = d.brief;
     if (b.prompt.size() > kMaxBriefBytes) add(out, "plan.prompt", "brief.prompt", "The prompt has at most 16384 bytes");
@@ -351,6 +374,7 @@ std::vector<PlanDiagnostic> planTextProblems(const PlanDraft& draft) {
 std::vector<PlanDiagnostic> validatePlanDraft(const PlanDraft& d) {
     std::vector<PlanDiagnostic> out;
     textRules(d, out);
+    if (std::any_of(out.begin(), out.end(), [&](const PlanDiagnostic& x) { return x.message == keyIssueText("plan"); })) return out;
     const auto& b = d.brief;
     if (b.tempoBpm < kMinPlanTempo || b.tempoBpm > kMaxPlanTempo)
         add(out, "plan.tempo", "brief.tempoBpm", "The tempo must be between 20 and 300 BPM");
@@ -821,6 +845,9 @@ Result<PlanStart> PlanEditor::start(std::string_view plan, std::string_view expe
     const auto& rec = loaded.value().record;
     if (auto s = checkHead(rec, expectedHead); !s.ok()) return s.error();
     if (rec.status == PlanStatus::Rejected) return fail("orch.plan.rejected", "the plan is rejected; edit and save it before starting");
+    std::vector<PlanDiagnostic> keys;  // MG-5023: a plan of an earlier version; starting it would store its text once more
+    keyRules(loaded.value().draft, keys);
+    if (!keys.empty()) return fail("orch.plan.invalid_text", keys.front().field + ": " + keys.front().message);
     auto graph = planGraphFor(loaded.value().draft);
     if (!graph.ok()) return graph.error();
     config.brief = planBriefText(loaded.value().draft);

@@ -34,9 +34,9 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | In Arrange:  | 16 |
 | In Create:  | 27 |
 | In Edit:  | 13 |
-| In Header:  | 79 |
-| In Review:  | 42 |
-| In Start:  | 23 |
+| In Header:  | 81 |
+| In Review:  | 43 |
+| In Start:  | 24 |
 | Panels > AI roles | 7 |
 | Panels > Create and AI composer | 3 |
 | Panels > Edit | 1 |
@@ -185,7 +185,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | View > Go submenu (`menu:View/Go`) | Go back and forward through the views of the piano roll. | composer, producer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, G | MG-596 | Return to a place you looked at before, or go forward again. |
 | Transport > Count-in submenu (`menu:Transport/Count-in`) | Count-in before recording: off, 1 bar or 2 bars, with drums optional. | composer, producer | rare | edit | no | Transport > Count-in | In Header: transport | - | Alt+N, C | MG-596 | Hear a click for one or two bars before the recording starts. |
 
-## Menu commands (83)
+## Menu commands (86)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -201,6 +201,8 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Back up now (`action:actionBackupNow`) | Write a verified copy of the song history. | composer | rare | song | no | File > Back Up Now | In Review: history | - | Alt+F, U | MG-600 | Write a checked copy of the whole song history to its backup folder. |
 | Create named backup (`action:actionBackupNamed`) | Keep a named backup that is never removed automatically. | composer | rare | song | no | File > Create Named Backup... | In Review: history | - | Alt+F, C | MG-600 | Keep a named backup that is never removed automatically. |
 | Restore backup as new workspace (`action:actionRestoreBackup`) | Check a backup and restore it into a new song workspace. | composer | rare | song | no | File > Restore Backup as New Workspace... | In Start: open | - | Alt+F, R | MG-586 | Check a backup completely and restore it as a new song. The original stays untouched. |
+| Salvage damaged song (`action:actionSalvageSong`) | Make a new song from the versions of a damaged song that can still be read. | composer | rare | song | no | File > Salvage Damaged Song... | In Start: open | - | Alt+F, V | MG-586 | Make a new song from the versions of a damaged song that can still be read. |
+| Salvage report (`action:actionSalvageReport`) | Show again what a salvage restore saved and what was lost. | composer | rare | song | no | File > Salvage Report... | In Review: history | - | Alt+F, L | MG-600 | Show again what was saved and what was lost when this song was made by a salvage restore. |
 | Export portable archive (`action:actionExportArchive`) | Save the whole song with history as one verified file. | composer, producer | rare | song | no | File > Export Portable Archive... | In Header: song menu | - | Alt+F, A | MG-596 | Save the whole song with its history as one checked file to move or share. |
 | Import MIDI (`action:actionImportMidi`) | Read a standard MIDI file into the song as one undoable change. | composer, producer, new_user | sometimes | song | no | File > Import MIDI... | In Start: open | - | Alt+F, P | MG-586 | Bring a MIDI idea in; Undo brings the current song back. |
 | Import portable archive (`action:actionImportArchive`) | Check an archive and import it as a new song workspace. | composer, producer | rare | song | no | File > Import Portable Archive as New Workspace... | In Start: open | - | Alt+F, I | MG-586 | Check a portable archive and open it as a new song. |
@@ -228,6 +230,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Regenerate selection (`action:actionRegenerate`) | Regenerate the selected bars or track. | composer, producer | sometimes | edit | no | Generate > Regenerate selection | In Edit: selection actions | - | Ctrl+R | MG-594 | Make new music for the selected bars. Locked notes stay. |
 | Make variations (`action:actionMakeVariations`) | Generate variations of the song. | composer, reviewer | sometimes | review | no | Generate > Make variations | In Review: alternatives | - | Alt+G, V | MG-600 | Make alternative versions of the song to compare. |
 | Extensions (`action:actionExtensions`) | Manage installed extensions. | producer, developer | rare | settings | no | Tools > Extensions... | Settings > Advanced | - | Alt+T, E | MG-601 | See and switch installed extensions. |
+| Claude Code replies (`action:actionCliKeptReplies`) | Find, read and copy the kept answers of Claude Code, also after a restart. | composer, producer | rare | song | no | Tools > Claude Code replies... | In Header: song menu | - | Alt+T, C | MG-596 | Lists the answers of Claude Code that are kept as files on this computer. Nothing is sent, changed or deleted. |
 | Transcripts (`action:actionTranscriptControls`) | Opt-in encrypted transcripts: keep, export or delete. | composer, reviewer, developer | rare | settings | no | Tools > Transcripts... | Settings > AI | - | Alt+T, T | MG-601 | Choose whether AI conversation transcripts are kept (encrypted). Deleting them never removes music. |
 | Generate with extension (`action:actionGenerateExtension`) | Generate into the selected track with an extension. | producer, developer | rare | create | no | Tools > Generate into selected track (extension) | Command palette only | - | Alt+T, G | MG-598 | Fill the selected track using an installed extension. |
 | Storage and clean-up (`action:actionStorageCleanup`) | See storage use and remove old candidates. | composer, developer | rare | settings | no | Tools > Storage and cleanup... | Settings > Advanced | - | Alt+T, S | MG-601 | See how much space the song history uses and remove old candidates. Asks first. |
@@ -273,7 +276,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
 | Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (81)
+## Dialogs (82)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -352,6 +355,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Resume this run? (`dialog:ResumeChoiceDialog`) | Show what continues before a stopped AI run is resumed. | new_user, composer | sometimes | create | no | Run controls > Resume | In Create: progress | - | Ctrl+1, then Resume | MG-595 | Shows which parts are finished and which continue from the saved records. Not now changes nothing. |
 | Storage and clean-up (`dialog:StorageDialog`) | Storage use and candidate removal. | composer, developer | rare | settings | no | Tools > Storage and cleanup | Settings > Advanced | - | Alt+T, S | MG-601 | See storage use and remove old candidates. |
 | Register planner (`dialog:RegisterPlannerDialog`) | Per-part bands, colliding parts and collisions before and after the proposal. | composer, producer | sometimes | arrange | no | Tools > Register planner... | In Arrange: lanes | - | Alt+T, R | MG-596 | Review the suggested octave moves. Apply makes them one undoable step; Close changes nothing. |
+| Claude Code replies (`dialog:CliKeptRepliesDialog`) | The list of kept answers of Claude Code and the text of the chosen one. | composer, producer | rare | song | no | Tools > Claude Code replies... | In Header: song menu | - | Alt+T, C | MG-596 | Choose an entry to read its text and see the place of its file. Copy copies the whole text. |
 | Transcripts (`dialog:TranscriptControlsDialog`) | Transcript keeping, export and deletion. | composer, reviewer, developer | rare | settings | no | Tools > Transcripts | Settings > AI | - | Alt+T, T | MG-601 | Choose whether AI transcripts are kept (encrypted, off by default) and delete them. |
 | New song wizard (`dialog:QuickStartWizard`) | Steps to create a song workspace; offline by default. | new_user, composer | sometimes | create | no | File > New song | In Start: compose offline | - | Alt+F, W | MG-586 | Create a new song in a few steps. It is saved before anything is generated. |
 | Take review (`dialog:TakeReviewDialog`) | Keep, quantize or discard a recorded take. | composer, producer | rare | edit | no | Shown by Stop after recording | In Edit: recording | - | Shown after recording; Enter keeps | MG-596 | Listen to the recorded take, quantize it if you like, then keep or discard it. |

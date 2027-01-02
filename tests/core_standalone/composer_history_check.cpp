@@ -166,7 +166,7 @@ MG_TEST_MAIN(composer_history_check) {
         const std::string before = songFingerprint(store);
         auto notice = erasePrompt(s, r1.value(), ws::Actor::user());
         CHECK(notice.ok());
-        CHECK(notice.value().find("backups") != std::string::npos && notice.value().find("unchanged") != std::string::npos);
+        CHECK(notice.value().find("backups") != std::string::npos && notice.value().find("can't erase") != std::string::npos);  // MG-4521's words
         CHECK(songFingerprint(store) == before);
         auto rd = store.read();
         auto row = rd.value()->promptEntry(r1.value());

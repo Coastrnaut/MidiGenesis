@@ -101,6 +101,7 @@ private slots:
     void applyUndoRedoExact();
     void refusalsChangeNothing();
     void lockedTrackIsNeverChanged();
+    void tuningStaysUnderALock();
     void regionLockStopsThePlan();  // MG-3933
     void highlightingAndCompletion();
     void accessibleNamesAndDock();
@@ -396,6 +397,39 @@ void TestMglEditor::lockedTrackIsNeverChanged() {
     for (std::size_t i = 0; i < keepAfter->notes.size(); ++i) QVERIFY(keepAfter->notes[i] == keepBefore->notes[i]);
     doc.undo();
     QCOMPARE(dump(doc.comp()), locked);
+}
+
+// MG-4818: a locked lead in EDO19. A plan with another TUNING is refused and both tunings are named; a plan without one is applied, the
+// song keeps its tuning and the status says so. In a classic song and in a song folder.
+void TestMglEditor::tuningStaysUnderALock() {
+    const auto plan = [](const char* tuning) {
+        return QString("MGL 1\nCOMPOSITION \"Steps\"\nPPQ 480\nTEMPO 100\nKEY D_MAJOR\n%1SECTION A 4 BARS\nHARMONY main { D | G | A | D }\n"
+                       "THEME T { MOTIF D5 E5 F#5 A5; RHYTHM 1/4 1/4 1/4 1/4 }\nTRACK LEAD { ROLE LEAD; THEME T }\n")
+            .arg(tuning);
+    };
+    QTemporaryDir dir;
+    StudioDocument classic, folder;
+    QVERIFY(folder.attachWorkspace(dir.path(), "Steps").ok());
+    for (StudioDocument* doc : {&classic, &folder}) {
+        MglEditorPanel p(doc);
+        p.setPlanText(plan("TUNING EDO19 0 189.474 378.947 505.263 694.737 884.211 1073.684\n"));
+        QVERIFY(p.previewPlan());
+        QVERIFY2(p.applyPlan(), qPrintable(p.statusText()));
+        QVERIFY(doc->apply("lock the lead", [](Composition& c) { c.tracks[0].locked = true; return okStatus(); }));
+        const std::string locked = dump(doc->comp());
+        p.setPlanText(plan("TUNING JUST 0 203.91 386.314 498.045 701.955 884.359 1088.269\n"));
+        QVERIFY(!p.previewPlan());
+        const auto it = std::find_if(p.diagnostics().begin(), p.diagnostics().end(), [](const auto& d) { return d.code == "locks.refused"; });
+        QVERIFY(it != p.diagnostics().end());
+        QVERIFY2(it->message.find("tuning would change from edo19 to just") != std::string::npos, it->message.c_str());
+        QVERIFY(!p.applyPlan());
+        QCOMPARE(dump(doc->comp()), locked);
+        p.setPlanText(plan(""));
+        QVERIFY2(p.previewPlan(), qPrintable(p.statusText()));
+        QVERIFY2(p.applyPlan(), qPrintable(p.statusText()));
+        QVERIFY2(p.statusText().contains("keeps its tuning edo19"), qPrintable(p.statusText()));
+        QCOMPARE(doc->comp().metadata.at("mgl.tuning").substr(0, 5), std::string("edo19"));
+    }
 }
 
 // MG-3933: the only lock of the song is a region lock on bars 5 to 8 of the bass. A plan with other notes there is refused in

@@ -6,6 +6,7 @@
 #  - check-definitions --root <repo> --self-test: exit 0, outcome pass;
 #  - a root without the inputs: 3 studio.io.inputs (all three commands); write-manifest without --out: 2 studio.usage.params;
 #  - MG-1022: --definitions FILE is required by all three (2 studio.usage.input_missing without it);
+#  - MG-4782: an existing manifest.json is refused (7 studio.output.exists, dry run too) before the dev files; --overwrite replaces it;
 #  - MG-5064: write-manifest never replaces the manifest that it reads (2 studio.usage.output_is_input, no file changed);
 #    into its own folder with nothing to change it is 0;
 #  - no result carries the scratch folder or repository path.
@@ -159,6 +160,28 @@ file(SHA256 "${_own}/manifest.json" _manifest_now)
 file(SHA256 "${_own}/dev/${_mid}" _changed_now)
 if(NOT _manifest STREQUAL _manifest_now OR NOT _changed STREQUAL _changed_now)
     fail("the refused write-manifest changed a file")
+endif()
+
+# MG-4782: an existing <out>/manifest.json is never replaced without --overwrite (dry runs too), and no dev file is written
+set(_wm "${WORK}/wm")
+file(MAKE_DIRECTORY "${_wm}")
+file(WRITE "${_wm}/manifest.json" "the person's manifest\n")
+file(SHA256 "${_wm}/manifest.json" _wm_before)
+foreach(_dry "" "--dry-run")
+    run("${WS}" write-manifest _wmo _wmrc --root "${REPO}" --definitions "${DEFS}" --out "${_wm}" ${_dry})
+    string(JSON _wmc ERROR_VARIABLE _wme GET "${_wmo}" error code)
+    if(NOT _wmrc EQUAL 7 OR NOT _wmc STREQUAL "studio.output.exists" OR NOT _wmo MATCHES "manifest\\.json")
+        fail("MG-4782 existing manifest ${_dry}: exit ${_wmrc} code '${_wmc}', expected 7 studio.output.exists naming it: ${_wmo}")
+    endif()
+    file(SHA256 "${_wm}/manifest.json" _wm_after)
+    if(NOT _wm_after STREQUAL _wm_before OR EXISTS "${_wm}/dev")
+        fail("MG-4782: the refused write ${_dry} changed manifest.json or wrote dev files")
+    endif()
+endforeach()
+run("${WS}" write-manifest _wmo2 _wmrc2 --root "${REPO}" --definitions "${DEFS}" --out "${_wm}" --overwrite)
+file(SHA256 "${_wm}/manifest.json" _wm_over)
+if(NOT _wmrc2 EQUAL 0 OR _wm_over STREQUAL _wm_before)
+    fail("MG-4782: --overwrite did not replace manifest.json (exit ${_wmrc2}): ${_wmo2}")
 endif()
 
 foreach(_a check check-definitions)

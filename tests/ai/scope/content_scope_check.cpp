@@ -537,6 +537,9 @@ void privacySummary() {
     in.model = "claude-opus";
     const std::string before = ai::privacySummaryText(ai::describeWhatIsSent(in));
     check(before.find("statistics only") == std::string::npos, "default summary has no scope statement");
+    // MG-4522: "not kept" names the AI texts that are kept all the same
+    check(before.find("Not kept: raw request transcripts") != std::string::npos && before.find("are kept as readable text in the song") != std::string::npos,
+          "the summary says that some AI texts are kept as readable text");
     ai::PrivacySummaryInput stats = in;
     stats.statisticsOnlyRoleTools = true;
     const auto s = ai::describeWhatIsSent(stats);

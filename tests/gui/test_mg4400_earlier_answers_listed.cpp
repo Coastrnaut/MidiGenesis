@@ -108,6 +108,7 @@ class VaryMock : public ai::ModelProvider {
 public:
     std::function<void(int)> arrives;
     std::atomic<int> calls{0};
+    bool noAnswer = false;  // MG-4998: the request leaves, and the server gives no answer
     int refused = 0;  // so many first answers lie outside the bars that were asked for, so the checks refuse them
     std::string name() const override { return "scripted-claude-mock"; }
     bool isMock() const override { return true; }
@@ -128,6 +129,11 @@ public:
         out.usage.outputTokens = 80;
         out.usage.reported = true;
         if (arrives) arrives(n);
+        if (noAnswer) {
+            out.ok = false;
+            out.text.clear();
+            out.failure = ai::makeFailure(ai::FailureKind::ServerError, "http.500", "the server gave no answer");
+        }
         return out;
     }
     void cancel() override {}
@@ -188,6 +194,9 @@ private slots:
     void handOverFails();
     void endNotRecorded();
     void onlyRefusedEndNotRecorded();
+    void firstStoreFails();     // MG-4998
+    void noAnswerStoreFails();  // MG-4998
+    void offlineStoreFails();   // MG-4998
     void refusedBeforeUnstored_data();
     void refusedBeforeUnstored();
 
@@ -394,7 +403,7 @@ void TestMg4400EarlierAnswersListed::onlyRefusedEndNotRecorded() {
     const auto kept = refusedAnswers(song_->store());
     QVERIFY(kept.ok());
     QCOMPARE(kept.value().answers.size(), std::size_t(3));
-    const QString said = dlg_->statusText(), start = QStringLiteral("Not created: ");
+    const QString said = dlg_->statusText(), start = QStringLiteral("3 requests were sent to the AI and may be charged; nothing is sent again by itself. The action's result could not be stored: ");
     QVERIFY2(said.startsWith(start) && said.mid(start.size()).contains("no space left") &&
                  said.endsWith(". 3 refused answers are kept: AI activity, Refused AI answers. Nothing was sent again."), qPrintable(said));
     QVERIFY(!dlg_->answerWaits());
@@ -432,7 +441,7 @@ void TestMg4400EarlierAnswersListed::refusedBeforeUnstored() {
     QCOMPARE(model_->calls.load(), count);
     QCOMPARE(refusedAnswers(song_->store()).value().answers.size(), std::size_t(count - 1));
     const QString waits = dlg_->statusText();
-    QVERIFY2(dlg_->answerWaits() && waits.startsWith("The AI's answer arrived but is not stored in the song: ") && waits.contains("no space left") &&
+    QVERIFY2(dlg_->answerWaits() && waits.startsWith(QStringLiteral("%1 requests were sent to the AI and may be charged. The AI's answer arrived but is not stored in the song: ").arg(count)) && waits.contains("no space left") &&
                  waits.endsWith(place), qPrintable(waits));
 
     QTimer person;
@@ -455,6 +464,52 @@ void TestMg4400EarlierAnswersListed::refusedBeforeUnstored() {
     else QCOMPARE(said, gone);
     QCOMPARE(refusedAnswers(song_->store()).value().answers.size(), std::size_t(count - 1));
     QCOMPARE(model_->calls.load(), count);
+}
+
+// MG-4998: the first answer arrives and can't be stored: the window says that the request was sent and may be charged.
+void TestMg4400EarlierAnswersListed::firstStoreFails() {
+    openVary();
+    if (QTest::currentTestFailed()) return;
+    bool planted = false;
+    model_->arrives = onThreadOf(w_.get(), std::function<void(int)>([&](int n) {
+        if (n == 1)
+            planted = other_->run(QStringLiteral("CREATE TRIGGER full BEFORE INSERT ON events WHEN NEW.kind = 'candidate.stored' "
+                                                 "BEGIN SELECT RAISE(ABORT, 'no space left'); END"));
+    }));
+    dlg_->createButton()->click();
+    QVERIFY(planted);
+    const QString said = dlg_->statusText();
+    QVERIFY2(said.startsWith("1 request was sent to the AI and may be charged. The AI's answer arrived but is not stored in the song: ") && said.contains("no space left") &&
+                 said.endsWith("nothing is sent again.") && !said.contains("Not created"), qPrintable(said));
+    QVERIFY(dlg_->answerWaits());
+    QCOMPARE(model_->calls.load(), 1);  // the other two alternatives weren't asked for
+}
+
+// MG-4998: the request left, no answer came, and the song can't take the end of the action either.
+void TestMg4400EarlierAnswersListed::noAnswerStoreFails() {
+    model_->noAnswer = true;
+    openVary();
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(other_->run(QStringLiteral("CREATE TRIGGER no_end BEFORE INSERT ON events WHEN NEW.kind = '%1' "
+                                       "BEGIN SELECT RAISE(ABORT, 'no space left'); END").arg(QString::fromUtf8(kContextResultEvent))));
+    dlg_->createButton()->click();
+    QCOMPARE(model_->calls.load(), 1);
+    const QString said = dlg_->statusText();
+    QVERIFY2(said.startsWith("1 request was sent to the AI and may be charged; nothing is sent again by itself. The action's result could not be stored: ") &&
+                 said.contains("no space left") && !said.contains("arrived"), qPrintable(said));
+}
+
+// MG-4998: nothing was sent, so nothing about a charge.
+void TestMg4400EarlierAnswersListed::offlineStoreFails() {
+    openVary();
+    if (QTest::currentTestFailed()) return;
+    dlg_->routeBox()->setCurrentIndex(0);  // offline
+    QVERIFY(other_->run(QStringLiteral("CREATE TRIGGER full BEFORE INSERT ON events WHEN NEW.kind = 'candidate.stored' "
+                                       "BEGIN SELECT RAISE(ABORT, 'no space left'); END")));
+    dlg_->createButton()->click();
+    const QString said = dlg_->statusText();
+    QVERIFY2(said.startsWith("Not created: ") && !said.contains("charged"), qPrintable(said));
+    QCOMPARE(model_->calls.load(), 0);
 }
 
 MG_QTEST_MAIN(test_mg4400_earlier_answers_listed, TestMg4400EarlierAnswersListed)

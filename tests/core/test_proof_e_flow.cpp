@@ -21,7 +21,9 @@
 
 #include "midigenesis/ai/brief.h"
 #include "midigenesis/ai/verbs.h"
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/orchestration/chart_patch.h"
@@ -628,10 +630,41 @@ void addLead(Composition& c) {
 }
 void lockLead(Composition& c) { c.tracks[0].locked = true; }
 void unlockLead(Composition& c) { c.tracks[0].locked = false; }
+void madeByAi(Composition& c) {  // MG-4447: the Lead's note is one that an AI wrote as a chart
+    c.metadata[ws::chartproj::kWriterKey] = "claude";
+    c.tracks[0].notes[0].motifId = "chart:A:1";
+}
 bool namesTheLock(const std::string& text) {
     const bool ok = text.find("track 'Lead'") != std::string::npos && text.find("Unlock it and ask again") != std::string::npos;
     if (!ok) std::printf("text: %s\n", text.c_str());
     return ok;
+}
+
+void breakRegionLocks(Composition& c) { c.metadata[kRegionLocksKey] = "{"; }
+void removeRegionLocks(Composition& c) { c.metadata.erase(kRegionLocksKey); }
+
+// MG-5098: region locks that cannot be read, before the run and between the preview and Send. Planted fault: 5098-new-song-says-unlock.
+int caseUnreadableRegionLocks() {
+    const auto says = [](const std::string& text) {
+        std::printf("text: %s\n", text.c_str());
+        return text.find("Remove them in the Region locks panel, or go back to a version whose locks can be read, then ask again. Nothing was sent") != std::string::npos &&
+               text.find("nlock") == std::string::npos;
+    };
+    const br::Brief funk = br::readBriefReply(fixture("brief_funk.json"), kFunk).value();
+    Project p;
+    CHECK(open(p) && edit(*p.svc, "main", addLead) && edit(*p.svc, "main", breakRegionLocks));
+    const auto refused = se::startRun(*p.svc, kBackend, true, ws::Actor::user());
+    CHECK(CODE(refused, "proof_e.locked") && says(refused.error().message));
+    CHECK(edit(*p.svc, "main", removeRegionLocks));
+    se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+    const auto pw = se::prepareWrite(*p.svc, r, funk);
+    CHECK(pw.ok() && edit(*p.svc, "main", breakRegionLocks));
+    Captured cap;
+    auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+    const auto write = se::sendWrite(*p.svc, flow, r, pw.value(), funk, kBackend, cap.transport(), cap.transport(), [](const std::string&) { return true; });
+    CHECK(CODE(write, "proof_e.locked") && says(write.error().message));
+    CHECK(cap.requests.empty() && r.sends == 0);
+    return 0;
 }
 
 int caseLocks() {
@@ -674,6 +707,51 @@ int caseLocks() {
         se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
         CHECK(edit(*p.svc, r.branch, lockLead));
         CHECK(CODE(se::prepareWrite(*p.svc, r, funk), "proof_e.locked"));
+    }
+    // MG-4447: a song that is open read-only can store no answer, so neither the AI brief nor Write is prepared or sent. A run that has
+    // sent nothing goes on when the song can be written again.
+    {
+        Project p;
+        CHECK(open(p));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        Captured cap;
+        cap.replies = {ok(fixture("write_funk_clean.txt"))};
+        auto pb = se::prepareBrief(*p.svc, r, kFunk);
+        auto pw = se::prepareWrite(*p.svc, r, funk);
+        auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+        CHECK(pb.ok() && pw.ok());
+        p.store.setReadOnly(true);
+        CHECK(CODE(se::prepareBrief(*p.svc, r, kFunk), "ws.service.read_only") && CODE(se::prepareWrite(*p.svc, r, funk), "ws.service.read_only"));
+        CHECK(!se::lockBeforeSend(*p.svc, r).ok());
+        CHECK(CODE(se::sendBrief(*p.svc, r, pb.value(), kBackend, cap.transport()), "ws.service.read_only"));
+        CHECK(CODE(se::sendWrite(*p.svc, flow, r, pw.value(), funk, kBackend, cap.transport(), cap.transport(), yes), "ws.service.read_only"));
+        CHECK(cap.requests.empty() && r.sends == 0);
+        p.store.setReadOnly(false);
+        const auto kept = se::sendWrite(*p.svc, flow, r, pw.value(), funk, kBackend, cap.transport(), cap.transport(), yes);
+        CHECK(kept.ok() && kept.value()["outcome"].asString() == "kept" && cap.requests.size() == 1);
+    }
+    // MG-4447: the run's line no longer holds only the copy of the song, or isn't the run's own: refused before the send.
+    // [planted: no canStoreSong in sendWrite makes the first of them send]
+    for (const bool foreign : {false, true}) {
+        Project p;
+        CHECK(open(p));
+        CHECK(edit(*p.svc, "main", addLead) && edit(*p.svc, "main", madeByAi));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        Captured cap;
+        cap.replies = {ok(fixture("write_funk_clean.txt"))};
+        auto pw = se::prepareWrite(*p.svc, r, funk);
+        CHECK(pw.ok());
+        if (foreign) {  // a line that somebody made without the mark of a run
+            CHECK(p.svc->createBranch("brief/other", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+            r.branch = "brief/other";
+        } else {
+            CHECK(edit(*p.svc, r.branch, [](Composition& c) { c.title = "changed on the draft"; }));
+        }
+        auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+        const auto again = se::prepareWrite(*p.svc, r, funk);
+        CHECK(CODE(again, ws::chartproj::kProtectedCode) && again.error().message.find("Nothing was sent") != std::string::npos);
+        CHECK(CODE(se::sendWrite(*p.svc, flow, r, pw.value(), funk, kBackend, cap.transport(), cap.transport(), yes), ws::chartproj::kProtectedCode));
+        CHECK(cap.requests.empty() && r.sends == 0 && r.steps.size() == 0);
     }
     // The lock is set while the paid Write is under way: its song stays on the draft.
     {
@@ -764,6 +842,62 @@ int caseLocks() {
     return 0;
 }
 
+// MG-4447: a song whose workspace would refuse the Write gets no AI brief either: not prepared, not sent, nothing recorded.
+int caseBriefNeedsAPlaceForTheSong() {
+    const auto markLead = [](ws::WorkspaceService& svc) {
+        PrivateMarkPlace place;
+        const Composition now = svc.snapshot("main").value().envelope.score;
+        place.kind = PrivateMarkKind::Track;
+        place.tracks = {now.tracks.at(0).id};
+        auto mark = privateMarkFor(now, place);
+        if (!mark.ok()) return false;
+        ws::PrivateMarksChange step;
+        step.branch = "main";
+        step.add = std::move(mark).take();
+        return svc.changePrivateMarks(step, ws::Actor::user()).ok();
+    };
+    const auto recorded = [](ws::WorkspaceService& svc) { return svc.store().read().value()->events(100000).value().size(); };
+    const auto refused = [](const auto& r, const std::string& code) {
+        if (!r.ok()) std::printf("text: %s: %s\n", r.error().code.c_str(), r.error().message.c_str());
+        return !r.ok() && r.error().code.rfind(code, 0) == 0 && r.error().message.find("Nothing was sent") != std::string::npos;
+    };
+    {  // the control: no mark, as before
+        Project p;
+        CHECK(open(p) && edit(*p.svc, "main", addLead));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        Captured cap;
+        cap.replies = {ok(fixture("brief_funk.json"))};
+        const auto pb = se::prepareBrief(*p.svc, r, kFunk);
+        CHECK(pb.ok() && se::sendBrief(*p.svc, r, pb.value(), kBackend, cap.transport()).ok());
+        CHECK(cap.requests.size() == 1 && r.sends == 1);
+    }
+    {  // marked before the run
+        Project p;
+        CHECK(open(p) && edit(*p.svc, "main", addLead) && markLead(*p.svc));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        const auto before = recorded(*p.svc);
+        CHECK(refused(se::prepareBrief(*p.svc, r, kFunk), "private."));
+        CHECK(recorded(*p.svc) == before && r.sends == 0 && r.steps.size() == 0);
+    }
+    // Between the preview and Send: a track is marked, or the run's line no longer takes a whole new song.
+    for (const bool marked : {true, false}) {
+        Project p;
+        CHECK(open(p) && edit(*p.svc, "main", addLead) && (marked || edit(*p.svc, "main", madeByAi)));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        const auto pb = se::prepareBrief(*p.svc, r, kFunk);
+        CHECK(pb.ok());
+        if (marked) CHECK(markLead(*p.svc));
+        else CHECK(edit(*p.svc, r.branch, [](Composition& c) { c.title = "changed on the draft"; }));
+        Captured cap;
+        cap.replies = {ok(fixture("brief_funk.json"))};
+        const auto before = recorded(*p.svc);
+        CHECK(refused(se::sendBrief(*p.svc, r, pb.value(), kBackend, cap.transport()), marked ? "private." : ws::chartproj::kProtectedCode));
+        CHECK(cap.requests.empty() && recorded(*p.svc) == before && r.sends == 0 && r.steps.size() == 0);
+        CHECK(se::openRunSends(*p.svc, r).value().empty());
+    }
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(proof_e_flow_check, int argc, char** argv) {
@@ -780,6 +914,8 @@ MG_TEST_MAIN_ARGS(proof_e_flow_check, int argc, char** argv) {
     if (int rc = caseCutOff()) return rc;  // MG-4619
     if (int rc = caseCutRepair()) return rc;  // MG-4619
     if (int rc = caseLocks()) return rc;  // MG-4740
+    if (int rc = caseBriefNeedsAPlaceForTheSong()) return rc;  // MG-4447
+    if (int rc = caseUnreadableRegionLocks()) return rc;  // MG-5098
     std::printf("proof_e_flow_check: OK\n");
     return 0;
 }

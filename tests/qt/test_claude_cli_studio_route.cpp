@@ -125,6 +125,32 @@ private slots:
         QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.flags_missing"));
         QVERIFY(!QFile::exists(r.record()));
     }
+    // MG-4816: every start of Claude Code gets a private folder: --version, --help, the usage report and the send. Planted
+    // faults: 4816-question-in-own-folder, 4816-usage-in-own-folder.
+    void everyStartGetsAPrivateFolder() {
+        Rig r;
+        r.open();
+        CliProgram p = r.program();
+        const QString list = r.tmp.filePath("folders.txt");
+        p.extraEnv["FAKE_CLAUDE_FOLDERS"] = list.toStdString();
+        p.extraEnv["FAKE_CLAUDE_USAGE_FIXTURE"] = fixture("usage_ok.txt").toStdString();
+        p.helpProbed = true;
+        p.support.programSha256 = "another file";  // as after an update of Claude Code: version and help are asked again
+        QVERIFY(!CliStudioRoute::confirmProgram(p, false));
+        r.route->setProgram(p);
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const auto usage = r.route->readUsage();
+        QVERIFY2(usage.ok(), usage.ok() ? "" : usage.error().code.c_str());
+        const auto out = r.route->send(r.prepare(), r.reading(10, 20));
+        QVERIFY2(out.started, out.decision.code.c_str());
+        QStringList asked;
+        for (const QString& line : QString::fromUtf8(readAll(list)).split('\n', Qt::SkipEmptyParts)) {
+            asked << line.section('\t', 0, 0);
+            const QString problem = folderProblem(line.section('\t', 1));
+            QVERIFY2(problem.isEmpty(), qPrintable(asked.last() + ": " + problem));
+        }
+        for (const char* kind : {"version", "help", "usage", "send"}) QVERIFY2(asked.contains(kind), kind);
+    }
     // MG-4116 (lead ruling 2026-12-23): an unreadable help is read once more; a stored help of the same program file and
     // version confirms the flags; with neither, the send is refused naming the flags that could not be confirmed.
     void unreadableHelpIsReadAgainThenStoredHelpConfirms() {
@@ -310,6 +336,84 @@ private slots:
         QVERIFY(wording.contains("Claude Code (subscription)") && wording.contains("1.2.3") && wording.contains("stops at 100% of the week") &&
                 !wording.contains("79%") &&
                 wording.contains("95%") && wording.contains("leaves this computer"));
+    }
+    // MG-4440: the consent goes with the stored song, once, under the same conditions; a withdrawn one doesn't go. Planted fault: it is copied.
+    void consentGoesWithTheStoredSong() {
+        Rig r;
+        r.open();
+        const QString file = r.tmp.filePath("settings/cli-route.json");
+        QVERIFY(r.route->recordConsent("window").ok());
+        const Json yes = readJson(file)["consents"]["window"];
+        QVERIFY(r.route->moveConsent("window", "stored").ok());
+        QVERIFY(r.route->hasConsent("stored") && !r.route->hasConsent("window"));
+        QCOMPARE(QString::fromStdString(readJson(file)["consents"]["stored"].dump()), QString::fromStdString(yes.dump()));
+        QVERIFY(!readJson(file)["consents"].contains("window"));
+        QVERIFY(r.route->moveConsent("window", "second").ok());
+        QVERIFY(!r.route->hasConsent("second"));
+        auto s = r.route->state().settings;
+        const std::string model = std::exchange(s.model, "claude-sonnet-5");
+        QVERIFY(r.route->setSettings(s).ok());
+        QVERIFY(!r.route->hasConsent("stored"));
+        s.model = model;
+        QVERIFY(r.route->setSettings(s).ok());
+        QVERIFY(r.route->hasConsent("stored"));
+        QVERIFY(r.route->withdrawAllConsent().ok());
+        QVERIFY(r.route->moveConsent("stored", "third").ok());
+        QVERIFY(!r.route->hasConsent("third"));
+    }
+    // MG-4440 A5: the consent can't be moved or stored. Neither the window's next song nor the stored song counts as allowed, also when the
+    // file is back with the old entry in it; a new yes counts.
+    void consentThatCannotMoveIsForgotten() {
+        for (const bool unreadable : {false, true}) {
+            Rig r;
+            r.open();
+            const QString file = r.tmp.filePath("settings/cli-route.json");
+            QVERIFY(r.route->recordConsent("window").ok());
+            QFile f(file);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            const QByteArray before = f.readAll();
+            f.close();
+            const auto put = [&f](const QByteArray& bytes) { return f.open(QIODevice::WriteOnly) && f.write(bytes) == bytes.size() && (f.close(), true); };
+            const auto writable = f.permissions();
+            if (unreadable) QVERIFY(put("{"));
+            else QVERIFY(f.setPermissions(QFileDevice::ReadOwner | QFileDevice::ReadUser));
+            QVERIFY(!r.route->moveConsent("window", "stored").ok());
+            const auto asks = [&r] {
+                const auto p = r.route->prepare("window", r.project(), "section_edit", "You edit songs.", "make the chorus brighter", mg::ai::SongContent::noSong());
+                return p.ok() && r.route->check(p.value(), r.reading()).code == "consent.required";
+            };
+            QVERIFY(!r.route->hasConsent("window") && !r.route->hasConsent("stored"));
+            if (!unreadable) QVERIFY(asks());
+            QVERIFY(f.setPermissions(writable));
+            if (unreadable) QVERIFY(put(before));
+            QVERIFY(r.route->load().ok());
+            QVERIFY(readJson(file)["consents"].contains("window"));  // the old entry is in the file, and doesn't count
+            QVERIFY(!r.route->hasConsent("window") && !r.route->hasConsent("stored") && r.route->countConsents() == 0);
+            QVERIFY(asks());
+            QVERIFY(r.route->recordConsent("window").ok());
+            QVERIFY(r.route->hasConsent("window") && !asks());
+        }
+    }
+    // MG-4440: a consent that isn't moved leaves its withdrawal number. Song A's yes was taken back by the command, which doesn't touch the
+    // settings file; the window's later yes knows that withdrawal. Then the record of withdrawals is lost, and the window's song is stored:
+    // A still asks, also after a restart. Planted fault: the window's entry is erased.
+    void unmovedConsentKeepsItsNumber() {
+        Rig r;
+        r.open();
+        const QString file = r.tmp.filePath("settings/cli-route.json");
+        QVERIFY(r.route->recordConsent("song-a").ok());
+        QVERIFY(ws::ConsentStoreFile(r.route->consentPlace()).withdraw(ws::Withdrawal::all("cli")).stored.ok());
+        QVERIFY(r.route->recordConsent("window").ok());
+        QCOMPARE(readJson(file)["consents"]["window"]["after"].asInt(0), std::int64_t{1});
+        QVERIFY(QDir(r.tmp.filePath("settings/consent-withdrawals")).removeRecursively());
+        QVERIFY(r.route->moveConsent("window", "stored").ok());
+        QCOMPARE(readJson(file)["consents"]["window"]["after"].asInt(0), std::int64_t{1});
+        QVERIFY(readJson(file)["consents"]["window"]["withdrawn"].asBool(false) && !readJson(file)["consents"].contains("stored"));
+        CliStudioRoute restarted(file, r.tmp.filePath("data"));
+        restarted.setClock([&r] { return r.t; });
+        QVERIFY(restarted.load().ok());
+        restarted.setProgram(r.program());
+        for (const char* song : {"song-a", "window", "stored"}) QVERIFY2(!r.route->hasConsent(song) && !restarted.hasConsent(song), song);
     }
     // MG-4365 US1: two windows with the same settings file. What the second one withdraws holds in the first one, which has the
     // old consent in its memory and writes it back; a new yes in one window counts in both. Nothing is started.
@@ -1072,6 +1176,14 @@ private slots:
         QVERIFY(failed.started);
         QCOMPARE(f.route->programStarts(), 1);
     }
+    // MG-3020: the failure that names the person's stop says whether Claude Code had started, for every reader.
+    void aStopByOfflineKeepsWhetherItHadStarted() {
+        for (const bool started : {false, true}) {
+            const ProviderFailure f = offlineStopped(started, NetworkHold::Offline);
+            QCOMPARE(f.requestLeft, started);
+            QCOMPARE(failedBeforeSending(f), !started);
+        }
+    }
     // MG-4353 US1, FR-007: the consent is taken back while Claude Code runs. The program ends, the send says why and that it may be
     // charged, and it is not started again. After the same withdrawal the settings of the route are as they were.
     void withdrawalEndsTheRunningProgram() {
@@ -1097,6 +1209,7 @@ private slots:
             QVERIFY(stored && done.stopped && done.stored.ok() && done.cleared.ok());
             QVERIFY(out.started && !out.response.ok);
             QCOMPARE(QString::fromStdString(out.response.failure.code), QString("consent.revoked"));
+            QVERIFY(!failedBeforeSending(out.response.failure));  // MG-3020: it had started
             QVERIFY2(out.response.failure.message.find("may be charged") != std::string::npos, out.response.failure.message.c_str());
             QCOMPARE(r.route->programStarts(), 1);
             r.t += 10;

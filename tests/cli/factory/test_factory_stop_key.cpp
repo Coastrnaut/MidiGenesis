@@ -2,6 +2,7 @@
 // process in a console (Windows) or process group (Linux, macOS) of its own, as the terminal sends it: to every program there.
 // The fake Claude Code program answers when this test lets it. No model, no network.
 #include "mg_test_main.h"
+#include "console_key.h"
 #include "midigenesis/core/platform.h"
 #include "qt/stop_key_child.h"
 #include <QCoreApplication>
@@ -15,19 +16,10 @@
 #include <QTemporaryDir>
 #include <QThread>
 #include <atomic>
+#include <cerrno>
 #include <cstdio>
 #include <functional>
 #include <string>
-#ifdef _WIN32
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#else
-#include <cerrno>
-#include <csignal>
-#include <unistd.h>
-#endif
 
 namespace {
 int failures = 0;
@@ -52,38 +44,10 @@ bool until(const std::function<bool()>& done, int ms) {
     return done();
 }
 
-enum class Key { CtrlC, End };  // End: Ctrl+Break on Windows, the hang-up of the terminal elsewhere
-constexpr int kApart = 1200;  // presses closer than a second are one press: a key that is held down
-void press(const QProcess& p, Key key, int times = 1) {
-#ifdef _WIN32
-    FreeConsole();
-    check(AttachConsole(static_cast<DWORD>(p.processId())) != 0, "the console of the program is reached");
-    SetConsoleCtrlHandler(nullptr, TRUE);  // not this test
-    const auto ignore = [](DWORD) -> BOOL { return TRUE; };
-    SetConsoleCtrlHandler(ignore, TRUE);  // Ctrl+Break has no other way to be ignored
-    for (int i = 0; i < times; ++i, QThread::msleep(50))
-        check(GenerateConsoleCtrlEvent(key == Key::CtrlC ? CTRL_C_EVENT : CTRL_BREAK_EVENT, 0) != 0, "the key is sent");
-    QThread::msleep(300);  // it is delivered in a thread of its own
-    FreeConsole();
-    SetConsoleCtrlHandler(ignore, FALSE);
-    SetConsoleCtrlHandler(nullptr, FALSE);
-    AttachConsole(ATTACH_PARENT_PROCESS);
-#else
-    for (int i = 0; i < times; ++i, QThread::msleep(50))
-        check(::kill(-static_cast<pid_t>(p.processId()), key == Key::CtrlC ? SIGINT : SIGHUP) == 0, "the key is sent");
-#endif
-}
-void ownConsole(QProcess& p) {
-#ifdef _WIN32
-    p.setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments* a) {  // a console of its own, not shown
-        a->flags = (a->flags & ~static_cast<DWORD>(CREATE_NO_WINDOW)) | CREATE_NEW_CONSOLE;
-        a->startupInfo->dwFlags |= STARTF_USESHOWWINDOW;
-        a->startupInfo->wShowWindow = SW_HIDE;
-    });
-#else
-    p.setChildProcessModifier([] { ::setpgid(0, 0); });
-#endif
-}
+using testkey::Key;
+using testkey::kApart;
+using testkey::ownConsole;
+void press(const QProcess& p, Key key, int times = 1) { check(testkey::send(p, key, times), "the key is sent to the console of the program"); }
 
 // `factory_stop_key hold <file>`: a program that holds the key and never finishes, over a fake Claude Code that never answers and
 // started a program of its own (its number goes into the file). Only the third press or the time limit ends it.
@@ -259,7 +223,7 @@ MG_TEST_MAIN_ARGS(factory_stop_key, int argc, char** argv) {
         QStringList args = b.runArgs();
         args[1] = "rerun";
         QProcess r;
-        b.start(r, args << "--cell" << "1");
+        b.start(r, args << "--cell" << "1" << "--pay-again");  // MG-4409
         const long long second = childIn(b.childPid);
         press(r, Key::CtrlC);
         QThread::msleep(kApart);

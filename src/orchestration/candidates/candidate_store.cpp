@@ -273,6 +273,12 @@ CandidateEvaluation evaluateCandidate(const Composition& base, const Composition
     return e;
 }
 
+bool isStoringTrouble(const Error& e) {
+    for (const char* family : {"ws.store.", "ws.blob.", "ws.id."})
+        if (e.code.rfind(family, 0) == 0) return true;
+    return e.code == "ws.service.read_only";  // the store's own read-only refusal, as the service names it
+}
+
 Result<StoredCandidate> storeIngestedCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const ws::TaskId& task,
                                                const CandidateProvenance& provenance, const ws::Snapshot& base,
                                                const IngestResult& accepted, ws::UtcTime at, const CandidateStoreOptions& options) {
@@ -302,7 +308,7 @@ Result<StoredCandidate> storeIngestedCandidate(ws::WorkspaceService& service, ws
     }
     auto saved = orphan ? Result<ws::SavedCandidate>(*orphan)
                         : ws::saveCandidate(service, base, stem, env.value(), provenance.role, "candidate " + accepted.resultHash.substr(0, 12),
-                                            "task " + task.str(), ws::makeProviderRef(provenance.providerProfile, provenance.model));
+                                            "task " + task.str(), ws::makeProviderRef(provenance.providerProfile, provenance.model), options.step);
     if (!saved.ok()) return saved.error();
     CandidateRecord rec;
     rec.task = task;

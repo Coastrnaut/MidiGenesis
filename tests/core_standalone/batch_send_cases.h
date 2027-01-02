@@ -1,5 +1,6 @@
 #pragma once
 // MG-1330: the mock route and the planted batch shared by the batch tests. Nothing here can reach a provider.
+#include <functional>
 #include <map>
 #include <string>
 #include <vector>
@@ -23,19 +24,25 @@ public:
     ai::BatchSubmitReply submit(const std::vector<ai::BatchItem>& items) override {
         ++submissions;
         received = items;
+        if (whileSubmitting) whileSubmitting();
         return reply;
     }
     ai::BatchResultsReply results(const std::string&) override { return answer; }
-    void cancel(const std::string&) override { ++cancels; }
+    ai::BatchStopReply cancel(const std::string&) override {
+        ++cancels;
+        return stopReply;
+    }
     ai::RetentionDisclosure retention() const override { return kept; }
     std::string destination() const override { return address; }
 
     ai::BatchSubmitReply reply{ai::BatchSubmitReply::Outcome::Accepted, "batch-1", ""};
     ai::BatchResultsReply answer{true, false, {}, "working"};
+    ai::BatchStopReply stopReply{ai::BatchStopReply::Outcome::Accepted, ""};
     std::vector<ai::BatchItem> received;
     ai::RetentionDisclosure kept = batch::retention();
     std::string address = "mock://one";
     int submissions = 0, cancels = 0;
+    std::function<void()> whileSubmitting;
 };
 
 // Gives back replies recorded earlier, by request fingerprint. A request without a recording gets no result.
@@ -47,7 +54,7 @@ public:
         return {ai::BatchSubmitReply::Outcome::Accepted, "replay-1", ""};
     }
     ai::BatchResultsReply results(const std::string&) override { return {true, true, found, ""}; }
-    void cancel(const std::string&) override {}
+    ai::BatchStopReply cancel(const std::string&) override { return {ai::BatchStopReply::Outcome::Refused, "a replay has ended"}; }
     ai::RetentionDisclosure retention() const override { return batch::retention(); }
 
     std::map<std::string, ai::StructuredResponse> recorded;

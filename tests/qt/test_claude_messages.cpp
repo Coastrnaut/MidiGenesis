@@ -65,6 +65,7 @@ class TestClaudeMessages : public QObject {
     Q_OBJECT
 private slots:
     void requestContract();
+    void keyCheckSeesTheSentKey();
     void successParsing();
     void usageNeedsBothCounts();
     void anErrorCanNameItsUsage();
@@ -472,6 +473,27 @@ void TestClaudeMessages::keyNeverInFailureText() {
     QVERIFY(r.requestId.find(kFakeKey) == std::string::npos);
     QVERIFY(g_failureTexts.size() >= 20);
     for (const auto& t : g_failureTexts) QVERIFY2(t.find(kFakeKey) == std::string::npos, t.c_str());
+}
+
+// MG-5429: the check gets the key that would be sent; its refusal sends nothing.
+void TestClaudeMessages::keyCheckSeesTheSentKey() {
+    MockHttpServer server;
+    server.body = message({textBlock("ok")}, "end_turn");
+    ClaudeMessagesProvider p(cfgFor(baseOf(server)));
+    StructuredRequest r = req();
+    std::string seen;
+    r.keyCheck = [&seen](const std::string& key) {
+        seen = key;
+        return Status::fail("test.other_key", "another key");
+    };
+    const auto refused = p.send(r);
+    QCOMPARE(QString::fromStdString(refused.failure.code), QString("test.other_key"));
+    QVERIFY(failedBeforeSending(refused.failure));
+    QVERIFY(seen == kFakeKey);
+    QCOMPARE(server.requests.size(), 0);
+    r.keyCheck = [](const std::string&) { return okStatus(); };
+    QVERIFY(p.send(r).ok);
+    QCOMPARE(server.requests.size(), 1);
 }
 
 MG_QTEST_GUILESS_MAIN(test_claude_messages, TestClaudeMessages)

@@ -1,5 +1,6 @@
 // MG-3679: `midigenesis envelope write|check|pool` over the arm evidence envelope (arm_envelope.h).
 #include "envelope_cli.h"
+#include "command_usage.h"
 
 #include <chrono>
 #include <filesystem>
@@ -40,13 +41,17 @@ int summary(const Json& e, std::ostream& out) {
 }
 
 int usage(std::ostream& err) {
-    err << "usage: midigenesis envelope write --draft DRAFT.json --dir ARM_DIR\n"
-           "       midigenesis envelope check ENVELOPE.json [--study]\n"
-           "       midigenesis envelope pool A.json B.json ... [--out POOL.json]\n";
+    writeEnvelopeUsage(err);
     return 2;
 }
 
 }  // namespace
+
+void writeEnvelopeUsage(std::ostream& os) {
+    os << "usage: midigenesis envelope write --draft DRAFT.json --dir ARM_DIR\n"
+          "       midigenesis envelope check ENVELOPE.json [--study]\n"
+          "       midigenesis envelope pool A.json B.json ... [--out POOL.json]\n";
+}
 
 int runEnvelopeCommand(const std::vector<std::string>& args, std::ostream& out, std::ostream& err) {
     if (args.empty()) return usage(err);

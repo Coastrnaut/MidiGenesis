@@ -83,15 +83,32 @@ std::optional<NamedSound> soundOfName(std::string_view name, bool drums) {
     return std::nullopt;
 }
 
-std::vector<std::string> completeOpenedSong(Composition& song, const std::vector<StableId>& withoutProgram) {
+std::vector<std::string> completeOpenedSong(Composition& song, const std::vector<StableId>& withoutProgram, const FileSounds* file) {
     std::vector<std::string> remarks;
     const auto namesNone = [&](const Track& t) { return std::find(withoutProgram.begin(), withoutProgram.end(), t.id) != withoutProgram.end(); };
     // The standard drum kit needs no program, so a drum track without one says nothing as long as another track names one.
     const bool nothingNamed = std::all_of(song.tracks.begin(), song.tracks.end(), namesNone);
+    const auto inFile = [&](const Track& t) -> const FileSound* {
+        if (!file) return nullptr;
+        const auto it = std::find_if(file->parts.begin(), file->parts.end(), [&](const FileSound& s) { return s.track == t.id; });
+        return it == file->parts.end() ? nullptr : &*it;
+    };
+    const bool named = file && file->named;
     int chosen = 0, unknown = 0;
     for (Track& t : song.tracks) {
         const bool drums = t.channel == kPercussionChannel;
+        const FileSound* given = inFile(t);
+        if (given && given->program >= 0) t.program = given->program;
+        else if (given) markPreviewSound(song, t);  // MG-4868: played as piano until its first program, and not written
         if (!namesNone(t) || (drums && !nothingNamed)) continue;
+        if (given || (drums && named)) {  // the file gives the sound (drums: the standard kit); the role still comes from the name
+            if (const auto sound = soundOfName(t.name, drums)) t.role = sound->role;
+            continue;
+        }
+        if (named && t.notes.empty()) {  // a set-up track that has only controllers is no part without a sound
+            markPreviewSound(song, t);
+            continue;
+        }
         if (const auto sound = soundOfName(t.name, drums)) {
             t.program = sound->program;
             t.role = sound->role;
@@ -101,10 +118,20 @@ std::vector<std::string> completeOpenedSong(Composition& song, const std::vector
         }
         markPreviewSound(song, t);
     }
+    const auto parts = [](int n) { return std::to_string(n) + (n == 1 ? " part" : " parts"); };
     std::string remark;
+    if (named && chosen + unknown > 0) {
+        remark = "the file names no sound for " + parts(chosen + unknown) + ": ";
+        if (chosen > 0) remark += std::to_string(chosen) + " got a sound from the track name";
+        if (unknown > 0) remark += (chosen > 0 ? ", " : "") + std::to_string(unknown) + (unknown == 1 ? " plays as piano" : " play as piano");
+        chosen = unknown = 0;
+    }
     if (chosen > 0) remark = "the file names no sounds: sounds chosen from the track names for " + std::to_string(chosen) + " tracks";
     if (unknown > 0) remark += (chosen > 0 ? ", " : "the file names no sounds: ") + std::to_string(unknown) + " with other names play as piano";
-    const auto left = std::count_if(song.tracks.begin(), song.tracks.end(), [&](const Track& t) { return !t.notes.empty() && hasOnlyPreviewSound(song, t); });
+    const auto left = std::count_if(song.tracks.begin(), song.tracks.end(), [&](const Track& t) {
+        const FileSound* given = inFile(t);  // MG-4868: a part whose first program comes later has a sound in the file
+        return !t.notes.empty() && hasOnlyPreviewSound(song, t) && !(given && given->program < 0);
+    });
     if (left > 0)
         remark += (remark.empty() ? "" : "; ") + std::string("MIDI files of this song name no sound for ") + std::to_string(left) +
                   " tracks, so a MIDI player uses the piano for them and the standard kit for drums; to put a sound into the files, set the instrument of its track";

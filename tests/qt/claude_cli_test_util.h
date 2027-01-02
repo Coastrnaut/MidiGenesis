@@ -2,7 +2,9 @@
 // Shared helpers of the Claude Code CLI backend tests (MG-1205..1209). Every run here starts the fake claude test
 // program (tests/tools/fake_claude_cli.cpp), never the real Claude Code; results are mocks and never evidence.
 #include <QByteArray>
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QString>
@@ -11,6 +13,7 @@
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/qt/claude_cli.h"
+#include "midigenesis/qt/private_work_folder.h"
 
 namespace mg::test::cli {
 
@@ -36,6 +39,22 @@ inline mg::ai::EnvMap cleanEnvironment() {
     mg::ai::EnvMap m = mg::qt::processEnvironmentMap();
     for (auto it = m.begin(); it != m.end();) it = mg::ai::isApiKeyVariable(it->first) ? m.erase(it) : std::next(it);
     return m;
+}
+
+// MG-4816: what is wrong with the working folder a fake start recorded ("" = nothing): its path may hold neither the user
+// name nor the home or temporary folder, and the folder is gone after the start.
+inline QString folderProblem(const QString& folder) {
+    if (folder.isEmpty()) return QStringLiteral("no folder was recorded");
+    const QString f = QDir::fromNativeSeparators(folder), temp = QDir::fromNativeSeparators(QDir::tempPath());
+    QString user = qEnvironmentVariable("USERNAME");
+    if (user.isEmpty()) user = qEnvironmentVariable("USER");
+    if (mg::qt::pathNamesUser(f, user, QDir::homePath())) return QStringLiteral("the path names the user: ") + f;
+#ifdef _WIN32  // elsewhere the right place is the temporary folder itself (/tmp, or the user's own in /var/folders), without a user name
+    if (f.startsWith(temp + QLatin1Char('/'), Qt::CaseInsensitive)) return QStringLiteral("the path lies in the temporary folder: ") + f;
+#endif
+    if (!QFileInfo(f).fileName().startsWith(QLatin1String("mg-claude-cli-"))) return QStringLiteral("not a private folder: ") + f;
+    if (QFileInfo::exists(f)) return QStringLiteral("the folder is still there: ") + f;
+    return {};
 }
 
 struct FakeRun {

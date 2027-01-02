@@ -83,6 +83,20 @@ QString startNotNow(const QString& path) {
                  "such songs until that works. At this start it can't be shown whether an earlier request may have been billed.").arg(shown(path));
 }
 
+QString localMayBeLost(const std::vector<Asked>& all) {
+    if (all.size() == 1)
+        return words("MidiGenesis ended before you had decided about an answer of the model on this computer, so the answer may have been lost: %1, asked "
+                     "%2 UTC. The song had no song folder, and without one such answers aren't stored. It cost nothing, and nothing is sent again.")
+            .arg(QString::fromStdString(all[0].model), minuteOf(all[0].at));
+    return words("MidiGenesis ended before you had decided about answers of the model on this computer, so they may have been lost. The song had no song "
+                 "folder, and without one such answers aren't stored. They cost nothing, and nothing is sent again.") +
+           QLatin1Char('\n') + lines(all);
+}
+QString localNotNoted(const QString& path) {
+    return words("The request to the model on this computer couldn't be noted (%1). If MidiGenesis ends unexpectedly, the next start can't tell you that an "
+                 "answer may have been lost.").arg(shown(path));
+}
+
 QString newCountQuestion(const QString& path, const std::vector<Asked>& open, bool complete) {
     QString text = words("The cost record for songs without a song folder (%1) is missing or can't be read. Start a new one? Earlier requests are then no "
                          "longer counted against your limits. A damaged file is kept beside the new one. Nothing is sent.").arg(shown(path));

@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <random>
 #include <set>
@@ -93,6 +94,16 @@ Status validateArchiveEntryName(std::string_view name, std::size_t maxNameBytes)
     return okStatus();
 }
 
+std::uint64_t archiveEntryLimit(const std::string& name, const ImportLimits& limits) {
+    const std::string assetPrefix = kArchiveAssetPrefix;
+    if (name == kArchiveManifestEntry) return limits.maxManifestBytes;
+    if (name == kArchiveBackupManifestEntry) return kMaxManifestBytes;  // MG-347 manifest bound
+    if (name == kArchiveDatabaseEntry) return limits.maxSnapshotBytes;
+    if (name.rfind(assetPrefix, 0) == 0 && validArchiveAssetName(name.substr(assetPrefix.size()))) return limits.maxAssetBytes;
+    if (validArchiveRenderName(name)) return limits.maxAssetBytes;  // MG-676: data-only renders, ignored by import
+    return 0;
+}
+
 Result<std::vector<ContainerEntry>> validateArchiveEntries(const std::string& archive, const ImportLimits& limits) {
     using R = Result<std::vector<ContainerEntry>>;
     ContainerLimits cl;
@@ -104,7 +115,6 @@ Result<std::vector<ContainerEntry>> validateArchiveEntries(const std::string& ar
     std::vector<ContainerEntry> entries = std::move(dir).take();
     std::set<std::string> seen;
     std::uint64_t total = 0;
-    const std::string assetPrefix = kArchiveAssetPrefix;
     for (const auto& e : entries) {
         if (auto s = validateArchiveEntryName(e.name, limits.maxNameBytes); !s.ok()) return s.error();
         // File type from the external attributes of the host that wrote the entry (APPNOTE 4.4.2 / 4.4.15).
@@ -129,13 +139,8 @@ Result<std::vector<ContainerEntry>> validateArchiveEntries(const std::string& ar
         if (e.method == 0 && e.compressedSize != e.uncompressedSize)
             return R::fail("ws.archive.ratio", "entry " + shown(e.name) + " declares a size different from its stored size");
         // Allowed entry set and per-kind limits.
-        std::uint64_t cap = 0;
-        if (e.name == kArchiveManifestEntry) cap = limits.maxManifestBytes;
-        else if (e.name == kArchiveBackupManifestEntry) cap = kMaxManifestBytes;  // MG-347 manifest bound
-        else if (e.name == kArchiveDatabaseEntry) cap = limits.maxSnapshotBytes;
-        else if (e.name.rfind(assetPrefix, 0) == 0 && validArchiveAssetName(e.name.substr(assetPrefix.size()))) cap = limits.maxAssetBytes;
-        else if (validArchiveRenderName(e.name)) cap = limits.maxAssetBytes;  // MG-676: data-only renders, ignored by import
-        else return R::fail("ws.archive.entries", "entry " + shown(e.name) + " is not part of a MidiGenesis archive");
+        const std::uint64_t cap = archiveEntryLimit(e.name, limits);
+        if (cap == 0) return R::fail("ws.archive.entries", "entry " + shown(e.name) + " is not part of a MidiGenesis archive");
         if (e.uncompressedSize > cap) return R::fail("ws.archive.limit", "entry " + shown(e.name) + " is larger than the import limit");
         total += e.uncompressedSize;
         if (total > limits.maxTotalBytes) return R::fail("ws.archive.limit", "the archive declares more data than the import limit");
@@ -260,6 +265,56 @@ Result<ImportReport> importArchiveAsNewWorkspace(const std::string& archive, con
     report.assets = report.manifest.assets.size();
     (void)reportImport(observer, ImportStep::Done, 1.0);
     return report;
+}
+
+std::string_view importedAssetStateName(ImportedAssetState s) {
+    switch (s) {
+        case ImportedAssetState::Present: return "present";
+        case ImportedAssetState::Missing: return "missing";
+        case ImportedAssetState::Changed: return "changed";
+        case ImportedAssetState::Unreadable: return "unreadable";
+    }
+    return "unreadable";
+}
+
+Result<ImportedAssetList> listImportedAssets(const std::string& songFolder) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    const fs::path folder = pathFromUtf8(songFolder);
+    if (!fs::is_directory(folder, ec) || ec) return Result<ImportedAssetList>::fail("ws.import.io", "the song folder cannot be read");
+    ImportedAssetList out;
+    const fs::path assets = folder / kImportedAssetsFolder;
+    const fs::path listingFile = assets / kImportedLicencesFile;
+    if (!fs::is_regular_file(fs::symlink_status(listingFile, ec)) || fs::is_symlink(fs::symlink_status(assets, ec))) {
+        out.note = "no asset listing was found in this song's folder";
+        return out;
+    }
+    out.listing = true;
+    std::ifstream in(listingFile, std::ios::binary);
+    std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    auto j = Json::parse(text);
+    auto unreadable = [&out] {
+        out.unreadable = true;
+        out.assets.clear();
+        out.note = "the asset listing cannot be read";
+        return out;
+    };
+    if (!j.ok() || !j.value().isArray()) return unreadable();
+    for (const auto& e : j.value().asArray()) {
+        if (!e.isObject() || !e["name"].isString() || !e["licence"].isString() || !e["sha256"].isString() || !validArchiveAssetName(e["name"].asString()))
+            return unreadable();
+        ImportedAsset a{e["name"].asString(), e["licence"].asString(), e["sha256"].asString(), ImportedAssetState::Present};
+        const fs::path file = assets / pathFromUtf8(a.name);
+        const auto st = fs::symlink_status(file, ec);
+        if (st.type() == fs::file_type::not_found) a.state = ImportedAssetState::Missing;
+        else if (st.type() == fs::file_type::none || st.type() == fs::file_type::unknown) a.state = ImportedAssetState::Unreadable;
+        else if (!fs::is_regular_file(st)) a.state = ImportedAssetState::Changed;  // a link or a folder in its place
+        else if (auto h = sha256File(pathToUtf8(file)); !h.ok()) a.state = ImportedAssetState::Unreadable;
+        else if (h->first != a.sha256) a.state = ImportedAssetState::Changed;
+        ec.clear();
+        out.assets.push_back(a);
+    }
+    return out;
 }
 
 }  // namespace mg::ws

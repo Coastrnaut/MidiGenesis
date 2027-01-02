@@ -416,16 +416,15 @@ Result<ScriptRun> execute(Invocation& inv, const std::vector<Json>& lines, bool 
         return run;
     }
     callProbe("commit", 0);
-    auto now = inv.service.snapshot(target);
-    if (!now.ok()) return notCommitted(now.error());
-    if (now->revision.id.str() != start.revision.id.str()) {
+    auto bridge = DocumentBridge::attach(inv.service, target);  // MG-4929: stored on the version that is compared here
+    if (!bridge.ok()) return notCommitted(bridge.error());
+    if (bridge->head().revision.id.str() != start.revision.id.str()) {
         run.commitError = Error{"ws.service.stale", "the target branch '" + target + "' moved since the script started (head " +
-                                                        now->revision.id.str() + "); nothing was committed"};
+                                                        bridge->head().revision.id.str() + "); nothing was committed"};
         run.outcome = "failed";
         return run;
     }
-    auto bridge = DocumentBridge::attach(inv.service, target);
-    if (!bridge.ok()) return notCommitted(bridge.error());
+    callProbe("store", 0);
     auto committed = restoreVersion(bridge.value(), draftHead->revision.id.str(), "script " + scriptSha.substr(0, 12) + " (studio run --atomic)");
     if (!committed.ok()) return notCommitted(committed.error());
     run.changed[target] = committed->revision.str();

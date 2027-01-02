@@ -204,9 +204,17 @@ std::string safeFileName(const std::string& raw) {
 
 // ---------------- MG-102 ----------------
 namespace {
-std::string xmlEscape(const std::string& s) {
+// MG-4869: valid UTF-8 without the characters that XML forbids (control characters except tab and line breaks, U+FFFE, U+FFFF).
+std::string xmlEscape(const std::string& raw) {
+    const std::string s = mg::text::readableText(raw);
     std::string o;
-    for (char ch : s) {
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        const char ch = s[i];
+        if (static_cast<unsigned char>(ch) < 0x20 && ch != '\t' && ch != '\n' && ch != '\r') continue;
+        if (s.compare(i, 3, "\xEF\xBF\xBE") == 0 || s.compare(i, 3, "\xEF\xBF\xBF") == 0) {
+            i += 2;
+            continue;
+        }
         switch (ch) {
             case '&': o += "&amp;"; break;
             case '<': o += "&lt;"; break;

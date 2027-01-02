@@ -332,7 +332,8 @@ EvolutionReport evolve(const gen::ComposeRequest& base, const EvolutionConfig& c
     auto t0 = std::chrono::steady_clock::now();
     if (cancel && cancel->load()) { rep.stopReason = "cancelled"; return rep; }
     BatchConfig bc; bc.count = cfg.population; bc.baseSeed = cfg.seed;
-    auto pop = generateBatch(base, bc, score, cancel).candidates;
+    BatchResult first = generateBatch(base, bc, score, cancel);
+    auto pop = std::move(first.candidates);
     if (pop.empty()) { rep.stopReason = cancel && cancel->load() ? "cancelled" : "empty"; return rep; }
     if (!cfg.rules.empty())  // MG-2312: the first batch is verified too
         for (auto& c : pop) {
@@ -347,9 +348,9 @@ EvolutionReport evolve(const gen::ComposeRequest& base, const EvolutionConfig& c
     rep.bestPerGeneration.push_back(rep.best.score);
     RandomStream rng(cfg.seed ^ 0x5eed);
     int stagnant = 0;
-    rep.stopReason = "generations";
+    rep.stopReason = first.cancelled ? "cancelled" : "generations";  // MG-4674: also with 0 generations a part of the first set is no result
     const Mutation ops[] = {Mutation::Phrase, Mutation::Rhythm, Mutation::Chord, Mutation::Octave, Mutation::Arrangement, Mutation::Instrumentation};
-    for (int g = 1; g <= cfg.generations; ++g) {
+    for (int g = 1; !first.cancelled && g <= cfg.generations; ++g) {
         if (cancel && cancel->load()) { rep.stopReason = "cancelled"; break; }
         if (cfg.timeBudgetSeconds > 0 && seconds(t0) > cfg.timeBudgetSeconds) { rep.stopReason = "budget"; break; }
         auto keep = select(pop, cfg.selection);
@@ -363,6 +364,7 @@ EvolutionReport evolve(const gen::ComposeRequest& base, const EvolutionConfig& c
         for (auto i : keep) next.push_back(pop[i]);
         int child = 0;
         while (static_cast<int>(next.size()) < cfg.population) {
+            if (cancel && cancel->load()) { rep.stopReason = "cancelled"; break; }  // MG-4674: not only between generations
             const Candidate& p1 = next[static_cast<std::size_t>(rng.below(std::min<std::size_t>(next.size(), keep.size())))];
             Candidate c;
             c.generation = g;
@@ -393,6 +395,7 @@ EvolutionReport evolve(const gen::ComposeRequest& base, const EvolutionConfig& c
             if (!pass) rep.lineageLog.push_back(why);
             next.push_back(std::move(c));
         }
+        if (rep.stopReason == "cancelled") break;
         pop = std::move(next);
         Candidate b = bestOf(pop);
         rep.generationsRun = g;

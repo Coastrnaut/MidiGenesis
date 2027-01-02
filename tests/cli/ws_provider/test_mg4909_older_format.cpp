@@ -28,6 +28,7 @@
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
+#include "midigenesis/workspace_qt/write_check.h"
 #include "ws_cli.h"
 #include "ws_cli_test_hook.h"
 
@@ -545,6 +546,58 @@ private slots:
         const Out r = runWs({"backup", u8(dir)});
         QVERIFY2(r.code == wscli::kExitOk, (r.out + r.err).c_str());
         QCOMPARE(runWs({"validate", u8(dir)}).code, wscli::kExitOk);
+    }
+
+    // MG-5015: a song of this program's format whose damage stops a check. health and validate name the damage; backup and
+    // the check before a write refuse exactly as before: with the error of the check.
+    void damageThatStopsACheck() {
+        for (const bool page : {true, false}) {
+            const QString dir = tmp_.filePath(page ? QStringLiteral("stops-page") : QStringLiteral("stops-table"));
+            QVERIFY(makeSong(dir));
+            if (page) {  // the first page of a table with links is destroyed
+                int root = 0, size = 0;
+                {
+                    RawDb raw(songFile(dir));
+                    QVERIFY(raw.exec(QStringLiteral("PRAGMA journal_mode = DELETE")));
+                    root = raw.column(QStringLiteral("SELECT rootpage FROM sqlite_master WHERE type = 'table' AND name = 'proposals'")).value(0).toInt();
+                    size = raw.column(QStringLiteral("PRAGMA page_size")).value(0).toInt();
+                }
+                QVERIFY(root > 1 && size > 0);
+                QFile f(songFile(dir));
+                QVERIFY(f.open(QIODevice::ReadWrite) && f.seek(qint64(root - 1) * size));
+                QCOMPARE(f.write(QByteArray(size, '\0')), qint64(size));
+            } else {  // a table is gone
+                RawDb raw(songFile(dir));
+                QVERIFY(raw.exec(QStringLiteral("DROP TABLE prompt_history")));
+            }
+            std::string said;
+            QVERIFY(allExit(dir, wscli::kExitValidation, &said));
+            const std::vector<const char*> named = page ? std::vector<const char*>{"integrity_check: ", "foreign_key_check: could not be finished (ws.store.corrupt)"}
+                                                        : std::vector<const char*>{"record_check: could not read prompt_history.created_at (ws.store.sql)"};
+            for (const char* part : named) QVERIFY2(has(said, part), (std::string(part) + " | " + said).c_str());
+            for (const char* never : {"could not be checked", "lose other programs", "integrity_unknown"})
+                QVERIFY2(!has(said, never), (std::string(never) + " | " + said).c_str());
+            QCOMPARE(QString::fromStdString(runWs({"health", u8(dir), "--json"}).json()["integrity"].asString()), QStringLiteral("problems"));
+
+            // Unchanged: the check that backup, restore and a write rely on is an error, and each of them refuses.
+            {
+                ws::SqliteOptions o;
+                o.readOnly = true;
+                auto store = ws::SqliteWorkspaceStore::open(u8(songFile(dir)), o);
+                QVERIFY(store.ok());
+                const auto strict = store.value()->integrityProblems();
+                QVERIFY(!strict.ok());
+                QCOMPARE(QString::fromStdString(strict.error().code), page ? QStringLiteral("ws.store.corrupt") : QStringLiteral("ws.store.sql"));
+                ws::HealthGuardedStore guard(*store.value(), [] { return std::optional<std::uint64_t>(1ull << 40); });
+                const Status write = ws::recheckBeforeWrite(guard, *store.value());
+                QVERIFY(!write.ok());
+                QCOMPARE(QString::fromStdString(write.error().code), QStringLiteral("ws.health.integrity_unknown"));
+            }
+            const Out backup = runWs({"backup", u8(dir)});
+            QVERIFY2(backup.code != wscli::kExitOk, backup.out.c_str());
+            QDirIterator left(dir, {QStringLiteral("backup.sqlite"), QStringLiteral("manifest.json")}, QDir::Files, QDirIterator::Subdirectories);
+            QVERIFY(!left.hasNext());
+        }
     }
 
     // MG-4961: a destroyed page in an old stored object, or a link to an object that is gone: the song is refused, and the

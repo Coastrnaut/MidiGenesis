@@ -155,7 +155,12 @@ Result<AuditBuilds> auditBuilds(StoreReader& reader) {
         auto j = Json::parse(e.payload);
         const bool named = j.ok() && j->isObject() && j->asObject().size() == 2 && j.value()["audit_id"].isNumber();
         auto build = named ? recordedBuildFromJson(j.value()["build"], std::to_string(j.value()["audit_id"].asInt())) : std::nullopt;
-        if (!build || !out.byRow.emplace(j.value()["audit_id"].asInt(), std::move(*build)).second) ++out.damaged;
+        if (!build) {
+            ++out.damaged;
+            continue;
+        }
+        const std::int64_t seq = j.value()["audit_id"].asInt();
+        if (!out.byRow.emplace(seq, std::move(*build)).second) out.repeated.insert(seq);  // MG-4643
     }
     return out;
 }
@@ -308,7 +313,7 @@ std::string auditLinkText(std::string_view chain, const ProviderAuditRecord& e) 
 
 std::string auditLinkHash(std::string_view chain, const ProviderAuditRecord& row) { return sha256Hex(auditLinkText(chain, row)); }
 
-AuditChainReport verifyAuditChain(const std::vector<ProviderAuditRecord>& rows) {
+AuditChainReport verifyAuditChain(const std::vector<ProviderAuditRecord>& rows, const AuditBuilds& builds) {
     AuditChainReport r;
     std::optional<std::string> prev;  // set from the first chained row on
     auto broken = [&r](std::int64_t seq, const char* why) {
@@ -317,9 +322,14 @@ AuditChainReport verifyAuditChain(const std::vector<ProviderAuditRecord>& rows) 
         r.reason = why;
         return r;
     };
+    auto named = builds.byRow.begin();  // the build records in number order, beside the rows
     for (const auto& e : rows) {
+        if (named != builds.byRow.end() && named->first < e.seq) return broken(named->first, "row_missing");
+        const bool witnessed = named != builds.byRow.end() && named->first == e.seq;
+        if (witnessed) ++named;
+        if (builds.repeated.count(e.seq)) return broken(e.seq, "row_missing");  // the number was given twice: a row is gone
         if (!e.chainHash) {
-            if (prev) return broken(e.seq, "chain_missing");
+            if (prev || witnessed) return broken(e.seq, "chain_missing");
             if (e.linkHash) return broken(e.seq, "link_unexpected");
             ++r.unchained;
             continue;
@@ -335,7 +345,12 @@ AuditChainReport verifyAuditChain(const std::vector<ProviderAuditRecord>& rows) 
         prev = *e.chainHash;
         ++r.chained;
     }
-    r.status = rows.empty() ? "empty" : "intact";
+    if (named != builds.byRow.end()) return broken(named->first, "row_missing");
+    if (builds.damaged) {  // a row may be gone or emptied, and its witness cannot say so
+        r.status = "incomplete";
+        return r;
+    }
+    r.status = rows.empty() ? "empty" : r.chained ? "intact" : "unchecked";
     return r;
 }
 

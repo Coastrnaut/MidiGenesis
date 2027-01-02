@@ -65,3 +65,9 @@ not reach them; a test that changes the help in mid-run (Claude Code updated its
 MG-4619 (synthetic, written by hand for MG-4619; copies of `success.jsonl`): `max_tokens.jsonl` (stop reason `max_tokens` on the
 assistant and the result line, the placeholder text kept), `empty_result.jsonl` (no assistant content, an empty result, stop reason
 `end_turn`), `no_stop_success.jsonl` (no stop reason on any line, the placeholder text kept).
+
+MG-4745 (made up; the reset time is planted far ahead, 2099-01-01T00:00:00Z):
+`usage_stop_first.jsonl`, `usage_stop_thinking.jsonl`, `usage_stop_text.jsonl` (the weekly limit on the first request, and on a continuation after an
+answer with thinking only or with text), `usage_stop_continued.jsonl` (the same without a result line: the factory ends the program there),
+`usage_stop_no_result.jsonl` (only Claude Code's own message names it), `usage_event_answer.jsonl`, `usage_event_answer_no_result.jsonl` (an answer comes after
+the rejected event), `usage_event_extra_no_result.jsonl` (the event reports extra usage and nothing follows), `usage_stop_other_model.jsonl` (a second model first).

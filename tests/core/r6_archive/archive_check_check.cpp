@@ -1,5 +1,5 @@
 // MG-2645: midigenesis_ws check-archive and what it stands on. Modes, each with a work folder: takes (AC-2), members (AC-3),
-// losses (AC-4), versions (AC-5), big_song (MG-4922), sound_rules (MG-5322). `make FILE`: writes the song of the kept archive takes-01.mgarchive (used once, see
+// losses (AC-4), versions (AC-5), big_song (MG-4922), sound_rules (MG-5322), left_out and limits (MG-4921). `make FILE`: writes the song of the kept archive takes-01.mgarchive (used once, see
 // tests/fixtures/r6/archive/README.md). `edit IN OUT MEMBER TEXT`: used by check_archive_cli.cmake.
 #include <QCoreApplication>
 
@@ -253,7 +253,7 @@ int takes(const fs::path& work) {
     R6A_CHECK(pack(work / "plain.mgarchive", less, changed, true));
     const auto plain = check(work / "plain.mgarchive", work);
     R6A_CHECK(plain.ok() && plain.value()["ok"].asBool() && plain.value()["not_established"].size() == 3);
-    R6A_CHECK(!plain.value()["takes"].asArray()[0]["readable_without_program"].asBool());
+    R6A_CHECK(!plain.value()["takes"].asArray()[0]["readable_without_program"].asBool() && !plain.value().contains("without_readable_copy"));
     return 0;
 }
 
@@ -485,6 +485,150 @@ int soundRules(const fs::path& work) {
     }
     return 0;
 }
+
+// MG-4921. `count` branches with a head, main among them; each has its own newest version.
+bool manyBranches(WorkspaceStore& store, int count) {
+    auto svc = WorkspaceService::create(store, "Many branches");
+    if (!svc.ok() || !r6a::commitScore(svc.value(), "main", r6a::scoreA())) return false;
+    for (int i = 1; i < count; ++i) {
+        const std::string name = "b" + std::to_string(100 + i);
+        mg::Composition c = r6a::scoreB();
+        c.title = name;
+        if (!svc->createBranch(name, BranchKind::Alternative, "main", Actor::user()).ok() || !r6a::commitScore(svc.value(), name, c)) return false;
+    }
+    return true;
+}
+
+std::vector<std::string> namesIn(const fs::path& folder) {
+    std::vector<std::string> names;
+    for (const auto& e : fs::directory_iterator(folder)) names.push_back(mg::pathToUtf8(e.path().filename()));
+    std::sort(names.begin(), names.end());
+    return names;
+}
+
+// MG-4921 US1: main has its files, the 6 branches without are named by the export and by the check, all 70 come back.
+int leftOut(const fs::path& work) {
+    std::error_code ec;
+    for (const int count : {64, 70}) {
+        const fs::path folder = work / std::to_string(count);
+        fs::create_directories(folder, ec);
+        auto store = SqliteWorkspaceStore::open(mg::pathToUtf8(folder / "song.db"));
+        R6A_CHECK(store.ok() && manyBranches(*store.value(), count));
+        ArchiveRequest request;
+        request.target = mg::pathToUtf8(folder / "song.mgarchive");
+        const auto made = exportArchive(*store.value(), request, sqliteStoreOpener());
+        if (!made.ok()) std::fprintf(stderr, "%s\n", made.error().message.c_str());
+        R6A_CHECK(made.ok() && made->renderedHeads == 64);
+        const auto report = check(folder / "song.mgarchive", work);
+        R6A_CHECK(report.ok() && report.value()["ok"].asBool());
+        const Json* main = takeOf(report.value(), "main");
+        R6A_CHECK(main && (*main)["readable_without_program"].asBool());
+        if (count == 64) {
+            R6A_CHECK(made->withoutCopy.empty() && headsWithoutCopyLines(made->withoutCopy).empty());
+            R6A_CHECK(!report.value().contains("without_readable_copy") && report.value()["not_established"].size() == 2);
+            continue;
+        }
+        R6A_CHECK(made->withoutCopy.size() == 6);
+        std::vector<std::string> named, checked;
+        for (const auto& h : made->withoutCopy) {
+            named.push_back(h.branch);
+            R6A_CHECK(h.reason == "room" && h.branch != "main" && !(*takeOf(report.value(), h.branch))["readable_without_program"].asBool());
+        }
+        for (const Json& n : report.value()["without_readable_copy"].asArray()) checked.push_back(n.asString());
+        std::sort(checked.begin(), checked.end());
+        R6A_CHECK(named == checked && report.value()["not_established"].size() == 3);
+        const auto lines = headsWithoutCopyLines(made->withoutCopy);
+        R6A_CHECK(lines.size() == 1 && lines[0].find("of 6 branches, because an archive has room for 64: '" + named[0] + "', '") != std::string::npos);
+        const auto back = importArchiveAsNewWorkspace(request.target, mg::pathToUtf8(folder / "back"), "song.db", sqliteStoreOpener());
+        R6A_CHECK(back.ok() && back->restore.manifest.snapshot.branches.size() == 70);
+        auto restored = SqliteWorkspaceStore::open(mg::pathToUtf8(folder / "back" / "song.db"));
+        R6A_CHECK(restored.ok());
+        auto reader = restored.value()->read();
+        R6A_CHECK(reader.ok() && reader.value()->branches().value().size() == 70);
+    }
+    // More than 10 names: 10 and the number of the others; JSON has all.
+    std::vector<HeadWithoutCopy> many;
+    for (int i = 10; i < 23; ++i) many.push_back({"b" + std::to_string(i), "r", "room"});
+    const auto lines = headsWithoutCopyLines(many);
+    R6A_CHECK(lines.size() == 1 && lines[0].find("'b18', 'b19' and 3 more; a restore returns these branches") != std::string::npos);
+    R6A_CHECK(headsWithoutCopyJson(many).size() == 13);
+    return 0;
+}
+
+// MG-4921 US2: at each limit of the import the archive is made and imports; one below, nothing gets the name.
+int limits(const fs::path& work) {
+    std::error_code ec;
+    fs::create_directories(work / "song", ec);
+    fs::create_directories(work / "out", ec);
+    auto store = SqliteWorkspaceStore::open(mg::pathToUtf8(work / "song" / "song.db"));
+    R6A_CHECK(store.ok() && manyBranches(*store.value(), 3));
+    r6a::writeAll(work / "take.wav", std::string(5000, 'w'));
+    ArchiveRequest request;
+    request.target = mg::pathToUtf8(work / "out" / "song.mgarchive");
+    request.replace = true;
+    request.assets = {{"take.wav", "my own recording", mg::pathToUtf8(work / "take.wav")}};
+    const auto first = exportArchive(*store.value(), request, sqliteStoreOpener());
+    if (!first.ok()) std::fprintf(stderr, "%s\n", first.error().message.c_str());
+    R6A_CHECK(first.ok());
+    ArchiveManifest m;
+    Members all;
+    R6A_CHECK(unpack(work / "out" / "song.mgarchive", m, all));
+    const std::uint64_t database = all[kArchiveDatabaseEntry].size(), files = all.size(), contents = all[kArchiveManifestEntry].size();
+    std::uint64_t total = 0;
+    for (const auto& [name, bytes] : all) total += bytes.size();
+
+    struct Case {
+        const char* what;
+        std::uint64_t exact;
+        std::string part, code;
+        void (*set)(ImportLimits&, std::uint64_t);
+    };
+    const std::vector<Case> cases = {
+        {"database", database, "the song's database has", "ws.archive.too_large", [](ImportLimits& l, std::uint64_t n) { l.maxSnapshotBytes = n; }},
+        {"asset", 5000, "the asset 'take.wav' has 5000 bytes and an import accepts at most 4999", "ws.archive.too_large",
+         [](ImportLimits& l, std::uint64_t n) { l.maxAssetBytes = n; }},
+        {"files", files, "files and an import accepts at most", "ws.archive.too_large", [](ImportLimits& l, std::uint64_t n) { l.maxEntries = static_cast<std::size_t>(n); }},
+        {"contents", contents, "the archive's list of contents has", "ws.archive.too_large", [](ImportLimits& l, std::uint64_t n) { l.maxManifestBytes = n; }},
+        // Only the import's own checks know this one.
+        {"all data", total, "because an import would refuse it", "ws.archive.limit", [](ImportLimits& l, std::uint64_t n) { l.maxTotalBytes = n; }},
+    };
+    for (const Case& c : cases) {
+        for (const bool fits : {true, false}) {
+            // The list of contents holds times and versions whose length can differ by a few bytes, so its exact size is not repeated.
+            if (fits && std::string(c.what) != "asset" && std::string(c.what) != "files" && std::string(c.what) != "database") continue;
+            ArchiveRequest r = request;
+            c.set(r.limits, fits ? c.exact : std::string(c.what) == "contents" || std::string(c.what) == "all data" ? c.exact / 2 : c.exact - 1);
+            const std::string before = r6a::readAll(work / "out" / "song.mgarchive"), song = r6a::readAll(work / "song" / "song.db");
+            const auto made = exportArchive(*store.value(), r, sqliteStoreOpener());
+            if (fits) {
+                if (!made.ok()) std::fprintf(stderr, "%s: %s\n", c.what, made.error().message.c_str());
+                R6A_CHECK(made.ok());
+                const auto back = importArchiveAsNewWorkspace(r.target, mg::pathToUtf8(work / (std::string("back ") + c.what)), "song.db", sqliteStoreOpener(), r.limits);
+                R6A_CHECK(back.ok());
+                continue;
+            }
+            const bool told = !made.ok() && made.error().code == c.code && made.error().message.find(c.part) != std::string::npos &&
+                              made.error().message.find("the archive was not made") != std::string::npos;
+            if (!told) std::fprintf(stderr, "%s: %s\n", c.what, made.ok() ? "made" : (made.error().code + " " + made.error().message).c_str());
+            R6A_CHECK(told);
+            R6A_CHECK(r6a::readAll(work / "out" / "song.mgarchive") == before && r6a::readAll(work / "song" / "song.db") == song);
+            R6A_CHECK(namesIn(work / "out") == std::vector<std::string>{"song.mgarchive"});
+        }
+    }
+    // A readable copy above its limit is left out and named; the archive is made, passes the check and imports.
+    std::uint64_t largest = 0;
+    for (const auto& [name, bytes] : all)
+        if (name.rfind("renders/rev_", 0) == 0) largest = std::max<std::uint64_t>(largest, bytes.size());
+    ArchiveRequest small = request;
+    small.limits.maxRenderBytes = largest - 1;
+    const auto made = exportArchive(*store.value(), small, sqliteStoreOpener());
+    if (!made.ok()) std::fprintf(stderr, "%s\n", made.error().message.c_str());
+    R6A_CHECK(made.ok() && made->withoutCopy.size() == 1 && made->withoutCopy[0].branch == "main" && made->withoutCopy[0].reason == "size");
+    const auto report = check(work / "out" / "song.mgarchive", work);
+    R6A_CHECK(report.ok() && report.value()["ok"].asBool() && report.value()["without_readable_copy"].dump() == "[\"main\"]");
+    R6A_CHECK(importArchiveAsNewWorkspace(small.target, mg::pathToUtf8(work / "back small"), "song.db", sqliteStoreOpener()).ok());
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(archive_check_check, int argc, char** argv) {
@@ -507,7 +651,7 @@ MG_TEST_MAIN_ARGS(archive_check_check, int argc, char** argv) {
     std::error_code ec;
     fs::remove_all(work, ec);
     fs::create_directories(work, ec);
-    const int rc = mode == "takes" ? takes(work) : mode == "members" ? members(work) : mode == "losses" ? losses(work) : mode == "versions" ? versions(work) : mode == "sound_rules" ? soundRules(work) : mode == "big_song" ? bigSong(work) : 2;
+    const int rc = mode == "takes" ? takes(work) : mode == "members" ? members(work) : mode == "losses" ? losses(work) : mode == "versions" ? versions(work) : mode == "sound_rules" ? soundRules(work) : mode == "big_song" ? bigSong(work) : mode == "left_out" ? leftOut(work) : mode == "limits" ? limits(work) : 2;
     if (rc == 0) std::printf("archive_check_check: OK %s\n", mode.c_str());
     return rc;
 }

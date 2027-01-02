@@ -17,6 +17,7 @@
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/rescue_note.h"
 #include "midigenesis/workspace/utc_time.h"
 
 namespace mg::studio {
@@ -102,6 +103,7 @@ Result<Json> cmdSnapshot(Invocation& inv) {
         auto written = inv.writeOutput(path, bytes, format);
         if (!written.ok()) return written;
         j["output"] = written.value();
+        if (!inv.projectDir.empty()) j["output"]["not_kept"] = ws::rescueNoteResultJson(ws::rescueNote(svc, snap->revision.id));  // MG-1624
         if (format == "mid") j["output"]["overlap_rewrites"] = Json(static_cast<std::uint64_t>(smfReport.rewrites.size()));
         if (format == "mid") {  // MG-4292: each muted part written into the file (snapshot has no --exclude-muted)
             Json muted = Json::array();
@@ -186,7 +188,11 @@ CatalogInfo snapshotCatalog() {
         "output": {"type": "object", "required": ["format", "bytes", "sha256", "written"], "properties": {
             "format": {"type": "string"}, "bytes": {"type": "integer", "minimum": 0}, "sha256": {"type": "string"},
             "written": {"type": "boolean"},
-            "overlap_rewrites": {"type": "integer", "minimum": 0, "description": "SMF output: same-pitch overlaps the writer shortened, so the file differs from the realised notes there"}}},
+            "overlap_rewrites": {"type": "integer", "minimum": 0, "description": "SMF output: same-pitch overlaps the writer shortened, so the file differs from the realised notes there"},
+            "not_kept": {"type": "object", "required": ["text"], "description": "with --project: what stays only in the song workspace; complete is false when there may be more than was counted, MG-1624", "properties": {
+                "other_versions": {"type": "integer", "minimum": 0}, "other_branches": {"type": "integer", "minimum": 0},
+                "pending_proposals": {"type": "integer", "minimum": 0}, "saved_drafts": {"type": "integer", "minimum": 0},
+                "unreadable_drafts": {"type": "integer", "minimum": 0}, "complete": {"type": "boolean"}, "text": {"type": "string"}, "error": {"type": "string"}}}}},
         "realisation": {"type": "object", "description": "MGL plan input: source mgl_plan, seed, engine_mode, humanize off, groove 0"}}})")
                             .c_str());
     c.sideEffect = "read";  // the song is never changed; --out writes a copy outside the project

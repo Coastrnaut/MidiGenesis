@@ -1,0 +1,16 @@
+Planted fault of MG-5423 (AC-5): a song that a limit refused before any answer needs a yes too. Kept as a patch; not applied, not built, not run (needs the owner's yes).
+It must turn core.factory_run red: "MG-5423: a song refused before any answer is sent again without a yes" and "limit: factory rerun sends the same cell"; cli.factory_rerun_uncertain: "a song refused before any answer needs no option"; and test_factory_panel.
+
+diff --git a/src/ai/factory/factory_limit.cpp b/src/ai/factory/factory_limit.cpp
+index b73cb6b835..ae4c1dae53 100644
+--- a/src/ai/factory/factory_limit.cpp
++++ b/src/ai/factory/factory_limit.cpp
+@@ -129,7 +129,7 @@ std::optional<UsageLimit> usageLimitOf(const fs::path& attemptDir, const Json& r
+     return u;
+ }
+ 
+-bool limitNeedsYes(const CellState& s) { return s.attempt > 0 && s.usageLimit && s.usageLimit->answers != 0; }
++bool limitNeedsYes(const CellState& s) { return s.attempt > 0 && s.usageLimit.has_value(); }
+ 
+ std::string paidPartMessage(const UsageLimit& u, int cell, const std::string& folder) {
+     std::string s = "cell " + std::to_string(cell) + " was stopped by " + cliLimitName(u.limit);

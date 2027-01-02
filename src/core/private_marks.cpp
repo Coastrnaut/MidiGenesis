@@ -313,7 +313,7 @@ std::string privateRemovalText(const PrivateMark& m, const Composition& c) {
 std::string describePrivateMark(const PrivateMark& m, const Composition& c) {
     std::string names;
     for (auto id : m.tracks) {
-        std::string name = "track " + std::to_string(id);
+        std::string name = "number " + std::to_string(id) + " (not in this version)";  // owner wording, draft
         for (const auto& t : c.tracks)
             if (t.id == id) name = "'" + t.name + "'";
         names += (names.empty() ? "" : ", ") + name;

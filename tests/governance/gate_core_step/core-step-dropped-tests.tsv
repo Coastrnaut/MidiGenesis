@@ -779,12 +779,16 @@ backlog.mg_4365.lock_has_an_owner	same test, same sources, runs in test-release	
 backlog.mg_4365.no_withdrawal_is_lost	same test, same sources, runs in test-release	yes
 backlog.mg_4365.readers_use_the_rule	same test, same sources, runs in test-release	yes
 backlog.mg_4365.withdrawn_stays_withdrawn	same test, same sources, runs in test-release	yes
+backlog.mg_4378.ac02	same test, same sources, runs in test-release	yes
 backlog.mg_4387.ac01_autonomous_result	same test, same sources, runs in test-release	yes
 backlog.mg_4387.ac01_damaged_text	same test, same sources, runs in test-release	yes
 backlog.mg_4387.ac01_one_step	same test, same sources, runs in test-release	yes
 backlog.mg_4387.ac01_page	same test, same sources, runs in test-release	yes
 backlog.mg_4387.ac01_resume	same test, same sources, runs in test-release	yes
 backlog.mg_4387.ac04_empty_newest	same test, same sources, runs in test-release	yes
+backlog.mg_4416.ac01	same test, same sources, runs in test-release	yes
+backlog.mg_4416.ac02	same test, same sources, runs in test-release	yes
+backlog.mg_4416.ac03	same test, same sources, runs in test-release	yes
 backlog.mg_4428.core_edits	same test, same sources, runs in test-release	yes
 backlog.mg_4428.core_rule	same test, same sources, runs in test-release	yes
 backlog.mg_4428.core_stored	same test, same sources, runs in test-release	yes
@@ -1496,6 +1500,10 @@ cli.mg4195.muted_part	same test, same sources, runs in test-release	yes
 cli.mg4284.preview_tempo_equals_file	same test, same sources, runs in test-release	yes
 cli.mg4575.lint_and_export_agree	same test, same sources, runs in test-release	yes
 cli.mg4576.range_before_render	same test, same sources, runs in test-release	yes
+cli.mg4737.branch_promote	same test, same sources, runs in test-release	yes
+cli.mg4737.mcp_promote	same test, same sources, runs in test-release	yes
+cli.mg4737.proposals_accept	same test, same sources, runs in test-release	yes
+cli.mg4737.quiet	same test, same sources, runs in test-release	yes
 cli.mg4907_replies	same test, same sources, runs in test-release	yes
 cli.mg5239_busy_key_ring	same test, same sources, runs in test-release	yes
 cli.mg5271.plan	same test, same sources, runs in test-release	yes
@@ -2148,6 +2156,9 @@ mcp.mg4285.late_answers	same test, same sources, runs in test-release	yes
 mcp.mg4285.lost_answers	same test, same sources, runs in test-release	yes
 mcp.mg4285.stored_merge	same test, same sources, runs in test-release	yes
 mcp.mg4292.muted_part	same test, same sources, runs in test-release	yes
+mcp.mg4736.current_proposal_commits	same test, same sources, runs in test-release	yes
+mcp.mg4736.older_proposal_refused	same test, same sources, runs in test-release	yes
+mcp.mg4736.proposed_again_commits	same test, same sources, runs in test-release	yes
 mcp.print_config	same test, same sources, runs in test-release	yes
 mcp.print_config_bad_host	same test, same sources, runs in test-release	yes
 mcp.print_config_refused	same test, same sources, runs in test-release	yes
@@ -2312,6 +2323,7 @@ orchestration.register_blend	same test, same sources, runs in test-release	yes
 orchestration.role_change_report	same test, same sources, runs in test-release	yes
 orchestration.role_commitments	same test, same sources, runs in test-release	yes
 orchestration.role_output_budget	same test, same sources, runs in test-release	yes
+orchestration.role_run_limits	same test, same sources, runs in test-release	yes
 orchestration.taste_loop	same test, same sources, runs in test-release	yes
 private.answer	same test, same sources, runs in test-release	yes
 private.cli.assistant	same test, same sources, runs in test-release	yes
@@ -2385,3 +2397,4 @@ ws.mg4120_title_merge	same test, same sources, runs in test-release	yes
 ws.mg4155_draft_lock_mcp	same test, same sources, runs in test-release	yes
 ws.mg4155_draft_lock_merge	same test, same sources, runs in test-release	yes
 ws.mg4156_stale_tempo	same test, same sources, runs in test-release	yes
+ws.mg4378_proposal_in_ai_song	same test, same sources, runs in test-release	yes

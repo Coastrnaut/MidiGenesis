@@ -6,6 +6,7 @@
 // records never pool; MG-4105: a retired route refuses every later send route.api.retired and a retire during a send cancels
 // it (MG-4227: a complete answer is kept, and a stop by the network mode keeps its own words). Every refusal reaches the
 // provider 0 times.
+// MG-4337: a consent counts for one account and key; an account that changes between the check and the send gets nothing.
 #include "mg_test_main.h"
 #include "../../support/short_path.h"
 
@@ -24,6 +25,7 @@
 #include <string>
 #include <thread>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/ai/api_verb_route.h"
@@ -358,10 +360,12 @@ void costOfAnAnswerNotUsedCase() {
             EXPECT(!out.ok && out.cancelled == !*c.code && p->seen.size() == 1 && read.ok() && worst > 50000 && worst < 101000);
             if (!read.ok()) continue;
             const auto& pot = read.value().pots.at("create");
-            const bool right = cost > 0 ? pot.settled == cost && pot.held == 0 : pot.settled == 0 && pot.held == worst;
+            // MG-4842 FR-008: an answer that the AI declined is booked at its known cost, also below the reservation (100 in x 20 + 200 out x 100).
+            const int want = c.kind == FailureKind::Refusal && *served && cost == 0 ? 22000 : cost;
+            const bool right = want > 0 ? pot.settled == want && pot.held == 0 : pot.settled == 0 && pot.held == worst;
             if (!right)
                 std::printf("FAIL verb route, answer not used: %s, model \"%s\", %d tokens: settled %lld, held %lld, expected %d\n", c.what, served, tokens,
-                            static_cast<long long>(pot.settled), static_cast<long long>(pot.held), cost > 0 ? cost : static_cast<int>(worst));
+                            static_cast<long long>(pot.settled), static_cast<long long>(pot.held), want > 0 ? want : static_cast<int>(worst));
             EXPECT(right);
         }
     }
@@ -523,6 +527,129 @@ void costWithoutUsageCase() {
         const SendOutcome next = later->send(kProject, kText, mg::ai::SongContent::noSong());
         EXPECT(next.ok == !c.held && (next.ok || next.failureCode.rfind("journal.over", 0) == 0) && p->seen.size() == (c.held ? 1u : 2u));
     }
+}
+
+
+// MG-4842: 10,000 input tokens in the estimate and at most 8,192 output tokens at 4 and 20 USD: 0.20384 USD are set aside.
+Options pricedAt(const fs::path& d, double in, double out) {
+    Options o = options(d);
+    o.maxOutputTokens = 8192;
+    ModelPrice p;
+    p.model = o.model;
+    p.inputPerMTok = in;
+    p.outputPerMTok = out;
+    (void)o.prices.set(p);
+    return o;
+}
+// A text whose estimated input is exactly 10,000 tokens.
+std::string tenThousandTokens(const Options& o) {
+    StructuredRequest r;
+    r.model = o.model;
+    r.turns.push_back(ChatTurn{"user", "", {}, {}, {}});
+    std::string text(1, 'a');
+    r.turns[0].text = text;
+    const auto one = estimateInputTokensUpperBound(r);
+    text.assign(static_cast<std::size_t>((10000 - one) * 2) + 1, 'a');
+    r.turns[0].text = text;
+    EXPECT(estimateInputTokensUpperBound(r) == 10000);
+    return text;
+}
+std::int64_t settledIn(const fs::path& d, bool held) {
+    auto j = BudgetJournal::readTotalsNoWrite(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");
+    if (!j.ok()) return -1;
+    const auto& pot = j.value().pots.at(kPot);
+    return held ? pot.held : pot.settled + pot.held;
+}
+
+// MG-4842: a declined answer is booked at its cost; without a reported use it keeps the amount.
+void declinedAnswerCase() {
+    for (const bool reported : {true, false}) {
+        const fs::path d = freshDir(reported ? "declined" : "declined_unknown");
+        auto p = std::make_shared<ScriptProvider>();
+        StructuredResponse f = failReply(FailureKind::Refusal, "claude.refusal", 200);
+        f.usage.reported = reported;
+        f.usage.inputTokens = reported ? 10000 : 0;
+        f.usage.outputTokens = reported ? 50 : 0;
+        p->script = {f};
+        const Options o = pricedAt(d, 4, 20);
+        auto r = make(p, o);
+        EXPECT(r->grantConsent(kProject).ok());
+        const SendOutcome out = r->send(kProject, tenThousandTokens(o), mg::ai::SongContent::noSong());
+        EXPECT(!out.ok && out.outcome == "failed" && out.failureCode == "claude.refusal");
+        EXPECT(settledIn(d, false) == (reported ? 41000 : 203840));
+        if (reported) EXPECT(settledIn(d, true) == 0);
+    }
+}
+
+// MG-4842: Claude Haiku 5.5 has a higher price above 100,000 prompt tokens. At the limit the entered price is used; above it the
+// request is refused. The estimate of a request without a text is measured first.
+void longPromptCase() {
+    const std::string model = "claude-haiku-5-5";
+    for (const bool haiku : {true, false}) {
+        const fs::path d = freshDir(haiku ? "long_haiku" : "long_other");
+        auto p = std::make_shared<ScriptProvider>();
+        auto o = options(d);
+        if (haiku) o.model = model;
+        ModelPrice price;
+        price.model = o.model;
+        price.inputPerMTok = 1.0;  // one millionth of a USD per token, so the amount shows the estimate
+        price.outputPerMTok = 0.0;
+        if (haiku) price.maxPromptTokens = kHaikuPromptLimit;  // ruling 610: the limit comes from the configured price row
+        o.prices = PriceTable{};
+        EXPECT(o.prices.set(price).ok());
+        auto r = make(p, o);
+        const auto worst = [&](std::size_t letters) { return r->preview(std::string(letters, 'a')); };
+        // Two letters count as one token.
+        const auto small = worst(1000);
+        EXPECT(small.ok());
+        if (!small.ok()) return;
+        const std::size_t atLimit = 1000 + 2 * static_cast<std::size_t>(100000 - small.value().worstMicros);
+        const auto at = worst(atLimit);
+        EXPECT(at.ok() && at.value().worstMicros == 100000);
+        const auto above = worst(atLimit + 2);
+        if (!haiku) {
+            EXPECT(above.ok() && above.value().worstMicros == 100001);
+            continue;
+        }
+        EXPECT(!above.ok() && above.error().code == "route.api.unpriced");
+        if (above.ok()) return;
+        EXPECT(above.error().message.find("nothing was sent") != std::string::npos);  // the words with the reason wait for the owner (wording 5)
+        EXPECT(r->grantConsent(kProject).ok());
+        const auto sent = p->seen.size();
+        EXPECT(r->send(kProject, std::string(atLimit + 2, 'a'), mg::ai::SongContent::noSong()).failureCode == "route.api.unpriced");
+        EXPECT(p->seen.size() == sent);
+        // The answer counts more than the estimate, and is above the limit: its counts at the higher price are booked, five times the
+        // stored one. The person sees that the cost isn't known.
+        p->script = {okReply("x")};
+        p->script.front().usage.inputTokens = 100001;
+        p->script.front().model = model;
+        const auto longer = r->send(kProject, std::string(1000, 'a'), mg::ai::SongContent::noSong());
+        EXPECT(longer.ok && !longer.costMicros);
+        EXPECT(settledIn(d, false) == 500005);
+    }
+}
+
+// MG-4842: the question names the currency of the price; the text for USD is the one that stored consents were given for.
+void currencyCase() {
+    const fs::path d = freshDir("currency");
+    auto p = std::make_shared<ScriptProvider>();
+    Options euro = options(d);
+    ModelPrice mp = *euro.prices.find(euro.model);
+    mp.currency = "EUR";
+    (void)euro.prices.set(mp);
+    auto dollars = make(p, options(d));
+    auto euros = make(p, euro);
+    const std::string inDollars = consentText(dollars->preview(kText).value(), "Night Train");
+    const std::string inEuros = consentText(euros->preview(kText).value(), "Night Train");
+    EXPECT(inDollars.find("Cost limit: 5.0000 USD\nWorst case of this request: ") != std::string::npos && inDollars.find("EUR") == std::string::npos);
+    EXPECT(inEuros.find("Cost limit: 5.0000 EUR\nWorst case of this request: ") != std::string::npos && inEuros.find("USD") == std::string::npos);
+    EXPECT(dollars->grantConsent(kProject).ok() && dollars->consentCovers(kProject));
+    // The text before MG-4842, written out: a consent given for it stays valid.
+    const std::string before = "Allow the Claude API for the song \"\"?\n\nModel: claude-test-model\nKey: studio\nCost limit: 5.0000 USD\nWorst case of this request: "
+                               "0.0000 USD\n\nEach request is shown before it is sent. Nothing is sent again by itself. A song with a part marked private is never sent.";
+    const auto stored = Json::parse(readAll(d / "projects" / projectKey(kProject) / "consent.json"));
+    EXPECT(stored.ok() && stored.value()["wording_sha256"].asString() == sha256Hex(before));
+    EXPECT(!euros->consentCovers(kProject));  // other amounts: asked again
 }
 
 void uncertainCases() {
@@ -1408,6 +1535,141 @@ void damagedRecordCase() {
         EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok);
         if (holder.joinable()) holder.join();
         EXPECT(stage == 1 && !freeWhileWaiting);
+    }
+}
+
+// MG-4337 T003, T006: whose consent counts, and whose key goes with the request. The accounts and keys are invented.
+// MG-5429: by what a page and a song recognise the account that pays.
+void accountMarkCase() {
+    const PayingAccount ana{"ana@example.com", "invented-key-one"}, bob{"bob@example.com", "invented-key-one"}, newKey{"ana@example.com", "invented-key-two"};
+    const ShownAccount shown = shownAccount(ana);
+    EXPECT(shown.name == ana.name && shown.mark.size() == 97);
+    EXPECT(shown.mark.find(ana.key) == std::string::npos && shown.mark.find("ana") == std::string::npos);
+    EXPECT(sameAccount(shown.mark, ana) && !sameAccount(shown.mark, bob) && !sameAccount(shown.mark, newKey));
+    EXPECT(shownAccount(ana).mark != shown.mark);  // a salt of its own each time
+    const PayingAccount none{"ana@example.com", ""};
+    EXPECT(shownAccount(none).mark.empty() && !sameAccount("", ana) && !sameAccount("", none) && !sameAccount(shown.mark, none));
+}
+
+void accountCase() {
+    accountMarkCase();
+    const fs::path d = freshDir("account");
+    const fs::path file = d / "projects" / projectKey(kProject) / "consent.json";
+    const auto stored = [&] { return Json::parse(readAll(file)).value(); };
+    const auto store = [&](const Json& c) { std::ofstream(file, std::ios::binary | std::ios::trunc) << c.dump(); };
+    const PayingAccount ana{"ana@example.com", std::string("invented-key-") + std::string(20, 'A')};
+    const PayingAccount bob{"bob@example.com", std::string("invented-key-") + std::string(20, 'B')};
+    PayingAccount now = ana;
+    std::function<void()> afterRead;  // runs once, after the account was read
+    auto held = std::make_shared<SendKey>();
+    auto o = options(d);
+    o.sendKey = held;
+    o.account = [&] {
+        const PayingAccount a = now;
+        if (const auto f = std::exchange(afterRead, {})) f();
+        return a;
+    };
+    auto p = std::make_shared<ScriptProvider>();
+    std::vector<std::string> keys;
+    p->during = [&] { keys.push_back(held->key().value_or("none")); };
+    p->script = std::vector<StructuredResponse>(9, okReply("x"));
+    auto r = make(p, o);
+    const auto send = [&] { return r->send(kProject, kText, SongContent::noSong()); };
+
+    EXPECT(send().failureCode == "route.api.consent_required");
+    EXPECT(r->grantConsent(kProject).ok() && r->consentCovers(kProject));
+    EXPECT(send().ok && keys == std::vector<std::string>{ana.key} && !held->key());
+    const Json yes = stored();
+    EXPECT(yes["account_salt"].asString().size() == 32 && yes["account_sha256"].asString().size() == 64);
+    EXPECT(yes["key_label"].asString() == "studio");
+    for (const PayingAccount& other : {bob, PayingAccount{ana.name, bob.key}, PayingAccount{bob.name, ana.key}}) {
+        now = other;
+        EXPECT(!r->consentCovers(kProject) && send().failureCode == "route.api.consent_required");
+    }
+    now = ana;
+    EXPECT(r->consentCovers(kProject) && make(p, o)->consentCovers(kProject));
+
+    // MG-4440: the song was stored under another id: the yes goes with it, with its account, and the first id has none.
+    // Planted faults: the consent is copied; the account fields are left out.
+    EXPECT(moveConsent(d, {}, kProject, "stored-song").ok());
+    EXPECT(r->consentCovers("stored-song") && !r->consentCovers(kProject));
+    now = bob;
+    EXPECT(!r->consentCovers("stored-song"));
+    now = ana;
+    EXPECT(moveConsent(d, {}, kProject, "second-song").ok() && !r->consentCovers("second-song"));  // nothing is left to move
+    EXPECT(moveConsent(d, {}, "stored-song", kProject).ok() && r->consentCovers(kProject));
+    {  // A5: another program holds the file (on Windows it can't be moved or removed then): the window's next song asks all the same
+        std::ifstream holds(file, std::ios::binary);
+        const bool moved = moveConsent(d, {}, kProject, "held-song").ok();
+#ifdef _WIN32
+        EXPECT(!moved && fs::exists(file));
+#endif
+        EXPECT(!r->consentCovers(kProject) && !make(p, o)->consentCovers(kProject) && r->consentCovers("held-song") == moved);
+        EXPECT(send().failureCode == "route.api.consent_required" && countConsents(d, {}) == std::optional<int>(moved ? 1 : 0));
+    }
+    EXPECT(r->grantConsent(kProject).ok() && r->consentCovers(kProject));  // a new yes counts
+
+    // One field alone, or none: no consent for a real key. A stand-in without a key counts only a consent without an account.
+    for (const char* missing : {"account_salt", "account_sha256"}) {
+        Json c = Json::object();
+        for (const auto& [k, v] : yes.asObject())
+            if (k != missing) c[k] = v;
+        store(c);
+        // MG-4337: an earlier consent is asked again. It is only read: its bytes stay, and no file is added, changed or removed.
+        const fs::path common = d.parent_path() / "consent-store.json";
+        const std::string bytes = readAll(file), general = readAll(common);
+        const std::size_t files = fileCount(d);
+        EXPECT(!r->consentCovers(kProject) && !make(p, options(d))->consentCovers(kProject));
+        EXPECT(send().failureCode == "route.api.consent_required");
+        EXPECT(readAll(file) == bytes && readAll(common) == general && fileCount(d) == files);
+    }
+    store(yes);
+    EXPECT(!make(p, options(d))->consentCovers(kProject));
+    auto standIn = make(p, options(d));
+    EXPECT(standIn->grantConsent(kProject).ok() && standIn->consentCovers(kProject));
+    EXPECT(stored()["account_salt"].isNull() && stored()["account_sha256"].isNull());
+    EXPECT(!r->consentCovers(kProject));
+
+    // A new yes has a new salt, so equal accounts don't show.
+    EXPECT(r->grantConsent(kProject).ok());
+    EXPECT(stored()["account_salt"].asString() != yes["account_salt"].asString() && stored()["account_sha256"].asString() != yes["account_sha256"].asString());
+
+    // The account changes between the check and the send, or it isn't the one that was asked about: nothing goes out or is noted.
+    const std::size_t sent = p->seen.size();
+    const std::string calls = readAll(file.parent_path() / "calls.jsonl"), journal = readAll(file.parent_path() / "budget-journal.jsonl");
+    EXPECT(!calls.empty() && !journal.empty());
+    afterRead = [&] { now = bob; };
+    const SendOutcome changed = send();
+    EXPECT(changed.failureCode == "route.api.account_changed" && !changed.providerCalled && changed.callRecordId.empty());
+    now = bob;
+    EXPECT(r->grantConsent(kProject, bob).ok());
+    EXPECT(r->send(kProject, kText, SongContent::noSong(), Payer{ana}).failureCode == "route.api.account_changed");
+    now = PayingAccount{};
+    EXPECT(send().failureCode == "claude.credential_missing" && !r->grantConsent(kProject).ok());
+    EXPECT(p->seen.size() == sent && !held->key());
+    EXPECT(readAll(file.parent_path() / "calls.jsonl") == calls && readAll(file.parent_path() / "budget-journal.jsonl") == journal);
+
+    // The key that was compared is the one that goes, also when the choice changes in the last moment.
+    now = bob;
+    p->during = [&] {
+        now = ana;
+        keys.push_back(held->key().value_or("none"));
+    };
+    EXPECT(send().ok && keys.back() == bob.key && !held->key());
+
+    // Only the question names the account. No file holds a name or a key.
+    Preview shown = r->preview(kText).value();
+    const std::string before = consentText(shown, "s");
+    shown.accountName = ana.name;
+    std::string expected = before;
+    const std::string label = "Key: studio\n";
+    EXPECT(expected.find(label) != std::string::npos);
+    expected.replace(expected.find(label), label.size(), "Key: " + ana.name + "\n");
+    EXPECT(consentText(shown, "s") == expected);
+    for (const auto& e : fs::recursive_directory_iterator(d)) {
+        if (!e.is_regular_file()) continue;
+        const std::string text = readAll(e.path());
+        for (const auto& a : {ana, bob}) EXPECT(text.find(a.name) == std::string::npos && text.find(a.key) == std::string::npos);
     }
 }
 
@@ -3904,6 +4166,9 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         refusalCases();
         spendCase();
         costWithoutUsageCase();
+        declinedAnswerCase();
+        currencyCase();
+        longPromptCase();
         uncertainCases();
         busyCase();
         replyIsNotStoredCase();
@@ -3914,6 +4179,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         otherModelsAnswerStoredCase();
         answerRecordGoneCase();
         retireCase();
+        accountCase();
         poolCase();
         mg4716Cases();
         costRecordCase();

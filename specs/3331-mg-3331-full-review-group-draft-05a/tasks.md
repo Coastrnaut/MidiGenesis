@@ -26,23 +26,23 @@ status per track in an order of precedence, notes per beat) is replaced by the t
 
 ## Phase 1: Setup
 
-- [ ] T001 Create include/midigenesis/mgl/plan_response.h with the types of data-model.md, `LoadFn`, `EngineParamFn`,
+- [x] T001 Create include/midigenesis/mgl/plan_response.h with the types of data-model.md, `LoadFn`, `EngineParamFn`,
   `controlResponse`, `registeredEngineParam` and `toJson`.
 
 ## Phase 2: Foundational
 
-- [ ] T002 In src/mgl/plan_response.cpp: the refusals before any compile (value, same_value, section, no_line); the lines in
+- [x] T002 In src/mgl/plan_response.cpp: the refusals before any compile (value, same_value, section, no_line); the lines in
   which the two plans differ and `only_this_control`; both songs through the LoadFn, `unavailable` with the value that failed;
   `arrangement_same` (sections with name, first bar and length; track names), without an exception for the test part of `--probe`.
-- [ ] T003 Create tests/core_standalone/plan_response_check.cpp, whose plan text is written in the file, and register it in
+- [x] T003 Create tests/core_standalone/plan_response_check.cpp, whose plan text is written in the file, and register it in
   tests/core/CMakeLists.txt, one CTest test `backlog.mg3331.<case>` per case. The plan has drums (`energy` and `velocity`, with
   `IN CHORUS { PARAM energy = 0.5 }`), a bass, a pad whose engine has neither `energy` nor `swing`, and a lead that writes
   `PARAM density = 2`.
 
 ## Phase 3: User Story 1 - what one control changed, bar by bar (P1)
 
-- [ ] T004 [US1] In plan_response.cpp, the per-track and per-bar comparison of FR-003 and FR-004.
-- [ ] T005 [US1] Cases:
+- [x] T004 [US1] In plan_response.cpp, the per-track and per-bar comparison of FR-003 and FR-004.
+- [x] T005 [US1] Cases:
   - `ac02_notes_per_bar` (CX007-0232): exact counts, the paired mean, both means and notes per quarter note on a planted song;
     `doubled_note`, `per_quarter_in_other_metre`;
   - `ac03_notes_vs_velocity` (CX007-0238): the pad has 0 added, 0 removed and louder notes, on the product's own songs;
@@ -55,8 +55,8 @@ status per track in an order of precedence, notes per beat) is replaced by the t
 
 ## Phase 4: User Story 2 - why nothing changed (P1)
 
-- [ ] T006 [US2] In plan_response.cpp, the causes apart from the result, and the effective values with their step (FR-002).
-- [ ] T007 [US2] Cases:
+- [x] T006 [US2] In plan_response.cpp, the causes apart from the result, and the effective values with their step (FR-002).
+- [x] T007 [US2] Cases:
   - `ac01_inactive` (CX002-0003): swing on the test part; the pad is `same` and `inactive`; a swing engine without the setting is
     `not_set`;
   - `ac06_effective` (CX014-0179): effective values and steps; a planted whole-number engine gives `rounded`, and
@@ -66,16 +66,17 @@ status per track in an order of precedence, notes per beat) is replaced by the t
 
 ## Phase 5: User Story 3 - values that cannot be compared (P2)
 
-- [ ] T008 [US3] The row `plan response` in src/cli/studio/studio_plan.cpp, beside the plan rows (contract).
-- [ ] T009 [US3] `ac05_refused` (CX012-0064), `unavailable` and `repeat` in the core check, and
+- [x] T008 [US3] The row `plan response` in src/cli/studio/studio_plan.cpp, beside the plan rows (contract).
+- [x] T009 [US3] `ac05_refused` (CX012-0064), `unavailable` and `repeat` in the core check, and
   tests/cli/studio/plan/plan_response_cli.cmake, registered as `cli.studio_plan_response`: both studio programs, the person's
   text, an unavailable value with exit 0, the six usage refusals, equal bytes, no file written, and a stored song that keeps its
   newest version (SC-003). Then renew command-catalog.md, cli-reference.md and interface-index.json with their generator.
 
 ## Phase 6: Polish
 
-- [ ] T010 Through the test pool, run the feature regex, the touched-area regexes and agent-ninja-product, and report the
+- [x] T010 Through the test pool, run the feature regex, the touched-area regexes and agent-ninja-product, and report the
   result. No provider calls; mg_core stays Qt-free.
+  - The ten planted faults were not run. Decision 494 applies: none of the five areas. Ordinary tests: backlog.mg3331.* and cli.studio_plan_response (gate 41).
 
 ## Dependencies
 

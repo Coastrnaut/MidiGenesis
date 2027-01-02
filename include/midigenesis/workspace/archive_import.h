@@ -18,6 +18,7 @@
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/archive.h"
+#include "midigenesis/workspace/archive_limits.h"
 #include "midigenesis/workspace/archive_container.h"
 #include "midigenesis/workspace/restore.h"
 
@@ -27,16 +28,22 @@ inline constexpr const char* kArchiveImportedEventKind = "archive.imported";
 inline constexpr const char* kImportedAssetsFolder = "assets";
 inline constexpr const char* kImportedLicencesFile = "LICENCES.json";
 
-struct ImportLimits {
-    std::uint64_t maxArchiveBytes = kPortableArchiveMaxBytes;  // MG-3850: 64 GiB (was 4 GiB - 1)
-    std::size_t maxEntries = 256;
-    std::size_t maxNameBytes = 240;
-    std::uint64_t maxManifestBytes = 1024u * 1024u;
-    std::uint64_t maxSnapshotBytes = 0xFFFFFFFFull;
-    std::uint64_t maxAssetBytes = 1024ull * 1024u * 1024u;
-    std::uint64_t maxTotalBytes = kPortableArchiveMaxBytes;  // MG-3850: 64 GiB (was 8 GiB)
-    std::uint64_t maxRatio = 100;  // declared uncompressed / stored bytes (stored entries must be exactly 1)
+// MG-1639: the assets a song folder received with an imported archive, checked against the licence listing written at
+// import (assets/LICENCES.json). Reads only songFolder/assets; a link is reported changed and never followed; no network.
+enum class ImportedAssetState { Present, Missing, Changed, Unreadable };  // Unreadable: it is there but can't be read
+std::string_view importedAssetStateName(ImportedAssetState s);  // present | missing | changed | unreadable
+struct ImportedAsset {
+    std::string name, licence, sha256;
+    ImportedAssetState state = ImportedAssetState::Present;
 };
+struct ImportedAssetList {
+    bool listing = false;     // false: the folder has no assets/LICENCES.json (which doesn't prove that the song had no assets)
+    bool unreadable = false;  // the listing is not an array of {name, licence, sha256} strings with valid names
+    std::string note;
+    std::vector<ImportedAsset> assets;
+};
+// Errors: ws.import.io only when the song folder itself cannot be read.
+Result<ImportedAssetList> listImportedAssets(const std::string& songFolder);
 
 // Name rules (ws.archive.path): UTF-8 without control characters, at most `maxNameBytes`, no backslash or colon or
 // other Windows-reserved character, no leading slash, no empty, "." or ".." component, no component ending with a dot
@@ -44,6 +51,9 @@ struct ImportLimits {
 // (mg::isReservedDeviceName, MG-1093b): CON, PRN, AUX, NUL, COM0-9, LPT0-9, COM/LPT with a superscript 1-3, CONIN$ and
 // CONOUT$, in any ASCII letter case, also with an extension and with spaces before the extension.
 Status validateArchiveEntryName(std::string_view name, std::size_t maxNameBytes = 240);
+
+// MG-4921: the largest size of an entry that an import accepts; 0 for a name that is not part of an archive.
+std::uint64_t archiveEntryLimit(const std::string& name, const ImportLimits& limits = {});
 
 // Gate 1 (directory only). Errors: ws.archive.format, ws.archive.limit, ws.archive.path, ws.archive.link,
 // ws.archive.duplicate, ws.archive.method, ws.archive.ratio, ws.archive.entries.

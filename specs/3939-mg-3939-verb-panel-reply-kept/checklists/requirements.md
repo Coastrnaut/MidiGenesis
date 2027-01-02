@@ -21,7 +21,7 @@
 - [x] Success criteria are measurable
   - 6 cases, 1 request, 1 question, 0 replies in the archive.
 - [x] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
+- [x] All acceptance scenarios are defined
   - Refused, not stored, not applied, not saved, archive, deletion.
 - [x] Edge cases are identified
 - [x] Scope is clearly bounded
@@ -31,7 +31,7 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
+- [x] All functional requirements have clear acceptance criteria
   - FR-001 and FR-002 1.1 to 1.3, FR-003 1.1 and 2.1, FR-004 2.2, FR-005 1.4, FR-006 3.1 and 3.2, FR-007 3.3, FR-008 by the panel's naming check.
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria

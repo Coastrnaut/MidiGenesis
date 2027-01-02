@@ -109,6 +109,7 @@ const Row kRows[] = {
     {"mgl.compile.tuning_between", 'w', 's', "{n} note(s) lie between two degrees of TUNING {x} and are placed in proportion between them", kTuning},
     {"mgl.compile.tuning_channels", 'e', 's', "TUNING {x} needs {n} melodic channels, but a MIDI file has {n}", kTuning},
     {"mgl.compile.tuning_export_only", 'n', 'n', "TUNING {x} is played by the exported MIDI, on a synthesizer that follows pitch bend; the built-in sound plays the usual semitones", kTuning},
+    {"mgl.compile.tuning_kept", 'n', 's', "the plan has no TUNING, so the song keeps its tuning {x}", kBase},  // MG-4818
     {"mgl.compile.unrealized", 'n', 'n', "", ""},
     {"mgl.compile.upbeat_silent", 'w', 'a', "", ""},
     {"mgl.compile.voicing_heard", 'n', 'n', "", ""},
@@ -251,7 +252,7 @@ const Row kRows[] = {
      "shadowed for text input: the JSON parser refuses invalid UTF-8 and unpaired surrogates first (mgl.schema.json_parse)"},
     {"mgl.schema.enum", 'e', 'a', "", ""},
     {"mgl.schema.identifier", 'e', 'a', "", ""},
-    {"mgl.schema.json_parse", 'e', 'n', "", ""},
+    {"mgl.schema.json_parse", 'e', 'a', "", ""},  // MG-4674: readPlanJson always gives the hint
     {"mgl.schema.missing_field", 'e', 'n', "", ""},
     {"mgl.schema.missing_version", 'e', 'a', "", ""},
     {"mgl.schema.not_object", 'e', 'a', "", ""},

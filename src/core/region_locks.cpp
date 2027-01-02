@@ -329,6 +329,10 @@ std::string regionAspectText(const RegionLock& l) {
     return l.aspect == "time" ? "time lock" : l.aspect == "edit" ? "edit lock" : std::string();
 }
 
+std::string regionLocksWayOut(std::string_view then) {
+    return "Remove them in the Region locks panel, or go back to a version whose locks can be read, then " + std::string(then);
+}
+
 std::string describeLockViolations(const Composition& before, const std::vector<std::string>& violations) {
     auto locks = regionLocksOf(before);
     std::string out;
@@ -338,7 +342,7 @@ std::string describeLockViolations(const Composition& before, const std::vector<
         if (v.rfind("track:", 0) == 0) out += trackPosition(before, v.substr(6));  // MG-829
         if (v.rfind("region:", 0) == 0 && locks.ok())
             for (const auto& l : locks.value())
-                if ("region:" + l.id == v)
+                if ("region:" + l.id == v.substr(0, v.find('#')))  // a changed lock is named id#digest (MG-4841)
                     out += " (" + (l.aspect == "all" ? std::string() : regionAspectText(l) + "; ") + "reason: " + l.reason + ")";
     }
     return out;

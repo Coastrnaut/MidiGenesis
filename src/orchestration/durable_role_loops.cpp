@@ -175,6 +175,30 @@ Result<std::vector<ws::LoopInfo>> generationsOf(ws::WorkspaceStore& store, const
 }
 }  // namespace
 
+bool loopOfRole(std::string_view run, std::string_view role, const std::string& loop) {
+    if (!ofRun(loop, run)) return false;
+    const std::string mine = sameRequest(loop, run);
+    return mine == sameRequest(roleLoopId(run, role, 1), run) || mine == sameRequest(roleLoopId(run, role, 2), run);
+}
+
+std::shared_ptr<ai::ModelProvider> storedAnswersOnly(bool mock) {
+    class Stored final : public ai::ModelProvider {
+    public:
+        explicit Stored(bool mock) : mock_(mock) {}
+        std::string name() const override { return "stored answers"; }
+        bool isMock() const override { return mock_; }
+        ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
+        void cancel() override {}
+        ai::StructuredResponse send(const ai::StructuredRequest&) override {
+            return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::PolicyRefused, kNoCallsLeftCode, "the role is offline by its saved settings; nothing was sent"));
+        }
+
+    private:
+        bool mock_;
+    };
+    return std::make_shared<Stored>(mock);
+}
+
 ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
     struct Counters {
         std::mutex mutex;
@@ -197,7 +221,9 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         const DurableRoleLoopConfig& c = *shared;
         const auto roleSpent = [](const std::string& calls) { return loopFailure(kNoCallsLeftCode, "the role's " + calls + " of this run are used up; nothing was sent"); };
         const auto noneLeft = [] { return loopFailure(kRunLimitCode, "the run's limit leaves no request; nothing was sent"); };
+        const auto setOffline = [] { return loopFailure(kNoCallsLeftCode, "the role is offline by its saved settings; nothing was sent"); };  // MG-1313
         auto inMemory = [&] {
+            if (opts.storedOnly) return setOffline();
             if (ai::mayCharge(provider))  // MG-4749
                 return loopFailure(kNoPlaceCode, "the song has no place to keep this answer, so nothing was sent");
             std::unique_lock<std::mutex> lock(counters->mutex);
@@ -243,6 +269,23 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         auto stored = generationsOf(store, *task, c.runId, role, attempt);
         if (!stored.ok()) return cantBeRead(stored.error());
         const std::vector<ws::LoopInfo> had = std::move(stored).take();
+        if (opts.storedOnly) {  // MG-1313: the newest review that came to its end, or else the newest answered part of one
+            auto best = had.end();
+            int sent = 0;
+            for (auto l = had.begin(); l != had.end(); ++l) {
+                sent += l->countedSends;
+                if (l->turnsAnswered == 0 || l->finishCode == "toolloop.abandoned") continue;
+                if (best == had.end() || l->status == ws::LoopStatus::FinishedOk || best->status != ws::LoopStatus::FinishedOk) best = l;
+            }
+            if (best == had.end()) return setOffline();
+            o.anyRequest = true;
+            o.beforeNewSend = [setOffline]() -> std::optional<ai::ProviderFailure> { return setOffline().failure; };
+            auto r = ws::runDurableToolLoop(store, *task, best->loop, provider, req, tools, o);
+            if (!r.ok()) return cantBeRead(r.error());
+            if (c.observe) c.observe(role, best->loop, r.value());
+            r.value().result.earlierCalls = std::max(0, sent - r.value().replayedTurns);
+            return r.value().result;
+        }
         const std::string digest = ws::loopRequestDigest(req, tools);
         const auto fit = std::find_if(had.begin(), had.end(), [&](const ws::LoopInfo& l) { return l.requestDigest == digest; });
         const bool isNew = fit == had.end();
@@ -330,7 +373,7 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
 
 ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_view role, ai::ModelProvider& provider,
                                     const ai::StructuredRequest& req, std::function<bool()> mayGoOn, std::optional<int> runCallLimit,
-                                    std::optional<int> newCallLimit) {
+                                    std::optional<int> newCallLimit, bool storedOnly) {
     // Keeps the whole answer of a request that is sent. No tool is offered, so a model without tool use will do.
     class KeepsAnswer final : public ai::ModelProvider {
     public:
@@ -360,8 +403,9 @@ ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_vi
     opts.mayTakeTurn = std::move(mayGoOn);
     opts.runCallLimit = runCallLimit;
     opts.newCallLimit = newCallLimit;
+    opts.storedOnly = storedOnly;
     const ai::ToolLoopResult r = runner(role, once, req, {}, opts);
-    if (once.answer) {
+    if (once.answer && !storedOnly) {  // MG-1313: with stored answers only, nothing is sent; a refused try is not the answer
         once.answer->earlierCalls = r.earlierCalls;
         once.answer->heldInRecord = r.lastAnswer.held;
         return *once.answer;
@@ -482,19 +526,29 @@ Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::s
 }
 
 std::function<std::optional<StoredRequest>(const std::string&, int, int)> storedRequests(const DurableRoleLoopConfig& cfg) {
-    return [openStore = cfg.openStore, taskFor = cfg.taskFor, run = cfg.runId](const std::string& role, int maxTokens, int review) -> std::optional<StoredRequest> {
+    // A read that failed is no "nothing stored": the caller is told, so that a paid answer isn't passed over (MG-1313 amendment 001).
+    const auto unread = [tell = cfg.onUnread](const Error& why) -> std::optional<StoredRequest> {
+        if (tell) tell(why);
+        return std::nullopt;
+    };
+    return [openStore = cfg.openStore, taskFor = cfg.taskFor, run = cfg.runId, unread](const std::string& role, int maxTokens, int review) -> std::optional<StoredRequest> {
         if (!openStore || !taskFor || !validRoleLoopRunId(run)) return std::nullopt;
         auto store = openStore();
-        if (!store.ok() || !store.value()) return std::nullopt;
+        if (!store.ok()) return unread(store.error());
+        if (!store.value()) return std::nullopt;
         const auto place = taskFor(*store.value(), role);
-        if (!place.ok() || !place.value()) return std::nullopt;  // the run itself asks again before it sends, and is refused then
+        if (!place.ok()) return unread(place.error());
+        if (!place.value()) return std::nullopt;  // the run itself asks again before it sends, and is refused then
         const auto& task = place.value();
         std::optional<StoredRequest> found;
         const auto had = generationsOf(*store.value(), *task, run, role, review);
-        if (!had.ok()) return std::nullopt;
+        if (!had.ok()) return unread(had.error());
         for (const auto& l : had.value()) {
             if (l.countedSends == 0) continue;
             if (!found) found.emplace();
+            found->sends += l.countedSends;
+            if (l.finishCode != "toolloop.abandoned") found->answered += l.turnsAnswered;
+            found->complete = found->complete || l.status == ws::LoopStatus::FinishedOk;
             found->withTools = found->withTools || l.withTools;
             const int tokens = l.maxTokens > 0 ? l.maxTokens : maxTokens;  // an earlier version did not record it
             if (tokens <= maxTokens) found->maxTokens = std::max(found->maxTokens, tokens);

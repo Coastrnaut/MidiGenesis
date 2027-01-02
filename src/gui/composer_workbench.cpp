@@ -25,6 +25,7 @@
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/renamed_parts.h"
@@ -303,6 +304,7 @@ bool ComposerWorkbench::loadPlanText(const QString& text, std::uint64_t seed) {
     QString loaded = tr("Plan loaded (one undo step).");
     if (!droppedWords.empty()) loaded += QLatin1Char(' ') + qs(droppedWords);
     if (const std::string shared = exporter::channelConflictText(doc_->comp()); !shared.empty()) loaded += QLatin1Char(' ') + qs(shared);  // MG-3546 amendment 001
+    if (const std::string kept = mgl::tuningKeptText(r.diagnostics); !kept.empty()) loaded += QLatin1Char(' ') + qs(kept) + QLatin1Char('.');  // MG-4818
     if (!r.engineSwaps.empty()) loaded += QLatin1Char(' ') + qs(gen::engineSwapNotice(r.engineSwaps));  // MG-4278: which engine played
     setStatus(loaded);
     refreshButtons();

@@ -41,9 +41,9 @@ InputKind classifyInput(std::string_view bytes, std::string_view path) {
     if (first.rfind("MGL ", 0) == 0 && first.size() > 4 && first[4] >= '0' && first[4] <= '9') {
         if (parseText(bytes).document) return InputKind::MglText;
     } else if (!first.empty() && first[0] == '{') {
-        auto j = Json::parse(bytes.rfind("\xEF\xBB\xBF", 0) == 0 ? bytes.substr(3) : bytes);
-        if (j.ok() && j.value().isObject()) {
-            auto m = migrateJson(j.value());
+        const PlanJson read = readPlanJson(bytes);  // MG-4674
+        if (read.json && read.json->isObject()) {
+            auto m = migrateJson(*read.json);
             if (m.ok() && fromJson(*m.json).document) return InputKind::MglJson;
         }
     }

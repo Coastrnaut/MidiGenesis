@@ -131,6 +131,17 @@ public:
 private:
     std::chrono::milliseconds before_;
 };
+// MG-4859: for what a person started and waits for (opening a song, an export): 5 s, on the window's thread 1 s (ruling 463).
+class PersonFileWait : public HeldFileWait {
+public:
+    PersonFileWait();
+};
+// MG-4859: why a file can't be read at this moment. Held: another program has it open and lets nobody else in. OnlineOnly: a file of a
+// synchronised folder whose content can't be fetched now. Unknown: neither, or nothing is wrong (always on Linux and macOS, where an open
+// file stops nothing). `forWriting`: also when others may read but not write.
+enum class FileState { Unknown, Held, OnlineOnly };
+FileState fileStateNow(const std::filesystem::path& path, bool forWriting = false);
+void setOnlineOnlyForTest(const std::filesystem::path& path);  // this file counts as only online; empty: none (test only)
 // The file that somebody has open: the path itself, or the first file in that folder. Empty: none (always on Linux and macOS).
 std::filesystem::path heldFile(const std::filesystem::path& fileOrFolder);
 // Renames a finished folder; `to` must not exist. Waits for a held file in it, on the window's thread up to 1 s (ruling 463). io.rename:
