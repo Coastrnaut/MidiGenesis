@@ -107215,42 +107215,12 @@
       "spec_path": "specs/1145-mg-1145-gen-adapter-a-g1-census-g2-caps",
       "scope": "G1 census on the study build at 0 USD with projected-schema sha256 and handler digest; G2 serialized caps 16/20/24/16 with result and turn bounds. Guard: census/mock runs pause in quiet windows and never touch the frozen bin-root",
       "acceptance": "`gen.census_digests` and `gen.serialized_caps`: census JSON lists every offered tool with both digests; requests at cap+1 byte/turn refused; planted schema drift changes the digest; spy = 0 | Serialized-cap assertion verifies a bound, not complete turn-limit record | pcps (tools propose-only, recorded states): MG-1145 FR-001..FR-013 (spec.md:119-154) cover the census, caps and bounds, not per-call state records. AC needed (or a tool-loop audit feature) | each tool shows notes, proposal or annotate effect and limit",
-      "state": "pending",
-      "attempts": 5,
+      "state": "pass",
+      "attempts": 6,
       "source_revision": "994a631da9a7eb69c99ffe1f52de54fe9f94fb18",
       "started_utc": "2026-12-11T01:05:01+00:00",
-      "updated_utc": "2027-01-02T01:31:13+00:00",
+      "updated_utc": "2027-01-02T01:38:18+00:00",
       "checks": [
-        {
-          "name": "configure",
-          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1445/20261220T204502Z/configure.log",
-          "log_sha256": "aebb5d0b2beff25b8674cd5cfab3d662f9c5e07ff653990973be3214b68a9fb7",
-          "kind": "native-windows",
-          "run_id": "20261220T204502Z",
-          "tests": "^(core\\.final_turn|core\\.role_tool_use|gen\\.census_digests|gen\\.serialized_caps|qt\\.real_song_resume_commits_once|test_mcp_role_tools|test_real_song_production|test_real_validation_authz|test_real_validation_budget|test_real_validation_leaks)$"
-        },
-        {
-          "name": "build-release",
-          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1445/20261220T204502Z/build-release.log",
-          "log_sha256": "296c2411de60836ae8ca4188bfa131ed75bfc76e5575d16b9b45920a70d5bc10",
-          "kind": "native-windows",
-          "run_id": "20261220T204502Z",
-          "tests": "^(core\\.final_turn|core\\.role_tool_use|gen\\.census_digests|gen\\.serialized_caps|qt\\.real_song_resume_commits_once|test_mcp_role_tools|test_real_song_production|test_real_validation_authz|test_real_validation_budget|test_real_validation_leaks)$"
-        },
-        {
-          "name": "test-release",
-          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1445/20261220T204502Z/test-release.log",
-          "log_sha256": "a084bcd5456fff1b9a4b32c7cf74dbeec589ae5f35ad5db18e2257106b7ff426",
-          "kind": "native-windows",
-          "run_id": "20261220T204502Z",
-          "tests": "^(core\\.final_turn|core\\.role_tool_use|gen\\.census_digests|gen\\.serialized_caps|qt\\.real_song_resume_commits_once|test_mcp_role_tools|test_real_song_production|test_real_validation_authz|test_real_validation_budget|test_real_validation_leaks)$"
-        },
         {
           "name": "configure",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
@@ -107283,11 +107253,10 @@
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1445/20261220T204502Z/manifest.json",
         ".autonomy/evidence/MG-1807/20270101T234137Z/manifest.json"
       ],
       "blocker": null,
-      "divergence": null,
+      "divergence": "Recorded before MG-1134: this feature uses none of its records (plan.md, divergence note), and the only open part of MG-1134 is the hand run with a local model (T015). The clauses on per-call states, the turn-limit record and each tool's effect belong to MG-3507 and aren't covered here.",
       "notes": [
         "Allocated from the engineering allocation draft alloc-eng.md (steer.md 844e3741f + a6314cbee) for the owner, PM session 18:48 EST: 'both research and engineering needs to put all these features on the ledger'. Priority P1. Kind: new. Research table B2. Predecessors as drafted: MG-1127, MG-1133, MG-1141, MG-1134, MG-1144 (D1)",
         "full review a RR18-0029 (codex-handoff-2-review:237): narrow or add acceptance for the residual",
@@ -279645,7 +279614,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2027-01-02T01:36:50+00:00",
+  "updated_utc": "2027-01-02T01:40:30+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
