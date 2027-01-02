@@ -919,6 +919,15 @@
       "template": "two modulations at harmony bar 2"
     },
     {
+      "code": "mgl.harm.flat_on_lowered",
+      "hint": "always",
+      "rule": "harmony checks",
+      "severity": "warning",
+      "stage": "harmony",
+      "template": "{x} in {x} is {x}: the key's own {x} chord {x} is already {x}, and the b lowers it once more",
+      "unreachable": "the recorded quality census keeps its sample (MG-5166); mgl.harm.flat_on_lowered covers it"
+    },
+    {
       "code": "mgl.harm.inexact_split",
       "example": "MGL 1\\x0aPPQ 24\\x0aMETER 7/8\\x0aHARMONY { C F G Am Dm }",
       "example_kind": "plan",
@@ -2744,6 +2753,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 287,
+  "count": 288,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }

@@ -263,6 +263,7 @@ Instances: 4000 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.fill.unknown_section` | value | raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it |
 | `mgl.fill.unknown_track` | value | raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it |
 | `mgl.fmt.unrepresentable` | format | no plan that loads has a value the canonical text cannot express; kept as a defensive formatter guard |
+| `mgl.harm.flat_on_lowered` | harmony | the recorded quality census keeps its sample (MG-5166); mgl.harm.flat_on_lowered covers it |
 | `mgl.harm.locked` | harmony | raised by the harmony apply API on a composition with locked chords, not by plan input |
 | `mgl.harm.transpose_range` | harmony | raised by the harmony transpose API, not by plan input |
 | `mgl.import.abc` | import | raised while reading ABC text or a JSON note list (MG-1600), which the census does not seed; note_import_check covers it |
