@@ -113,16 +113,17 @@ FactoryAskView::Env fakeEnv(const QString& runs, double weekly = 10.0, bool five
         f.timeoutMs = 60000;
         return Result<std::unique_ptr<fac::Route>>(qt::makeFactoryCliRoute(std::move(f)));
     };
-    // A clock that moves one second per look, so each planted reading is newer than the send before it (a reading is
+    // A clock that moves one second every fourth look (MG-4672: the runner looks more often, and twelve songs must not make its lock look
+    // old while the real heartbeat has had no time to come) and one second at each reading, so each planted reading is newer than the send before it (a reading is
     // never valid at or before the last send start, and the runner counts whole seconds).
-    auto tick = std::make_shared<std::atomic<std::int64_t>>(nowS());
-    env.clock = [tick] { return tick->fetch_add(1); };
+    auto tick = std::make_shared<std::atomic<std::int64_t>>(nowS() * 4);
+    env.clock = [tick] { return tick->fetch_add(1) / 4; };
     env.usage = [weekly, tick, fiveHourReported]() -> std::optional<mg::ai::UsageReading> {
         mg::ai::UsageReading r;
         r.fiveHourPercent = fiveHourReported ? 5 : 0;  // MG-3770: a weekly-only reading has no five-hour figure
         r.fiveHourReported = fiveHourReported;
         r.weeklyPercent = weekly;
-        r.readAt = tick->fetch_add(1);
+        r.readAt = (tick->fetch_add(4) + 4) / 4;
         r.source = "planted";
         return r;
     };
