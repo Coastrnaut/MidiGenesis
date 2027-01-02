@@ -113,7 +113,7 @@ MG_TEST_MAIN_ARGS(fault_edit_child, int argc, char** argv) {
         QEventLoop loop;
         QTimer::singleShot(2600, &loop, &QEventLoop::quit);
         loop.exec();
-        const std::string atLimit = ws::badgeStateName(doc.saveBadge().state);
+        const std::string atLimit(ws::badgeStateName(doc.saveBadge().state));
         for (QDeadlineTimer end(30000); atLimit == "saving" && doc.hasPendingEdits() && !end.hasExpired();) {  // a slow disk
             QTimer::singleShot(20, &loop, &QEventLoop::quit);
             loop.exec();
