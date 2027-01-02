@@ -97,9 +97,14 @@ void oldestFirst(std::vector<ComposeRecord::Request>& all) {
     std::stable_sort(all.begin(), all.end(), [](const auto& a, const auto& b) { return a.asked < b.asked; });
 }
 
-// Two studios may make the same parent folder at the same moment (the first free and the first paid request, MG-4878): QDir::mkpath then
-// fails for one of them although the folder is there, or leaves its own folder unmade. Once more, with the parents in place.
-bool madeFolder(const QString& dir) { return QDir().mkpath(dir) || QFileInfo(dir).isDir() || QDir().mkpath(dir); }
+// Two studios may make the same folders at the same moment (the first free and the first paid request, MG-4878): QDir::mkpath then fails for
+// one of them at each level that the other one makes first (compose-calls, then running). The next try finds that level in place, so it
+// takes one more try than there are such levels; a real refusal fails every time.
+bool madeFolder(const QString& dir) {
+    for (int i = 0; i < 5; ++i)
+        if (QDir().mkpath(dir) || QFileInfo(dir).isDir()) return true;
+    return false;
+}
 
 void removeSignOfLife(const QString& dir) {
     QFile::remove(QDir(dir).filePath(QStringLiteral("workspace.lock")));
