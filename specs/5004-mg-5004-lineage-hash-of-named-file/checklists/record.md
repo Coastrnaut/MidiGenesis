@@ -10,19 +10,19 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the entry name defined for result.json, for another file and for a file in a deeper folder? [Completeness, Spec §FR-002, §Edge Cases]
-- [ ] CHK002 Is it defined what is recorded once for a run and what for each file? [Completeness, Spec §FR-004]
-- [ ] CHK003 Is the treatment of records that already hold a wrong hash defined? [Coverage, Spec §FR-006, §Edge Cases]
+- [x] CHK001 Is the entry name defined for result.json, for another file and for a file in a deeper folder? [Completeness, Spec §FR-002, §Edge Cases]
+- [x] CHK002 Is it defined what is recorded once for a run and what for each file? [Completeness, Spec §FR-004]
+- [x] CHK003 Is the treatment of records that already hold a wrong hash defined? [Coverage, Spec §FR-006, §Edge Cases]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is it clear which text of the file is hashed? [Clarity, Spec §FR-001]
-- [ ] CHK005 Is it clear when a record must stay byte for byte? [Clarity, Spec §FR-003, §SC-003]
+- [x] CHK004 Is it clear which text of the file is hashed? [Clarity, Spec §FR-001]
+- [x] CHK005 Is it clear when a record must stay byte for byte? [Clarity, Spec §FR-003, §SC-003]
 
 ## Consistency and Coverage
 
-- [ ] CHK006 Do writing and checking agree, so that a fresh record always passes? [Consistency, Spec §FR-005]
-- [ ] CHK007 Are both orders of two files of one run covered? [Coverage, Spec §US1]
+- [x] CHK006 Do writing and checking agree, so that a fresh record always passes? [Consistency, Spec §FR-005]
+- [x] CHK007 Are both orders of two files of one run covered? [Coverage, Spec §US1]
 
 ## Notes
 
