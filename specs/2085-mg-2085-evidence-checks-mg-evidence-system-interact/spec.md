@@ -23,7 +23,8 @@ the entry is refused, for example because it is sealed, the script must stop. It
 
 1. **Given** an entry that is on the sealed list, **When** a comparison run or a single run of it is asked for, **Then** the
    program prints a refusal that names the entry and ends with exit code 7.
-2. **Given** an entry that is recorded as paid, **When** a run of it is asked for, **Then** it is refused in the same way.
+2. **Given** an entry that is recorded as paid, **When** a single run, or a run of all entries limited to it, is asked for,
+   **Then** it is refused in the same way. A comparison run does not refuse a paid entry, by design.
 3. **Given** an entry that is neither sealed nor paid, **When** it is run, **Then** it runs and the exit code is 0.
 
 ### Edge Cases
@@ -50,7 +51,8 @@ the entry is refused, for example because it is sealed, the script must stop. It
 ## Assumptions
 
 - "Refuses an evidence entry" means the program declines to run an entry that was asked for by name. The proof covers the
-  refusals of sealed and paid entries and of a missing sealed list. All refusals leave the program by the same way.
+  refusals of sealed and paid entries and of a missing sealed list. The refusals of sealed and paid entries and of a missing
+  sealed list leave the program by the same way; a few others return exit code 7 themselves and are not part of this proof.
 - Which entries are sealed or paid, and that nothing starts or is written, belongs to MG-2084 and MG-3810. This feature
   covers only the exit code beside the printed refusal and adds no code and no test.
 - The test name in the ledger's acceptance, `backlog.cap_0486.ac01_exit_nonzero_on_entry_refusal`, does not exist; the tests
