@@ -11,6 +11,7 @@
 //   lab_tool role-guard ROOT                  CTest backlog.cap_0510b.ac01_role_guarded_diverse_shortlist (MG-2132)
 //   lab_tool seed-duplicates ROOT             CTest backlog.cap_0512.ac02_skip_duplicate_fingerprint_lab_candi (MG-2138)
 //   lab_tool band-warning                     CTest backlog.cap_0512.ac03_warn_when_band_do_not_separate_candi (MG-2138)
+//   lab_tool ship-guard ROOT                  CTest backlog.cap_0319.ac01_ship_promoted_lab_preset_after_owner (MG-1820)
 //   lab_tool factor-warning                   CTest backlog.cap_0512.ac04_warn_when_hypothesis_factor_not_vari (MG-2138)
 // Exit 0 ok, 1 check failure, 2 usage, 3 I/O.
 #include "mg_test_main.h"
@@ -912,6 +913,59 @@ int cmdFactorWarning() {
     if (bad || bad.error().code != "lab.bad_brief") problems.push_back("a malformed factor is accepted");
     return finish("factor-warning", problems, "shown for an unvaried and an unknown factor, silent for a varied one and without a factor");
 }
+
+// MG-1820: what is wrong with one product file that holds lab presets or asks for them; empty when it is in order. A promoted
+// preset may be in the product only with a recorded review by the owner, and the product has no code that loads the lab's file.
+std::string shipProblem(const std::string& name, const std::string& text) {
+    if (name.find("discovery_lab.") != std::string::npos) return {};  // the lab itself
+    for (const char* call : {"kLabPromotedSchema", "parsePromoted", "promoteCandidates", "lab/promoted.json"})
+        if (text.find(call) != std::string::npos) return name + ": product code uses " + call;
+    if (text.find(kLabPromotedSchema) == std::string::npos) return {};
+    const auto j = Json::parse(text);
+    const auto presets = j ? parsePromoted(j.value()) : Result<std::vector<PromotedPreset>>(j.error());
+    if (!presets) return name + ": names the schema of promoted lab presets but is no such file";
+    for (const auto& p : presets.value())
+        if (p.note.empty() || p.reviewer.rfind("owner", 0) != 0) return name + ": " + p.candidate + " has no review by the owner (reviewer: " + p.reviewer + ")";
+    return {};
+}
+
+int cmdShipGuard(int argc, char** argv) {
+    if (argc != 3) return 2;
+    const fsys::path root = pathFromUtf8(argv[2]);
+    std::vector<std::string> problems;
+    std::size_t files = 0;
+    for (const char* folder : {"resources", "src", "include", "cmake", "plugins"}) {
+        std::error_code ec;
+        for (const auto& e : fsys::recursive_directory_iterator(root / folder, ec)) {
+            if (!e.is_regular_file()) continue;
+            const auto text = readFile(e.path());
+            if (!text) { problems.push_back("unreadable: " + e.path().generic_string()); continue; }
+            ++files;
+            if (const auto p = shipProblem(e.path().lexically_relative(root).generic_string(), *text); !p.empty()) problems.push_back(p);
+        }
+        if (ec) problems.push_back(std::string("cannot list ") + folder);
+    }
+    if (files < 100) problems.push_back("only " + std::to_string(files) + " product files were read");
+
+    // Planted: the committed presets (reviewed by an agent) as a product file, without a reviewer, with the owner's review, and
+    // product code that loads the lab's file.
+    const auto committed = readFile(root / "tests" / "fixtures" / "lab" / "promoted.json");
+    const auto doc = committed ? Json::parse(*committed) : Result<Json>::fail("io.read", "missing");
+    if (!doc || !doc.value()["presets"].isArray() || doc.value()["presets"].asArray().empty()) {
+        problems.push_back("tests/fixtures/lab/promoted.json has no preset to plant");
+        return finish("ship-guard", problems, "");
+    }
+    const auto reviewedBy = [&](const char* reviewer) {
+        Json d = doc.value();
+        for (auto& p : d["presets"].mutArray()) p["reviewer"] = std::string(reviewer);
+        return shipProblem("resources/presets/lab.json", d.dump(1));
+    };
+    if (shipProblem("resources/presets/lab.json", *committed).empty()) problems.push_back("planted: presets without the owner's review pass");
+    if (reviewedBy("").empty()) problems.push_back("planted: presets without a reviewer pass");
+    if (const auto p = reviewedBy("owner, 2027-01-02"); !p.empty()) problems.push_back("presets with the owner's review are refused: " + p);
+    if (shipProblem("src/app/presets.cpp", "auto p = gen::parsePromoted(doc);").empty()) problems.push_back("planted: product code that loads the lab's file passes");
+    return finish("ship-guard", problems, "no lab preset in the product without the owner's review, 3 planted cases refused");
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(lab_tool, int argc, char** argv) {
@@ -931,6 +985,7 @@ MG_TEST_MAIN_ARGS(lab_tool, int argc, char** argv) {
         if (cmd == "seed-duplicates") return cmdSeedDuplicates(argc, argv);
         if (cmd == "band-warning") return cmdBandWarning();
         if (cmd == "factor-warning") return cmdFactorWarning();
+        if (cmd == "ship-guard") return cmdShipGuard(argc, argv);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "error: %s\n", e.what());
         return 1;

@@ -123,6 +123,10 @@ add_test(NAME catalog.lab_raw_semitones COMMAND mg_core_tests lab_tool raw-semit
 set_tests_properties(catalog.lab_raw_semitones PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "lab raw-semitones: c04 band and -002 \\(18 semitones beside 0.3000\\) ok, planted raw-free report refused")
 add_test(NAME catalog.lab_band_scope COMMAND mg_core_tests lab_tool band-scope "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.lab_band_scope PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "lab band-scope: c01 lead, c02 bass, c03 drums warned; c04 and whole song silent; 2 planted defects detected")
+# MG-1820: a promoted lab preset is in the product only with the owner's recorded review; no product code loads the lab's file.
+add_test(NAME backlog.cap_0319.ac01_ship_promoted_lab_preset_after_owner COMMAND mg_core_tests lab_tool ship-guard "${PROJECT_SOURCE_DIR}")
+set_tests_properties(backlog.cap_0319.ac01_ship_promoted_lab_preset_after_owner PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "lab ship-guard: no lab preset in the product without the owner's review, 3 planted cases refused")
 # MG-2132 (CAP-0510 AC-2): drum fills ranked only against fills, a parameter dead zone reported, at most one shortlist
 # entry per strategy unless their values differ; three planted reports refused.
 add_test(NAME backlog.cap_0510b.ac01_role_guarded_diverse_shortlist COMMAND mg_core_tests lab_tool role-guard "${PROJECT_SOURCE_DIR}")
