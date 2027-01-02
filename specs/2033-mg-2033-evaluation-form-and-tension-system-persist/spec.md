@@ -8,6 +8,12 @@
 
 **Input**: MG-2033, AC-1: "keep planned engine outside regenerated section: other sections keep the planned engine." Fail: "Regeneration reassigns engines song-wide."
 
+## Clarifications
+
+### Session 2027-01-02
+
+- Q: What counts when the revision role proposes no change for the test song? → A: then FR-003 is not shown; the test song must be one for which it proposes at least one change.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A new take of a few bars changes nothing else (Priority: P1)
@@ -43,6 +49,7 @@ must still say that the chorus belongs to its own engine.
 
 - **SC-001**: 8 of 8 bars of both tracks keep their engine after bars 2 and 3 of either track are written again.
 - **SC-002**: The planted song with one engine for the whole track is refused.
+- **SC-003**: The revision role proposes at least one change for the test song, and each of them keeps every engine.
 
 ## Assumptions
 

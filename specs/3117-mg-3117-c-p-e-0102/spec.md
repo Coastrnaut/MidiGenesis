@@ -8,6 +8,12 @@
 
 **Input**: MG-3117: "Open pipe + timeout 10 gives the documented behaviour; ... planted run where it does not (test must reject)"
 
+## Clarifications
+
+### Session 2027-01-02
+
+- Q: Is the planted run needed for acceptance, although it needs the owner's go-ahead? → A: it stays its own open task and is not claimed as done; the spec's own criteria don't depend on it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The program doesn't hang on a caller that forgot to finish (Priority: P1)

@@ -8,3 +8,4 @@
 - [ ] CHK002 Is the list of sources taken from the statistics file, not from the notice? [Consistency, Spec FR-001]
 - [ ] CHK003 Is it said whether packages hold the numbers today? [Assumption]
 - [ ] CHK004 Is the part of research's proposal that is left out named? [Scope, Spec Assumptions]
+- [ ] CHK005 Is a later sixth source handled by the requirements? [Edge Case, Spec Edge Cases]

@@ -8,3 +8,5 @@
 - [ ] CHK002 Is it said how short scopes are judged? [Completeness, Spec FR-003, Assumptions]
 - [ ] CHK003 Is the statement compared with what the metrics read, not only with itself? [Consistency, Spec Scenario 3]
 - [ ] CHK004 Is it said that no value changes, and why? [Assumption]
+- [ ] CHK005 Is the number of entries that were wrong stated, so that "none left" can be counted? [Measurability, Spec SC-001]
+- [ ] CHK006 Are all places that carry the text named? [Completeness, Spec FR-004]

@@ -8,3 +8,5 @@
 - [ ] CHK002 Is it required that the connection is still open when the program ends? [Completeness, Spec Scenario 2]
 - [ ] CHK003 Are lower and upper limits of the time given? [Measurability, Spec SC-001]
 - [ ] CHK004 Is the state of the song after an outside stop required? [Coverage, Spec FR-004]
+- [ ] CHK005 Is it decided whether the planted run is needed for acceptance? [Ambiguity, Spec Clarifications]
+- [ ] CHK006 Is the whole request on an open connection required to have no effect? [Coverage, Spec FR-002]

@@ -8,3 +8,5 @@
 - [ ] CHK002 Is it required that the folder is given in the system's own form? [Completeness, Spec FR-003]
 - [ ] CHK003 Is a wrong list required that the rule must refuse? [Measurability, Spec SC-002]
 - [ ] CHK004 Is it said which manifest is not checked? [Scope, Spec Assumptions]
+- [ ] CHK005 Are both kinds of list that this feature covers named, so that a third kind is clearly outside? [Coverage, Spec FR-001, FR-002]
+- [ ] CHK006 Is the limit of the proof on other systems stated? [Assumption]
