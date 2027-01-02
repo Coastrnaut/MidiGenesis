@@ -30,6 +30,10 @@ AdherenceCard adherenceCard(const std::string& description, const Composition& s
     for (const char* section : {"prompt", "structure"}) {
         if (!doc.value().contains(section)) continue;
         for (const Json& it : doc.value()[section]["items"].asArray()) {
+            if (!it["judged"].asBool(true)) {  // MG-4920
+                card.notJudged.push_back({section, it["constraint"].asString(), text(it["requested"]), text(it["actual"]), it["hard"].asBool()});
+                continue;
+            }
             ++card.checked;
             if (it["satisfied"].asBool()) continue;
             card.unmet.push_back({section, it["constraint"].asString(), text(it["requested"]), text(it["actual"]), it["hard"].asBool()});
@@ -41,12 +45,14 @@ AdherenceCard adherenceCard(const std::string& description, const Composition& s
 std::vector<std::string> adherenceCardLines(const AdherenceCard& card) {
     if (!card.ok) return {card.note};
     std::vector<std::string> out;
-    if (card.unmet.empty()) {
+    if (card.unmet.empty() && (card.checked > 0 || card.notJudged.empty()))
         out.push_back("Every checked item is met (" + std::to_string(card.checked) + " items).");
-        return out;
-    }
-    out.push_back("Not met in this song (" + std::to_string(card.unmet.size()) + " of " + std::to_string(card.checked) + " checked items)");
+    if (!card.unmet.empty()) out.push_back("Not met in this song (" + std::to_string(card.unmet.size()) + " of " + std::to_string(card.checked) + " checked items)");
     for (const auto& u : card.unmet) out.push_back(u.constraint + ": asked " + u.requested + ", got " + u.actual + (u.hard ? " (hard)" : ""));
+    for (const auto& n : card.notJudged) {
+        const std::string why = n.actual.rfind("not run: ", 0) == 0 ? n.actual.substr(9) : n.actual;
+        out.push_back("Not judged: " + n.constraint + ", asked " + n.requested + " (" + why + ")");
+    }
     return out;
 }
 

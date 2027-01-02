@@ -272,12 +272,15 @@ Result<Json> labAttributeVerdicts(AttributeRule rule, const Json& attrs, const J
 // kKeyThirdShareMin -> ambiguous (reason third_poor, mode undecided, tonic kept); otherwise a major- or minor-family
 // target is met when tonic and family are equal (rule tonic_and_mode), any other mode when tonic and scale
 // pitch-class set are equal (rule tonic_and_pitch_class_set).
+// MG-4920 (V2, the default): the estimate names only major and minor keys, so a target in another mode could never be met.
+// V2 doesn't judge it: not_estimable, reason kKeyModeNotJudged, rule modes_not_judged_v2, the estimate kept. Every other
+// target gives the same result under both rules; V1 stays callable for values recorded under it.
 inline constexpr double kKeyThirdShareMin = 0.05;
 
 struct KeyVerdict {
     std::string status;                 // met | violated | ambiguous | not_estimable
     std::string rule;                   // tonic_and_mode | tonic_and_pitch_class_set
-    std::string reason;                 // "" | empty | flat_distribution | tie | third_poor
+    std::string reason;                 // "" | empty | flat_distribution | tie | third_poor | mode_not_judged
     std::optional<KeySignature> realised;  // the D7 key; nullopt when not estimable
     std::string realisedText;           // "E major", "D undecided" (third_poor), "" when not estimable
     std::vector<KeySignature> tiedKeys; // empty unless tied
@@ -286,7 +289,13 @@ struct KeyVerdict {
     std::optional<double> margin;       // to the runner-up
     double thirdShare = 0.0;
 };
-KeyVerdict keyVerdictNotesOnly(const KeySignature& target, const Composition& c);
+enum class KeyVerdictRule { V1, V2 };
+inline constexpr const char* kKeyModeNotJudged = "mode_not_judged";
+KeyVerdict keyVerdictNotesOnly(const KeySignature& target, const Composition& c, KeyVerdictRule rule = KeyVerdictRule::V2);
+// False for a mode whose notes are neither those of the major nor those of the minor scale on its root.
+bool keyModeJudged(const KeySignature& key);
+// "the key can't be judged for this mode; the estimate from the notes names only major and minor keys, here C major"
+std::string keyModeNotJudgedText(const std::string& estimatedKey);
 // "D minor" text of a key (sharps or flats by key), as the adherence instrument prints it.
 std::string adherenceKeyText(const KeySignature& k);
 

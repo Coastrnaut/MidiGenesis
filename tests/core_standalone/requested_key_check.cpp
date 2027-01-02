@@ -11,6 +11,8 @@
 
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/brief_adherence.h"
+#include "midigenesis/analysis/structure_adherence.h"
+#include "midigenesis/shell/adherence_card.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d) [%s]\n", #x, __FILE__, __LINE__, label); return 1; } } while (0)
 
@@ -151,7 +153,56 @@ int ambiguous() {
     return 0;
 }
 
+// MG-4920: a brief in a mode other than major and minor is not judged, on every root and in every place that shows the key.
+int modes() {
+    const char* label = "modes";
+    const struct { const char* scale; int parent; } church[] = {{"dorian", 10}, {"phrygian", 8}, {"lydian", 7}, {"mixolydian", 5}, {"locrian", 1}};
+    for (const auto& m : church)
+        for (int tonic = 0; tonic < 12; ++tonic) {
+            const KeySignature asked{tonic, m.scale};
+            const Composition c = song((tonic + m.parent) % 12, false, std::nullopt);  // the major key with the same notes
+            CHECK(!keyModeJudged(asked));
+            const KeyVerdict v1 = keyVerdictNotesOnly(asked, c, KeyVerdictRule::V1), v = keyVerdictNotesOnly(asked, c);
+            CHECK(v1.status == "violated" && v1.rule == "tonic_and_pitch_class_set");
+            CHECK(v.status == "not_estimable" && v.reason == kKeyModeNotJudged && v.rule == "modes_not_judged_v2" && v.realisedText == v1.realisedText);
+            const AdherenceReport r = promptAdherence(briefFor(tonic, m.scale), c);
+            const AdherenceItem* it = keyItem(r);
+            CHECK(it && !it->judged && !it->satisfied && !r.hardViolations);
+            CHECK(it->actual == "not run: the key can't be judged for this mode; the estimate from the notes names only major and minor keys, here " + v.realisedText);
+            StructureRequest q;
+            SectionRequest s;
+            s.key = asked;
+            q.sections = {s};
+            Composition one = c;
+            Section part;
+            part.startBar = 0;
+            part.bars = 4;
+            one.sections = {part};
+            const auto st = evaluateStructureAdherence(q, one);
+            CHECK(st.ok());
+            bool found = false;
+            for (const auto& i : st->items)
+                if (i.constraint == "section.key_estimate") found = !i.judged && !i.satisfied;
+            CHECK(found);
+        }
+    for (const char* scale : {"major", "minor", "ionian", "aeolian", "harmonic_minor"}) {
+        const KeySignature asked{2, scale};
+        CHECK(keyModeJudged(asked));
+        const Composition c = song(2, true, std::nullopt);
+        CHECK(keyVerdictNotesOnly(asked, c).status == keyVerdictNotesOnly(asked, c, KeyVerdictRule::V1).status);
+    }
+    // The card of the compose page: named as not judged, neither missed nor counted.
+    const auto card = shell::adherenceCard("a song in D dorian", song(0, false, std::nullopt));
+    CHECK(card.ok && card.notJudged.size() == 1 && card.notJudged[0].constraint == "key");
+    for (const auto& u : card.unmet) CHECK(u.constraint != "key");
+    const auto lines = shell::adherenceCardLines(card);
+    CHECK(!lines.empty() && lines.back().rfind("Not judged: key, asked D dorian (the key can't be judged for this mode;", 0) == 0);
+    for (const auto& l : lines) CHECK(l.find("(0 items)") == std::string::npos);
+    return 0;
+}
+
 MG_TEST_MAIN(requested_key_check) {
+    if (int rc = modes()) return rc;
     if (int rc = ambiguous()) return rc;
     if (int rc = planted()) return rc;
     if (int rc = labelIgnored()) return rc;

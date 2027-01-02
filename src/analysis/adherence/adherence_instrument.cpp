@@ -448,7 +448,10 @@ Result<Json> adherenceInstrumentJson(const AdherenceTargets* brief, const Instru
         // third-poor estimate), modal targets need the tonic too.
         const KeyVerdict v = keyVerdictNotesOnly(*pt.key, score);
         rule = v.rule;
-        Json f = realisedUndefined
+        Json f = v.reason == kKeyModeNotJudged  // MG-4920: shown, neither passed nor failed
+                     ? fieldJson(true, keyText(*pt.key), keyText(realised.key), std::nullopt, std::nullopt, "semitones",
+                                 "not judged: the estimate names only major and minor keys")
+                 : realisedUndefined
                      ? fieldJson(true, keyText(*pt.key), *realisedUndefined, std::nullopt, std::nullopt, "semitones",
                                  "notes-only realised key equals the plan key (rule)")
                      : fieldJson(true, keyText(*pt.key), keyText(realised.key), v.status == "met", tonicDistance(pt.key->tonic, realised.key.tonic),
@@ -730,11 +733,23 @@ Result<RequestedForm> checkRequestedForm(const AdherenceTargets& brief, const Co
 // ---------------- MG-1054 notes-only key verdict ----------------
 std::string adherenceKeyText(const KeySignature& k) { return keyText(k); }
 
-KeyVerdict keyVerdictNotesOnly(const KeySignature& target, const Composition& c) {
+bool keyModeJudged(const KeySignature& key) {
+    const std::string family = modeFamily(key.scale);
+    if (family == "major" || family == "minor") return true;
+    const auto notes = scaleSet(key);
+    return !notes.empty() && (notes == scaleSet({key.tonic, "major"}) || notes == scaleSet({key.tonic, "minor"}));
+}
+
+std::string keyModeNotJudgedText(const std::string& estimatedKey) {
+    return "the key can't be judged for this mode; the estimate from the notes names only major and minor keys, here " + estimatedKey;
+}
+
+KeyVerdict keyVerdictNotesOnly(const KeySignature& target, const Composition& c, KeyVerdictRule rule) {
     KeyVerdict v;
     const std::string fam = modeFamily(target.scale);
     const bool family = fam == "major" || fam == "minor";
-    v.rule = family ? "tonic_and_mode" : "tonic_and_pitch_class_set";
+    const bool judged = rule == KeyVerdictRule::V1 || keyModeJudged(target);
+    v.rule = family ? "tonic_and_mode" : judged ? "tonic_and_pitch_class_set" : "modes_not_judged_v2";
     KeyOptions o;
     o.mode = KeyMode::NotesOnly;
     const auto est = estimateKeyWith(c, o);  // default options are valid
@@ -765,6 +780,11 @@ KeyVerdict keyVerdictNotesOnly(const KeySignature& target, const Composition& c)
     for (double x : h) total += x;
     const int tonic = r.key->tonic;
     v.thirdShare = total > 0 ? (h[static_cast<std::size_t>((tonic + 3) % 12)] + h[static_cast<std::size_t>((tonic + 4) % 12)]) / total : 0.0;
+    if (!judged) {  // MG-4920
+        v.status = "not_estimable";
+        v.reason = kKeyModeNotJudged;
+        return v;
+    }
     if (r.tied) {
         v.status = "ambiguous";
         v.reason = "tie";

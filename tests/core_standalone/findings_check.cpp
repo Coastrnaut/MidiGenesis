@@ -185,7 +185,9 @@ int caseKey() {
     const Composition k2 = notesSong({{60, 0, 480}, {62, 480, 480}, {64, 960, 480}, {65, 1440, 480}, {67, 1920, 480}, {69, 2400, 480}, {71, 2880, 480}});
     CHECK(keyVerdictNotesOnly(key(0, "major"), k2).status == "met");
     CHECK(keyVerdictNotesOnly(key(9, "minor"), k2).status == "violated");
-    v = keyVerdictNotesOnly(key(2, "dorian"), k2);
+    v = keyVerdictNotesOnly(key(2, "dorian"), k2);  // MG-4920: not judged; the rule before it said violated
+    CHECK(v.status == "not_estimable" && v.reason == kKeyModeNotJudged && v.rule == "modes_not_judged_v2" && v.realisedText == "C major");
+    v = keyVerdictNotesOnly(key(2, "dorian"), k2, KeyVerdictRule::V1);
     CHECK(v.status == "violated" && v.rule == "tonic_and_pitch_class_set" && v.realisedText == "C major");
     CHECK(keyVerdictNotesOnly(key(0, "ionian"), k2).status == "met");
     // K-tie: C, E, G# -> C, E, Ab major tied; ambiguous, the target is one of the tied readings.

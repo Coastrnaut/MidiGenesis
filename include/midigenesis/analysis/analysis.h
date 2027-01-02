@@ -107,6 +107,7 @@ KeyEstimate estimateKey(const Composition& c, KeyEvidence evidence = KeyEvidence
 struct AdherenceItem {
     std::string constraint; std::string requested; std::string actual; bool hard; bool satisfied;
     std::string reason{};  // MG-3743: why an item is unmet when the fields alone do not say it; written only when non-empty
+    bool judged = true;    // MG-4920: false = the check can't judge this ask; then satisfied is false and it counts nowhere
 };
 struct AdherenceReport { std::vector<AdherenceItem> items; double score = 0.0; bool hardViolations = false; };
 AdherenceReport promptAdherence(const ai::ConstraintSet& requested, const Composition& c);

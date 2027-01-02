@@ -204,7 +204,10 @@ Result<StructureAdherenceReport> evaluateStructureAdherence(const StructureReque
                 auto est = estimateKeyWith(part, ko).value();  // default options are valid
                 if (!est.key)
                     add("section.key_estimate", false, false, keyText(*sr.key), "flat pitch-class distribution", reg);
-                else
+                else if (!keyModeJudged(*sr.key)) {  // MG-4920
+                    add("section.key_estimate", false, false, keyText(*sr.key), "not run: " + keyModeNotJudgedText(keyText(est.legacyKey)), reg);
+                    rep.items.back().judged = false;
+                } else
                     add("section.key_estimate", false, sameKey(est.legacyKey, *sr.key), keyText(*sr.key),
                         keyText(est.legacyKey) + " (estimated from notes, r = " + num(est.legacyScore) + ")", reg);
             }
@@ -254,6 +257,7 @@ Result<StructureAdherenceReport> evaluateStructureAdherence(const StructureReque
 
     double total = 0, ok = 0;
     for (const auto& i : rep.items) {
+        if (!i.judged) continue;
         double w = i.hard ? 2.0 : 1.0;
         total += w;
         if (i.satisfied) ok += w;
