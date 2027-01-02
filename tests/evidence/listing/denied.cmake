@@ -90,7 +90,7 @@ check("the stray file is named while its folder is readable (${rc} ${all})" "${r
 lock("${WORK}/songs/shut")
 ev(kit verify --index "${WORK}/songs/SHA256SUMS" --root "${WORK}/songs")
 unlock("${WORK}/songs/shut")
-check("a folder that can't be listed is named, not passed over (${rc} ${all})" "${rc}" STREQUAL "3" AND all MATCHES "evidence.io.list" AND all MATCHES "shut")
+check("a folder that can't be listed is named, not passed over (${rc} ${all})" "${rc}" STREQUAL "3" AND all MATCHES "cannot list all of the folder shut")
 
 if(failures)
     message(FATAL_ERROR "listing_denied: FAILED: ${failures}")
