@@ -81,6 +81,7 @@ MG_TEST_MAIN(reroll_preview_check) {
         {"A", {}},
         {"B", {{"context", Json(true)}, {"context_section", Json(1)}}},
         {"C", {{"guard_pad_bass", Json(true)}}},
+        {"D", {{"guard_pad_bass", Json(false)}}},
     };
     for (const auto& [name, extra] : cases) {
         const std::size_t stored = session.candidates.size();
@@ -118,7 +119,11 @@ MG_TEST_MAIN(reroll_preview_check) {
         const Json& left = preview.structured["left_out"];
         CHECK(left.contains("same_pitch_overlap") == !context && left.contains("collision") == context && left.contains("register") == context);
         for (const auto& fam : preview.structured["families"].asArray()) CHECK(fam.contains("left_out_for_locks") == context);
-        CHECK(preview.structured.contains("pad_bass_repairs") == (std::string(name) == "C"));
+        // An opened plan has the pad and bass guard (MG-4889), so only D, which turns it off, lists no repairs; as apply.
+        const Json &shown = preview.structured, &stored_as = applied.structured;
+        CHECK(shown.contains("pad_bass_repairs") == (std::string(name) != "D"));
+        CHECK(stored_as["pad_bass_repairs"].dump() == shown["pad_bass_repairs"].dump());
+        if (context || std::string(name) == "A") CHECK(parameter(shown, "guard_pad_bass")["origin"].asString() == "recorded");
     }
 
     // A locked note that the reroll writes again stays, and is left out of the added notes on the plan route.
