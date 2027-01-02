@@ -258,7 +258,13 @@ QString CliSendPreviewDialog::readUsage(bool pressed) {
     usageFailure_.clear();
     // MG-4858: a press while a refused limit holds asks Claude Code itself; the stored refusal would only be shown again.
     limitRead_ = pressed && limitHeld();
+    // MG-4672: the consent is asked for again right before Claude Code starts; the reading may have waited for another one.
+    const auto allowed = [&route = route_, project = preview_.projectId]() -> std::optional<Error> {
+        if (route.hasConsent(project)) return std::nullopt;
+        return Error{"consent.required", "allow Claude Code for this project first; nothing was started"};  // as decideSend says it
+    };
     if (synchronous_) {
+        const mg::ai::UsageConsent consent(allowed);
         usageCame(route_.readUsage(std::nullopt, nullptr, limitRead_), pressed);
         return reading_ ? QStringLiteral("usage.shown") : refusedCode_;
     }
@@ -267,7 +273,8 @@ QString CliSendPreviewDialog::readUsage(bool pressed) {
     send_->setEnabled(false);
     setStatus(QString());
     refreshReading();
-    usageWorker_ = std::thread([&route = route_, job, past = limitRead_] {  // MG-4936: nothing of the window
+    usageWorker_ = std::thread([&route = route_, job, allowed, past = limitRead_] {  // MG-4936: nothing of the window
+        const mg::ai::UsageConsent consent(allowed);
         job->out = route.readUsage(std::nullopt, &job->stop, past);
         job->done = true;
     });
