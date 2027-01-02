@@ -32,3 +32,4 @@
 ## Notes
 
 - The builder leaves every box open; an independent reader ticks them (TICK-RULE).
+- Self-check at the specify step (2027-01-01, by the spec writer, not a tick): no item fails. FR-005 and FR-006 describe wanted behaviour that the code doesn't have yet.
