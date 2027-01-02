@@ -383,7 +383,8 @@ jobs:
           restore-keys: ctest-cost-
       # Every shard computes the same greedy longest-first split from the recorded durations (a RUN_SERIAL test costs
       # its full duration, a parallel one a quarter, matching -j 4) and keeps its own part. Tests with no recorded
-      # duration count 10 s. Without any recorded durations the shards fall back to the interleaved split -I <n>,,8.
+      # duration count 10 s, also when no durations are left. Always by the list: the -LE of the test step replaces the
+      # preset's filter, so a split with -I would also run the tests of tier_extended (run 53222341139, shard 5, over 60 min).
       - name: Select this shard's tests
         shell: pwsh
         env:
@@ -391,9 +392,9 @@ jobs:
         run: |
           $costFile = "$HOME/ci-test-cost/CTestCostData.txt"
           $list = Join-Path $env:RUNNER_TEMP 'shard-tests.txt'
-          if (-not (Test-Path $costFile)) { "no recorded durations: interleaved split"; "MG_SHARD_ARGS=-I $env:SHARD,,8" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV; exit 0 }
           $cost = @{}
-          foreach ($l in Get-Content $costFile) { if ($l -eq '---') { break }; $p = $l -split ' '; if ($p.Count -ge 3) { $cost[$p[0]] = [double]$p[2] } }
+          if (-not (Test-Path $costFile)) { "no recorded durations: every test counts 10 s" }
+          else { foreach ($l in Get-Content $costFile) { if ($l -eq '---') { break }; $p = $l -split ' '; if ($p.Count -ge 3) { $cost[$p[0]] = [double]$p[2] } } }
           $info = ctest --preset windows-msvc-ci-ninja-release --show-only=json-v1 | ConvertFrom-Json
           $items = foreach ($t in $info.tests) {
             $d = if ($cost.ContainsKey($t.name)) { $cost[$t.name] } else { 10.0 }
