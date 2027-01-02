@@ -131,6 +131,7 @@ GuardedHttpRequest request(const QString& url, NetworkMode mode, const QString& 
 
 class TestClaudeCliLiveGuard : public QObject {
     Q_OBJECT
+    const ConsentGiven consentGiven_;  // MG-4672: for the readings on the test's own thread
 private slots:
     // AC-2: CTest gave this test the switch; the runner carries the marker the guard looks for.
     void ctestSetsTheSwitchAndRunnersCarryTheMarker() {

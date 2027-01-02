@@ -20,7 +20,8 @@ UsageConsent::UsageConsent(Ask ask) : ask_(std::move(ask)), before_(usageConsent
 UsageConsent::~UsageConsent() { usageConsentNow() = before_; }
 std::optional<Error> UsageConsent::refusal() {
     const UsageConsent* now = usageConsentNow();
-    return now && now->ask_ ? now->ask_() : std::nullopt;
+    if (now && now->ask_) return now->ask_();
+    return Error{"consent.required", "allow Claude Code for this project first; nothing was started"};  // as decideSend says it
 }
 
 std::string proofRunName(ProofRun p) {

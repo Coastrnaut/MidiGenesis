@@ -109,6 +109,7 @@ struct Rig {
 
 class TestClaudeCliUsageReader : public QObject {
     Q_OBJECT
+    const ConsentGiven consentGiven_;  // MG-4672: for the readings on the test's own thread
     struct Lane {
         Result<UsageReading> got = Error{"x", "x"};
         int tries = 0;
@@ -145,6 +146,7 @@ class TestClaudeCliUsageReader : public QObject {
         std::vector<std::thread> threads;
         for (int i = 0; i < n; ++i)
             threads.emplace_back([&, i] {
+                const ConsentGiven yes;
                 for (int t = 0; t < 4; ++t) {  // factory_host: the first try and three retries of cli.usage.reader_failed
                     if (t > 0) std::this_thread::sleep_for(std::chrono::milliseconds(50));
                     lanes[i].got = rigs[i]->route->readUsage();
@@ -393,7 +395,7 @@ private slots:
             QCOMPARE(r.starts().size(), 1);
         }
         r.route->setProgram(r.program("usage_ok.txt"));
-        QVERIFY2(r.route->readUsage().ok(), "with no question, and after a refused reading, the next one starts at once");
+        QVERIFY2(r.route->readUsage().ok(), "with the consent again, and after a refused reading, the next one starts at once");
         QCOMPARE(r.starts().size(), 2);
         QCOMPARE(asked, 2);
     }
@@ -1272,7 +1274,7 @@ private slots:
         }
         std::vector<Result<UsageReading>> got(4, Result<UsageReading>(Error{"x", "x"}));
         std::vector<std::thread> threads;
-        for (int i = 0; i < 4; ++i) threads.emplace_back([&, i] { got[i] = rigs[i]->route->readUsage(); });
+        for (int i = 0; i < 4; ++i) threads.emplace_back([&, i] { const ConsentGiven yes; got[i] = rigs[i]->route->readUsage(); });
         for (auto& t : threads) t.join();
         QFile f(share.filePath("starts.txt"));
         QVERIFY(f.open(QIODevice::ReadOnly));
@@ -1546,7 +1548,7 @@ private slots:
         other.route->setUsageReadTimeoutMs(6000);
         other.route->beginUsageRun();
         Result<UsageReading> ofB = Error{"x", "x"};
-        std::thread reader([&] { ofB = other.route->readUsage(); });
+        std::thread reader([&] { const ConsentGiven yes; ofB = other.route->readUsage(); });
         const auto lanes = runLanes(share, "0", 0, 60);
         reader.join();
         QVERIFY2(countLines(share.filePath("starts.txt")) == 1, startLog(share).constData());

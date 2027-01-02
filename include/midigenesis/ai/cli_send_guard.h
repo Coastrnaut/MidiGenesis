@@ -145,7 +145,7 @@ bool readingFreshBySequence(const UsageReading& r, std::int64_t now, std::int64_
 
 // MG-4672: a usage reading starts Claude Code, so the reader asks for the person's consent itself, right before each start: also after
 // its own waits and between its tries. Who reads the usage for a batch or a song sets the question for the time of the reading; it
-// belongs to the thread, because a reading runs on the thread that asks for it. No question set: nothing is refused here.
+// belongs to the thread, because a reading runs on the thread that asks for it. No question set, or an empty one: refused.
 class UsageConsent {
 public:
     using Ask = std::function<std::optional<Error>()>;  // the refusal, when there is no consent now

@@ -154,6 +154,7 @@ int linesIn(const QString& path) {
 
 class TestOfflineStopsClaudeCode : public QObject {
     Q_OBJECT
+    const ConsentGiven consentGiven_;  // MG-4672: for the readings on the test's own thread
 private:
     // Who makes the network Offline while something runs: this window's Models panel, another window (it stores the mode in the
     // same settings file; this window is not told), or the settings file becoming unreadable.
@@ -440,6 +441,7 @@ private slots:
             std::atomic<bool> done{false};
             Result<ai::UsageReading> r = Error{"x", "x"};
             std::thread reader([&] {
+                const ConsentGiven yes;
                 r = route->readUsage();
                 done = true;
             });
