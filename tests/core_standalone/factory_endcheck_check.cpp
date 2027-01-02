@@ -466,6 +466,27 @@ MG_TEST_MAIN(factory_endcheck_check) {
         check(started != events, "the event log names cell 3");
         writeFile(d / "events.log", started + "2027-01-15T08:00:00Z\tstart\t3\t1\tsending\t\n");
         lost("its start alone");
+        {  // the status table of a song that waits
+            std::string waiting, head;
+            std::istringstream in(status);
+            std::getline(in, head);
+            waiting = head + "\n";
+            while (std::getline(in, line)) {
+                if (line.rfind("3\t", 0) != 0) {
+                    waiting += line + "\n";
+                    continue;
+                }
+                std::istringstream names(head), values(line);
+                std::string row;
+                for (std::string name, value; std::getline(names, name, '\t');) {
+                    value.clear();
+                    std::getline(values, value, '\t');
+                    row += (row.empty() ? "" : "\t") + (name == "state" ? std::string("waiting") : name == "attempts" ? std::string("0") : value);
+                }
+                waiting += row + "\n";
+            }
+            writeFile(d / "status.tsv", waiting);
+        }
         writeFile(d / "events.log", started + "2027-01-15T08:00:00Z\tstart\t3\t1\tsending\t\n2027-01-15T08:00:01Z\tend\t3\t1\tpending\tcli.usage.weekly_stop\n");
         check(endCheck(d)["tally"]["not_run_pilot"].asInt() == 1 && endCheck(d)["pass"].asBool(false), "a start that was taken back is none: " + endCheck(d).dump());
         writeFile(d / "events.log", started);  // never started
