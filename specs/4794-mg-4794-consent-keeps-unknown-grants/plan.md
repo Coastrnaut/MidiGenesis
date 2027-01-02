@@ -22,6 +22,7 @@ Reading keeps what it can't use: whole entries in three lists of `ConsentSnapsho
 - Kept entries are not handed to callers as grants; `load()` gives them only in separate lists. So none can become consent by mistake.
 - Alternative considered: change the text in place instead of writing it anew. Rejected, every writer of the store would change.
 - Data: `unknown` on a grant, an import mark, an answer and the file; `unreadGrants`, `unreadImports` and `unreadAnswers` in `ConsentSnapshot`. No contract with the outside changes.
+- A list of answers in another form (`answersOfAnotherForm` in consent_store.cpp): refused before the song is touched, and once more for every writer of the file right before it is written.
 - The record of withdrawals isn't asked about unreadable entries, because their notes may have another meaning. They are removed in the step that clears the file.
 
 ## Constitution Check

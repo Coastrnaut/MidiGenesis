@@ -54,7 +54,7 @@ A person uses a newer and an older version side by side. They give a consent in 
 
 ### Edge Cases
 
-- The list of answers itself has another form than a list: it is kept by updates of consents. What happens when an answer is stored then is open, see the tasks.
+- The list of answers itself has another form than a list: it is kept by updates of consents. Storing or clearing an answer is refused with the existing message that the file can't be written, and the file keeps its bytes (ruling 659). The person is asked again, because no answer can be read.
 - An unreadable consent of a song whose place has another form: kept, also when the person consents for the same song here, because this version can't tell that it is the same place.
 - An entry that is not a record at all (plain text, a number): kept.
 - The withdrawal was noted but the file was busy: the unreadable entry stays until the next withdrawal; this version never uses it.

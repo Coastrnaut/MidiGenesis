@@ -153,6 +153,10 @@ auto grantKey(const ConsentGrant& g) {
     return std::tie(g.kind, g.provider, g.destination, g.model, g.project, g.anchor, g.scope, g.place);
 }
 
+// MG-4794: the file's list of answers has another form than a list, so this build can neither read it nor add to it.
+bool answersOfAnotherForm(const ConsentSnapshot& s) { return s.unknown.isObject() && s.unknown.contains("rights_answers"); }
+Error answersNotWritten() { return err("ws.consent.store_io", "the consent store cannot be written"); }
+
 std::string serialize(ConsentSnapshot s) {
     std::sort(s.grants.begin(), s.grants.end(), [](const ConsentGrant& a, const ConsentGrant& b) { return grantKey(a) < grantKey(b); });
     std::sort(s.imports.begin(), s.imports.end(), [](const ConsentImportMarker& a, const ConsentImportMarker& b) { return a.item < b.item; });
@@ -497,6 +501,7 @@ Status ConsentStoreFile::rewrite(const std::function<Status(ConsentSnapshot&)>& 
         s.grants = std::move(counting);
     }
     if (auto st = change(s); !st.ok()) return st;
+    if (answersOfAnotherForm(s) && !(s.rightsAnswers.empty() && s.unreadAnswers.empty())) return answersNotWritten();  // never overwritten
     std::vector<ConsentSubject> newYes;
     for (const auto& g : s.grants)
         if (g.after == kAfterAtStoring) newYes.push_back(subjectOf(g));
@@ -772,6 +777,7 @@ Status recordRightsAnswer(ConsentStoreFile& store, WorkspaceService& song, std::
     if (origin.empty()) return err("ws.consent.not_imported", "this song is the person's own material: there is no rights question");
     if (!validActor(actor)) return err("ws.consent.actor", "unknown actor");
     if (auto s = store.loadWithoutWithdrawals(); !s.ok()) return s.error();  // a damaged store is refused before the song is touched
+    else if (answersOfAnotherForm(s.value())) return answersNotWritten();     // MG-4794
     auto anchor = ensureAnchor(song);
     if (!anchor.ok()) return anchor.error();
     const RightsAnswer r{song.info().id.str(), anchor.value(), std::string(origin), yes, kConsentRightsStatement, std::string(actor), formatUtc(at)};
@@ -800,6 +806,7 @@ Status clearRightsAnswer(ConsentStoreFile& store, WorkspaceService& song, std::s
     if (!anchor.ok()) return anchor.error();
     if (!anchor.value()) return okStatus();  // never answered
     return store.update([&](ConsentSnapshot& s) -> Status {
+        if (answersOfAnotherForm(s)) return answersNotWritten();  // MG-4794: an answer may be in it, so it isn't said to be cleared
         std::erase_if(s.rightsAnswers, isAnswerOf(song.info().id.str(), *anchor.value(), std::string(origin)));
         std::erase_if(s.unreadAnswers, [&](const Json& e) { return names(e, {{"project", song.info().id.str()}, {"anchor", *anchor.value()}, {"origin", origin}}); });  // MG-4794
         return okStatus();

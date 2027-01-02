@@ -120,6 +120,19 @@ int run(const fs::path& work) {
         CHECK(!holds(now()["rights_answers"], mine) && holds(now()["rights_answers"], otherSource) && now()["rights_answers"].size() == (clear ? 1u : 2u));
     }
 
+    // The list of answers in another form than a list: an answer, new or cleared, is refused and the file keeps its bytes; an update of
+    // a consent goes on and keeps that form.
+    for (const char* form : {R"({"v":2,"list":[1]})", "\"text\"", "7", "null"}) {
+        const std::string other = R"({"schema":")" + std::string(kConsentStoreSchema) + R"(","grants":[],"imports":[],"rights_answers":)" + form + "}";
+        write(file, other);
+        const auto refused = [&](const Status& s) { return !s.ok() && s.error().code == "ws.consent.store_io" && readAll(file) == other; };
+        CHECK(refused(recordRightsAnswer(store, song, "smf-import", true, "studio", kAt)));
+        CHECK(refused(clearRightsAnswer(store, song, "smf-import")));
+        CHECK(!findRightsAnswer(store, song, "smf-import").value());  // it can't be read, so it is no answer
+        CHECK(store.recordProvider("claude", "https://a", "m1", "studio", kAt).ok());
+        CHECK(now()["rights_answers"].dump() == Json::parse(form).value().dump() && now()["grants"].size() == 1);
+    }
+
     // Without anything unknown the bytes are the same as before this rule.
     const fs::path plain = work / "plain" / "consent-store.json";
     fs::create_directories(plain.parent_path());
