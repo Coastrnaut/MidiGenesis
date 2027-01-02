@@ -5,7 +5,8 @@ cmake_minimum_required(VERSION 3.25)
 # gate's zip-check step runs on the real zip, on a planted package: the synthetic file list of the package install check
 # (tests/repo_check/r6-281/package-files.txt) with the stand-in (mg_package_standin) copied over every planned program.
 #   1. the launch plan, with the GUI included, holds the CLI --version and the studio --smoke-test, both expecting 0;
-#      with --no-gui the studio start is left out;
+#      with --no-gui the studio starts are left out. MG-2329: the studio starts a second time, with --smoke-roll --no-gl,
+#      to draw its piano roll without OpenGL;
 #   2. the clean-PATH launch on a zip of the package exits 0 while Qt variables and CMAKE_PREFIX_PATH are set in the
 #      caller; the stand-in's start log shows each start once with PATH = package bin plus the two system folders;
 #   3. a planted loader error (the studio stand-in exits 0xC0000135, "DLL not found") and a planted CLI --version
@@ -51,7 +52,8 @@ if(NOT _rc EQUAL 0)
     problem("check-package --launch-plan exited ${_rc}")
 endif()
 string(REPLACE "\n" ";" _plan_lines "${_plan}")
-foreach(_want "0\tmidigenesis.exe\t--version" "0\tmidigenesis_studio.exe\t--smoke-test")
+foreach(_want "0\tmidigenesis.exe\t--version" "0\tmidigenesis_studio.exe\t--smoke-test"
+              "0\tmidigenesis_studio.exe\t--smoke-roll\t--no-gl")
     list(FIND _plan_lines "${_want}" _at)
     if(_at LESS 0)
         string(REPLACE "\t" " | " _show "${_want}")
@@ -95,7 +97,8 @@ if(NOT _rc EQUAL 0)
     problem("the package check on the planted zip exited ${_rc}")
 endif()
 foreach(_want "'command': \\['midigenesis.exe', '--version'\\], 'exit_code': 0"
-              "'command': \\['midigenesis_studio.exe', '--smoke-test'\\], 'exit_code': 0")
+              "'command': \\['midigenesis_studio.exe', '--smoke-test'\\], 'exit_code': 0"
+              "'command': \\['midigenesis_studio.exe', '--smoke-roll', '--no-gl'\\], 'exit_code': 0")
     if(NOT _out MATCHES "${_want}")
         problem("the check's launch report lacks ${_want}")
     endif()
@@ -128,7 +131,7 @@ else()
     set(_launch_sep ":")
 endif()
 # The studio's start has a profile of its own (MG-5234), so it is counted only with one.
-foreach(_start "midigenesis\t--version\t" "midigenesis_studio\t--smoke-test --profile ")
+foreach(_start "midigenesis\t--version\t" "midigenesis_studio\t--smoke-test --profile " "midigenesis_studio\t--smoke-roll --no-gl --profile ")
     set(_seen 0)
     foreach(_entry IN LISTS _log)
         string(FIND "${_entry}" "${_start}" _at)

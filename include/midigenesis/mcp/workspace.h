@@ -181,6 +181,13 @@ public:
     // Applies an MGL transaction to a copy of an open project (or of a candidate) and stores the result as a new candidate.
     Result<const Candidate*> createCandidate(const std::string& sessionId, const std::string& projectId,
                                              const mgl::Transaction& tx, const std::string& fromCandidate = {});
+    // MG-3026: the candidate that createCandidate or storeCandidate would keep for the same arguments, with their refusals, but
+    // without an id and not stored. Room for it is not asked for: candidateRoom says whether it could be stored now.
+    Result<Candidate> previewCandidate(const std::string& sessionId, const std::string& projectId, const mgl::Transaction& tx,
+                                       const std::string& fromCandidate = {});
+    Result<Candidate> previewCandidate(const std::string& sessionId, const std::string& projectId, mgl::Project result,
+                                       const std::string& fromCandidate, std::string origin, std::string replay);
+    Status candidateRoom(const std::string& sessionId);
     Status discardCandidate(const std::string& sessionId, const std::string& candidateId);
     // MG-194: removes the newest step of a candidate chain. Refusals (nothing removed): mcp.workspace.unknown_session,
     // mcp.workspace.unknown_candidate, mcp.edit.stale_revision (expectedRevision differs from the candidate's revision),
@@ -229,6 +236,7 @@ public:
 private:
     WorkspaceSessions() = default;
     std::string newId(const char* prefix);
+    const Candidate* keepCandidate(Session& s, Candidate c);  // gives it an id and stores it
     std::vector<std::filesystem::path> roots_;
     WorkspaceLimits limits_;
     bool offersSong_ = false;

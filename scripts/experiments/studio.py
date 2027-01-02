@@ -836,6 +836,11 @@ class api:
         return client.call("album relations", *words, **given(locals()))
 
     @staticmethod
+    def album_reprise(client, *words, base: str = None, from_: str = None, mark: bool = None, note: str = None,
+                      to: str = None, unmark: str = None, **host) -> Result:
+        return client.call("album reprise", *words, **given(locals()))
+
+    @staticmethod
     def album_seam_window(client, *words, album: str = None, onset_window: str = None, track: str = None,
                           **host) -> Result:
         return client.call("album seam-window", *words, **given(locals()))

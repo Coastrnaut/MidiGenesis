@@ -38,6 +38,7 @@ public:
     // `settingsFile`: the window's provider settings (INI file; empty = the user's QSettings).
     AiConnectionWiring(MainWindow* window, QString settingsFile);
     ~AiConnectionWiring() override;
+    bool eventFilter(QObject* watched, QEvent* event) override;  // MG-2559: notes the editor in use
 
     ConnectionStatusIndicator* indicator() const { return indicator_; }
     // MG-587 seam: the Claude connection check (for example the models list with the stored key).
@@ -88,6 +89,10 @@ signals:
 private:
     void runCheck(int providerKind);
     CheckResult localCheck() const;
+    // MG-2559: the piano roll, the arrangement timeline, the track panel or the MGL editor that `w` is or lies in; else null.
+    QWidget* editorOf(QWidget* w) const;
+    void returnToEditing();
+    void tellBackToEditing(const QString& newerMessage);
 
     QPointer<MainWindow> window_;
     QString settingsFile_;
@@ -96,6 +101,10 @@ private:
     std::function<Checker()> claudeCheckerSource_;
     Checker localChecker_;
     int checks_ = 0;
+    // MG-2559: where the keyboard was in the editor in use. An editor that is only passed with Tab counts when no other was used.
+    QPointer<QWidget> usedEditor_, passedEditor_;
+    QPointer<QWidget> returnedTo_;  // the focus went back here from Retry and the check has not ended yet
+    QString checkingMessage_;       // the status line when the check began
     qt::KeyTester keyTester_;
     qt::LocalDetectService::Runner detectRunner_;
     std::function<void()> connectAi_;

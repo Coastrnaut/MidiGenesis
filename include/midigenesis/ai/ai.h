@@ -2,6 +2,7 @@
 // Optional AI planning layer contracts (MG-061, MG-064..MG-067, MG-069, MG-076). Pure C++20, no network:
 // providers are abstract; the loopback HTTP client lives in mg_qtsupport. Mock providers test protocols only and
 // are never reported as real model results.
+#include <array>
 #include <functional>
 #include <map>
 #include <optional>
@@ -365,6 +366,21 @@ gen::ComposeRequest requestFromPlan(const SongPlan& p, std::uint64_t seed);
 // section energy by (complexity - 0.5) x 0.6 within 0..1; creativity <= 0.3 turns on shareLabelMaterial and reuseTheme,
 // creativity >= 0.7 sets the lead's chord_snap to 0 where the request sets it. At 0.5 / 0.5 the request is unchanged.
 void applyWizardDials(gen::ComposeRequest& r, double complexity, double creativity);
+// MG-2989: where the two sliders (0..100) rest and what the song hears of them. Creativity has one stop for each of its
+// three outcomes. Complexity moves in steps of 5 between low and high; beyond the ends no section's energy changes.
+struct WizardDialSteps {
+    static constexpr std::array<int, 3> creativityStops{30, 50, 70};
+    static constexpr std::array<const char*, 3> creativityNames{"Restate", "As planned", "Free lead"};
+    static constexpr int complexityStep = 5;
+    int complexityLow = 0, complexityHigh = 100;
+    bool hasSections = false;  // false: Complexity has nothing to change
+};
+// From the section energies of the request as it is before applyWizardDials.
+WizardDialSteps wizardDialSteps(const gen::ComposeRequest& beforeDials);
+int snapCreativity(int value);  // the stop with the same outcome
+int snapComplexity(int value, const WizardDialSteps& steps);  // the nearest step inside the range
+// What is wrong with a shown state (empty: nothing): a value off its stops or outside the range, or another range shown.
+std::vector<std::string> checkWizardDialState(const WizardDialSteps& steps, int complexity, int creativity, int shownLow, int shownHigh);
 struct PhraseRequest { int track; int section; int startBar; int bars; TrackRole role; std::string instruction; };
 std::vector<PhraseRequest> phraseRequests(const SongPlan& p);
 

@@ -1,8 +1,10 @@
 // MG-2791 (R8-518) backlog.r8_518.ac01: the composition wizard's Complexity and Creativity sliders change the song made
 // offline. At 50 / 50 the request and the song are those of the request built without the sliders (MG-108's route).
 // Complexity 90 gives more notes than 50 and 50 more than 10; Creativity 10 and 90 give other songs, 40 and 60 the same
-// one. Planted: request() without the sliders fails here. Offscreen; no model, no network.
+// one. MG-2989: both sliders rest on their stops and say in words what they change. Planted: request() without the sliders fails here. Offscreen; no model, no network.
 #include "mg_test_main.h"
+#include <QLabel>
+#include <QPlainTextEdit>
 #include <QSlider>
 #include <QSpinBox>
 #include <QComboBox>
@@ -20,6 +22,7 @@ class TestWizardDials : public QObject {
     Q_OBJECT
 private slots:
     void slidersChangeTheSong();
+    void slidersSnapAndShowRange();
 };
 
 namespace {
@@ -84,6 +87,68 @@ void TestWizardDials::slidersChangeTheSong() {
     // the sliders say what they change
     QVERIFY(w.complexitySlider()->accessibleDescription().contains("busy"));
     QVERIFY(w.creativitySlider()->accessibleDescription().contains("restate"));
+}
+
+void TestWizardDials::slidersSnapAndShowRange() {
+    CompositionWizard w;
+    w.show();
+    QSlider *complexity = w.complexitySlider(), *creativity = w.creativitySlider();
+    auto* range = w.findChild<QLabel*>("wizardComplexityRange");
+    auto* stop = w.findChild<QLabel*>("wizardCreativityStop");
+    QVERIFY(range && stop && range->isVisible() && stop->isVisible());
+    QCOMPARE(complexity->value(), 50);
+    QCOMPARE(creativity->value(), 50);
+    QCOMPARE(stop->text(), QString("As planned"));
+    // Creativity: every raw value, then the keys
+    for (int v = 0; v <= 100; ++v) {
+        creativity->setValue(v);
+        QCOMPARE(creativity->value(), v <= 30 ? 30 : v >= 70 ? 70 : 50);
+        QCOMPARE(stop->text(), QString(v <= 30 ? "Restate" : v >= 70 ? "Free lead" : "As planned"));
+        QVERIFY(creativity->accessibleDescription().endsWith(stop->text()));
+    }
+    creativity->setValue(50);
+    QTest::keyClick(creativity, Qt::Key_Right);
+    QCOMPARE(creativity->value(), 70);
+    QTest::keyClick(creativity, Qt::Key_PageDown);
+    QCOMPARE(creativity->value(), 50);
+    QTest::keyClick(creativity, Qt::Key_Left);
+    QCOMPARE(creativity->value(), 30);
+    QTest::keyClick(creativity, Qt::Key_End);
+    QCOMPARE(creativity->value(), 70);
+    // Complexity, for every genre: the shown range is the computed one and the words follow the value
+    bool someAtFull = false;
+    for (int g = 0; g < w.genreBox()->count(); ++g) {
+        complexity->setValue(95);
+        w.genreBox()->setCurrentIndex(g);
+        const auto steps = ai::wizardDialSteps(w.requestBeforeDials());
+        QVERIFY(steps.hasSections);
+        const QString words = QString("Changes the song from %1 to %2").arg(complexity->minimum()).arg(complexity->maximum());
+        QVERIFY2(range->text().startsWith(words), qPrintable(range->text()));
+        QVERIFY(complexity->accessibleDescription().endsWith(range->text()));
+        for (int v = 0; v <= 100; ++v) {
+            complexity->setValue(v);
+            QVERIFY(ai::checkWizardDialState(steps, complexity->value(), creativity->value(), complexity->minimum(), complexity->maximum()).empty());
+            int full = 0;
+            const auto sections = w.request().sections;
+            for (const auto& s : sections) full += s.energy >= 1.0;
+            const QString some = QString("%1 of %2 sections are at full energy").arg(full).arg(sections.size());
+            QCOMPARE(range->text().contains(some), full > 0 && full < int(sections.size()));
+            someAtFull = someAtFull || range->text().contains(some);
+        }
+    }
+    QVERIFY(someAtFull);
+    complexity->setValue(50);
+    QTest::keyClick(complexity, Qt::Key_Right);
+    QCOMPARE(complexity->value(), 55);
+    QTest::keyClick(complexity, Qt::Key_Home);
+    QCOMPARE(complexity->value(), complexity->minimum());
+    // a value from the prompt between two stops is told once
+    w.promptEdit()->setPlainText("experimental techno");
+    w.applyPrompt();
+    QCOMPARE(creativity->value(), 70);
+    QCOMPARE(stop->text(), QString("Free lead (set from the prompt: 85, nearest stop 70)"));
+    creativity->setValue(50);
+    QCOMPARE(stop->text(), QString("As planned"));
 }
 
 MG_QTEST_MAIN(test_wizard_dials, TestWizardDials)

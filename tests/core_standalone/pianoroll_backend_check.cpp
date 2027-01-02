@@ -62,6 +62,12 @@ int decisions() {
             CHECK((d.path == RenderPath::Accelerated) == (want == "accelerated"));
             CHECK(!d.text.empty());
             if (d.path == RenderPath::Software) CHECK(d.text.rfind("Software rendering (", 0) == 0);
+            // MG-2329: with OpenGL turned off for the start, that reason comes before every other one.
+            RenderProbe off = p;
+            off.glTurnedOff = true;
+            const BackendDecision turnedOff = decideBackend(pref, off);
+            CHECK(turnedOff.path == RenderPath::Software && turnedOff.reason == "gl_turned_off");
+            CHECK(turnedOff.text == "Software rendering (OpenGL turned off at start)");
             reasons.push_back(d.reason);
             ++cases;
         }
@@ -80,6 +86,7 @@ int decisions() {
     sw.vendor = "Mesa";
     CHECK(decideBackend(RenderPreference::Auto, sw).reason == "software_renderer");
     CHECK(decideBackend(RenderPreference::On, sw).path == RenderPath::Accelerated);  // explicit opt-in
+    CHECK(fallbackReasonText("gl_turned_off") == "OpenGL was turned off at start");
     // Parsing.
     CHECK(parseRenderPreference("off") == RenderPreference::Off);
     CHECK(parseRenderPreference("AUTO") == RenderPreference::Auto);

@@ -87,6 +87,7 @@ const std::vector<std::vector<std::string>> kLaunch = {
     // that it and its Qt DLLs load (a missing DLL exits 0xC0000135 instead).
     {"midigenesis_visualhost.exe"},
     {"midigenesis_studio.exe", "--smoke-test"},
+    {"midigenesis_studio.exe", "--smoke-roll", "--no-gl"},  // MG-2329: the piano roll draws without OpenGL
 };
 const std::set<std::string> kGui = {"midigenesis_studio.exe"};
 int expectedExit(const std::string& exe) { return exe == "midigenesis_visualhost.exe" ? 2 : 0; }

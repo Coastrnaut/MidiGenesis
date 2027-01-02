@@ -1461,6 +1461,15 @@ near-duplicate passages between the album's songs in three representations, decl
 - Answer fields: `album`, `controls`, `note`, `order`, `outcome`, `report`, `tracks`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
+### studio album reprise
+
+Mark an intended reprise: list, add (--mark --from --to) or remove (--unmark N) the passages that return in a later song on purpose; album duplicates checks each mark against the notes
+
+- Side effect: write
+- Needs: song folder, base revision optional
+- Answer fields: `album`, `marks`, `outcome`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 6 export, 7 refused
+
 ### studio album sequence
 
 best order of the album's measured tracks under its relation plan and an optional order profile, with the permutation baseline (positions among the album's orders, not quality)

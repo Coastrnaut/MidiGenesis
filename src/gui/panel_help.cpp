@@ -5,11 +5,15 @@
 #include <initializer_list>
 
 #include <QAction>
+#include <QApplication>
+#include <QComboBox>
 #include <QDockWidget>
 #include <QEvent>
 #include <QHBoxLayout>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QResizeEvent>
 #include <QScrollBar>
 #include <QTabWidget>
@@ -17,8 +21,8 @@
 #include <QTableWidget>
 #include <QToolButton>
 #include <QVBoxLayout>
-#include <QWhatsThis>
 
+#include "composer_session.h"
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/shell/a11y_rules.h"
@@ -46,6 +50,72 @@ QLabel* makeTextLabel(QWidget* parent) {
     l->setTextInteractionFlags(Qt::TextSelectableByMouse);
     return l;
 }
+
+// Where a panel lives: the catalogue's placement text without its feature ids, else its home type in words.
+QString homeText(const mg::shell::IaItem& item) {
+    static const QRegularExpression ids(QStringLiteral("\\s*\\(MG-\\d+(, MG-\\d+)*\\)"));
+    if (const QString now = q(item.current).remove(ids).trimmed(); !now.isEmpty()) return now;
+    if (item.homeType == "studio") return QObject::tr("a Studio page");
+    if (item.homeType == "contextual") return QObject::tr("shown where it is needed");
+    if (item.homeType == "panels") return QObject::tr("the Panels tab");
+    if (item.homeType == "palette") return QObject::tr("the command palette");
+    if (item.homeType != "settings") return {};
+    for (const auto& s : mg::shell::embeddedIaCatalogue().value().settingsSections)
+        if (s.id == item.homeTarget) return QObject::tr("Settings: %1").arg(q(s.name));
+    return QObject::tr("Settings: %1").arg(q(item.homeTarget));
+}
+
+// MG-2585: the help view, a small popup beside the help button. It takes the keyboard while it is open; Escape closes it
+// and gives the focus back to the widget that had it. A click elsewhere closes it, as for every popup.
+class PanelHelpView : public QFrame {
+public:
+    explicit PanelHelpView(QWidget* parent) : QFrame(parent, Qt::Popup) {
+        setObjectName(QStringLiteral("panelHelpView"));
+        setFrameShape(QFrame::StyledPanel);
+        setFocusPolicy(Qt::StrongFocus);
+        rows_ = new QVBoxLayout(this);
+        rows_->setContentsMargins(8, 6, 8, 6);
+        rows_->setSpacing(4);
+    }
+
+    void open(const QString& name, const QStringList& lines, QPoint at) {
+        static QPointer<PanelHelpView> shown;
+        if (shown && shown != this) shown->close();
+        shown = this;
+        if (!isVisible()) before_ = QApplication::focusWidget();
+        setAccessibleName(name);
+        setAccessibleDescription(lines.join(QLatin1Char('\n')));
+        while (QLayoutItem* old = rows_->takeAt(0)) {
+            delete old->widget();
+            delete old;
+        }
+        for (const QString& line : lines) {
+            auto* l = makeTextLabel(this);
+            l->setObjectName(QStringLiteral("panelHelpLine"));
+            l->setText(line);
+            l->setMinimumWidth(360);
+            rows_->addWidget(l);
+        }
+        adjustSize();
+        move(at);
+        show();
+        setFocus(Qt::PopupFocusReason);
+    }
+
+protected:
+    void keyPressEvent(QKeyEvent* event) override {
+        if (event->key() != Qt::Key_Escape) return QFrame::keyPressEvent(event);
+        event->accept();
+        close();
+        if (!before_) return;
+        before_->activateWindow();  // always: the popup's own activation can still be on its way and would win
+        before_->setFocus(Qt::PopupFocusReason);
+    }
+
+private:
+    QVBoxLayout* rows_;
+    QPointer<QWidget> before_;
+};
 }  // namespace
 
 // ---- PanelHelpHeader ----
@@ -148,10 +218,22 @@ void PanelHelpHeader::syncPrimary() {
 
 void PanelHelpHeader::showHelp() {
     const QString id = tabId_.isEmpty() ? id_ : tabId_;
-    QString text = text_->text();
-    if (!tabId_.isEmpty()) text += QStringLiteral("\n\n") + tabText_->text();
-    QWhatsThis::showText(helpButton_->mapToGlobal(QPoint(0, helpButton_->height())), text, helpButton_);
+    QStringList lines = helpLines(id_);
+    if (!tabId_.isEmpty())
+        for (const QString& line : helpLines(tabId_)) lines << tr("Tab %1").arg(line);
+    if (!helpView_) helpView_ = new PanelHelpView(this);
+    static_cast<PanelHelpView*>(helpView_.data())
+        ->open(tr("Help: %1").arg(name_), lines, helpButton_->mapToGlobal(QPoint(0, helpButton_->height())));
     emit helpRequested(id);
+}
+
+QStringList PanelHelpHeader::helpLines(const QString& catalogueId) {
+    const auto* item = catalogueItem(catalogueId);
+    const auto* group = item ? mg::shell::embeddedIaCatalogue().value().group(item->panelsGroup) : nullptr;
+    const auto said = [](const QString& text) { return text.isEmpty() ? tr("not listed") : text; };
+    return {tr("Panel: %1").arg(item ? said(q(item->name)) : catalogueId), tr("Help: %1").arg(said(item ? q(item->help) : QString())),
+            tr("Home: %1").arg(said(item ? homeText(*item) : QString())), tr("Panels group: %1").arg(said(group ? q(group->name) : QString())),
+            tr("Keys: %1").arg(said(item ? q(item->keys) : QString()))};
 }
 
 // ---- PanelScrollArea ----
@@ -276,11 +358,11 @@ const std::vector<EmptyRule>& emptyRules() {
         {"dock:dockNotifications", K::Never, kStatus},
         {"dock:dockProviders", K::Never, kSetup},
         {"dock:dockRoles", K::NoWorkspace, nullptr},
-        {"dock:dockSectionEdit", K::NoNotes, nullptr},
+        {"dock:dockSectionEdit", K::NoSectionNotes, nullptr},
         {"dock:dockTrackManager", K::NoNotes, nullptr},
         {"tab:dockProviders/setup", K::Never, kSetup},
         {"tab:dockProviders/providerStudio", K::Never, kSetup},
-        {"tab:dockComposer/session", K::Never, kEditor},
+        {"tab:dockComposer/session", K::NoSession, nullptr},
         {"tab:dockComposer/workbench", K::Never, kEditor},
         {"tab:dockComposer/brief", K::Never, kEditor},
         {"tab:dockComposer/ai_song", K::Never, "guided steps that state their own progress and what is missing"},
@@ -365,6 +447,11 @@ public:
             connect(w.document(), &StudioDocument::changed, this, [this] { refresh(); }, Qt::QueuedConnection);
             connect(w.document(), &StudioDocument::projectOpened, this, [this] { refresh(); }, Qt::QueuedConnection);
         }
+        // MG-2585: what the section and session rules read
+        if (QWidget* panel = dock->widget()) section_ = panel->findChild<QComboBox*>(QStringLiteral("sectionEditSection"));
+        if (section_) connect(section_, &QComboBox::currentIndexChanged, this, [this] { refresh(); }, Qt::QueuedConnection);
+        if (w.composerSession()) session_ = w.composerSession()->service();
+        if (session_) connect(session_, &ComposerSessionService::updated, this, [this] { refresh(); }, Qt::QueuedConnection);
         attachTabs();
         refresh();
     }
@@ -397,6 +484,24 @@ public:
                     s.actionId = firstAction(w_, {"actionCompose"});
                     s.actionLabel = QObject::tr("Compose...");
                     break;
+                case EmptyKind::NoSectionNotes: {
+                    const int index = section_ ? section_->currentIndex() : -1;
+                    empty = !w_.document() || !mg::shell::sectionHasContent(w_.document()->comp(), index);
+                    s.reason = QObject::tr("The song has no notes yet.");
+                    if (empty && songHasNotes(w_)) {
+                        const QString label = q(w_.document()->comp().sections[static_cast<std::size_t>(index)].label);
+                        s.reason = label.isEmpty() ? QObject::tr("Section %1 has no notes yet; other sections do.").arg(index + 1)
+                                                   : QObject::tr("Section %1 has no notes yet; other sections do.").arg(label);
+                    }
+                    s.actionId = firstAction(w_, {"actionCompose"});
+                    s.actionLabel = QObject::tr("Compose...");
+                    break;
+                }
+                case EmptyKind::NoSession:
+                    empty = !session_ || !session_->hasSession();
+                    s.reason = QObject::tr(
+                        "No composer session has run in this song yet. Start one from a brief or from the MGL plan with the buttons below.");
+                    break;
                 case EmptyKind::NoLibrarySongs: {
                     auto* table = dock_->findChild<QTableWidget*>();
                     empty = table && table->rowCount() == 0;
@@ -422,6 +527,8 @@ private:
     QDockWidget* dock_;
     PanelHelpHeader* header_;
     QPointer<QTabWidget> tabs_;
+    QPointer<QComboBox> section_;
+    QPointer<ComposerSessionService> session_;
 
     // The first tab widget of the panel whose pages carry a tab key (tabs may be rebuilt, e.g. Roles).
     void attachTabs() {

@@ -56,8 +56,8 @@ set(NOT_A_START
     "tests/gui/test_studio_own_profile.cpp|--smoke-"                                       # inside the test, a stand-in person
     "tests/qt/test_studio_profile.cpp|--smoke-"                                            # the same
     "tests/macos/bundle_smoke.cmake|_bad("                                                 # a message
-    "tests/repo_check/drivers/cap0270-packaged-start-smoke.cmake|--smoke-test"             # programs that stand in for the studio
-    "tools/repo_check/checks/check_package.cpp|{\"midigenesis_studio.exe\", \"--smoke-test\"}"  # the list; the start is in check_package.cmake
+    "tests/repo_check/drivers/cap0270-packaged-start-smoke.cmake|--smoke-"                 # programs that stand in for the studio
+    "tools/repo_check/checks/check_package.cpp|{\"midigenesis_studio.exe\", \"--smoke-"  # the list; the start is in check_package.cmake
     "tools/repo_check/checks/offline_probe.cpp|kPreAcceptanceFlag = ")                    # the option's name; the start is looked for below
 # Starts whose line has no smoke option of its own: "file|text that must be there".
 set(ALSO_NEEDED

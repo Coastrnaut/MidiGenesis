@@ -111,11 +111,13 @@ The Jobs panel's rule is explicitly "never empty" (a status list) and shows no e
 - **SC-002**: For every catalogued panel, the help view shows 5 labelled fields; Escape returns focus in 100% of tested panels (Tracks, Library, Composer with a tab).
 - **SC-003**: The Session tab shows guidance in the no-session case and in 0 of the 3 session cases (running, finished, restored).
 - **SC-004**: The rendered empty Library has 0 rows and shows the reason and action; Jobs with 0 jobs shows no empty state.
-- **SC-005**: Each planted case in FR-008 fails a named test.
+- **SC-005**: Each planted case in FR-008 fails a named test. (Decision 494, 2026-12-31: outside money, keys, consent, privacy
+  and lost work an ordinary test is enough, so the planted cases are not run.)
 
 ## Assumptions
 
 - "Home" is shown as the catalogue's home type and target in words (for example "Studio page: Edit", "Settings: Providers"), from the existing catalogue fields; no catalogue text changes.
+- A section without a label reads "Section 4 has no notes yet; other sections do."; the Home text is shown without the feature ids that the catalogue keeps in it.
 - The empty-section rule applies to the Section inspector only (the one section-scoped panel with an empty rule today); Punch joins (MG-3030) can adopt it later.
 - AC-2 and AC-3 are already implemented (r8_covered); this feature adds the tests that prove them by what is shown.
 - No metric registry rows and nothing the CHART reads.

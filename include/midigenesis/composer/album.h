@@ -14,6 +14,7 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/analysis/reprise_mark.h"
 #include "midigenesis/composer/autonomous_album_plan.h"
 #include "midigenesis/core/daw_layout.h"
 #include "midigenesis/core/json.h"
@@ -57,6 +58,10 @@ struct PaletteEntry {
     int program = 0;   // General MIDI 0..127
     bool operator==(const PaletteEntry&) const = default;
 };
+
+inline constexpr std::size_t kMaxRepriseMarks = 16;       // MG-3338
+inline constexpr std::size_t kMaxRepriseNoteBytes = 200;  // MG-3338
+inline constexpr int kMaxRepriseBar = 2048;              // MG-3338
 
 struct TempoBand {
     int minBpm = 60;
@@ -122,6 +127,9 @@ struct Album {
     // MG-3542: the DAW lane layout of every song (JSON "lane_layout", a full mg.daw_layout document, so a later change of the
     // file it came from does not reach the album). Written only when set: albums without it keep their canonical bytes.
     std::optional<exporter::LaneLayout> laneLayout;
+    // MG-3338: passages that return in a later song on purpose (JSON "reprise_marks", written only when there is one, so
+    // albums without marks keep their canonical bytes). At most kMaxRepriseMarks; a program without them refuses the album.
+    std::vector<analysis::RepriseMark> repriseMarks;
     bool operator==(const Album&) const = default;
 };
 
@@ -129,10 +137,11 @@ struct Album {
 // Errors: ws.album.schema, ws.album.field (unknown or missing field, wrong type, arc_template not an order profile),
 // ws.album.text, ws.album.track, ws.album.bible, ws.album.key, ws.album.size, ws.album.order_profile (MG-695:
 // order_profile not an order profile), ws.album.relations.* (MG-759: the relation plan, see autonomous_album_plan.h),
-// ws.album.lane_layout (MG-3542: the stored layout is not valid).
+// ws.album.lane_layout (MG-3542: the stored layout is not valid), ws.album.reprise.{count,field,duplicate} (MG-3338).
 Status validateAlbum(const Album& a);
 Result<Album> albumFromJson(const Json& j);
 Json albumToJson(const Album& a);
+Json repriseMarkToJson(const analysis::RepriseMark& m);  // MG-3338
 std::string canonicalAlbum(const Album& a);  // albumToJson(a).dump()
 std::string albumHash(const Album& a);       // SHA-256 hex of the canonical bytes
 bool isArcSlot(std::string_view slot);

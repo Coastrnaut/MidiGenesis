@@ -12,6 +12,9 @@ namespace mg::shell {
 
 // True when any track has a note or the song has at least one chord (a chord sketch is not an empty song).
 bool songHasContent(const Composition& song);
+// MG-2585: true when a note or a chord starts inside the bars of section `sectionIndex`. An index without a section asks the
+// whole song (songHasContent).
+bool sectionHasContent(const Composition& song, int sectionIndex);
 
 struct KeyRow {
     std::string span;                     // "Song" or the section label

@@ -41,7 +41,22 @@ bool isRemoteSessionNow() {
 
 bool isRemoteSession() { return isRemoteSessionNow(); }
 
+namespace {
+bool glOff = false;
+int contextAttempts = 0;
+}  // namespace
+
+void setOpenGlTurnedOff(bool off) { glOff = off; }
+bool openGlTurnedOff() { return glOff; }
+int probeContextAttempts() { return contextAttempts; }
+
 RenderProbe probeRendering(bool refresh) {
+    if (glOff) {
+        RenderProbe off;
+        off.remoteSession = isRemoteSession();
+        off.glTurnedOff = true;
+        return off;
+    }
     static bool have = false;
     static RenderProbe cached;
     if (have && !refresh) return cached;
@@ -52,6 +67,7 @@ RenderProbe probeRendering(bool refresh) {
     QOpenGLContext ctx;
     QOffscreenSurface surface;
     surface.create();
+    ++contextAttempts;
     if (ctx.create() && surface.isValid() && ctx.makeCurrent(&surface)) {
         p.contextCreated = true;
         p.glMajor = ctx.format().majorVersion();
