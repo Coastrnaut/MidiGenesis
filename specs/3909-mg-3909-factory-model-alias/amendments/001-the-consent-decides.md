@@ -73,13 +73,13 @@ New field of a cell's record: `model_counted`, true when the answer was compared
 
 ## Tasks (ticked only from a build or test log)
 
-- [ ] A001 FR-015 in src/ai/factory/factory_run.cpp: consent first, then the mark; the consent decides; a boundary from a cell's record
-- [ ] A002 FR-016 in src/ai/factory/factory_run.cpp (through include/midigenesis/core/guard_file.h) and src/cli/factory_batch_cli.cpp
-- [ ] A003 FR-017 in src/ai/factory/factory_run.cpp
-- [ ] A005 A change that stands only in the receipt of a stored answer (MG-1373 amendment 001) waits as well; the next run writes a mark
+- [x] A001 FR-015 in src/ai/factory/factory_run.cpp: consent first, then the mark; the consent decides; a boundary from a cell's record
+- [x] A002 FR-016 in src/ai/factory/factory_run.cpp (through include/midigenesis/core/guard_file.h) and src/cli/factory_batch_cli.cpp
+- [x] A003 FR-017 in src/ai/factory/factory_run.cpp
+- [x] A005 A change that stands only in the receipt of a stored answer (MG-1373 amendment 001) waits as well; the next run writes a mark
   that an earlier consent could not write
-- [ ] A004 Tests in tests/core_standalone/factory_model_alias_check.cpp and tests/cli/factory/test_factory_model_alias.cpp, scenarios 5 to 10
-- [ ] A006 FR-018 and its test (a folder in the file's place; a decision that can't be recorded)
+- [x] A004 Tests in tests/core_standalone/factory_model_alias_check.cpp and tests/cli/factory/test_factory_model_alias.cpp, scenarios 5 to 10
+- [x] A006 FR-018 and its test (a folder in the file's place; a decision that can't be recorded)
 
 Red on main: factory_model_alias_check uses names that main does not have, so main fails to compile it, which proves nothing. The fault on old
 code is shown by `factory_model_alias` (tests/cli/factory/test_factory_model_alias.cpp), which runs the real program: a damaged file loses the

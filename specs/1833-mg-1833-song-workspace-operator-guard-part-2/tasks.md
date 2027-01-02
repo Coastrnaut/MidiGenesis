@@ -60,7 +60,7 @@ US1 first (pass path and read-only proof), then all drift kinds.
 
 ## Phase 6: Convergence
 
-- [ ] T009 Bring evidence.provenance_check into the gate (drop `full` or add a gate-scoped backlog case) per FR-001..FR-006 and SC-001..SC-003 (partial)
+- [x] T009 Bring evidence.provenance_check into the gate (drop `full` or add a gate-scoped backlog case) per FR-001..FR-006 and SC-001..SC-003 (partial)
 
 ## Gate 4c review (2026-12-25)
 
@@ -72,5 +72,5 @@ reason (research, 2026-12-25): one failed call hides the whole report. Phase 7 m
 
 ## Phase 7: The hold of 2026-12-25 (branch fix/mg-1833-partial-report)
 
-- [ ] T010 Test first: a failed call beside another drift, all calls failed, and a legacy log with failed calls, in tests/evidence/provenance/provenance.cmake (FR-007, SC-004)
-- [ ] T011 Name a failed call as mismatch `call_failed` and compare the other calls, in tools/evidence/provenance_check.cpp (FR-007)
+- [x] T010 (decision 494: no saved red-first run) Test first: a failed call beside another drift, all calls failed, and a legacy log with failed calls, in tests/evidence/provenance/provenance.cmake (FR-007, SC-004)
+- [x] T011 Name a failed call as mismatch `call_failed` and compare the other calls, in tools/evidence/provenance_check.cpp (FR-007)
