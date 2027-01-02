@@ -3145,7 +3145,7 @@ written.
 chord plan instead of the fixed context (roman numerals in the key or chord symbols, one per bar, cycled; without
 `--chords` the key's own triads on degrees 1, 6, 3 and 7).
 `preview ID --fit-parent CHART --dialect funk --section N [--lane CODE]` takes the key, the tempo, the metre and the length of section N of a chart, and its chords: the
-section's `CHORDS` lines, or else one triad per bar estimated from the section's other pitched lanes (`--lane` names the
+section's `CHORDS` lines (a chart without a `KEY` line whose notes fit two or more keys equally well, or that has no pitched note, is refused: MG-5143), or else one triad per bar estimated from the section's other pitched lanes (`--lane` names the
 lane the output is for, left out of the estimate). Output starts at the section's first tick, ready for a
 `chart-replace` scope. The pitched output is then fitted: a note on a strong beat (beat 1, beat 3 in 4/4, beat 4 in
 6/x) that is not a tone of its bar's chord moves to the nearest chord tone; any other note outside the key's scale moves

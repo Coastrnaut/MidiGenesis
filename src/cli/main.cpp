@@ -43,6 +43,8 @@
 #include "midigenesis/analysis/lane_ranges.h"
 #include "midigenesis/analysis/song_silence.h"
 #include "midigenesis/theory/low_tuning.h"
+#include "midigenesis/analysis/brief_adherence.h"
+#include "midigenesis/analysis/key_estimate.h"
 #include "midigenesis/analysis/expression_report.h"
 #include "midigenesis/analysis/markov_compare.h"
 #include "midigenesis/analysis/playing_report.h"
@@ -727,7 +729,19 @@ Result<FitSetup> fitSetup(const Args& a, bool preview) {
         f.key = score.key;
         f.keySource = "declared";
     } else {
-        f.key = analysis::estimateKey(score).key;
+        // MG-5143: the first of several equal keys, or C major for no notes at all, is a key that nobody chose.
+        const auto estimate = analysis::estimateKeyWith(score, {});
+        if (!estimate) return R::fail("cli.fit", estimate.error().message);
+        const auto& e = estimate.value();
+        if (!e.defined || !e.key)
+            return R::fail("cli.fit", "the parent chart has no KEY line, and its key " + analysis::keyNotEstimableText(e.reason) + "; add a KEY line to the chart");
+        if (e.tied) {
+            std::string names;
+            for (std::size_t i = 0; i < e.tiedKeys.size(); ++i)
+                names += (i == 0 ? "" : i + 1 == e.tiedKeys.size() ? " and " : ", ") + analysis::adherenceKeyText(e.tiedKeys[i]);
+            return R::fail("cli.fit", "the parent chart has no KEY line, and " + names + " fit its notes equally well; add a KEY line to the chart");
+        }
+        f.key = *e.key;
         f.keySource = "estimated";
     }
     const Tick begin = score.timeMap.barToTick(sec.startBar), end = score.timeMap.barToTick(sec.startBar + sec.bars);
