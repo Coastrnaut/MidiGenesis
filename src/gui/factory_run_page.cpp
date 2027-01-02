@@ -700,10 +700,11 @@ void FactoryRunPage::setRunning(bool on) {
 }
 
 namespace {
-// MG-4563: the cost that the runner wrote for the attempt. Empty while the song has no outcome; "unknown" when none was reported
-// or it doesn't read, never 0; an amount too small for four places never looks like 0 either.
-QString costText(const Json& record) {
-    if (!record.contains("cost_usd_eq")) return {};
+// MG-4563: the cost that the runner wrote for the attempt. Empty while a runner is at the song; "unknown" when none was reported, when
+// it doesn't read, and when the song was sent and no answer came; never 0. An amount too small for four places never looks like 0 either.
+QString costText(const std::optional<Json>& read, const std::string& state) {
+    if (!read || !read->contains("cost_usd_eq")) return state == "sending" ? QString() : FactoryRunPage::tr("unknown");
+    const Json& record = *read;
     const Json& c = record["cost_usd_eq"];
     if (!c.isNumber() || !std::isfinite(c.asDouble()) || c.asDouble() < 0) return FactoryRunPage::tr("unknown");
     const double usd = c.asDouble();
@@ -737,13 +738,14 @@ void FactoryRunPage::refresh() {
         if (!c.repeatsNote.empty()) next += qs((next.isEmpty() ? "" : "  ") + c.repeatsNote);
         QString tokens, cost;
         if (c.attempt > 0) {
-            if (auto rec = loadJson(fac::attemptFolder(run, c.number, c.attempt) / "record.json")) {
+            const auto rec = loadJson(fac::attemptFolder(run, c.number, c.attempt) / "record.json");
+            if (rec) {
                 const Json& u = std::as_const(*rec)["usage"];
                 if (u.isObject() && u["reported"].asBool())  // MG-4563: the cached input counts too (records from before it don't name it)
                     tokens = QString::number(u["input_tokens"].asInt() + u["cache_creation_input_tokens"].asInt() + u["cache_read_input_tokens"].asInt() +
                                              u["output_tokens"].asInt());
-                cost = costText(*rec);
             }
+            cost = costText(rec, c.state);
         }
         setRow(cells_, row,
                {QString::number(c.number), qs(c.title), QString::number(c.attempt), qs(c.state), qs(c.code),
