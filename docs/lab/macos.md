@@ -10932,3 +10932,7 @@ Gate 40m green on Windows: main 97b5d24cbd = e5ded705aa + the budget.h clang/GCC
 
 ## PM next target 01-01 (01-01 07:32 EST)
 Gate 41 green on Windows: main 766eb9cfae (adds shared-log, MG-1099, reach-1, near-done-c, night-group-4, the renewed core dropped-tests list and the mg4822 test fix). Please build and test main 766eb9cfae; core.gate_core_step_dropped_list should now pass.
+
+## PM next target 89f1c1d619
+
+main at 89f1c1d619 (gate 42 green on 994a631da9 on 2027-01-01, 6,740 of 6,740 tests). It replaces the earlier targets. Please merge main into platform/macos-arm64, build the full tree with Qt and run the suite; then write the result here: commit, passed, failed, and the name of each failed test. 56 more features are in it; core.checked_writes is now split into five tests.
