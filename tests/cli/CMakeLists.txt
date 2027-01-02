@@ -1041,6 +1041,10 @@ set_tests_properties(cli.analyze_profile_unknown PROPERTIES FIXTURES_REQUIRED cl
 add_test(NAME cli.analyze_profile_default COMMAND midigenesis analyze "${MG_CLI_OUT}/house.mid")
 set_tests_properties(cli.analyze_profile_default PROPERTIES FIXTURES_REQUIRED cli_house
     PASS_REGULAR_EXPRESSION "\"source\": \"default\".*\"profileNote\": \"no preset recorded")
+# MG-2361: the engines of one method family, for every family of the full list.
+add_test(NAME backlog.r8_088.ac01 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/strategies_by_category.cmake")
+set_tests_properties(backlog.r8_088.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "strategies_by_category: OK" TIMEOUT 300)
 # MG-252: describe/run one strategy by id; select strategies per role when composing (one per role group + negatives).
 add_test(NAME cli.catalog_describe COMMAND midigenesis catalog arp_up)
 set_tests_properties(cli.catalog_describe PROPERTIES PASS_REGULAR_EXPRESSION "category=arpeggio.*fixture_sha256=[0-9a-f]+")
