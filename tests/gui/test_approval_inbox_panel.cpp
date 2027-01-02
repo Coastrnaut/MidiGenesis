@@ -688,6 +688,8 @@ private slots:
         QVERIFY(w.store.read().take()->attemptsForSession(w.sid).take().empty());
     }
 
+    // MG-3013: no row has a blank role cell. A candidate without a role is refused when it is stored, so a patch row names its
+    // role; a milestone has none and says "person" (the words for an empty role: core.role_completion).
     void emptyRoleCell() {
         ws::MemoryWorkspaceStore store;
         ws::IdGenerator ids;
@@ -720,8 +722,11 @@ private slots:
                 QVERIFY(mgtest::moveTask(sessions, sid, k, to, TaskActor::systemActor(), gated).ok());
         QVERIFY(mgtest::moveTask(sessions, sid, "bass@s01", TaskState::Ready, TaskActor::systemActor(), gated).ok());
         QVERIFY(mgtest::moveTask(sessions, sid, "bass@s01", TaskState::Running, TaskActor::systemActor(), gated).ok());
-        const std::string none;  // planted: the candidate's provenance records no role
-        QVERIFY(mgtest::produceCandidateAs(song, sessions, sid, "bass@s01", "main", 43, &none).ok());
+        const std::string none;
+        const auto refused = mgtest::produceCandidateAs(song, sessions, sid, "bass@s01", "main", 43, &none);
+        QVERIFY(!refused.ok());
+        QCOMPARE(refused.error().code, std::string("cand.provenance"));
+        QVERIFY(mgtest::produceCandidate(song, sessions, sid, "bass@s01", "main").ok());
         QVERIFY(mgtest::moveTask(sessions, sid, "bass@s01", TaskState::WaitingApproval, TaskActor::agent("bass_specialist"), gated).ok());
         std::vector<Milestone> ms = {{"Foundation", {"form@song", "harmony@song", "motif@song"}}, {"Rest", {}}};
         for (const auto& t : sessions.load(cid).take().tasks)
@@ -742,8 +747,8 @@ private slots:
             const QString spoken = row->data(3, Qt::AccessibleTextRole).toString();
             if (row->text(1).startsWith("patch")) {
                 patch = true;
-                QCOMPARE(row->text(3), QString("role not recorded"));
-                QVERIFY2(spoken.contains("Role: role not recorded."), qPrintable(spoken));
+                QCOMPARE(row->text(3), QString("bass_specialist"));
+                QVERIFY2(spoken.contains("bass_specialist"), qPrintable(spoken));
             } else if (row->text(1).startsWith("milestone")) {
                 milestone = true;
                 QCOMPARE(row->text(3), QString("person"));
