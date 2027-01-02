@@ -120424,13 +120424,46 @@
       "spec_path": "specs/1376-mg-1376-privacy-provider-spend-ledger-system-measure",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor system; artifact spend ledger; class privacy-provider-consent-spend; drafted by research. Source CAP-0090; source units: R-IDEA-23309. Nearest: -. Start: owner-start",
       "acceptance": "AC-1: measure retrie accepted song cost: retries, discards and fallbacks included per accepted song. Test backlog.cap_0090.ac01_measure_retrie_accepted_song_cost [fail: Counting only the accepted attempt's cost]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "e6849466322618f3ac898f475f125cbd05d02b8f",
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2027-01-02T04:52:12+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/configure.log",
+          "log_sha256": "be5b3a47d485205752e50e40384efb58b6f228936adfc4dbda8612eb4ffd1b09",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^(backlog\\.cap_0090\\.ac01_.*|cli\\.cap_0090_factory_accepted_cost)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/build-release.log",
+          "log_sha256": "073dce10572aa96d2b3d1c45b302541a40e83123458a6d03f3de7dab204d82d3",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^(backlog\\.cap_0090\\.ac01_.*|cli\\.cap_0090_factory_accepted_cost)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/test-product.log",
+          "log_sha256": "f2ae7783a94f82b4d7ba0badbc0997b5707f942d22ec3a79292a16d5bcfd846e",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^(backlog\\.cap_0090\\.ac01_.*|cli\\.cap_0090_factory_accepted_cost)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20270102T033636Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -231678,13 +231711,46 @@
       "spec_path": "specs/4007-mg-4007-originality-mode-on-every-route",
       "scope": "Confirmed in the code: the MCP tool score.screen (src/mcp/tools/inspection_tools.cpp:461-500) has no mode and the bundle (src/export/package.cpp, about 1603) always uses Top line. On the project's own error measurement (src/analysis/originality_error_rates.cpp) Top misses 100 of 160 planted copies, Combined 20 of 160 with 9 instead of 10 false hits in 100. Add the mode to both routes. A call without it gives today's bytes. Near and pending: MG-1808, MG-1552, MG-1553, MG-2156; none adds the mode here",
       "acceptance": "AC-1: score.screen with mode combined finds a copy planted in an inner voice that the call without a mode does not find; unknown modes are refused. Test mcp.screen_mode [planted: the mode accepted and ignored] | AC-2: the bundle takes the mode and writes it in originality_screen.json. Test export.bundle_screen_mode [planted: the mode not passed on] | AC-3: calls without a mode give the same bytes as before on both routes. Both tests against stored output [planted: the default changed]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "e6849466322618f3ac898f475f125cbd05d02b8f",
       "started_utc": null,
-      "updated_utc": "2026-12-26T07:58:19+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2027-01-02T04:53:48+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/configure.log",
+          "log_sha256": "be5b3a47d485205752e50e40384efb58b6f228936adfc4dbda8612eb4ffd1b09",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^(mcp\\.screen_mode|export\\.bundle_screen_mode|backlog\\.mg4007\\.window_export_mode|backlog\\.r8_360\\.ac11_studio_export_screen_file)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/build-release.log",
+          "log_sha256": "073dce10572aa96d2b3d1c45b302541a40e83123458a6d03f3de7dab204d82d3",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^(mcp\\.screen_mode|export\\.bundle_screen_mode|backlog\\.mg4007\\.window_export_mode|backlog\\.r8_360\\.ac11_studio_export_screen_file)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/test-product.log",
+          "log_sha256": "f2ae7783a94f82b4d7ba0badbc0997b5707f942d22ec3a79292a16d5bcfd846e",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^(mcp\\.screen_mode|export\\.bundle_screen_mode|backlog\\.mg4007\\.window_export_mode|backlog\\.r8_360\\.ac11_studio_export_screen_file)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20270102T033636Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -231739,13 +231805,46 @@
       "spec_path": "specs/4009-mg-4009-originality-reference-ppq",
       "scope": "Confirmed in the code: sourcePpq (src/analysis/originality_screen.cpp, about 131) takes 480 for a reference without a score. The MCP references have no field for it and the text does not say so. A reference in 960 ticks is read at half speed, and rhythm comparison may miss a copy without a word. Add an optional ppq to each reference on every route that takes note lists, and report the grid used and whether it was assumed",
       "acceptance": "AC-1: the same melody given in 480, 960 and 96 ticks with its ppq gives the same result. Test mcp.screen_reference_ppq [planted: the field ignored] | AC-2: a reference without ppq gives today's result, and the report says that 480 was assumed for it. Same test [planted: silence] | AC-3: ppq 0, negative or above the limit of the song format is refused with the reference's name. Same test [planted: a division by zero caught late] | AC-4: references with a score keep using its own grid; a differing ppq beside it is refused. Same test [planted: the field wins]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "e6849466322618f3ac898f475f125cbd05d02b8f",
       "started_utc": null,
-      "updated_utc": "2026-12-26T07:58:19+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2027-01-02T04:53:30+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/configure.log",
+          "log_sha256": "be5b3a47d485205752e50e40384efb58b6f228936adfc4dbda8612eb4ffd1b09",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^(mcp\\.screen_reference_ppq(_named|_refused)?|core\\.(screen_ppq_combined|album_screen_ppq)|cli\\.screen_default_report|cli\\.screen_all_voice|core\\.r6_screen)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/build-release.log",
+          "log_sha256": "073dce10572aa96d2b3d1c45b302541a40e83123458a6d03f3de7dab204d82d3",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^(mcp\\.screen_reference_ppq(_named|_refused)?|core\\.(screen_ppq_combined|album_screen_ppq)|cli\\.screen_default_report|cli\\.screen_all_voice|core\\.r6_screen)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/test-product.log",
+          "log_sha256": "f2ae7783a94f82b4d7ba0badbc0997b5707f942d22ec3a79292a16d5bcfd846e",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^(mcp\\.screen_reference_ppq(_named|_refused)?|core\\.(screen_ppq_combined|album_screen_ppq)|cli\\.screen_default_report|cli\\.screen_all_voice|core\\.r6_screen)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20270102T033636Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -264225,13 +264324,46 @@
       "spec_path": "specs/4906-mg-4906-token-queue",
       "scope": "The build token queue doesn't serve waiters in order of arrival (build session's proposal 12-25)",
       "acceptance": "AC-1: waiters get tokens in arrival order, checked by a test",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "e6849466322618f3ac898f475f125cbd05d02b8f",
       "started_utc": null,
-      "updated_utc": "2026-12-26T21:08:28+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2027-01-02T04:54:06+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/configure.log",
+          "log_sha256": "be5b3a47d485205752e50e40384efb58b6f228936adfc4dbda8612eb4ffd1b09",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^governance\\.build_token.*$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/build-release.log",
+          "log_sha256": "073dce10572aa96d2b3d1c45b302541a40e83123458a6d03f3de7dab204d82d3",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^governance\\.build_token.*$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/test-product.log",
+          "log_sha256": "f2ae7783a94f82b4d7ba0badbc0997b5707f942d22ec3a79292a16d5bcfd846e",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^governance\\.build_token.*$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20270102T033636Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -264239,7 +264371,8 @@
         "Judge 2026-12-26: may join gate 8. Lead decision (reversible): CHK010, CHK016 and CHK017 become plain notes \"replaced by\", not ticks.",
         "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed.",
         "Ledger 2026-12-26: its spec folder on main is specs/4906-mg-4906-token-queue; spec_path still names the old slug (mg_ledger has no command that sets it).",
-        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4906-mg-4906-build-token-fifo to specs/4906-mg-4906-token-queue)"
+        "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 9; the folder it named does not exist. (spec_path changed from specs/4906-mg-4906-build-token-fifo to specs/4906-mg-4906-token-queue)",
+        "Its tests are outside the gate's product tier; they passed by name on gate 43's own build at the same commit (closeout/g43-byname.log, sha256 32b72cb7b7ec68e9; ruling 570)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -267093,12 +267226,45 @@
       "scope": "lineage.cpp:180 writes the hash of result.json for each file, not each file's own hash (from MG-4089)",
       "acceptance": "AC-1: each file's record holds its own hash, checked against planted files",
       "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "attempts": 1,
+      "source_revision": "e6849466322618f3ac898f475f125cbd05d02b8f",
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:50:02+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2027-01-02T04:54:23+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/configure.log",
+          "log_sha256": "be5b3a47d485205752e50e40384efb58b6f228936adfc4dbda8612eb4ffd1b09",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^evidence\\.listing_lineage$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/build-release.log",
+          "log_sha256": "073dce10572aa96d2b3d1c45b302541a40e83123458a6d03f3de7dab204d82d3",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^evidence\\.listing_lineage$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/test-product.log",
+          "log_sha256": "f2ae7783a94f82b4d7ba0badbc0997b5707f942d22ec3a79292a16d5bcfd846e",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^evidence\\.listing_lineage$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20270102T033636Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -267241,12 +267407,45 @@
       "scope": "The originality screen says \"clear\" when nothing could be compared",
       "acceptance": "AC-1: with no comparable reference it says not_screened with a reason; with some left out it names them",
       "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "attempts": 1,
+      "source_revision": "e6849466322618f3ac898f475f125cbd05d02b8f",
       "started_utc": null,
-      "updated_utc": "2026-12-26T16:55:32+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2027-01-02T04:53:10+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/configure.log",
+          "log_sha256": "be5b3a47d485205752e50e40384efb58b6f228936adfc4dbda8612eb4ffd1b09",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^(core\\.mg5009\\..*|evidence\\.mg5009\\.e32_only_hit|backlog\\.mg5009\\.window_not_compared|core\\.r6_screen)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/build-release.log",
+          "log_sha256": "073dce10572aa96d2b3d1c45b302541a40e83123458a6d03f3de7dab204d82d3",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^(core\\.mg5009\\..*|evidence\\.mg5009\\.e32_only_hit|backlog\\.mg5009\\.window_not_compared|core\\.r6_screen)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20270102T033636Z/test-product.log",
+          "log_sha256": "f2ae7783a94f82b4d7ba0badbc0997b5707f942d22ec3a79292a16d5bcfd846e",
+          "kind": "native-windows",
+          "run_id": "20270102T033636Z",
+          "tests": "^(core\\.mg5009\\..*|evidence\\.mg5009\\.e32_only_hit|backlog\\.mg5009\\.window_not_compared|core\\.r6_screen)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20270102T033636Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -280373,7 +280572,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2027-01-02T04:50:27+00:00",
+  "updated_utc": "2027-01-02T04:54:23+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -280770,6 +280969,36 @@
       "to": "specs/5360-mg-5360-clean-brief-every-text",
       "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/5360-mg-5360-clean-brief-every-text (found by reader reads-g34d.md)",
       "utc": "2026-12-31T02:36:39+00:00"
+    },
+    {
+      "from": "specs/4441-mg-4441-closing-keeps-every-running-paid-request",
+      "to": "specs/4441-mg-4441-closing-asks-about-running-ai-work",
+      "note": "spec_path names the folder that main holds (lead correction under the owner's standing rule of 2026-12-06)",
+      "utc": "2027-01-02T04:51:37+00:00"
+    },
+    {
+      "from": "specs/4935-mg-4935-r6-fixture-manifest-test",
+      "to": "specs/4935-mg-4935-frozen-fixtures-checked",
+      "note": "spec_path names the folder that main holds (lead correction under the owner's standing rule of 2026-12-06)",
+      "utc": "2027-01-02T04:51:43+00:00"
+    },
+    {
+      "from": "specs/5003-mg-5003-folder-walks-report-unlisted",
+      "to": "specs/5003-mg-5003-evidence-walks-refuse-partial-lists",
+      "note": "spec_path names the folder that main holds (lead correction under the owner's standing rule of 2026-12-06)",
+      "utc": "2027-01-02T04:51:49+00:00"
+    },
+    {
+      "from": "specs/5004-mg-5004-lineage-own-file-hash",
+      "to": "specs/5004-mg-5004-lineage-hash-of-named-file",
+      "note": "spec_path names the folder that main holds (lead correction under the owner's standing rule of 2026-12-06)",
+      "utc": "2027-01-02T04:51:57+00:00"
+    },
+    {
+      "from": "specs/5009-mg-5009-originality-screen-not-clear",
+      "to": "specs/5009-mg-5009-originality-nothing-compared",
+      "note": "spec_path names the folder that main holds (lead correction under the owner's standing rule of 2026-12-06)",
+      "utc": "2027-01-02T04:52:08+00:00"
     }
   ],
   "round8": {
