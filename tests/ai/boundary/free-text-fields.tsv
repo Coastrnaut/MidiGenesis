@@ -946,6 +946,7 @@ tool-result	mcp:generator.melody:out/provenance/tool	data-only	mcp-results	-
 tool-result	mcp:generator.preview:out/active_parameters/*/name	data-only	mcp-results	-
 tool-result	mcp:generator.preview:out/active_parameters/*/note	data-only	mcp-results	-
 tool-result	mcp:generator.preview:out/active_parameters/*/section	data-only	mcp-results	-
+tool-result	mcp:generator.preview:out/active_parameters/*/text	data-only	mcp-results	-
 tool-result	mcp:generator.preview:out/apply_refused_now	data-only	mcp-results	-
 tool-result	mcp:generator.preview:out/base_revision	data-only	mcp-results	-
 tool-result	mcp:generator.preview:out/dropped_notes/*/reason	data-only	mcp-results	-
