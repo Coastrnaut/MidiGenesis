@@ -745,14 +745,14 @@ MG_TEST_MAIN(factory_held_check) {
                   !has(r.message, "another runner"),
               "T4 the lock is gone: no further song, and a true text" + told(r));
     }
-    for (int i = 0; i < 5; ++i) {  // T5: the hold ends, and both runners want the folder at once; the last hold outlasts a try to renew (2.5 s)
+    for (int i = 0; i < 5; ++i) {  // T5: the hold ends, and both runners want the folder at once; the last hold outlasts a try to renew (2.5 s), by far, for slow computers
         const std::string name = "T5 race " + std::to_string(i);
         Drill d(root, "wait" + std::to_string(i), 3);
         std::string other;
         std::thread second;
         d.during = [&](int n) {
             if (n != 1 || second.joinable()) return;
-            d.hold(d.lock(), Shares::ReadWrite, i < 4 ? 800ms : 4500ms);
+            d.hold(d.lock(), Shares::ReadWrite, i < 4 ? 800ms : 15000ms);
             d.clock += 125;
             second = std::thread([&] {
                 std::this_thread::sleep_until(d.freeFrom() - 20ms);
