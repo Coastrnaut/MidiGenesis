@@ -47,7 +47,7 @@ program says which tempo it took.
 ### Edge Cases
 
 - Numbers that aren't a tempo ("1990s", "808", "120 bars", "track 12"): no tempo is read.
-- A tempo above the limit of the composer (250): the limit is used and the notice says so.
+- A tempo above the limit of the composer (200; for example 250 is stated): the limit is used and the notice says so.
 - Two tempos in one prompt: the first is used and the conflict is reported.
 
 ## Requirements *(mandatory)*
