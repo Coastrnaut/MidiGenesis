@@ -29,4 +29,6 @@ tests/gui/test_factory_panel.cpp     runPageCostIsTheRunnersCost
 
 ## How to check
 
+The test was written with the code and not run red before it. `test_factory_panel` and `core.factory_run` passed in `C:/GIT/MidiGenesis-tmp/closeout/build-logs-small-s2/own-1.log`.
+
 `ctest --preset agent-ninja-release -R "^test_factory_panel$"`. Fault patches (not run): `4563-old-field.patch`, `4563-zero-for-unknown.patch` must turn `runPageCostIsTheRunnersCost` red.
