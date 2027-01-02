@@ -165,6 +165,8 @@ new details.
   report writes them.
 - The detail of a not-applicable entry is a description, not a value any metric reads; the plan confirms this for every
   reader (FR-007).
+- I7 and IV7 name the major sevenths here, while MGL reads I7 and IV7 as dominant sevenths; MG-4995 gives them the names
+  Imaj7 and IVmaj7.
 - Synthetic songs built in the tests are enough; no recorded songs or fixtures from outside the repository are used.
 
 ## Out of scope

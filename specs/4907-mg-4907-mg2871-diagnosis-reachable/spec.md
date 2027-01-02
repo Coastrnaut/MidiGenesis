@@ -80,6 +80,8 @@ many notes can be recovered. At the end they read the counts.
    end, a sentence says that it may have been charged, and a line names it: run, role, request and what ended it.
 8. **Given** a factory run whose log of starts is lost, **Then** every planned song without a trace is named as a request without a known end, not as not sent yet.
 9. **Given** an option named twice, **Then** the command refuses it and reads nothing.
+10. **Given** a run whose stored answers hold text and notes, **When** the person runs the command, as text or with `--json`, **Then** no word of an
+    answer or a prompt and no note of it appears; the person reads codes, counts and the names of the runs, songs and roles only (FR-008).
 
 ### User Story 2 - Older records still open (Priority: P1)
 
@@ -135,7 +137,8 @@ line of that answer and in the result file; the result file equals what the comm
 - **FR-006**: New facts MUST be added, never replace or rename one; records without them MUST still open in every reader that opens them today.
 - **FR-007**: The feature MUST NOT send anything, ask a provider, read a key, change or add a booking, or change when a run stops. The
   spend file's lines MUST be the same as before.
-- **FR-008**: The diagnosis MUST hold codes, counts and the role's name only: no reply text, prompt, key or account detail.
+- **FR-008**: The diagnosis MUST hold codes, counts and the names of the run, song, role and request only (FR-001 and FR-003 ask for these names): no
+  reply text, prompt, key or account detail.
 - **FR-009**: The command MUST write no file. A folder that is no run folder MUST be refused with its reason and an error exit; a wrong
   option MUST be refused with the usage. An option given twice is refused before the command reads anything, with the sentence that every command has (MG-1646).
 - **FR-010**: Tests MUST include the planted fault of AC-2: a reply cut off at the output limit reported as delivered is caught, by the

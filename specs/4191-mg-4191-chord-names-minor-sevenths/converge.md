@@ -23,3 +23,15 @@ Entry point: `midigenesis_ws studio theory check --input SONG --rules cad.type -
 ## Gaps
 - FR-008 / SC-004: the three planted-fault patches have no recorded run showing a test fails (T013).
 - SC-003: the before-and-after list of changed outputs (song, tick, new detail) is not written (T014).
+
+## Changed outputs (T014, SC-003), 2027-01-01
+
+Changed outputs, from the committed expectations before (1b9fc760c9) and after (c4f3744e99):
+
+- main-01, realised_notes only: detail IV7 at ticks 37440 and 68160; spans from unknown to vi7 at 27360, 35040, 58080 and
+  65760, to IV7 at 29280, 36960, 60000 and 67680.
+- main-03, main-06 and the other expectation files of the plan's table: no change.
+
+This replaces the runs of T001, T012 and T015. Compared once more on 2027-01-01, field by field, between 1b9fc760c9 and
+main 89f1c1d619: tests/r6/theory/cli/goldens/main-01.check.json has these 2 details and 8 spans as its only differences,
+and no other file of that folder changed.

@@ -37,6 +37,9 @@
 - [ ] T011 [P] `docs/cli/README.md`: the command, with what `unknown` means
 - [ ] T012 [P] The command's new words in closeout/night-new-texts.md; the owner's yes
 - [ ] T013 Build, run the regex of quickstart.md and name the log here (the runs t40 and t42 of 2026-12-31, closeout/reads-night-2.md section 35: green, before T018)
+  Note for the reader (2027-01-01): after T018 and T019 all 17 tests of the regex Passed in gate 42 (MG-1807, run 20270101T234137Z at
+  994a631da9, test-product.log sha256 7aaedf8b70): backlog.mg4907.ac01 and ac02 (no. 6949, 1894), cli.mg4907_replies (4930),
+  backlog.mg2871.ac01 to ac03 (6946 to 6948) and the eleven test_real_validation_* (1738 to 1748).
 - [x] T014 Generated lists in a last commit of their own (cmake/regen_generated.cmake)
 
 ## Dependencies

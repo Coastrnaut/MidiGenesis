@@ -98,6 +98,9 @@ int planted(const std::string& entryFile) {
     steps = offlineJourney();
     steps[0].accessKey = 'F';
     expect(checkJourney(steps, cat.value(), startItems()), "journey.key_clash", "start_compose_offline", "an access key equal to Alt+F");
+    steps = offlineJourney();
+    steps[7].extra[0] = "Alt+F";
+    expect(checkJourney(steps, cat.value(), startItems()), "journey.key_clash", "export_midi", "a further key equal to Alt+F");
     expect(checkJourney(offlineJourney(), cat.value(), startItems(), 10), "journey.too_long", "save", "a bound of 10 actions");
     steps = offlineJourney();
     steps[3].path = "action:actionNoSuchCommand";

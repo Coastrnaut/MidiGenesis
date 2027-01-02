@@ -148,7 +148,8 @@ access key equal to Alt+F) are each rejected with the step and the reason.
   with `journey.no_keyboard_path`, and a path naming a command the catalogue does not have with `journey.unknown_path`.
 - **FR-003**: Every step MUST have a non-empty spoken name (`journey.unnamed`) and a non-empty announcement in words
   (`journey.silent`).
-- **FR-004**: No step's access key may equal a menu-bar access key (`journey.key_clash`).
+- **FR-004**: No step's access key may equal a menu-bar access key (`journey.key_clash`). This covers the step's own letter
+  and every Alt+letter among its further keys, such as Alt+X for Export MIDI.
 - **FR-005**: The whole journey MUST take at most 16 key actions (`journey.too_long`); a key or chord counts one, a
   typed field counts one, Enter and Escape count one each.
 - **FR-006**: The provider studio MUST be reachable by keyboard; the catalogue's way in MUST name a key sequence (the
