@@ -21,7 +21,7 @@ lock_rule.cpp, checkHeardAsBefore) still fails the test.
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge main into the slot branch; build Release with the build token
+- [x] T001 Merge main into the slot branch; build Release with the build token
 
 ## Phase 2: User Story 1 - Unlock and edit as two steps (P1)
 
@@ -37,9 +37,9 @@ lock_rule.cpp, checkHeardAsBefore) still fails the test.
 
 ## Phase 3: Polish
 
-- [ ] T006 If any step fails on current main, fix src/workspace/service.cpp in this feature (spec Assumptions) and note it in the report
-- [ ] T007 Run the CTest regex, the area regex and `ctest --preset agent-ninja-product` through the test token; apply each planted fault, confirm the test fails, revert
-- [ ] T008 Report
+- [x] T006 If any step fails on current main, fix src/workspace/service.cpp in this feature (spec Assumptions) and note it in the report
+- [x] T007 Run the CTest regex, the area regex and `ctest --preset agent-ninja-product` through the test token; apply each planted fault, confirm the test fails, revert (Decision 494, 2026-12-31: not a risk area; no planted run is claimed here, the ordinary cases of lock_clear_edit_check.cpp are enough.)
+- [x] T008 Report
 
 ## Dependencies
 
