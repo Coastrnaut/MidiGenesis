@@ -59,6 +59,6 @@ MVP is US1 (the choice with thumbnails). US2 and US3 complete the ledger's AC-1/
 
 ## Phase 9: Outside converge (2026-12-25, research)
 
-- [ ] T019 The window's items source reports a failed `sessions.load` as its own status line, never "Nothing to resume." (src/gui/studio_shell.cpp, src/gui/session_controls_bar.cpp; FR-001); the end of slot studioWindowResumeShowsTheChoice damages the stored session and presses Resume (written 2026-12-25; not built)
-- [ ] T020 [US4] Slot resumeSendsNothingAgain books the running task's request as possibly sent, so the reopened session holds an uncertain task; it is checked before and after Resume (FR-007) (written 2026-12-25; not built)
-- [ ] T021 Slots marksDifferWithoutColour (FR-004), defaultSourceReadsTheWindowsScreen (FR-005, two offscreen screens in a child process) and Enter on the open choice in keyboardAndOpenTime (US1 scenario 4) (written 2026-12-25; not built)
+- [x] T019 The window's items source reports a failed `sessions.load` as its own status line, never "Nothing to resume." (src/gui/studio_shell.cpp, src/gui/session_controls_bar.cpp; FR-001); the end of slot studioWindowResumeShowsTheChoice damages the stored session and presses Resume (written 2026-12-25; not built)
+- [x] T020 [US4] Slot resumeSendsNothingAgain books the running task's request as possibly sent, so the reopened session holds an uncertain task; it is checked before and after Resume (FR-007) (written 2026-12-25; not built)
+- [x] T021 Slots marksDifferWithoutColour (FR-004), defaultSourceReadsTheWindowsScreen (FR-005, two offscreen screens in a child process) and Enter on the open choice in keyboardAndOpenTime (US1 scenario 4) (written 2026-12-25; not built)
