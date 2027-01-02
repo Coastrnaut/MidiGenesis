@@ -4,16 +4,46 @@
 
 ## Summary
 
-Eight rows in the address table of tests/qt/test_netpolicy.cpp. The rules are in src/qt/netpolicy.cpp (`isNonPublicLiteral`), the consent before the start in src/ai/cli_send_guard.cpp (`consent.required`).
+Eight rows in the address table of the network test. The rest is built: this plan names where each rule stands and which test shows it.
 
 ## Technical Context
 
-Qt test without a network. No product change.
+**Language**: C++20, Qt Test, no window | **Dependencies**: none new
+**Storage**: none
+**Testing**: `test_netpolicy` (the rows), `core.cli_send_guard` (the decision), and two existing tests with a stand-in for Claude Code
+**Platform**: the same on Windows, Linux and macOS | **Project type**: test only
+**Constraints**: no network, no real Claude Code, no consent file of the person
+**Scale**: 5 lines in one file, 8 rows
+
+## Research and design (kept here, the feature is small)
+
+Where a call is refused without a consent:
+
+| Rule | Place | Test |
+|---|---|---|
+| FR-001, the decision | src/ai/cli_send_guard.cpp, `decideSend`, first two refusals | core.cli_send_guard |
+| FR-001, the send: asked at Send and again right before the start | src/qt/cli_studio_route.cpp, `send`, and src/qt/claude_cli_provider.cpp, `send` | test_claude_cli_studio_route, consentPerProjectVersionAndModel |
+| FR-002, the batch | src/ai/factory/factory_run.cpp, `runFactory`, before the first usage reading | see the tasks |
+| FR-003, the usage reading of the window | src/gui/cli_send_preview.cpp, `showEvent` and `pressSend` | test_cli_send_preview, nothingIsReadBeforeTheConsent |
+| FR-004 | src/qt/netpolicy.cpp, `isNonPublicLiteral` | test_netpolicy, the 8 new rows |
+
+- 172.16/12 is refused by two conditions that say the same (Qt's own question and the program's range). A planted fault has to take away both, otherwise nothing turns red.
+- The send of a batch tells the lower part "there is a consent", because the batch checked its approval before (src/qt/factory_cli_route.cpp). So FR-002 rests on `runFactory` alone.
+- Rejected: a consent check inside the usage reading. It would change program code (FR-005).
+- No data model and no contract with the outside.
 
 ## Constitution Check
 
-Offline by default and consent before the first call: unchanged, now with more rows. Pass, also after the design.
+Offline by default and consent before the first call: unchanged, now with more rows. No Qt in the core. No attribution lines. Pass, also after the design.
+
+## Project Structure
+
+```text
+tests/qt/test_netpolicy.cpp    endpointTable_data, the lines marked MG-4672
+```
 
 ## How to check
 
-`ctest --preset agent-ninja-release -R "^test_netpolicy$|cli_send_guard|consent_asked_once"`. Fault patches (not run): `4672-no-172.patch` (the private-use question and the 172.16/12 term together), `4672-no-multicast.patch` must turn the new rows red, `4672-no-consent.patch` the consent test.
+The rows were written for rules that existed, so they were green from the start; they were never seen red. `test_netpolicy` and `core.cli_send_guard` passed in `C:/GIT/MidiGenesis-tmp/closeout/build-logs-small-s2/own-1.log`. `test_claude_cli_studio_route` and `test_cli_send_preview` were not in that run.
+
+`ctest --preset agent-ninja-release -R "^test_netpolicy$|^core.cli_send_guard$|^test_claude_cli_studio_route$|^test_cli_send_preview$"`. Fault patches (not run): `4672-no-172.patch` and `4672-no-multicast.patch` must turn new rows red, `4672-no-consent.patch` must turn `core.cli_send_guard` red.

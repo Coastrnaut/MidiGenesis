@@ -32,3 +32,4 @@
 ## Notes
 
 - The builder leaves every box open; an independent reader ticks them (TICK-RULE).
+- Self-check at the specify step (builder, 2027-01-01): one weak point, the addresses of FR-004 are technical, but they are the requirement itself. Not a tick.
