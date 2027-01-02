@@ -142,6 +142,10 @@ PanelHelpHeader* showPanel(MainWindow& w, const char* dock, const QString& tab =
     return panelHelpHeader(d);
 }
 
+QString named(const QWidget* w) {
+    return w ? QStringLiteral("%1 \"%2\"").arg(QLatin1String(w->metaObject()->className()), w->objectName()) : QStringLiteral("none");
+}
+
 int openViews() {
     int n = 0;
     for (QWidget* t : QApplication::topLevelWidgets()) n += t->objectName() == QLatin1String("panelHelpView") && t->isVisible();
@@ -407,7 +411,13 @@ void TestPanelHelp::helpViewFieldsAndEscape() {
         QCOMPARE(shownLines(p), want);
         QTest::keyClick(p->helpView(), Qt::Key_Escape);
         QCOMPARE(openViews(), 0);
-        QTRY_COMPARE(QApplication::focusWidget(), p->helpButton());
+        QTRY_VERIFY2(QApplication::focusWidget() == p->helpButton(),
+                     qPrintable(QStringLiteral("%1: focus %2, active window %3, button visible %4, in window %5 (active %6), its focus %7")
+                                    .arg(QLatin1String(dock), named(QApplication::focusWidget()), named(QApplication::activeWindow()))
+                                    .arg(p->helpButton()->isVisible())
+                                    .arg(named(p->helpButton()->window()))
+                                    .arg(p->helpButton()->isActiveWindow())
+                                    .arg(named(p->helpButton()->window()->focusWidget()))));
     }
     // every panel of the window: five labelled lines, one view at a time
     int panels = 0;

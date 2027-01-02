@@ -107,7 +107,9 @@ protected:
         if (event->key() != Qt::Key_Escape) return QFrame::keyPressEvent(event);
         event->accept();
         close();
-        if (before_) before_->setFocus(Qt::PopupFocusReason);
+        if (!before_) return;
+        before_->activateWindow();  // always: the popup's own activation can still be on its way and would win
+        before_->setFocus(Qt::PopupFocusReason);
     }
 
 private:
