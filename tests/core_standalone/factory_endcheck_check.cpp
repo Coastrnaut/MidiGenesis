@@ -14,6 +14,7 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -442,7 +443,34 @@ MG_TEST_MAIN(factory_endcheck_check) {
         const fs::path d = copyOf(clean);
         editJson(d / "run.json", [](JsonObject& r) { r["pilot"] = Json(2); });
         fs::remove_all(attemptFolder(d, 3, 1).parent_path());
+        const std::string events = readFile(d / "events.log");
+        // MG-5243: the folder and the status row of a song that the event log names as started are gone: lost, and maybe paid
+        const auto lost = [&](const std::string& what) {
+            const Json r = endCheck(d);
+            check(!r["pass"].asBool(true) && hasFailure(r, "attempts", "attempts.lost_maybe_paid", 3) && r["tally"]["not_run_pilot"].asInt() == 0 &&
+                      r["tally"]["uncertain"].asInt() == 1,
+                  "a started song that is gone fails the check of an unreleased pilot, " + what + ": " + r.dump());
+        };
+        lost("with its status row");
+        const std::string status = readFile(d / "status.tsv");
+        std::string without, started, line;
+        for (std::istringstream in(status); std::getline(in, line);)
+            if (line.rfind("3\t", 0) != 0) without += line + "\n";
+        check(without != status, "the status row of cell 3 was there");
+        writeFile(d / "status.tsv", without);
+        lost("without its status row");
+        fs::remove(d / "status.tsv");
+        lost("without status.tsv");
+        for (std::istringstream in(events); std::getline(in, line);)
+            if (line.find("\t3\t") == std::string::npos) started += line + "\n";
+        check(started != events, "the event log names cell 3");
+        writeFile(d / "events.log", started + "2027-01-15T08:00:00Z\tstart\t3\t1\tsending\t\n");
+        lost("its start alone");
+        writeFile(d / "events.log", started + "2027-01-15T08:00:00Z\tstart\t3\t1\tsending\t\n2027-01-15T08:00:01Z\tend\t3\t1\tpending\tcli.usage.weekly_stop\n");
+        check(endCheck(d)["tally"]["not_run_pilot"].asInt() == 1 && endCheck(d)["pass"].asBool(false), "a start that was taken back is none: " + endCheck(d).dump());
+        writeFile(d / "events.log", started);  // never started
         const Json rep = endCheck(d);
+        check(rep["pass"].asBool(false), "a song behind the pilot that never started passes: " + rep.dump());
         check(rep["tally"]["not_run_pilot"].asInt() == 1 && rep["tally"]["not_run"].asInt() == 0 && !hasFailure(rep, "attempts", "attempts.missing", 3),
               "an unreleased pilot: not_run_pilot: " + rep.dump());
         writeFile(d / "release.json", "{}\n");
