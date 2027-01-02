@@ -3,10 +3,25 @@
 #include "midigenesis/ai/cli_send_guard.h"
 
 #include <algorithm>
+#include <utility>
 
 #include "midigenesis/ai/claude_cli.h"
 
 namespace mg::ai {
+
+namespace {
+const UsageConsent*& usageConsentNow() {
+    thread_local const UsageConsent* now = nullptr;
+    return now;
+}
+}  // namespace
+
+UsageConsent::UsageConsent(Ask ask) : ask_(std::move(ask)), before_(usageConsentNow()) { usageConsentNow() = this; }
+UsageConsent::~UsageConsent() { usageConsentNow() = before_; }
+std::optional<Error> UsageConsent::refusal() {
+    const UsageConsent* now = usageConsentNow();
+    return now && now->ask_ ? now->ask_() : std::nullopt;
+}
 
 std::string proofRunName(ProofRun p) {
     switch (p) {

@@ -2050,6 +2050,20 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             return Stop{"paused", "factory.config_dir_changed", other, "config_dir_changed", ""};  // MG-3911: approved anew for another login
         return std::nullopt;
     };
+    // MG-4672: the only place where this run asks for a usage reading. Reading the usage starts Claude Code, so the approval is asked for
+    // right before it, and the reader asks the same question again before each start of its own (UsageConsent). `gone`: why there is no
+    // reading; the caller ends the run for it.
+    auto askUsage = [&](const std::function<std::optional<UsageReading>()>& read, std::optional<Stop>& gone) -> std::optional<UsageReading> {
+        const UsageConsent consent([&]() -> std::optional<Error> {
+            if (!gone) gone = consentGone();
+            return gone ? std::optional<Error>(Error{gone->code, gone->message}) : std::nullopt;
+        });
+        if (UsageConsent::refusal()) return std::nullopt;
+        std::optional<UsageReading> r;
+        try { r = read(); } catch (...) { r.reset(); }
+        if (gone) r.reset();
+        return r;
+    };
     auto takenAway = [&]() -> std::optional<Stop> {  // MG-5386: another plan took this run's songs over since it started, or the old folder doesn't name this one any more
         const std::string ending = "; no further song was started, and the songs so far are saved";
         Status s = checkTakenOver(run, workSongs, ending);
@@ -2215,14 +2229,16 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     // the latest start and the number of starts without this song.
     auto readUsage = [&](int cell, int others, std::optional<std::int64_t> before, std::int64_t seq, Booked* booked = nullptr) -> int {
         std::optional<UsageReading> reading;
+        std::optional<Stop> gone;  // MG-4672
         if (opt.usage) {
-            try { reading = opt.usage(); } catch (...) { reading.reset(); }
+            reading = askUsage(opt.usage, gone);
             if (reading) reading->sendsSeen = seq;  // taken now, under the start lock: after every started send
         } else {
             reading = typedInReading(run);
         }
         if (!reading && routeHolds()) return kStop;  // MG-4227: Offline came while the usage was read
         if (asked && asked->stop && stops(toldToStop())) return kStop;  // MG-4848: it may have cut the reading short
+        if (stops(gone)) return kStop;
         auto u = checkUsage(reading, arm, now(), before, seq);
         // MG-3929 amendment 001, MG-4462 FR-003, FR-007: typed figures and the usage report alike never get past the stored
         // hold. A hold refuses this song before the program check: it gets an attempt with state refused and the hold's code,
@@ -2270,11 +2286,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             bool fullHad = !opt.usageFull && !u.reading.shared && u.reading.source != kUsageStreamSource;
             std::optional<UsageReading> full;
             if (opt.usageFull) {
-                try { full = opt.usageFull(std::max(lastEnded, sentBefore + 1)); } catch (...) { full.reset(); }
+                full = askUsage([&] { return opt.usageFull(std::max(lastEnded, sentBefore + 1)); }, gone);
                 if (full) full->sendsSeen = seq;
             }
             if (!full && routeHolds()) return kStop;
             if (asked && asked->stop && stops(toldToStop())) return kStop;  // MG-4848
+            if (stops(gone)) return kStop;  // MG-4672
             if (full) {
                 reading = full;
                 u = checkUsage(reading, arm, now(), before, seq);
@@ -3016,6 +3033,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             stopUnsavedNow();  // MG-4562 FR-007: every file of the reply is stored by now; before the after-send reading
             bool settled = true;
             std::optional<UsageReading> after;
+            std::optional<Stop> gone;  // MG-4672: the approval ended while the song was made; the song keeps its record
             // MG-3675 FR-004: settle the budget receipt with an after-send reading. MG-4462: a song held by the stored usage hold
             // started nothing, so no reading follows it.
             if (rt.usesSubscriptionGuard() && !usageHoldCode(resp.failure.code) && resp.failure.code != kRunStoppingCode) {
@@ -3032,8 +3050,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 // MG-4573 (ruling 356): a reply reading without a five-hour figure (and not a refusal) is no after reading for the
                 // estimate: one full usage report follows the song (weekly: the larger figure; the reply's refusal flags kept)
                 if (after && !after->fiveHourReported && !after->fiveHourRejected && !after->weeklyRejected && opt.usageFull) {
-                    std::optional<UsageReading> full;
-                    try { full = opt.usageFull(ended); } catch (...) { full.reset(); }
+                    std::optional<UsageReading> full = askUsage([&] { return opt.usageFull(ended); }, gone);
                     if (full && validateUsageReading(*full).ok() && full->fiveHourReported) {
                         if (after->weeklyReported && (!full->weeklyReported || after->weeklyPercent > full->weeklyPercent)) {
                             full->weeklyPercent = after->weeklyPercent;
@@ -3043,9 +3060,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     }
                 }
                 if (!after && opt.usageFull) {  // ruling 356: no shared reading from before this song's end
-                    try { after = opt.usageFull(ended); } catch (...) { after.reset(); }
+                    after = askUsage([&] { return opt.usageFull(ended); }, gone);
                 } else if (!after && opt.usage) {  // the typed-in reading never settles: it is not valid after a send
-                    try { after = opt.usage(); } catch (...) { after.reset(); }
+                    after = askUsage(opt.usage, gone);
                 }
                 settled = after && validateUsageReading(*after).ok();
                 Json b = rec["budget"];
@@ -3236,6 +3253,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 appendEvent(run, now(), "unsettled", cell->number, attempt, "paused", "factory.usage_unsettled");
                 if (halt.empty() && opt.control && opt.control->stop) {
                     (void)stops(toldToStop());  // MG-4848: Stop ends the run; the next start reads the usage anew
+                } else if (gone && (halt.empty() || shouldWait())) {  // MG-4672: no reading and no wait without the approval
+                    waitCause.clear();
+                    (void)stops(gone);
+                    gateMessage = haltMessage;  // MG-4810: names the songs that were sent
                 } else if (halt.empty() && next < work.size() && routeHolds()) {  // MG-4227: Offline, so no reading could be taken
                 } else if (canWait && next < work.size() && !(after && after->neverAskAgain)) {  // MG-3910: the run waits until the figures are back
                     if (halt.empty()) figuresMissing(after);
@@ -3337,8 +3358,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             waited = 0;
             const bool quiet = !opt.quietDir.empty() && (present(opt.quietDir / "QUIET") || present(opt.quietDir / "gate.lock"));
             if (!quiet && now() >= nextPoll) {
-                std::optional<UsageReading> r;
-                try { r = opt.usage(); } catch (...) { r.reset(); }
+                std::optional<Stop> gone;  // MG-4672: taken back or run out during the wait: no reading, and the wait ends
+                const std::optional<UsageReading> r = askUsage(opt.usage, gone);
+                if (gone) {
+                    if (!gone->event.empty()) appendEvent(run, now(), gone->event, 0, 0, gone->state, gone->detail);
+                    return end(gone->state.c_str(), gone->code, gone->message);
+                }
                 ++polls;
                 if (r && r->usingOverage) {  // MG-3929 FR-014: further sends could cost money; no figure overrules it
                     appendEvent(run, now(), "reset_poll", 0, 0, "paused", "extra_usage");

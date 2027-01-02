@@ -5,6 +5,7 @@
 // reads nothing and never infers a usage reading. The studio calls it at Send and again immediately before the program
 // is launched; only `allow` both times starts the program.
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -141,6 +142,23 @@ GuardDecision decideSend(const SendFacts& f);
 bool readingFresh(const UsageReading& r, std::int64_t now, std::optional<std::int64_t> lastSendStartedAt);
 // MG-3675 FR-010: valid, not older than 600 s, and no send started since it was taken (sendsSeen == sendsStarted).
 bool readingFreshBySequence(const UsageReading& r, std::int64_t now, std::int64_t sendsStarted);
+
+// MG-4672: a usage reading starts Claude Code, so the reader asks for the person's consent itself, right before each start: also after
+// its own waits and between its tries. Who reads the usage for a batch or a song sets the question for the time of the reading; it
+// belongs to the thread, because a reading runs on the thread that asks for it. No question set: nothing is refused here.
+class UsageConsent {
+public:
+    using Ask = std::function<std::optional<Error>()>;  // the refusal, when there is no consent now
+    explicit UsageConsent(Ask ask);
+    ~UsageConsent();
+    UsageConsent(const UsageConsent&) = delete;
+    UsageConsent& operator=(const UsageConsent&) = delete;
+    static std::optional<Error> refusal();  // asks the question of this thread
+
+private:
+    Ask ask_;
+    const UsageConsent* before_;
+};
 
 // Calls left for the preview: under the personal cap (nullopt: no cap) and under the proof share (nullopt: no proof run).
 struct CallsLeft {

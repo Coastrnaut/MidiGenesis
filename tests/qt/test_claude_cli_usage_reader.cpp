@@ -372,6 +372,32 @@ private slots:
         QCOMPARE(r.starts().size(), 1);
     }
 
+    // MG-4672: who reads the usage for a batch sets the question; without the approval Claude Code isn't started, and a reading that
+    // never started is no failed one. The question is asked again for each reading, also the next try after a failed one.
+    void noConsentStartsNothing() {
+        Rig r;
+        r.open("usage_ok.txt", "3");
+        int asked = 0;
+        {
+            const UsageConsent consent([&]() -> std::optional<Error> {
+                if (++asked == 1) return std::nullopt;
+                return Error{"consent.stale", "planted"};
+            });
+            const auto first = r.route->readUsage();
+            QVERIFY(!first.ok() && first.error().code == "cli.usage.reader_failed");
+            QCOMPARE(r.starts().size(), 1);
+            r.t += 3600;
+            const auto second = r.route->readUsage();
+            QVERIFY(!second.ok());
+            QCOMPARE(QString::fromStdString(second.error().code), QString("consent.stale"));
+            QCOMPARE(r.starts().size(), 1);
+        }
+        r.route->setProgram(r.program("usage_ok.txt"));
+        QVERIFY2(r.route->readUsage().ok(), "with no question, and after a refused reading, the next one starts at once");
+        QCOMPARE(r.starts().size(), 2);
+        QCOMPARE(asked, 2);
+    }
+
     // MG-4108 US1/SC-001: lanes arrive all the time and every read fails: 8 starts, then none for 30 minutes, then one;
     // its failure begins the next 30 minutes at once; a good read sets the count to zero.
     void folderLimitEightThenThirtyMinutes() {

@@ -17,8 +17,8 @@
 - Q: May Claude Code go online while no network mode is chosen? → A: Yes, after its own consent. MG-4110 AC-3 and the owner's rule of 2026-12-13 decided it. An unchosen mode doesn't stop it; the missing consent does.
 - Q: What counts as a call? → A: A start of Claude Code that carries the song's text or a prompt, and the reading of the usage, which goes online too. Asking the program for its version or its options is none.
 - Q: What is the consent of a batch? → A: The approval of its exact plan, once (owner decision 201).
-- Q: Must the usage reading have a consent check of its own, below the window and the batch? → A: Not for this feature, which changes no program code. The window and the start of a batch ask for the consent first. One place does not ask again: a batch that waits for the usage to reset. That is a gap against FR-001, see the tasks.
-- Q: Is anything in the program changed? → A: No.
+- Q: Must the usage reading have a consent check of its own, below the window and the batch? → A: Yes (ruling 660). The window and the start of a batch ask first, but a reading can begin much later: after a wait for the reset, after a song, after a failed try. So the consent is asked for again where the reading is made, right before Claude Code starts.
+- Q: Is anything in the program changed? → A: Only the usage reading (FR-005). The rows of User Story 2 change nothing.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -58,8 +58,9 @@ A person enters an address as an online service that belongs to their own networ
 - The person chose Offline or Local only: Claude Code is refused before the consent is even asked (MG-4104, MG-4279). Unchanged.
 - The consent is taken back between pressing Send and the start: the last look before the start refuses.
 - The program is asked for its version and its options before the consent. These questions hold no prompt and nothing of the song. They are not calls, see the clarifications.
-- The usage reading itself has no consent check of its own; the window and the start of a batch ask for the consent before they read.
-- A batch waits for the usage to reset, and the person takes the approval back meanwhile: no further usage reading may start. Today the readings go on until the limit is free; no song is sent. Open, see the tasks.
+- A usage reading waits for another one on the same computer, or is tried again after a failure, and the consent is taken back meanwhile: Claude Code isn't started for it. Such a reading is no failed one.
+- A batch waits for the usage to reset, and the person takes the approval back meanwhile: at the next time for a reading none is started, and the run ends paused with the reason. The same goes for an approval that ran out.
+- The approval ends while a song is being made: the song is paid and keeps its record, the reading after it isn't started, and the run ends paused. After a new approval the run goes on with the songs that weren't sent.
 - The other private ranges have had their rows since MG-139 and MG-4072.
 
 ## Requirements *(mandatory)*
@@ -70,7 +71,7 @@ A person enters an address as an online service that belongs to their own networ
 - **FR-002**: A batch through Claude Code MUST NOT send a song before its plan was approved (built before this feature).
 - **FR-003**: The send window MUST NOT read the usage before the consent (built before this feature, MG-4439).
 - **FR-004**: 172.16.0.0, 172.31.255.255, 224.0.0.1, 239.255.255.255 and ff02::1 MUST be refused as private or special addresses, and 172.15.255.255, 172.32.0.0 and 223.255.255.255 as not allowed by the person. Each MUST have its own test row.
-- **FR-005**: No program code and no text for the person changes.
+- **FR-005**: Before every start of Claude Code for a usage reading the consent MUST be asked for again, at the place where the reading is made. Without it nothing is started, a batch ends paused with an existing message, nothing that was sent is sent again, and a paid song keeps its record. No new text for the person.
 
 ### Key Entities
 
@@ -88,4 +89,4 @@ A person enters an address as an online service that belongs to their own networ
 ## Assumptions
 
 - MG-4110 and the owner's rule of 2026-12-13 (opt-in, announced, consent before the first call) decide the question of the input.
-- Test-only change.
+- User Story 2 is a test-only change. FR-005 changes the program.

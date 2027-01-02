@@ -4,16 +4,16 @@
 
 ## Summary
 
-Eight rows in the address table of the network test. The rest is built: this plan names where each rule stands and which test shows it.
+Eight rows in the address table of the network test, and a consent check inside the usage reading (ruling 660). The rest is built: this plan names where each rule stands and which test shows it.
 
 ## Technical Context
 
 **Language**: C++20, Qt Test, no window | **Dependencies**: none new
 **Storage**: none
 **Testing**: `test_netpolicy` (the rows), `core.cli_send_guard` (the decision), and two existing tests with a stand-in for Claude Code
-**Platform**: the same on Windows, Linux and macOS | **Project type**: test only
+**Platform**: the same on Windows, Linux and macOS | **Project type**: tests and a small change of the usage reading
 **Constraints**: no network, no real Claude Code, no consent file of the person
-**Scale**: 5 lines in one file, 8 rows
+**Scale**: 8 rows; one small class and its four uses
 
 ## Research and design (kept here, the feature is small)
 
@@ -25,11 +25,14 @@ Where a call is refused without a consent:
 | FR-001, the send: asked at Send and again right before the start | src/qt/cli_studio_route.cpp, `send`, and src/qt/claude_cli_provider.cpp, `send` | test_claude_cli_studio_route, consentPerProjectVersionAndModel |
 | FR-002, the batch | src/ai/factory/factory_run.cpp, `runFactory`, before the first usage reading | see the tasks |
 | FR-003, the usage reading of the window | src/gui/cli_send_preview.cpp, `showEvent` and `pressSend` | test_cli_send_preview, nothingIsReadBeforeTheConsent |
+| FR-005, a batch | src/ai/factory/factory_run.cpp, `askUsage`, the only place there that asks for a reading | core.factory_reset_wait, `approvals` |
+| FR-005, the start itself | src/qt/cli_studio_route.cpp, `readUsage`, the last look before the start, asks `UsageConsent` | test_claude_cli_usage_reader, noConsentStartsNothing |
+| FR-005, the window | src/gui/cli_send_preview.cpp, `readUsage` | test_cli_send_preview, aConsentTakenBackBeforeTheReadingStartsNothing |
 | FR-004 | src/qt/netpolicy.cpp, `isNonPublicLiteral` | test_netpolicy, the 8 new rows |
 
 - 172.16/12 is refused by two conditions that say the same (Qt's own question and the program's range). A planted fault has to take away both, otherwise nothing turns red.
 - The send of a batch tells the lower part "there is a consent", because the batch checked its approval before (src/qt/factory_cli_route.cpp). So FR-002 rests on `runFactory` alone.
-- Rejected: a consent check inside the usage reading. It would change program code (FR-005).
+- `UsageConsent` (include/midigenesis/ai/cli_send_guard.h) holds the question of the thread that reads. The reader asks it itself, so its own waits and tries are covered too and no signature changes. Rejected: a check in each caller, which the next caller can forget.
 - No data model and no contract with the outside.
 
 ## Constitution Check
