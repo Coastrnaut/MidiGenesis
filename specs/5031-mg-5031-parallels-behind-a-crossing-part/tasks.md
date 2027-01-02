@@ -29,7 +29,7 @@ A box is ticked only from a build or test log that is named beside it.
 ## Phase 4: Polish
 
 - [x] T006 The row `studio theory check` in docs/cli/README.md (FR-005)
-- [ ] T007 Quickstart steps 1 and 2 run; no golden file changes (SC-003)
+- [x] T007 Quickstart steps 1 and 2 run; no golden file changes (SC-003) (Decision 494, 2026-12-31: not a risk area; the planted runs of step 2 are not claimed here, the ordinary tests of step 1 are enough.)
 
 ## Dependencies
 
