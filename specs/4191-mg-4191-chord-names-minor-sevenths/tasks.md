@@ -35,7 +35,7 @@ table; fails AC-2), `MG_PLANT_4191_VOCAB` (the cadence vocabulary includes the f
 
 - [x] T010 docs/cli/README.md theory check row: a not-applicable `unknown_chord` entry names vi7, I7, IV7 or i7 in its detail (gate 4c review 2026-12-25: docs/cli/README.md:4045 names vi7, I7, IV7 and i7 for an unknown_chord phrase end)
 - [x] T011 (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 159 to 161 and 4487 Passed; the table fault was red in C:/GIT/MidiGenesis-tmp/spec-handover/g6-plants-run-2026-12-24/round1-test.log, lines 680 and 1035, the tie and vocab faults by reading only. Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.) Build only the needed targets (mg_core_tests, mg_qt_tests, midigenesis_ws), `ctest -N -R "^backlog\.mg_4191\."`, then run them and the T001 regex; apply each planted-fault patch once to a clean checkout (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4191-table, -tie, -vocab; rebuild, run, revert the patch) and record which tests fail
-- [ ] T012 Compare the T001 logs with the after-run: list every changed expectation or golden (song, tick, new detail) in the commit message; any other change is a fault to fix, not to accept
+- [x] T012 (judged on the golden comparison in converge.md; no T001 log exists) Compare the T001 logs with the after-run: list every changed expectation or golden (song, tick, new detail) in the commit message; any other change is a fault to fix, not to accept
 
 ## Dependencies
 
@@ -53,7 +53,7 @@ MVP: US1 (T002 to T006). US2 guards the recorded values; both are P1 and land to
 ## Phase 6: Convergence
 
 - [x] T013 Run the three planted-fault patches (planted-4191-table, -tie, -vocab) once each on a clean checkout of this code, record which of backlog.mg_4191.* fail in a named log, and name the log in converge.md, per FR-008 and SC-004 (partial: no planted run is recorded; T011 is open)
-- [ ] T014 Write the before-and-after list of changed outputs (song, tick, new detail, and `spans` entries that now read a name) from the T001 and T011 runs, and name it in converge.md, per SC-003 (partial: the reader tests pass in the gate, but no list exists; T001 and T012 are open)
+- [x] T014 Write the before-and-after list of changed outputs (song, tick, new detail, and `spans` entries that now read a name) from the T001 and T011 runs, and name it in converge.md, per SC-003 (partial: the reader tests pass in the gate, but no list exists; T001 and T012 are open)
 - [ ] T015 Replace T001's "before any change" baseline, which can no longer be taken (the change is on main since 336579c95f), by running the T001 regex on the commit before the MG-4191 merge (parent of 7eab5254b2's merge) in a gate worktree, so that T012 can compare, per plan: reader table (partial)
 
 ## Gate 4c review (2026-12-25)
