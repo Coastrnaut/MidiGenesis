@@ -12,6 +12,8 @@
 #include "experiment_monitor_panel.h"
 #include "mainwindow.h"
 #include "online_offer_store.h"
+#include "pianoroll_accel.h"
+#include "roll_smoke.h"
 #include "studio_shell.h"
 #include "midigenesis/ai/online_offer.h"
 #include "midigenesis/qt/studio_profile.h"
@@ -50,7 +52,11 @@ int runStudio(QApplication& app, const QStringList& args, const StudioStartHooks
     // --smoke-window (package smoke on every platform, owner 2026-12-08): the --smoke-test start, then one line on stdout
     // proving the main window was shown through the native platform plugin, exit 0 (1 when no visible window).
     const bool smokeWindow = args.contains("--smoke-window");
-    const bool smokeTest = offerPending || smokeWindow || args.contains("--smoke-test");
+    // MG-2329 --smoke-roll: the smoke start that opens the piano roll and exits 0 only when it drew in software (roll_smoke.h).
+    // --no-gl (for a person with a broken graphics driver too): no OpenGL context for the whole start; nothing is stored.
+    const bool smokeRoll = args.contains("--smoke-roll");
+    setOpenGlTurnedOff(args.contains("--no-gl"));
+    const bool smokeTest = offerPending || smokeWindow || smokeRoll || args.contains("--smoke-test");
     if (!useOwnProfile(args, smokeTest, hooks)) return 2;
     // MG-3635 (F26): --monitor <experiment folder> opens the experiment monitor workspace on its own: run queue, title
     // details, revision tree, protected diffs, score explanations, evidence and the two safe controls (cancel, roll
@@ -101,6 +107,8 @@ int runStudio(QApplication& app, const QStringList& args, const StudioStartHooks
             std::fflush(stdout);
             app.exit(shown ? 0 : 1);
         });
+    } else if (smokeRoll) {
+        QTimer::singleShot(200, &app, [&app, w = w.get()] { app.exit(runRollSmoke(w)); });
     } else if (smokeTest) {
         QTimer::singleShot(200, &app, &QApplication::quit);
     } else if (studio) {

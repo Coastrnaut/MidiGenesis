@@ -6,7 +6,9 @@
 // method origin, context, fingerprint).
 #include "midigenesis/generators/performance_edit.h"
 #include <algorithm>
+#include <functional>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -20,6 +22,7 @@
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
+#include "midigenesis/mgl/arrangement.h"
 #include "midigenesis/mgl/transaction.h"
 #include "../music_context.h"
 #include "tool_support.h"
@@ -341,7 +344,21 @@ std::vector<Span> sectionSpans(const mgl::Document& d) {
     return out;
 }
 
-ToolOutcome apply(const Json& a, ToolContext& ctx) {
+// One reroll asked with these arguments, checked and ready to be stored (generator.apply) or only told (generator.preview).
+struct Reroll {
+    gen::StrategyInfo info;
+    std::string track;
+    Target target;
+    bool byContext = false;
+    edit::RegenSpec spec;      // byContext: the library's selective regeneration, run on a copy
+    edit::RegenReport report;
+    mgl::Project result;
+    std::string replay;
+    mgl::Transaction tx;       // otherwise the plan transaction, not run yet
+};
+
+// Every check that comes before a candidate is made; the refusal, or nothing when `r` is ready.
+std::optional<ToolOutcome> prepareReroll(const Json& a, ToolContext& ctx, Reroll& r) {
     const std::string strategy = a["strategy"].asString();
     auto info = registry().info(strategy);
     if (!info.ok()) return registryFailure(info.error());
@@ -357,6 +374,9 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
     const auto trackRef = resolvePlanTrackRef(target.value().project->score, plan, a["track"].asString());
     if (!trackRef.ok()) return fail(trackRef.error().code, trackRef.error().message, "/track");
     const std::string track = trackRef.value();
+    r.info = info.value();
+    r.track = track;
+    r.target = target.value();
     // Provenance must name the strategy actually used: refuse regions where a section override selects another engine.
     for (const auto& t : plan.tracks) {
         if (t.name != track) continue;
@@ -379,9 +399,10 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
             return fail("mcp.workspace.transaction_refused", "mgl.tx.stale_revision: base_revision is not the current revision; reload and retry", "/base_revision");
         if (a["one_note_riff"].asBool(false) && !a["guard_pad_bass"].asBool(false))
             return fail("mcp.generator.one_note_riff", "one_note_riff needs guard_pad_bass", "/one_note_riff");
-        mgl::Project result = *target.value().project;
-        edit::RegenSpec spec;
-        for (const auto& t : result.score.tracks)
+        r.byContext = true;
+        r.result = *target.value().project;
+        edit::RegenSpec& spec = r.spec;
+        for (const auto& t : r.result.score.tracks)
             if (t.name == track) {
                 spec.tracks = {t.id};
                 if (a["one_note_riff"].asBool(false)) spec.oneNoteRiff = {t.role};
@@ -403,50 +424,16 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
         spec.contextAware = a["context"].asBool(false);
         if (a.contains("context_section")) spec.contextSection = static_cast<int>(a["context_section"].asInt());
         if (a.contains("guard_pad_bass")) spec.guardPadBass = a["guard_pad_bass"].asBool();
-        auto rep = edit::regenerateRegion(result.score, spec);
+        auto rep = edit::regenerateRegion(r.result.score, spec);
         if (!rep.ok()) return fail(rep.error().code, rep.error().message, a.contains("context_section") ? "/context_section" : "/context");
         Json replay = Json::object();
         for (const char* k : {"track", "strategy", "seed", "section", "from_bar", "to_bar", "context", "context_section", "guard_pad_bass", "one_note_riff"})
             if (a.contains(k)) replay[k] = a[k];
-        auto c = ctx.workspace->storeCandidate(a["session_id"].asString(), a["project_id"].asString(), std::move(result),
-                                               a["candidate_id"].asString(""), "generator.apply", replay.dump());
-        if (!c.ok()) return fail(c.error());
-        const Candidate& cand = *c.value();
-        Json r = Json::object();
-        r["candidate_id"] = Json(cand.id);
-        r["project_id"] = Json(cand.projectId);
-        r["base_revision"] = Json(cand.baseRevision);
-        r["revision"] = Json(cand.revision);
-        r["notes_added"] = Json(static_cast<std::int64_t>(cand.diff.notesAdded.size()));
-        r["notes_removed"] = Json(static_cast<std::int64_t>(cand.diff.notesRemoved.size()));
-        r["notes_modified"] = Json(static_cast<std::int64_t>(cand.diff.notesModified.size()));
-        addHeard(r, cand.notes);
-        noteEngineSwaps(r, {});  // MG-4274: here the asked engine writes the region itself, or the call has failed above
-        if (gen::padBassGuardOf(cand.project.score).on) r["pad_bass_repairs"] = gen::padBassRepairsJson(rep.value().padBassRepairs);
-        Json prov = Json::object();
-        prov["tool"] = Json("generator.apply");
-        prov["tool_version"] = Json(kToolVersion);
-        prov["strategy"] = Json(strategy);
-        prov["version"] = Json(info.value().version);
-        prov["seed"] = Json(static_cast<std::int64_t>(spec.seed));
-        prov["track"] = Json(track);
-        prov["section"] = Json(hasSection ? a["section"].asString() : std::string());
-        prov["from_bar"] = Json(hasBars ? a["from_bar"].asInt() : std::int64_t{0});
-        prov["to_bar"] = Json(hasBars ? a["to_bar"].asInt() : std::int64_t{0});
-        prov["method_origin"] = Json(clip(info.value().provenance));
-        prov["transaction"] = Json(std::string());
-        prov["context"] = Json(spec.contextAware);
-        if (spec.contextSection) {
-            prov["context_section"] = Json(static_cast<std::int64_t>(rep.value().contextSection));
-            Json window = Json::object();
-            window["begin"] = Json(static_cast<std::int64_t>(rep.value().contextWindowBegin));
-            window["end"] = Json(static_cast<std::int64_t>(rep.value().contextWindowEnd));
-            prov["context_window"] = window;
-        }
-        r["provenance"] = std::move(prov);
-        return ok(std::move(r));
+        r.report = std::move(rep).take();
+        r.replay = replay.dump();
+        return std::nullopt;
     }
-    mgl::Transaction tx;
+    mgl::Transaction& tx = r.tx;
     tx.baseRevision = a["base_revision"].asString();
     mgl::TxOp adjust;
     adjust.kind = mgl::TxOpKind::AdjustTrack;
@@ -455,8 +442,7 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
     mgl::TxOp regen;
     regen.kind = mgl::TxOpKind::RegeneratePhrase;
     regen.track = track;
-    const std::uint64_t seed = static_cast<std::uint64_t>(a["seed"].asInt());
-    regen.seed = seed;
+    regen.seed = static_cast<std::uint64_t>(a["seed"].asInt());
     if (hasSection) regen.section = a["section"].asString();
     else {
         regen.from = static_cast<int>(a["from_bar"].asInt());
@@ -474,6 +460,57 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
             for (const auto& t : target.value().project->score.tracks)
                 if (t.name == track) tx.oneNoteRiff = {t.role};
     }
+    return std::nullopt;
+}
+
+ToolOutcome apply(const Json& a, ToolContext& ctx) {
+    Reroll made;
+    if (auto refused = prepareReroll(a, ctx, made)) return *refused;
+    const std::string strategy = a["strategy"].asString();
+    const std::string& track = made.track;
+    const bool hasSection = a.contains("section"), hasBars = !hasSection;
+    if (made.byContext) {
+        const edit::RegenSpec& spec = made.spec;
+        const edit::RegenReport& rep = made.report;
+        auto c = ctx.workspace->storeCandidate(a["session_id"].asString(), a["project_id"].asString(), std::move(made.result),
+                                               a["candidate_id"].asString(""), "generator.apply", made.replay);
+        if (!c.ok()) return fail(c.error());
+        const Candidate& cand = *c.value();
+        Json r = Json::object();
+        r["candidate_id"] = Json(cand.id);
+        r["project_id"] = Json(cand.projectId);
+        r["base_revision"] = Json(cand.baseRevision);
+        r["revision"] = Json(cand.revision);
+        r["notes_added"] = Json(static_cast<std::int64_t>(cand.diff.notesAdded.size()));
+        r["notes_removed"] = Json(static_cast<std::int64_t>(cand.diff.notesRemoved.size()));
+        r["notes_modified"] = Json(static_cast<std::int64_t>(cand.diff.notesModified.size()));
+        addHeard(r, cand.notes);
+        noteEngineSwaps(r, {});  // MG-4274: here the asked engine writes the region itself, or the call has failed above
+        if (gen::padBassGuardOf(cand.project.score).on) r["pad_bass_repairs"] = gen::padBassRepairsJson(rep.padBassRepairs);
+        Json prov = Json::object();
+        prov["tool"] = Json("generator.apply");
+        prov["tool_version"] = Json(kToolVersion);
+        prov["strategy"] = Json(strategy);
+        prov["version"] = Json(made.info.version);
+        prov["seed"] = Json(static_cast<std::int64_t>(spec.seed));
+        prov["track"] = Json(track);
+        prov["section"] = Json(hasSection ? a["section"].asString() : std::string());
+        prov["from_bar"] = Json(hasBars ? a["from_bar"].asInt() : std::int64_t{0});
+        prov["to_bar"] = Json(hasBars ? a["to_bar"].asInt() : std::int64_t{0});
+        prov["method_origin"] = Json(clip(made.info.provenance));
+        prov["transaction"] = Json(std::string());
+        prov["context"] = Json(spec.contextAware);
+        if (spec.contextSection) {
+            prov["context_section"] = Json(static_cast<std::int64_t>(rep.contextSection));
+            Json window = Json::object();
+            window["begin"] = Json(static_cast<std::int64_t>(rep.contextWindowBegin));
+            window["end"] = Json(static_cast<std::int64_t>(rep.contextWindowEnd));
+            prov["context_window"] = window;
+        }
+        r["provenance"] = std::move(prov);
+        return ok(std::move(r));
+    }
+    const mgl::Transaction& tx = made.tx;
     auto c = ctx.workspace->createCandidate(a["session_id"].asString(), a["project_id"].asString(), tx, a["candidate_id"].asString(""));
     if (!c.ok()) return fail(c.error());
     const Candidate& cand = *c.value();
@@ -493,16 +530,203 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
     prov["tool"] = Json("generator.apply");
     prov["tool_version"] = Json(kToolVersion);
     prov["strategy"] = Json(strategy);
-    prov["version"] = Json(info.value().version);
-    prov["seed"] = Json(static_cast<std::int64_t>(seed));
+    prov["version"] = Json(made.info.version);
+    prov["seed"] = a["seed"];
     prov["track"] = Json(track);
     prov["section"] = Json(hasSection ? a["section"].asString() : std::string());
     prov["from_bar"] = Json(hasBars ? a["from_bar"].asInt() : std::int64_t{0});
     prov["to_bar"] = Json(hasBars ? a["to_bar"].asInt() : std::int64_t{0});
-    prov["method_origin"] = Json(clip(info.value().provenance));
+    prov["method_origin"] = Json(clip(made.info.provenance));
     prov["transaction"] = Json(clip(mgl::transactionToJson(tx).dump(), 4096));
     r["provenance"] = std::move(prov);
     return ok(std::move(r));
+}
+
+// ---------------- generator.preview (MG-3026) ----------------
+
+// A tool's answer gives every field one type, so the value stands in `value` (a number), `text` or `on`.
+Json activeParameter(const std::string& name, Json value, const char* origin) {
+    Json p = Json::object();
+    p["name"] = Json(name);
+    const char* field = value.isString() ? "text" : value.isBool() ? "on" : "value";
+    p[field] = std::move(value);
+    p["origin"] = Json(origin);
+    return p;
+}
+
+// What the engine really receives for each setting it declares, in every section of the region where it plays. The plan route
+// passes the plan's PARAM values (and a section's ENERGY to an engine with an `energy` setting, as mgl::compile does); the
+// context route passes none, so the engine runs on its defaults. Settings that differ between sections get one entry each.
+void addEngineSettings(const Json& a, const Reroll& r, const mgl::Document& plan, Json& out) {
+    const auto timeline = mgl::buildTimeline(plan);
+    if (!timeline.ok()) return;
+    const auto arranged = mgl::compileArrangement(plan, *timeline.timeline);
+    if (!arranged.ok()) return;
+    const auto& sections = arranged.arrangement->sections;
+    std::vector<const mgl::ArrangementCell*> cells;
+    for (const auto& cell : arranged.arrangement->cells) {
+        if (plan.tracks[cell.track].name != r.track || (!r.byContext && cell.engine.empty())) continue;
+        const auto& s = sections[cell.section];
+        if (a.contains("section") ? s.name == a["section"].asString() : s.startBar <= a["to_bar"].asInt() && s.startBar + s.bars > a["from_bar"].asInt())
+            cells.push_back(&cell);
+    }
+    const auto declares = [&](const char* name) {
+        return std::any_of(r.info.params.begin(), r.info.params.end(), [&](const auto& p) { return p.name == name; });
+    };
+    // One entry for the region when every section has the same value, else one per section.
+    const auto add = [&](const std::function<std::optional<Json>(const mgl::ArrangementCell&)>& of) {
+        std::vector<std::pair<std::string, Json>> entries;
+        for (const mgl::ArrangementCell* cell : cells)
+            if (auto e = of(*cell)) entries.emplace_back(sections[cell->section].name, std::move(*e));
+        const bool same = entries.size() == cells.size() && std::all_of(entries.begin(), entries.end(), [&](const auto& e) { return e.second.dump() == entries.front().second.dump(); });
+        for (auto& [section, e] : entries) {
+            if (!same) e["section"] = Json(section);
+            out.push(std::move(e));
+            if (same) break;
+        }
+    };
+    if (r.byContext && cells.empty()) {  // no section of the plan covers the region: the engine still runs on its defaults
+        for (const auto& p : r.info.params) out.push(activeParameter("settings." + p.name, Json(p.def), "default"));
+        return;
+    }
+    if (!r.byContext) {
+        add([&](const mgl::ArrangementCell& cell) -> std::optional<Json> {  // a section's own ENGINE plays there, not the strategy
+            if (cell.engine == r.info.id) return std::nullopt;
+            return activeParameter("section_engine", Json(cell.engine), "recorded");
+        });
+        add([&](const mgl::ArrangementCell& cell) -> std::optional<Json> {
+            if (!cell.density) return std::nullopt;
+            return activeParameter("density", Json(*cell.density), "recorded");
+        });
+        add([&](const mgl::ArrangementCell& cell) -> std::optional<Json> {
+            if (!cell.variation) return std::nullopt;
+            return activeParameter("variation", Json(*cell.variation), "recorded");
+        });
+        for (const char* name : {mgl::kDensityModeParam, mgl::kEnergyEntryParam})
+            add([&](const mgl::ArrangementCell& cell) -> std::optional<Json> {
+                const auto v = cell.params.find(name);
+                if (v == cell.params.end()) return std::nullopt;
+                return activeParameter(name, Json(v->second), "recorded");
+            });
+    }
+    for (const auto& p : r.info.params) {
+        add([&](const mgl::ArrangementCell& at) -> std::optional<Json> {
+            const mgl::ArrangementCell* cell = &at;
+            if (!r.byContext && cell->engine != r.info.id) return std::nullopt;
+            const auto written = cell->params.find(p.name);
+            const bool recorded = written != cell->params.end();
+            const bool byEnergy = cell->energyStart && !cell->params.count("energy") && declares("energy");
+            Json e;
+            if (r.byContext) {
+                e = activeParameter("settings." + p.name, Json(p.def), "default");
+                if (recorded) {
+                    e["recorded_value"] = Json(written->second);
+                    e["note"] = Json("recorded, not used with context");
+                }
+            } else if (recorded) {
+                e = activeParameter("settings." + p.name, Json(written->second), "recorded");
+            } else if (byEnergy && p.name == "energy") {
+                e = activeParameter("settings." + p.name, Json(std::clamp(*cell->energyStart, p.min, p.max)), "recorded");
+                e["note"] = Json("the section's ENERGY");
+            } else if (byEnergy && p.name == "energy_velocity") {
+                e = activeParameter("settings." + p.name, Json(0.0), "default");
+            } else {
+                e = activeParameter("settings." + p.name, Json(p.def), "default");
+            }
+            return e;
+        });
+    }
+}
+
+std::string familyOf(TrackRole role) { return role == TrackRole::Percussion ? roleName(TrackRole::Drums) : roleName(role); }
+
+struct Family {
+    std::vector<std::string> tracks;
+    int removed = 0, added = 0, modified = 0, leftOutForLocks = 0;
+};
+
+// One entry for every family of the song, the unchanged ones too; the counts are those of the candidate's diff.
+std::map<std::string, Family> noteFamilies(const Reroll& r, const Candidate& c) {
+    std::map<std::string, Family> out;
+    const Composition &before = r.target.project->score, &shown = r.target.shown();
+    for (std::size_t i = 0; i < before.tracks.size(); ++i) out[familyOf(before.tracks[i].role)].tracks.push_back(shown.tracks[i].name);
+    const auto count = [&](const Composition& song, const std::vector<StableId>& ids, int Family::*number) {
+        for (const auto& t : song.tracks)
+            for (const auto& n : t.notes)
+                if (std::binary_search(ids.begin(), ids.end(), n.id)) ++(out[familyOf(t.role)].*number);
+    };
+    count(before, c.diff.notesRemoved, &Family::removed);
+    count(c.project.score, c.diff.notesAdded, &Family::added);
+    count(c.project.score, c.diff.notesModified, &Family::modified);
+    for (const auto& t : r.report.tracks)
+        for (const auto& song : before.tracks)
+            if (song.id == t.track) out[familyOf(song.role)].leftOutForLocks += t.leftOutForLocks;
+    return out;
+}
+
+ToolOutcome preview(const Json& a, ToolContext& ctx) {
+    Reroll r;
+    if (auto refused = prepareReroll(a, ctx, r)) return *refused;
+    const std::string sid = a["session_id"].asString(), pid = a["project_id"].asString(), from = a["candidate_id"].asString("");
+    auto made = r.byContext ? ctx.workspace->previewCandidate(sid, pid, std::move(r.result), from, "generator.apply", r.replay)
+                            : ctx.workspace->previewCandidate(sid, pid, r.tx, from);
+    if (!made.ok()) return fail(made.error());
+    const Candidate& c = made.value();
+
+    Json active = Json::array();
+    active.push(activeParameter("strategy", a["strategy"], "given"));
+    active.push(activeParameter("seed", a["seed"], "given"));
+    active.push(activeParameter("track", Json(r.target.shownTrack(r.track)), "given"));
+    for (const char* name : {"section", "from_bar", "to_bar"})
+        if (a.contains(name)) active.push(activeParameter(name, a[name], "given"));
+    if (r.spec.contextAware) active.push(activeParameter("context", Json(true), "given"));
+    if (r.spec.contextSection) active.push(activeParameter("context_section", a["context_section"], "given"));
+    const bool guarded = gen::padBassGuardOf(c.project.score).on;
+    if (a.contains("guard_pad_bass")) active.push(activeParameter("guard_pad_bass", a["guard_pad_bass"], "given"));
+    else if (guarded) active.push(activeParameter("guard_pad_bass", Json(true), "recorded"));
+    if (a["one_note_riff"].asBool(false)) active.push(activeParameter("one_note_riff", Json(true), "given"));
+    addEngineSettings(a, r, c.project.plan, active);
+
+    Json families = Json::array();
+    for (const auto& [name, f] : noteFamilies(r, c)) {
+        Json e = Json::object();
+        e["family"] = Json(name);
+        e["tracks"] = Json::array();
+        for (const auto& t : f.tracks) e["tracks"].push(Json(t));
+        e["removed"] = Json(f.removed);
+        e["added"] = Json(f.added);
+        e["modified"] = Json(f.modified);
+        if (r.byContext) e["left_out_for_locks"] = Json(f.leftOutForLocks);
+        e["changed"] = Json(f.removed + f.added + f.modified > 0);
+        families.push(std::move(e));
+    }
+    // Each route names only what it counts.
+    Json leftOut = Json::object();
+    if (r.byContext) {
+        leftOut["collision"] = Json(r.report.leftOutForCollision);
+        leftOut["register"] = Json(r.report.leftOutRegister);
+        leftOut["protected"] = Json(r.report.leftOutProtected);
+        leftOut["clipped_at_end"] = Json(r.report.clippedAtEnd);
+    } else {
+        leftOut["same_pitch_overlap"] = Json(static_cast<std::int64_t>(c.droppedNotes.size()));
+    }
+    Json totals = Json::object();
+    totals["removed"] = Json(static_cast<std::int64_t>(c.diff.notesRemoved.size()));
+    totals["added"] = Json(static_cast<std::int64_t>(c.diff.notesAdded.size()));
+    totals["modified"] = Json(static_cast<std::int64_t>(c.diff.notesModified.size()));
+    Json out = Json::object();
+    out["schema"] = Json("mg.reroll.preview/1");
+    out["base_revision"] = Json(c.baseRevision);
+    out["active_parameters"] = std::move(active);
+    out["families"] = std::move(families);
+    out["left_out"] = std::move(leftOut);
+    out["totals"] = std::move(totals);
+    noteEngineSwaps(out, c.engineSwaps);
+    noteDroppedNotes(out, c.droppedNotes);
+    if (guarded) out["pad_bass_repairs"] = gen::padBassRepairsJson(r.byContext ? r.report.padBassRepairs : c.padBassRepairs);
+    if (const auto room = ctx.workspace->candidateRoom(sid); !room.ok())
+        out["apply_refused_now"] = Json(room.error().code + ": " + room.error().message);
+    return ok(std::move(out));
 }
 
 // ---------------- convenience tools ----------------
@@ -617,6 +841,30 @@ void registerGeneratorTools(ToolRegistry& r) {
                             {"context_section", parse(R"js({"type":"integer","minimum":0,"maximum":100000,"description":
       "with context: read this whole section of the song (the first section is 1) on its side instead of one bar (MG-2208); outside the list or overlapping the region: regen.context_section; without context: regen.context_required"})js")}},
                            {"session_id", "project_id", "base_revision", "track", "strategy", "seed"});
+    addTool(r, "generator.preview", "Preview a track region reroll",
+            "Takes the arguments of generator.apply and tells what that call would do, without making a candidate or changing anything: "
+            "every setting in effect with its value and origin (given, recorded in the song, default), and for each note family (track "
+            "role) how many notes would be removed, added and modified. It refuses what generator.apply refuses, with the same codes; "
+            "only full candidate storage is named in apply_refused_now instead. A count that the chosen route does not make is absent.",
+            in,
+            withDroppedNotes(withEngineSwaps(parse(R"({"type":"object","required":["schema","base_revision","active_parameters","families","left_out","totals"],"properties":{
+              "schema":{"type":"string","enum":["mg.reroll.preview/1"]},"base_revision":{"type":"string"},
+              "active_parameters":{"type":"array","maxItems":4096,"items":{"type":"object","required":["name","origin"],"properties":{
+                "name":{"type":"string"},"value":{"type":"number"},"text":{"type":"string"},"on":{"type":"boolean"},"origin":{"type":"string","enum":["given","recorded","default"]},"section":{"type":"string"},
+                "recorded_value":{"type":"number"},"note":{"type":"string"}}}},
+              "families":{"type":"array","maxItems":64,"items":{"type":"object","required":["family","tracks","removed","added","modified","changed"],"properties":{
+                "family":{"type":"string"},"tracks":{"type":"array","items":{"type":"string"}},"removed":{"type":"integer","minimum":0},
+                "added":{"type":"integer","minimum":0},"modified":{"type":"integer","minimum":0},"left_out_for_locks":{"type":"integer","minimum":0},
+                "changed":{"type":"boolean"}}}},
+              "left_out":{"type":"object","properties":{"collision":{"type":"integer","minimum":0},"register":{"type":"integer","minimum":0},
+                "protected":{"type":"integer","minimum":0},"clipped_at_end":{"type":"integer","minimum":0},"same_pitch_overlap":{"type":"integer","minimum":0}}},
+              "totals":{"type":"object","required":["removed","added","modified"],"properties":{"removed":{"type":"integer","minimum":0},
+                "added":{"type":"integer","minimum":0},"modified":{"type":"integer","minimum":0}}},
+              "pad_bass_repairs":{"type":"array","maxItems":4096,"items":{"type":"object","required":["track","section","engine","start_bar","bars","reasons"],"properties":{
+                "track":{"type":"string"},"section":{"type":"string"},"engine":{"type":"string"},"start_bar":{"type":"integer","minimum":1},"bars":{"type":"integer","minimum":1},
+                "reasons":{"type":"array","items":{"type":"string"}},"left":{"type":"array","items":{"type":"string"}}}}},
+              "apply_refused_now":{"type":"string"}}})"))),
+            {"score.read"}, SideEffect::ReadOnly, preview);
     addTool(r, "generator.apply", "Regenerate a track region as a candidate",
             "Sets a track's strategy and regenerates one section or bar range with an explicit seed, as a temporary candidate of an "
             "opened project (or of one of its candidates) through an MGL transaction: a locked track or section is refused, locked notes stay, "

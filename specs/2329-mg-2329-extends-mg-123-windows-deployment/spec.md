@@ -64,7 +64,8 @@ A person installs the studio on a machine whose graphics driver has no usable Op
 
 - **SC-001**: The packaged-start check lists the piano roll start with expected exit 0, and the check passes on a package whose studio prints the software line and exits 0.
 - **SC-002**: With OpenGL turned off, 0 OpenGL contexts are made during the piano roll start.
-- **SC-003**: Each planted fault fails the test.
+- **SC-003**: Each planted fault fails the test. (Decision 494, 2026-12-31: outside money, keys, consent, privacy and lost
+  work an ordinary test is enough, so the planted faults are not run.)
 
 ## Assumptions
 

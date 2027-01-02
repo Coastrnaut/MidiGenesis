@@ -25,6 +25,7 @@ struct RenderProbe {
     int glMajor = 0, glMinor = 0;
     std::string renderer, vendor;  // GL_RENDERER / GL_VENDOR
     bool contextLostBefore = false;  // an accelerated surface lost its context earlier in this session
+    bool glTurnedOff = false;        // MG-2329: OpenGL is turned off for the whole start (--no-gl)
 };
 
 inline constexpr int kMinGlMajor = 2;
@@ -34,14 +35,14 @@ bool isSoftwareRenderer(std::string_view renderer, std::string_view vendor);
 
 struct BackendDecision {
     RenderPath path = RenderPath::Software;
-    // preference_off, module_unavailable, remote_session, no_context, gl_too_old, software_renderer, context_lost,
+    // gl_turned_off, preference_off, module_unavailable, remote_session, no_context, gl_too_old, software_renderer, context_lost,
     // or "accelerated" when the accelerated path is chosen.
     std::string reason = "preference_off";
     std::string text;  // "Software rendering (remote session)" / "Accelerated rendering (OpenGL 4.6, <renderer>)"
     bool operator==(const BackendDecision&) const = default;
 };
 
-// Reason precedence: preference_off, module_unavailable, remote_session, context_lost, no_context, gl_too_old,
+// Reason precedence: gl_turned_off, preference_off, module_unavailable, remote_session, context_lost, no_context, gl_too_old,
 // software_renderer (Auto only: On accepts a software GL renderer as an explicit choice).
 BackendDecision decideBackend(RenderPreference pref, const RenderProbe& probe);
 

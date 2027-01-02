@@ -6,13 +6,17 @@
 // an earlier loss keeps Auto on software for the session; MIDIGENESIS_ROLL_RENDER is honoured at construction.
 #include "mg_test_main.h"
 #include <QPainter>
+#include <QTemporaryDir>
 #include <QtTest>
 
 #include "../core_standalone/pianoroll_multitrack_fixture.h"
 #include "document.h"
 #include "pianoroll_accel.h"
 #include "pianoroll_edit.h"
+#include "mainwindow.h"
 #include "pianoroll_raster.h"
+#include "roll_smoke.h"
+#include "studio_shell.h"
 
 using namespace mg;
 using namespace mg::roll;
@@ -80,6 +84,8 @@ private slots:
     void hitsIdenticalAcrossPathsAndContextLoss();
     void environmentPreference();
     void realProbeIsReported();
+    void glTurnedOffDrawsSoftware();
+    void cleanup() { gui::setOpenGlTurnedOff(false); }
 };
 
 void TestLayeredRollAccel::softwareIsDefault() {
@@ -254,6 +260,49 @@ void TestLayeredRollAccel::realProbeIsReported() {
 #endif
     const BackendDecision d = decideBackend(RenderPreference::Auto, p);
     qInfo("MG-429 Auto decision here: %s (%s)", d.reason.c_str(), d.text.c_str());
+}
+
+// MG-2329: the check of --smoke-roll --no-gl in the studio window: software, its reason, a drawn frame and no context.
+void TestLayeredRollAccel::glTurnedOffDrawsSoftware() {
+    gui::setOpenGlTurnedOff(true);
+    const int contexts = gui::probeContextAttempts();
+    QTemporaryDir dir;
+    gui::MainWindow::Options o;
+    o.settingsFile = dir.filePath("settings.ini");
+    o.journalPath = dir.filePath("recovery.mgj");
+    o.libraryPath = dir.filePath("library.sqlite");
+    o.extensionDir = dir.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.shell = QStringLiteral("studio2");
+    gui::MainWindow w(o);
+    w.resize(1400, 900);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    gui::StudioShell* studio = w.studioShell();
+    QVERIFY(studio && studio->layeredRoll());
+    gui::LayeredRollWidget& roll = *studio->layeredRoll();
+    QCOMPARE(roll.renderDecision().reason, std::string("gl_turned_off"));  // from its first moment, with the preference off
+    const RenderProbe good = goodProbe();
+    roll.setRenderPreference(RenderPreference::On, &good);  // the person asks for acceleration on a machine that has it
+    QCOMPARE(gui::runRollSmoke(&w), 0);
+    QCOMPARE(w.document()->comp().tracks.size(), std::size_t(2));
+    QVERIFY(roll.isVisible() && roll.paintedFrames() >= 1);
+    QCOMPARE(roll.renderPathText(), QStringLiteral("Software rendering (OpenGL turned off at start)"));
+    QVERIFY(!roll.renderSurface());
+    roll.setRenderPreference(RenderPreference::On);  // with the real probe: it makes no context either
+    QCOMPARE(roll.renderDecision().reason, std::string("gl_turned_off"));
+    QVERIFY(!gui::probeRendering(true).contextCreated);
+    QCOMPARE(gui::probeContextAttempts(), contexts);
+    // a roll that never paints, and no window at all: the check fails
+    w.hide();
+    QCoreApplication::processEvents();
+    QCOMPARE(gui::runRollSmoke(&w, 300), 1);
+    QCOMPARE(gui::runRollSmoke(nullptr, 300), 1);
+    // without the switch everything is as before
+    gui::setOpenGlTurnedOff(false);
+    roll.setRenderPreference(RenderPreference::Off);
+    QCOMPARE(roll.renderDecision().reason, std::string("preference_off"));
 }
 
 MG_QTEST_MAIN(test_layered_roll_accel, TestLayeredRollAccel)

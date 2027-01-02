@@ -9,7 +9,7 @@ description: "Task list for MG-3026 Reroll preview over CLI and MCP"
 
 **Feature CTest regex**: `^(backlog\.cap_3026\..*|core\.context_section_routes|core\.mcp_standalone|mcp\.stdio_.*|mcp\.structural.*)$`
 
-**Planted faults** (each must make its test fail):
+**Planted faults** (not run: decision 494, no risk area; the test checks the same facts on real replies):
 - PF-1: a preview reply with `context_section` removed from active_parameters (case B); the reply checker must reject it.
 - PF-2: a reply whose totals.added is the apply count + 1; rejected.
 - PF-3: a preview that stores a candidate (the candidate count changes); rejected.
@@ -31,7 +31,7 @@ description: "Task list for MG-3026 Reroll preview over CLI and MCP"
 - [ ] T004 [US1] Move apply's argument checks (generator_tools.cpp:345-372) into `checkRerollArgs(const Json&, ToolContext&)` returning the resolved target and track; apply calls it, with no change in behaviour or messages
 - [ ] T005 [US1] Implement `preview(const Json&, ToolContext&)` in src/mcp/tools/generator_tools.cpp: checkRerollArgs; the base-revision check as apply does; the context route runs edit::regenerateRegion on a score copy, the transaction route builds the same tx and runs mgl::applyTransaction on a project copy; build the reply of data-model.md ("schema": "mg.reroll.preview/1"; active_parameters with origin "given" | "recorded" | "default" | "explicit" | "role_default"; families sorted by family with removed, added, left_out_for_locks and changed; region-wide left_out {collision, protected, register, clipped_at_end}; totals; pad_bass_repairs when the guard is on)
 - [ ] T006 [US1] Register `generator.preview` in registerGeneratorTools with apply's input schema, an output schema for the reply, capability {"score.read"}, SideEffect::ReadOnly, title "Preview a track region reroll"
-- [ ] T007 [US1] Classify generator.preview as Produces dry_run, Keeps nothing in src/mcp/write_class.cpp (not added to generateClassTools)
+- [ ] T007 [US1] Test that the class of generator.preview is dry_run (src/mcp/write_class.cpp already gives it to a read-only tool whose name ends in .preview; no change there)
 
 ## Phase 4: User Story 2 - The command line reaches it (P2)
 
@@ -58,6 +58,8 @@ description: "Task list for MG-3026 Reroll preview over CLI and MCP"
 MVP = Phases 1-3. Phase 4 is the fixture line. No split (about 3 h).
 
 ## Phase 6: Convergence
+
+T012 to T014 name the same work as T003 to T008; they are done with them.
 
 - [ ] T012 Implement checkRerollArgs and the read-only `generator.preview` tool (reply mg.reroll.preview/1: active parameters with origin, per-family counts, region-wide left-out counts, totals, pad_bass_repairs; apply's refusal codes) in src/mcp/tools/generator_tools.cpp per FR-001..FR-006 (missing)
 - [ ] T013 Register generator.preview as score.read / ReadOnly and classify it dry_run in src/mcp/write_class.cpp, and add its one line to tests/fixtures/mcp/interop/tools.catalog.txt per FR-007, FR-008 (missing)

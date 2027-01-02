@@ -10,8 +10,8 @@ Counts are reported per kind and never summed.
 
 | Kind | Count | Discovered with |
 |---|---|---|
-| Tool contracts | 103 | `tools/list` |
-| Distinct operations (tool contracts minus variants) | 98 | `tools/list` |
+| Tool contracts | 104 | `tools/list` |
+| Distinct operations (tool contracts minus variants) | 99 | `tools/list` |
 | Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 299 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
@@ -90,6 +90,7 @@ Counts are reported per kind and never summed.
 | `generator.describe` | Describe a generator strategy | read_only | catalog.read | strategy | chord_response, chord_shift, control, declares, metadata_only, values |
 | `generator.drums` | Generate a drum part | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
 | `generator.melody` | Generate a melody | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
+| `generator.preview` | Preview a track region reroll | read_only | score.read | base_revision, project_id, seed, session_id, strategy, track | candidate_id, context, context_section, from_bar, guard_pad_bass, one_note_riff, section, to_bar |
 | `generator.run` | Run a generator strategy | read_only | catalog.read | seed, strategy | bars, bpm, chords, controls, follow_chords, guard_pad_bass, high, input_policy, key, low, meter, one_note_riff, params, role, shape_notes, start_bar |
 | `guide.read` | Read MidiGenesis reference material | read_only | catalog.read | uri | - |
 | `harmony.apply` | Revise harmony bars as a candidate | candidate_write | candidate.write, score.read | base_revision, harmony, project_id, revisions, session_id | candidate_id, preview |

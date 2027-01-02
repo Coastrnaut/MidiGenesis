@@ -10,6 +10,7 @@
 #include <QFrame>
 #include <QPointer>
 #include <QScrollArea>
+#include <QStringList>
 #include <string_view>
 #include <vector>
 
@@ -49,6 +50,11 @@ public:
     QToolButton* helpButton() const { return helpButton_; }
     QLabel* textLabel() const { return text_; }
     QLabel* tabLabel() const { return tabText_; }
+    // MG-2585: the lines of the help view for a catalogue id: panel, help, home, Panels group and keys; "not listed" for a
+    // missing field.
+    static QStringList helpLines(const QString& catalogueId);
+    // The help view of this header (a popup; null before its first use). One view is open at a time.
+    QFrame* helpView() const { return helpView_; }
 
 signals:
     // The help button was pressed: the catalogue id of the current tab when one is shown, else of the panel (seam for
@@ -65,6 +71,7 @@ private:
     QFrame* empty_ = nullptr;
     QLabel* emptyText_ = nullptr;
     QPushButton* primary_ = nullptr;
+    QPointer<QFrame> helpView_;
     QString actionId_;
     QPointer<MainWindow> window_;
     void showHelp();
@@ -96,7 +103,9 @@ private:
 };
 
 // Empty-state classification of every catalogued panel.
-enum class EmptyKind { Never, NoWorkspace, NoNotes, NoLibrarySongs };
+// NoSectionNotes (MG-2585): as NoNotes, and the section chosen in the panel has none while the song has some.
+// NoSession (MG-2585): no composer session, live or restored; a reason without a button.
+enum class EmptyKind { Never, NoWorkspace, NoNotes, NoLibrarySongs, NoSectionNotes, NoSession };
 struct EmptyRule {
     const char* panelId;  // catalogue id
     EmptyKind kind;

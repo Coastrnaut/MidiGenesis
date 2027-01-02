@@ -155,6 +155,11 @@ Result<AlbumFindings> albumFindings(const Album& a, const std::vector<const Comp
                           std::to_string(fl.value) + " >= " + std::to_string(fl.threshold) + ")" +
                           (f.span ? " at " + *f.span : std::string()) + (f.otherSpan ? " and " + *f.otherSpan : std::string()) +
                           " (" + seamText(f.seam) + ")";
+            // MG-3338: this list does not check the marks; `studio album duplicates` does.
+            if (std::any_of(a.repriseMarks.begin(), a.repriseMarks.end(), [&](const analysis::RepriseMark& m) {
+                    return (m.from == p.a && m.to == p.b) || (m.from == p.b && m.to == p.a);
+                }))
+                f.statement += "; the album has a reprise mark for these two songs, see album duplicates";
             out.findings.push_back(std::move(f));
         }
     }

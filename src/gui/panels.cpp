@@ -96,10 +96,32 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     complexity_->setAccessibleDescription(complexity_->toolTip());  // MG-2791
     creativity_ = new QSlider(Qt::Horizontal, this);
     creativity_->setAccessibleName(tr("Creativity"));
-    creativity_->setRange(0, 100);
+    creativity_->setRange(ai::WizardDialSteps::creativityStops.front(), ai::WizardDialSteps::creativityStops.back());
     creativity_->setValue(50);
     creativity_->setToolTip(tr("30 or less: later sections of the same kind restate earlier material. 70 or more: the lead may leave the chord tones."));
     creativity_->setAccessibleDescription(creativity_->toolTip());  // MG-2791
+    // MG-2989
+    const auto dialRow = [this](QSlider* slider, int step, QLabel*& text) {
+        slider->setSingleStep(step);
+        slider->setPageStep(step);
+        slider->setTickInterval(step);
+        slider->setTickPosition(QSlider::TicksBelow);
+        text = new QLabel(this);
+        text->setTextFormat(Qt::PlainText);
+        text->setWordWrap(true);
+        auto* row = new QVBoxLayout;
+        row->addWidget(slider);
+        row->addWidget(text);
+        connect(slider, &QSlider::valueChanged, this, &CompositionWizard::snapDials);
+        return row;
+    };
+    auto* complexityRow = dialRow(complexity_, ai::WizardDialSteps::complexityStep, complexityText_);
+    auto* creativityRow = dialRow(creativity_, 20, creativityText_);
+    // Literal names, so the GUI inventory (mg_repo_check ux-gui-inventory) sees them.
+    complexity_->setObjectName(QStringLiteral("wizardComplexity"));
+    complexityText_->setObjectName(QStringLiteral("wizardComplexityRange"));
+    creativity_->setObjectName(QStringLiteral("wizardCreativity"));
+    creativityText_->setObjectName(QStringLiteral("wizardCreativityStop"));
     instruments_ = new QListWidget(this);
     instruments_->setAccessibleName(tr("Instruments"));
     for (int r = 0; r <= static_cast<int>(TrackRole::Brass); ++r) {
@@ -126,8 +148,8 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     form->addRow(tr("Tempo"), tempo_);
     form->addRow(tr("Duration (s)"), duration_);
     form->addRow(tr("Seed"), seed_);
-    form->addRow(tr("Complexity"), complexity_);
-    form->addRow(tr("Creativity"), creativity_);
+    form->addRow(tr("Complexity"), complexityRow);
+    form->addRow(tr("Creativity"), creativityRow);
     form->addRow(tr("Instruments"), instruments_);
     drumsFollowParts_ = new QCheckBox(tr("Drums follow the other parts"), this);  // MG-3830
     drumsFollowParts_->setObjectName(QStringLiteral("wizardDrumsFollowParts"));
@@ -157,6 +179,10 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     lay->addWidget(buttons);
     for (auto* w : std::initializer_list<QObject*>{tempo_, duration_}) connect(qobject_cast<QSpinBox*>(w), &QSpinBox::valueChanged, this, &CompositionWizard::updateEstimate);
     updateEstimate();
+    connect(genre_, &QComboBox::currentIndexChanged, this, &CompositionWizard::refreshDialRange);  // MG-2989
+    for (auto* box : {tempo_, duration_, seed_}) connect(box, &QSpinBox::valueChanged, this, &CompositionWizard::refreshDialRange);
+    connect(instruments_, &QListWidget::itemChanged, this, &CompositionWizard::refreshDialRange);
+    refreshDialRange();
     FocusNavigator::normalizeTabKeys(this);  // MG-528: Tab leaves the prompt (no keyboard trap)
     exposeLabelTextTree(this);              // MG-529: status labels speak their live text
 }
@@ -167,6 +193,56 @@ void CompositionWizard::keyPressEvent(QKeyEvent* event) {
 }
 
 void CompositionWizard::showPrivateLine(std::function<PrivateMarks()> marks) { form_->addRow(QString(), new PrivateLine(std::move(marks), this)); }
+
+void CompositionWizard::refreshDialRange() {
+    dialSteps_ = ai::wizardDialSteps(requestBeforeDials());
+    const int before = complexity_->value();
+    {
+        const QSignalBlocker quiet(complexity_);
+        complexity_->setRange(dialSteps_.complexityLow, dialSteps_.complexityHigh);
+        complexity_->setValue(ai::snapComplexity(before, dialSteps_));
+    }
+    complexity_->setEnabled(dialSteps_.hasSections);
+    sayDials(complexity_->value() == before ? QString() : tr("moved to %1").arg(complexity_->value()));
+}
+
+void CompositionWizard::snapDials() {
+    {
+        const QSignalBlocker quietA(complexity_), quietB(creativity_);
+        complexity_->setValue(ai::snapComplexity(complexity_->value(), dialSteps_));
+        creativity_->setValue(ai::snapCreativity(creativity_->value()));
+    }
+    sayDials();
+}
+
+void CompositionWizard::sayDials(const QString& complexityNote, const QString& creativityNote) {
+    QString range = tr("No sections to change");
+    if (dialSteps_.hasSections) {
+        const int low = dialSteps_.complexityLow, high = dialSteps_.complexityHigh;
+        range = tr("Changes the song from %1 to %2").arg(low).arg(high);
+        if (high < 100) range += tr("; beyond %1 every section is already at full energy").arg(high);
+        if (low > 0) range += tr("; below %1 every section is already at its lowest energy").arg(low);
+        // How many sections are at a limit already: between the other ones the contrast gets smaller.
+        int full = 0, lowest = 0;
+        const auto sections = request().sections;
+        for (const auto& s : sections) {
+            full += s.energy >= 1.0;
+            lowest += s.energy <= 0.0;
+        }
+        const int all = static_cast<int>(sections.size());
+        if (full > 0 && full < all) range += tr(". %1 of %2 sections are at full energy").arg(full).arg(all);
+        if (lowest > 0 && lowest < all) range += tr(". %1 of %2 sections are at their lowest energy").arg(lowest).arg(all);
+    }
+    QString stop;
+    for (std::size_t i = 0; i < ai::WizardDialSteps::creativityStops.size(); ++i)
+        if (ai::WizardDialSteps::creativityStops[i] == creativity_->value()) stop = tr(ai::WizardDialSteps::creativityNames[i]);
+    const auto say = [this](QSlider* slider, QLabel* label, const QString& text, const QString& note) {
+        label->setText(note.isEmpty() ? text : tr("%1 (%2)").arg(text, note));
+        slider->setAccessibleDescription(slider->toolTip() + QLatin1Char(' ') + label->text());
+    };
+    say(complexity_, complexityText_, range, complexityNote);
+    say(creativity_, creativityText_, stop, creativityNote);
+}
 
 void CompositionWizard::updateEstimate() { estimate_->setText(barEstimateText()); }
 
@@ -208,15 +284,21 @@ void CompositionWizard::applyPrompt() {
     if (c.tempo) tempo_->setValue(static_cast<int>(std::lround(*c.tempo)));
     if (c.key) { key_->setCurrentIndex(c.key->tonic); int s = scale_->findData(QString::fromStdString(c.key->scale)); if (s >= 0) scale_->setCurrentIndex(s); }
     if (c.durationSeconds) duration_->setValue(static_cast<int>(std::lround(*c.durationSeconds)));
-    complexity_->setValue(static_cast<int>(c.complexity * 100));
-    creativity_->setValue(static_cast<int>(c.creativity * 100));
     for (TrackRole r : c.instruments)
         for (int i = 0; i < instruments_->count(); ++i)
             if (instruments_->item(i)->text().toStdString() == roleName(r)) instruments_->item(i)->setCheckState(Qt::Checked);
+    // MG-2989: the sliders last, when the sections are known. A value between two stops is told.
+    const int complexity = static_cast<int>(std::lround(c.complexity * 100)), creativity = static_cast<int>(std::lround(c.creativity * 100));
+    complexity_->setValue(ai::snapComplexity(complexity, dialSteps_));
+    creativity_->setValue(ai::snapCreativity(creativity));
+    const auto note = [this](int asked, const QSlider* slider) {
+        return asked == slider->value() ? QString() : tr("set from the prompt: %1, nearest stop %2").arg(asked).arg(slider->value());
+    };
+    sayDials(note(complexity, complexity_), note(creativity, creativity_));
     updateEstimate();
 }
 
-gen::ComposeRequest CompositionWizard::request() const {
+gen::ComposeRequest CompositionWizard::requestBeforeDials() const {
     ai::ConstraintSet c;
     c.genre = genre_->currentData().toString().toStdString();
     c.tempo = tempo_->value();
@@ -229,6 +311,11 @@ gen::ComposeRequest CompositionWizard::request() const {
     req.title = prompt_->toPlainText().left(60).toStdString();
     if (req.title.empty()) req.title = "Untitled";
     req.drumsFollowParts = drumsFollowParts_->isChecked();
+    return req;
+}
+
+gen::ComposeRequest CompositionWizard::request() const {
+    gen::ComposeRequest req = requestBeforeDials();
     ai::applyWizardDials(req, complexity_->value() / 100.0, creativity_->value() / 100.0);  // MG-2791
     return req;
 }

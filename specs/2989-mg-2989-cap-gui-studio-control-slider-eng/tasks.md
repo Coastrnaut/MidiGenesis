@@ -17,7 +17,7 @@ Tests:
 - PF-1: Creativity at 42 (off a stop).
 - PF-2: a shown Complexity range of 0..100 for energies 0.85..0.9 (computed 0..75).
 - PF-3: Complexity at 80 with the computed range 0..75 (outside the range).
-- PF-4 (GUI): a wizard with the snap step disconnected (raw setValue(12) leaves 12): the GUI slot fails.
+- PF-4 (GUI): a wizard with the snap step disconnected (raw setValue(12) leaves 12): the GUI slot fails. Not run: decision 494 (no risk area); the slot asserts that setValue(12) ends on 30.
 
 ## Phase 1: Setup
 
@@ -39,8 +39,8 @@ Tests:
 
 **Independent test**: `backlog.cap_2989.ac01_dial_steps` (complexity part)
 
-- [ ] T006 [US2] Extend wizard_dial_steps_check.cpp: three fixed requests (energies 0.85..0.9 -> 0..75; 0.4..0.9 -> 0..100; 0.0..0.1 -> 35..100, since low = 50 - (0.1 / 0.6) x 100 = 33.3, rounded up to 35); every stop inside the range changes at least one section energy against its neighbour; snapComplexity clamps to the range; no sections -> hasSections false; PF-2, PF-3 rejected; the 50/50 request is byte-identical to the request before the dials
-- [ ] T007 [US2] Implement wizardDialSteps, snapComplexity and the range part of checkWizardDialState in src/ai/ai.cpp (FR-004: low = max(0, 50 - (highest / 0.6) x 100) rounded up to 5; high = min(100, 50 + ((1 - lowest) / 0.6) x 100) rounded down to 5)
+- [ ] T006 [US2] Extend wizard_dial_steps_check.cpp: four fixed requests (energies 0.85..0.9 -> 0..75; 0.86..0.9 -> 0..75; 0.4..0.9 -> 0..100; 0.0..0.1 -> 30..100, since low = 50 - (0.1 / 0.6) x 100 = 33.3, rounded down to 30); every stop inside the range changes at least one section energy against its neighbour; snapComplexity clamps to the range; no sections -> hasSections false; PF-2, PF-3 rejected; the 50/50 request is byte-identical to the request before the dials
+- [ ] T007 [US2] Implement wizardDialSteps, snapComplexity and the range part of checkWizardDialState in src/ai/ai.cpp (FR-004: low = max(0, 50 - (highest / 0.6) x 100) rounded down to 5; high = min(100, 50 + ((1 - lowest) / 0.6) x 100) rounded up to 5, at most 100)
 
 ## Phase 5: GUI (US1 and US2)
 
@@ -66,6 +66,8 @@ Tests:
 MVP = Phases 1-3. About 2.5 h; no split.
 
 ## Phase 7: Convergence
+
+T013 to T016 name the same work as T002 to T009; they are done with them.
 
 - [ ] T013 Add the Qt-free WizardDialSteps, wizardDialSteps, snapCreativity, snapComplexity and checkWizardDialState to include/midigenesis/ai/ai.h and src/ai/ai.cpp per FR-001, FR-003, FR-004, FR-007 (missing)
 - [ ] T014 Write tests/core_standalone/wizard_dial_steps_check.cpp (101 Creativity values, three energy sets, 50/50 byte identity, planted states PF-1..PF-3) and register it as backlog.cap_2989.ac01_dial_steps in tests/core/CMakeLists.txt per SC-001, SC-002, SC-003, SC-004, FR-008 (missing)

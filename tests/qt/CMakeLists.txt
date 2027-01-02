@@ -1049,6 +1049,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.r8_518.ac01 COMMAND mg_studio_tests test_wizard_dials)
     set_tests_properties(backlog.r8_518.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2989: both sliders rest on their stops and say in words what they change (offscreen).
+    add_test(NAME backlog.cap_2989.ac01_wizard_sliders COMMAND mg_studio_tests test_wizard_dials slidersSnapAndShowRange)
+    set_tests_properties(backlog.cap_2989.ac01_wizard_sliders PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1412 (CAP-0112 AC-2): completion offers the plan's bars, durations, roles and tracks; each one validates (offscreen).
     add_test(NAME gui.mgl_editor.context_completion COMMAND mg_studio_tests test_mgl_editor contextCompletion)
     set_tests_properties(gui.mgl_editor.context_completion PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -1372,6 +1376,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME gui.insert_fill_preview_keep_undo COMMAND mg_studio_tests test_insert_fill)
     set_tests_properties(gui.insert_fill_preview_keep_undo PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2329 (R8-056 AC-1): the piano roll start check draws in software with OpenGL turned off (offscreen).
+    add_test(NAME backlog.r8_056.ac01 COMMAND mg_studio_tests test_layered_roll_accel glTurnedOffDrawsSoftware)
+    set_tests_properties(backlog.r8_056.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2966: the nine additions to the multi-track roll in the roll of the studio window, one slot each (offscreen).
     add_test(NAME gui.roll_additions COMMAND mg_studio_tests test_roll_additions)
     set_tests_properties(gui.roll_additions PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -1379,6 +1387,10 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-2967: section inspector, track manager, harmony and motif lanes and energy curve in the studio window (offscreen).
     add_test(NAME gui.arrangement_additions COMMAND mg_studio_tests test_arrangement_additions)
     set_tests_properties(gui.arrangement_additions PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2559 (R8-286 AC-1): after Retry the keyboard is back in the editor and the status line names what is edited (offscreen).
+    add_test(NAME backlog.r8_286.ac01 COMMAND mg_studio_tests test_ai_connection_wiring returnsToTheRollAfterRetry)
+    set_tests_properties(backlog.r8_286.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2211 (CAP-0570 AC-1): Alt+Left and Alt+Right go back and forward through the piano-roll views.
     add_test(NAME backlog.cap_0570.ac01_back_forward_view_history COMMAND mg_studio_tests test_view_history)
@@ -1462,6 +1474,11 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1558 (CAP-0192 AC-3): the layered roll draws in the system high-contrast colour pairs (offscreen, simulated system).
     add_test(NAME backlog.cap_0192.ac03_roll_uses_system_contrast_palette COMMAND mg_studio_tests test_theme_tokens systemContrastPairs)
     set_tests_properties(backlog.cap_0192.ac03_roll_uses_system_contrast_palette PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2560 (R8-287 AC-1): every text of the Edit page against what is behind it, as drawn, in the three themes at the
+    # default and the largest text size (offscreen).
+    add_test(NAME backlog.r8_287.ac01 COMMAND mg_studio_tests test_edit_contrast_walk)
+    set_tests_properties(backlog.r8_287.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1564 (CAP-0197): in the studio window, a drag keeps its first direction, the note cursor reaches every note of a
     # dense passage, and Enter on a voice-leading finding shows its bar and selects its notes (offscreen).

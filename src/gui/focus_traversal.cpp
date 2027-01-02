@@ -2,6 +2,7 @@
 
 #include "accessible_naming.h"
 #include "panel_help.h"
+#include "tab_stop.h"
 
 #include <QAbstractButton>
 #include <QAbstractItemView>
@@ -179,6 +180,8 @@ QList<QWidget*> FocusNavigator::tabSequence() const {
     for (const auto& r : regions())
         for (QWidget* c : chain)
             if (inRoot(r.root, c) && !out.contains(c)) out.append(c);
+    for (QWidget* c : chain)  // MG-2559: a control outside the regions that asks for a Tab stop comes last (Retry in the status bar)
+        if (c->property(kTabStopAfterRegions).toBool() && !out.contains(c)) out.append(c);
     return out;
 }
 

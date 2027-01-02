@@ -10,7 +10,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 |---|---|---|
 | ia | 168 | none 114, studio 54 |
 | legacy | 141 | legacy 115, planned 5, studio 21 |
-| mcp | 103 | mcp 80, planned 3, studio 20 |
+| mcp | 104 | mcp 81, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -394,6 +394,7 @@ None.
 | generator.describe | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | generator.drums | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | generator.melody | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
+| generator.preview | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | generator.run | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | guide.read | mcp | MCP session, permission or guide tool; no counterpart outside MCP |
 | harmony.apply | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |

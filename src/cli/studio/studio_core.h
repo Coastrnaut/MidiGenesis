@@ -302,6 +302,7 @@ void addAlbumTimbreCommand(Registry& r);  // MG-2667: album timbre (studio_album
 void addAlbumMotifMapCommand(Registry& r);  // MG-703: album motif-map (studio_album_motifs.cpp)
 void addAlbumLinksCommand(Registry& r);  // MG-1234: album links (studio_album_links.cpp)
 void addAlbumDuplicatesCommand(Registry& r);  // MG-746: album duplicates (studio_album_duplicates.cpp)
+void addAlbumRepriseCommand(Registry& r);     // MG-3338: album reprise (studio_album_reprise.cpp)
 void addAlbumSequenceCommand(Registry& r);  // MG-765: album sequence (studio_album_sequence.cpp)
 void addAlbumBoundariesCommand(Registry& r);  // MG-1422: album boundaries (studio_album_boundaries.cpp)
 void addAlbumSeamWindowCommand(Registry& r);  // MG-1983: album seam-window (studio_album_seam_window.cpp)

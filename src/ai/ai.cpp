@@ -1474,6 +1474,41 @@ void applyWizardDials(gen::ComposeRequest& r, double complexity, double creativi
     }
 }
 
+WizardDialSteps wizardDialSteps(const gen::ComposeRequest& beforeDials) {
+    WizardDialSteps steps;
+    if (beforeDials.sections.empty()) return steps;
+    steps.hasSections = true;
+    const auto [lowest, highest] = std::minmax_element(beforeDials.sections.begin(), beforeDials.sections.end(),
+                                                       [](const auto& a, const auto& b) { return a.energy < b.energy; });
+    // Outward to the next step: the last stop is the first one at which every section has reached its limit.
+    constexpr double kStep = WizardDialSteps::complexityStep, kTiny = 1e-9;
+    const double low = 50 - highest->energy / 0.6 * 100, high = 50 + (1 - lowest->energy) / 0.6 * 100;
+    steps.complexityLow = static_cast<int>(std::max(0.0, std::floor(low / kStep + kTiny) * kStep));
+    steps.complexityHigh = static_cast<int>(std::min(100.0, std::ceil(high / kStep - kTiny) * kStep));
+    return steps;
+}
+
+int snapCreativity(int value) {
+    const auto& stops = WizardDialSteps::creativityStops;
+    return value <= stops[0] ? stops[0] : value >= stops[2] ? stops[2] : stops[1];
+}
+
+int snapComplexity(int value, const WizardDialSteps& steps) {
+    constexpr int kStep = WizardDialSteps::complexityStep;
+    return std::clamp((std::clamp(value, 0, 100) + kStep / 2) / kStep * kStep, steps.complexityLow, steps.complexityHigh);
+}
+
+std::vector<std::string> checkWizardDialState(const WizardDialSteps& steps, int complexity, int creativity, int shownLow, int shownHigh) {
+    std::vector<std::string> wrong;
+    if (snapCreativity(creativity) != creativity) wrong.push_back("creativity " + std::to_string(creativity) + " is not a stop");
+    if (complexity % WizardDialSteps::complexityStep != 0) wrong.push_back("complexity " + std::to_string(complexity) + " is not a step");
+    if (complexity < steps.complexityLow || complexity > steps.complexityHigh)
+        wrong.push_back("complexity " + std::to_string(complexity) + " is outside the range");
+    if (shownLow != steps.complexityLow || shownHigh != steps.complexityHigh)
+        wrong.push_back("the shown range is not " + std::to_string(steps.complexityLow) + " to " + std::to_string(steps.complexityHigh));
+    return wrong;
+}
+
 std::vector<PhraseRequest> phraseRequests(const SongPlan& p) {
     std::vector<PhraseRequest> out;
     for (std::size_t ti = 0; ti < p.tracks.size(); ++ti) {

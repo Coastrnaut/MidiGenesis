@@ -10,12 +10,15 @@
 
 #include <QApplication>
 #include <QFutureWatcher>
+#include <QKeyEvent>
 #include <QSettings>
 #include <QStatusBar>
 #include <QTimer>
 #include <QtConcurrent/QtConcurrentRun>
 #include <atomic>
 #include <memory>
+#include <utility>
+#include <vector>
 
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -37,7 +40,11 @@
 #include "midigenesis/qt/usersettings.h"
 #include "midigenesis/qt/studio_profile.h"
 #include "midigenesis/workspace/consent_store.h"
+#include "timeline_view.h"
+#include "mgl_editor.h"
 #include "panels.h"
+#include "pianoroll_raster.h"
+#include "studio_shell.h"
 
 namespace mg::gui {
 
@@ -61,6 +68,8 @@ AiConnectionWiring::AiConnectionWiring(MainWindow* window, QString settingsFile)
     indicator_ = new ConnectionStatusIndicator(post, window);
     window->statusBar()->addPermanentWidget(indicator_);
     connect(indicator_, &ConnectionStatusIndicator::retryRequested, this, &AiConnectionWiring::runCheck);
+    connect(indicator_, &ConnectionStatusIndicator::retryLeavesFocus, this, &AiConnectionWiring::returnToEditing);
+    qApp->installEventFilter(this);
     // MG-591: the AI settings page (Claude key, local connection, what is sent and to whom).
     auto* settingsButton = new QToolButton(window);
     settingsButton->setObjectName(QStringLiteral("aiSettingsButton"));
@@ -159,20 +168,84 @@ AiConnectionWiring::CheckResult AiConnectionWiring::localCheck() const {
     return r;
 }
 
+QWidget* AiConnectionWiring::editorOf(QWidget* w) const {
+    if (!window_ || !w) return nullptr;
+    std::vector<QWidget*> editors{window_->timeline(), window_->trackPanel(), window_->mglEditor()};
+    if (auto* shell = window_->studioShell()) editors.insert(editors.end(), {shell->layeredRoll(), shell->editTimeline(), shell->arrangeTimeline()});
+    for (QWidget* e : editors)
+        if (e && (e == w || e->isAncestorOf(w))) return e;
+    return nullptr;
+}
+
+bool AiConnectionWiring::eventFilter(QObject* watched, QEvent* event) {
+    const auto type = event->type();
+    if ((type == QEvent::FocusIn || type == QEvent::KeyPress || type == QEvent::MouseButtonPress) && watched->isWidgetType()) {
+        auto* w = static_cast<QWidget*>(watched);
+        if (editorOf(w)) {
+            bool byTab = false;
+            if (type == QEvent::FocusIn) {
+                const auto reason = static_cast<QFocusEvent*>(event)->reason();
+                byTab = reason == Qt::TabFocusReason || reason == Qt::BacktabFocusReason;
+            } else if (type == QEvent::KeyPress) {
+                const int key = static_cast<QKeyEvent*>(event)->key();
+                byTab = key == Qt::Key_Tab || key == Qt::Key_Backtab || key == Qt::Key_Shift;
+            }
+            if (w->focusPolicy() != Qt::NoFocus) (byTab ? passedEditor_ : usedEditor_) = w;
+        }
+    }
+    return QObject::eventFilter(watched, event);
+}
+
+void AiConnectionWiring::returnToEditing() {
+    QWidget* to = usedEditor_ ? usedEditor_ : passedEditor_;
+    if (!to || !to->isVisible() || !to->isEnabled()) return;  // the window's own rule moves the focus when Retry hides
+    to->setFocus(Qt::OtherFocusReason);
+    returnedTo_ = to;
+}
+
+// `newerMessage`: what another part of the studio wrote into the status line while the check ran; it stays there.
+void AiConnectionWiring::tellBackToEditing(const QString& newerMessage) {
+    const QPointer<QWidget> editor = std::exchange(returnedTo_, nullptr);
+    if (!window_ || !editor || window_->focusWidget() != editor || !window_->alertCenter()) return;
+    QWidget* in = editorOf(editor);
+    if (!in) return;
+    auto* shell = window_->studioShell();
+    LayeredRollWidget* roll = shell ? shell->layeredRoll() : nullptr;
+    const QString line = tr("Back to editing: %1").arg(roll && in == roll ? roll->modeText() : in->accessibleName());
+    QStatusBar* bar = window_->statusBar();
+    const QString outcome = bar->currentMessage();
+    window_->alertCenter()->post(AlertKind::Provider, AlertLevel::Polite, line, false);
+    if (!newerMessage.isEmpty()) {
+        bar->showMessage(newerMessage);
+        return;
+    }
+    const QString both = outcome.isEmpty() ? line : outcome + QLatin1Char(' ') + line;
+    bar->showMessage(both);
+    QTimer::singleShot(10000, bar, [bar, both, outcome] {
+        if (bar->currentMessage() == both) bar->showMessage(outcome);
+    });
+}
+
 void AiConnectionWiring::runCheck(int providerKind) {
+    checkingMessage_ = window_ ? window_->statusBar()->currentMessage() : QString();
     const auto kind = static_cast<mg::ai::ProviderKind>(providerKind);
     Checker check;
     if (kind == mg::ai::ProviderKind::LocalCompatible) check = localChecker_ ? localChecker_ : Checker([this] { return localCheck(); });
     else if (kind == mg::ai::ProviderKind::Claude) check = claudeChecker_ || !claudeCheckerSource_ ? claudeChecker_ : claudeCheckerSource_();
-    if (!check) return;  // Claude without a checker: the person's next AI request reports the outcome
+    if (!check) {  // Claude without a checker: the person's next AI request reports the outcome
+        tellBackToEditing({});
+        return;
+    }
     ++checks_;
     auto* watcher = new QFutureWatcher<CheckResult>(this);
     connect(watcher, &QFutureWatcher<CheckResult>::finished, this, [this, watcher] {
         const auto r = watcher->result();
         watcher->deleteLater();
         if (!indicator_) return;
+        const QString shown = window_ ? window_->statusBar()->currentMessage() : QString();
         if (r.ok) indicator_->onConnected(QString::fromStdString(r.model));
         else indicator_->onFailure(r.failure);
+        tellBackToEditing(shown == checkingMessage_ ? QString() : shown);
     });
     watcher->setFuture(QtConcurrent::run(check));
 }

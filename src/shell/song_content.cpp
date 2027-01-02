@@ -13,6 +13,16 @@ bool songHasContent(const Composition& song) {
     return std::any_of(song.tracks.begin(), song.tracks.end(), [](const Track& t) { return !t.notes.empty(); });
 }
 
+bool sectionHasContent(const Composition& song, int sectionIndex) {
+    if (sectionIndex < 0 || sectionIndex >= static_cast<int>(song.sections.size())) return songHasContent(song);
+    const Section& s = song.sections[static_cast<std::size_t>(sectionIndex)];
+    const Tick from = song.timeMap.barToTick(s.startBar), to = song.timeMap.barToTick(s.startBar + s.bars);
+    const auto inside = [&](const auto& event) { return event.start >= from && event.start < to; };
+    return std::any_of(song.chords.begin(), song.chords.end(), inside) ||
+           std::any_of(song.tracks.begin(), song.tracks.end(),
+                       [&](const Track& t) { return std::any_of(t.notes.begin(), t.notes.end(), inside); });
+}
+
 bool minorScale(const std::string& scale) {
     return scale.find("minor") != std::string::npos || scale == "aeolian" || scale == "dorian" || scale == "phrygian" ||
            scale == "locrian";

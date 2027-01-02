@@ -10,7 +10,7 @@ note: [MG-540 research page](../../../../../../specs/540-mg-540-manual-accessibi
 ## How to start
 
 - Build: a Release build of a committed revision; note the revision (`git rev-parse --short HEAD`) in the record.
-- Studio: `MidiGenesis.exe --shell=studio2` for NR1..NR4 and HC1..HC3; NR5 also in the classic window
+- Studio: `MidiGenesis.exe --shell=studio2` for NR1..NR4, NR6, NR7 and all HC and AX scripts; NR5 also in the classic window
   (`MidiGenesis.exe`). Use a fresh settings state for NR1 (first run) and keep provider access off.
 - Narrator: start and stop with Ctrl + Windows logo key + Enter; Narrator key is Caps Lock or Insert; scan mode is
   Narrator key + Spacebar (S411). Note the Windows build (Settings > System > About) and the Narrator voice.
@@ -104,6 +104,41 @@ and menu path.
 **Evidence class:** owner-walkthrough
 **Status:** pending
 
+### NR6 - Pages, panels and docks
+
+**Preconditions:** Narrator on; Studio 2.0 shell at the Professional level; a song with three or more tracks open.
+**Steps:**
+1. Press Ctrl+1 to Ctrl+5 one after the other; listen to the page name each time. Open File > Start screen for the
+   start screen and press Escape to leave it.
+2. On each page press F6 until every panel of the page has been announced once; listen to its name.
+3. For each panel that the Surfaces table lists with NR6 and that no page shows, open it from the Panels tab (Ctrl+Tab)
+   or View > Panels.
+4. In each panel press Tab once around; listen to the name and role of every control, and to the text of an empty panel.
+5. Press Escape or F6; focus should leave the panel and its new place should be announced.
+**Expected:** every panel is announced with the name in the expected-announcement table; no control is
+announced without a name; focus is never lost.
+**MG-315:** W7, A4, A5
+**Features:** MG-596, MG-597, MG-600, MG-2560
+**Evidence class:** owner-walkthrough
+**Status:** pending
+
+### NR7 - Windows and questions
+
+**Preconditions:** Narrator on; Studio 2.0 shell; a song open that may be changed (a copy).
+**Steps:**
+1. For each window that the Surfaces table lists with NR7, open it the way the table says. Leave out a question that
+   only appears after a fault or an interruption unless it appears by itself.
+2. Listen to the window title and to the control that has the focus.
+3. Press Tab once around; listen to the name and role of every control and, in a question, to its whole text.
+4. Press Escape. Never press Send, Delete, Remove, Restore or Promote in this script. Nothing should have been sent or
+   changed, and the focus should be back where it was.
+**Expected:** the title, the text and every control are announced; Escape closes the window without an effect;
+focus returns.
+**MG-315:** W7, A4, A5, A6
+**Features:** MG-528, MG-529, MG-601, MG-2560
+**Evidence class:** owner-walkthrough
+**Status:** pending
+
 ## High-contrast scripts
 
 ### HC1 - Studio High contrast theme
@@ -150,6 +185,198 @@ recorded as an issue.
 **Evidence class:** owner-walkthrough
 **Status:** pending
 
+### HC4 - Pages, panels and docks in high contrast
+
+**Preconditions:** Narrator off; Studio 2.0 shell at the Professional level; a song with three or more tracks; View > High
+contrast.
+**Steps:**
+1. Open every page and panel that the Surfaces table lists with HC4.
+2. In each one look at headings, table headers, selected rows, buttons, disabled buttons and empty-panel texts.
+3. Press Tab once around; the focus mark is visible on every control.
+4. Repeat steps 1 to 3 with a Windows contrast theme on (left Alt + left Shift + Print Screen).
+**Expected:** all text is readable; selection, focus and state are visible without colour.
+**MG-315:** A3, A4
+**Features:** MG-533, MG-596, MG-2560
+**Evidence class:** owner-walkthrough
+**Status:** pending
+
+### HC5 - Windows and questions in high contrast
+
+**Preconditions:** Narrator off; Studio 2.0 shell; View > High contrast; a copy of a song open.
+**Steps:**
+1. Open every window that the Surfaces table lists with HC5, as in NR7.
+2. Look at the title, the text, the buttons, the default button and the focus mark.
+3. Press Escape; never press Send, Delete, Remove, Restore or Promote in this script.
+4. Repeat steps 1 to 3 with a Windows contrast theme on.
+**Expected:** all text is readable; the default button and the focus are visible without colour.
+**MG-315:** A3, A4
+**Features:** MG-533, MG-601, MG-2560
+**Evidence class:** owner-walkthrough
+**Status:** pending
+
+## Axe.Windows scripts
+
+### AX1 - Pages, panels and docks with Axe.Windows
+
+**Preconditions:** Axe.Windows is installed by the owner on the owner's machine (the studio, its build and its tests never
+download, install or run it); Studio 2.0 shell; a song with three or more tracks open.
+**Steps:**
+1. Open each page and panel that the Surfaces table lists with AX1, as in NR6.
+2. Run the scanner on the MidiGenesis window while that surface shows.
+3. Write down the scanner's version and, for each finding, the surface, the control and the rule it names.
+4. Repeat in the Light theme, the Dark theme and High contrast.
+**Expected:** each finding is recorded as an issue; an empty result is recorded as "no finding by this scanner", not
+as a proof.
+**MG-315:** A3, A4, A5
+**Features:** MG-529, MG-2560
+**Evidence class:** owner-walkthrough
+**Status:** pending
+
+### AX2 - Windows and questions with Axe.Windows
+
+**Preconditions:** Axe.Windows is installed by the owner on the owner's machine (the studio, its build and its tests never
+download, install or run it); Studio 2.0 shell; a song with three or more tracks open.
+**Steps:**
+1. Open each window that the Surfaces table lists with AX2, as in NR7.
+2. Run the scanner on the MidiGenesis window while that surface shows.
+3. Write down the scanner's version and, for each finding, the surface, the control and the rule it names.
+4. Repeat in the Light theme, the Dark theme and High contrast.
+**Expected:** each finding is recorded as an issue; an empty result is recorded as "no finding by this scanner", not
+as a proof.
+**MG-315:** A3, A4, A5
+**Features:** MG-529, MG-2560
+**Evidence class:** owner-walkthrough
+**Status:** pending
+
+## Surfaces
+
+Every page, dock, panel and dialog of `resources/ux/ia-catalogue.json` with the scripts that cover it, or the reason why none
+does. NR1 to NR5 and HC1 to HC3 are the scripts of MG-540; a surface that they do not cover came later and has all three kinds.
+`mg_repo_check accessibility-review` compares this table with the catalogue.
+
+| Surface | Name and where it opens | Scripts or reason |
+|---|---|---|
+| `page:start` | Start screen: Start screen shown on launch when no song is open, and File > Start screen... | NR6, HC4, AX1 |
+| `page:compose` | Create page (today Compose workspace): Create page (Ctrl+1): Compose with AI card first (it opens the AI composer), the offline form beside it | NR1, HC1, HC3 |
+| `page:edit` | Edit page: Edit page (Ctrl+2) | NR2, HC1 |
+| `page:arrange` | Arrange page: Arrange page (Ctrl+3) | NR6, HC4, AX1 |
+| `page:analyze` | Analyze workspace: Review page, Overview section (Ctrl+4) | NR6, HC4, AX1 |
+| `page:history` | History workspace: Review page, History section (Ctrl+5) | NR6, HC4, AX1 |
+| `dock:dockTracks` | Tracks: Shown on the Edit page (both levels); Arrange page (both levels) | NR2, HC1 |
+| `dock:dockChords` | Chords: Shown on the Edit page (professional level) | NR6, HC4, AX1 |
+| `dock:dockQuality` | Quality: Review page > Analysis section | NR6, HC4, AX1 |
+| `dock:dockVariations` | Alternatives (Variations): Review page > Alternatives section | NR6, HC4, AX1 |
+| `dock:dockEvaluation` | Evaluation: Review page > Analysis section | NR6, HC4, AX1 |
+| `dock:dockMgl` | MGL plan: Panels tab > Create and AI composer (Ctrl+Tab); View > Panels mirror | NR6, HC4, AX1 |
+| `dock:dockGenerators` | Generators: Panels tab > Create and AI composer (Ctrl+Tab); View > Panels mirror | NR6, HC4, AX1 |
+| `dock:instrumentPreviewDock` | Sound (instrument preview): Shown on the Arrange page (both levels) | NR6, HC4, AX1 |
+| `dock:instrumentBrowserDock` | Instrument browser: Shown on the Arrange page (professional level) | NR6, HC4, AX1 |
+| `dock:trackMixerDock` | Track mixer: Shown on the Arrange page (professional level) | NR6, HC4, AX1 |
+| `dock:dockJobs` | Jobs: Shown on the Create page (professional level); Review > History page (professional level) | NR6, HC4, AX1 |
+| `dock:dockAiActivity` | AI activity: Right dock opened from the AI button in the status bar (classic studio: a tool window) | NR6, HC4, AX1 |
+| `dock:dockLibrary` | Library: Shown on the Review > History page (both levels) | NR6, HC4, AX1 |
+| `dock:dockCompare` | Compare candidates: Review page > Compare section | NR6, HC4, AX1 |
+| `dock:dockComposer` | AI composer: Shown on the Create page at the professional level, and at both levels by the Create page card Compose with AI | NR3, HC1 |
+| `dock:dockEnergyCurve` | Energy curve: Shown on the Arrange page (professional level) | NR6, HC4, AX1 |
+| `dock:dockHarmonyLane` | Harmony lane: Shown on the Arrange page (professional level) | NR6, HC4, AX1 |
+| `dock:dockMotifLane` | Motif lane: Shown on the Arrange page (professional level) | NR6, HC4, AX1 |
+| `dock:dockAlbum` | Album: Shown on the Arrange page (professional level) | NR6, HC4, AX1 |
+| `dock:dockBoundaryCadences` | Boundary cadences: Shown on the Arrange page (professional level) | NR6, HC4, AX1 |
+| `dock:dockPunchJoins` | Punch joins: Shown on the Edit page (professional level) | NR6, HC4, AX1 |
+| `dock:dockInspector` | Context inspector: Shown on the Edit page (professional level); Arrange page (professional level) | NR6, HC4, AX1 |
+| `dock:dockFindingAudition` | Finding audition: Panels tab > Edit (Ctrl+Tab); View > Panels mirror and Ctrl+Alt+F; no page shows it by default | NR6, HC4, AX1 |
+| `dock:dockNotifications` | Notifications: Shown on the Create page (professional level); Review > History page (professional level) | NR4 |
+| `dock:dockProviders` | AI providers: No page shows it by default; View > Panels mirror and the AI settings page; Panels tab anchor | NR6, HC4, AX1 |
+| `dock:dockRoles` | Roles: Panels tab > AI roles (Ctrl+Tab); View > Panels mirror | NR6, HC4, AX1 |
+| `dock:dockSectionEdit` | Section inspector: Shown on the Edit page (professional level); Arrange page (professional level) | NR6, HC4, AX1 |
+| `dock:dockTrackManager` | Track manager: Shown on the Edit page (professional level); Arrange page (professional level) | NR6, HC4, AX1 |
+| `panel:RegionLockPanel` | Region locks: Hosted in its own panel on the Edit page, right (professional level), tabbed with Chords | NR6, HC4, AX1 |
+| `panel:ArrangementTemplatePanel` | Arrangement templates: Hosted in its own panel on the Arrange page, right (professional level), tabbed with Section inspector | NR6, HC4, AX1 |
+| `panel:TimelineComparePanel` | Timeline comparison: Review > History, Timeline comparison view | NR6, HC4, AX1 |
+| `panel:AgentOverlayPanel` | AI work overlay: Hosted in its own panel on the Arrange page, bottom (professional level) | NR6, HC4, AX1 |
+| `dialog:CompositionWizard` | New composition: Generate > Compose | NR7, HC5, AX2 |
+| `dialog:CliSendPreviewDialog` | Send to Claude Code (subscription): AI verbs tab > Send, with Claude Code chosen in Settings > AI | NR7, HC5, AX2 |
+| `dialog:FactoryAskView` | Make a batch of songs: Compose page > Create sentence such as make 12 funk songs, with Claude Code chosen | NR7, HC5, AX2 |
+| `dialog:ConsentDialog` | Consent: Before the first provider request | NR7, HC5, AX2 |
+| `dialog:ExportAssistantDialog` | Guided export: File > Guided export | NR7, HC5, AX2 |
+| `dialog:ExtensionsDialog` | Extensions: Tools > Extensions | NR7, HC5, AX2 |
+| `dialog:HistorySearchDialog` | Search history: Edit > Search history | NR7, HC5, AX2 |
+| `dialog:KeyboardReferenceDialog` | Keyboard reference: Help > Keyboard reference | NR5, NR7 |
+| `dialog:GuidedTourDialog` | Guided tour: Help > Guided tour...; offered once on the first start screen | NR7, HC5, AX2 |
+| `dialog:KeyboardShortcutsDialog` | Keyboard shortcuts: Tools > Keyboard shortcuts | NR7, HC5, AX2 |
+| `dialog:LyricFitDialog` | Fit words to melody: Edit > Fit words to melody | NR7, HC5, AX2 |
+| `dialog:MergeDialog` | Merge from branch: Edit > Merge from branch | NR7, HC5, AX2 |
+| `dialog:MidiDevicesDialog` | MIDI devices: Transport > MIDI devices | NR7, HC5, AX2 |
+| `dialog:PayloadInspectorDialog` | Payload inspector: Provider studio > Inspect | NR7, HC5, AX2 |
+| `dialog:QFileDialog:Choose a backup folder` | Choose a backup folder: File > Restore Backup | out of scope: Windows draws this file window and gives it its names |
+| `dialog:ImportPreviewDialog` | Import preview: File > Import MIDI... | NR7, HC5, AX2 |
+| `dialog:QFileDialog:Import MIDI` | Import MIDI file: File > Import MIDI... | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:Choose a portable archive` | Choose a portable archive: File > Import Portable Archive | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:Add reference file` | Add reference file: Evaluation > Originality > Add reference file | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:Export evaluation` | Export evaluation: Evaluation > Export | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:Export into` | Export into: Guided export > Folder | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:Export MIDI file` | Export MIDI file (file): File > Export MIDI file... > Save as | out of scope: Windows draws this file window and gives it its names |
+| `dialog:KeptPlansWindow` | Kept AI plans: Generate > Kept AI plans | NR7, HC5, AX2 |
+| `dialog:PrivateMarksDialog` | Private parts: Edit > Private parts | NR7, HC5, AX2 |
+| `dialog:QDialog` | Export MIDI file (choices): File > Export MIDI file... > Choices | NR7, HC5, AX2 |
+| `dialog:QFileDialog:Export portable archive` | Export portable archive (file): File > Export Portable Archive | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:Export preview as MIDI` | Export preview as MIDI: Generators > Export preview | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:Export production MIDI into` | Export production MIDI into: File > Export production MIDI | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:Export production bundle into` | Export production bundle into: File > Export bundle | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:Export song` | Export song: Song export from the studio | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:FluidSynth library` | FluidSynth library: Instrument preview > FluidSynth | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:Folder for the new song` | Folder for the new song: New song wizard | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:Folder for the recovery copy` | Folder for the recovery copy: Edit > Save Recovery Copy | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:Load key file` | Load key file: Models > Load key file | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:New song workspace folder` | New song workspace folder: Restore backup / import archive | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:Open project` | Open project: File > Open | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:Save alternative as new song` | Save alternative as new song: Arrangement templates > Create alternative | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:Save project` | Save project: File > Save (first time) | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:Save the AI's answer` | Save the AI's answer: AI composer > the answer box > Save as a file | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QFileDialog:SoundFont` | SoundFont: Instrument preview > SoundFont | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QInputDialog:Generate with extension` | Generate with extension: Tools > Generate (extension) | NR7, HC5, AX2 |
+| `dialog:QInputDialog:Named backup` | Named backup: File > Create Named Backup | NR7, HC5, AX2 |
+| `dialog:QInputDialog:Tuning` | Tuning: Edit > Tuning... | NR7, HC5, AX2 |
+| `dialog:QFileDialog:Run folder` | Run folder: AI composer > Song factory | out of scope: Windows draws this file window and gives it its names |
+| `dialog:QInputDialog:Add a drum row` | Add a drum row: Layered roll > More > Add a drum row... | NR7, HC5, AX2 |
+| `dialog:QInputDialog:Set velocity` | Set velocity: Layered roll > More > Set velocity... | NR7, HC5, AX2 |
+| `dialog:QInputDialog:Promote candidate` | Promote candidate (choose): Edit > Promote candidate | NR7, HC5, AX2 |
+| `dialog:QInputDialog:Restore backup` | Restore backup (choose the copy): File > Restore Backup as New Workspace... | NR7, HC5, AX2 |
+| `dialog:QInputDialog:Restore version` | Restore version (choose): Edit > Restore version | NR7, HC5, AX2 |
+| `dialog:QInputDialog:Switch branch` | Switch branch (choose): Edit > Switch branch | NR7, HC5, AX2 |
+| `dialog:QMessageBox` | Confirmations (general): Where the command runs | NR7, HC5, AX2 |
+| `dialog:QMessageBox:About MidiGenesis` | About MidiGenesis: Help > About | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Backup status` | Backup status (message): File > Backup Status | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Cancel run` | Cancel run: Run controls > Cancel | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Consent needed` | Consent needed: Role settings | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Delete composition` | Delete composition: Library > Delete | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Delete this request?` | Delete this request?: Prompt history > Delete | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Delete transcripts` | Delete transcripts: Transcripts > Delete | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Export portable archive` | Export portable archive (result): File > Export Portable Archive | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Import portable archive` | Import portable archive (result): File > Import Portable Archive | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Promote candidate` | Promote candidate (confirm): Promote candidate / Side by side | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Promote draft` | Promote draft: Run controls > Promote | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Recover` | Recover: At start after an interruption | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Remove candidates` | Remove candidates: Storage and clean-up | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Replace the brief?` | Replace the brief?: Templates > Apply | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Reset choices` | Reset choices: Preferences > Reset | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Restore backup` | Restore backup (result): File > Restore Backup | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Restore version` | Restore version (confirm): Edit > Restore version | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Send again` | Send again: Revision requests > Send | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Settings file damaged` | Settings file damaged: At start when the settings file is damaged | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Start a new composer session` | Start a new composer session: Composer session > New | NR7, HC5, AX2 |
+| `dialog:QMessageBox:Unsaved changes` | Unsaved changes: On close | NR7, HC5, AX2 |
+| `dialog:ResumeChoiceDialog` | Resume this run?: Run controls > Resume | NR7, HC5, AX2 |
+| `dialog:StorageDialog` | Storage and clean-up: Tools > Storage and cleanup | NR7, HC5, AX2 |
+| `dialog:RegisterPlannerDialog` | Register planner: Tools > Register planner... | NR7, HC5, AX2 |
+| `dialog:CliKeptRepliesDialog` | Claude Code replies: Tools > Claude Code replies... | NR7, HC5, AX2 |
+| `dialog:TranscriptControlsDialog` | Transcripts: Tools > Transcripts | NR7, HC5, AX2 |
+| `dialog:QuickStartWizard` | New song wizard: File > New song | NR7, HC5, AX2 |
+| `dialog:TakeReviewDialog` | Take review: Shown by Stop after recording | NR7, HC5, AX2 |
+| `dialog:CommandPalette` | Command palette: Tools > Command palette | NR7, HC5, AX2 |
+| `dialog:ProviderHandoffDialog` | Provider hand-off: Built, not opened from a menu | out of scope: no menu or button opens it yet |
+| `dialog:SettingsWindow` | Settings window: Tools > Settings... | NR7, HC5, AX2 |
+
 ## Expected announcements
 
 Role is the role exposed to Windows UI Automation (Qt accessible role key); Narrator speaks the name and a role word,
@@ -175,7 +402,34 @@ then state. Rows are compared with the live studio by `test_accessibility_review
 | `wbAuditionCurrent` | both | Button | Audition the current piece | NR3 |
 | `wbApprove` | both | Button | Approve the compared proposal | NR3 |
 | `dockNotifications` | studio2 | Pane | Notifications | NR4 |
-| `keyboardReferenceDialog` | both | Dialog | Keyboard reference | NR5 |
+| `dockTracks` | studio2 | Pane | Tracks | NR6 |
+| `dockChords` | studio2 | Pane | Chords | NR6 |
+| `dockQuality` | studio2 | Pane | Quality | NR6 |
+| `dockVariations` | studio2 | Pane | Variations | NR6 |
+| `dockEvaluation` | studio2 | Pane | Evaluation | NR6 |
+| `dockMgl` | studio2 | Pane | MGL plan | NR6 |
+| `dockGenerators` | studio2 | Pane | Generators | NR6 |
+| `instrumentPreviewDock` | studio2 | Pane | Instrument preview | NR6 |
+| `instrumentBrowserDock` | studio2 | Pane | Instrument browser | NR6 |
+| `trackMixerDock` | studio2 | Pane | Track mixer | NR6 |
+| `dockJobs` | studio2 | Pane | Jobs | NR6 |
+| `dockAiActivity` | studio2 | Pane | AI activity | NR6 |
+| `dockLibrary` | studio2 | Pane | Library | NR6 |
+| `dockCompare` | studio2 | Pane | Compare candidates | NR6 |
+| `dockComposer` | studio2 | Pane | AI composer | NR6 |
+| `dockEnergyCurve` | studio2 | Pane | Energy curve | NR6 |
+| `dockHarmonyLane` | studio2 | Pane | Harmony lane | NR6 |
+| `dockMotifLane` | studio2 | Pane | Motif lane | NR6 |
+| `dockAlbum` | studio2 | Pane | Album | NR6 |
+| `dockBoundaryCadences` | studio2 | Pane | Boundary cadences | NR6 |
+| `dockPunchJoins` | studio2 | Pane | Punch joins | NR6 |
+| `dockInspector` | studio2 | Pane | Inspector | NR6 |
+| `dockFindingAudition` | studio2 | Pane | Finding audition | NR6 |
+| `dockProviders` | studio2 | Pane | AI providers | NR6 |
+| `dockRoles` | studio2 | Pane | Roles | NR6 |
+| `dockSectionEdit` | studio2 | Pane | Section inspector | NR6 |
+| `dockTrackManager` | studio2 | Pane | Track manager | NR6 |
+| `keyboardReferenceDialog` | both | Dialog | Keyboard reference | NR5, NR7 |
 | `keyboardReferenceSearch` | both | EditableText | Search commands and keys | NR5 |
 | `keyboardReferenceTable` | both | Table | Keyboard reference | NR5 |
 
@@ -184,6 +438,7 @@ then state. Rows are compared with the live studio by `test_accessibility_review
 | Check | Evidence class | Where |
 |---|---|---|
 | Expected announcements match the live accessibility tree (both shells) | automated | `test_accessibility_review` |
+| Text of the Edit page against what is behind it, light, dark and high contrast, default and largest text | automated | MG-2560 `test_edit_contrast_walk` |
 | Theme token contrast, light, dark and high contrast (A1, A2) | automated | MG-533 `test_contrast_audit` |
 | Non-colour cues for tracks, ghost layers, proposals and locks | automated | MG-532 `test_noncolor_cues` |
 | Focus order and visible focus | automated | MG-528 `test_focus_traversal` |
@@ -229,6 +484,8 @@ source revision; then change the script's status to `performed (see records/<fil
 | L5 | design | The studio does not switch to its High contrast theme when a Windows contrast theme is turned on; the person chooses View > High contrast. | MG-541 |
 | L6 | design | Ghost-layer and track cues are drawn by the studio, so Windows contrast theme colours do not reach the piano roll. | MG-410 |
 | L7 | design | Optional Accessibility Insights FastPass (A8) needs an owner-installed tool; nothing downloads automatically. | MG-540 |
+| L8 | platform | No build, test or gate runs Narrator or Axe.Windows; a Windows contrast theme is turned on only by the owner. | MG-2560 |
+| L9 | platform | The expected-announcement table holds the panels and pages; the names inside a window that is opened on demand are checked by `test_accessible_naming`, not by the table. | MG-2560 |
 
 ## Forbidden claims
 

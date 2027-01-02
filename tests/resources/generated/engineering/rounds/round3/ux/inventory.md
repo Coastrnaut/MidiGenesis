@@ -275,7 +275,7 @@ Menu mnemonics: File (Alt+F), Edit (Alt+E), Generate (Alt+G), Tools (Alt+T), Tra
 - **local shortcuts shadowing a menu mnemonic** (0): none
 - **controls without accessible name and without visible text**: 0 of 299 (listed per owner below)
 - **controls without an actionable spoken name** (MG-529): 0 of 299
-- **controls without internal object name**: 32 of 299
+- **controls without internal object name**: 30 of 299
 
 ## Controls by owner
 
@@ -638,8 +638,8 @@ Menu mnemonics: File (Alt+F), Edit (Alt+E), Generate (Alt+G), Tools (Alt+T), Tra
 | `control:CompositionWizard/QSpinBox:Tempo (BPM)` | QSpinBox |  | Tempo (BPM) | no | no |
 | `control:CompositionWizard/QSpinBox:Duration (seconds)` | QSpinBox |  | Duration (seconds) | no | no |
 | `control:CompositionWizard/QSpinBox:Seed` | QSpinBox |  | Seed | no | no |
-| `control:CompositionWizard/QSlider:Complexity` | QSlider |  | Complexity | no | no |
-| `control:CompositionWizard/QSlider:Creativity` | QSlider |  | Creativity | no | no |
+| `control:CompositionWizard/wizardComplexity` | QSlider |  | Complexity | yes | no |
+| `control:CompositionWizard/wizardCreativity` | QSlider |  | Creativity | yes | no |
 | `control:CompositionWizard/QListWidget:Instruments` | QListWidget |  | Instruments | no | no |
 | `control:CompositionWizard/planWithLocalLlm` | QCheckBox | Plan with local LLM | Plan with local LLM | yes | no |
 | `control:CompositionWizard/QPushButton:Apply prompt` | QPushButton | Apply prompt | Apply prompt to fields | no | no |

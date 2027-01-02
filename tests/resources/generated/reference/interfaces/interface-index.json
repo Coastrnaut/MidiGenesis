@@ -4,7 +4,7 @@
     "cli": 141,
     "ia": 168,
     "matcher": 3,
-    "mcp": 109,
+    "mcp": 110,
     "mcp-route": 3,
     "schema": 471,
     "sidecar": 1,
@@ -3489,6 +3489,16 @@
       "program": "main",
       "registry": "audit",
       "spec_path": "specs/187-mg-187-generator-tools",
+      "support": "supported"
+    },
+    {
+      "kind": "mcp",
+      "name": "generator.preview",
+      "owner": "MG-3026",
+      "owner_source": "spec",
+      "program": "main",
+      "registry": "audit",
+      "spec_path": "specs/3026-mg-3026-cap-cli-mcp-reroll-preview-eng",
       "support": "supported"
     },
     {
@@ -6992,6 +7002,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.reroll.preview/1",
+      "owner": "MG-187",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/187-mg-187-generator-tools",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.revision.correction/1",
       "owner": "MG-3632",
       "owner_source": "source-header",
@@ -8518,6 +8537,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/759-mg-759-song-to-song-key-tempo-and-seam-relations",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "album reprise",
+      "owner": "MG-3338",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/3338-mg-3338-full-review-group-draft-07b",
       "support": "supported"
     },
     {

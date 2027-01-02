@@ -8,6 +8,7 @@
 
 #include "midigenesis/qt/cli_studio_route.h"
 #include "status_bar_fit.h"
+#include "tab_stop.h"
 
 namespace mg::gui {
 
@@ -27,6 +28,7 @@ ConnectionStatusIndicator::ConnectionStatusIndicator(AlertPoster post, QWidget* 
     retry_->setAccessibleName(tr("Retry the AI connection"));
     retry_->setToolTip(tr("Check the same AI provider again. Nothing is resent and no other provider is used."));
     retry_->setFocusPolicy(Qt::StrongFocus);
+    retry_->setProperty(kTabStopAfterRegions, true);  // MG-2559: Tab reaches it while it is shown
     connect(retry_, &QToolButton::clicked, this, [this] { (void)retry(); });
     row->addWidget(label_);
     row->addWidget(retry_);
@@ -89,6 +91,7 @@ void ConnectionStatusIndicator::announceCliRoute(const QString& cliVersion, cons
 
 bool ConnectionStatusIndicator::retry() {
     const auto t = machine_.retryRequested();
+    if (t.changed && retry_->hasFocus()) emit retryLeavesFocus();
     apply(t);
     return t.changed;
 }

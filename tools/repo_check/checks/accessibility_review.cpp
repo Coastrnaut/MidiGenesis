@@ -4,13 +4,13 @@
 // planted cases below.
 //   mg_repo_check accessibility-review [--root DIR] [--self-test] [--plant DIR]
 // Reads docs/lab/engineering/rounds/round3/evaluation/accessibility-review.md and every records/NR*.md / HC*.md.
-// Rejects: missing sections, scripts NR1..NR5 / HC1..HC3, script fields, or a script class other than
+// Rejects: missing sections, scripts NR1..NR7 / HC1..HC5 / AX1..AX2, script fields, or a script class other than
 // owner-walkthrough; a script status other than `pending`, `not performed (reason)` or
 // `performed (see records/<ID>-YYYY-MM-DD.md)`, and a performed status whose record file is missing or invalid;
 // records without the MG-315 record fields, performed records without performer role (`owner`, or `P<n>` with consent
 // `C<n>`), ISO date or hexadecimal source revision, a record whose Walkthrough differs from its file name; compliance
 // or verification claims and the MG-315 forbidden outcome wording unless the sentence negates them or the text sits in
-// the `## Forbidden claims` section; fewer than 20 expected-announcement rows, an unknown shell or script id, a
+// the `## Forbidden claims` section; fewer than 45 expected-announcement rows, an unknown shell or script id, a
 // Narrator script without a row; a limitations table without a row per category (automated-finding, platform,
 // design); automated-evidence rows not labelled automated; missing MG-315 links or sources; e-mail addresses or
 // user-profile paths anywhere. Exit 0 OK, 1 defects (one 'ERROR <file>: ...' line each), 2 unreadable input.
@@ -32,9 +32,12 @@ using a11y::search;
 
 const char* kDoc = "docs/lab/engineering/rounds/round3/evaluation/accessibility-review.md";
 const char* kRecDir = "docs/lab/engineering/rounds/round3/evaluation/records";
-const std::vector<std::string> kScripts = {"NR1", "NR2", "NR3", "NR4", "NR5", "HC1", "HC2", "HC3"};
+const std::vector<std::string> kScripts = {"NR1", "NR2", "NR3", "NR4", "NR5", "NR6", "NR7", "HC1", "HC2", "HC3", "HC4", "HC5", "AX1", "AX2"};
+const char* kCatalogue = "resources/ux/ia-catalogue.json";
+// The scripts of MG-540: a surface that none of them covers came later and needs all three kinds (MG-2560).
+const std::set<std::string> kFirstScripts = {"NR1", "NR2", "NR3", "NR4", "NR5", "HC1", "HC2", "HC3"};
 const std::vector<std::string> kSections = {"## How to start", "## Narrator scripts", "## High-contrast scripts",
-                                            "## Expected announcements", "## Automated evidence relied on",
+                                            "## Axe.Windows scripts", "## Surfaces", "## Expected announcements", "## Automated evidence relied on",
                                             "## Record form", "## Remaining limitations", "## Forbidden claims",
                                             "## Evidence status"};
 const char* kExempt = "## Forbidden claims";
@@ -49,7 +52,7 @@ const std::vector<std::string> kRecordFields = {
 const std::vector<std::string> kRefs = {"W7", "A3", "A4", "A5", "A6", "A8", "S411", "S783", "S784"};
 const std::set<std::string> kShells = {"studio2", "both"};
 const std::vector<std::string> kCategories = {"automated-finding", "platform", "design"};
-constexpr std::size_t kMinRows = 20;
+constexpr std::size_t kMinRows = 45;
 
 // The claim patterns, verbatim Python source (printed inside defect lines). Other checks keep a private copy
 // (checks/accessibility_claims.cpp, MG-848; checks/accessibility_gate_report.cpp, MG-855).
@@ -82,12 +85,12 @@ struct Res {
                           R"(ers/[A-Za-z])");
         date = compile(R"(\d{4}-\d{2}-\d{2})");
         rev = compile(R"([0-9a-f]{7,40})");
-        status = compile(R"((pending|not performed \(.+\)|performed \(see records/((?:NR|HC)\d+-\d{4}-\d{2}-\d{2}\.md)\)))");
-        recName = compile(R"(((?:NR|HC)\d+)-(\d{4}-\d{2}-\d{2})\.md)");
+        status = compile(R"((pending|not performed \(.+\)|performed \(see records/((?:NR|HC|AX)\d+-\d{4}-\d{2}-\d{2}\.md)\)))");
+        recName = compile(R"(((?:NR|HC|AX)\d+)-(\d{4}-\d{2}-\d{2})\.md)");
         roleRe = compile(R"((owner|P\d+))");
         consentRe = compile(R"(C\d+)");
         notPerformed = compile(R"(not performed \(.+\))");
-        scriptHead = compile(R"(### ((?:NR|HC)\d+) - .*)");
+        scriptHead = compile(R"(### ((?:NR|HC|AX)\d+) - .*)");
         for (std::size_t k = 0; k < kRefs.size(); ++k) ref[k] = compile("\\b" + kRefs[k] + "\\b");
     }
 };
@@ -169,7 +172,7 @@ std::vector<std::string> checkRecord(const fs::path& path) {
     claims(errs, name, text, false);
     std::smatch m;
     if (!match(res().recName, name, &m)) {
-        errs.push_back("ERROR " + name + ": record name must be <NR|HC><n>-YYYY-MM-DD.md");
+        errs.push_back("ERROR " + name + ": record name must be <NR|HC|AX><n>-YYYY-MM-DD.md");
         return errs;
     }
     const std::string sid = m[1].str(), fileDate = m[2].str();
@@ -203,7 +206,51 @@ std::vector<std::string> checkRecord(const fs::path& path) {
 }
 
 bool isRecordName(const std::string& n) {
-    return ux::endsWith(n, ".md") && (ux::startsWith(n, "NR") || ux::startsWith(n, "HC"));
+    return ux::endsWith(n, ".md") && (ux::startsWith(n, "NR") || ux::startsWith(n, "HC") || ux::startsWith(n, "AX"));
+}
+
+// MG-2560: the Surfaces table against the catalogue's pages, docks, panels and dialogs.
+void surfaces(std::vector<std::string>& errs, const std::string& name, const fs::path& root, const std::string& section,
+              const std::map<std::string, std::string>& blocks) {
+    const auto text = ux::readUniversal(root / pathFromUtf8(kCatalogue));
+    const auto parsed = ux::parse(text.value_or(std::string()));
+    const ux::PJ* items = parsed.value ? parsed.value->get("items") : nullptr;
+    if (!items) {
+        errs.push_back(std::string("ERROR ") + kCatalogue + ": cannot be read");
+        return;
+    }
+    std::set<std::string> missing;
+    for (const auto& item : items->list()) {
+        const std::string kind = item.str("kind");
+        if (kind == "page" || kind == "dock" || kind == "panel" || kind == "dialog") missing.insert(item.str("id"));
+    }
+    const std::set<std::string> known = missing;
+    static const std::string kOut = "out of scope:";
+    for (const auto& row : a11y::tableRowsA11y(section)) {
+        const std::string id = row.empty() ? "" : ux::replaceAll(row[0], "`", "");
+        const std::string at = "ERROR " + name + ": surface " + id + ": ";
+        if (row.size() != 3) errs.push_back(at + "row needs 3 cells");
+        else if (!known.count(id)) errs.push_back(at + "not in the catalogue");
+        else if (!missing.erase(id)) errs.push_back(at + "listed twice");
+        else if (ux::startsWith(row[2], kOut)) {
+            if (a11y::strip(std::string_view(row[2]).substr(kOut.size())).empty()) errs.push_back(at + "no reason given");
+        } else {
+            bool first = false;
+            std::set<std::string> kinds;
+            std::string ids = ux::replaceAll(row[2], " ", "");
+            for (std::size_t from = 0; from <= ids.size();) {
+                const std::size_t to = std::min(ids.find(',', from), ids.size());
+                const std::string sid = ids.substr(from, to - from);
+                if (!blocks.count(sid)) errs.push_back(at + "script '" + sid + "' has no heading");
+                first = first || kFirstScripts.count(sid) > 0;
+                kinds.insert(sid.substr(0, 2));
+                from = to + 1;
+            }
+            if (!first && !(kinds.count("NR") && kinds.count("HC") && kinds.count("AX")))
+                errs.push_back(at + "needs a Narrator, a high-contrast and an Axe.Windows script, or a reason");
+        }
+    }
+    for (const auto& id : missing) errs.push_back("ERROR " + name + ": surface " + id + " of the catalogue is not listed");
 }
 
 struct Result {
@@ -232,6 +279,7 @@ std::optional<Result> check(const fs::path& root) {
     for (std::size_t k = 0; k < kRefs.size(); ++k)
         if (!search(res().ref[k], text)) errs.push_back("ERROR " + name + ": reference " + kRefs[k] + " missing");
     const auto blocks = scriptBlocks(text);
+    surfaces(errs, name, root, secs.get("## Surfaces"), blocks);
     const fs::path recDir = root / pathFromUtf8(kRecDir);
     std::error_code ec;
     for (const auto& sid : kScripts) {
@@ -247,6 +295,8 @@ std::optional<Result> check(const fs::path& root) {
         if (cls && *cls != "owner-walkthrough") errs.push_back("ERROR " + name + ": " + sid + " evidence class must be owner-walkthrough");
         if (ux::startsWith(sid, "NR") && body.find("Narrator") == std::string::npos)
             errs.push_back("ERROR " + name + ": " + sid + " does not mention Narrator");
+        if (ux::startsWith(sid, "AX") && body.find("http") != std::string::npos)
+            errs.push_back("ERROR " + name + ": " + sid + " holds a link; the scanner is the owner's own install");
         const auto status = field(body, "**Status:**");
         if (!status) continue;
         std::smatch sm;
@@ -373,11 +423,21 @@ std::vector<Plant> plants(const std::string& base) {
         {"e-mail address", base + "\nContact: someone@example.com\n", {}},
         {"profile path", base + "\nRecord kept in C:" + "\\" + "Us" + "ers" + "\\" + "x\\notes.md\n", {}},
         {"marker missing", replaceAll(base, kMarker, "Status unknown."), {}},
+        // MG-2560
+        {"surfaces section removed", replaceFirst(base, "## Surfaces", "### Surfaces"), {}},
+        {"surface missing", replaceFirst(base, "| `dock:dockChords` |", "| `dock:dockQuality` |"), {}},
+        {"surface unknown", replaceFirst(base, "| `dock:dockChords` |", "| `dock:noSuchDock` |"), {}},
+        {"surface twice", replaceFirst(base, "| `dock:dockChords` |", "| `dock:dockChords` | x | NR6, HC4, AX1 |\n| `dock:dockChords` |"), {}},
+        {"surface without scanner script", replaceFirst(base, "| NR6, HC4, AX1 |", "| NR6, HC4 |"), {}},
+        {"surface without reason", replaceFirst(base, "| out of scope: no menu or button opens it yet |", "| out of scope: |"), {}},
+        {"surface script without heading", replaceFirst(base, "| NR6, HC4, AX1 |", "| NR6, HC4, AX9 |"), {}},
+        {"scanner script with a link", replaceFirst(base, "Run the scanner on", "Get it from https://example.com and run it on"), {}},
     };
 }
 
-void writePlant(const fs::path& root, const std::string& doc, const std::vector<std::pair<std::string, std::string>>& recs) {
+void writePlant(const fs::path& repo, const fs::path& root, const std::string& doc, const std::vector<std::pair<std::string, std::string>>& recs) {
     ux::writeLf(root / pathFromUtf8(kDoc), doc);
+    ux::writeLf(root / pathFromUtf8(kCatalogue), ux::readUniversal(repo / pathFromUtf8(kCatalogue)).value_or(std::string()));
     std::error_code ec;
     fs::create_directories(root / pathFromUtf8(kRecDir), ec);
     for (const auto& [fn, body] : recs) ux::writeLf(root / pathFromUtf8(kRecDir) / pathFromUtf8(fn), body);
@@ -396,12 +456,12 @@ int writePlants(const fs::path& repo, const fs::path& dir) {
     for (const auto& p : plants(*base)) {
         const fs::path dest = dir / slug(p.label);
         fs::remove_all(dest, ec);
-        writePlant(dest, p.doc, p.records);
+        writePlant(repo, dest, p.doc, p.records);
         ++n;
     }
     const fs::path clean = dir / "clean_copy";
     fs::remove_all(clean, ec);
-    writePlant(clean, *base, {});
+    writePlant(repo, clean, *base, {});
     std::cout << "accessibility-review: " << n << " planted cases and clean_copy written to " << utf8(dir) << "\n";
     return kExitOk;
 }
@@ -417,7 +477,7 @@ int selfTestRun(const fs::path& repo, Cases* cases) {
     const auto ps = plants(*base);
     for (const auto& p : ps) {
         TempTree t("a11y");
-        writePlant(t.root(), p.doc, p.records);
+        writePlant(repo, t.root(), p.doc, p.records);
         const auto o = runCaptured(
             [](const Context& c) -> int {
                 const auto res = check(c.root);
@@ -430,7 +490,7 @@ int selfTestRun(const fs::path& repo, Cases* cases) {
     }
     {
         TempTree t("a11y_clean");
-        writePlant(t.root(), *base, {});
+        writePlant(repo, t.root(), *base, {});
         const auto o = runCaptured(
             [](const Context& c) -> int {
                 const auto r = check(c.root);
