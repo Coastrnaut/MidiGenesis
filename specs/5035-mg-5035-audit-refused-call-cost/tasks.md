@@ -21,7 +21,7 @@
 **Independent test**: one refused call beside an answered one in the session total.
 
 - [ ] T005 [US2] First a case in tests/core_standalone/mg3080_audit_cost_check.cpp: a refused call is `known` with 0, an amount set aside for it is unused, a doubtful call stays `unbounded` (FR-005, SC-003). Red: C:/GIT/MidiGenesis-tmp/closeout/build-logs-small-s2/mends-red.log, backlog.rr19_0014.ac01
-- [ ] T006 [US2] Ask the shared rule in `auditCostReview`, src/ai/consent/audit_cost.cpp (FR-005). Green: not run yet, no build while the gate's candidate is built, backlog.rr19_0014.ac01
+- [ ] T006 [US2] Ask the shared rule in `auditCostReview`, src/ai/consent/audit_cost.cpp (FR-005). Green: C:/GIT/MidiGenesis-tmp/closeout/build-logs-small-s2/mends-green-core.log, backlog.rr19_0014.ac01
 
 ## Phase 4: Finish
 
