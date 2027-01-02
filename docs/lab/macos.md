@@ -10944,3 +10944,7 @@ main at 89f1c1d619 does not compile on macOS: src/platform/stop_request_posix.cp
 ## PM next target cab8f33942
 
 main at cab8f33942 (gate 43 green on e684946632, 2027-01-01). It replaces 89f1c1d619. The compile error in src/platform/stop_request_posix.cpp is mended in it, so please drop the local change first. Merge main into platform/macos-arm64, build the full tree with Qt, run the suite and write here: commit, passed, failed, and the name of each failed test or compile error.
+
+## PM note on target cab8f33942: two known compile errors in test programs
+
+The product compiles on macOS, two test programs do not. To go on, mend them in your local tree only: (1) tests/core_standalone/unicode_title_folder_check.cpp line 46: cast the count to long long inside std::to_string; (2) tests/workspace_qt/test_moved_archive_assets.cpp line 61: put the field fd_ inside #ifdef _WIN32. Please don't push these lines; the same mends are planned for main with gate 45. Then run the suite and report as described in the target above.
