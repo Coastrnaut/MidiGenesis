@@ -46,13 +46,13 @@ A person compiles a plan with an error and reads on the screen that there is no 
 
 **Why this priority**: otherwise an older file is played as the new one.
 
-**Independent Test**: compile the plan below twice, once with a good register and once with `REGISTER C2..E2`; read the messages and compare the file.
+**Independent Test**: compile the plan below twice, once with one anchor and once with both; read the messages and compare the file.
 
 **Acceptance Scenarios**:
 
-1. **Given** a plan whose bass engine can't play in its register, **When** it is compiled, **Then** the error comes as before and is followed by "no file was written".
+1. **Given** a plan with two anchors that no melody can join, **When** it is compiled, **Then** the error comes as before and is followed by "no file was written".
 2. **Given** the same and an older file under the `--out` name, **When** it is compiled, **Then** the message adds that this is the older file, unchanged, and the file is byte for byte as before.
-3. **Given** a plan without an error, **When** it is compiled, **Then** the sentence doesn't appear.
+3. **Given** a plan without an error, or one whose bass engine has no room in its register and is replaced with a warning, **When** it is compiled, **Then** the sentence doesn't appear.
 
 ### Edge Cases
 
@@ -73,8 +73,9 @@ A person compiles a plan with an error and reads on the screen that there is no 
 
 ### The plan that shows the fault
 
-`TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..E2 }` in a plan with one section and the chords Am, F, C, G, compiled with
-`midigenesis mgl compile PLAN --out OLD.mid`. The test uses it.
+`TRACK LEAD { ENGINE contour_arch; ROLE LEAD; REGISTER C4..C6; IN A { ANCHOR G4 AT BAR 1 LENGTH 1/4; ANCHOR C6 AT BAR 1 BEAT 2 LENGTH 1/4 } }`
+in a plan with the chords Am, F, C, G, compiled with `midigenesis mgl compile PLAN --out OLD.mid`. The plan named first, `bass_octave` in
+`REGISTER C2..E2`, ends with no error today: the engine is replaced, a warning says so and the song is written. The test uses it.
 
 ## Success Criteria *(mandatory)*
 

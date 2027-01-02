@@ -86,10 +86,9 @@ int pivot() {
                 in.bars = 8;
                 in.low = 48;
                 in.high = 84;
-                for (const auto& s : gen::GeneratorRegistry::builtin().list())
-                    if (s.id == id)
-                        for (const auto& p : s.params) in.params[p.name] = p.def;
-                CHECK(!in.params.empty());
+                // Neither plan declares a parameter.
+                const auto info = gen::GeneratorRegistry::builtin().info(id);
+                CHECK(info.ok() && info.value().params.empty());
                 RandomStream rng(7);
                 const auto plan = gen::tonal::tonalPlan(id, in, rng);
                 CHECK(plan.ok());
