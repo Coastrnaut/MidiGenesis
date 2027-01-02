@@ -1,7 +1,7 @@
 // Qt-free MG-1389 check (specs/1389-mg-1389-a-b-player-musician-present): the A/B player's words.
-// ac01: a two-order judge decision whose orders disagree reads "tie" with both orders and their picks; agreeing,
-//       invalid, escalated, missing and other-pair readings read as the contract says. ac01-planted: a stand-in that
-//       skips the disagreement step (shows the first order's pick) must be caught by the same oracle.
+// ac01: a two-order judge decision whose orders disagree reads "tie" with both orders and their picks; agreeing
+//       (MG-5130: also on a tie), invalid, escalated, missing and other-pair readings read as the contract says.
+//       ac01-planted: a stand-in that skips the disagreement step (shows the first order's pick) must be caught by the same oracle.
 // ac02: the raw/aligned render labels with the count of changed settings, for a changed setting, no change and a track
 //       only in B. ac02-planted: a listing without the labels must be caught.
 #include "mg_test_main.h"
@@ -93,6 +93,9 @@ int ac01() {
     const orch::PairDecision agree = decide(orch::JudgePick::B, orch::JudgePick::B);
     const std::string ta = orch::judgeDecisionText(&agree);
     if (!has(ta, "Judge: B (the candidate). Both orders agree")) return fail("agree: " + ta);
+    const orch::PairDecision tie = decide(orch::JudgePick::Tie, orch::JudgePick::Tie);  // MG-5130: both orders answer tie
+    const std::string tt = orch::judgeDecisionText(&tie, "pair-01");
+    if (tie.flipped || tt != "Judge: tie. Both orders agree (A shown first: answered tie; B shown first: answered tie).") return fail("tie: " + tt);
     const orch::PairDecision bad = decide(orch::JudgePick::Invalid, orch::JudgePick::B);
     const std::string tb = orch::judgeDecisionText(&bad);
     if (!has(tb, "Judge: no verdict.") || !has(tb, "A shown first (orch.judge.reply.schema)")) return fail("invalid: " + tb);
