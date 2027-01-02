@@ -146,6 +146,8 @@ mg_apply_flags(audit_export_identity_check)
 add_test(NAME backlog.r8_373.ac01 COMMAND mg_core_tests audit_export_identity_check ac01)
 add_test(NAME backlog.r8_373.ac03 COMMAND mg_core_tests audit_export_identity_check ac03)
 add_test(NAME backlog.r8_374.ac07 COMMAND mg_core_tests audit_export_identity_check ac07)
+add_test(NAME backlog.mg5035.not_sent_costs_nothing COMMAND mg_core_tests audit_export_identity_check not_sent)
+set_tests_properties(backlog.mg5035.not_sent_costs_nothing PROPERTIES PASS_REGULAR_EXPRESSION "audit_export_identity_check: OK" TIMEOUT 300)
 set_tests_properties(backlog.r8_373.ac01 backlog.r8_373.ac03 backlog.r8_374.ac07 PROPERTIES
     PASS_REGULAR_EXPRESSION "audit_export_identity_check: OK" TIMEOUT 300)
 
@@ -169,8 +171,6 @@ set_tests_properties(backlog.mg4201.ac02_held_open_read PROPERTIES PASS_REGULAR_
 set_tests_properties(backlog.mg4201.ac03_unreadable_refused PROPERTIES PASS_REGULAR_EXPRESSION "mg4201_consent_read_check: OK unreadable" TIMEOUT 300)
 set_tests_properties(backlog.mg4201.ac04_no_consent_lost PROPERTIES PASS_REGULAR_EXPRESSION "mg4201_consent_read_check: OK no_loss" TIMEOUT 300)
 
-# MG-4365: a withdrawn consent never comes back by itself: the record of withdrawals beside the consent store, two real
-# processes, every way that a song goes to an AI except Claude Code's window (tests/qt). The two cases of the command
 # MG-4794: an update of the consent store keeps the entries and members that this build doesn't know.
 mg_test_program(mg_core_tests mg4794_consent_unknown_check core_standalone/mg4794_consent_unknown_check.cpp)
 target_link_libraries(mg4794_consent_unknown_check PRIVATE mg_core)
@@ -178,6 +178,8 @@ mg_apply_flags(mg4794_consent_unknown_check)
 add_test(NAME backlog.mg4794.keeps_unknown COMMAND mg_core_tests mg4794_consent_unknown_check "${CMAKE_CURRENT_BINARY_DIR}/mg4794_consent_unknown_work")
 set_tests_properties(backlog.mg4794.keeps_unknown PROPERTIES PASS_REGULAR_EXPRESSION "mg4794_consent_unknown_check: OK" TIMEOUT 300)
 
+# MG-4365: a withdrawn consent never comes back by itself: the record of withdrawals beside the consent store, two real
+# processes, every way that a song goes to an AI except Claude Code's window (tests/qt). The two cases of the command
 # `studio consent withdraw` run the built program and are registered in tests/cli/studio/consent/consent.cmake.
 mg_test_program(mg_core_tests mg4365_withdrawal_check core_standalone/mg4365_withdrawal_check.cpp)
 target_link_libraries(mg4365_withdrawal_check PRIVATE mg_core)

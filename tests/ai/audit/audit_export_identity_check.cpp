@@ -22,6 +22,7 @@
 #include <vector>
 
 #include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/capability_fingerprint.h"
 
 using mg::Json;
@@ -200,6 +201,64 @@ Exporter fault(const std::function<void(Json&)>& mutate) {
     };
 }
 
+// MG-5035: a call that was refused before it was sent costs 0 and is counted as not sent; one that may have gone out stays unknown.
+int notSent() {
+    const auto failed = [](int seq, const char* kind, const char* code, int status) {
+        AuditRecord r = base(seq);
+        r.mock = false;
+        r.providerKind = r.providerClass = "cloud";
+        r.failureKind = kind;
+        r.failureCode = code;
+        r.failureStatus = status;
+        r.usage = TokenUsage{};
+        r.responseHash.clear();
+        return r;
+    };
+    const auto exported = [](const AuditRecord& r) {
+        SessionAudit a;
+        a.records = {r};
+        return exportAudit(a, PriceTable{});
+    };
+    for (const auto& r : {failed(1, "consent_required", "consent.required", 0), failed(1, "limit_exceeded", "budget.tokens", 0), failed(1, "credential_missing", "credential.missing", 0),
+                          failed(1, "cancelled", "budget.cancelled", 0), failed(1, "spend_limit", "keyring.all_keys_exhausted", 0), failed(1, "policy_refused", "cli.usage_stop", 0)}) {
+        const AuditExport e = exported(r);
+        const Json& c = e.calls.asArray().at(0);
+        const Json& s = e.summary.asArray().at(0);
+        if (c["usd"].dump() != Json(0.0).dump() || !c["not_sent"].asBool(false) || s["usd"].dump() != Json(0.0).dump() || s["usd_unknown_calls"].asInt() != 0 ||
+            s["not_sent_calls"].asInt() != 1) {
+            std::fprintf(stderr, "not counted as not sent: %s %s\n", r.failureCode.c_str(), c.dump().c_str());
+            return 1;
+        }
+    }
+    for (const auto& r : {failed(1, "timeout", "provider.timeout", 0), failed(1, "cancelled", "provider.cancelled", 0), failed(1, "server_error", "provider.http_500", 500),
+                          failed(1, "limit_exceeded", "provider.limit", 429), failed(1, "policy_refused", "cli.ended_unknown", 0), failed(1, "a_later_kind", "x.y", 0),
+                          failed(1, "", "consent.required", 0)}) {
+        const AuditExport e = exported(r);
+        const Json& c = e.calls.asArray().at(0);
+        const Json& s = e.summary.asArray().at(0);
+        if (!c["usd"].isNull() || c.contains("not_sent") || !s["usd"].isNull() || s["usd_unknown_calls"].asInt() != 1 || s.contains("not_sent_calls")) {
+            std::fprintf(stderr, "may have been sent, but its cost is not unknown: %s %s\n", r.failureCode.c_str(), c.dump().c_str());
+            return 1;
+        }
+    }
+    // One group: an unsent call beside an answered one of the same model leaves the cost of the group known.
+    SessionAudit both;
+    both.records = {failed(1, "consent_required", "consent.required", 0), failed(2, "", "", 0)};
+    both.records[1].usage.inputTokens = 1000000;
+    both.records[1].usage.reported = true;
+    PriceTable prices;
+    ModelPrice price;
+    price.model = "model-a";
+    price.inputPerMTok = 2.0;
+    price.outputPerMTok = 10.0;
+    CHECK(prices.set(price).ok());
+    const AuditExport e = exportAudit(both, prices);
+    CHECK(e.summary.size() == 1);
+    const Json& s = e.summary.asArray().at(0);
+    CHECK(s["calls"].asInt() == 2 && s["usd"].isNumber() && s["usd"].asDouble() == 2.0 && s["usd_unknown_calls"].asInt() == 0 && s["not_sent_calls"].asInt() == 1);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(audit_export_identity_check, int argc, char** argv) {
@@ -216,6 +275,8 @@ MG_TEST_MAIN_ARGS(audit_export_identity_check, int argc, char** argv) {
                       c["served_matches_requested"] = Json(true);
                       c["requested_model"] = c["model"];
                   })) != 0);
+        } else if (part == "not_sent") {
+            if (notSent()) return 1;
         } else if (part == "ac07") {
             if (ac07(real)) return 1;
             std::fprintf(stderr, "(planted fault: an unknown left out of unavailable; one CHECK failure is expected)\n");
@@ -226,7 +287,7 @@ MG_TEST_MAIN_ARGS(audit_export_identity_check, int argc, char** argv) {
                       c["unavailable"] = kept;
                   })) != 0);
         } else {
-            std::fprintf(stderr, "usage: audit_export_identity_check ac01|ac03|ac07\n");
+            std::fprintf(stderr, "usage: audit_export_identity_check ac01|ac03|ac07|not_sent\n");
             return 2;
         }
         const AuditExport e = real(planted());
