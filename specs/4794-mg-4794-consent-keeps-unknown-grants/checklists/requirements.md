@@ -32,3 +32,4 @@
 ## Notes
 
 - The builder leaves every box open; an independent reader ticks them (TICK-RULE).
+- Self-check at the specify step (builder, 2027-01-01): nothing found that needs a change; not a tick.

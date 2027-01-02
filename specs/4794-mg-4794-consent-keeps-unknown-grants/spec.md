@@ -4,20 +4,22 @@
 
 **Created**: 2027-01-01
 
-**Status**: Draft
+**Status**: Draft (the code was written before this revision of the spec)
 
-**Input**: MG-4794: "A consent update keeps grants and answers this build doesn't know." Two versions of the program share one consent file. When the older one stored anything, it dropped every entry and field of the newer one. Ruling 650 adds the acceptance of MG-5432: an older program never drops unknown fields, tested with the fields place, file, rights_answers and after.
+**Input**: MG-4794: "A consent update keeps grants and answers this build doesn't know." Two versions of the program share one consent file. When the older one stored anything, it dropped every entry and field of the newer one. Ruling 650 adds the acceptance of MG-5432: an older program never drops unknown fields, tested with the fields place, file, rights_answers and after. Acceptance: (1) after an update that does not concern them, an unknown grant, an unknown "no" and every unknown field are still stored, and a file without any keeps its bytes; (2) taking back everything removes every grant, also unreadable ones, and taking back one consent removes the unreadable grant for the same provider, address and model; (3) a new yes or answer replaces every entry for the same thing with all its fields.
 
 ## Clarifications
 
 ### Session 2027-01-01
 
-Answered by the building agent with the default that is easiest to change back; no person was asked.
+6 questions. Answered with the default that is easiest to change back; no person was asked.
 
 - Q: Does an entry that this version can't read count as consent? → A: Never. It is only kept.
 - Q: What is "the same thing" for an entry that can't be read? → A: The same provider, address and model for a grant, whatever its kind; the same song and source for an answer; the same song, place and file for a song's consent.
 - Q: Can programs that are already installed be repaired? → A: No. From this version on, fields that come later are safe.
-- Q: A field that this version knows, but in a form it can't use (for example a text version that is a word)? → A: Kept, like an unknown field.
+- Q: A field that this version knows, but in a form it can't use (for example a text version that is a word)? → A: Kept, like an unknown field, as long as the entry itself can be read. Otherwise the whole entry is kept as unreadable.
+- Q: An unreadable "no" names the same provider, address and model as a consent that is taken back. Does it stay? → A: No, it goes too: this version can't tell a refusal from a consent in a form it doesn't know. Without the entry the person is asked again, which is the safe side.
+- Q: Does the person see anything of this? → A: No. There is no new text.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -52,6 +54,8 @@ A person uses a newer and an older version side by side. They give a consent in 
 
 ### Edge Cases
 
+- The list of answers itself has another form than a list: it is kept by updates of consents. What happens when an answer is stored then is open, see the tasks.
+- An unreadable consent of a song whose place has another form: kept, also when the person consents for the same song here, because this version can't tell that it is the same place.
 - An entry that is not a record at all (plain text, a number): kept.
 - The withdrawal was noted but the file was busy: the unreadable entry stays until the next withdrawal; this version never uses it.
 - A file that is damaged as a whole: refused as today, nothing is written.
@@ -67,14 +71,23 @@ A person uses a newer and an older version side by side. They give a consent in 
 - **FR-005**: Taking consent back MUST leave answers, import marks and unknown parts of the file.
 - **FR-006**: A file without anything unknown MUST keep its bytes as today.
 
+### Key Entities
+
+- **Entry that can't be read**: kept whole, never used.
+- **Unknown field**: kept beside the entry or the file it came from.
+- **The same thing**: see Clarifications; decides what a new decision replaces.
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
 - **SC-001**: After two updates in a row, 100% of the unknown entries, fields and parts of the test file are there with equal content.
 - **SC-002**: After a withdrawal, 0 entries for that thing are left.
+- **SC-003**: A file without anything unknown is the same byte for byte as the one that was written before this feature.
 
 ## Assumptions
 
 - Built on MG-4365 (the record of withdrawals), MG-4353 and MG-4218 (the song's place), all on main.
 - The order of entries in the file may change: unreadable ones stand after the others.
+- The consent for Claude Code is not kept in this file, so taking it back is not part of this feature.
+- Entries hold no keys. Nothing is sent anywhere.
