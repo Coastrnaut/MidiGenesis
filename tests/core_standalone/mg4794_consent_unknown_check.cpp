@@ -107,16 +107,16 @@ int run(const fs::path& work) {
     MemoryWorkspaceStore db;
     auto song = WorkspaceService::create(db, "song").take();
     fs::remove(file);
-    CHECK(recordRightsAnswer(store, *song, "smf-import", true, "studio", kAt).ok());
-    const auto anchor = songConsentAnchor(*song).value();
+    CHECK(recordRightsAnswer(store, song, "smf-import", true, "studio", kAt).ok());
+    const auto anchor = songConsentAnchor(song).value();
     CHECK(anchor.has_value());
     const auto later = [&](const char* origin) {
-        return R"({"project":")" + song->info().id.str() + R"(","anchor":")" + *anchor + R"(","origin":")" + origin + R"(","answer":"ask later"})";
+        return R"({"project":")" + song.info().id.str() + R"(","anchor":")" + *anchor + R"(","origin":")" + origin + R"(","answer":"ask later"})";
     };
     const std::string mine = later("smf-import"), otherSource = later("song-text-import");
     for (const bool clear : {false, true}) {
         write(file, R"({"schema":")" + std::string(kConsentStoreSchema) + R"(","grants":[],"imports":[],"rights_answers":[)" + mine + "," + otherSource + "]}");
-        CHECK(clear ? clearRightsAnswer(store, *song, "smf-import").ok() : recordRightsAnswer(store, *song, "smf-import", false, "studio", kAt).ok());
+        CHECK(clear ? clearRightsAnswer(store, song, "smf-import").ok() : recordRightsAnswer(store, song, "smf-import", false, "studio", kAt).ok());
         CHECK(!holds(now()["rights_answers"], mine) && holds(now()["rights_answers"], otherSource) && now()["rights_answers"].size() == (clear ? 1u : 2u));
     }
 
@@ -124,7 +124,7 @@ int run(const fs::path& work) {
     const fs::path plain = work / "plain" / "consent-store.json";
     fs::create_directories(plain.parent_path());
     ConsentStoreFile other(plain);
-    CHECK(other.recordProvider("claude", "https://a", "m1", "studio", kAt).ok());
+    CHECK(other.recordProvider("claude", "https://a", "m1", "studio", kAt, "recorded", "", kFirstConsentTextVersion).ok());
     const Json known(JsonObject{{"kind", Json("provider")}, {"provider", Json("claude")}, {"destination", Json("https://a")}, {"model", Json("m1")},
                                 {"actor", Json("studio")}, {"recorded_at", Json("2025-12-22T00:00:00.000Z")}, {"source", Json("recorded")}});
     const Json whole(JsonObject{{"schema", Json(kConsentStoreSchema)}, {"grants", Json(JsonArray{known})}, {"imports", Json(JsonArray{})}});
