@@ -1535,7 +1535,7 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _mg3013 1 _t)
         list(GET _mg3013 2 _s)
         add_test(NAME ${_n} COMMAND mg_studio_tests ${_t} ${_s})
-        set_tests_properties(${_n} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        set_tests_properties(${_n} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-1454 (CAP-0133 part 4): a stale disjoint candidate gets a replacement preview, an overlapping or locked one is
