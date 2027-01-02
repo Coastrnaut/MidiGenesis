@@ -672,6 +672,49 @@ Json roleOutcomeToJson(const RoleOutcome& o) {
     return j;
 }
 
+std::vector<RoleCompletion> roleCompletions(const std::vector<std::string>& roleOrder, const SessionUsage& usage,
+                                            const std::vector<RoleOutcome>& outcomes, SessionStatus status) {
+    auto has = [](const std::vector<std::string>& v, const std::string& r) { return std::find(v.begin(), v.end(), r) != v.end(); };
+    const bool ended = status == SessionStatus::Cancelled || status == SessionStatus::Failed;
+    std::vector<RoleCompletion> out;
+    for (const auto& role : roleOrder) {
+        RoleCompletion c{role, true, {}};
+        // The last answer of each reviewer that the role's step asked decides: a later full answer replaces a cut one of the
+        // same reviewer, not one of another, which was asked something else.
+        std::map<std::string, bool> cut;
+        for (const auto& o : outcomes)
+            if ((o.step.empty() ? o.role : o.step) == role) cut[o.role] = o.truncatedResponses > 0;
+        if (has(usage.skippedRoles, role)) c.reason = "step_budget";
+        else if (ended && !has(usage.startedRoles, role)) c.reason = "not_started";
+        else if (usage.stoppedRole == role) c.reason = "stopped";
+        else if (std::any_of(cut.begin(), cut.end(), [](const auto& r) { return r.second; })) c.reason = "answer_cut_off";
+        c.finished = c.reason.empty();
+        out.push_back(std::move(c));
+    }
+    return out;
+}
+
+std::string roleCompletionReasonText(const std::string& reason) {
+    if (reason == "step_budget") return "skipped: the step budget ran out";
+    if (reason == "not_started") return "not started";
+    if (reason == "stopped") return "stopped before it finished";
+    if (reason == "answer_cut_off") return "answer cut off";
+    return reason;
+}
+
+std::string roleCompletionText(const std::vector<RoleCompletion>& roles) {
+    if (roles.empty()) return {};
+    std::string list;
+    for (const auto& r : roles)
+        if (!r.finished) list += (list.empty() ? "" : ", ") + r.role + " (" + roleCompletionReasonText(r.reason) + ")";
+    return list.empty() ? "All roles finished." : "Not finished: " + list + ".";
+}
+
+std::string roleCellText(const std::string& role, bool milestone) {
+    if (!role.empty()) return role;
+    return milestone ? "person" : "role not recorded";
+}
+
 void Coordinator::account(const std::string& role, SessionStage stage, const std::vector<Provenance>& provs) {
     int calls = 0;
     std::int64_t out = 0;
@@ -1172,7 +1215,7 @@ SessionStatus Coordinator::run() {
                 break;
             }
         if (stop) {  // MG-4765: the role stays open; Resume asks it again
-            stoppedAt_ = role;
+            stoppedAt_ = usage_.stoppedRole = role;
             cancelRequested_ = true;
             out.findings.clear();
             out.proposals.clear();
@@ -1185,6 +1228,7 @@ SessionStatus Coordinator::run() {
         // MG-4399: stopped before any answer of this role arrived: what the offline engine put in its place isn't an answer.
         if (ctx.provider && cancelRequested_.load() &&
             std::none_of(out.provenance.begin(), out.provenance.end(), [](const auto& pv) { return pv.source != ProvenanceSource::Offline; })) {
+            usage_.stoppedRole = role;  // MG-3013
             out.proposals.clear();
             out.authors.clear();
         }

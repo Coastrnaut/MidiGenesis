@@ -48,3 +48,9 @@ T001-T002 first; T003 and T004 touch different files and can run in parallel ([P
 ## Implementation strategy
 
 US1 and US2 are both small and independent; either is a complete increment.
+
+## Phase 5: Convergence
+
+- [ ] T007 Regenerate resources/mgl/diagnostics.json (with its hash row in resources/MANIFEST.json) once for the whole
+  group: the template of `mgl.motif.too_deep` now ends in the name of the chain's item; `governance.r6_mgl_diag_registry_fresh`
+  is red until then, per plan: message of `mgl.motif.too_deep` (partial)

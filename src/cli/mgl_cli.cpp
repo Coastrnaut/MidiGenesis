@@ -49,6 +49,7 @@
 #include "midigenesis/mgl/schema.h"
 #include "midigenesis/mgl/semantic.h"
 #include "brief_options.h"
+#include "midigenesis/mgl/brief_progression.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/transition_report.h"
@@ -462,6 +463,17 @@ int cmdValidate(const Args& a) {
                 check.preview->diagnostics.push_back(d);
                 check.diagnostics.push_back(std::move(d));
             }
+        // MG-2269: and the plan's chords, bar by bar, with the ones the brief asks for (notes; the exit code is unchanged).
+        auto chords = mg::cli::briefProgression(a.get("brief"));
+        if (!chords) {
+            std::cerr << a.positional[0] << ": cannot read brief " << a.get("brief") << ": " << chords.error().message << "\n";
+            return code(CliExit::Io);
+        }
+        if (check.document && check.preview)
+            for (auto& d : mgl::checkProgressionAgainstBrief(*check.document, values.value().key, chords.value())) {
+                check.preview->diagnostics.push_back(d);
+                check.diagnostics.push_back(std::move(d));
+            }
         if (check.document && check.preview) {  // MG-4024: the messages about the brief get their place too
             mgl::PlanPlaces places(&*check.document, *text);
             places.apply(check.preview->diagnostics);
@@ -509,7 +521,9 @@ int cmdValidate(const Args& a) {
             // lint rule repeats on the same line is left to the lint line (it carries the fix). One summary, last.
             static const std::map<std::string, std::string> kPairs = {{"mgl.compile.no_effect", "lint.directive.no_effect"},
                                                                        {"mgl.compile.theme_loop", "lint.theme.loop_length"},
-                                                                       {"mgl.compile.engine_failed", "lint.engine.precondition"}};  // MG-3793
+                                                                       {"mgl.compile.engine_failed", "lint.engine.precondition"},  // MG-3793
+                                                                       {"mgl.sem.duplicate_name", "lint.names.duplicate"},  // MG-3001
+                                                                       {"mgl.motif.duplicate_name", "lint.names.duplicate"}};
             std::size_t counts[3] = {0, 0, 0};  // errors, warnings, notes
             auto tally = [&](mgl::Severity sv) {
                 if (sv == mgl::Severity::Error) ++counts[0];
@@ -532,7 +546,19 @@ int cmdValidate(const Args& a) {
                 std::cout << a.positional[0] << ": " << withPlace(quotedLintFinding(f, *text), f.severity, f.place) << "\n";
                 tally(f.severity);
             }
-            for (const auto& [rule, why] : lint.rulesSkipped) std::cout << a.positional[0] << ": skipped " << rule << ": " << why << "\n";
+            // MG-3001: rules skipped for one reason share one line, reasons in the order they first appear.
+            std::vector<std::pair<std::string, std::vector<std::string>>> skipped;
+            for (const auto& [rule, why] : lint.rulesSkipped) {
+                auto at = std::find_if(skipped.begin(), skipped.end(), [&](const auto& g) { return g.first == why; });
+                if (at == skipped.end()) skipped.push_back({why, {rule}});
+                else at->second.push_back(rule);
+            }
+            for (const auto& [why, rules] : skipped) {
+                std::cout << a.positional[0] << ": skipped ";
+                if (rules.size() > 1) std::cout << rules.size() << " rules: ";
+                for (std::size_t k = 0; k < rules.size(); ++k) std::cout << (k ? ", " : "") << rules[k];
+                std::cout << ": " << why << "\n";
+            }
             printFlags(check.flags);
             std::cout << "lint " << a.positional[0] << " errors=" << counts[0] << " warnings=" << counts[1] << " notes=" << counts[2] << "\n";
         }

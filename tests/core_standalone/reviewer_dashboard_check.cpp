@@ -316,6 +316,65 @@ MG_TEST_MAIN(reviewer_dashboard_check) {
         CHECK(!dd.notes.empty() && dd.notes.front().find("ignored") != std::string::npos);
         CHECK(dd.resolvedCount() == 0 && dd.notResolvedCount() == 1);
     }
+    // MG-2672 T010: a kept round whose finding has no place in the song. The dashboard asks the citation check, shows its
+    // refusal and names no bar. The round neither claims a measured finding of bar 1 nor hides behind another round of bar 1.
+    {
+        ws::MemoryWorkspaceStore st;
+        ws::IdGenerator ids4;
+        auto sg = ws::WorkspaceService::create(st, "unlocated", ids4).take();
+        auto p4 = ws::DocumentBridge::attach(sg).take();
+        CHECK(p4.edit(burstSong(), "seed").ok());
+        SessionService ss(st, ids4, mgtest::StepClock{});
+        const auto sid = mgtest::createModeSession(ss, ws::SessionMode::Guided, "main").take();
+        const auto task = mgtest::taskId(ss, sid, "review@song");
+        const Composition score = sg.snapshot("main").take().envelope.score;
+        CriticInput in;
+        in.score = score;
+        const CriticReport rep = critique(in);
+        const CriticFinding* atBar1 = nullptr;
+        for (const auto& f : rep.findings)
+            if (f.bar == 1) atBar1 = &f;
+        auto kept = [&](const std::string& loop, CritiqueCitation c) {
+            CritiqueRoundRecord r;
+            r.loop = loop;
+            r.round = 1;
+            r.kept = true;
+            r.findingId = c.metric + "@gone";
+            r.citation = std::move(c);
+            r.deviationBefore = 0.4;
+            r.deviationAfter = 0.1;
+            return appendRound(st, task, r);
+        };
+        CHECK(kept("a", CritiqueCitation{"critic", "planted.gone", "", "", 1, 1, 0.9, 0.5, 0.4}).ok());  // the same metric, in bar 1
+        const CritiqueCitation miss = roundCitation(CriticReport{}, "planted.gone@gone", "planted.gone", "");
+        CHECK(!miss.located);
+        CHECK(kept("b", miss).ok());
+        if (atBar1) {  // the same metric, kind and track as a finding measured in bar 1, but without a place
+            CritiqueCitation c{"critic", atBar1->metric, atBar1->kind, atBar1->track, 1, 1, atBar1->value, atBar1->typical, atBar1->deviation};
+            c.located = false;
+            CHECK(kept("c", c).ok());
+        }
+        const auto u = buildReviewerDashboard(sg, ss, "main").take();
+        for (const auto& f : u.findings) CHECK(f.targetedBy.empty());
+        CHECK(u.resolvedCount() == 0 && u.notResolvedCount() == (atBar1 ? 3u : 2u));
+        std::size_t unlocated = 0;
+        for (const auto& r : u.notResolved) {
+            if (r.citation.located) {
+                CHECK(r.reason == kNoRoundVersion && r.text().find("at bar 1") != std::string::npos);
+                continue;
+            }
+            ++unlocated;
+            CHECK(r.reason == verifyFindingCitation(score, r.citation).error().message);
+            CHECK(r.reason == "the citation is not located");
+            CHECK(r.text().find("bar 1") == std::string::npos && r.text().find("no longer flagged") == std::string::npos);
+            CHECK(r.text().find(", not located in the song: cited by kept critique round ") != std::string::npos);
+        }
+        CHECK(unlocated == (atBar1 ? 2u : 1u));
+        for (const auto& r : u.notResolved)
+            if (r.citation == miss)
+                CHECK(r.text() == "planted.gone, not located in the song: cited by kept critique round " + task.str() +
+                                      "/b#1; not counted as resolved: the citation is not located");
+    }
     // T013: a song without sections has one whole-song row.
     {
         ws::MemoryWorkspaceStore s3;

@@ -55,6 +55,11 @@ MVP = MG-2996a (US1). Then MG-2996b. The CHART metric part waits for a research 
 As built (2026-12-31, branch fix/night-small-1), for the reader of T008: the 200-bar case is mode `timing` of
 tests/core_standalone/lead_repetition_trace_check.cpp (backlog.mg_2996.sc005_trace_time), not a mode of
 studio_analyze_trace.cmake. Two whole runs of the program (1.6 s each) differed by -74 to +157 ms with an older build, so a
-limit of 50 ms can't be judged from outside. The check times the added steps in one process; the join of notes to rows is
-written again in the check, because the program's own one (traceRoots in src/cli/studio/studio_album_export.cpp) is private to
-that file. Compiled for syntax only; not built or run yet. The ledger says not to record this feature (research, 2026-12-26).
+limit of 50 ms can't be judged from outside. The check times the added steps in one process. It joins the notes to their
+rows with the program's own function (FR-007). The ledger says not to record this feature (research, 2026-12-26).
+
+## Research's conditions for recording (2026-12-30; branch fix/mg-2996-trace)
+
+- [ ] T013 [US2] `distinct_bars` = number of different bars, new `unmarked_copies`, flag and finding text from it (FR-003, SC-006), in src/analysis/lead_repetition.cpp; the four expected cases in tests/cli/studio_analyze_trace.cmake (which asserted 64 for the marked case) and lead_repetition_trace_check planted
+- [ ] T014 One join for the program and the timing test (FR-007), and SC-005 timed in one process (closes the open part of T008)
+- [ ] T015 Lead, ledger: "Recorded for the advisory lead report only. No registry metric and no CHART value reads the trace." and "AC-3 covers bars written out again. Length reached with marked repeats is not flagged; `distinct_bars` beside `bars` shows it."; record only after backlog.mg_2996.sc005_trace_time was green in a gate

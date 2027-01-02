@@ -12,6 +12,8 @@
 //      skipped). A legacy paid-lane wire log (lines with `event`) gives the requested model as the dispatch line's `model`
 //      and the served model as the result line's `response_model`, joined by `id`; it has no effort. No wire log carries
 //      model or effort fields (research, 2026-12-23).
+// A call that failed has no served model: an attempt record with an empty `model_served` list, or a legacy call whose result
+// line is missing or names no model. It is a mismatch of its own (`call_failed`); every other call is still compared.
 // Any mismatch, no wire log, or a rule without a source (listed as not checked) gives `not_run` / `provenance_mismatch` (report written, exit 5); otherwise `pass`
 // (exit 0). A malformed or unreadable input is refused (exit 7, evidence.provenance.input) and no report is written.
 // Read-only: it reads its inputs, writes only --out, starts no program, opens no connection, reads no environment
@@ -61,8 +63,9 @@ struct Registration {
 };
 struct ModelCall {  // one call's models and effort, from an attempt record or a legacy wire log
     std::string id, modelRequested;
-    std::vector<std::string> modelServed;
-    std::optional<std::string> effort;  // absent in a legacy wire log
+    std::vector<std::string> modelServed;  // empty: the call failed
+    std::optional<std::string> effort;     // absent in a legacy wire log
+    std::string failure = "no result line";  // what a failed call lacks
 };
 struct Wire {
     std::set<std::string> ids;      // attempt_id / request_id of every kit or studio call line
@@ -189,8 +192,8 @@ std::vector<ModelCall> readAttemptRecords(const std::string& bytes) {
         const mg::Json& ctx = r["context"];
         if (!ctx.isObject()) badInput(where + ": `context` must be an object");
         m.modelRequested = text(ctx, "model_requested", where + " context");
-        if (!ctx["model_served"].isArray() || ctx["model_served"].asArray().empty())
-            badInput(where + ": context `model_served` must be a non-empty list");
+        if (!ctx["model_served"].isArray()) badInput(where + ": context `model_served` must be a list (empty for a failed call)");
+        m.failure = "no served model";
         for (const auto& s : ctx["model_served"].asArray()) {
             if (!s.isString()) badInput(where + ": context `model_served` must hold text");
             m.modelServed.push_back(s.asString());
@@ -225,7 +228,12 @@ Wire readWire(const std::string& bytes) {
             ModelCall& m = legacy[id];
             m.id = id;
             if (ev == "dispatch") m.modelRequested = text(w, "model", where);
-            else m.modelServed = {text(w, "response_model", where)};
+            else {
+                m.failure = "no served model";
+                const mg::Json& served = w["response_model"];
+                if (!served.isNull() && !served.isString()) badInput(where + ": `response_model` must be text");
+                if (served.isString() && !served.asString().empty()) m.modelServed = {served.asString()};
+            }
             ++wire.lines;
             continue;
         }
@@ -236,8 +244,7 @@ Wire readWire(const std::string& bytes) {
     }
     for (const auto& id : order) {
         const ModelCall& m = legacy[id];
-        if (m.modelRequested.empty() || m.modelServed.empty())
-            badInput("wire log call " + id + " needs a dispatch line with `model` and a result line with `response_model`");
+        if (m.modelRequested.empty()) badInput("wire log call " + id + " needs a dispatch line with `model`");
         wire.legacy.push_back(m);
     }
     return wire;
@@ -365,6 +372,7 @@ Outcome runCheck(const Args& a) {
     // 3. every call's models and effort against the registration. Sources: the attempt records (joined to the wire
     // log), else a legacy wire log's dispatch/result lines (no effort). A rule without a source is never a pass.
     mg::JsonArray notChecked;
+    std::size_t failedCalls = 0;
     const bool fromRecords = records && !records->empty();
     const std::vector<ModelCall>* modelCalls = nullptr;
     if (fromRecords) modelCalls = &*records;
@@ -373,9 +381,14 @@ Outcome runCheck(const Args& a) {
     if (!modelCalls) {
         for (const char* rule : {"model_requested", "model_served", "effort"}) notChecked.emplace_back(rule);
     } else {
-        bool effortSeen = false;
+        bool effortSeen = false, servedSeen = false;
         for (const auto& m : *modelCalls) {
             const mg::Json call(shown(m.id));
+            servedSeen = servedSeen || !m.modelServed.empty();
+            if (m.modelServed.empty()) {
+                ++failedCalls;
+                add("call_failed", "call", call, "an answer", m.failure);
+            }
             if (m.modelRequested != reg.modelRequested)
                 add("model_requested", "call", call, shown(reg.modelRequested), shown(m.modelRequested));
             for (const auto& served : m.modelServed)
@@ -387,6 +400,7 @@ Outcome runCheck(const Args& a) {
             if (fromRecords && wire && wire->lines > 0 && !wire->ids.count(m.id))
                 add("wire_missing", "call", call, "a wire line of this attempt", "none");
         }
+        if (!servedSeen) notChecked.emplace_back("model_served");
         if (!effortSeen) notChecked.emplace_back("effort");
     }
 
@@ -397,6 +411,7 @@ Outcome runCheck(const Args& a) {
     counts["planned"] = static_cast<std::int64_t>(steps.size());
     counts["wire_calls"] = wire ? mg::Json(static_cast<std::int64_t>(wire->lines)) : mg::Json();
     counts["model_calls"] = static_cast<std::int64_t>(modelCalls ? modelCalls->size() : 0);
+    counts["failed_calls"] = static_cast<std::int64_t>(failedCalls);
     mg::Json report = mg::Json::object();
     report["schema"] = kReportSchema;
     report["verdict"] = pass ? "pass" : "not_run";

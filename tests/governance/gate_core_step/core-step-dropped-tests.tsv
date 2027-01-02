@@ -526,6 +526,8 @@ backlog.cap_0597.ac01_recognise_mgl_plan_by_content	same test, same sources, run
 backlog.cap_0597.ac02_diagnostics_quote_offending_text	same test, same sources, runs in test-release	yes
 backlog.cap_0597.ac04_apply_fix_in_range_and_undo	same test, same sources, runs in test-release	yes
 backlog.cap_0598.ac01_minimal_conflict_set	same test, same sources, runs in test-release	yes
+backlog.cap_0627.ac01_brief_progression_per_bar	same test, same sources, runs in test-release	yes
+backlog.cap_0627.ac02_plan_declaration_matches_brief_before_compile	same test, same sources, runs in test-release	yes
 backlog.cap_export_roundtrip_report.ac01	same test, same sources, runs in test-release	yes
 backlog.cx016_0216.ac01_stage_progress_and_time	same test, same sources, runs in test-release	yes
 backlog.mg2356.ac01	same test, same sources, runs in test-release	yes
@@ -928,6 +930,8 @@ backlog.r8_049.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_054.ac04_documented_exit_examples	same test, same sources, runs in test-release	yes
 backlog.r8_065.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_066.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_075.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_075.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_080.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_081.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_081.ac02	same test, same sources, runs in test-release	yes
@@ -1520,6 +1524,7 @@ cli.mg5271.project	same test, same sources, runs in test-release	yes
 cli.mg5271.same	same test, same sources, runs in test-release	yes
 cli.mg5271.whole	same test, same sources, runs in test-release	yes
 cli.mgl_arrange_energy_project	same test, same sources, runs in test-release	yes
+cli.mgl_brief_progression_user_path	same test, same sources, runs in test-release	yes
 cli.mgl_compile_a	same test, same sources, runs in test-release	yes
 cli.mgl_compile_b	same test, same sources, runs in test-release	yes
 cli.mgl_compile_bad_seed	same test, same sources, runs in test-release	yes
@@ -1588,6 +1593,7 @@ cli.mgl_lint_warnings_only	same test, same sources, runs in test-release	yes
 cli.mgl_pair_together	same test, same sources, runs in test-release	yes
 cli.mgl_patch_flow	same test, same sources, runs in test-release	yes
 cli.mgl_phrase_ends	same test, same sources, runs in test-release	yes
+cli.mgl_plan_messages_user_path	same test, same sources, runs in test-release	yes
 cli.mgl_registers	same test, same sources, runs in test-release	yes
 cli.mgl_registers_same_path	same test, same sources, runs in test-release	yes
 cli.mgl_registers_same_path_message	same test, same sources, runs in test-release	yes
@@ -1620,6 +1626,9 @@ cli.mgl_validate_brief_metre	same test, same sources, runs in test-release	yes
 cli.mgl_validate_brief_tempo	same test, same sources, runs in test-release	yes
 cli.mgl_validate_brief_values	same test, same sources, runs in test-release	yes
 cli.mgl_validate_decompiled	same test, same sources, runs in test-release	yes
+cli.mgl_validate_duplicates_once	same test, same sources, runs in test-release	yes
+cli.mgl_validate_duplicates_planted	same test, same sources, runs in test-release	yes
+cli.mgl_validate_duplicates_words	same test, same sources, runs in test-release	yes
 cli.mgl_validate_json_ok	same test, same sources, runs in test-release	yes
 cli.mgl_validate_missing_file	same test, same sources, runs in test-release	yes
 cli.mgl_validate_ok	same test, same sources, runs in test-release	yes
@@ -2278,6 +2287,7 @@ mgl.plan_duration_fit	same test, same sources, runs in test-release	yes
 mgl.plan_roles_migration	same test, same sources, runs in test-release	yes
 mgl.precondition_parity	same test, same sources, runs in test-release	yes
 mgl.r6_decompile_overlap_lossless	same test, same sources, runs in test-release	yes
+mgl.refused_word_shows_values	same test, same sources, runs in test-release	yes
 mgl.register_warning	same test, same sources, runs in test-release	yes
 mgl.repair_counterexamples	same test, same sources, runs in test-release	yes
 mgl.section_overrides	same test, same sources, runs in test-release	yes

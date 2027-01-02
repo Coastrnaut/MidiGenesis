@@ -33,11 +33,13 @@ struct LeadRepetition {
     int runFirstBar = -1;             // 0-based bar that the first longest run copies; -1 without a copy
     // MG-2996, only with a trace (the overload below): a bar copy whose notes are all later passes of the same written
     // events as the bar it copies is a marked copy (a repeat the song writes as one pattern played again). Marked copies
-    // break the looping run. distinctBars = bars minus unmarked copies (bars equal to an earlier bar that no marked copy
-    // explains); loopFilled when bars >= 16 and distinctBars * 2 < bars. Advisory descriptions, not metrics.
+    // break the looping run. distinctBars = the number of different bars, marked copies included; unmarkedCopies = bars equal
+    // to an earlier bar and not a marked copy of any earlier one; loopFilled when bars >= 16 and (bars - unmarkedCopies) * 2 <
+    // bars. Advisory descriptions, not metrics.
     bool traced = false;
     int markedBarCopies = 0;
     int distinctBars = 0;
+    int unmarkedCopies = 0;
     bool loopFilled = false;
     int unmarkedRun = 0;              // longest run of unmarked copies (decides melody.looping when traced)
     int unmarkedRunFirstBar = -1;

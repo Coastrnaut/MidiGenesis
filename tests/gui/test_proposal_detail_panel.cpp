@@ -17,6 +17,25 @@ using namespace mg::orch;
 class TestProposalDetailPanel : public QObject {
     Q_OBJECT
 private slots:
+    // MG-3013 (AC-1, backlog.cap_3013.ac01_detail_role): a candidate without a role is refused when it is stored, so the
+    // header always has a role to name (the words for an empty role: core.role_completion).
+    void emptyRole() {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "detail", ids).take();
+        auto person = ws::DocumentBridge::attach(song).take();
+        QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+        SessionService sessions(store, ids, mgtest::StepClock{});
+        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+        const std::string none;
+        const auto refused = mgtest::produceCandidateAs(song, sessions, sid, "bass@s01", "main", 43, &none);
+        QVERIFY(!refused.ok());
+        QCOMPARE(refused.error().code, std::string("cand.provenance"));
+        auto cand = mgtest::produceCandidate(song, sessions, sid, "bass@s01", "main").take();
+        ProposalDetailPanel panel(song);
+        QVERIFY(panel.showCandidate(QString::fromStdString(cand.recordHash)));
+        QVERIFY2(panel.headerText().startsWith("Role bass_specialist"), qPrintable(panel.headerText()));
+    }
     void showDetail() {
         ws::MemoryWorkspaceStore store;
         ws::IdGenerator ids;

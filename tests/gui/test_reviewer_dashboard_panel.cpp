@@ -110,6 +110,42 @@ private slots:
         const QString spoken = row->data(0, Qt::AccessibleTextRole).toString();
         QVERIFY2(spoken.contains(QStringLiteral("not counted as resolved: ") + QString::fromUtf8(kNoRoundVersion)), qPrintable(spoken));
     }
+
+    // MG-2672 T010: a round without a place in the song shows no bar, on the screen and to a screen reader.
+    void unlocatedRoundShowsNoBar() {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "review", ids).take();
+        auto person = ws::DocumentBridge::attach(song).take();
+        QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+        SessionService sessions(store, ids, mgtest::StepClock{});
+        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+        CritiqueRoundRecord round;
+        round.loop = "loop1";
+        round.round = 1;
+        round.kept = true;
+        round.findingId = "planted.gone@gone";
+        round.citation = roundCitation(CriticReport{}, round.findingId, "planted.gone", "");
+        {
+            auto tx = store.write();
+            QVERIFY(tx.ok());
+            QVERIFY(tx.value()->appendEvent(ws::EventRecord{ids.next<ws::IdKind::Event>().value(), kCritiqueRoundEvent,
+                                                            mgtest::taskId(sessions, sid, "review@song").str(), critiqueRoundToJson(round).dump(),
+                                                            ws::UtcTime{1700000000000}}).ok());
+            QVERIFY(tx.value()->commit().ok());
+        }
+        ReviewerDashboardPanel panel(song, sessions);
+        auto* findings = panel.findChild<QTreeWidget*>("reviewerDashboardFindings");
+        QVERIFY(findings);
+        QTreeWidgetItem* row = nullptr;
+        for (int i = 0; i < findings->topLevelItemCount(); ++i)
+            if (findings->topLevelItem(i)->text(1) == QStringLiteral("planted.gone")) row = findings->topLevelItem(i);
+        QVERIFY(row);
+        QCOMPARE(row->text(0), QStringLiteral("not counted as resolved"));
+        QCOMPARE(row->text(2), QStringLiteral("not located"));
+        const QString spoken = row->data(0, Qt::AccessibleTextRole).toString();
+        QVERIFY2(spoken.contains(QStringLiteral("not located in the song")) && !spoken.contains(QStringLiteral("bar 1")), qPrintable(spoken));
+    }
 };
 
 MG_QTEST_MAIN(test_reviewer_dashboard_panel, TestReviewerDashboardPanel)

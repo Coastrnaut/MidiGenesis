@@ -164,6 +164,11 @@ Json briefToJson(const SongBrief& b) {
     if (b.tuning) j["tuning"] = *b.tuning;
     if (b.lyrics) j["lyrics"] = *b.lyrics;  // MG-1613
     if (b.reading) j["reading"] = *b.reading;  // MG-3948
+    if (!b.progression.empty()) {  // MG-2269: a brief without it keeps its bytes and its hash
+        Json p = Json::array();
+        for (const auto& s : b.progression) p.push(s);
+        j["progression"] = p;
+    }
     return j;
 }
 
@@ -184,7 +189,7 @@ Result<SongBrief> readBrief(std::string_view text, std::vector<Error>* over) {
         return err("composer.brief.schema", std::string("not a brief of schema ") + kBriefSchema);
     static const std::set<std::string, std::less<>> known = {"schema", "prompt", "genre", "mood", "tempo", "meter",
                                                               "duration_seconds", "instruments", "constraints", "layers", "tuning", "lyrics",
-                                                              "reading"};
+                                                              "reading", "progression"};
     for (const auto& [k, v] : j.asObject()) {
         (void)v;
         if (!known.count(k)) return err("composer.brief.unknown", "unknown brief field '" + k.substr(0, 64) + "'");
@@ -257,6 +262,13 @@ Result<SongBrief> readBrief(std::string_view text, std::vector<Error>* over) {
         if (!l.ok()) return l.error();
         b.constraints = std::move(l).take();
     }
+    if (j.contains("progression")) {  // MG-2269
+        auto l = listField(j["progression"], "progression", kMaxProgressionBars, kMaxProgressionItemBytes, over);
+        if (!l.ok()) return l.error();
+        for (const auto& s : l.value())
+            if (s.empty() || hasControl(s, false)) return err("composer.brief.limit", "field 'progression' has an empty entry or a control character");
+        b.progression = std::move(l).take();
+    }
     return b;
 }
 }  // namespace
@@ -275,6 +287,7 @@ std::string briefKeyIssue(const SongBrief& b) {
     if (looksLikeKey(b.mood.value_or(""))) return keyIssueText("mood");
     if (any(b.instruments)) return listKeyIssueText("instruments");
     if (any(b.constraints)) return listKeyIssueText("constraints");
+    if (any(b.progression)) return listKeyIssueText("chords");  // MG-2269
     if (looksLikeKey(b.lyrics.value_or(""))) return listKeyIssueText("lyrics");
     return {};
 }
@@ -325,6 +338,7 @@ std::vector<BriefIssue> briefIssues(const SongBrief& b) {
     if (b.layers && (*b.layers < orch::kMinSongLayers || *b.layers > orch::kMaxSongLayers)) add("layers", "The number of layers must be between 2 and 32.");
     checkList("instruments", b.instruments, b.layers ? kMaxInstrumentsWithLayers : kMaxInstruments, kMaxInstrumentBytes, "instruments");
     checkList("constraints", b.constraints, kMaxConstraints, kMaxConstraintBytes, "constraints");
+    checkList("progression", b.progression, kMaxProgressionBars, kMaxProgressionItemBytes, "chords");  // MG-2269
     if (b.lyrics) {  // MG-1613
         if (looksLikeKey(*b.lyrics)) {  // MG-4498: first, as the next message can repeat a word
             add("lyrics", listKeyIssueText("lyrics"));

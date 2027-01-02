@@ -1,0 +1,8 @@
+five_duplicates.mgl: 6:9 "A": error mgl.sem.duplicate_name: duplicate section name 'A' (hint: first declared at line 5; rename one of them)
+five_duplicates.mgl: 6:1 "SECTION": error lint.names.duplicate: section name 'A' is already used by the section declared on line 5 (fix: rename this section (for example A_2) and update the references that mean it, or merge the two declarations)
+five_duplicates.mgl: 8:1 "HARMONY": error lint.names.duplicate: harmony name 'H' is already used by the harmony declared on line 7 (fix: rename this harmony (for example H_2) and update the references that mean it, or merge the two declarations)
+five_duplicates.mgl: 10:1 "THEME": error lint.names.duplicate: theme name 'T' is already used by the theme declared on line 9 (fix: rename this theme (for example T_2) and update the references that mean it, or merge the two declarations)
+five_duplicates.mgl: 12:1 "PHRASE": error lint.names.duplicate: phrase name 'P' is already used by the phrase declared on line 11 (fix: rename this phrase (for example P_2) and update the references that mean it, or merge the two declarations)
+five_duplicates.mgl: 14:1 "TRACK": error lint.names.duplicate: track name 'LEAD' is already used by the track declared on line 13 (fix: rename this track (for example LEAD_2) and update the references that mean it, or merge the two declarations)
+five_duplicates.mgl: skipped 5 rules: lint.band.sustained_overlap, lint.theme.loop_length, lint.theme.section_length, lint.theme.strong_beat_chord, lint.directive.no_effect: the plan has validation errors (fix them first)
+lint five_duplicates.mgl errors=6 warnings=0 notes=0

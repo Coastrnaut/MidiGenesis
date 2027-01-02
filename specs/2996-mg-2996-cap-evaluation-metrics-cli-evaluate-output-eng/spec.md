@@ -26,7 +26,7 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 - Q: What is the trace and how is it given? → A: The export occurrence sidecar of a chart song (`mg.export.occurrences/1`, MG-3677) passed as `studio analyze --all --trace FILE`; notes join by their MG-3676 note id (`midi_id`). Songs without a sidecar (plain MIDI, MGL plans) take the old route.
 - Q: When does a bar copy count as marked? → A: A bar that exactly equals an earlier bar (the bar directly before for the looping run, any earlier bar for loop filling) is a marked copy of it when every note of the copying bar is traced to a written note whose event (`<pattern>#<n>`) equals that of the matching note in that earlier bar, with a later pass (`repeat`) of the same placement or the same pattern placed again; a derived note counts by its root event. Any untraced or differently traced note makes the copy unmarked.
 - Q: Does the trace change anything outside the lead repetition block? → A: No. Every other field of the analyze output, all metric values and the composite are unchanged with or without `--trace`.
-- Q: Where does the loop-filled flag go? → A: A `loop_filled` object on each lead entry (`distinct_bars`, `sounding_bars`), present only when flagged, plus one advisory finding `melody.loop_filled` per flagged lead after the `melody.looping` findings; both appear only with `--trace`, so plain outputs stay byte-identical.
+- Q: Where does the loop-filled flag go? → A: A `loop_filled` object on each lead entry (`distinct_bars`, `unmarked_copies`, `sounding_bars`), present only when flagged, plus one advisory finding `melody.loop_filled` per flagged lead after the `melody.looping` findings; both appear only with `--trace`, so plain outputs stay byte-identical.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -63,7 +63,7 @@ transposed or varied by at least one note per bar is not flagged.
 
 **Acceptance Scenarios**:
 
-1. **Given** a lead whose distinct bars are under half of its sounding bars over at least 16 bars, **Then** the block carries the flag with the counts.
+1. **Given** a lead of at least 16 sounding bars, more than half of them written out again (equal to an earlier bar and not a marked copy), **Then** the block carries the flag with the counts.
 2. **Given** a developed variant, **Then** no flag.
 3. **Given** a planted output that flags the developed variant or misses the loop-filled song, **Then** the test rejects it.
 
@@ -82,10 +82,12 @@ transposed or varied by at least one note per bar is not flagged.
 
 - **FR-001**: With a trace, bar copies whose notes are all later passes of the same written pattern MUST be reported as marked copies and MUST NOT count toward the `melody.looping` run.
 - **FR-002**: Without a trace the lead repetition output MUST be byte-identical to today.
-- **FR-003**: With a trace, each lead MUST carry a loop-filled flag with distinct bars and sounding bars when sounding bars >= 16 and distinct bars * 2 < sounding bars, where distinct bars = sounding bars minus unmarked copies (bars exactly equal to an earlier bar of the lead and not marked); otherwise no flag. Exact bar copy is as MG-1264 defines it (onset in bar, duration, pitch; loudness ignored).
+- **FR-003**: With a trace, each lead MUST report `distinct_bars`, the number of different bars among its sounding bars (marked copies included), and `unmarked_copies`, the sounding bars that equal an earlier bar of the lead and are not a marked copy of any earlier bar. The lead MUST carry the loop-filled flag when sounding bars >= 16 and (sounding bars - unmarked copies) * 2 < sounding bars; otherwise no flag. The finding says "<unmarked copies> of <sounding bars> sounding bars are written out again". Exact bar copy is as MG-1264 defines it (onset in bar, duration, pitch; loudness ignored).
 - **FR-004**: The flag and marked counts are advisory descriptions, not metrics: no metric value, registry row, CHART input or score changes.
 - **FR-005**: Metric-level non-penalisation of marked repeats is out of scope pending a research or owner ruling (see Scope boundary).
 - **FR-006**: Read-only, offline, no provider.
+
+- **FR-007**: The program and the timing test MUST join the notes to the sidecar's rows with the same function (`chart::writtenEventsByNote`).
 
 ### Key Entities
 
@@ -100,12 +102,15 @@ transposed or varied by at least one note per bar is not flagged.
 - **SC-002**: The loop-filled song is flagged and the developed variant is not (backlog.mg_2996.ac03_loop_filled_flagged).
 - **SC-003**: Planted outputs (marked copies counted; developed variant flagged; loop-filled song not flagged) are rejected (backlog.mg_2996.ac01_planted).
 - **SC-004**: The existing lead repetition tests stay green with unchanged outputs.
-- **SC-005**: `--trace` adds under 50 ms to `analyze --all` on a 200-bar song.
+- **SC-005**: The steps `--trace` adds to the analysis of a 200-bar song (hash, sidecar, joining notes to rows, traced report) take under 50 ms, fastest of 9 in one process, optimised build. Reading the file from disk is not included. (backlog.mg_2996.sc005_trace_time)
+- **SC-006**: Different bars, bars written out again and the flag are 8, 56 and yes for an 8-bar block written out 8 times; 8, 0 and no for the same block placed 8 times; 64, 0 and no when every return is transposed; 1, 0 and no for a one-bar pattern placed 8 times. Counting marked copies as different bars is rejected.
 
 ## Assumptions
 
 - "CLI evaluate output" is the evaluation block of `studio analyze --all`; the advisory MG-1264 block is where repetition is judged in the output.
-- The loop-filled thresholds (half, 16 bars) are conventions, uncalibrated, like MG-1264's three copies.
+- The loop-filled thresholds (half, 16 bars) are conventions, uncalibrated, like MG-1264's three copies. An ordinary song form can be flagged: verse and chorus of 8 bars, written out and played three times, are 16 different bars of 48.
+- Length reached with marked repeats is not flagged; `distinct_bars` beside `bars` shows it.
+- Lanes with timing looseness move their onsets, so their repeats are not exact copies: 0 copies does not mean that nothing repeats.
 
 ## Notes
 

@@ -1030,3 +1030,32 @@ target_link_libraries(model_reference_statements_check PRIVATE mg_core)
 mg_apply_flags(model_reference_statements_check)
 add_test(NAME mgl.model_reference_statements COMMAND mg_core_tests model_reference_statements_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(mgl.model_reference_statements PROPERTIES PASS_REGULAR_EXPRESSION "mgl_model_reference_statements: OK" TIMEOUT 300)
+# MG-3001: `mgl validate --lint` prints one error line per duplicate name (run); rules skipped for one
+# reason share one line and a duplicate HARMONY reads "duplicate harmony name" (words); MODE=planted rejects the two planted outputs.
+foreach(_mg3001 run words planted)
+    if(_mg3001 STREQUAL "run")
+        set(_mg3001_name cli.mgl_validate_duplicates_once)
+    else()
+        set(_mg3001_name cli.mgl_validate_duplicates_${_mg3001})
+    endif()
+    add_test(NAME ${_mg3001_name} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFX=${MG_MGL_FX}/mg3001"
+             "-DDIR=${MG_MGL_OUT}/mg3001_${_mg3001}" -DMODE=${_mg3001} -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_validate_duplicates_mg3001.cmake")
+    set_tests_properties(${_mg3001_name} PROPERTIES PASS_REGULAR_EXPRESSION "mgl_validate_duplicates_mg3001: OK" TIMEOUT 300)
+endforeach()
+# MG-3002: a refused word is shown with its code, a hint and the values the check accepts (every instrument when no near
+# name exists); the two planted lines are rejected.
+mg_test_program(mg_core_tests refused_word_values_check "${CMAKE_CURRENT_LIST_DIR}/refused_word_values_check.cpp")
+target_link_libraries(refused_word_values_check PRIVATE mg_core)
+mg_apply_flags(refused_word_values_check)
+add_test(NAME mgl.refused_word_shows_values COMMAND mg_core_tests refused_word_values_check)
+set_tests_properties(mgl.refused_word_shows_values PROPERTIES PASS_REGULAR_EXPRESSION "refused_word_values_check: OK" TIMEOUT 300)
+# MG-2348 (R8-075): the hint for a pasted sharp, flat or natural sign, and the too-deep refusal names its chain.
+foreach(_mg2348_case ac01 ac02)
+    add_test(NAME backlog.r8_075.${_mg2348_case} COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DFX=${MG_MGL_FX}/robust"
+             "-DWORK=${MG_MGL_OUT}/robust_hints_${_mg2348_case}" -DCASE=${_mg2348_case} -P "${CMAKE_CURRENT_SOURCE_DIR}/mgl/cli/robust_hints.cmake")
+    set_tests_properties(backlog.r8_075.${_mg2348_case} PROPERTIES PASS_REGULAR_EXPRESSION "robust_hints ${_mg2348_case}: OK" TIMEOUT 300)
+endforeach()
+# The person's way through three mistakes in one plan (MG-2348, MG-3001, MG-3002), each mended with the words of its message.
+add_test(NAME cli.mgl_plan_messages_user_path COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+         "-DDIR=${MG_MGL_OUT}/plan_messages_user_path" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_plan_messages_user_path.cmake")
+set_tests_properties(cli.mgl_plan_messages_user_path PROPERTIES PASS_REGULAR_EXPRESSION "mgl_plan_messages_user_path: OK" TIMEOUT 300)

@@ -68,4 +68,9 @@ US1 first (pass path and read-only proof), then all drift kinds.
 
 As built (2026-12-31, branch fix/night-small-1), for the reader of T009: evidence.provenance_check is on the list
 MG_GATE_JOINED_TESTS of tests/gate_scope.cmake, so the gate runs it. Not run there yet. The ledger holds the record for another
-reason (research, 2026-12-25): one failed call hides the whole report. This change does not touch that.
+reason (research, 2026-12-25): one failed call hides the whole report. Phase 7 mends that.
+
+## Phase 7: The hold of 2026-12-25 (branch fix/mg-1833-partial-report)
+
+- [ ] T010 Test first: a failed call beside another drift, all calls failed, and a legacy log with failed calls, in tests/evidence/provenance/provenance.cmake (FR-007, SC-004)
+- [ ] T011 Name a failed call as mismatch `call_failed` and compare the other calls, in tools/evidence/provenance_check.cpp (FR-007)

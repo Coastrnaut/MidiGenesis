@@ -56,6 +56,14 @@ std::vector<std::string> instrumentNames() {
     return out;
 }
 
+// MG-3002: the hint for an instrument far from every name lists the names the check accepts, in catalog order.
+std::string instrumentsHint() {
+    std::string out = "instruments: ";
+    const auto names = instrumentNames();
+    for (std::size_t k = 0; k < names.size(); ++k) out += (k ? ", " : "") + names[k];
+    return out;
+}
+
 constexpr std::size_t kMaxAnchors = 64;
 
 // MG-3812: the anchors of one IN block in ticks; every mistake is named at its anchor. `section` is null when the plan
@@ -243,7 +251,7 @@ std::vector<Diagnostic> checkArrangement(const Document& doc, const gen::Generat
             if (!inst.ok()) {
                 auto near = nearestName(*t.instrument, instrumentNames());
                 sink.error("mgl.arr.unknown_instrument", "unknown instrument '" + *t.instrument + "'", p + "/instrument", t.loc,
-                           near ? "did you mean " + *near + "?" : "use an instrument from the built-in catalog, e.g. electric_bass, synth_pad, strings");
+                           near ? "did you mean " + *near + "?" : instrumentsHint());  // MG-3002: every accepted name when none is near
             } else if (t.role) {
                 auto role = roleFromName(*t.role);
                 if (role.ok() && role.value() != inst.value().role)

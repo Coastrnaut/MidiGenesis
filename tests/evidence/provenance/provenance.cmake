@@ -12,6 +12,7 @@ cmake_minimum_required(VERSION 3.25)
 #   SC-003            no wire log: exit 5, not_run, wire_log in not_checked; no model source: the three model rules in
 #                     not_checked; a legacy wire log: models compared, effort not checked; an attempt record without a
 #                     wire line: wire_missing.
+#   FR-007            a failed call (no served model, or no result line) is named and does not hide the other findings.
 #   FR-005            a secret-like argument never appears in the report or the output (the key is put together here,
 #                     so no key shape is committed).
 #   FR-006            malformed inputs: exit 7 evidence.provenance.input and no report.
@@ -287,6 +288,53 @@ if(wire_missing_HAS_REPORT)
     check_eq("${k}|${m}" "wire_missing|-|a2|a wire line of this attempt|none" "wire_missing: the attempt without a wire line is named")
 endif()
 
+# ---- FR-007: a call that failed (no answer, so no served model) is named, and every other finding is still reported ----
+stage(failed_call failed_call)
+check(failed_call ON)
+err_code(failed_call r)
+check_eq("${r}" "5|evidence.provenance.provenance_mismatch" "FR-007: a failed call gives exit 5, not a refusal")
+if(failed_call_HAS_REPORT)
+    kinds_of(failed_call k)
+    mismatch(failed_call 0 m0)
+    mismatch(failed_call 1 m1)
+    string(JSON fc GET "${failed_call_REPORT}" counts failed_calls)
+    string(JSON mc GET "${failed_call_REPORT}" counts model_calls)
+    string(JSON nc LENGTH "${failed_call_REPORT}" not_checked)
+    check_eq("${k}|${m0}|${m1}" "call_failed;effort|-|a2|an answer|no served model|-|a3|high|low"
+             "FR-007: the failed call is named, and the drift of the call after it too")
+    check_eq("${fc}|${mc}|${nc}" "1|3|0" "FR-007: failed calls are counted, no rule is lost")
+else()
+    check_true(FALSE "FR-007: the report is written although one call failed")
+endif()
+# every call failed: there is no served model to compare, so that rule is not checked
+stage(all_failed "")
+file(READ "${WORK}/all_failed/in/attempt-records.jsonl" body)
+string(REPLACE "[\"mock-model-a-20261201\"]" "[ ]" body "${body}")
+file(WRITE "${WORK}/all_failed/in/attempt-records.jsonl" "${body}")
+check(all_failed ON)
+if(all_failed_HAS_REPORT)
+    kinds_of(all_failed k)
+    string(JSON nc0 GET "${all_failed_REPORT}" not_checked 0)
+    check_eq("${all_failed_RC}|${k}|${nc0}" "5|call_failed;call_failed;call_failed|model_served" "FR-007: all calls failed")
+else()
+    check_true(FALSE "FR-007: the report is written although all calls failed")
+endif()
+# a legacy wire log: a result line that names no model, and a dispatch line without a result
+stage(legacy_failed legacy_failed)
+file(REMOVE "${WORK}/legacy_failed/in/attempt-records.jsonl")
+check(legacy_failed ON)
+if(legacy_failed_HAS_REPORT)
+    kinds_of(legacy_failed k)
+    mismatch(legacy_failed 0 m0)
+    mismatch(legacy_failed 1 m1)
+    mismatch(legacy_failed 2 m2)
+    check_eq("${k}|${m0}|${m1}|${m2}"
+             "call_failed;call_failed;model_served|-|c1|an answer|no served model|-|c2|an answer|no result line|-|c3|mock-model-a-20261201|mock-model-b-20261201"
+             "FR-007: legacy calls that failed are named, and the drift of the one after them too")
+else()
+    check_true(FALSE "FR-007: the report is written for a legacy log with failed calls")
+endif()
+
 # ---- FR-005: a secret-like argument is never printed ----
 set(planted_key "sk-ant-" "api03-" "Planted0Prov1Key2For3This4Test")
 string(JOIN "" planted_key ${planted_key})
@@ -313,6 +361,8 @@ foreach(bad IN ITEMS
         "bad_exit_list|plan.json|{\"steps\": [{\"argv\": [\"midigenesis_cli\"], \"expected_exit\": []}]}\n"
         "text_timeout|registration.json|{\"model_requested\": \"m\", \"model_pinned\": \"m\", \"effort\": \"high\", \"timeout_s\": \"60\"}\n"
         "records_no_served|attempt-records.jsonl|{\"attempt_id\": \"a1\", \"context\": {\"model_requested\": \"mock-model-a\", \"effort\": \"high\"}}\n"
+        "wire_no_dispatch|wire.jsonl|{\"event\": \"result\", \"id\": \"c1\", \"response_model\": \"mock-model-a\"}\n"
+        "wire_model_number|wire.jsonl|{\"event\": \"dispatch\", \"id\": \"c1\", \"model\": \"m\"}\n{\"event\": \"result\", \"id\": \"c1\", \"response_model\": 4}\n"
         "wire_no_id|wire.jsonl|{\"logged_at\": \"2026-12-22T10:00:00Z\"}\n"
         "no_plan|plan.json|")
     string(REPLACE "|" ";" parts "${bad}")

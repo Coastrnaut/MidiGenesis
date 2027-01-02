@@ -61,7 +61,7 @@ BriefOptions readBriefOptions(const std::map<std::string, std::string>& options)
 
     // Every field of a brief by name: a field added to SongBrief does not compile here until it has an option. The text
     // of the brief is --prompt, which has its own reader.
-    auto& [prompt, genre, mood, tempo, meter, duration, instruments, constraints, layers, tuning, lyrics, reading] = out.brief;
+    auto& [prompt, genre, mood, tempo, meter, duration, instruments, constraints, layers, tuning, lyrics, reading, progression] = out.brief;
     prompt.clear();
     // MG-4135: a brief knows every style of the program's list; `generate` still checks the preset itself.
     for (const auto& id : gen::genreProfileIds())
@@ -94,6 +94,7 @@ BriefOptions readBriefOptions(const std::map<std::string, std::string>& options)
     tuning = value("tuning");
     lyrics = value("lyrics");  // MG-1613: changes the lead notes (applyBriefOptions)
     reading.reset();  // MG-3948: the options carry no text to read (the text is --prompt, a new request)
+    progression.clear();  // MG-2269: only a brief file states chords (`mgl validate --brief`); they shape no song
 
     if (const auto st = composer::validateBrief(out.brief); !st.ok()) return refuse(kExitValidation, st.error().message);
     if (const auto name = composer::briefArtistReference(out.brief))
@@ -181,6 +182,19 @@ Result<std::optional<double>> briefDurationSeconds(const std::string& path) {
     auto brief = composer::parseBrief(text);
     if (!brief) return brief.error();
     return brief.value().durationSeconds;
+}
+
+Result<std::vector<std::string>> briefProgression(const std::string& path) {
+    using R = Result<std::vector<std::string>>;
+    auto bytes = midi::readFileBytes(path);
+    if (!bytes) return bytes.error();
+    const std::string text(bytes.value().begin(), bytes.value().end());
+    auto json = Json::parse(text);
+    if (!json || !json.value().isObject()) return R::fail("cli.brief", "the brief file is not a JSON object");
+    if (json.value()["hints"].isObject()) return std::vector<std::string>{};
+    auto brief = composer::parseBrief(text);
+    if (!brief) return brief.error();
+    return brief.value().progression;
 }
 
 }  // namespace mg::cli

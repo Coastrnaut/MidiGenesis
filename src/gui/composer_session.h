@@ -624,6 +624,7 @@ private:
     void runAsync();
     void afterDecision();
     void finishRefresh();
+    void addRolesSentence();  // MG-3013: which roles finished, after the sentence shown
     void setStatus(const QString& s) { status_ = s; }
     // MG-4866: the session does not do, or can't store, what was asked: every such answer is counted here, so that it is announced.
     // One about an AI's change is announced by aiChangeDecided(false, ...) instead, with the role, and isn't counted.

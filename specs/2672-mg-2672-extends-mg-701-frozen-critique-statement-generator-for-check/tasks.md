@@ -42,3 +42,7 @@ One story; MVP is the whole feature (about 1.5 h). AC-2 has no task (covered; li
 ## Phase 5: Convergence
 
 - [ ] T010 (recorded 2026-12-30: both citation checks are test-only today; no product path calls them) Give the citation checks a product caller or record that they are test-only: `verifyFindingCitation` (src/orchestration/durable_critique.cpp:643) is reached only from `verifyDashboardFindings` (src/orchestration/reviewer_dashboard.cpp:318), which nothing in src/ calls, and `verifyToolCitation` (:660) has no caller in src/; wire the check where a critique round or dashboard is verified for the person (CLI/MCP/studio) and cover that path in a gate test, per FR-005 (partial)
+  2026-12-31, written on feat/night-callers, not compiled and not run, box left open for a reader: the caller is the reviewer dashboard
+  (`buildReviewerDashboard`, src/orchestration/reviewer_dashboard.cpp), which showed such a round at bar 1. It is covered by
+  `core.reviewer_dashboard` and by `unlocatedRoundShowsNoBar` in tests/gui/test_reviewer_dashboard_panel.cpp. `verifyToolCitation` gets no caller here:
+  checking the citations of every critique is MG-2792, and it is not built twice.
