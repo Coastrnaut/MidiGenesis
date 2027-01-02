@@ -10,26 +10,26 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all kinds of lock listed for which the unchanged plan has to work? [Completeness, Spec §US1 AC1]
-- [ ] CHK002 Is it stated what happens to the locks and the locked notes? [Completeness, Spec §FR-002]
+- [x] CHK001 Are all kinds of lock listed for which the unchanged plan has to work? [Completeness, Spec §US1 AC1]
+- [x] CHK002 Is it stated what happens to the locks and the locked notes? [Completeness, Spec §FR-002]
 
 ## Requirement Clarity
 
-- [ ] CHK003 Is "unchanged plan" defined by text and seed? [Clarity, Spec §US1 AC1]
-- [ ] CHK004 Is it clear how two parts of the same name are told apart in a refusal? [Clarity, Spec §FR-003]
+- [x] CHK003 Is "unchanged plan" defined by text and seed? [Clarity, Spec §US1 AC1]
+- [x] CHK004 Is it clear how two parts of the same name are told apart in a refusal? [Clarity, Spec §FR-003]
 
 ## Requirement Consistency
 
-- [ ] CHK005 Do the background and the assumption agree on what MG-3933 already closed? [Consistency, Spec §Background, §Assumptions]
+- [x] CHK005 Do the background and the assumption agree on what MG-3933 already closed? [Consistency, Spec §Background, §Assumptions]
 
 ## Edge Case Coverage
 
-- [ ] CHK006 Is the answer defined when the plan changes nothing at all? [Edge Case, Spec §Clarifications]
-- [ ] CHK007 Are plans that declare locks and unreadable region locks covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK006 Is the answer defined when the plan changes nothing at all? [Edge Case, Spec §Clarifications]
+- [x] CHK007 Are plans that declare locks and unreadable region locks covered? [Edge Case, Spec §Edge Cases]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 Is the planted fault described well enough to be repeated? [Measurability, Spec §FR-005]
+- [x] CHK008 Is the planted fault described well enough to be repeated? [Measurability, Spec §FR-005]
 
 ## Notes
 
