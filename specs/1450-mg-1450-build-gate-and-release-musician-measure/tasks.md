@@ -11,10 +11,10 @@ independent reader confirms them in a written report.
 
 **Independent test**: the test of [quickstart.md](quickstart.md).
 
-- [ ] T001 [US1] Code: genre words select a preset without a network, and a brief without one gets the announced default (FR-001, FR-004), `resolvePromptPreset()` in `src/generators/preset_alias.cpp`
-- [ ] T002 [US1] Code: the offline planner uses the preset and reports it (FR-003), `compilePrompt()` and `planWithFallback()` in `src/ai/ai.cpp`
-- [ ] T003 [US1] Test: `core.preset_aliases` checks three briefs with three presets, every preset by its name, the planner with "boom bap beat" and the announced default (FR-001 to FR-004, SC-001, SC-002), in `tests/core_standalone/preset_aliases_check.cpp`; Passed in gate 42
-- [ ] T004 [US1] Reading: a reader that always answers "pop" would fail the check at "lofi" (SC-003; decision 494, no planted fault), in `tests/core_standalone/preset_aliases_check.cpp`
+- [x] T001 [US1] Code: genre words select a preset without a network, and a brief without one gets the announced default (FR-001, FR-004), `resolvePromptPreset()` in `src/generators/preset_alias.cpp`
+- [x] T002 [US1] Code: the offline planner uses the preset and reports it (FR-003), `compilePrompt()` and `planWithFallback()` in `src/ai/ai.cpp`
+- [x] T003 [US1] Test: `core.preset_aliases` checks three briefs with three presets, every preset by its name, the planner with "boom bap beat" and the announced default (FR-001 to FR-004, SC-001, SC-002), in `tests/core_standalone/preset_aliases_check.cpp`; Passed in gate 42
+- [x] T004 [US1] Reading: a reader that always answers "pop" would fail the check at "lofi" (SC-003; decision 494, no planted fault), in `tests/core_standalone/preset_aliases_check.cpp`
 
 ## Dependencies
 
