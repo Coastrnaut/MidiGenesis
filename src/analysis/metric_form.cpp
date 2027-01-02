@@ -166,7 +166,7 @@ std::vector<MetricSpec> formSpecs() {
                  "novelty -1..1", "declared section boundaries coincide more with changes of material", 0.5, 1.0, "section boundaries",
                  "min(1, boundaries / 6)", "no section start bar with 2 <= s <= B-2", "independent"),
         formSpec("form.phrase_length_entropy",
-                 "melody line (Lead track, else the pitched track with the highest mean pitch; top note per onset); a phrase ends before an onset that starts at least ticksPerBeat(bar of the onset) after the latest note end so far; length = (latest end - first onset) / ppq quarter notes (phraseLengths); raw = H(bits) of floor(length + 0.5); normalized = raw / 3",
+                 "melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset); a phrase ends before an onset that starts at least ticksPerBeat(bar of the onset) after the latest note end so far; length = (latest end - first onset) / ppq quarter notes (phraseLengths); raw = H(bits) of floor(length + 0.5); normalized = raw / 3",
                  "bits", "phrase lengths are more varied", 0.0, 0.7, "phrase", "min(1, phrases / 16)", "fewer than two phrases",
                  "shared-input: melody.phrase_development"),
     };

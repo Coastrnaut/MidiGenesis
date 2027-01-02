@@ -232,7 +232,9 @@ set(MG_GATE_DOCS
     r6_engines_determinism_scope r6_model_reference_pickup r6_operator_desktop_walkthrough
     r6_operator_guide_commands r6_operator_walkthrough_no_settings r6_readme_loopback_wording r6_spec215_soft_tempo
     r6_studio_action_audit song_album_guide_mg640 song_album_guide_negative soundfont_limits failure_paths
-    user_flows r7_track_b_runbook)
+    user_flows r7_track_b_runbook
+    # MG-2067, MG-4013, MG-4446: statements of reference texts against the program or the statistics file (no writes)
+    metric_scope_text mgl_reference_directives genre_statistics_notice)
 endmacro()
 
 function(_mg_gate_scope_starts out name)

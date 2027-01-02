@@ -8,7 +8,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 |---|---|
 | family | form |
 | kind | descriptor |
-| formula | melody line (Lead track, else the pitched track with the highest mean pitch; top note per onset); a phrase ends before an onset that starts at least ticksPerBeat(bar of the onset) after the latest note end so far; length = (latest end - first onset) / ppq quarter notes (phraseLengths); raw = H(bits) of floor(length + 0.5); normalized = raw / 3 |
+| formula | melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset); a phrase ends before an onset that starts at least ticksPerBeat(bar of the onset) after the latest note end so far; length = (latest end - first onset) / ppq quarter notes (phraseLengths); raw = H(bits) of floor(length + 0.5); normalized = raw / 3 |
 | units | bits |
 | scope | phrase |
 | direction | phrase lengths are more varied |

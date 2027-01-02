@@ -53,7 +53,7 @@ std::vector<MetricSpec> expressiveSpecs() {
     return {
         exprSpec("expressive.velocity_contour_correlation", "Pearson(pitch, velocity) over the melody-line notes; normalized = (r + 1) / 2", "correlation -1..1",
                  "loudness rises more with the melodic line (negative: louder when lower)", 0.4, 0.9,
-                 "melody line (Lead track, else the pitched track with the highest mean pitch; top note per onset)", "min(1, notes / 64)",
+                 "melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset)", "min(1, notes / 64)",
                  "fewer than 3 melody notes, constant pitch" + cv, "shared-input: expression.velocity_arc"),
         exprSpec("expressive.dynamic_range",
                  "per bar (bar of the onset) mean velocity of pitched notes (not drums/percussion, duration > 0) starting in it; raw = max - min over bars with such notes; normalized = raw / 127",

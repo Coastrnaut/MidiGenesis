@@ -2565,7 +2565,7 @@
       "direction": "phrase lengths are more varied",
       "family": "form",
       "fixture": "tests/unit/test_metric_form.cpp AABA, transposed AABA, shuffled control, phrase and cap fixtures; reference fixtures; oracle tests/oracles/metric_family",
-      "formula": "melody line (Lead track, else the pitched track with the highest mean pitch; top note per onset); a phrase ends before an onset that starts at least ticksPerBeat(bar of the onset) after the latest note end so far; length = (latest end - first onset) / ppq quarter notes (phraseLengths); raw = H(bits) of floor(length + 0.5); normalized = raw / 3",
+      "formula": "melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset); a phrase ends before an onset that starts at least ticksPerBeat(bar of the onset) after the latest note end so far; length = (latest end - first onset) / ppq quarter notes (phraseLengths); raw = H(bits) of floor(length + 0.5); normalized = raw / 3",
       "id": "form.phrase_length_entropy",
       "kind": "descriptor",
       "overlap": "shared-input: melody.phrase_development",
@@ -2597,7 +2597,7 @@
       "id": "development.motif_edit_distance",
       "kind": "descriptor",
       "overlap": "shared-input: melody.phrase_development",
-      "scope": "melody line (Lead track, else the pitched track with the highest mean pitch; top note per onset)",
+      "scope": "melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset)",
       "source": "Herremans and Chew 2019 S011, Caplin 1998 S017 (MG-267); original implementation",
       "target_range": [
         0.2,
@@ -2625,7 +2625,7 @@
       "id": "development.transformation_diversity",
       "kind": "descriptor",
       "overlap": "independent",
-      "scope": "melody line (Lead track, else the pitched track with the highest mean pitch; top note per onset)",
+      "scope": "melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset)",
       "source": "Herremans and Chew 2019 S011, Caplin 1998 S017 (MG-267); original implementation",
       "target_range": [
         0.15,
@@ -2653,7 +2653,7 @@
       "id": "development.thematic_return_timing",
       "kind": "descriptor",
       "overlap": "shared-input: longform.theme_recurrence",
-      "scope": "melody line (Lead track, else the pitched track with the highest mean pitch; top note per onset)",
+      "scope": "melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset)",
       "source": "Herremans and Chew 2019 S011, Caplin 1998 S017 (MG-267); original implementation",
       "target_range": [
         0.03,
@@ -2681,7 +2681,7 @@
       "id": "development.novelty_ratio",
       "kind": "descriptor",
       "overlap": "shared-input: melody.motif_recurrence",
-      "scope": "melody line (Lead track, else the pitched track with the highest mean pitch; top note per onset)",
+      "scope": "melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset)",
       "source": "Herremans and Chew 2019 S011, Caplin 1998 S017 (MG-267); original implementation",
       "target_range": [
         0.3,
@@ -2709,7 +2709,7 @@
       "id": "development.repetition_balance",
       "kind": "conformance",
       "overlap": "shared-input: longform.repetition_balance",
-      "scope": "melody line (Lead track, else the pitched track with the highest mean pitch; top note per onset)",
+      "scope": "melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset)",
       "source": "Herremans and Chew 2019 S011, Caplin 1998 S017 (MG-267); original implementation",
       "target_range": [
         0.5,
@@ -2737,7 +2737,7 @@
       "id": "expressive.velocity_contour_correlation",
       "kind": "descriptor",
       "overlap": "shared-input: expression.velocity_arc",
-      "scope": "melody line (Lead track, else the pitched track with the highest mean pitch; top note per onset)",
+      "scope": "melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset)",
       "source": "Friberg et al. 2006 S026, Todd 1992 S027 (MG-268); original implementation",
       "target_range": [
         0.4,
