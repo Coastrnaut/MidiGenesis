@@ -5,8 +5,8 @@ independent reader; the log is gate 43's `test-product.log` (see plan.md) or a l
 
 ## User Story 1 - An unchanged song is not called different (P1)
 
-- [ ] T001 [US1] The test, red first, `soundRuleMarks` in `tests/cli/studio/reports/song_replay_check.cpp` (e2a8cf23ed). Test `backlog.mg_5322.ac01_sound_rules_replayed`.
-- [ ] T002 [US1] The mark 3 read as 3 by `soundRulesOfSong` in `src/mgl/replay.cpp`, used in `src/workspace/history_replay.cpp` (67e6aaa228). The same test.
+- [x] T001 [US1] The test, red first, `soundRuleMarks` in `tests/cli/studio/reports/song_replay_check.cpp` (e2a8cf23ed). Test `backlog.mg_5322.ac01_sound_rules_replayed`.
+- [x] T002 [US1] The mark 3 read as 3 by `soundRulesOfSong` in `src/mgl/replay.cpp`, used in `src/workspace/history_replay.cpp` (67e6aaa228). The same test.
 
 ## Dependencies
 
