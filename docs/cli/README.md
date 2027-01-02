@@ -1122,7 +1122,8 @@ midigenesis factory cells --check FILE [--json]   (checks such lines; --json als
 Each attempt record carries a `bench` part (`mg.bench_cell/1`), written before the send and again with the outcome:
 `state` (done, stopped, refused, not_run), `charge` (`billed_usd` and its `source`: 0 for the mock, null for the CLI on
 the subscription, which bills no single call, null for a route that reports no bill), `estimate_usd` (that one call's
-estimate from the route, else null), `settings` (route, model, effort, max_tokens, wall_limit_s, cli_version, sheet,
+estimate from the route, else null; in records of older versions it is null although Claude Code named a cost: the figure is
+then in `cost_usd_eq`), `settings` (route, model, effort, max_tokens, wall_limit_s, cli_version, sheet,
 sheet_sha256, binary_sha256) and `reached_model`. `cells --run` lists every planned cell: a cell with no attempt is
 not_run, and a record written before this part existed is read and marked `old` (its state only). `cells --check`
 refuses a line missing a field (`factory.cell_incomplete`, naming the line and field) and a cut file (no final newline,
