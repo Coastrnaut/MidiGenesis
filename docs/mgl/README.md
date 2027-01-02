@@ -155,6 +155,13 @@ midigenesis mgl diff A B
 midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
     [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT] [--song-theme] [--sound-rules 1|2|3]
     [--guard-pad-bass | --no-guard-pad-bass] [--one-note-riff ROLE[,ROLE]]
+    --out names the MIDI file to write. --project also saves the song as a project; --base compiles over a saved song and
+    keeps its locks
+    --seed chooses one of the possible results (default 1); the same plan, options and seed give the same notes
+    --source-map writes which line of the plan each note came from
+    --engine-mode boundary-aware ends each section of a lead track on a held closing tone; default leaves the line as the
+    engine wrote it
+    --follow-chords moves the strong-beat notes of a lead engine to the chord; without it the engine plays as before
     --guard-pad-bass repairs a pad or bass line that stays on one pitch or one held note. It is on for a new song;
     with --base the setting of the base holds. --one-note-riff names the roles whose one-note line is intended
     [--seed-keys name|position] --seed-keys position keeps the notes when a part is renamed, not when parts are added
