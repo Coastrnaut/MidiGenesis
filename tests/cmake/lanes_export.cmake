@@ -102,10 +102,14 @@ lanes(0 "lanes-export" export song.mgproj --layout general-14 --out one.mid --re
 # A report that cannot be written (its name is too long for a file): the file that --replace would write over stays.
 string(REPEAT "x" 300 _long)
 file(SHA256 "${WORK}/one.mid" _a)
-lanes(3 "no file was changed" export song.mgproj --layout industrial-26 --out one.mid --replace --report ${_long}.json)
+# Windows finds out while writing; Linux and macOS already when the names are compared. Each says that nothing changed.
+set(_unchanged "no file was changed|nothing was written")
+lanes(3 "" export song.mgproj --layout industrial-26 --out one.mid --replace --report ${_long}.json)
+ps_check("the text does not say that no file changed" out MATCHES "${_unchanged}")
 file(SHA256 "${WORK}/one.mid" _b)
 ps_check("the old file changed although the report failed" _a STREQUAL _b)
-lanes(3 "no file was changed" export song.mgproj --layout industrial-26 --dir later --name song --report ${_long}.json)
+lanes(3 "" export song.mgproj --layout industrial-26 --dir later --name song --report ${_long}.json)
+ps_check("the text does not say that no file changed" out MATCHES "${_unchanged}")
 ps_check("a folder was left although the report failed" NOT EXISTS "${WORK}/later")
 lanes(3 "the song itself" export one.mid --layout general-14 --out one.mid --replace)
 lanes(2 "--replace belongs to --out" export song.mgproj --layout industrial-26 --dir packs --name again --replace)

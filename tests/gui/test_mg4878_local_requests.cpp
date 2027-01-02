@@ -496,6 +496,8 @@ private slots:
         s.requests.answer = kPlan;
         s.open(withClaude(t.path()));
         if (QTest::currentTestFailed()) return;
+        // Made before: a closed folder takes no new folder on Linux and macOS, and the place for the answers is looked at before the sign.
+        QVERIFY(QDir(t.path()).mkpath(QStringLiteral("compose-plans")));
         {
             const mg_test::ProtectedFolder closed(t.path());
             if (!closed.applied()) QSKIP("a folder without the right to make files can't be produced here");

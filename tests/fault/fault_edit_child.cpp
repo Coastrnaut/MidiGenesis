@@ -7,7 +7,7 @@
 //   debounce           a completed edit C is pending inside the debounce window (badge "Unsaved changes", no event
 //                      loop runs, so the timer cannot store it)                               -> READY
 //   debounce-elapsed   a completed edit C, then the event loop runs 2600 ms (beyond the 2000 ms maximum delay): the
-//                      autosave timer stores it                                               -> READY
+//                      autosave timer stores it. badgeAtLimit is the badge then; a save under way may end (30 s) -> READY
 //   commit             a completed edit C is stored by flushAutosave; blocks at statement <statement> of that write
 //                      transaction (before it runs or after it ran)                          -> READY
 //   count              like commit without blocking; prints "STMT <n> <verb>" per statement and "DONE"; exit 0
@@ -17,6 +17,7 @@
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QElapsedTimer>
+#include <QDeadlineTimer>
 #include <QEventLoop>
 #include <QTimer>
 
@@ -112,7 +113,13 @@ MG_TEST_MAIN_ARGS(fault_edit_child, int argc, char** argv) {
         QEventLoop loop;
         QTimer::singleShot(2600, &loop, &QEventLoop::quit);
         loop.exec();
+        const std::string atLimit = ws::badgeStateName(doc.saveBadge().state);
+        for (QDeadlineTimer end(30000); atLimit == "saving" && doc.hasPendingEdits() && !end.hasExpired();) {  // a slow disk
+            QTimer::singleShot(20, &loop, &QEventLoop::quit);
+            loop.exec();
+        }
         Json out = state(j);
+        out["badgeAtLimit"] = Json(atLimit);
         auto after = crashFingerprint(store);
         if (after.ok()) out["after"] = after.value();
         readyAndBlock(point, out);

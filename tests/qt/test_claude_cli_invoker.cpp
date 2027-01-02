@@ -344,7 +344,9 @@ private slots:
     }
     void userNameInPathIsSeen() {
         QVERIFY(pathNamesUser("C:/" "Users/Ann/AppData/Local/Temp", "ann", "D:/other"));
+#ifdef _WIN32  // elsewhere \ is a letter of a name, not a separator
         QVERIFY(pathNamesUser("C:\\" "Users\\Ann Lee\\x", "", "C:/" "Users/Ann Lee"));
+#endif
         QVERIFY(pathNamesUser("/home/" "ann", "", "/home/" "ann"));
         QVERIFY(!pathNamesUser("C:/ProgramData/mg-claude-cli-1", "Ann", "C:/" "Users/Ann"));
         QVERIFY(!pathNamesUser("/tmp/annex", "ann", "/home/" "ann"));

@@ -119,6 +119,8 @@ private slots:
         Json ready;
         crashAndExpect({QStringLiteral("debounce-elapsed")}, "C", &ready);
         if (QTest::currentTestFailed()) return;
+        // The save has begun within the maximum delay; on a slow machine it may end later (windows-ci 53139892528).
+        QVERIFY2(ready["badgeAtLimit"].asString() == "saving" || ready["badgeAtLimit"].asString() == "saved", ready["badgeAtLimit"].asString().c_str());
         QCOMPARE(ready["pending"].asBool(), false);
         QCOMPARE(ready["badge"].asString(), std::string("saved"));
     }
