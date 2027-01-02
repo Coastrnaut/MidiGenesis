@@ -232252,42 +232252,12 @@
       "spec_path": "specs/4046-mg-4046-brief-refused-reply-location",
       "scope": "The brief editor saves refused replies but does not say where",
       "acceptance": "AC-1: the message names the saved reply and opens its folder [planted: the location is left out] | AC-2: when saving fails, the message says so and never names a file that is not there",
-      "state": "pending",
-      "attempts": 2,
+      "state": "pass",
+      "attempts": 3,
       "source_revision": "994a631da9a7eb69c99ffe1f52de54fe9f94fb18",
       "started_utc": null,
-      "updated_utc": "2027-01-02T01:07:17+00:00",
+      "updated_utc": "2027-01-02T01:18:42+00:00",
       "checks": [
-        {
-          "name": "configure",
-          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1807/20261223T204027Z/configure.log",
-          "log_sha256": "13fa0ecd0563bb2c7b131a5948e632baedaffac285a28994d70043634c1431bf",
-          "kind": "native-windows",
-          "run_id": "20261223T204027Z",
-          "tests": "^(test_proof_e_gui|test_verb_reply_kept)$"
-        },
-        {
-          "name": "build-release",
-          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1807/20261223T204027Z/build-release.log",
-          "log_sha256": "a3133c7ce820fcad6240eeabb47e0f28796e8eaa36fd26881fc47a2e4166df9a",
-          "kind": "native-windows",
-          "run_id": "20261223T204027Z",
-          "tests": "^(test_proof_e_gui|test_verb_reply_kept)$"
-        },
-        {
-          "name": "test-release",
-          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1807/20261223T204027Z/test-release.log",
-          "log_sha256": "14c5bd418e9d403b58ab42510693eb6544557078aabe5077db5f1638d4464068",
-          "kind": "native-windows",
-          "run_id": "20261223T204027Z",
-          "tests": "^(test_proof_e_gui|test_verb_reply_kept)$"
-        },
         {
           "name": "configure",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
@@ -232320,7 +232290,6 @@
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1807/20261223T204027Z/manifest.json",
         ".autonomy/evidence/MG-1807/20270101T234137Z/manifest.json"
       ],
       "blocker": null,
@@ -279447,7 +279416,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2027-01-02T01:16:28+00:00",
+  "updated_utc": "2027-01-02T01:20:29+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
