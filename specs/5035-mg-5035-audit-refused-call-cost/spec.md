@@ -68,7 +68,7 @@ The same export also gives a total for the session, with the basis of each call'
 - **FR-003**: An export without a call that was never sent MUST keep its bytes.
 - **FR-004**: The export MUST still hold no song content, prompt, answer, key or path.
 - **FR-005**: Every cost figure of one export, the session total and the cost per accepted song included, MUST treat a call that was never sent in the same way.
-- **FR-006**: The handbook and the command's own description MUST say what the cost of a call that was never sent is and name the two new entries.
+- **FR-006**: Once the owner has said yes to the words (they are about money; nothing is written before), the handbook and the command's own description MUST say what the cost of a call that was never sent is and name the two new entries.
 
 ### Key Entities
 

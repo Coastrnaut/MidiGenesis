@@ -15,7 +15,7 @@
 
 - [ ] CHK006 Are a consent that was taken back and one for another model, version or text covered? [Coverage, US1 scenario 2]
 - [ ] CHK007 Is the case covered in which the consent goes between Send and the start? [Edge Cases]
-- [ ] CHK008 Is it said that the usage reading has no check of its own, and who decides about it? [Coverage, Edge Cases]
+- [ ] CHK008 Is it said that the usage reading asks for the consent itself, and what happens when nobody set the question? [Coverage, Edge Cases]
 
 ## Consistency and measurability
 

@@ -46,7 +46,7 @@ II: no network, no Qt in the core. V: an ordinary test, and a fault patch becaus
 src/ai/factory/factory_endcheck.cpp                   the look at the event log
 tests/core_standalone/factory_endcheck_check.cpp      the pilot block
 tests/privacy_provider.cmake                          registration (older)
-docs/cli/README.md                                    the new finding (commit 2e04344bc1, waits for the owner)
+docs/cli/README.md                                    the new finding (commit 2e04344bc1, reverted until the owner's yes, ruling 666)
 ```
 
 ## How to check

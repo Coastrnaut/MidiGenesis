@@ -53,7 +53,7 @@ II: no network, no Qt in the core. V: an ordinary test, and fault patches becaus
 include/midigenesis/ai/factory.h, src/ai/factory/factory_cells.cpp   benchPart
 src/ai/factory/factory_run.cpp                                       one reading, two places
 tests/core_standalone/factory_run_check.cpp                          six cases and benchPart for Claude Code
-docs/cli/README.md                                                   the sentence about older records (commit 296ba24b57, waits for the owner)
+docs/cli/README.md                                                   the sentence about older records (commit 296ba24b57, reverted until the owner's yes, ruling 666)
 ```
 
 ## How to check

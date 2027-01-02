@@ -26,13 +26,13 @@ Where a call is refused without a consent:
 | FR-002, the batch | src/ai/factory/factory_run.cpp, `runFactory`, before the first usage reading | see the tasks |
 | FR-003, the usage reading of the window | src/gui/cli_send_preview.cpp, `showEvent` and `pressSend` | test_cli_send_preview, nothingIsReadBeforeTheConsent |
 | FR-005, a batch | src/ai/factory/factory_run.cpp, `askUsage`, the only place there that asks for a reading | core.factory_reset_wait, `approvals` |
-| FR-005, the start itself | src/qt/cli_studio_route.cpp, `readUsage`, the last look before the start, asks `UsageConsent` | test_claude_cli_usage_reader, noConsentStartsNothing |
+| FR-005, the start itself | src/qt/cli_studio_route.cpp, `readUsage`, the last look before the start, asks `UsageConsent` | test_claude_cli_usage_reader, noConsentStartsNothing and noQuestionStartsNothing; core.cli_send_guard |
 | FR-005, the window | src/gui/cli_send_preview.cpp, `readUsage` | test_cli_send_preview, aConsentTakenBackBeforeTheReadingStartsNothing |
 | FR-004 | src/qt/netpolicy.cpp, `isNonPublicLiteral` | test_netpolicy, the 8 new rows |
 
 - 172.16/12 is refused by two conditions that say the same (Qt's own question and the program's range). A planted fault has to take away both, otherwise nothing turns red.
 - The send of a batch tells the lower part "there is a consent", because the batch checked its approval before (src/qt/factory_cli_route.cpp). So FR-002 rests on `runFactory` alone.
-- `UsageConsent` (include/midigenesis/ai/cli_send_guard.h) holds the question of the thread that reads. The reader asks it itself, so its own waits and tries are covered too and no signature changes. Rejected: a check in each caller, which the next caller can forget.
+- `UsageConsent` (include/midigenesis/ai/cli_send_guard.h) holds the question of the thread that reads. The reader asks it itself, so its own waits and tries are covered too and no signature changes. Each caller sets the question; one that forgets it, or sets an empty one, gets a refusal (`consent.required`, the sentence of `decideSend`), so nothing is started (ruling 666). A test that reads the usage itself sets its yes with `ConsentGiven` (tests/qt/claude_cli_test_util.h). Rejected: a check in each caller, which the next caller can forget.
 - No data model and no contract with the outside.
 
 ## Constitution Check

@@ -4,6 +4,8 @@
 
 **How it really went**: test and code were written together (commit 1bf4abbc53). The test was not run red before the code. It passed afterwards in `C:/GIT/MidiGenesis-tmp/closeout/build-logs-small-s2/own-1.log`. This list was completed after the code.
 
+**Taken out (ruling 666)**: src/gui/factory_run_page.cpp and tests/gui/test_factory_panel.cpp stand as they were before this feature, until the owner's yes of T007. So T001 to T003, T010 and the page's part of T004 aren't in the program; the whole state is kept on branch feat/small-s2-full-parked (98b28aa5ac). In the program is only the runner's part of T004: it stores the cached input.
+
 ## Phase 1: User Story 1, the cost (P1)
 
 Independent test: slot runPageCostIsTheRunnersCost.

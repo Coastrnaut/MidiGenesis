@@ -19,7 +19,7 @@ Nothing to set up: core.factory_run and core.factory_cells are registered in tes
 
 ## Phase 3: Finish
 
-- [ ] T005 The sentence about older records in docs/cli/README.md (FR-006; written in commit 296ba24b57, which waits for the owner's yes and stays out of every candidate until then)
+- [ ] T005 The sentence about older records in docs/cli/README.md (FR-006; written in commit 296ba24b57). TAKEN OUT of this branch by a revert until the owner's yes (ruling 666); kept on branch feat/small-s2-full-parked
 - [ ] T006 Run cli.factory_cells, tests/cli/factory_cells.cmake; it starts the program and was not run
 - [ ] T007 Planted faults, after the owner's yes, not run: C:/GIT/MidiGenesis-tmp/closeout/plants-small/4261-old-place.patch, 4261-zero-for-missing.patch and 4261-billed.patch must each turn core.factory_run red
 - [ ] T008 [P] Cases without a test, in tests/core_standalone/factory_run_check.cpp: a held and a refused song with a reported cost (US1 scenario 1); a song that was never sent has 0 in the record and no value in the bench part; a cost below 0 counts at the worst case for the limits (found by the analyze step)

@@ -19,7 +19,7 @@ No setup and no foundation is needed: the test and its registration exist.
 - [ ] T004 Green log of the good case: own-1.log, test_real_validation_connect
 - [ ] T005 Planted fault, only after the owner's yes, not run: closeout/plants-small/5221-store-gives-nothing.patch must end preflightProbeStopsBeforeDispatch with "did not give back the mock key" (scenario 2, SC-001)
 - [ ] T006 Write a second planted fault in which the store gives back another text, and run it with T005; it must end the same slot with "gave back another text". Written, not run: closeout/plants-small/5221-store-gives-another-text.patch (scenario 3, found by the analyze step)
-- [ ] T007 connectRefusesAnotherRingsKey in tests/qt/test_real_validation_connect.cpp, which also stores a practice key, gets the same check (ruling 660). Built; not run, the test uses the real key store and runs only in the gate
+- [ ] T007 connectRefusesAnotherRingsKey in tests/qt/test_real_validation_connect.cpp, which also stores a practice key, gets the same check (ruling 660). Built; no green log yet. The test uses the practice store in memory (practiceCredentialStore()), not this computer's key store
 
 ## Dependencies
 
@@ -30,5 +30,5 @@ T001, T002, T003, then T004 to T007 in any order. Nothing runs in parallel, it i
 - T001: present at tests/qt/test_real_validation_connect.cpp:837-841, after the store took the key (836) and before the first run (845).
 - T002: present, two fixed sentences; neither prints the key or the returned text.
 - T003: commit 2cc25fe7ef adds 5 lines to this test and removes none; no program file is in it. A reader decides on the box.
-- T004: the log names the test as passed. T005 not run, T006 not written, T007 not decided.
+- T004: the log names the test as passed. T005 not run, T006 not written, T007 not decided (both done later, see above).
 - The checklists were open on purpose when this step ran; the coordinating session asked for that order.

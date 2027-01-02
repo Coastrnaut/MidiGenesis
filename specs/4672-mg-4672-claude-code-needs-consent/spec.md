@@ -60,6 +60,7 @@ A person enters an address as an online service that belongs to their own networ
 - The program is asked for its version and its options before the consent. These questions hold no prompt and nothing of the song. They are not calls, see the clarifications.
 - A usage reading waits for another one on the same computer, or is tried again after a failure, and the consent is taken back meanwhile: Claude Code isn't started for it. Such a reading is no failed one.
 - A batch waits for the usage to reset, and the person takes the approval back meanwhile: at the next time for a reading none is started, and the run ends paused with the reason. The same goes for an approval that ran out.
+- A part of the program asks for a reading and doesn't say how the consent is asked for: nothing is started, the reading is refused as "consent required".
 - The approval ends while a song is being made: the song is paid and keeps its record, the reading after it isn't started, and the run ends paused. After a new approval the run goes on with the songs that weren't sent.
 - The other private ranges have had their rows since MG-139 and MG-4072.
 
@@ -71,7 +72,7 @@ A person enters an address as an online service that belongs to their own networ
 - **FR-002**: A batch through Claude Code MUST NOT send a song before its plan was approved (built before this feature).
 - **FR-003**: The send window MUST NOT read the usage before the consent (built before this feature, MG-4439).
 - **FR-004**: 172.16.0.0, 172.31.255.255, 224.0.0.1, 239.255.255.255 and ff02::1 MUST be refused as private or special addresses, and 172.15.255.255, 172.32.0.0 and 223.255.255.255 as not allowed by the person. Each MUST have its own test row.
-- **FR-005**: Before every start of Claude Code for a usage reading the consent MUST be asked for again, at the place where the reading is made. Without it nothing is started, a batch ends paused with an existing message, nothing that was sent is sent again, and a paid song keeps its record. No new text for the person.
+- **FR-005**: Before every start of Claude Code for a usage reading the consent MUST be asked for again, at the place where the reading is made. Without it nothing is started, a batch ends paused with an existing message, nothing that was sent is sent again, and a paid song keeps its record. No new text for the person. A reading for which nobody set the question of consent MUST be refused, too (ruling 666).
 
 ### Key Entities
 

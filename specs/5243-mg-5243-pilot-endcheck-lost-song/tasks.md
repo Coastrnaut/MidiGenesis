@@ -18,7 +18,7 @@ Nothing to set up: backlog.cap_0047.ac01_automate_paid_block_end_check is regist
 
 ## Phase 3: Finish
 
-- [ ] T004 The new finding in docs/cli/README.md (FR-005; written in commit 2e04344bc1, which waits for the owner's yes and stays out of every candidate until then)
+- [ ] T004 The new finding in docs/cli/README.md (FR-005; written in commit 2e04344bc1). TAKEN OUT of this branch by a revert until the owner's yes (ruling 666); kept on branch feat/small-s2-full-parked
 - [ ] T005 Run cli.factory_endcheck, tests/cli/factory_endcheck.cmake; it starts the program and was not run
 - [ ] T006 Planted fault, after the owner's yes, not run: C:/GIT/MidiGenesis-tmp/closeout/plants-small/5243-counts-as-not-run.patch must turn backlog.cap_0047.ac01_automate_paid_block_end_check red (acceptance AC-3)
 - [ ] T007 [P] Two edge cases without a test, in tests/core_standalone/factory_endcheck_check.cpp: a song started twice with everything gone is named once, and a lost start without its end is also named as `attempts.event_unmatched` (found by the analyze step)

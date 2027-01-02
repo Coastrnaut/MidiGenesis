@@ -16,7 +16,7 @@
 
 - Q: Does the test try again when the key isn't there? → A: No. It stops at once and names the store. A second try would hide the fault again.
 - Q: Does a failure show what came back? → A: No, also not in part. It could be a key. The sentence says only that the text was another one.
-- Q: Does the other test that stores a practice key get the same check? → A: Not in this feature. The ledger names only the preflight test; the other one is an open choice of the lead, listed in the tasks.
+- Q: Does the other test that stores a practice key get the same check? → A: Yes (ruling 660). The ledger names only the preflight test; the lead added the other one.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -63,4 +63,4 @@ A developer reads a failed test run. When the practice key was lost in the store
 
 - Since MG-4831 the practice store is in memory only, so the fault of gate 8 is unlikely to come back; the check costs nothing.
 - What caused the fault of gate 8 is not known, and this feature doesn't claim to mend it.
-- A second test of the same file (the one for a key of another ring) also stores a practice key. It is not in the acceptance; it got the same check (ruling 660).
+- A second test of the same file (the one for a key of another ring) also stores a practice key. It is not in the acceptance, but it gets the same check (ruling 660, Clarifications).

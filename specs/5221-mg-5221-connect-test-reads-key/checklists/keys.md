@@ -14,7 +14,7 @@
 
 - [ ] CHK005 Is it said what becomes of the practice key when the check fails? [Edge Cases]
 - [ ] CHK006 Is the case named in which the key is lost after the check? [Edge Cases]
-- [ ] CHK007 Is the second test that stores a practice key named and left out on purpose? [Scope, Clarifications]
+- [ ] CHK007 Is the second test that stores a practice key named, and is it said that it gets the same check? [Scope, Clarifications]
 
 ## Consistency and measurability
 
