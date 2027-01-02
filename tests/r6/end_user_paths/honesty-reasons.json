@@ -1984,6 +1984,16 @@
         "studio_harmony_report.cmake"
       ],
       "reason": "MG-2303. Each wrong value of the report and a changed song file is printed and counted, and one or more of them ends the script with message(FATAL_ERROR) and the number (non-zero exit) before the OK line, which is the last line of the script."
+    },
+    {
+      "id": "mgl-validate-messages-mg2269-mg2348-mg3001-mg3002",
+      "programs": [
+        "mgl_brief_progression_user_path.cmake",
+        "mgl_plan_messages_user_path.cmake",
+        "mgl_validate_duplicates_mg3001.cmake",
+        "robust_hints.cmake"
+      ],
+      "reason": "MG-2269, MG-2348, MG-3001, MG-3002. A missing argument ends the script with message(FATAL_ERROR); every wrong check is printed and counted, and a count above 0 ends it with message(FATAL_ERROR) (non-zero exit) before the OK line, which is the last line of the script."
     }
   ]
 }

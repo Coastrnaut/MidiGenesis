@@ -166,7 +166,7 @@ else()
 endif()
 
 if(_failures GREATER 0)
-    message("robust_hints ${CASE}: ${_failures} failures")
+    message(FATAL_ERROR "robust_hints ${CASE}: ${_failures} failures")
 else()
     message("robust_hints ${CASE}: OK")
 endif()

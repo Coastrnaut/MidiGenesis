@@ -84,7 +84,7 @@ validate(0)
 shows("errors=0 ")
 
 if(_failures GREATER 0)
-    message("mgl_plan_messages_user_path: ${_failures} failures")
+    message(FATAL_ERROR "mgl_plan_messages_user_path: ${_failures} failures")
 else()
     message("mgl_plan_messages_user_path: OK")
 endif()

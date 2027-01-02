@@ -87,7 +87,7 @@ shows("mgl.sem.brief_tempo_mismatch")
 shows("mgl.sem.brief_metre_mismatch")
 
 if(_failures GREATER 0)
-    message("mgl_brief_progression_user_path: ${_failures} failures")
+    message(FATAL_ERROR "mgl_brief_progression_user_path: ${_failures} failures")
 else()
     message("mgl_brief_progression_user_path: OK")
 endif()

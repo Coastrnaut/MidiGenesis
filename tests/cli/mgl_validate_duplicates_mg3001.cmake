@@ -148,7 +148,7 @@ else()
 endif()
 
 if(_failures GREATER 0)
-    message("mgl_validate_duplicates_mg3001: ${_failures} failures")
+    message(FATAL_ERROR "mgl_validate_duplicates_mg3001: ${_failures} failures")
 else()
     message("mgl_validate_duplicates_mg3001: OK")
 endif()
