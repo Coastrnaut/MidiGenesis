@@ -853,15 +853,17 @@ int compileToFiles(const Args& a, bool& filesNamed) {
 }
 
 // MG-4570: a compile that ends without writing says so, and that a file under the --out name is the older one.
-int cmdCompile(const Args& a) {
-    bool filesNamed = false;
-    const int rc = compileToFiles(a, filesNamed);
-    if (rc == 0 || filesNamed) return rc;
+void sayNoFileWritten(const std::string& out) {
     std::error_code ec;
-    const std::string out = a.get("out");
     std::cerr << "no file was written";
     if (!out.empty() && std::filesystem::is_regular_file(pathFromUtf8(out), ec)) std::cerr << "; " << out << " is the older file, unchanged";
     std::cerr << "\n";
+}
+
+int cmdCompile(const Args& a) {
+    bool filesNamed = false;
+    const int rc = compileToFiles(a, filesNamed);
+    if (rc != 0 && !filesNamed) sayNoFileWritten(a.get("out"));
     return rc;
 }
 
@@ -1638,7 +1640,14 @@ int runMglCommand(int argc, char** argv) {
         const Args a = parseArgs(argc, argv, 3, v.valued, v.flags);
         if (a.error.empty()) return v.run(a);
         const bool unknown = a.error.rfind("unknown option", 0) == 0;
-        return usage(unknown ? a.error + " for mgl " + sub + "; nothing was written" : a.error);
+        const int rc = usage(unknown ? a.error + " for mgl " + sub + "; nothing was written" : a.error);
+        if (sub == "compile") {  // MG-4570: a wrong option ends the reading of the options, so --out may stand behind it
+            std::string out = a.get("out");
+            for (int i = 3; out.empty() && i + 1 < argc; ++i)
+                if (std::string(argv[i]) == "--out") out = argv[i + 1];
+            sayNoFileWritten(out);
+        }
+        return rc;
     }
     return usage("unknown subcommand '" + sub + "'");
 }
