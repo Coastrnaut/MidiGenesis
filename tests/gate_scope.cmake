@@ -155,7 +155,9 @@ set(MG_GATE_JOINED_TESTS
     # MG-1324: record-scan never says "0 hits" for a record that it could not read completely
     evidence.record_scan_unreadable evidence.record_scan_personal_list evidence.record_scan_utf16
     evidence.record_scan_compressed evidence.record_scan_paths evidence.record_scan_secrets evidence.record_scan_names
-    evidence.record_scan_links evidence.record_scan_colours evidence.record_scan_length_bytes evidence.record_scan_accented)
+    evidence.record_scan_links evidence.record_scan_colours evidence.record_scan_length_bytes evidence.record_scan_accented
+    # MG-2008: the file names in an evidence manifest have forward slashes (one small folder)
+    evidence.manifest_forward_slashes)
 
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE

@@ -618,6 +618,16 @@ foreach(_mg_rec bundle_parts sha256sums sealed_names)
     set_tests_properties(evidence.kit_records_${_mg_rec} PROPERTIES LABELS evidence TIMEOUT 600)
 endforeach()
 
+# MG-2008: the file names in the manifests of a run (records by path, bundle manifest) have forward slashes, also when the
+# folder is given with the separators of the system.
+add_executable(mg_evidence_manifest_keys_test "${CMAKE_CURRENT_LIST_DIR}/manifest_keys/test_manifest_keys.cpp")
+target_link_libraries(mg_evidence_manifest_keys_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_manifest_keys_test)
+add_test(NAME evidence.manifest_forward_slashes
+         COMMAND mg_evidence_manifest_keys_test "${CMAKE_BINARY_DIR}/evidence/manifest_keys")
+set_tests_properties(evidence.manifest_forward_slashes PROPERTIES LABELS evidence TIMEOUT 120
+                     PASS_REGULAR_EXPRESSION "manifest_keys: OK")
+
 # MG-1510: harmonise-compare on a planted eight-bar melody: several families of chord methods, and the refusal when only
 # one family is left.
 add_executable(mg_evidence_harmonise_test "${CMAKE_CURRENT_LIST_DIR}/harmonise/test_harmonise.cpp")
