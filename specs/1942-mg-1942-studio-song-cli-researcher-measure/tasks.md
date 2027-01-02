@@ -5,7 +5,7 @@ gate that holds this commit.
 
 ## User Story 1
 
-- [ ] T001 [US1] Three exports, fingerprints in answer and manifest, no claim, one planted claim (FR-001 to FR-003): `tests/cli/studio/export/fingerprint_xml_midi.cmake`. Test `cli.fingerprint_xml_midi`.
+- [x] T001 [US1] (gate 45, run 20270102T111934Z at 14781664e8: this feature's tests passed; reader: closeout/reads-g45-a.md 8e343eb187) Three exports, fingerprints in answer and manifest, no claim, one planted claim (FR-001 to FR-003): `tests/cli/studio/export/fingerprint_xml_midi.cmake`. Test `cli.fingerprint_xml_midi`.
 
 ## Dependencies
 

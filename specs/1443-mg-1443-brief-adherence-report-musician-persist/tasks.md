@@ -8,8 +8,8 @@ T001 and T002 ticked from C:/GIT/MidiGenesis-tmp/closeout/reads-g45-a.md, sha256
 
 - [x] T001 [US1] The three recipes name existing, fitting engines: `builtinRecipes` in `src/generators/recipes.cpp`; checked and made into songs by `compose` in `tests/core_standalone/recipes_check.cpp`. Test `core.recipes`.
 - [x] T002 [US1] A missing and an unfitting engine are refused with the role named: `validateRecipe` in `src/generators/recipes.cpp`; `planted` in `tests/core_standalone/recipes_check.cpp`. Test `core.recipes`.
-- [ ] T003 [US1] The three descriptions name the part that differs: `src/generators/recipes.cpp`, compared with `src/generators/genre_profiles.cpp`; `tests/core_standalone/recipe_description_check.cpp`. Tests `core.recipes`, `core.recipes.differs_from_preset_stated`.
-- [ ] T004 [US1] The rock text no longer says that the lead enters after the intro, and the lo-fi text names the break: `src/generators/recipes.cpp`; the lead's notes in the intro in `compose`, `tests/core_standalone/recipes_check.cpp`. Test `core.recipes`, first log of a gate after gate 43.
+- [x] T003 [US1] (gate 45, run 20270102T111934Z at 14781664e8: this feature's tests passed; reader: closeout/reads-g45-a.md 8e343eb187) The three descriptions name the part that differs: `src/generators/recipes.cpp`, compared with `src/generators/genre_profiles.cpp`; `tests/core_standalone/recipe_description_check.cpp`. Tests `core.recipes`, `core.recipes.differs_from_preset_stated`.
+- [x] T004 [US1] The rock text no longer says that the lead enters after the intro, and the lo-fi text names the break: `src/generators/recipes.cpp`; the lead's notes in the intro in `compose`, `tests/core_standalone/recipes_check.cpp`. Test `core.recipes`, first log of a gate after gate 43.
 
 ## Dependencies
 
