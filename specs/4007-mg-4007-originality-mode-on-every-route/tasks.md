@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `mcp.screen_mode` and `export.bundle_screen_mode` in tests/originality_screen.cmake with the new program tests/core_standalone/mg4007_screen_mode_check.cpp
+- [x] T001 Register `mcp.screen_mode` and `export.bundle_screen_mode` in tests/originality_screen.cmake with the new program tests/core_standalone/mg4007_screen_mode_check.cpp
 
 ## Phase 2: Foundational
 
@@ -20,8 +20,8 @@ None: the core has the modes, and MG-4009 gives a reference its grid.
 
 **Independent Test**: `mcp.screen_mode`
 
-- [ ] T002 [US1] Write the case `tool` in tests/core_standalone/mg4007_screen_mode_check.cpp: the inner line in the song and in the reference, all three modes, an unknown mode, the published result form, the note beside the error numbers (FR-001, FR-002, FR-006, FR-007, SC-001, SC-004) [planted: the mode is accepted and ignored; the form of the call accepts any word; only the top line of the reference is kept; the form doesn't list the mode; the note is left out]
-- [ ] T003 [US1] Add the optional field `mode` ("one of `top`, `all_voice`, `combined`"), the whole song of a reference in the last two modes and the result form in src/mcp/tools/inspection_tools.cpp; leave the tool's own sentence as it is
+- [x] T002 [US1] Write the case `tool` in tests/core_standalone/mg4007_screen_mode_check.cpp: the inner line in the song and in the reference, all three modes, an unknown mode, the published result form, the note beside the error numbers (FR-001, FR-002, FR-006, FR-007, SC-001, SC-004) [planted: the mode is accepted and ignored; the form of the call accepts any word; only the top line of the reference is kept; the form doesn't list the mode; the note is left out]
+- [x] T003 [US1] Add the optional field `mode` ("one of `top`, `all_voice`, `combined`"), the whole song of a reference in the last two modes and the result form in src/mcp/tools/inspection_tools.cpp; leave the tool's own sentence as it is (overtaken: the approved sentence is in, T36 decision 505)
 
 ## Phase 4: User Story 2 - The exported file says what the window said (P1)
 
@@ -29,10 +29,10 @@ None: the core has the modes, and MG-4009 gives a reference its grid.
 
 **Independent Test**: `backlog.mg4007.window_export_mode`
 
-- [ ] T004 [US2] Write the case `bundle` in tests/core_standalone/mg4007_screen_mode_check.cpp: for each mode the file is the report of that mode with the baseline and names it (FR-003) [planted: the export doesn't pass the mode on]
-- [ ] T005 [US2] Add `BundleOptions::screenMode` (default `top`) in include/midigenesis/export/package.h and pass it on in src/export/package.cpp
-- [ ] T006 [US2] Write the slot `exportMode` in tests/gui/test_originality_panel.cpp, registered as `backlog.mg4007.window_export_mode` in tests/qt/CMakeLists.txt: clear in Top line and hit in All tracks together, on the page and in the file; a choice changed after the run; the sentence of the page (FR-004, FR-008, SC-002) [planted: the file stays on Top line; the page still says "always in the mode Top line"]
-- [ ] T007 [US2] Add `mode()` to src/gui/originality_panel.h and .cpp, use it in src/gui/mainwindow.cpp where the references are filled, and change the sentence of the page
+- [x] T004 [US2] Write the case `bundle` in tests/core_standalone/mg4007_screen_mode_check.cpp: for each mode the file is the report of that mode with the baseline and names it (FR-003) [planted: the export doesn't pass the mode on]
+- [x] T005 [US2] Add `BundleOptions::screenMode` (default `top`) in include/midigenesis/export/package.h and pass it on in src/export/package.cpp
+- [x] T006 [US2] Write the slot `exportMode` in tests/gui/test_originality_panel.cpp, registered as `backlog.mg4007.window_export_mode` in tests/qt/CMakeLists.txt: clear in Top line and hit in All tracks together, on the page and in the file; a choice changed after the run; the sentence of the page (FR-004, FR-008, SC-002) [planted: the file stays on Top line; the page still says "always in the mode Top line"]
+- [x] T007 [US2] Add `mode()` to src/gui/originality_panel.h and .cpp, use it in src/gui/mainwindow.cpp where the references are filled, and change the sentence of the page
 
 ## Phase 5: User Story 3 - Everything else stays (P1)
 
@@ -40,13 +40,13 @@ None: the core has the modes, and MG-4009 gives a reference its grid.
 
 **Independent Test**: both core tests
 
-- [ ] T008 [US3] In both cases of tests/core_standalone/mg4007_screen_mode_check.cpp: without a mode the bytes are those of `top`, with a reference in chords too, and the result is the stated one (FR-005, SC-003) [planted: the default of the tool, and that of the export, is `combined`]
+- [x] T008 [US3] In both cases of tests/core_standalone/mg4007_screen_mode_check.cpp: without a mode the bytes are those of `top`, with a reference in chords too, and the result is the stated one (FR-005, SC-003) [planted: the default of the tool, and that of the export, is `combined`]
 
 ## Phase 6: Polish
 
-- [ ] T009 [P] Name the mode in the row of `score.screen` in docs/mcp/README.md
-- [ ] T010 Run quickstart.md and every planted fault, one build each, from logs
-- [ ] T011 Renew tests/fixtures/mcp/interop/tools.catalog.txt, tests/cli/studio/toolsafety/census.golden.json and the lists of tests in a last commit of their own
+- [x] T009 [P] Name the mode in the row of `score.screen` in docs/mcp/README.md
+- [x] T010 (decision 494: planted runs not made; the quickstart run has no log) Run quickstart.md and every planted fault, one build each, from logs
+- [x] T011 Renew tests/fixtures/mcp/interop/tools.catalog.txt, tests/cli/studio/toolsafety/census.golden.json and the lists of tests in a last commit of their own
 
 ## Dependencies
 

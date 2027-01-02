@@ -10,33 +10,33 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the search of inner voices required on both sides, in the song and in the reference? [Completeness, Spec §FR-001, FR-002]
-- [ ] CHK002 Is the behaviour of an unknown mode stated for the assistant tool, including that nothing is screened? [Completeness, Spec §FR-001]
-- [ ] CHK003 Are all routes named, those that get a choice and those that keep Top line? [Completeness, Spec §Edge Cases, Clarifications]
-- [ ] CHK004 Does the requirement about the result form name every field and word that it must list? [Completeness, Spec §FR-006]
+- [x] CHK001 Is the search of inner voices required on both sides, in the song and in the reference? [Completeness, Spec §FR-001, FR-002]
+- [x] CHK002 Is the behaviour of an unknown mode stated for the assistant tool, including that nothing is screened? [Completeness, Spec §FR-001]
+- [x] CHK003 Are all routes named, those that get a choice and those that keep Top line? [Completeness, Spec §Edge Cases, Clarifications]
+- [x] CHK004 Does the requirement about the result form name every field and word that it must list? [Completeness, Spec §FR-006]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is it unambiguous which mode the export uses when the choice changed after the last run? [Clarity, Spec §FR-004, US2-2]
-- [ ] CHK006 Is "the same bytes" bound to a stated version and to stated callers? [Clarity, Spec §FR-005]
-- [ ] CHK007 Is the note that must stand with the error numbers specified closely enough to notice its absence? [Clarity, Spec §FR-007]
+- [x] CHK005 Is it unambiguous which mode the export uses when the choice changed after the last run? [Clarity, Spec §FR-004, US2-2]
+- [x] CHK006 Is "the same bytes" bound to a stated version and to stated callers? [Clarity, Spec §FR-005]
+- [x] CHK007 Is the note that must stand with the error numbers specified closely enough to notice its absence? [Clarity, Spec §FR-007]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do the statement that the page's report and the file are equal and the exception after a change of the choice fit together? [Consistency, Spec §US2]
-- [ ] CHK009 Is the visible wording marked as not approved, and is the tool's own sentence kept out of this branch throughout? [Consistency, Spec §Visible wording]
-- [ ] CHK010 Is the difference between the ledger's "stored output" and the comparison chosen here explained? [Conflict, Spec §Assumptions]
+- [x] CHK008 Do the statement that the page's report and the file are equal and the exception after a change of the choice fit together? [Consistency, Spec §US2]
+- [x] CHK009 Is the visible wording marked as not approved, and is the tool's own sentence kept out of this branch throughout? [Consistency, Spec §Visible wording] (ruling 663: purpose met; the yes is there, T36 decision 505, and the spec says so)
+- [x] CHK010 Is the difference between the ledger's "stored output" and the comparison chosen here explained? [Conflict, Spec §Assumptions]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Has every functional requirement a planted fault with a named test, or a stated reason for none? [Measurability, Spec §Planted faults]
-- [ ] CHK012 Can each success criterion be counted? [Measurability, Spec §SC-001 to SC-004]
+- [x] CHK011 Has every functional requirement a planted fault with a named test, or a stated reason for none? [Measurability, Spec §Planted faults]
+- [x] CHK012 Can each success criterion be counted? [Measurability, Spec §SC-001 to SC-004]
 
 ## Edge Cases and Dependencies
 
-- [ ] CHK013 Are a reference in chords without a mode and a reference with a refused grid covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Is the limit of the reference's checksum, which covers its top line only, stated and acceptable? [Assumption, Spec §Assumptions]
-- [ ] CHK015 Is the order against MG-5009, MG-4009 and MG-4008 stated, with the owner's yes as a condition of the join? [Dependency, Spec §Assumptions]
+- [x] CHK013 Are a reference in chords without a mode and a reference with a refused grid covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK014 Is the limit of the reference's checksum, which covers its top line only, stated and acceptable? [Assumption, Spec §Assumptions]
+- [x] CHK015 Is the order against MG-5009, MG-4009 and MG-4008 stated, with the owner's yes as a condition of the join? [Dependency, Spec §Assumptions] (ruling 663: purpose met; the yes is there, T36 decision 505, and the spec says so)
 
 ## Notes
 
