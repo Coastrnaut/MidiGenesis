@@ -4152,6 +4152,34 @@ END OF SONG
         }
 
 
+        // --- MG-4261: the cost that the route reported stands in the bench part too, from the same reading, whatever became of the song
+        {
+            const double none = -7, nan = std::nan("");
+            struct CostCase { const char* name; double cost; bool good; bool number; };
+            for (const CostCase& cc : {CostCase{"cost-ok", 0.25, true, true}, CostCase{"cost-zero", 0.0, true, true}, CostCase{"cost-none", none, true, false},
+                                       CostCase{"cost-negative", -1.0, true, false}, CostCase{"cost-nan", nan, true, false}, CostCase{"cost-failed", 0.5, false, true}}) {
+                Runner r;
+                r.run = root / cc.name;
+                r.planted.answer = [&](int) {
+                    SendOutcome x = ok(threeBars);
+                    if (!cc.good) {
+                        x.response.ok = false;
+                        x.response.text.clear();
+                        x.response.failure = makeFailure(FailureKind::ServerError, "provider.http_500", "planted", 500);
+                    }
+                    if (cc.cost == none) x.costUsdEq.reset();
+                    else x.costUsdEq = cc.cost;
+                    return x;
+                };
+                (void)r.go(carm, pool(1), o);
+                const Json rec = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
+                const Json& est = rec["bench"]["estimate_usd"];
+                check(rec["bench"].isObject() && est.dump() == rec["cost_usd_eq"].dump() && est.isNumber() == cc.number && (!cc.number || est.asDouble() == cc.cost) &&
+                          rec["bench"]["charge"]["billed_usd"].isNull(),
+                      std::string("the reported cost in the bench part, ") + cc.name + ": " + rec["bench"].dump() + " " + rec["cost_usd_eq"].dump());
+            }
+        }
+
         // --- reading Claude Code's cell record leaves it as it is, with and without a stream
         for (const char* text : {R"({"model":"m","stream":{"cost_estimate_usd":0.25,"lines":3}})", R"({"model":"m"})", R"({"stream":{"error_key":"k","limit":{"kind":"session"}}})", "null"}) {
             const Json cell = Json::parse(text).value();

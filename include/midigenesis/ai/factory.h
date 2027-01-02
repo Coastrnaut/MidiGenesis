@@ -786,9 +786,10 @@ struct CliCellFacts {
 CliCellFacts cliCellFacts(const Json& cell);
 // The bench state of an attempt record state (replied, delivered, held, refused, failed, sending, uncertain) and class.
 std::string benchState(const std::string& recordState, const std::string& cls);
-// The bench part for one attempt: `out` is null before the send (state stopped, estimate null, reached_model false).
+// The bench part for one attempt. `reportedUsd` (MG-4261): the cost that the route reported for this one call, the same reading as
+// the record's cost_usd_eq; nothing before the send or when none was reported, and then the estimate is null, never 0.
 Json benchPart(const Arm& arm, const std::string& routeName, const std::string& cliVersion, const std::string& binarySha256,
-               const std::string& recordState, const std::string& cls, const Json& sendIdentity, bool reachedModel);
+               const std::string& recordState, const std::string& cls, const std::optional<double>& reportedUsd, bool reachedModel);
 // Every planned cell of a run in cell order: {cell, title, attempt, old, bench}. A cell with no attempt is not_run; a
 // record without a bench part is old (bench = {state} mapped from the record). MG-4164: the line of an answer after a
 // safety stop adds group (see safetyGroupOf); other lines are unchanged. Errors factory.run, factory.cell_unreadable.

@@ -2471,7 +2471,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (auto st = orderStamp.find(cell->number); st != orderStamp.end()) rec["order"] = st->second;  // MG-3690
                 if (!cell->anchor.isNull()) rec["anchor"] = cell->anchor;  // MG-3686
                 rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256,
-                                         "sending", "", Json(), false);  // MG-3526: a dead runner leaves a stopped cell
+                                         "sending", "", std::nullopt, false);  // MG-3526: a dead runner leaves a stopped cell
                 if (auto s = writeRecord(dir / "record.json", rec); !s.ok()) {  // FR-005: no record, no send
                     halt = "stopped"; haltCode = s.error().code; haltMessage = "the record could not be written: " + s.error().message;
                     if (opt.control) --opt.control->going;  // MG-4852: it never started
@@ -3008,7 +3008,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (resp.usage.reported && resp.usage.cacheReadInputTokens > 0) usageBlock["cache_read_input_tokens"] = Json(resp.usage.cacheReadInputTokens);
             rec["usage"] = Json(std::move(usageBlock));
             if (!out.identity.isNull()) rec["send_identity"] = out.identity;
-            rec["cost_usd_eq"] = out.costUsdEq && std::isfinite(*out.costUsdEq) ? Json(*out.costUsdEq) : Json();  // amendment 002
+            // amendment 002; MG-4261: one reading for cost_usd_eq and the bench part; what isn't an amount counts as not reported
+            const std::optional<double> reportedUsd = out.costUsdEq && std::isfinite(*out.costUsdEq) && *out.costUsdEq >= 0 ? out.costUsdEq : std::nullopt;
+            rec["cost_usd_eq"] = reportedUsd ? Json(*reportedUsd) : Json();
             rec["ended_at"] = Json(ended);
             rec["ended_at_utc"] = Json(iso(ended));
             stopUnsavedNow();  // MG-4562 FR-007: every file of the reply is stored by now; before the after-send reading
@@ -3061,7 +3063,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 rec["budget"]["settled"] = Json(true);
             }
             rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256, heldUnsaved ? "failed" : state,
-                                     oc.cls, out.identity, reachedModel);
+                                     oc.cls, reportedUsd, reachedModel);
             if (!signs.empty()) rec["bench"]["continued"] = Json(true);  // MG-3912
             if (rec.contains("safety_stop")) rec["bench"]["safety_stop"] = Json(true);  // MG-4119: stopped once, whatever the second try did
             // MG-1373: a valid reply gets its receipt before the record is rewritten (never the prompt, the reply or a credential).
