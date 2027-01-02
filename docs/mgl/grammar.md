@@ -190,8 +190,9 @@ The default harmony name is `main`. Bars are separated by `|`; several chords in
 - `VOICING` shapes the chords of `ENGINE` tracks that play chords (not leads, winds, brass, bass or drums), counted from the
   close position below the highest note: `CLOSE`; `OPEN` puts the second voice from the bottom an octave up; `DROP2` and
   `DROP3` put the second or third voice from the top an octave down (on three voices `DROP3` puts both the second and the third voice from the top an octave down, MG-2035; before, it gave the `DROP2` notes); `SPREAD` puts the
-  lowest voice an octave down. A chord without room in the track's `REGISTER` stays as the engine played it. Without a
-  chord that follows it, `VOICING` warns `mgl.compile.no_effect`.
+  lowest voice an octave down. Only a chord of three or more different notes that start together takes a shape (an octave is no
+  new note). A chord without room in the track's `REGISTER`, or whose new notes would meet a note that still sounds, stays as
+  the engine played it. Without a chord that follows it, `VOICING` warns `mgl.compile.no_effect`.
 - `CADENCE` (repeatable) is checked against the chords at the given bar (default: the last bar) and shapes the ENGINE
   notes on the last chord of that bar every time a section plays it. The target is the tonic for AUTHENTIC, PLAGAL
   and DECEPTIVE (DECEPTIVE: the tonic of the preceding dominant, a tone of the deceptive chord) and the dominant's
@@ -629,8 +630,9 @@ The default harmony name is `main`. Bars are separated by `|`; several chords in
 - `VOICING` shapes the chords of `ENGINE` tracks that play chords (not leads, winds, brass, bass or drums), counted from the
   close position below the highest note: `CLOSE`; `OPEN` puts the second voice from the bottom an octave up; `DROP2` and
   `DROP3` put the second or third voice from the top an octave down (on three voices `DROP3` puts both the second and the third voice from the top an octave down, MG-2035; before, it gave the `DROP2` notes); `SPREAD` puts the
-  lowest voice an octave down. A chord without room in the track's `REGISTER` stays as the engine played it. Without a
-  chord that follows it, `VOICING` warns `mgl.compile.no_effect`.
+  lowest voice an octave down. Only a chord of three or more different notes that start together takes a shape (an octave is no
+  new note). A chord without room in the track's `REGISTER`, or whose new notes would meet a note that still sounds, stays as
+  the engine played it. Without a chord that follows it, `VOICING` warns `mgl.compile.no_effect`.
 - `CADENCE` (repeatable) is checked against the chords at the given bar (default: the last bar) and shapes the ENGINE
   notes on the last chord of that bar every time a section plays it. The target is the tonic for AUTHENTIC, PLAGAL
   and DECEPTIVE (DECEPTIVE: the tonic of the preceding dominant, a tone of the deceptive chord) and the dominant's

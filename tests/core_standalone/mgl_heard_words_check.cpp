@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <fstream>
 #include <map>
 #include <set>
 #include <string>
@@ -168,6 +169,54 @@ int voicing() {
 std::size_t notesWith(const std::vector<mgl::Diagnostic>& found, const std::string& code) {
     return static_cast<std::size_t>(
         std::count_if(found.begin(), found.end(), [&](const mgl::Diagnostic& d) { return d.code == code && d.severity == mgl::Severity::Note; }));
+}
+
+// MG-5068: the VOICING text of docs/mgl/grammar.md (it stands there twice) and the program name the same words and shapes.
+int voicingPage(const std::string& root) {
+    std::ifstream in(root + "/docs/mgl/grammar.md", std::ios::binary);
+    std::string page, word;
+    while (in >> word) page += word + " ";  // one line, so that a line break in a sentence does not matter
+    const auto accepted = [](const std::string& name) {
+        return mgl::parseText("MGL 1\nKEY C_MAJOR\nSECTION A 1 BARS\nHARMONY { C; VOICING " + name + " }\n").ok();
+    };
+    // The words, as the program lists them when it refuses one.
+    const auto refused = mgl::parseText("MGL 1\nKEY C_MAJOR\nSECTION A 1 BARS\nHARMONY { C; VOICING WIDE }\n");
+    CHECK(!refused.ok());
+    CHECK(refused.diagnostics.front().hint == "use CLOSE, OPEN, DROP2, DROP3 or SPREAD");
+    for (const char* name : {"CLOSE", "OPEN", "DROP2", "DROP3", "SPREAD"}) CHECK(accepted(name));
+    // The sentences of the page, and what the program makes of C4 E4 G4 B4 and of C4 E4 G4.
+    struct Row { const char* shape; const char* sentence; std::vector<int> four, three; };
+    const Row rows[] = {
+        {"close", "counted from the close position below the highest note: `CLOSE`;", {60, 64, 67, 71}, {60, 64, 67}},
+        {"open", "`OPEN` puts the second voice from the bottom an octave up;", {60, 76, 67, 71}, {60, 76, 67}},
+        {"drop2", "`DROP2` and `DROP3` put the second or third voice from the top an octave down", {60, 64, 55, 71}, {60, 52, 67}},
+        {"drop3", "(on three voices `DROP3` puts both the second and the third voice from the top an octave down,", {60, 52, 67, 71}, {48, 52, 67}},
+        {"spread", "`SPREAD` puts the lowest voice an octave down.", {48, 64, 67, 71}, {48, 64, 67}}};
+    std::vector<std::string> twice = {
+        "\"VOICING\" ( CLOSE | OPEN | DROP2 | DROP3 | SPREAD )",
+        "Only a chord of three or more different notes that start together takes a shape (an octave is no new note).",
+        "A chord without room in the track's `REGISTER`, or whose new notes would meet a note that still sounds, stays as the engine played it."};
+    for (const Row& row : rows) {
+        twice.push_back(row.sentence);
+        for (const auto& want : {row.four, row.three}) {
+            std::vector<Note> notes;
+            for (const int pitch : {60, 64, 67, 71})
+                if (notes.size() < want.size()) notes.push_back(noteAt(0, 480, pitch));
+            CHECK(mgl::applyVoicing(notes, row.shape, 0, 127) == 1);
+            for (std::size_t i = 0; i < notes.size(); ++i) CHECK(notes[i].pitch == want[i]);
+        }
+        std::vector<Note> octave = {noteAt(0, 480, 60), noteAt(0, 480, 64), noteAt(0, 480, 72)};
+        CHECK(mgl::applyVoicing(octave, row.shape, 0, 127) == 0 && octave[1].pitch == 64);
+    }
+    for (const std::string& text : twice) {
+        const std::size_t first = page.find(text);
+        if (first == std::string::npos || page.find(text, first + 1) == std::string::npos) {
+            std::fprintf(stderr, "docs/mgl/grammar.md lacks, in one of its two places: %s\n", text.c_str());
+            return 1;
+        }
+    }
+    std::printf("mgl_heard_words_check voicing_page: OK\n");
+    return 0;
 }
 
 // The person is told that a plan with VOICING now sounds different.
@@ -948,6 +997,7 @@ int scaleBesideKey() {
 MG_TEST_MAIN_ARGS(mgl_heard_words_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "";
     if (which == "voicing") return voicing();
+    if (which == "voicing_page" && argc > 2) return voicingPage(argv[2]);
     if (which == "announce") return announce();
     if (which == "diatonic") return diatonic();
     if (which == "out_of_key") return outOfKey();
