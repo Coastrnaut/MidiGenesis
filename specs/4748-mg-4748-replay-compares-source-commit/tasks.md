@@ -77,8 +77,8 @@ description: "Task list for MG-4748, the replay report compares the source commi
 
 - [x] T011 [P] Describe `source_commit`, `first_difference` and the older song in docs/cli/README.md
 - [x] T012 Apply each plant alone and record the test it turns red (Decision 494, 2026-12-31: not a risk area; no planted run is claimed here, the ordinary tests `backlog.mg_4748.*` are enough.)
-- [ ] T013 Run the existing replay checks and confirm that no file under tests/evidence changed
-- [ ] T014 Regenerate tests/resources/generated/reference/cli/ from the built program, in a separate last commit
+- [x] T013 Run the existing replay checks and confirm that no file under tests/evidence changed
+- [x] T014 Regenerate tests/resources/generated/reference/cli/ from the built program, in a separate last commit
 
 ## Dependencies & Execution Order
 
