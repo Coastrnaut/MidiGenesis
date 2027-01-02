@@ -908,6 +908,8 @@ Json tokensJson(const TokenUsage& u) {
     return t;
 }
 
+}  // namespace
+
 // MG-5035: the call was refused before it was sent, so it cost nothing. Only what the record proves: a program of Claude Code that
 // may have run, a stop whose moment isn't recorded and every unknown kind stay "unknown".
 bool neverSent(const AuditRecord& r) {
@@ -916,6 +918,7 @@ bool neverSent(const AuditRecord& r) {
     return kind && failedBeforeSending(makeFailure(*kind, r.failureCode, {}, r.failureStatus));
 }
 
+namespace {
 struct Totals {
     Json configuration;
     std::int64_t calls = 0, failures = 0;

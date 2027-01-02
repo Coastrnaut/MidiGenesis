@@ -16,19 +16,19 @@
 - [ ] T003 [US1] `neverSent` and the entries `not_sent` and `not_sent_calls` in src/ai/consent/audit.cpp (FR-001, FR-002; written)
 - [ ] T004 [US1] Exports without such a call keep their bytes and hold no content (FR-003, FR-004): core.r6_audit_fields, backlog.r8_373.ac01, backlog.r8_373.ac03 and backlog.r8_374.ac07 (all four in the log)
 
-## Phase 3: User Story 2, the session total says the same (P2), not built
+## Phase 3: User Story 2, the session total says the same (P2)
 
 **Independent test**: one refused call beside an answered one in the session total.
 
-- [ ] T005 [US2] First a case in tests/core_standalone/mg3080_audit_cost_check.cpp: a refused call is `known` with 0, an amount set aside for it is unused, a doubtful call stays `unbounded` (FR-005, SC-003)
-- [ ] T006 [US2] Ask the shared rule in `auditCostReview`, src/ai/consent/audit_cost.cpp (FR-005)
+- [ ] T005 [US2] First a case in tests/core_standalone/mg3080_audit_cost_check.cpp: a refused call is `known` with 0, an amount set aside for it is unused, a doubtful call stays `unbounded` (FR-005, SC-003). Red: C:/GIT/MidiGenesis-tmp/closeout/build-logs-small-s2/mends-red.log, backlog.rr19_0014.ac01
+- [ ] T006 [US2] Ask the shared rule in `auditCostReview`, src/ai/consent/audit_cost.cpp (FR-005). Green: not run yet, no build while the gate's candidate is built, backlog.rr19_0014.ac01
 
 ## Phase 4: Finish
 
 - [ ] T007 Words for the case in the row of `audit export` in docs/cli/README.md and the two entries in the output description in src/cli/studio/studio_audit.cpp, after the owner's yes, as it is a sentence about money; then renew the generated command catalog (FR-006)
 - [ ] T008 Run what the log doesn't hold: backlog.rr19_0014.ac01 and ac01_host, backlog.cap_0052.ac01_show_cost_accepted_output and ac05_show_cost_accepted_output, backlog.mg4842.* and the studio audit export tests that start the program (tests/core/CMakeLists.txt, tests/cli/CMakeLists.txt)
 - [ ] T009 Planted faults, after the owner's yes, not run: C:/GIT/MidiGenesis-tmp/closeout/plants-small/5035-unknown-again.patch and 5035-doubt-is-free.patch must each turn backlog.mg5035.not_sent_costs_nothing red
-- [ ] T010 A planted fault for T006 (the session total keeps its own rule) must turn the case of T005 red
+- [ ] T010 A planted fault for T006 (the session total keeps its own rule) must turn the case of T005 red: closeout/plants-small/5035-total-keeps-own-rule.patch, written, not run
 - [ ] T011 [P] Two edge cases without a test, in tests/ai/audit/audit_export_identity_check.cpp: a failed practice call costs 0 without the mark, and a failure with a reported usage is still priced (found by the analyze step)
 
 ## Dependencies

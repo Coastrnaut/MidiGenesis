@@ -4,7 +4,7 @@
 
 ## Summary
 
-The export asks `failedBeforeSending`, the rule of the spending limits, with the kind, code and status number of the audit record. `cliEndedAfterStart` excludes Claude Code when its program may have run. The code of FR-001 to FR-004 exists (commit bdfd47e30d); FR-005 and FR-006 are still to be built.
+The export asks `failedBeforeSending`, the rule of the spending limits, with the kind, code and status number of the audit record. `cliEndedAfterStart` excludes Claude Code when its program may have run. The code of FR-001 to FR-004 exists (commit bdfd47e30d); FR-005 was built on 2027-01-01 (ruling 659). FR-006 is still to be built.
 
 ## Technical Context
 
@@ -40,11 +40,11 @@ Output of `studio audit export`, lines and result alike:
 |---|---|---|---|
 | line of a call | `not_sent` | true | only for a call that was never sent; `usd` is then 0 |
 | line of a group | `not_sent_calls` | whole number above 0 | only when the group has such a call |
-| `cost` (session total) | `basis` of the call | `known`, `usd` 0 | always (FR-005, not built) |
+| `cost` (session total) | `basis` of the call | `known`, `usd` 0 | always (FR-005) |
 
 The tokens of such a call stay "unreported" in `tokens.unreported_calls` and `unavailable`: no usage was reported, which is true.
 
-FR-005: `auditCostReview` in `audit_cost.cpp` has its own copy of the cost rule. The shared question must be asked there too, best by one function for both, so that they can't differ again.
+FR-005: `auditCostReview` in `audit_cost.cpp` asks the same function, `neverSent` (include/midigenesis/ai/audit.h), as the list of calls.
 
 FR-006: the row of `audit export` in `docs/cli/README.md` and the output description in `studio_audit.cpp` say today when `usd` is 0 or null and don't name this case. A sentence about money needs the owner's yes first.
 
@@ -56,10 +56,10 @@ II: no network, no Qt in the core, same bytes for the same input. V: an ordinary
 
 ```text
 src/ai/consent/audit.cpp                            neverSent, the call and the group (done)
-src/ai/consent/audit_cost.cpp                       the session total (open)
+src/ai/consent/audit_cost.cpp                       the session total
 src/cli/studio/studio_audit.cpp, docs/cli/README.md the description (open)
 tests/ai/audit/audit_export_identity_check.cpp      part not_sent
-tests/core_standalone/mg3080_audit_cost_check.cpp   the session total (open)
+tests/core_standalone/mg3080_audit_cost_check.cpp   the session total
 tests/privacy_provider.cmake                        registration
 ```
 
