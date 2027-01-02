@@ -665,7 +665,9 @@ backlog.mg4201.ac03_unreadable_refused	same test, same sources, runs in test-rel
 backlog.mg4201.ac04_no_consent_lost	same test, same sources, runs in test-release	yes
 backlog.mg4284.tempo_line	same test, same sources, runs in test-release	yes
 backlog.mg4400.ac01_answers_listed_core	same test, same sources, runs in test-release	yes
+backlog.mg4794.keeps_unknown	same test, same sources, runs in test-release	yes
 backlog.mg4907.ac01	same test, same sources, runs in test-release	yes
+backlog.mg5035.not_sent_costs_nothing	same test, same sources, runs in test-release	yes
 backlog.mg_1291.ac01_switch_disclosure_cloud_offer	same test, same sources, runs in test-release	yes
 backlog.mg_1604.release_velocity_is_named	same test, same sources, runs in test-release	yes
 backlog.mg_2526.ac01_planted	same test, same sources, runs in test-release	yes
