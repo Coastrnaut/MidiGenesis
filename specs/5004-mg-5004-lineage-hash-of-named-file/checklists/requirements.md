@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [x] Feature meets measurable outcomes defined in Success Criteria (evidence.listing_lineage passed by name on gate 43's build, commit e684946632, closeout/g43-byname.log sha256 32b72cb7b7ec68e9)
 - [x] No implementation details leak into specification
 
 ## Notes
