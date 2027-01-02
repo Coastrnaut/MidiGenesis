@@ -1129,6 +1129,10 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_2936.${_mg2936_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-2033: bars outside a regenerated window keep the engine that the plan names for them.
+    add_test(NAME backlog.cap_0451.ac01_keep_planned_engine_outside_regenera COMMAND mg_qt_tests test_orch_revision otherSectionsKeepTheirEngine)
+    set_tests_properties(backlog.cap_0451.ac01_keep_planned_engine_outside_regenera PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3076: planted variants that the revision role must throw away.
     add_test(NAME backlog.mg_3076.ac01_planted_rejections COMMAND mg_qt_tests test_orch_revision rejectsPlantedVariants)
     add_test(NAME backlog.mg_3076.ac01_outside_and_distance COMMAND mg_qt_tests test_orch_revision outsideAndDistance)
