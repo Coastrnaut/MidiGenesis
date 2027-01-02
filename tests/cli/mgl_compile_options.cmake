@@ -1,6 +1,7 @@
 # MG-4034: every option that `mgl compile` takes stands in its command lines and is explained below them, in the usage
 # and in docs/mgl/README.md. The options come from the program's own list, verbs() in src/cli/mgl_cli.cpp.
 # Usage: cmake -DEXE=<midigenesis> -DROOT=<repository> -P mgl_compile_options.cmake
+cmake_minimum_required(VERSION 3.25)
 execute_process(COMMAND "${EXE}" mgl OUTPUT_QUIET ERROR_VARIABLE usage)
 file(READ "${ROOT}/docs/mgl/README.md" readme)
 file(READ "${ROOT}/src/cli/mgl_cli.cpp" source)

@@ -2,6 +2,7 @@
 # the older one, unchanged. A compile that writes doesn't say it. The plan: no melody joins an anchor on G4
 # with one on C6 a beat later. A bass engine without room in its register is replaced with a warning, so that song is written.
 # Usage: cmake -DEXE=<midigenesis> -DWORK=<scratch dir> -P mgl_compile_no_file.cmake
+cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 function(plan name register anchors)
