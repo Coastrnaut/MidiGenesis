@@ -45,7 +45,7 @@ description: "Task list for MG-4876: replacing a song bundle never removes the p
 ## Phase 6: Polish
 
 - [x] T012 (text: docs/cli/README.md:2924; g34d; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) [P] Say it in the `export` row of `docs/cli/README.md`
-- [ ] T013 Run the plants: `P4876-1` turns the lines `replace_keeps_*` of `export.bundle_safety` red (without the replace choice), `P4876-2` the line `own_file_meanwhile`, `P4876-3` the line `own_file_after_move`, `P4876-4` (today's behaviour) all four tests; then the existing bundle tests (SC-003)
+- [x] T013 Run the plants: `P4876-1` turns the lines `replace_keeps_*` of `export.bundle_safety` red (without the replace choice), `P4876-2` the line `own_file_meanwhile`, `P4876-3` the line `own_file_after_move`, `P4876-4` (today's behaviour) all four tests; then the existing bundle tests (SC-003)
 
 ## Dependencies
 
