@@ -10,6 +10,8 @@ cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/run")
 set(_failures 0)
+# Qt itself reports a missing sound library of the Linux system on the error channel; that is no text of ours.
+set(ENV{QT_LOGGING_RULES} "qt.multimedia.symbolsresolver=false")
 macro(fail msg)
     message("FAIL ${msg}")
     math(EXPR _failures "${_failures} + 1")
