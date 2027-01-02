@@ -1,7 +1,7 @@
 // MG-5358 (core.mg5358.key_by_name.*): the three-list comparison and the key correction show a key by its name ("Bb major"),
 // not by its number ("10 major"). The names are written out below, so the test doesn't repeat the rule that it checks. The
 // two keys with six sharps or flats are taken from the shared rule, because MG-5353 may rename them. Qt-free (mg_core
-// only), offline. Usage: mg5358_key_by_name_check compare|correct.
+// only), offline. MG-5430: the label of a pivot chord names its key, too. Usage: mg5358_key_by_name_check compare|correct|pivot.
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -9,6 +9,8 @@
 #include <string>
 
 #include "midigenesis/analysis/notation_correction.h"
+#include "midigenesis/generators/math.h"
+#include "midigenesis/generators/tonal_motion.h"
 #include "midigenesis/theory/theory.h"
 #include "midigenesis/workspace/three_list_diff.h"
 
@@ -69,6 +71,48 @@ int correct() {
     return 0;
 }
 
+// Both plans with a shared chord, from every home key: one label "<numeral> (pivot: <numeral> in <home key by name>)".
+int pivot() {
+    int seen = 0;
+    for (const std::string id : {"tm_pivot_modulation", "tm_return_to_tonic"})
+        for (const std::string scale : {"major", "minor"})
+            for (int tonic = 0; tonic < 12; ++tonic) {
+                gen::StrategyInput in;
+                in.ctx.timeMap.setTempo(0, 120);
+                in.ctx.timeMap.setMeter(0, 4, 4);
+                in.ctx.key = KeySignature{tonic, scale};
+                in.role = TrackRole::Lead;
+                in.startBar = 0;
+                in.bars = 8;
+                in.low = 48;
+                in.high = 84;
+                for (const auto& s : gen::GeneratorRegistry::builtin().list())
+                    if (s.id == id)
+                        for (const auto& p : s.params) in.params[p.name] = p.def;
+                CHECK(!in.params.empty());
+                RandomStream rng(7);
+                const auto plan = gen::tonal::tonalPlan(id, in, rng);
+                CHECK(plan.ok());
+                int labels = 0;
+                for (const auto& chord : plan->chords) {
+                    const auto at = chord.roman.find(" (pivot");
+                    if (at == std::string::npos) continue;
+                    ++labels;
+                    const std::string tail = " in " + expectedName(tonic, scale) + ")";
+                    CHECK(chord.roman.compare(at, 9, " (pivot: ") == 0 && chord.roman.size() > at + 9 + tail.size());
+                    CHECK(chord.roman.compare(chord.roman.size() - tail.size(), tail.size(), tail) == 0);
+                    // The numeral named is the chord that sounds, read in the home key.
+                    const std::string numeral = chord.roman.substr(at + 9, chord.roman.size() - tail.size() - at - 9);
+                    const auto named = theory::romanToChord(numeral, in.ctx.key);
+                    CHECK(named.ok() && !chord.pcs.empty() && named->root == ((chord.pcs.front() % 12) + 12) % 12);
+                }
+                CHECK(labels == 1);
+                ++seen;
+            }
+    CHECK(seen == 48);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mg5358_key_by_name_check, int argc, char** argv) {
@@ -76,7 +120,8 @@ MG_TEST_MAIN_ARGS(mg5358_key_by_name_check, int argc, char** argv) {
     int rc = 2;
     if (which == "compare") rc = compare();
     else if (which == "correct") rc = correct();
-    else std::fprintf(stderr, "usage: mg5358_key_by_name_check compare|correct\n");
+    else if (which == "pivot") rc = pivot();
+    else std::fprintf(stderr, "usage: mg5358_key_by_name_check compare|correct|pivot\n");
     if (rc == 0) std::printf("mg5358_key_by_name_check: OK %s\n", which.c_str());
     return rc;
 }
