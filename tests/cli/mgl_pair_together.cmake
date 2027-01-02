@@ -176,7 +176,7 @@ foreach(_first new old)  # not there before, and there before
     unchanged(3 "; no file was changed" compile song.mgl --seed 1 --out ${_first}.mid --source-map folder.json)
     unchanged(3 "; no file was changed" import tune.abc --project ${_first}.mgproj --out folder.mgl)  # the project is written first
     set(_area generate)
-    unchanged(3 "; no file was changed" --prompt "slow funk" --bars 4 --seed 1 --out ${_first}.mid --project folder.mgproj)
+    unchanged(3 "; no file was changed" --prompt "slow funk" --bars 8 --seed 1 --out ${_first}.mid --project folder.mgproj)
     set(_area mgl)
 endforeach()
 # The same runs with a free name write both files, so the folder alone was in the way.
@@ -189,7 +189,7 @@ if(NOT rc EQUAL 0)
     fail("import to free names: exit ${rc}; ${err}")
 endif()
 set(_area generate)
-run(--prompt "slow funk" --bars 4 --seed 1 --out free-3.mid --project free-3.mgproj)
+run(--prompt "slow funk" --bars 8 --seed 1 --out free-3.mid --project free-3.mgproj)
 set(_area mgl)
 if(NOT rc EQUAL 0)
     fail("generate to free names: exit ${rc}; ${err}")
