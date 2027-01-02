@@ -1,6 +1,6 @@
 # Feature Specification: A corrected candidate never loses the link to its original (MG-4981)
 
-**Feature Branch**: `feat/done-main-2-0102` (ledger id MG-4981; written after the fact: MG-5278 had already built it)
+**Feature Branch**: `feat/small-3-0102` (ledger id MG-4981; MG-5278 built the repair, this feature adds the kill test)
 
 **Created**: 2027-01-02
 
@@ -17,7 +17,8 @@ from. If the program stops while storing, the person must not find a corrected c
 
 **Why this priority**: it is the whole request, and it concerns stored work.
 
-**Independent Test**: let each store step of a correction fail once; after each, look for a corrected candidate without a link.
+**Independent Test**: kill a program while it stores a correction in a song on disk; open the song again and look for a
+corrected candidate without a link. In addition, let each store step fail once.
 
 **Acceptance Scenarios**:
 
@@ -27,6 +28,10 @@ from. If the program stops while storing, the person must not find a corrected c
    with one link to its original.
 3. **Given** a song in which an earlier version of the program left a corrected candidate without its link, **When** the
    person repeats the correction, **Then** that candidate gets its link and no second one is made.
+4. **Given** a program that has written the corrected candidate but not yet its link, **When** it is killed at that moment and
+   the song is opened again, **Then** there is no corrected candidate and no link; the same correction then gives one of each.
+5. **Given** a program that has just stored a correction, **When** it is killed and the song is opened again, **Then** the
+   corrected candidate is there with its link; the same correction adds nothing.
 
 ### Edge Cases
 
@@ -37,7 +42,8 @@ from. If the program stops while storing, the person must not find a corrected c
 
 ### Functional Requirements
 
-- **FR-001**: A corrected candidate and the link to its original MUST be stored together or not at all.
+- **FR-001**: A corrected candidate and the link to its original MUST be stored together or not at all, also when the
+  program is killed between writing the one and the other.
 - **FR-002**: After any single failed store step, a repeat MUST succeed with one corrected candidate and one link.
 - **FR-003**: A corrected candidate that already lies in a song without its link MUST get the link on a repeat.
 
@@ -47,13 +53,15 @@ from. If the program stops while storing, the person must not find a corrected c
 
 - **SC-001**: With each of the three store steps failing once in turn, 0 corrected candidates are without a link.
 - **SC-002**: After each of these failures, one repeat gives exactly one corrected candidate with exactly one link.
+- **SC-003**: With a real kill at each of the two moments, before the link and after storing, the song on disk opens without a
+  fault and holds 0 corrected candidates without a link; one repeat leaves exactly one corrected candidate with one link.
 
 ## Assumptions
 
-- The moment named in the ledger no longer exists: candidate and link are now stored in one step, so nothing can stop the
-  program between them. The acceptance is therefore read as: no stop during storing leaves a candidate without its link.
-- **For the reader to decide**: the proof lets a store step fail inside the test. No program was killed for this feature, and
-  none is claimed. If the acceptance is read as needing a real kill, this feature is not finished.
-- That a single store step on disk is kept whole or not at all is a property of the song store, not proved here.
+- The moment named in the ledger now lies inside one store step: the candidate is written, its link is not, and nothing of the
+  step is final yet. The kill is made there. "Keeps its parent link" then means that the song holds no corrected candidate,
+  and that the repeat gives one with its link.
+- A kill ends the program at once. A power cut or a fault of the disk is not imitated and not claimed.
 - A stop before that step can leave an unused draft version that no list shows. No candidate is lost by it.
-- MG-5278, recorded as passed, built this; MG-4981 is an earlier number for the same fault and adds no code and no test.
+- MG-5278, recorded as passed, built the repair; MG-4981 is an earlier number for the same fault and adds the kill test. No
+  program code changes.
