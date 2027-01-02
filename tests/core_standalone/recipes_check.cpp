@@ -165,6 +165,8 @@ int compose() {
         CHECK(d.find("preset's engines") == std::string::npos && d.find("to pass the role pairing check") != std::string::npos);
     }
     CHECK(cat.resolve("lofi_first_sketch").value().recipe.description.find("laid-back bass") == std::string::npos);
+    // MG-1443: the rock lead plays from the intro on (checked on the songs below), so its text must not say otherwise.
+    CHECK(cat.resolve("rock_first_sketch").value().recipe.description.find("after the intro") == std::string::npos);
     int songs = 0;
     for (const auto& r : cat.recipes()) {
         const auto f = validateRecipe(r);
@@ -211,6 +213,13 @@ int compose() {
                             std::fprintf(stderr, "%s %s pitch %d outside %d..%d\n", r.id.c_str(), tr.name.c_str(), n.pitch, role.range->low, role.range->high);
                             return 1;
                         }
+            }
+            if (r.id == "rock_first_sketch") {  // MG-1443: the lead has a note in bars 1-4, the intro
+                const Tick introEnd = c.timeMap.barToTick(4);
+                CHECK(labels[0] == "intro" && c.tracks.back().role == TrackRole::Lead);
+                bool leadInIntro = false;
+                for (const auto& n : c.tracks.back().notes) leadInIntro = leadInIntro || n.start < introEnd;
+                CHECK(leadInIntro);
             }
             auto again = composeRecipe(r, o);
             CHECK(again);

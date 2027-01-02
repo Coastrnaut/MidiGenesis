@@ -27,6 +27,8 @@ departs from its genre preset. The recipe must then make a song with exactly tho
    that the recipe names, and no part is empty.
 3. **Given** their descriptions, **When** they are read, **Then** each names the one part that differs from the preset, and none
    claims the preset's engines or, for lo-fi, the preset's laid-back bass.
+4. **Given** the rock recipe, whose lead already plays in the intro, **When** its description is read, **Then** it does not say
+   that the lead enters after the intro.
 
 ### Edge Cases
 
@@ -56,5 +58,5 @@ departs from its genre preset. The recipe must then make a song with exactly tho
 - "Correct" means true of the recipe's parts. Whether a sketch sounds good is not claimed.
 - A test can hold only chosen words of a description. Whether each whole sentence is true is for the reader to compare.
 - MG-1068 built the recipes and their check, MG-1444 the check that a description names a difference. Both are recorded as
-  passed. This feature adds no code and no test.
+  passed. This feature changes two descriptions and adds one check. No song, engine or level changes.
 - The ledger's test name `backlog.cap_0129.ac01_fix_rock_lofi_rnb_recipe` does not exist; the tests in the plan stand in for it.
