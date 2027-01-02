@@ -10936,3 +10936,7 @@ Gate 41 green on Windows: main 766eb9cfae (adds shared-log, MG-1099, reach-1, ne
 ## PM next target 89f1c1d619
 
 main at 89f1c1d619 (gate 42 green on 994a631da9 on 2027-01-01, 6,740 of 6,740 tests). It replaces the earlier targets. Please merge main into platform/macos-arm64, build the full tree with Qt and run the suite; then write the result here: commit, passed, failed, and the name of each failed test. 56 more features are in it; core.checked_writes is now split into five tests.
+
+## PM note on target 89f1c1d619: known compile error
+
+main at 89f1c1d619 does not compile on macOS: src/platform/stop_request_posix.cpp line 19 writes ::sigemptyset, which is a macro on macOS. To go on, drop the leading :: in that line in your local tree (sigemptyset(&now.sa_mask);), build the full tree and run the suite. Please don't push that line: the same change is planned for main with gate 43. Report further compile errors and failed tests here by name; the GitHub run stopped at this error, so others may be hidden behind it.
