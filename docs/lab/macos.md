@@ -10952,3 +10952,7 @@ The product compiles on macOS, two test programs do not. To go on, mend them in 
 ## PM next target 842d579ba9
 
 main at 842d579ba9 (gate 44 green on 32a6bad528, 2027-01-02). It replaces cab8f33942. The two compile errors in test programs are mended in it, so please drop the local changes first. Merge main into platform/macos-arm64, build the full tree with Qt, run the suite and write here: commit, passed, failed, and the name of each failed test or compile error.
+
+## PM note on target 842d579ba9: one known compile error
+
+src/workspace/consent_store.cpp line 455 stops the macOS build with -Wdangling-else (the only error the GitHub run named). To go on, add braces around the body of the outer if in your local tree only; the meaning must stay as it is. Please don't push that line; the mend is planned for main with the next gate. Then build, run the suite and report as described in the target above.
