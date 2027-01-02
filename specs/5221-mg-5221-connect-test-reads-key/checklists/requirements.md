@@ -32,3 +32,4 @@
 ## Notes
 
 - The builder leaves every box open; an independent reader ticks them (TICK-RULE).
+- Self-check at the specify step (builder, 2027-01-01): one weak point, the feature is a test only, so its reader is a developer and the spec can't avoid the words test, store and preflight. Not a tick.
