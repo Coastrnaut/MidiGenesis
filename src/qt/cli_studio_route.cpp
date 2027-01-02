@@ -2865,6 +2865,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             // MG-4227: the last look before the program starts (the start record was waited for).
             std::optional<Error> offlineNow = offlineRefusal(offline_);
             if (!offlineNow && stopped()) offlineNow = stoppedWaiting;
+            if (!offlineNow) offlineNow = ai::UsageConsent::refusal();  // MG-4672: also after the wait for the turn
             std::optional<PrivateWorkFolder> folder;  // MG-4816; declared before the program, so removed after its end
             QProcess p;
             ChildTree tree(p);  // MG-4848

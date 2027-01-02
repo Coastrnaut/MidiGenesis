@@ -71,6 +71,11 @@ private slots:
         QTest::newRow("remote-unlisted") << "https://evil.example/v1" << rem << false << "net.not_allowlisted";
         QTest::newRow("remote-private-10") << "https://10.0.0.5/v1" << rem << false << "net.private_address";
         QTest::newRow("remote-private-192") << "https://192.168.1.5/v1" << rem << false << "net.private_address";
+        // MG-4672: the edges of 172.16/12 and the multicast ranges, and the public addresses just outside them
+        for (const char* host : {"172.16.0.0", "172.31.255.255", "224.0.0.1", "239.255.255.255", "[ff02::1]"})
+            QTest::newRow(qPrintable(QStringLiteral("remote-private-%1").arg(QLatin1String(host)))) << QStringLiteral("https://%1/v1").arg(QLatin1String(host)) << rem << false << "net.private_address";
+        for (const char* host : {"172.15.255.255", "172.32.0.0", "223.255.255.255"})
+            QTest::newRow(qPrintable(QStringLiteral("remote-public-%1").arg(QLatin1String(host)))) << QStringLiteral("https://%1/v1").arg(QLatin1String(host)) << rem << false << "net.not_allowlisted";
         QTest::newRow("remote-cgnat") << "https://100.64.1.1/v1" << rem << false << "net.private_address";
         QTest::newRow("remote-metadata") << "https://169.254.169.254/latest" << rem << false << "net.private_address";
         QTest::newRow("remote-link-local-v6") << "https://[fe80::1]/v1" << rem << false << "net.private_address";

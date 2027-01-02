@@ -1119,6 +1119,24 @@ MG_TEST_MAIN(factory_run_check) {
         check(throttled.ok() && throttled.value().code == "factory.rate_limited" && busy.planted.sends == 1 &&
                   throttled.value().message.find("own limit was not reached") != std::string::npos,
               "a throttle pauses; the run says that the login's own limit was not reached");
+        // MG-4047 FR-017: kind and code decide. A temporary server limit pauses, also when its words name a limit of the account;
+        // the words count only for another provider's invalid request or server error, never for our own codes, and "login" never.
+        struct Wording { const char* folder; FailureKind kind; const char* code; const char* words; const char* outcome; };
+        for (const Wording& w : {Wording{"words-rate", FailureKind::RateLimited, "cli.rate_limited", "too many requests; your usage limit and login are fine", "factory.rate_limited"},
+                                 Wording{"words-429", FailureKind::RateLimited, "http.429", "slow down; this is not the spend limit of your credit balance", "factory.rate_limited"},
+                                 Wording{"words-busy", FailureKind::Overloaded, "http.529", "overloaded; no usage_limit or spending limit was reached", "factory.rate_limited"},
+                                 Wording{"words-credit", FailureKind::InvalidRequest, "http.400", "Your credit balance is too low", "factory.spend_refusal"},
+                                 Wording{"words-own", FailureKind::InvalidRequest, "cli.exit_1", "the usage limit was not read", ""},
+                                 Wording{"words-login", FailureKind::InvalidRequest, "http.400", "the login page was returned", ""}}) {
+            Runner said;
+            said.run = root / w.folder;
+            said.planted.answer = [&w](int) { return failed(w.kind, w.code, w.words); };
+            const auto end = said.go(arm, pool(3), o);
+            const std::string got = end.ok() ? end.value().code : end.error().code, wanted = w.outcome;
+            check(wanted.empty() ? got != "factory.spend_refusal" && got != "factory.rate_limited"
+                                 : got == wanted && said.planted.sends == 1 && end.value().exitCode == (wanted == "factory.rate_limited" ? 4 : 5),
+                  std::string("the kind and code of a refusal decide, not its words, ") + w.folder + ": " + got);
+        }
         q.planted.sends = 0;
         auto resume = q.go(arm, pool(3), o);
         check(resume.ok() && q.planted.sends == 2, "resume sends only the cells without an attempt (cell 1 not resent)");
@@ -4151,6 +4169,40 @@ END OF SONG
                   "a last answer that is the whole song is not checked: " + r["state"].asString() + " " + r["continuation"]["rule"].asString());
         }
 
+
+        // --- MG-4261: the cost that the route reported stands in the bench part too, from the same reading, whatever became of the song
+        {
+            const double none = -7, nan = std::nan("");
+            struct CostCase { const char* name; double cost; bool good; bool number; };
+            for (const CostCase& cc : {CostCase{"cost-ok", 0.25, true, true}, CostCase{"cost-zero", 0.0, true, true}, CostCase{"cost-none", none, true, false},
+                                       CostCase{"cost-negative", -1.0, true, false}, CostCase{"cost-nan", nan, true, false}, CostCase{"cost-failed", 0.5, false, true}}) {
+                Runner r;
+                r.run = root / cc.name;
+                r.planted.answer = [&](int) {
+                    SendOutcome x = ok(threeBars);
+                    if (!cc.good) {
+                        x.response.ok = false;
+                        x.response.text.clear();
+                        x.response.failure = makeFailure(FailureKind::ServerError, "provider.http_500", "planted", 500);
+                    }
+                    if (cc.cost == none) x.costUsdEq.reset();
+                    else x.costUsdEq = cc.cost;
+                    return x;
+                };
+                (void)r.go(carm, pool(1), o);
+                const Json stored = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
+                const Json& est = stored["bench"]["estimate_usd"];
+                check(stored["bench"].isObject() && est.dump() == stored["cost_usd_eq"].dump() && est.isNumber() == cc.number && (!cc.number || est.asDouble() == cc.cost) &&
+                          stored["bench"]["charge"]["billed_usd"].dump() == Json(0.0).dump(),  // the practice service bills 0, whatever it reports
+                      std::string("the reported cost in the bench part, ") + cc.name + ": " + stored["bench"].dump() + " " + stored["cost_usd_eq"].dump());
+            }
+        }
+
+        {
+            const Json b = benchPart(carm, "cli", "1", "h", "replied", "ok", 0.25, true), n = benchPart(carm, "cli", "1", "h", "replied", "ok", std::nullopt, true);
+            check(b["estimate_usd"].asDouble() == 0.25 && b["charge"]["billed_usd"].isNull() && n["estimate_usd"].isNull() && n["charge"]["billed_usd"].isNull(),
+                  "MG-4261: what Claude Code reported is an estimate, never a billed amount: " + b.dump());
+        }
 
         // --- reading Claude Code's cell record leaves it as it is, with and without a stream
         for (const char* text : {R"({"model":"m","stream":{"cost_estimate_usd":0.25,"lines":3}})", R"({"model":"m"})", R"({"stream":{"error_key":"k","limit":{"kind":"session"}}})", "null"}) {

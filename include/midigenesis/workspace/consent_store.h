@@ -25,6 +25,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/consent_withdrawals.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -81,12 +82,14 @@ struct ConsentGrant {
     // MG-4365: the last withdrawal known when the grant was stored; written only when above 0. A new yes carries
     // kAfterAtStoring until update() stores it. An imported grant keeps 0: given before every withdrawal.
     std::int64_t after = 0;
+    Json unknown{};  // MG-4794: members of the entry this build doesn't know; written back unchanged, never read as consent
 };
 inline constexpr std::int64_t kAfterAtStoring = -1;
 
 struct ConsentImportMarker {
     std::string item;  // song:<project>:<scope>:<16 hex> | settings:<legacy key>
     std::string importedAt;
+    Json unknown{};  // MG-4794
 };
 
 // MG-1290: what the person answered when asked whether they may use and send a song's imported material. A record of its
@@ -100,12 +103,17 @@ struct RightsAnswer {
     std::string statement;   // the statement that was asked (kConsentRightsStatement)
     std::string actor;       // cli | studio
     std::string recordedAt;  // UTC text
+    Json unknown{};          // MG-4794
 };
 
 struct ConsentSnapshot {
     std::vector<ConsentGrant> grants;
     std::vector<ConsentImportMarker> imports;
     std::vector<RightsAnswer> rightsAnswers;  // MG-1290: written to the file only when there is one
+    // MG-4794: what this build can't read, in the file's order: whole entries of the three lists, and the file's other members.
+    // An update writes them back unchanged; none of them is ever consent, an answer or an import mark here.
+    std::vector<Json> unreadGrants, unreadImports, unreadAnswers;
+    Json unknown{};
     bool hasImport(std::string_view item) const;
 };
 

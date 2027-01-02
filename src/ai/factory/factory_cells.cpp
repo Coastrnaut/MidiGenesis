@@ -496,7 +496,7 @@ CliCellFacts cliCellFacts(const Json& cell) {
 }
 
 Json benchPart(const Arm& arm, const std::string& routeName, const std::string& cliVersion, const std::string& binarySha256,
-               const std::string& recordState, const std::string& cls, const Json& sendIdentity, bool reachedModel) {
+               const std::string& recordState, const std::string& cls, const std::optional<double>& reportedUsd, bool reachedModel) {
     Json charge = Json::object();
     if (routeName == "mock") {
         charge["billed_usd"] = Json(0.0);
@@ -508,7 +508,6 @@ Json benchPart(const Arm& arm, const std::string& routeName, const std::string& 
         charge["billed_usd"] = Json();
         charge["source"] = Json("not reported by the route");
     }
-    const Json& est = sendIdentity["cell"]["cost_estimate_usd"];  // the one call's estimate (MG-1205 cell record)
     Json settings = Json::object();
     settings["route"] = Json(arm.route);
     settings["model"] = Json(arm.model);
@@ -523,7 +522,7 @@ Json benchPart(const Arm& arm, const std::string& routeName, const std::string& 
     b["schema"] = Json(kBenchCellSchema);
     b["state"] = Json(benchState(recordState, cls));
     b["charge"] = charge;
-    b["estimate_usd"] = est.isNumber() ? est : Json();
+    b["estimate_usd"] = reportedUsd ? Json(*reportedUsd) : Json();
     b["settings"] = settings;
     b["reached_model"] = Json(reachedModel);
     return b;

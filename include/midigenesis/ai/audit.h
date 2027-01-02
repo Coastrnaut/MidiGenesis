@@ -294,6 +294,9 @@ struct AuditExport {
     std::string jsonl;
 };
 AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices);
+// MG-5035: the record proves that the call was refused before it was sent, so it cost nothing. The calls and the session total of the
+// export (audit_cost.h) ask the same rule.
+bool neverSent(const AuditRecord& r);
 
 // MG-2357: two runs side by side, only when both ran under one task contract. `reasons` names every contract field that
 // differs or is unknown on either side (prompt_format, system_hash, brief_hash, tool_schema_hash, output_schema_hash,

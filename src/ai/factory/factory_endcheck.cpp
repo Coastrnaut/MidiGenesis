@@ -271,7 +271,11 @@ Result<Json> blockEndCheck(const fs::path& runDir, std::int64_t now, const Liven
         std::string tallied;
         if (last == 0) {
             const bool pilotHeld = pilot > 0 && idx >= pilot && !released;
-            tallied = pilotHeld ? "not_run_pilot" : "not_run";
+            // MG-5243: behind the pilot, a start in the event log that wasn't taken back: the song is lost and may have been paid
+            const auto lost = std::find_if(starts.begin(), starts.end(), [&](const auto& e) { return e.first == s.number; });
+            const bool maybePaid = pilotHeld && lost != starts.end();
+            tallied = maybePaid ? "uncertain" : pilotHeld ? "not_run_pilot" : "not_run";
+            if (maybePaid) attempts.fail(s.number, lost->second, "attempts.lost_maybe_paid", "events.log");
             if (!pilotHeld) attempts.fail(s.number, 0, "attempts.missing", "attempt");
         } else {
             tallied = s.state;

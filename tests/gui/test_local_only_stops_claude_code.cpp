@@ -197,6 +197,7 @@ QString wrongStop(const std::string& code, const std::string& message) {
 
 class TestLocalOnlyStopsClaudeCode : public QObject {
     Q_OBJECT
+    const ConsentGiven consentGiven_;  // MG-4672: for the readings on the test's own thread
 private:
     // Runs `work` on its own thread, stores "Local only" once `ready` says so and waits for the end. `tookMs`: from the
     // choice to the end. `giveUp` ends the work when it did not stop (so a failing check leaves no program behind).
@@ -708,7 +709,7 @@ private slots:
         Result<ai::UsageReading> r = Error{"x", "x"};
         qint64 took = 0;
         bool ready = false;
-        whileRunning(s, true, [&] { return s.starts() > 0; }, [&] { r = s.route->readUsage(); }, [] {}, &took, &ready);
+        whileRunning(s, true, [&] { return s.starts() > 0; }, [&] { const ConsentGiven yes; r = s.route->readUsage(); }, [] {}, &took, &ready);
         QVERIFY2(ready, "the usage reading did not start in time");
         QVERIFY2(took < 8000, "the running usage reading was not ended by \"Local only\"");
         QVERIFY(!r.ok());

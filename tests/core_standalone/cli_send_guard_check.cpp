@@ -390,6 +390,17 @@ MG_TEST_MAIN(cli_send_guard_check) {
         check(refused.code == "cli.proof.budget_unknown" && refused.message == "line 2 of proof-budget.jsonl is damaged; nothing was started", "the refusal says what is wrong");
         fs::remove_all(dir);
     }
+    {  // MG-4672 (ruling 666): a usage reading starts Claude Code, so without a question set it is refused, not allowed
+        const auto refusedNow = [] { const auto e = UsageConsent::refusal(); return e && e->code == "consent.required"; };
+        check(refusedNow(), "no question set: refused");
+        {
+            const UsageConsent given([] { return std::optional<mg::Error>(); });
+            check(!UsageConsent::refusal(), "the question says yes: not refused");
+            const UsageConsent empty{UsageConsent::Ask()};
+            check(refusedNow(), "an empty question: refused, the outer yes doesn't count");
+        }
+        check(refusedNow(), "after the reading: refused again");
+    }
     if (failures == 0) std::printf("cli_send_guard_check: OK\n");
     return failures == 0 ? 0 : 1;
 }

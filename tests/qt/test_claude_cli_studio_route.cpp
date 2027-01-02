@@ -106,6 +106,7 @@ bool holdsString(const QJsonValue& v, const QString& text) {
 
 class TestClaudeCliStudioRoute : public QObject {
     Q_OBJECT
+    const ConsentGiven consentGiven_;  // MG-4672: for the readings on the test's own thread
 private slots:
     // MG-4116 US1: a help that does not list a required flag refuses at Prepare (before the preview and consent) and at
     // Send; the stand-in is never asked to send (no record is written; --help writes none).

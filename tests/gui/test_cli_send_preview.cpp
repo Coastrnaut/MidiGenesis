@@ -391,6 +391,37 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(dlg.outcome().has_value(), 20000);
         QCOMPARE(route->programStarts(), 1);
     }
+    // MG-4672: another program takes the consent back after the window has looked, while the reading is being prepared. Claude Code isn't
+    // started, neither for the reading nor for the song.
+    void aConsentTakenBackBeforeTheReadingStartsNothing() {
+        for (const bool beside : {false, true}) {  // in the window's thread, and in the reading's own as in the studio
+            QTemporaryDir tmp;
+            auto route = openCounted(tmp, true);
+            QVERIFY(route);
+            auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
+            QVERIFY(p.ok());
+            std::atomic<bool> armed{false}, takenBack{false};
+            CliProgram program = *route->program();
+            program.environmentSource = [&] {
+                if (armed.exchange(false)) {
+                    auto other = openRoute(tmp);
+                    takenBack = other && other->withdrawAllConsent().ok();
+                }
+                return cleanEnvironment();
+            };
+            route->setProgram(program);
+            CliSendPreviewDialog dlg(*route, p.value(), nullptr, [](const QString&) { return false; });
+            dlg.setSynchronous(!beside);
+            QVERIFY(route->hasConsent("proj-1"));
+            armed = true;
+            (void)dlg.pressSend();
+            QTRY_COMPARE_WITH_TIMEOUT(dlg.refusedCode(), QString("consent.required"), 20000);
+            QVERIFY(takenBack);
+            QVERIFY(!route->hasConsent("proj-1"));
+            QCOMPARE(startsIn(tmp), QStringList{});
+            QCOMPARE(route->programStarts(), 0);
+        }
+    }
     // MG-4439 US1: a shown reading that got too old is not sent on, and the new one is shown before the send.
     void anOldReadingIsShownAnewBeforeTheSend() {
         QTemporaryDir tmp;

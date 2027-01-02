@@ -109,6 +109,7 @@ struct Rig {
 
 class TestClaudeCliUsageReader : public QObject {
     Q_OBJECT
+    const ConsentGiven consentGiven_;  // MG-4672: for the readings on the test's own thread
     struct Lane {
         Result<UsageReading> got = Error{"x", "x"};
         int tries = 0;
@@ -145,6 +146,7 @@ class TestClaudeCliUsageReader : public QObject {
         std::vector<std::thread> threads;
         for (int i = 0; i < n; ++i)
             threads.emplace_back([&, i] {
+                const ConsentGiven yes;
                 for (int t = 0; t < 4; ++t) {  // factory_host: the first try and three retries of cli.usage.reader_failed
                     if (t > 0) std::this_thread::sleep_for(std::chrono::milliseconds(50));
                     lanes[i].got = rigs[i]->route->readUsage();
@@ -370,6 +372,51 @@ private slots:
         auto after = r.route->readUsage();  // the one single read after the 30 minutes
         QVERIFY2(after.ok(), after.ok() ? "" : after.error().message.c_str());
         QCOMPARE(r.starts().size(), 1);
+    }
+
+    // MG-4672: who reads the usage for a batch sets the question; without the approval Claude Code isn't started, and a reading that
+    // never started is no failed one. The question is asked again for each reading, also the next try after a failed one.
+    void noConsentStartsNothing() {
+        Rig r;
+        r.open("usage_ok.txt", "3");
+        int asked = 0;
+        {
+            const UsageConsent consent([&]() -> std::optional<Error> {
+                if (++asked == 1) return std::nullopt;
+                return Error{"consent.stale", "planted"};
+            });
+            const auto first = r.route->readUsage();
+            QVERIFY(!first.ok() && first.error().code == "cli.usage.reader_failed");
+            QCOMPARE(r.starts().size(), 1);
+            r.t += 3600;
+            const auto second = r.route->readUsage();
+            QVERIFY(!second.ok());
+            QCOMPARE(QString::fromStdString(second.error().code), QString("consent.stale"));
+            QCOMPARE(r.starts().size(), 1);
+        }
+        r.route->setProgram(r.program("usage_ok.txt"));
+        QVERIFY2(r.route->readUsage().ok(), "with the consent again, and after a refused reading, the next one starts at once");
+        QCOMPARE(r.starts().size(), 2);
+        QCOMPARE(asked, 2);
+    }
+
+    // MG-4672 (ruling 666): a reader whose caller forgot the question, or set an empty one, starts nothing. A question belongs to
+    // its thread, so a thread of its own has none.
+    void noQuestionStartsNothing() {
+        Rig r;
+        r.open("usage_ok.txt");
+        std::vector<Result<UsageReading>> got;
+        std::thread([&] {
+            got.push_back(r.route->readUsage());
+            got.push_back(r.route->readUsageFull(r.t));
+            const UsageConsent empty{UsageConsent::Ask()};
+            got.push_back(r.route->readUsage());
+        }).join();
+        QCOMPARE(r.starts().size(), 0);
+        for (const auto& g : got) {
+            QVERIFY(!g.ok());
+            QCOMPARE(QString::fromStdString(g.error().code), QString("consent.required"));
+        }
     }
 
     // MG-4108 US1/SC-001: lanes arrive all the time and every read fails: 8 starts, then none for 30 minutes, then one;
@@ -1227,7 +1274,7 @@ private slots:
         }
         std::vector<Result<UsageReading>> got(4, Result<UsageReading>(Error{"x", "x"}));
         std::vector<std::thread> threads;
-        for (int i = 0; i < 4; ++i) threads.emplace_back([&, i] { got[i] = rigs[i]->route->readUsage(); });
+        for (int i = 0; i < 4; ++i) threads.emplace_back([&, i] { const ConsentGiven yes; got[i] = rigs[i]->route->readUsage(); });
         for (auto& t : threads) t.join();
         QFile f(share.filePath("starts.txt"));
         QVERIFY(f.open(QIODevice::ReadOnly));
@@ -1501,7 +1548,7 @@ private slots:
         other.route->setUsageReadTimeoutMs(6000);
         other.route->beginUsageRun();
         Result<UsageReading> ofB = Error{"x", "x"};
-        std::thread reader([&] { ofB = other.route->readUsage(); });
+        std::thread reader([&] { const ConsentGiven yes; ofB = other.route->readUsage(); });
         const auto lanes = runLanes(share, "0", 0, 60);
         reader.join();
         QVERIFY2(countLines(share.filePath("starts.txt")) == 1, startLog(share).constData());
