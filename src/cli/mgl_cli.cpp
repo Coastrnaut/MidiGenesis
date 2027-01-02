@@ -83,8 +83,16 @@ void writeMglUsage(std::ostream& os) {
                  "  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]\n"
                  "      [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT] [--song-theme] [--sound-rules 1|2|3]\n"
                  "      [--guard-pad-bass | --no-guard-pad-bass] [--one-note-riff ROLE[,ROLE]]\n"
+                 "      --out names the MIDI file to write. --project also saves the song as a project; --base compiles over a saved song and\n"
+                 "      keeps its locks\n"
+                 "      --seed chooses one of the possible results (default 1); the same plan, options and seed give the same notes\n"
+                 "      --source-map writes which line of the plan each note came from\n"
+                 "      --engine-mode boundary-aware ends each section of a lead track on a held closing tone; default leaves the line as the\n"
+                 "      engine wrote it\n"
+                 "      --follow-chords moves the strong-beat notes of a lead engine to the chord; without it the engine plays as before\n"
                  "      --guard-pad-bass repairs a pad or bass line that stays on one pitch or one held note. It is on for a new song;\n"
                  "      with --base the setting of the base holds. --one-note-riff names the roles whose one-note line is intended\n"
+                 "      --no-guard-pad-bass keeps the notes as the engine wrote them\n"
                  "      [--seed-keys name|position] --seed-keys position keeps the notes when a part is renamed, not when parts are added\n"
                  "      in front, removed or moved (default name)\n"
                  "      --sound-rules 1 gives the notes of earlier builds: an arpeggio without a chord plays a major third in a minor key too;\n"
@@ -712,7 +720,8 @@ std::optional<int> soundRulesOf(const std::string& text) {
     return std::nullopt;
 }
 
-int cmdCompile(const Args& a) {
+// `filesNamed`: the write step failed and its message has named the state of every file.
+int compileToFiles(const Args& a, bool& filesNamed) {
     if (a.positional.size() != 1) return usage("compile takes exactly one PLAN");
     if (!a.has("out")) return usage("compile needs --out FILE.mid");
     {   // MG-4755: --project may name the --base project (editing in place; its .bak keeps the earlier one), nothing else may
@@ -814,7 +823,10 @@ int cmdCompile(const Args& a) {
         if (int w = refuseTooLarge(files.back().bytes)) return w;
     }
     if (a.has("source-map")) files.push_back({a.get("source-map"), sourceMapJson(r.sourceMap).dump(1) + "\n"});
-    if (int w = writeTogether(files, [&a] { sayReplacedInput("--project", a.get("base"), "the --base file", a.get("project")); })) return w;  // MG-4759
+    if (int w = writeTogether(files, [&a] { sayReplacedInput("--project", a.get("base"), "the --base file", a.get("project")); })) {  // MG-4759
+        filesNamed = true;
+        return w;
+    }
     exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);
     std::size_t notes = 0;
     for (const auto& t : c.tracks) notes += t.notes.size();
@@ -838,6 +850,19 @@ int cmdCompile(const Args& a) {
             if (d.severity == Severity::Error) std::cout << "  [" << d.code << "] " << d.message << "\n";
     }
     return 0;
+}
+
+// MG-4570: a compile that ends without writing says so, and that a file under the --out name is the older one.
+int cmdCompile(const Args& a) {
+    bool filesNamed = false;
+    const int rc = compileToFiles(a, filesNamed);
+    if (rc == 0 || filesNamed) return rc;
+    std::error_code ec;
+    const std::string out = a.get("out");
+    std::cerr << "no file was written";
+    if (!out.empty() && std::filesystem::is_regular_file(pathFromUtf8(out), ec)) std::cerr << "; " << out << " is the older file, unchanged";
+    std::cerr << "\n";
+    return rc;
 }
 
 Json previewJson(const mgl::PreviewReport& r, std::string_view text = {}) {  // MG-2238: with the plan's text the diagnostics quote it

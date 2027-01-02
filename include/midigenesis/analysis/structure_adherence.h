@@ -58,6 +58,7 @@ struct StructureAdherenceItem {
     std::string requested;
     std::string actual;
     AdherenceRegion region;
+    bool judged = true;  // MG-4920: false = section.key_estimate of a mode the estimate can't name; it counts nowhere
 };
 
 struct StructureAdherenceReport {

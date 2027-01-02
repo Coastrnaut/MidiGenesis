@@ -29,6 +29,7 @@ constexpr const char* kFindingsOnly = "checked only by the located findings (--f
 constexpr const char* kDeclaredNotMeasured = "declared but not measured by the adherence report";
 constexpr const char* kLaterStatement = "declared but not measured: only the first statement is checked";
 constexpr const char* kKeyNotRun = "the key could not be estimated from the notes, so the key ask was not measured";
+constexpr const char* kModeNotJudged = "the estimate from the notes names only major and minor keys, so this mode was not measured";  // MG-4920
 
 std::string numberText(double v) {
     std::ostringstream o;
@@ -406,6 +407,7 @@ Result<Json> briefAdherenceJson(const AdherenceBrief& brief, const Composition& 
             JsonObject o{{"constraint", Json(i.constraint)}, {"requested", Json(i.requested)}, {"actual", Json(i.actual)},
                          {"hard", Json(i.hard)}, {"satisfied", Json(i.satisfied)}};
             if (!i.reason.empty()) o["reason"] = Json(i.reason);  // MG-3743
+            if (!i.judged) o["judged"] = Json(false);           // MG-4920: only then, so other results keep their bytes
             items.emplace_back(std::move(o));
         }
         out["prompt"] = Json(JsonObject{{"score", Json(rep.score)}, {"hard_violations", Json(rep.hardViolations)}, {"items", Json(std::move(items))}});
@@ -416,9 +418,11 @@ Result<Json> briefAdherenceJson(const AdherenceBrief& brief, const Composition& 
         auto rep = evaluateStructureAdherence(*brief.structure, c);
         if (!rep.ok()) return rep.error();
         JsonArray items;
-        for (const auto& i : rep.value().items)
+        for (const auto& i : rep.value().items) {
             items.emplace_back(JsonObject{{"constraint", Json(i.constraint)}, {"hard", Json(i.hard)}, {"satisfied", Json(i.satisfied)},
                                           {"requested", Json(i.requested)}, {"actual", Json(i.actual)}, {"region", regionJson(i.region)}});
+            if (!i.judged) items.back()["judged"] = Json(false);  // MG-4920
+        }
         out["structure"] = Json(JsonObject{{"score", Json(rep.value().score)}, {"hard_violations", Json(rep.value().hardViolations)},
                                            {"soft_violations", Json(rep.value().softViolations)}, {"items", Json(std::move(items))}});
     }
@@ -435,12 +439,17 @@ Result<Json> briefAdherenceJson(const AdherenceBrief& brief, const Composition& 
         if (out.contains("prompt"))
             for (const auto& i : out["prompt"]["items"].asArray()) {
                 const std::string name = i["constraint"].asString();
+                if (!i["judged"].asBool(true)) {
+                    row(name, "prompt", i["requested"].asString(), "unmeasured", kModeNotJudged);
+                    continue;
+                }
                 const bool notRun = name == "key" && i["actual"].asString().rfind("not run", 0) == 0;
                 row(name, "prompt", i["requested"].asString(), notRun ? "unmeasured" : i["satisfied"].asBool() ? "met" : "not_met", notRun ? kKeyNotRun : "");
             }
         if (out.contains("structure"))
             for (const auto& i : out["structure"]["items"].asArray())
-                row(i["constraint"].asString(), "structure", i["requested"].asString(), i["satisfied"].asBool() ? "met" : "not_met", "");
+                if (!i["judged"].asBool(true)) row(i["constraint"].asString(), "structure", i["requested"].asString(), "unmeasured", kModeNotJudged);
+                else row(i["constraint"].asString(), "structure", i["requested"].asString(), i["satisfied"].asBool() ? "met" : "not_met", "");
         for (const auto& u : brief.unmeasured) row(u.ask, u.source.c_str(), u.requested, "unmeasured", u.reason);
         const int total = met + notMet + unmeasured;
         out["asks"] = Json(JsonObject{{"items", Json(std::move(rows))}, {"met", Json(met)}, {"not_met", Json(notMet)},

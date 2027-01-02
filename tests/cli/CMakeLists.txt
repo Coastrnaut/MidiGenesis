@@ -362,6 +362,16 @@ add_test(NAME cli.exit_codes
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/exit_codes" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/exit_codes.cmake")
 set_tests_properties(cli.exit_codes PROPERTIES PASS_REGULAR_EXPRESSION "exit_codes: OK" TIMEOUT 300)
+# MG-4034: every option of mgl compile is named and explained in the usage and in docs/mgl/README.md.
+add_test(NAME cli.mgl_compile_options
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DROOT=${PROJECT_SOURCE_DIR}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_compile_options.cmake")
+set_tests_properties(cli.mgl_compile_options PROPERTIES PASS_REGULAR_EXPRESSION "mgl_compile_options: OK" TIMEOUT 60)
+# MG-4570: a compile that ends without writing says so, and that a file under the --out name is the older one.
+add_test(NAME cli.mgl_compile_no_file
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mgl_compile_no_file"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_compile_no_file.cmake")
+set_tests_properties(cli.mgl_compile_no_file PROPERTIES PASS_REGULAR_EXPRESSION "mgl_compile_no_file: OK" TIMEOUT 120)
 # MG-2327 (AC-4): the troubleshooting table's exit 4 and exit 6 examples asserted as exit codes.
 add_test(NAME backlog.r8_054.ac04_documented_exit_examples
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DGUIDE=${PROJECT_SOURCE_DIR}/docs/guides/troubleshooting.md"

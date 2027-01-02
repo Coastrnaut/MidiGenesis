@@ -126,6 +126,13 @@ else()
     endif()
 endif()
 
+# 2c. MG-4570: the first line counts what --regions moved
+execute_process(COMMAND "${EXE}" beat-feel "${WORK}/eighths.mid" --track LEAD --regions 1-2:0.66 --out "${WORK}/counted.mgproj"
+                OUTPUT_VARIABLE _o2f ERROR_VARIABLE _e2f RESULT_VARIABLE _r2f)
+if(NOT _r2f EQUAL 0 OR NOT _o2f MATCHES " delayed=0 swung=8 unchanged=24 " OR NOT _o2f MATCHES "done \\(8 moved\\)")
+    fail("2c: exit ${_r2f}: ${_o2f}${_e2f}")
+endif()
+
 # 3. bass lag
 execute_process(COMMAND "${EXE}" bass-lag "${SRC}" --bass bass --drums drums OUTPUT_VARIABLE _o3 ERROR_VARIABLE _e3 RESULT_VARIABLE _r3)
 if(NOT _r3 EQUAL 0 OR NOT _o3 MATCHES "bass_lag bass=bass drums=drums bass_notes=[0-9]+ matched=" OR NOT _o3 MATCHES "constant lag: ")

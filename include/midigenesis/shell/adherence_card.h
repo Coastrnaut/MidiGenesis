@@ -21,11 +21,13 @@ struct AdherenceCard {
     std::string note;      // why it did not run (one sentence), when !ok
     int checked = 0;       // items checked
     std::vector<AdherenceCardItem> unmet;  // satisfied == false, in the JSON's order
+    std::vector<AdherenceCardItem> notJudged;  // MG-4920: judged == false; counted neither as checked nor as unmet
 };
 
 AdherenceCard adherenceCard(const std::string& description, const Composition& song);
 // Title "Not met in this song (N of M checked items)" or "Every checked item is met (M items).", then one line per
-// unmet item "<constraint>: asked <requested>, got <actual>" (+ " (hard)"); the note alone when !ok.
+// unmet item "<constraint>: asked <requested>, got <actual>" (+ " (hard)"); the note alone when !ok. Last, one line for each
+// item that isn't judged: "Not judged: <constraint>, asked <requested> (<actual>)"; the title is left out when nothing was checked.
 std::vector<std::string> adherenceCardLines(const AdherenceCard& card);
 
 }  // namespace mg::shell

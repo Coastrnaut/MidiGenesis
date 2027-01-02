@@ -43,6 +43,8 @@
 #include "midigenesis/analysis/lane_ranges.h"
 #include "midigenesis/analysis/song_silence.h"
 #include "midigenesis/theory/low_tuning.h"
+#include "midigenesis/analysis/brief_adherence.h"
+#include "midigenesis/analysis/key_estimate.h"
 #include "midigenesis/analysis/expression_report.h"
 #include "midigenesis/analysis/markov_compare.h"
 #include "midigenesis/analysis/playing_report.h"
@@ -671,6 +673,18 @@ struct FitSetup {
     Json parent;                      // null, or {sha256, section, lane}
 };
 
+// MG-5166: names each numeral of --chords whose flat lowers a degree that the key has already lowered (bVI in D minor).
+void noteLoweredNumerals(const std::string& plan, const KeySignature& key) {
+    std::set<std::string> said;
+    std::stringstream entries(plan);
+    for (std::string text; std::getline(entries, text, ',');) {
+        text.erase(0, text.find_first_not_of(" \t"));
+        text.erase(text.find_last_not_of(" \t") + 1);
+        if (const auto note = theory::loweredTwice(text, key); note && said.insert(text).second)
+            std::cerr << "note: " << note->message << "; " << note->hint << "\n";
+    }
+}
+
 bool fitAsked(const Args& a, bool preview) {
     return a.has("chords") || a.has("fit-parent") || (preview && a.has("key"));
 }
@@ -727,7 +741,19 @@ Result<FitSetup> fitSetup(const Args& a, bool preview) {
         f.key = score.key;
         f.keySource = "declared";
     } else {
-        f.key = analysis::estimateKey(score).key;
+        // MG-5143: the first of several equal keys, or C major for no notes at all, is a key that nobody chose.
+        const auto estimate = analysis::estimateKeyWith(score, {});
+        if (!estimate) return R::fail("cli.fit", estimate.error().message);
+        const auto& e = estimate.value();
+        if (!e.defined || !e.key)
+            return R::fail("cli.fit", "the parent chart has no KEY line, and its key " + analysis::keyNotEstimableText(e.reason) + "; add a KEY line to the chart");
+        if (e.tied) {
+            std::string names;
+            for (std::size_t i = 0; i < e.tiedKeys.size(); ++i)
+                names += (i == 0 ? "" : i + 1 == e.tiedKeys.size() ? " and " : ", ") + analysis::adherenceKeyText(e.tiedKeys[i]);
+            return R::fail("cli.fit", "the parent chart has no KEY line, and " + names + " fit its notes equally well; add a KEY line to the chart");
+        }
+        f.key = *e.key;
         f.keySource = "estimated";
     }
     const Tick begin = score.timeMap.barToTick(sec.startBar), end = score.timeMap.barToTick(sec.startBar + sec.bars);
@@ -877,6 +903,7 @@ int cmdGenerate(const Args& a) {
             auto plan = gen::parseChordPlan(text, song.key, song.timeMap, 0, entries);  // one chord per entry, in order
             if (!plan) return fail(5, "[" + plan.error().code + "] " + plan.error().message);
             f.barPlan = plan.value();
+            noteLoweredNumerals(text, song.key);
         }
         song.chords = gen::cyclePlan(f.barPlan, song.timeMap, std::max(1, song.totalBars()));
         gen::Context ctx;
@@ -2161,6 +2188,7 @@ int cmdBeatFeel(const Args& a) {
     if (!felt) return fail(5, "[" + felt.error().code + "] " + felt.error().message);
     track->notes = felt.value();
     std::vector<gen::SwingRegionResult> regionResults;
+    const std::vector<Note> beforeRegions = track->notes;
     if (a.has("regions")) {
         std::vector<gen::SwingRegion> regions;
         for (const auto& item : splitOn(a.get("regions"), ',')) {
@@ -2181,19 +2209,35 @@ int cmdBeatFeel(const Args& a) {
     }
     // Both steps keep the notes' order and count; restore each note's own lock flag, then put the notes in time order.
     if (track->notes.size() != original.size()) return fail(6, "beat-feel changed the number of notes");
-    int stayedOutside = 0;
+    // MG-4570: the counts compare the notes that are stored with the input, so a note put back counts as unchanged.
+    int stayedOutside = 0, delayed = 0, swung = 0;
     for (std::size_t i = 0; i < original.size(); ++i) {
+        const Tick from = original[i].start, middle = beforeRegions[i].start, to = track->notes[i].start;
         track->notes[i].locked = original[i].locked;
         if (inLockedBars(track->notes[i]) && !inLockedBars(original[i])) {  // MG-3558: nothing is moved into locked bars
             track->notes[i] = original[i];
             ++stayedOutside;
+            if (to != middle)
+                for (auto& r : regionResults)
+                    if (r.done && middle >= r.region.start && middle < r.region.end) --r.moved;
+        } else if (to != from) {
+            const bool byDelay = middle != from && std::find(rep.delayedFrom.begin(), rep.delayedFrom.end(), from) != rep.delayedFrom.end();
+            ++(byDelay ? delayed : swung);
+        }
+    }
+    int lockedKept = rep.lockedKept;
+    for (auto& r : regionResults) {
+        lockedKept += r.lockedLeft;
+        if (r.done && r.moved == 0) {
+            r.done = false;
+            r.reason = "its notes would have moved into locked bars";
         }
     }
     track->sortEvents();
     if (int rc = refuseLocked(before, comp); rc != 0) return rc;
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
-    std::cout << "beat_feel track=" << track->name << " delayed=" << rep.delayed << " swung=" << rep.swung << " unchanged=" << rep.unchanged
-              << " locked_kept=" << rep.lockedKept << " locked_section_notes=" << inLockedSections
+    std::cout << "beat_feel track=" << track->name << " delayed=" << delayed << " swung=" << swung
+              << " unchanged=" << static_cast<int>(original.size()) - delayed - swung << " locked_kept=" << lockedKept << " locked_section_notes=" << inLockedSections
               << " other_tracks_unchanged=true\n";
     if (stayedOutside > 0)
         std::cout << "note: " << stayedOutside << (stayedOutside == 1 ? " note would have moved into locked bars and stayed where it was\n"
@@ -3676,6 +3720,7 @@ int cmdPreview(const Args& a) {
                 auto plan = gen::parseChordPlan(a.get("chords"), f.key, fx.timeMap, from, bars);
                 if (!plan) return fail(5, "[" + plan.error().code + "] " + plan.error().message);
                 fx.chords = plan.value();
+                noteLoweredNumerals(a.get("chords"), f.key);
             } else {
                 f.planSource = "diatonic";
                 fx.chords = gen::diatonicPlan(f.key, fx.timeMap, from, bars);

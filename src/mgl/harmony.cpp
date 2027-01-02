@@ -274,6 +274,11 @@ std::vector<Diagnostic> checkHarmony(const Document& doc) {
                 if (!r.ok()) {
                     reported.insert(ip);
                     sink.error(r.error().code, r.error().message, ip, h.loc, hintFor(r.error().code));
+                } else if (const auto sig = r.value().key ? signatureOf(*r.value().key) : std::nullopt; sig) {  // MG-5166
+                    if (const auto twice = theory::loweredTwice(text, *sig)) {
+                        reported.insert(ip);
+                        sink.warning("mgl.harm.flat_on_lowered", twice->message, ip, h.loc, twice->hint);
+                    }
                 }
             }
         }

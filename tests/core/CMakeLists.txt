@@ -3830,7 +3830,7 @@ set_tests_properties(backlog.cap_0230.ac05_compare_two_versions_by_id PROPERTIES
 mg_test_program(mg_core_tests mg5358_key_by_name_check core_standalone/mg5358_key_by_name_check.cpp)
 target_link_libraries(mg5358_key_by_name_check PRIVATE mg_core)
 mg_apply_flags(mg5358_key_by_name_check)
-foreach(_mg5358 compare correct)
+foreach(_mg5358 compare correct pivot)  # pivot: MG-5430
     add_test(NAME core.mg5358.key_by_name.${_mg5358} COMMAND mg_core_tests mg5358_key_by_name_check ${_mg5358})
     set_tests_properties(core.mg5358.key_by_name.${_mg5358} PROPERTIES PASS_REGULAR_EXPRESSION "mg5358_key_by_name_check: OK ${_mg5358}" TIMEOUT 120)
 endforeach()

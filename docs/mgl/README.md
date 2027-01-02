@@ -155,8 +155,16 @@ midigenesis mgl diff A B
 midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
     [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT] [--song-theme] [--sound-rules 1|2|3]
     [--guard-pad-bass | --no-guard-pad-bass] [--one-note-riff ROLE[,ROLE]]
+    --out names the MIDI file to write. --project also saves the song as a project; --base compiles over a saved song and
+    keeps its locks
+    --seed chooses one of the possible results (default 1); the same plan, options and seed give the same notes
+    --source-map writes which line of the plan each note came from
+    --engine-mode boundary-aware ends each section of a lead track on a held closing tone; default leaves the line as the
+    engine wrote it
+    --follow-chords moves the strong-beat notes of a lead engine to the chord; without it the engine plays as before
     --guard-pad-bass repairs a pad or bass line that stays on one pitch or one held note. It is on for a new song;
     with --base the setting of the base holds. --one-note-riff names the roles whose one-note line is intended
+    --no-guard-pad-bass keeps the notes as the engine wrote them
     [--seed-keys name|position] --seed-keys position keeps the notes when a part is renamed, not when parts are added
     in front, removed or moved (default name)
     --sound-rules 1 gives the notes of earlier builds: an arpeggio without a chord plays a major third in a minor key too;
@@ -207,7 +215,7 @@ Each command takes the options of its own lines. Any other option is refused (ex
 **The pad and bass guard.** `mgl compile` of a new song repairs a pad or bass line of an engine that stays on one pitch for more
 than four bars, and prints one line for each repair. Engines made for long held notes, such as `bass_pedal`, are left alone.
 `THEME`, `PATCH` and locked notes are not changed. So a plan that was compiled
-before 21 December 2026 can give other notes now, with the same seed. These options are not in the list above:
+before 21 December 2026 can give other notes now, with the same seed. In detail:
 
 - `--no-guard-pad-bass` keeps the notes as the engine wrote them.
 - `--guard-pad-bass` switches the guard on together with `--base`; without it the setting stored in the base song counts.
@@ -243,7 +251,8 @@ changes, or locked music changes. "Preview fix" in the plan editor shows the sam
 [grammar/mgl-1.grammar.schema.json](grammar/mgl-1.grammar.schema.json); each production lists the diagnostic codes it
 can raise and the semantic and lint codes that can follow (described on this page).
 
-Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation or refusal, 6 generation or export.
+Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation or refusal, 6 generation or export. An `mgl compile` that ends without writing says
+"no file was written", and that a file already under the `--out` name is the older one (MG-4570).
 
 `validate --lint` (MG-619) also runs the plan lint before any compile: role gate ranges and engine register minimums
 against REGISTERs, one sustained harmony part per band per section, theme length against the harmony loop and the

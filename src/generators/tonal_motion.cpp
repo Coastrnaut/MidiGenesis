@@ -47,7 +47,12 @@ std::string label(int degree, const std::vector<int>& pcs) {
     if (q == 0 && pcOf(pcs[2] - pcs[0]) == 6) n += "o";
     return n;
 }
-std::string keyName(Key k) { return std::to_string(k.tonic) + (k.minor ? "m" : "M"); }
+std::string keyName(Key k) {  // MG-5430: by name, as MG-5358 spells it ("Bb major")
+    const std::string scale = k.minor ? "minor" : "major";
+    return theory::spellPitchClass(k.tonic, theory::keyPrefersFlats(k.tonic, scale)) + " " + scale;
+}
+// The shared chord's place in the key that is left: " (pivot: vi in C major)".
+std::string pivotSuffix(Key home, int degree) { return " (pivot: " + label(degree, triad(home, degree)) + " in " + keyName(home) + ")"; }
 
 // Builds a plan bar by bar.
 struct Builder {
@@ -114,7 +119,7 @@ RP pivotModulation(const StrategyInput& in, RandomStream& rng, Key home) {
     int n = in.bars, h = n - 4;
     Builder b{in, {}};
     b.opening(h, home);
-    b.diatonic(h, tgt, p.second, " (pivot: " + label(p.first, triad(home, p.first)) + " in " + keyName(home) + ")");
+    b.diatonic(h, tgt, p.second, pivotSuffix(home, p.first));
     b.diatonic(h + 1, tgt, rng.chance(0.5) ? 1 : 3);
     b.dominant7(h + 2, tgt);
     b.diatonic(h + 3, tgt, 0);
@@ -195,7 +200,7 @@ RP returnToTonic(const StrategyInput& in, RandomStream& rng, Key home) {
     int n = in.bars, h = n - 5;
     Builder b{in, {}};
     b.opening(h, home);
-    b.diatonic(h, away, p.second, " (pivot)");
+    b.diatonic(h, away, p.second, pivotSuffix(home, p.first));
     b.dominant7(h + 1, away);
     b.diatonic(h + 2, away, 0);
     b.dominant7(h + 3, home, " (return)");

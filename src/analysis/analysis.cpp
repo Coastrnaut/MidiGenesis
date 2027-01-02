@@ -626,7 +626,9 @@ AdherenceReport promptAdherence(const ai::ConstraintSet& q, const Composition& c
         const KeyVerdict v = keyVerdictNotesOnly(*q.key, c);
         const std::string declared = c.keyDeclared ? "declared " + theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale + ", not used" : std::string();
         std::string actual;
-        if (v.status == "not_estimable") {
+        if (v.reason == kKeyModeNotJudged) {  // MG-4920
+            actual = "not run: " + keyModeNotJudgedText(v.realisedText) + (declared.empty() ? std::string() : "; " + declared);
+        } else if (v.status == "not_estimable") {
             actual = "not run: the key " + keyNotEstimableText(v.reason) + (declared.empty() ? std::string() : "; " + declared);
         } else {
             std::string why;
@@ -640,6 +642,7 @@ AdherenceReport promptAdherence(const ai::ConstraintSet& q, const Composition& c
             actual = v.realisedText + " (estimated from the notes" + why + (declared.empty() ? std::string() : "; " + declared) + ")";
         }
         addItem("key", requested, actual, true, v.status == "met");
+        rep.items.back().judged = v.reason != kKeyModeNotJudged;
     }
     if (q.meter) { auto m = c.timeMap.meterAtBar(0); addItem("meter", std::to_string(q.meter->first) + "/" + std::to_string(q.meter->second), std::to_string(m.numerator) + "/" + std::to_string(m.denominator), true, m.numerator == q.meter->first && m.denominator == q.meter->second); }
     if (q.durationSeconds) {
@@ -665,7 +668,7 @@ AdherenceReport promptAdherence(const ai::ConstraintSet& q, const Composition& c
         addItem("instrument:" + roleName(r), "present", present ? "present" : "missing", true, present);
     }
     double w = 0, s = 0;
-    for (auto& i : rep.items) { double wi = i.hard ? 2.0 : 1.0; w += wi; if (i.satisfied) s += wi; if (i.hard && !i.satisfied) rep.hardViolations = true; }
+    for (auto& i : rep.items) { if (!i.judged) continue; double wi = i.hard ? 2.0 : 1.0; w += wi; if (i.satisfied) s += wi; if (i.hard && !i.satisfied) rep.hardViolations = true; }
     rep.score = w > 0 ? s / w : 1.0;
     return rep;
 }

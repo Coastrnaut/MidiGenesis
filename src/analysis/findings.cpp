@@ -138,6 +138,7 @@ void keyCheck(const FindingRequest& q, const Composition& c, std::vector<Finding
     const std::string requested = adherenceKeyText(*q.key);
     const std::string actual = v.realisedText.empty() ? std::string("not estimable") : v.realisedText;
     std::string msg = "key from the notes: " + actual + " (requested " + requested + ", " + v.status + (v.reason.empty() ? "" : ", " + v.reason) + ")";
+    if (v.reason == kKeyModeNotJudged) msg = "requested " + requested + ": " + keyModeNotJudgedText(actual);  // MG-4920
     if (!declared.empty() && declared != actual) msg += "; declared key " + declared + " does not count";
     Finding f = make("key.mismatch", FindingSeverity::Hard, st, requested, actual, "notes", songLocation(c), msg);
     if (v.score) f.confidence = round6(*v.score);
