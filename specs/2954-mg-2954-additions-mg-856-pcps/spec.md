@@ -60,7 +60,8 @@ fault in any one tool must turn a test red.
 ### Measurable Outcomes
 
 - **SC-001**: 4 of 4 tools have a test in the gate's log, passed, that includes a planted fault.
-- **SC-002**: 0 release tools are vouched for by the install and SBOM test alone.
+- **SC-002**: Only the SBOM rests on the install test, which holds its planted refusals; the other three tools each have
+  a test of their own.
 
 ## Assumptions
 
