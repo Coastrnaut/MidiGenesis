@@ -14,4 +14,4 @@
 - [x] CHK009 (read: reads-night-2.md section 28, bd407b324b) Is it stated where and when the person sees the text, and what Enter and Esc do? [Completeness, Spec FR-005]
 - [x] CHK010 (read: reads-night-2.md section 28, bd407b324b) Is it stated that nothing is stored, merged or promoted? [Completeness, Spec FR-005]
 - [x] CHK011 (read: reads-night-2.md section 28, bd407b324b) Is the present text required to stay byte-identical? [Consistency, Spec FR-004]
-- [ ] CHK012 Is it stated that the feature is not recorded before the window shows the text? [Dependency, Spec Assumptions]
+- [x] CHK012 Is it stated that the feature is not recorded before the window shows the text? [Dependency, Spec Assumptions]

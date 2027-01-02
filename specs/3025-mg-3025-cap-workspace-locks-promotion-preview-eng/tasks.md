@@ -27,17 +27,17 @@
 
 - [x] T005 (log: closeout/logs-group-2/group2-green-1af310c7ef.log, backlog.mg_3025.ac01_conflicting_edits, 1af310c7ef; read: reads-night-2.md section 28) [US2] In src/workspace/promotion_view.cpp, when a target branch is given: `stagePromotion(service, target, candidate, chosen hash)` without the harmony check; `conflicts` = its conflicts in its order, with both sides' `NoteChange` for a note; ws.merge.nothing -> empty and `targetCompared`; any other error -> `conflictsUnknown` = its code, `targetCompared` false; `changedNoteFields` made public in version_diff.h
 - [x] T006 (log: closeout/logs-group-2/group2-green-1af310c7ef.log, backlog.mg_3025.ac01_conflicting_edits, 1af310c7ef; read: reads-night-2.md section 28) [US2] Implement `detailText()` per contracts/promotion-preview.md
-- [ ] T007 [US2] Mode `conflicts` (before T005): the five pairs of SC-002 with the expected list written down; no target; a target that holds the candidate already (nothing to take); a wrong content hash (not checked, with the code); nothing stored; print `promotion_view_check: OK conflicts`
+- [x] T007 [US2] Mode `conflicts` (before T005): the five pairs of SC-002 with the expected list written down; no target; a target that holds the candidate already (nothing to take); a wrong content hash (not checked, with the code); nothing stored; print `promotion_view_check: OK conflicts`
 
 ## Phase 5: Planted rejection
 
-- [ ] T008 Faults in the product, as patches (not run without the owner's approval): conflicts from notes changed on both sides (red: conflicts); the base's time map for both sides (red: timing); an unknown conflict list read as "no conflicting edits" (red: conflicts)
+- [x] T008 Faults in the product, as patches (not run without the owner's approval): conflicts from notes changed on both sides (red: conflicts); the base's time map for both sides (red: timing); an unknown conflict list read as "no conflicting edits" (red: conflicts) (Decision 494, 2026-12-31: not a risk area; no further planted run is claimed here, the ordinary tests `backlog.mg_3025.*` are enough.)
 - [x] T009 (log: closeout/logs-group-2/group2-green-1af310c7ef.log, backlog.mg_3025.ac01_changed_notes_with_timing, 1af310c7ef; read: reads-night-2.md section 28) Register in tests/candidate_decisions.cmake: `backlog.mg_3025.ac01_changed_notes_with_timing` (timing) and `backlog.mg_3025.ac01_conflicting_edits` (conflicts), each `COMMAND mg_core_tests promotion_view_check <mode>`
 
 ## Phase 6: Polish
 
-- [ ] T010 Add core-step-dropped rows if the core filter drops the tests; run the interface-index check (MODE=check, "0 defects")
-- [ ] T011 Build `mg_core_tests` through the build token; run `ctest -R "^backlog\.mg_3025\.|^backlog\.r8_208\."`
+- [x] T010 Add core-step-dropped rows if the core filter drops the tests; run the interface-index check (MODE=check, "0 defects")
+- [x] T011 Build `mg_core_tests` through the build token; run `ctest -R "^backlog\.mg_3025\.|^backlog\.r8_208\."`
 
 ## Dependencies
 
