@@ -56,4 +56,4 @@ T001 first. T002 before T003; T004 before T005; T006 before T007; T007 needs T00
 
 ## Implementation Strategy
 
-Story 1 alone helps assistants. All three join together with MG-5009 and MG-4009, after the owner's yes to the tool's sentence.
+Story 1 alone helps assistants. All three join together with MG-5009 and MG-4009, and the tool's sentence is approved (T36, decision 505).
