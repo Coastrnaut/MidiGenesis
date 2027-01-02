@@ -50,7 +50,7 @@ A box is ticked only from a build or test log.
 
 - [x] T013 The rule for the three fields in `docs/guides/ai-composer.md`, step S1 (FR-012)
 - [x] T014 Run the planted faults of quickstart.md; each turns its test red (decision 494: none of the five areas, so no planted fault run is claimed)
-- [ ] T015 Regenerate the lists that name window objects from the built program, in a last commit of its own
+- [x] T015 Regenerate the lists that name window objects from the built program, in a last commit of its own (done for the whole candidate in e3c007114f, after this feature's code cbb37b9df3, and again in d30f157580; no list names the three boxes)
 
 ## Dependencies
 
