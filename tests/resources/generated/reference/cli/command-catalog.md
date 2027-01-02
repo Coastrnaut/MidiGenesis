@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 222
+Catalog version: mg.studio.catalog/1 minor 223
 
-Commands: 222. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 223. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -23963,7 +23963,7 @@ Output schema (`result`):
       "type": "string"
     },
     "report": {
-      "description": "mg.album.duplicates/1; a pair whose flags are all contour flags also has level worth_a_look (its verdict stays flagged), bent motif reprises are masked with kind bent, and detector.hints_version names mg-4196/1 then (MG-4196)",
+      "description": "mg.album.duplicates/1; a pair whose flags are all contour flags also has level worth_a_look (its verdict stays flagged), bent motif reprises are masked with kind bent, and detector.hints_version names mg-4196/1 then (MG-4196); reprise_marks is there only when the album has reprise marks: each with its status honoured, not_in_notes, too_short, not_covering, unused or stale, and the flags of an honoured mark are listed there instead of under the pair (MG-3338)",
       "type": "object"
     },
     "tracks": {
@@ -23990,6 +23990,141 @@ Output schema (`result`):
     "tracks",
     "report",
     "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio album reprise
+
+Mark an intended reprise: list, add (--mark --from --to) or remove (--unmark N) the passages that return in a later song on purpose; album duplicates checks each mark against the notes
+
+- Side effect: write
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 6 (export) 7 (refused)
+- Outcomes (`result.outcome`): `listed`, `marked`, `unmarked`
+
+Examples:
+
+- `studio album reprise --project {project} --json` -> exit 7: without an album there are no marks
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "base": {
+      "description": "album token the change is prepared against; required with mark and unmark",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "from": {
+      "description": "one passage: TRACK:PART:FIRSTBAR-LASTBAR (album track id, part name in that song, bars from 1)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mark": {
+      "description": "add a mark; needs from, to and base",
+      "type": "boolean"
+    },
+    "note": {
+      "description": "a note kept with the mark",
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "to": {
+      "description": "the passage that repeats it, in another song of the album, in the same form",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "unmark": {
+      "description": "remove the mark with this number; needs base",
+      "maxLength": 3,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "marks": {
+      "items": {
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "from_bars": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "from_part": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "number": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "to": {
+            "type": "string"
+          },
+          "to_bars": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "to_part": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "from",
+          "from_part",
+          "from_bars",
+          "to",
+          "to_part",
+          "to_bars"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "listed",
+        "marked",
+        "unmarked"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "marks"
   ],
   "type": "object"
 }
