@@ -38,8 +38,9 @@ touched areas: `cli\.mgl.*`, `mgl\..*` (includes the MG-166 campaign `cli.mgl_fu
 ## Phase 4: Polish
 
 - [x] T005 (decision 494, amendment 001: planted runs not made) Run planted faults F1-F5, record and revert
-- [ ] T006 Run the feature regex, touched areas and the product preset through the test token; `git diff` shows no change
-  under tests/fixtures/mgl/lex/ or tests/r6/mgl/diagnostics/
+- [x] T006 Run the feature regex, touched areas and the product preset through the test token; `git diff` shows no change
+  under tests/fixtures/mgl/lex/ or tests/r6/mgl/diagnostics/ (gate 44, run 20270102T080124Z at 32a6bad528: product suite green;
+  the lead listed the files of every commit that names MG-2348: none lies in these two folders)
 
 ## Dependencies
 

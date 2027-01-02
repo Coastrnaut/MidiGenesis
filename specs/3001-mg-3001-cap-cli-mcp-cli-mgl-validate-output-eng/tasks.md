@@ -70,8 +70,9 @@
 ## Phase 6: Polish
 
 - [x] T010 (decision 494, amendment 001: planted runs not made) Apply F3, F4, F5 by hand, confirm each fails the run mode, revert.
-- [ ] T011 Run the feature regex and the touched areas through the test token; confirm `git diff` touches no JSON
-  printer (:350-378), no MCP or studio file and no llm_song_plan.cpp.
+- [x] T011 Run the feature regex and the touched areas through the test token; confirm `git diff` touches no JSON
+  printer (:350-378), no MCP or studio file and no llm_song_plan.cpp. (gate 44, run 20270102T080124Z at 32a6bad528: green; the
+  lead read the changes of every commit that names MG-3001: in src only two places of cmdValidate and semantic.cpp's table)
 
 ## Dependencies
 
