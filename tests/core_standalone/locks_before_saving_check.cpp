@@ -649,6 +649,28 @@ void beatFeelCases(const Commands& x) {
                   has(r.out, "region 2 bars 2-2 swing 0.6: not done (every off-beat eighth is locked, 4 locked notes left alone)") &&
                   has(r.out, "region 3 bars 5-5 swing 0.6: not done (nothing to swing)"),
               "beat-feel names the locked notes of a region: " + r.out + r.err);
+        // MG-4570: the first line counts what the regions moved and the locked notes they left alone.
+        check(has(r.out, "delayed=0 swung=3 unchanged=29 locked_kept=5 "), "beat-feel counts the swung notes of its regions: " + r.out);
+    }
+    {  // MG-4570: a note put back out of locked bars is unchanged, in the first line and in the line of its region
+        Composition c = base;
+        for (std::size_t i = 0; i < 13; ++i) {
+            Note& n = c.tracks[1].notes[i];  // bar 1: eighths; bar 2: the beats and the last eighth
+            n.start = i < 8 ? static_cast<Tick>(i) * 240 : i < 12 ? kBar + static_cast<Tick>(i - 8) * 480 : kBar + 1680;
+            n.duration = i == 7 || i == 12 ? 10 : 200;
+        }
+        for (std::size_t i = 13; i < 16; ++i) c.tracks[1].notes[i].start = 2 * kBar + static_cast<Tick>(i - 13) * 480;
+        check(setRegionLocks(c, {region("rl1", 1700, kBar, {c.tracks[1].id}, kRegionNotes), region("rl2", kBar + 1700, 2 * kBar, {c.tracks[1].id}, kRegionNotes)}).ok(), "lock the ends of bars 1 and 2");
+        x.save("feel-back.mgproj", c);
+        const auto r = x.run({"beat-feel", "feel-back.mgproj", "--track", "Lead", "--regions", "1-1:0.6,2-2:0.6", "--out", "feel-back-out.mgproj"});
+        check(r.exitCode == 0 && has(r.out, "delayed=0 swung=3 unchanged=29 locked_kept=0 ") && has(r.out, "region 1 bars 1-1 swing 0.6: done (3 moved)") &&
+                  has(r.out, "region 2 bars 2-2 swing 0.6: not done (its notes would have moved into locked bars)") &&
+                  has(r.out, "note: 2 notes would have moved into locked bars"),
+              "beat-feel counts a note that was put back as unchanged: " + r.out + r.err);
+        const auto after = loadProject(x.file("feel-back-out.mgproj"));
+        int differ = 0;
+        for (std::size_t i = 0; after.ok() && i < 32; ++i) differ += after->tracks[1].notes[i].start != c.tracks[1].notes[i].start;
+        check(differ == 3, "three notes of the saved song moved: " + std::to_string(differ));
     }
     {  // a note that starts before the locked bars and sounds into them stays
         Composition c = base;

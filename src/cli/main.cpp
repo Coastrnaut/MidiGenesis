@@ -2181,19 +2181,21 @@ int cmdBeatFeel(const Args& a) {
     }
     // Both steps keep the notes' order and count; restore each note's own lock flag, then put the notes in time order.
     if (track->notes.size() != original.size()) return fail(6, "beat-feel changed the number of notes");
-    int stayedOutside = 0;
+    // MG-4570: the counts compare the notes that are stored with the input, so a note put back counts as unchanged.
+    int stayedOutside = 0, delayed = 0, swung = 0;
     for (std::size_t i = 0; i < original.size(); ++i) {
         track->notes[i].locked = original[i].locked;
         if (inLockedBars(track->notes[i]) && !inLockedBars(original[i])) {  // MG-3558: nothing is moved into locked bars
             track->notes[i] = original[i];
             ++stayedOutside;
         }
+    const std::vector<Note> beforeRegions = track->notes;
     }
     track->sortEvents();
     if (int rc = refuseLocked(before, comp); rc != 0) return rc;
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
-    std::cout << "beat_feel track=" << track->name << " delayed=" << rep.delayed << " swung=" << rep.swung << " unchanged=" << rep.unchanged
-              << " locked_kept=" << rep.lockedKept << " locked_section_notes=" << inLockedSections
+    std::cout << "beat_feel track=" << track->name << " delayed=" << delayed << " swung=" << swung
+              << " unchanged=" << static_cast<int>(original.size()) - delayed - swung << " locked_kept=" << lockedKept << " locked_section_notes=" << inLockedSections
               << " other_tracks_unchanged=true\n";
     if (stayedOutside > 0)
         std::cout << "note: " << stayedOutside << (stayedOutside == 1 ? " note would have moved into locked bars and stayed where it was\n"
@@ -2210,10 +2212,25 @@ int cmdBeatFeel(const Args& a) {
 
 // MG-3496 AC-6: how late the bass plays against the kick; a constant lag is printed with its amount.
 int cmdBassLag(const Args& a) {
+        const Tick from = original[i].start, middle = beforeRegions[i].start, to = track->notes[i].start;
     if (a.positional.size() != 1 || !a.has("bass") || !a.has("drums")) return usage();
     Tick window = 0;
     if (a.has("window")) {
         auto v = cli::wholeOption("window", a.get("window"), true, nullptr);
+            if (to != middle)
+                for (auto& r : regionResults)
+                    if (r.done && middle >= r.region.start && middle < r.region.end) --r.moved;
+        } else if (to != from) {
+            const bool byDelay = middle != from && std::find(rep.delayedFrom.begin(), rep.delayedFrom.end(), from) != rep.delayedFrom.end();
+            ++(byDelay ? delayed : swung);
+        }
+    }
+    int lockedKept = rep.lockedKept;
+    for (auto& r : regionResults) {
+        lockedKept += r.lockedLeft;
+        if (r.done && r.moved == 0) {
+            r.done = false;
+            r.reason = "its notes would have moved into locked bars";
         if (auto* f = std::get_if<cli::ParseFailure>(&v)) return fail(f->exitCode, f->message);
         if (std::get<long long>(v) < 1 || std::get<long long>(v) > 100000) return fail(5, "[bass_lag.bad_window] --window must be 1..100000 ticks");
         window = static_cast<Tick>(std::get<long long>(v));

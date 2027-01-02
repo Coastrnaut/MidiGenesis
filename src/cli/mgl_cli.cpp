@@ -694,7 +694,8 @@ std::optional<int> soundRulesOf(const std::string& text) {
     return std::nullopt;
 }
 
-int cmdCompile(const Args& a) {
+// `filesNamed`: the write step failed and its message has named the state of every file.
+int compileToFiles(const Args& a, bool& filesNamed) {
     if (a.positional.size() != 1) return usage("compile takes exactly one PLAN");
     if (!a.has("out")) return usage("compile needs --out FILE.mid");
     {   // MG-4755: --project may name the --base project (editing in place; its .bak keeps the earlier one), nothing else may
@@ -796,7 +797,10 @@ int cmdCompile(const Args& a) {
         if (int w = refuseTooLarge(files.back().bytes)) return w;
     }
     if (a.has("source-map")) files.push_back({a.get("source-map"), sourceMapJson(r.sourceMap).dump(1) + "\n"});
-    if (int w = writeTogether(files, [&a] { sayReplacedInput("--project", a.get("base"), "the --base file", a.get("project")); })) return w;  // MG-4759
+    if (int w = writeTogether(files, [&a] { sayReplacedInput("--project", a.get("base"), "the --base file", a.get("project")); })) {  // MG-4759
+        filesNamed = true;
+        return w;
+    }
     exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);
     std::size_t notes = 0;
     for (const auto& t : c.tracks) notes += t.notes.size();
@@ -820,6 +824,19 @@ int cmdCompile(const Args& a) {
             if (d.severity == Severity::Error) std::cout << "  [" << d.code << "] " << d.message << "\n";
     }
     return 0;
+}
+
+// MG-4570: a compile that ends without writing says so, and that a file under the --out name is the older one.
+int cmdCompile(const Args& a) {
+    bool filesNamed = false;
+    const int rc = compileToFiles(a, filesNamed);
+    if (rc == 0 || filesNamed) return rc;
+    std::error_code ec;
+    const std::string out = a.get("out");
+    std::cerr << "no file was written";
+    if (!out.empty() && std::filesystem::is_regular_file(pathFromUtf8(out), ec)) std::cerr << "; " << out << " is the older file, unchanged";
+    std::cerr << "\n";
+    return rc;
 }
 
 Json previewJson(const mgl::PreviewReport& r) {

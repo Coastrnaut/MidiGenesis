@@ -245,7 +245,8 @@ changes, or locked music changes. "Preview fix" in the plan editor shows the sam
 [grammar/mgl-1.grammar.schema.json](grammar/mgl-1.grammar.schema.json); each production lists the diagnostic codes it
 can raise and the semantic and lint codes that can follow (described on this page).
 
-Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation or refusal, 6 generation or export.
+Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation or refusal, 6 generation or export. An `mgl compile` that ends without writing says
+"no file was written", and that a file already under the `--out` name is the older one (MG-4570).
 
 `validate --lint` (MG-619) also runs the plan lint before any compile: role gate ranges and engine register minimums
 against REGISTERs, one sustained harmony part per band per section, theme length against the harmony loop and the
