@@ -120,8 +120,10 @@ JourneyVerdict checkJourney(const std::vector<JourneyStep>& steps, const IaCatal
             if (!isKeyboardPath(e)) return fail("journey.no_keyboard_path", s.id, actions);
         if (s.spokenName.empty()) return fail("journey.unnamed", s.id, actions);
         if (s.announcement.empty()) return fail("journey.silent", s.id, actions);
-        if (s.accessKey && menuKeys.find(static_cast<char>(std::toupper(static_cast<unsigned char>(s.accessKey)))) != std::string::npos)
-            return fail("journey.key_clash", s.id, actions);
+        const auto inMenuBar = [&](char key) { return menuKeys.find(static_cast<char>(std::toupper(static_cast<unsigned char>(key)))) != std::string::npos; };
+        if (s.accessKey && inMenuBar(s.accessKey)) return fail("journey.key_clash", s.id, actions);
+        for (const auto& e : s.extra)  // an access key among the further keys, such as Alt+X for Export MIDI
+            if (e.size() == 5 && e.rfind("Alt+", 0) == 0 && inMenuBar(e[4])) return fail("journey.key_clash", s.id, actions);
         if (!s.focusOnly) actions += static_cast<int>((s.path.empty() ? 0 : parts(keys).size()) + s.extra.size());
         if (actions > maxActions) return fail("journey.too_long", s.id, actions);
     }
