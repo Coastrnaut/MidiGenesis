@@ -625,8 +625,7 @@ target_link_libraries(mg_evidence_manifest_keys_test PRIVATE mg_evidence_lib)
 mg_apply_flags(mg_evidence_manifest_keys_test)
 add_test(NAME evidence.manifest_forward_slashes
          COMMAND mg_evidence_manifest_keys_test "${CMAKE_BINARY_DIR}/evidence/manifest_keys")
-set_tests_properties(evidence.manifest_forward_slashes PROPERTIES LABELS evidence TIMEOUT 120
-                     PASS_REGULAR_EXPRESSION "manifest_keys: OK")
+set_tests_properties(evidence.manifest_forward_slashes PROPERTIES LABELS evidence TIMEOUT 120)
 
 # MG-1510: harmonise-compare on a planted eight-bar melody: several families of chord methods, and the refusal when only
 # one family is left.

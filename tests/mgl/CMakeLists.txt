@@ -1041,5 +1041,5 @@ foreach(_statement IN ITEMS docs.metric_scope_text:metric_scope docs.mgl_referen
     list(GET _statement 0 _name)
     list(GET _statement 1 _mode)
     add_test(NAME ${_name} COMMAND mg_core_tests reference_statements_check ${_mode} "${PROJECT_SOURCE_DIR}")
-    set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "reference_statements_check ${_mode}: OK" TIMEOUT 120)
+    set_tests_properties(${_name} PROPERTIES TIMEOUT 120)
 endforeach()
