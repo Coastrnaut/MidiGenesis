@@ -120,6 +120,10 @@ const std::vector<Row>& firstTable() {
              kHead + "SECTION A 4 BARS { HARMONY g }\nSECTION B 4 BARS { HARMONY h }\nHARMONY g { C | F | G | C }\n"
                      "HARMONY h { C | Am | Dm | F; CADENCE AUTHENTIC }\n" + kLead,
              "(song bar 8, tick 13440; the message means bar 4 of harmony h)"},
+            {"mgl.harm.flat_on_lowered",
+             "MGL 1\nTEMPO 120\nMETER 4/4\nKEY D_MINOR\nSECTION A 4 BARS { HARMONY g }\nSECTION B 4 BARS { HARMONY h }\nHARMONY g { Dm | Gm | A | Dm }\n"
+                     "HARMONY h { i | bVI | iv | i }\n" + kLead,
+             "(bar 6, tick 9600)"},
             {"mgl.name.invisible_code_point", "MGL 1\nCOMPOSITION \"Ab\xE2\x80\x8B" "c\"\n" + kHead.substr(6) + kSections + kLead, "(whole song, no bar)"},
             // A reserved name can only come from a JSON plan.
             {"mgl.name.reserved",
