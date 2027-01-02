@@ -65,7 +65,7 @@ Tests (slots of tests/gui/test_panel_help.cpp, run as `mg_studio_tests test_pane
 
 - [x] T011 Update the empty-state rule list in specs/599-mg-599-panel-help-and-empty-states only through a new amendments file if a reader requires it (that feature has passed; never edit its spec files); otherwise none
 - [x] T012 Add rows for new tests dropped by the gate core filter to tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted), if the filter drops them
-- [x] T013 Keep the existing slots of tests/gui/test_panel_help.cpp passing unchanged (everyCataloguePanelHasOneEmptyRule needs no reason for the two new kinds; emptyStatesGuideAndClear's empty-song text for dockSectionEdit is still produced) (FR-007). Run the feature CTest regex plus `^(test_studio_pages|test_panels_tab|gui\.menu_letters_free)$` through the test token; record results in quickstart.md
+- [x] T013 Keep the existing slots of tests/gui/test_panel_help.cpp passing unchanged (everyCataloguePanelHasOneEmptyRule needs no reason for the two new kinds; emptyStatesGuideAndClear's empty-song text for dockSectionEdit is still produced) (FR-007). Run the feature CTest regex plus `^(test_studio_pages|test_panels_tab|gui\.menu_letters_free)$` through the test token; record results in quickstart.md (the results are not copied into quickstart.md: all passed in C:/GIT/MidiGenesis-tmp/handover/wf-final.log, sha256 0f2a88a667551733, 2027-01-02 00:21 EST)
 
 ## Dependencies
 

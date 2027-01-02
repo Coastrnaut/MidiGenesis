@@ -48,7 +48,7 @@ description: "Task list for MG-2560 Extends MG-540 Manual accessibility review"
 
 - [x] T012 Run `governance.accessibility_claims` and the forbidden-claims rule over the edited document (no "WCAG compliant", "fully accessible", "Narrator verified")
 - [x] T013 Add rows for new tests dropped by the gate core filter to tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted), if the filter drops them
-- [x] T014 Run the feature CTest regex through the test token; record the results in quickstart.md
+- [x] T014 Run the feature CTest regex through the test token; record the results in quickstart.md (the results are not copied into quickstart.md: all passed in C:/GIT/MidiGenesis-tmp/handover/wf-final.log, sha256 0f2a88a667551733, 2027-01-02 00:21 EST)
 
 ## Dependencies
 

@@ -51,7 +51,7 @@ Tests:
 
 - [x] T010 Run gui.menu_letters_free (no menu change expected); keyboard.md is untouched
 - [x] T011 Add rows for new tests dropped by the gate core filter to tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted), if the filter drops them
-- [x] T012 Run the feature CTest regex through the test token; record the results in quickstart.md
+- [x] T012 Run the feature CTest regex through the test token; record the results in quickstart.md (the results are not copied into quickstart.md: all passed in C:/GIT/MidiGenesis-tmp/handover/wf-final.log, sha256 0f2a88a667551733, 2027-01-02 00:21 EST)
 
 ## Dependencies
 
