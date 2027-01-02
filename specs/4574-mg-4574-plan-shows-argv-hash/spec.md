@@ -9,6 +9,9 @@
 **Input**: MG-4574 (Music, T4; decision 446, dialogue B): "The plan output shows the argv hash of every planned CLI call, so the bytes approved are the bytes
 sent." Ledger AC-1: each planned call shows its argv hash and a send with another hash is refused.
 
+**Narrowed 2027-01-01** (ruling 572, 2026-12-30): US1 scenario 2, US2's user path, FR-001 and FR-003 say what the program does
+today. The way on after a changed command line and the two kinds of plan hash are MG-5375's.
+
 **The gap in this version** (read in the code at e38055a034, not reproduced; code places in plan.md, "Code places"):
 
 - `factory plan` prints per cell only the request hash and the exact text of cell 1; the plan pins the brief hash and the request hash per cell. The command line
@@ -24,7 +27,7 @@ sent." Ledger AC-1: each planned call shows its argv hash and a send with anothe
 Autonomous run: each answer is the writer's careful default, not an answer of the owner.
 
 - Q: Does the plan print every cell's full command line, or only cell 1's? → A: Cell 1's in full and every cell's hash. The lines differ only by the system text when a pool has several profiles; a hash per cell keeps the output short, and the full line of each is in `run.json`.
-- Q: Is the mismatch refusal a pause or a stop? → A: A pause with "approve again" (`factory.argv_mismatch`, exit 4), like `consent.stale` (exit 4, docs/cli/README.md:1018): the person reads the new plan and approves it; nothing is resent by itself.
+- Q: Is the mismatch refusal a pause or a stop? → A: A pause with "approve again" (`factory.argv_mismatch`, exit 4), like `consent.stale` (exit 4, docs/cli/README.md:1018): nothing is resent by itself. (Changed by MG-5375: approving the same plan again doesn't help; the unsent songs are planned in a new run folder.)
 - Q: Are the program's own path and prefix arguments hashed? → A: No. The program file is pinned already (`program_sha256`, MG-4116); the hash covers the arguments after the program, the same bytes as the recorded `argv_sha256`.
 - Q: Is the MCP config path part of the hash? → A: Factory calls pass no tools and no MCP config; if a later arm passes one, its path is part of the arguments and so of the hash.
 - Q: What happens to a run folder planned before this feature? → A: Refused for a Claude Code arm with `factory.plan_without_argv` and "plan again"; nothing is rewritten in the old folder.
@@ -35,13 +38,16 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 
 **Why this priority**: the consent is to "the exact recorded plan" (owner decision 201); without the command line, a send can differ in model, effort or flags.
 
-**Independent Test**: `factory plan` on a two-cell pool with the fake program's arm: each cell line shows `argv_sha256`; the plan hash changes when the arm's effort changes.
+**Independent Test**: `factory plan` on a two-cell pool with the fake program's arm: each cell line shows `argv_sha256`; the plan hash changes when the arm's effort changes
+(the effort is part of the arm, so this holds for both kinds of pool in scenario 2).
 
 **Acceptance Scenarios**:
 
 1. **Given** a planned run, **When** `factory plan` prints, **Then** each cell line shows `request_sha256` and `argv_sha256`, and the exact command line of cell 1
    is printed (without the request text, which is printed already).
-2. **Given** a change of the arm's model, effort or the isolation flags, **Then** the argv hashes and the plan hash change, so the old consent is stale.
+2. **Given** a change of the arm's model, effort or the isolation flags, **Then** the argv hashes change. For a pool that names `"plan_version": 2` the
+   plan hash covers them, so it changes too and the old consent is stale. For a pool without `plan_version` the plan hash leaves the command
+   lines out, so that earlier approvals stay valid; there the check before each send (US2) refuses a changed command line.
 
 ### User Story 2 - A send with another command line is refused (Priority: P1)
 
@@ -72,7 +78,8 @@ TEST      cli.factory_plan_argv (new), gate tier, runs the midigenesis_ws binary
 PATH      command: midigenesis_ws factory run --arm ARM.json --pool POOL.json --run DIR --auto-usage (after factory consent)
 INPUT     after consent, the test sets the test-only argument change of the fake program's route (one extra argument, used only with --fake-claude);
           help, effort and flags unchanged, so no earlier check refuses it
-SEES      exit 4 (paused, as consent.stale); line "cell 1: the command line differs from the approved plan (planned <a>, now <b>); read the plan and approve it again with `factory consent --run DIR --plan-sha256 SHA`; nothing was sent"
+SEES      exit 4 (paused, as consent.stale); line "cell 1: the command line differs from the approved plan (planned <a>, now <b>)", that nothing was sent now, that approving this plan again doesn't
+          help, and the way on of MG-5375 with the list of the songs that were surely never sent
 STORED    cells/001/attempt-1/record.json state refused, code factory.argv_mismatch; the fake program's start count 0
 KILL      kill after the refusal and run again: the same refusal, 0 starts
 NOT       no argument change: 1 start, record argv_sha256 equals the plan's
@@ -93,11 +100,13 @@ TEST      cli.factory_argv_mismatch (new), gate tier, runs the midigenesis_ws bi
 ### Functional Requirements
 
 - **FR-001**: `factory plan` MUST work out, for every cell of a Claude Code arm, the exact command line the send will use (made the same way as at the send, without
-  the program's prefix arguments) and pin its SHA-256 per cell in `run.json`; the plan hash MUST cover it.
+  the program's prefix arguments) and pin its SHA-256 per cell in `run.json`. The plan hash MUST cover it for a pool that names
+  `"plan_version": 2`; for a pool without `plan_version` it MUST leave it out, so that earlier approvals stay valid, and the check of FR-003
+  guards the send.
 - **FR-002**: The plan output MUST show `argv_sha256` on each cell line and print cell 1's command line in full.
 - **FR-003**: Right before Claude Code starts, the factory MUST compare the hash of the command line made then with the planned one and refuse a difference with
-  `factory.argv_mismatch` (nothing started, run paused with exit 4 as `consent.stale`, both hashes named, nothing resent by itself); a new consent to the new plan is
-  the only way on.
+  `factory.argv_mismatch` (nothing started, run paused with exit 4 as `consent.stale`, both hashes named, nothing resent by itself). A new consent
+  to the same plan is no way on; the way on is to plan the unsent songs in a new run folder and to approve that plan (MG-5375).
 - **FR-004**: A plan without argv hashes MUST be refused for a Claude Code arm with `factory.plan_without_argv` (exit 4, as `factory.plan_changed`) before any
   program starts.
 - **FR-005**: The run label's `flags` field MUST name the planned argv hash of cell 1 instead of an empty value.
