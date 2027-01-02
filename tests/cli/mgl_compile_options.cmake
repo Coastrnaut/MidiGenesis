@@ -23,7 +23,8 @@ endfunction()
 # The options of `names` that `entry` lacks, either in all of it or outside its command lines. The command lines are the
 # first line and everything in square brackets.
 function(missing names entry out)
-    string(REGEX REPLACE "^[^\n]*\n" "" words "${entry}")
+    string(FIND "${entry}" "\n" end)
+    string(SUBSTRING "${entry}" ${end} -1 words)
     string(REGEX REPLACE "\\[--[^\n]*\\](\n| )" " " words "${words}")
     set(found "")
     foreach(name IN LISTS names)

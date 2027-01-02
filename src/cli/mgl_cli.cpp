@@ -91,6 +91,7 @@ void writeMglUsage(std::ostream& os) {
                  "      --follow-chords moves the strong-beat notes of a lead engine to the chord; without it the engine plays as before\n"
                  "      --guard-pad-bass repairs a pad or bass line that stays on one pitch or one held note. It is on for a new song;\n"
                  "      with --base the setting of the base holds. --one-note-riff names the roles whose one-note line is intended\n"
+                 "      --no-guard-pad-bass keeps the notes as the engine wrote them\n"
                  "      [--seed-keys name|position] --seed-keys position keeps the notes when a part is renamed, not when parts are added\n"
                  "      in front, removed or moved (default name)\n"
                  "      --sound-rules 1 gives the notes of earlier builds: an arpeggio without a chord plays a major third in a minor key too;\n"

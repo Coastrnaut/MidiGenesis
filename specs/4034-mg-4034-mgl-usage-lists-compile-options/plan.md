@@ -4,7 +4,7 @@
 
 ## Summary
 
-Add five explaining lines to the compile entry of the usage and of the README, and one test that reads the program's own list.
+Add explaining lines for eight options to the compile entry of the usage and of the README, and one test that reads the program's own list.
 
 ## Technical Context
 

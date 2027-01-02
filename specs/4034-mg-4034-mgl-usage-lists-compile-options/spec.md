@@ -11,9 +11,9 @@ found by a check over the parser."
 
 ## The problem
 
-Main already names all 14 options in both texts (MG-4283, MG-5008). Two things are missing. Seven options are only named,
+Main already names all 14 options in both texts (MG-4283, MG-5008). Two things are missing. Eight options are only named,
 without a word on what they do: `--out`, `--seed`, `--project`, `--base`, `--source-map`, `--engine-mode`,
-`--follow-chords`. And the present test looks for three fixed names, so an option added tomorrow can be forgotten.
+`--follow-chords`, `--no-guard-pad-bass`. And the present test looks for three fixed names, so an option added tomorrow can be forgotten.
 
 ## Clarifications
 
@@ -74,13 +74,16 @@ A developer adds an option to the program's list and forgets the texts; a test n
 - `--engine-mode boundary-aware ends each section of a lead track on a held closing tone; default leaves the line as the engine wrote it`
 - `--follow-chords moves the strong-beat notes of a lead engine to the chord; without it the engine plays as before`
 
+- `--no-guard-pad-bass keeps the notes as the engine wrote them`
+- README, above the list on the pad and bass guard: `In detail:` in place of `These options are not in the list above:`, which was no longer true
+
 None is about money, keys, consent, privacy, deleting or a send.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: 14 of 14 options are explained in both texts (today 7 of 14).
+- **SC-001**: 14 of 14 options are explained in both texts (today 6 of 14).
 - **SC-002**: An option missing from either text is named by the check, in every one of three tried cases (new option, `--seed`
   lost, option only under another subcommand).
 

@@ -164,6 +164,7 @@ midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [
     --follow-chords moves the strong-beat notes of a lead engine to the chord; without it the engine plays as before
     --guard-pad-bass repairs a pad or bass line that stays on one pitch or one held note. It is on for a new song;
     with --base the setting of the base holds. --one-note-riff names the roles whose one-note line is intended
+    --no-guard-pad-bass keeps the notes as the engine wrote them
     [--seed-keys name|position] --seed-keys position keeps the notes when a part is renamed, not when parts are added
     in front, removed or moved (default name)
     --sound-rules 1 gives the notes of earlier builds: an arpeggio without a chord plays a major third in a minor key too;
@@ -214,7 +215,7 @@ Each command takes the options of its own lines. Any other option is refused (ex
 **The pad and bass guard.** `mgl compile` of a new song repairs a pad or bass line of an engine that stays on one pitch for more
 than four bars, and prints one line for each repair. Engines made for long held notes, such as `bass_pedal`, are left alone.
 `THEME`, `PATCH` and locked notes are not changed. So a plan that was compiled
-before 21 December 2026 can give other notes now, with the same seed. These options are not in the list above:
+before 21 December 2026 can give other notes now, with the same seed. In detail:
 
 - `--no-guard-pad-bass` keeps the notes as the engine wrote them.
 - `--guard-pad-bass` switches the guard on together with `--base`; without it the setting stored in the base song counts.
