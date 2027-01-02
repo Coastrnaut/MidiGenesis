@@ -5,7 +5,7 @@ gate that holds this commit.
 
 ## User Story 1
 
-- [ ] T001 [US1] Reference, report and notes of a song with two engines, with two planted mistakes (FR-001 to FR-003): `decompileEngines` in `tests/docs/reference_statements/reference_statements_check.cpp`. Test `mgl.decompile.engines_stated`.
+- [x] T001 [US1] (gate 45, run 20270102T111934Z at 14781664e8: this feature's tests passed; reader: closeout/reads-g45-a.md 8e343eb187) Reference, report and notes of a song with two engines, with two planted mistakes (FR-001 to FR-003): `decompileEngines` in `tests/docs/reference_statements/reference_statements_check.cpp`. Test `mgl.decompile.engines_stated`.
 
 ## Dependencies
 

@@ -5,8 +5,8 @@ gate that holds this commit.
 
 ## User Story 1
 
-- [ ] T001 [US1] Sources, licences and number compared with the statistics file, package rules, planted gaps (FR-001 to FR-004): `statistics` in `tests/docs/reference_statements/reference_statements_check.cpp`. Test `docs.genre_statistics_notice`.
-- [ ] T002 [US1] The Million Song Dataset with the words of FR-002: `docs/licenses/THIRD_PARTY_NOTICES.md`.
+- [x] T001 [US1] (gate 45, run 20270102T111934Z at 14781664e8: this feature's tests passed; reader: closeout/reads-g45-a.md 8e343eb187) Sources, licences and number compared with the statistics file, package rules, planted gaps (FR-001 to FR-004): `statistics` in `tests/docs/reference_statements/reference_statements_check.cpp`. Test `docs.genre_statistics_notice`.
+- [x] T002 [US1] The Million Song Dataset with the words of FR-002: `docs/licenses/THIRD_PARTY_NOTICES.md`.
 
 ## Dependencies
 
