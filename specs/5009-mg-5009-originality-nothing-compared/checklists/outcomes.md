@@ -9,32 +9,32 @@ satisfied. It doesn't mean that work is done.
 
 ## Results and Reasons
 
-- [ ] CHK001 Is each of the five results defined so that every report has exactly one? [Clarity, Spec §FR-002, §FR-003, §FR-004]
-- [ ] CHK002 Is "could be compared" defined with numbers for each of the three modes? [Measurability, Spec §FR-001]
-- [ ] CHK003 Are the five reasons ordered, so that a pair with two faults has one defined reason? [Clarity, Spec §FR-005]
-- [ ] CHK004 Is it stated what counts when only the rhythm could be compared? [Edge Case, Spec §Clarifications, §FR-001]
-- [ ] CHK005 Is it stated what happens to the list when the result is a hit, or when the chosen bars hold no note? [Edge Case, Spec §US2, §Edge Cases]
-- [ ] CHK006 Are the limits just below and just at the minimum covered by scenarios? [Coverage, Spec §US1]
+- [x] CHK001 Is each of the five results defined so that every report has exactly one? [Clarity, Spec §FR-002, §FR-003, §FR-004]
+- [x] CHK002 Is "could be compared" defined with numbers for each of the three modes? [Measurability, Spec §FR-001]
+- [x] CHK003 Are the five reasons ordered, so that a pair with two faults has one defined reason? [Clarity, Spec §FR-005]
+- [x] CHK004 Is it stated what counts when only the rhythm could be compared? [Edge Case, Spec §Clarifications, §FR-001]
+- [x] CHK005 Is it stated what happens to the list when the result is a hit, or when the chosen bars hold no note? [Edge Case, Spec §US2, §Edge Cases]
+- [x] CHK006 Are the limits just below and just at the minimum covered by scenarios? [Coverage, Spec §US1]
 
 ## Bytes and Old Records
 
-- [ ] CHK007 Is it clear which reports must keep their bytes and which may change? [Clarity, Spec §FR-005, §SC-003]
-- [ ] CHK008 Is the treatment of old reports and old records stated for readers and writers? [Completeness, Spec §FR-009]
-- [ ] CHK009 Is each changed expectation of an older test named with its reason? [Traceability, Spec §Named change of older tests]
+- [x] CHK007 Is it clear which reports must keep their bytes and which may change? [Clarity, Spec §FR-005, §SC-003]
+- [x] CHK008 Is the treatment of old reports and old records stated for readers and writers? [Completeness, Spec §FR-009]
+- [x] CHK009 Is each changed expectation of an older test named with its reason? [Traceability, Spec §Named change of older tests]
 
 ## Readers
 
-- [ ] CHK010 Are all places that show or read the result named, and is the behaviour of each stated? [Coverage, Spec §US3, §SC-004]
-- [ ] CHK011 Are the rules of the evidence program defined for a hit, no hit, an unknown word and a pair without a value? [Completeness, Spec §FR-008]
-- [ ] CHK012 Does each new text say what was not compared and why, in words a person can act on? [Clarity, Spec §Visible wording]
-- [ ] CHK013 Is it clear which wording waits for the owner, and what may not join without it? [Dependency, Spec §FR-006, §Assumptions]
+- [x] CHK010 Are all places that show or read the result named, and is the behaviour of each stated? [Coverage, Spec §US3, §SC-004]
+- [x] CHK011 Are the rules of the evidence program defined for a hit, no hit, an unknown word and a pair without a value? [Completeness, Spec §FR-008]
+- [x] CHK012 Does each new text say what was not compared and why, in words a person can act on? [Clarity, Spec §Visible wording]
+- [x] CHK013 Is it clear which wording waits for the owner, and what may not join without it? [Dependency, Spec §FR-006, §Assumptions]
 
 ## Borders and Proof
 
-- [ ] CHK014 Are the borders to MG-4006, MG-4007, MG-4008 and MG-4009 free of overlap and of gaps? [Consistency, Spec §Assumptions]
-- [ ] CHK015 Is the change that MG-3007 and MG-3379 need named together with who makes it? [Dependency, Spec §FR-010]
-- [ ] CHK016 Does each acceptance point have a planted fault and a named test? [Traceability, Spec §Planted faults]
-- [ ] CHK017 Is it documented what this feature doesn't promise, such as a line of which only a part could match? [Assumption, Spec §Assumptions]
+- [x] CHK014 Are the borders to MG-4006, MG-4007, MG-4008 and MG-4009 free of overlap and of gaps? [Consistency, Spec §Assumptions]
+- [x] CHK015 Is the change that MG-3007 and MG-3379 need named together with who makes it? [Dependency, Spec §FR-010]
+- [x] CHK016 Does each acceptance point have a planted fault and a named test? [Traceability, Spec §Planted faults]
+- [x] CHK017 Is it documented what this feature doesn't promise, such as a line of which only a part could match? [Assumption, Spec §Assumptions]
 
 ## Notes
 
