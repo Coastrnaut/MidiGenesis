@@ -32,3 +32,4 @@
 ## Notes
 
 - The builder leaves every box open; an independent reader ticks them (TICK-RULE).
+- Self-check at the specify and clarify steps (2027-01-01, by the spec writer, not a tick): no item fails. The names of two entries stand in the clarifications because the person meets them in the list.
