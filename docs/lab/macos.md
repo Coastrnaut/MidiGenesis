@@ -10956,3 +10956,7 @@ main at 842d579ba9 (gate 44 green on 32a6bad528, 2027-01-02). It replaces cab8f3
 ## PM note on target 842d579ba9: one known compile error
 
 src/workspace/consent_store.cpp line 455 stops the macOS build with -Wdangling-else (the only error the GitHub run named). To go on, add braces around the body of the outer if in your local tree only; the meaning must stay as it is. Please don't push that line; the mend is planned for main with the next gate. Then build, run the suite and report as described in the target above.
+
+## PM next target 30ee28b491
+
+New main after gate 45b (green on Windows). It replaces target 842d579ba9. The braces in consent_store.cpp and brief_parse.cpp are in it, so drop your local change. Please merge main, build, run the suite and report: the sha, compile errors (all of them, build with -k 0), tests passed/failed, and the names of failed tests. If tests/core_standalone/factory_run_check.cpp misses std::nan, that is known (include <cmath>, comes with the next gate).
