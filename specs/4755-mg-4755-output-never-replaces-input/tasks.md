@@ -55,7 +55,7 @@ description: "Task list for MG-4755: a command never writes its output over a fi
 ## Phase 6: Polish
 
 - [x] T011 (text: docs/cli/README.md:2960 to 2972; g34d; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) [P] State the rule in the existing-files paragraphs of `docs/mgl/README.md` and `docs/cli/README.md`
-- [ ] T012 Run the plants `C:/GIT/MidiGenesis-tmp/w-4754/P4755-*.patch`: no check in the three commands (US1 red), names compared as text only (US2 red), no check in the other commands (US3 red); then the MGL and CLI area tests
+- [x] T012 Run the plants `C:/GIT/MidiGenesis-tmp/w-4754/P4755-*.patch`: no check in the three commands (US1 red), names compared as text only (US2 red), no check in the other commands (US3 red); then the MGL and CLI area tests
 
 ## Dependencies
 

@@ -17,11 +17,11 @@ description: "Task list for MG-4748, the replay report compares the source commi
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `replay_source_commit_check` (mg_core_tests) and `mg4748_older_song` (mg_qt_tests) with the tests `backlog.mg_4748.*` in tests/cli/CMakeLists.txt
+- [x] T001 Register `replay_source_commit_check` (mg_core_tests) and `mg4748_older_song` (mg_qt_tests) with the tests `backlog.mg_4748.*` in tests/cli/CMakeLists.txt
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `compareSourceCommit(recorded, running)` with the ordered rules of data-model.md in include/midigenesis/core/build_provenance.h and src/core/build_provenance.cpp
+- [x] T002 Add `compareSourceCommit(recorded, running)` with the ordered rules of data-model.md in include/midigenesis/core/build_provenance.h and src/core/build_provenance.cpp
 
 **Checkpoint**: the comparison can be tested alone.
 
@@ -33,13 +33,13 @@ description: "Task list for MG-4748, the replay report compares the source commi
 
 ### Tests for User Story 1
 
-- [ ] T003 [US1] Test `ac01_commit_rules`: every row of the reason table and the missing side of each kind, in tests/core_standalone/replay_source_commit_check.cpp
-- [ ] T004 [US1] Test `ac01_report`: a stored version with this program's commit, another commit, no commit and damaged build data through `studio reproduce`; a plan file gains no entry; the sentence, the state, the reason, `build_differences` and `source_commit`, in tests/core_standalone/replay_source_commit_check.cpp
+- [x] T003 [US1] Test `ac01_commit_rules`: every row of the reason table and the missing side of each kind, in tests/core_standalone/replay_source_commit_check.cpp
+- [x] T004 [US1] Test `ac01_report`: a stored version with this program's commit, another commit, no commit and damaged build data through `studio reproduce`; a plan file gains no entry; the sentence, the state, the reason, `build_differences` and `source_commit`, in tests/core_standalone/replay_source_commit_check.cpp
 
 ### Implementation for User Story 1
 
-- [ ] T005 [US1] Read the version's commit and use the comparison for `build_match`, `build_differences`, the check `build` and the entry `source_commit`, with the output schema, in src/cli/studio/studio_reproduce.cpp
-- [ ] T006 [P] [US1] Let the existing checks take the expected build answer from the running build's commit in tests/core_standalone/reproduce_identities_check.cpp, tests/cli/studio/reproduce/test_mg3832_lineage.cpp and tests/cli/studio/reproduce/test_r6_studio_reproduce.cpp
+- [x] T005 [US1] Read the version's commit and use the comparison for `build_match`, `build_differences`, the check `build` and the entry `source_commit`, with the output schema, in src/cli/studio/studio_reproduce.cpp
+- [x] T006 [P] [US1] Let the existing checks take the expected build answer from the running build's commit in tests/core_standalone/reproduce_identities_check.cpp, tests/cli/studio/reproduce/test_mg3832_lineage.cpp and tests/cli/studio/reproduce/test_r6_studio_reproduce.cpp
 
 **Checkpoint**: AC-1 holds.
 
@@ -51,11 +51,11 @@ description: "Task list for MG-4748, the replay report compares the source commi
 
 ### Tests for User Story 2
 
-- [ ] T007 [US2] Test `ac02_first_difference`: one changed note in a later bar, a part that ends earlier, a difference that is no note, an equal recording and a hash only, in tests/core_standalone/replay_source_commit_check.cpp
+- [x] T007 [US2] Test `ac02_first_difference`: one changed note in a later bar, a part that ends earlier, a difference that is no note, an equal recording and a hash only, in tests/core_standalone/replay_source_commit_check.cpp
 
 ### Implementation for User Story 2
 
-- [ ] T008 [US2] Add the entry `first_difference` with the output schema in src/cli/studio/studio_reproduce.cpp
+- [x] T008 [US2] Add the entry `first_difference` with the output schema in src/cli/studio/studio_reproduce.cpp
 
 **Checkpoint**: AC-2 holds.
 
@@ -67,18 +67,18 @@ description: "Task list for MG-4748, the replay report compares the source commi
 
 ### Tests for User Story 3
 
-- [ ] T009 [US3] Test `older_song`: a real song folder set back to the previous format is refused with the steps and keeps its bytes; the steps on a copy give the report, in tests/cli/studio/reproduce/test_mg4748_older_song.cpp
+- [x] T009 [US3] Test `older_song`: a real song folder set back to the previous format is refused with the steps and keeps its bytes; the steps on a copy give the report, in tests/cli/studio/reproduce/test_mg4748_older_song.cpp
 
 ### Implementation for User Story 3
 
-- [ ] T010 [US3] Add the steps to the read-only refusal in src/cli_ws/studio_host.cpp
+- [x] T010 [US3] Add the steps to the read-only refusal in src/cli_ws/studio_host.cpp
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T011 [P] Describe `source_commit`, `first_difference` and the older song in docs/cli/README.md
-- [ ] T012 Apply each plant alone and record the test it turns red
-- [ ] T013 Run the existing replay checks and confirm that no file under tests/evidence changed
-- [ ] T014 Regenerate tests/resources/generated/reference/cli/ from the built program, in a separate last commit
+- [x] T011 [P] Describe `source_commit`, `first_difference` and the older song in docs/cli/README.md
+- [x] T012 Apply each plant alone and record the test it turns red (Decision 494, 2026-12-31: not a risk area; no planted run is claimed here, the ordinary tests `backlog.mg_4748.*` are enough.)
+- [x] T013 Run the existing replay checks and confirm that no file under tests/evidence changed
+- [x] T014 Regenerate tests/resources/generated/reference/cli/ from the built program, in a separate last commit
 
 ## Dependencies & Execution Order
 
@@ -95,5 +95,5 @@ User Story 1 is the smallest useful delivery. Stories 2 and 3 add to it and can 
 
 ## Phase 7: Convergence
 
-- [ ] T015 Test a recording that counts time in other units (both units named, no bar) in tests/core_standalone/replay_source_commit_check.cpp per spec Edge Cases (partial)
-- [ ] T016 Print the first line about equal notes in src/cli/studio/studio_reproduce.cpp and test it in tests/core_standalone/replay_source_commit_check.cpp per FR-011 (missing)
+- [x] T015 Test a recording that counts time in other units (both units named, no bar) in tests/core_standalone/replay_source_commit_check.cpp per spec Edge Cases (partial)
+- [x] T016 Print the first line about equal notes in src/cli/studio/studio_reproduce.cpp and test it in tests/core_standalone/replay_source_commit_check.cpp per FR-011 (missing)

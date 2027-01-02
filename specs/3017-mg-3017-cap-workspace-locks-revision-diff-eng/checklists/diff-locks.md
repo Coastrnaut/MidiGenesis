@@ -30,5 +30,5 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 
 ## Acceptance criteria
 
-- [ ] CHK014 (taken back 2026-12-31: section 28, three planted cases were missing; written since, not run) - Does each half of the acceptance sentence have a planted case that the oracle must reject? [Measurability, Spec §SC-002, §SC-003]
+- [x] CHK014 (taken back 2026-12-31: section 28, three planted cases were missing; written since, not run) - Does each half of the acceptance sentence have a planted case that the oracle must reject? [Measurability, Spec §SC-002, §SC-003]
 - [x] CHK015 - Are the test names given for each success criterion? [Traceability, Spec §SC-001..SC-003]

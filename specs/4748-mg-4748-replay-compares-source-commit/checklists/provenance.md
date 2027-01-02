@@ -10,30 +10,30 @@
 
 ## The claim about the build
 
-- [ ] CHK001 Are same, different and unknown defined so that every pair of recorded and running commit has exactly one result? [Completeness, Spec §FR-002]
-- [ ] CHK002 Is it specified how the commit result combines with the four older build values? [Clarity, Spec §FR-003, Edge Cases]
-- [ ] CHK003 Is the meaning of the dirty mark defined, and its result justified? [Clarity, Spec §FR-002, Edge Cases]
-- [ ] CHK004 Is the exact sentence whose use is restricted quoted the same in every requirement that names it? [Consistency, Spec §FR-003, §SC-001]
-- [ ] CHK005 Is it stated which stored version is compared when a later version carries a plan forward? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Are the requirements for damaged or missing build data defined? [Coverage, Spec §Edge Cases]
-- [ ] CHK007 Is the consequence for the fairness of a replay of songs from earlier builds stated? [Assumption, Spec §Assumptions]
+- [x] CHK001 Are same, different and unknown defined so that every pair of recorded and running commit has exactly one result? [Completeness, Spec §FR-002]
+- [x] CHK002 Is it specified how the commit result combines with the four older build values? [Clarity, Spec §FR-003, Edge Cases]
+- [x] CHK003 Is the meaning of the dirty mark defined, and its result justified? [Clarity, Spec §FR-002, Edge Cases]
+- [x] CHK004 Is the exact sentence whose use is restricted quoted the same in every requirement that names it? [Consistency, Spec §FR-003, §SC-001]
+- [x] CHK005 Is it stated which stored version is compared when a later version carries a plan forward? [Clarity, Spec §Clarifications]
+- [x] CHK006 Are the requirements for damaged or missing build data defined? [Coverage, Spec §Edge Cases]
+- [x] CHK007 Is the consequence for the fairness of a replay of songs from earlier builds stated? [Assumption, Spec §Assumptions]
 
 ## The first difference
 
-- [ ] CHK008 Is "first" defined by an order that two readers would apply alike? [Clarity, Spec §FR-007]
-- [ ] CHK009 Is the counting of bars and beats defined? [Clarity, Spec §FR-007]
-- [ ] CHK010 Are the cases without a note, without an event on one side and without recorded music addressed? [Coverage, Spec §Edge Cases]
+- [x] CHK008 Is "first" defined by an order that two readers would apply alike? [Clarity, Spec §FR-007]
+- [x] CHK009 Is the counting of bars and beats defined? [Clarity, Spec §FR-007]
+- [x] CHK010 Are the cases without a note, without an event on one side and without recorded music addressed? [Coverage, Spec §Edge Cases]
 
 ## The older song
 
-- [ ] CHK011 Are the steps in the refusal specified completely enough to be followed by a person? [Completeness, Spec §FR-008]
-- [ ] CHK012 Is it specified that the original song keeps its bytes, and is that measurable? [Measurability, Spec §SC-003]
+- [x] CHK011 Are the steps in the refusal specified completely enough to be followed by a person? [Completeness, Spec §FR-008]
+- [x] CHK012 Is it specified that the original song keeps its bytes, and is that measurable? [Measurability, Spec §SC-003]
 
 ## Unchanged evidence
 
-- [ ] CHK013 Is it stated which reports stay byte for byte and which gain entries? [Consistency, Spec §FR-006, §FR-009]
-- [ ] CHK014 Can "no recorded evidence or hash changes" be objectively checked? [Measurability, Spec §FR-009, §SC-004]
-- [ ] CHK015 Are the excluded surfaces (MCP replay, history replay, window) named? [Scope, Spec §Assumptions]
+- [x] CHK013 Is it stated which reports stay byte for byte and which gain entries? [Consistency, Spec §FR-006, §FR-009]
+- [x] CHK014 Can "no recorded evidence or hash changes" be objectively checked? [Measurability, Spec §FR-009, §SC-004]
+- [x] CHK015 Are the excluded surfaces (MCP replay, history replay, window) named? [Scope, Spec §Assumptions]
 
 ## Notes
 

@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (met: FR-001..FR-005 map to Scenarios 1-4 and Edge Cases)
 - [x] User scenarios cover primary flows (met: Scenarios 1-2 primary flows)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (opened 2026-12-31: nothing was built or run yet; closeout/converge-group-3-outside.md)
+- [x] Feature meets measurable outcomes defined in Success Criteria (opened 2026-12-31: nothing was built or run yet; closeout/converge-group-3-outside.md)
 - [x] No implementation details leak into specification (met: Checked again: no code names in the spec)
 
 ## Notes

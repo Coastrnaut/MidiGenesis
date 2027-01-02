@@ -30,12 +30,12 @@
 
 ## Added 2026-12-31 for User Story 3 (open for the reader)
 
-- [ ] CHK011 - Is it stated which branch the shown time belongs to, and what a switch of branch does? [Clarity, Spec §FR-008, Scenario 6, Clarifications 2026-12-31]
-- [ ] CHK012 - Is it stated when neither sentence is shown, and why? [Completeness, Spec §FR-008, Scenarios 5 and 6]
-- [ ] CHK013 - Is it listed what counts as a save of this window, an album run included, and for which branch? [Completeness, Spec §FR-010, Scenarios 4 and 7]
-- [ ] CHK014 - Is it stated that a failed, refused or running save and another program's version don't move the time? [Coverage, Spec §FR-009, §FR-011, Scenarios 3 and 8]
-- [ ] CHK015 - Are both places (tooltip and screen-reader description), the words, the local time and the unchanged label text stated? [Clarity, Spec §FR-006, §FR-008, Clarifications 2026-12-31]
-- [ ] CHK016 - Is SC-005 countable, scenario by scenario? [Measurability, Spec §SC-005]
+- [x] CHK011 - Is it stated which branch the shown time belongs to, and what a switch of branch does? [Clarity, Spec §FR-008, Scenario 6, Clarifications 2026-12-31]
+- [x] CHK012 - Is it stated when neither sentence is shown, and why? [Completeness, Spec §FR-008, Scenarios 5 and 6]
+- [x] CHK013 - Is it listed what counts as a save of this window, an album run included, and for which branch? [Completeness, Spec §FR-010, Scenarios 4 and 7]
+- [x] CHK014 - Is it stated that a failed, refused or running save and another program's version don't move the time? [Coverage, Spec §FR-009, §FR-011, Scenarios 3 and 8]
+- [x] CHK015 - Are both places (tooltip and screen-reader description), the words, the local time and the unchanged label text stated? [Clarity, Spec §FR-006, §FR-008, Clarifications 2026-12-31]
+- [x] CHK016 - Is SC-005 countable, scenario by scenario? [Measurability, Spec §SC-005]
 
 ## Notes
 

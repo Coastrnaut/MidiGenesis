@@ -32,8 +32,8 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Run feature and regression regexes through the test token (quickstart.md) and `^governance\.(interface_index|r6_test_honesty)$`; a defect that the test finds gets its own id (test only)
-- [ ] T010 [P] Record the studio window split (piano-roll input to one `completed()` per gesture, src/gui) in the hand-back
+- [x] T009 Run feature and regression regexes through the test token (quickstart.md) and `^governance\.(interface_index|r6_test_honesty)$`; a defect that the test finds gets its own id (test only)
+- [x] T010 [P] Record the studio window split (piano-roll input to one `completed()` per gesture, src/gui) in the hand-back
 
 ## Dependencies
 

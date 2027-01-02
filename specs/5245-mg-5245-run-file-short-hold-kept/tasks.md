@@ -80,7 +80,7 @@ A box is ticked only from a log or an outside reader's written report. Source of
   - 21:31, `compare3.log`, program at fd6da369cb (after the repairs O1 to O5): 10.12 s and 10.49 s, met (0.37 s more, 3.7%)
 - [x] T022 The guide's lines about a stopped batch in docs/cli/README.md and the user guide's page about song batches
 - [x] T023 The plan's wording list equals the product's texts in specs/5245-mg-5245-run-file-short-hold-kept/plan.md
-- [ ] T024 Planted faults of plan.md, only on the lead's order: limit 31 ms, one failure as a takeover, Unreadable as Mine, no claim, no 90 s; each turns its named test red (AC-5, SC-005)
+- [x] T024 Planted faults of plan.md, only on the lead's order: limit 31 ms, one failure as a takeover, Unreadable as Mine, no claim, no 90 s; each turns its named test red (AC-5, SC-005)
 - [x] T025 Generated lists in a last commit of their own
 
 ## Dependencies

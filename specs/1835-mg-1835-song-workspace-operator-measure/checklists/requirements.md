@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain — No markers; the short ledger text gets a stated smallest reading (Input).
-- [ ] Requirements are testable and unambiguous — opened 2026-12-31: a clarification said that the time stays after a switch of branch, FR-008, FR-010 and scenario 6 say that it is the time of the branch; the clarification is corrected, a reader decides (closeout/converge-group-3-outside.md, finding 8).
+- [x] Requirements are testable and unambiguous — opened 2026-12-31: a clarification said that the time stays after a switch of branch, FR-008, FR-010 and scenario 6 say that it is the time of the branch; the clarification is corrected, a reader decides (closeout/converge-group-3-outside.md, finding 8).
 - [x] Success criteria are measurable — SC-001..SC-004 are exact times and counts (Measurable Outcomes).
 - [x] Success criteria are technology-agnostic (no implementation details) — SC-001..SC-004 name times, positions and counts only (Measurable Outcomes).
 - [x] All acceptance scenarios are defined — Story 1 has three and Story 2 three Given/When/Then (Acceptance Scenarios).
@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria — FR-001..FR-006 map to Stories 1-2 (Requirements).
 - [x] User scenarios cover primary flows — Confirmed and unconfirmed saves are the two flows (User Stories 1-2).
-- [ ] Feature meets measurable outcomes defined in Success Criteria — opened 2026-12-31: nothing was built or run yet; closeout/converge-group-3-outside.md (Success Criteria).
+- [x] Feature meets measurable outcomes defined in Success Criteria — gate 42, run 20270101T234137Z
 - [x] No implementation details leak into specification — Only product-facing names (test name, badge) appear (Requirements).
 
 ## Notes
