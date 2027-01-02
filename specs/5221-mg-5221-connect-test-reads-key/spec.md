@@ -63,4 +63,4 @@ A developer reads a failed test run. When the practice key was lost in the store
 
 - Since MG-4831 the practice store is in memory only, so the fault of gate 8 is unlikely to come back; the check costs nothing.
 - What caused the fault of gate 8 is not known, and this feature doesn't claim to mend it.
-- A second test of the same file (the one for a key of another ring) also stores a practice key. It is not in the acceptance.
+- A second test of the same file (the one for a key of another ring) also stores a practice key. It is not in the acceptance; it got the same check (ruling 660).
