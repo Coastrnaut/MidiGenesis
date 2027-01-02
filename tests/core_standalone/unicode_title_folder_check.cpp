@@ -43,7 +43,7 @@ struct Scratch {
     std::filesystem::path dir;
     Scratch() {
         std::error_code ec;
-        dir = std::filesystem::temp_directory_path(ec) / ("mg-1615-" + std::to_string(std::filesystem::file_time_type::clock::now().time_since_epoch().count()));
+        dir = std::filesystem::temp_directory_path(ec) / ("mg-1615-" + std::to_string(static_cast<long long>(std::filesystem::file_time_type::clock::now().time_since_epoch().count())));
         std::filesystem::create_directories(dir, ec);
     }
     ~Scratch() {

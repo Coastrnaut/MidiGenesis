@@ -58,7 +58,9 @@ public:
 
 private:
     QString path_;
+#ifdef _WIN32
     int fd_ = -1;
+#endif
 };
 
 const ImportedAsset* find(const ImportedAssetList& l, const std::string& name) {
