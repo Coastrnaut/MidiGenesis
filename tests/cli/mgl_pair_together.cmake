@@ -3,7 +3,9 @@
 #      files are as before" (MG-5271's words), the old plan keeps every byte and a new plan does not appear;
 #   2. outputs and inputs are not mixed up: exit 2, nothing written;
 #   3. editing in place works, and only the two files and a .bak of each remain (MG-5326: the plan's holds the author's
-#      comment). In 1 and 2 an older .bak of the plan stays as it is.
+#      comment). In 1 and 2 an older .bak of the plan stays as it is;
+#   4. `mgl compile`, `mgl import` and `generate` (US3): when the second file can't be written, exit 3, "no file was
+#      changed", and the first one neither appears nor replaces an earlier one.
 #   cmake -DEXE=<midigenesis> -DWORK=<scratch dir> -P mgl_pair_together.cmake
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${WORK}")
@@ -13,8 +15,9 @@ macro(fail msg)
     message("FAIL ${msg}")
     math(EXPR _failures "${_failures} + 1")
 endmacro()
+set(_area mgl)
 macro(run)
-    execute_process(COMMAND "${EXE}" mgl ${ARGN} WORKING_DIRECTORY "${DIR}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 120)
+    execute_process(COMMAND "${EXE}" ${_area} ${ARGN} WORKING_DIRECTORY "${DIR}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 120)
 endmacro()
 # Every file and folder of DIR, with the hash of each file.
 function(state var)
@@ -156,6 +159,44 @@ foreach(_command patch fill)
     file(SHA256 "${DIR}/song.mgl.bak" _bak)
     if(NOT _bak STREQUAL _old_plan)
         fail("${_command}, then a change of the project alone: the .bak is no longer the plan as it was written by hand")
+    endif()
+endforeach()
+
+# 4 the other commands that write several files. A folder has the name of the second file; the first could be written.
+set(DIR "${WORK}/several")
+file(COPY "${WORK}/start/song.mgl" DESTINATION "${DIR}")
+file(WRITE "${DIR}/tune.abc" "X:1\nT:Tune\nM:4/4\nL:1/4\nK:C\nC D E F | G A B c |]\n")
+file(WRITE "${DIR}/old.mid" "an earlier song\n")
+file(WRITE "${DIR}/old.mgproj" "an earlier project\n")
+foreach(_folder mgproj mgl json)
+    file(MAKE_DIRECTORY "${DIR}/folder.${_folder}")
+endforeach()
+foreach(_first new old)  # not there before, and there before
+    unchanged(3 "; no file was changed" compile song.mgl --seed 1 --out ${_first}.mid --project folder.mgproj)
+    unchanged(3 "; no file was changed" compile song.mgl --seed 1 --out ${_first}.mid --source-map folder.json)
+    unchanged(3 "; no file was changed" import tune.abc --project ${_first}.mgproj --out folder.mgl)  # the project is written first
+    set(_area generate)
+    unchanged(3 "; no file was changed" --prompt "slow funk" --bars 4 --seed 1 --out ${_first}.mid --project folder.mgproj)
+    set(_area mgl)
+endforeach()
+# The same runs with a free name write both files, so the folder alone was in the way.
+run(compile song.mgl --seed 1 --out free-1.mid --project free-1.mgproj)
+if(NOT rc EQUAL 0)
+    fail("compile to free names: exit ${rc}; ${err}")
+endif()
+run(import tune.abc --project free-2.mgproj --out free-2.mgl)
+if(NOT rc EQUAL 0)
+    fail("import to free names: exit ${rc}; ${err}")
+endif()
+set(_area generate)
+run(--prompt "slow funk" --bars 4 --seed 1 --out free-3.mid --project free-3.mgproj)
+set(_area mgl)
+if(NOT rc EQUAL 0)
+    fail("generate to free names: exit ${rc}; ${err}")
+endif()
+foreach(_file free-1.mid free-1.mgproj free-2.mgproj free-2.mgl free-3.mid free-3.mgproj)
+    if(NOT EXISTS "${DIR}/${_file}")
+        fail("${_file} is missing after a run that ended well")
     endif()
 endforeach()
 

@@ -7,6 +7,7 @@
 // RoleOutputBudgetProvider reserves each request's output (maxTokens) against its role's remaining grant before the inner
 // provider is called, and refuses with nothing sent otherwise; a reservation is never given back. Separate from the
 // SharedBudget and its role shares (MG-3523), which are unchanged. Part of mg_core: no Qt, no network.
+// No caller in this version (MG-4362).
 #include <cstdint>
 #include <map>
 #include <mutex>
