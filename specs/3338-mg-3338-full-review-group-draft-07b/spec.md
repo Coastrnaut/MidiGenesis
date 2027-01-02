@@ -100,8 +100,8 @@ every marked pair from the mark alone.
 - Two passages return inside one span: a flag that goes away only when all agreeing marks of the pair are taken out
   together is covered by all of them, and each says so (`with_other_marks`).
 - The order of the two songs in a mark doesn't matter.
-- A build without this feature refuses an album with marks (unknown field); once the last mark is removed it reads the
-  album again.
+- A build without this feature refuses an album with marks (unknown field). It never reads that album
+  again, even after the last mark is removed, because it reads every stored revision. No work is lost; newer builds read it.
 - A mark on a pair that is not flagged: kept and reported "unused" (never an error).
 - A mark naming a track id that the album no longer has: reported "stale" and ignored; the album stays valid.
 - Two marks for the same pair and the same passages: refused (`ws.album.reprise.duplicate`).
