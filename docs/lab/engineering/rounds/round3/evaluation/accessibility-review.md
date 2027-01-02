@@ -405,11 +405,11 @@ then state. Rows are compared with the live studio by `test_accessibility_review
 | `dockTracks` | studio2 | Pane | Tracks | NR6 |
 | `dockChords` | studio2 | Pane | Chords | NR6 |
 | `dockQuality` | studio2 | Pane | Quality | NR6 |
-| `dockVariations` | studio2 | Pane | Alternatives (Variations) | NR6 |
+| `dockVariations` | studio2 | Pane | Variations | NR6 |
 | `dockEvaluation` | studio2 | Pane | Evaluation | NR6 |
 | `dockMgl` | studio2 | Pane | MGL plan | NR6 |
 | `dockGenerators` | studio2 | Pane | Generators | NR6 |
-| `instrumentPreviewDock` | studio2 | Pane | Sound (instrument preview) | NR6 |
+| `instrumentPreviewDock` | studio2 | Pane | Instrument preview | NR6 |
 | `instrumentBrowserDock` | studio2 | Pane | Instrument browser | NR6 |
 | `trackMixerDock` | studio2 | Pane | Track mixer | NR6 |
 | `dockJobs` | studio2 | Pane | Jobs | NR6 |
@@ -423,7 +423,7 @@ then state. Rows are compared with the live studio by `test_accessibility_review
 | `dockAlbum` | studio2 | Pane | Album | NR6 |
 | `dockBoundaryCadences` | studio2 | Pane | Boundary cadences | NR6 |
 | `dockPunchJoins` | studio2 | Pane | Punch joins | NR6 |
-| `dockInspector` | studio2 | Pane | Context inspector | NR6 |
+| `dockInspector` | studio2 | Pane | Inspector | NR6 |
 | `dockFindingAudition` | studio2 | Pane | Finding audition | NR6 |
 | `dockProviders` | studio2 | Pane | AI providers | NR6 |
 | `dockRoles` | studio2 | Pane | Roles | NR6 |
