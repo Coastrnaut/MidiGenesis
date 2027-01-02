@@ -102,8 +102,8 @@ MG_TEST_MAIN(reroll_preview_check) {
 
         // Settings: every argument given, and every setting the engine declares.
         CHECK(parameter(preview.structured, "strategy")["origin"].asString() == "given" && parameter(preview.structured, "seed")["value"].asInt() == 7);
-        CHECK(parameter(preview.structured, "section")["value"].asString() == "C");
-        for (const auto& [k, v] : extra) CHECK(parameter(preview.structured, k)["value"].dump() == v.dump());
+        CHECK(parameter(preview.structured, "section")["text"].asString() == "C");
+        for (const auto& [k, v] : extra) CHECK(parameter(preview.structured, k)[v.isBool() ? "on" : v.isString() ? "text" : "value"].dump() == v.dump());
         for (const auto& p : info.value().params) CHECK(parameter(preview.structured, "settings." + p.name).isObject());
         const Json own = parameter(preview.structured, setting);
         const bool context = std::string(name) == "B";

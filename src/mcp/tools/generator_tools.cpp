@@ -544,10 +544,12 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
 
 // ---------------- generator.preview (MG-3026) ----------------
 
+// A tool's answer gives every field one type, so the value stands in `value` (a number), `text` or `on`.
 Json activeParameter(const std::string& name, Json value, const char* origin) {
     Json p = Json::object();
     p["name"] = Json(name);
-    p["value"] = std::move(value);
+    const char* field = value.isString() ? "text" : value.isBool() ? "on" : "value";
+    p[field] = std::move(value);
     p["origin"] = Json(origin);
     return p;
 }
@@ -847,8 +849,8 @@ void registerGeneratorTools(ToolRegistry& r) {
             in,
             withDroppedNotes(withEngineSwaps(parse(R"({"type":"object","required":["schema","base_revision","active_parameters","families","left_out","totals"],"properties":{
               "schema":{"type":"string","enum":["mg.reroll.preview/1"]},"base_revision":{"type":"string"},
-              "active_parameters":{"type":"array","maxItems":4096,"items":{"type":"object","required":["name","value","origin"],"properties":{
-                "name":{"type":"string"},"value":{},"origin":{"type":"string","enum":["given","recorded","default"]},"section":{"type":"string"},
+              "active_parameters":{"type":"array","maxItems":4096,"items":{"type":"object","required":["name","origin"],"properties":{
+                "name":{"type":"string"},"value":{"type":"number"},"text":{"type":"string"},"on":{"type":"boolean"},"origin":{"type":"string","enum":["given","recorded","default"]},"section":{"type":"string"},
                 "recorded_value":{"type":"number"},"note":{"type":"string"}}}},
               "families":{"type":"array","maxItems":64,"items":{"type":"object","required":["family","tracks","removed","added","modified","changed"],"properties":{
                 "family":{"type":"string"},"tracks":{"type":"array","items":{"type":"string"}},"removed":{"type":"integer","minimum":0},
