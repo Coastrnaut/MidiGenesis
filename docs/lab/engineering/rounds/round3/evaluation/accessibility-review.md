@@ -301,7 +301,7 @@ does. NR1 to NR5 and HC1 to HC3 are the scripts of MG-540; a surface that they d
 | `dialog:ExportAssistantDialog` | Guided export: File > Guided export | NR7, HC5, AX2 |
 | `dialog:ExtensionsDialog` | Extensions: Tools > Extensions | NR7, HC5, AX2 |
 | `dialog:HistorySearchDialog` | Search history: Edit > Search history | NR7, HC5, AX2 |
-| `dialog:KeyboardReferenceDialog` | Keyboard reference: Help > Keyboard reference | NR5 |
+| `dialog:KeyboardReferenceDialog` | Keyboard reference: Help > Keyboard reference | NR5, NR7 |
 | `dialog:GuidedTourDialog` | Guided tour: Help > Guided tour...; offered once on the first start screen | NR7, HC5, AX2 |
 | `dialog:KeyboardShortcutsDialog` | Keyboard shortcuts: Tools > Keyboard shortcuts | NR7, HC5, AX2 |
 | `dialog:LyricFitDialog` | Fit words to melody: Edit > Fit words to melody | NR7, HC5, AX2 |
@@ -369,6 +369,7 @@ does. NR1 to NR5 and HC1 to HC3 are the scripts of MG-540; a surface that they d
 | `dialog:ResumeChoiceDialog` | Resume this run?: Run controls > Resume | NR7, HC5, AX2 |
 | `dialog:StorageDialog` | Storage and clean-up: Tools > Storage and cleanup | NR7, HC5, AX2 |
 | `dialog:RegisterPlannerDialog` | Register planner: Tools > Register planner... | NR7, HC5, AX2 |
+| `dialog:CliKeptRepliesDialog` | Claude Code replies: Tools > Claude Code replies... | NR7, HC5, AX2 |
 | `dialog:TranscriptControlsDialog` | Transcripts: Tools > Transcripts | NR7, HC5, AX2 |
 | `dialog:QuickStartWizard` | New song wizard: File > New song | NR7, HC5, AX2 |
 | `dialog:TakeReviewDialog` | Take review: Shown by Stop after recording | NR7, HC5, AX2 |
@@ -428,7 +429,7 @@ then state. Rows are compared with the live studio by `test_accessibility_review
 | `dockRoles` | studio2 | Pane | Roles | NR6 |
 | `dockSectionEdit` | studio2 | Pane | Section inspector | NR6 |
 | `dockTrackManager` | studio2 | Pane | Track manager | NR6 |
-| `keyboardReferenceDialog` | both | Dialog | Keyboard reference | NR5 |
+| `keyboardReferenceDialog` | both | Dialog | Keyboard reference | NR5, NR7 |
 | `keyboardReferenceSearch` | both | EditableText | Search commands and keys | NR5 |
 | `keyboardReferenceTable` | both | Table | Keyboard reference | NR5 |
 
@@ -482,9 +483,9 @@ source revision; then change the script's status to `performed (see records/<fil
 | L4 | platform | Narrator wording and scan-mode behaviour vary by Windows build and voice; one owner pass on one machine is one observation. | MG-540 |
 | L5 | design | The studio does not switch to its High contrast theme when a Windows contrast theme is turned on; the person chooses View > High contrast. | MG-541 |
 | L6 | design | Ghost-layer and track cues are drawn by the studio, so Windows contrast theme colours do not reach the piano roll. | MG-410 |
-| L7 | platform | No build, test or gate runs Narrator or Axe.Windows; a Windows contrast theme is turned on only by the owner. | MG-2560 |
-| L8 | platform | The expected-announcement table holds the panels and pages; the names inside a window that is opened on demand are checked by `test_accessible_naming`, not by the table. | MG-2560 |
 | L7 | design | Optional Accessibility Insights FastPass (A8) needs an owner-installed tool; nothing downloads automatically. | MG-540 |
+| L8 | platform | No build, test or gate runs Narrator or Axe.Windows; a Windows contrast theme is turned on only by the owner. | MG-2560 |
+| L9 | platform | The expected-announcement table holds the panels and pages; the names inside a window that is opened on demand are checked by `test_accessible_naming`, not by the table. | MG-2560 |
 
 ## Forbidden claims
 
