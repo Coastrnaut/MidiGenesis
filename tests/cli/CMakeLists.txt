@@ -1929,6 +1929,16 @@ if(TARGET midigenesis_studio_core)
     endforeach()
 endif()
 
+# MG-1942: one song as MusicXML and as MIDI has one score fingerprint; no claim of editable interchange.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.fingerprint_xml_midi
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DSONG=${MG_FIXTURE_DIR}/mgl/genres/pop.mgl"
+                "-DOTHER=${MG_FIXTURE_DIR}/mgl/genres/rock.mgl" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/fingerprint_xml_midi"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/export/fingerprint_xml_midi.cmake")
+    set_tests_properties(cli.fingerprint_xml_midi PROPERTIES PASS_REGULAR_EXPRESSION "fingerprint_xml_midi: OK" TIMEOUT 600
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()
+
 # MG-2246: `studio export --format production`, the same folder as `midi-export`.
 if(TARGET midigenesis_studio_core)
     add_test(NAME cli.studio_export_production
