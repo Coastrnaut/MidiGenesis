@@ -398,6 +398,25 @@ private slots:
         QCOMPARE(asked, 2);
     }
 
+    // MG-4672 (ruling 666): a reader whose caller forgot the question, or set an empty one, starts nothing. A question belongs to
+    // its thread, so a thread of its own has none.
+    void noQuestionStartsNothing() {
+        Rig r;
+        r.open("usage_ok.txt");
+        std::vector<Result<UsageReading>> got;
+        std::thread([&] {
+            got.push_back(r.route->readUsage());
+            got.push_back(r.route->readUsageFull(r.t));
+            const UsageConsent empty{UsageConsent::Ask()};
+            got.push_back(r.route->readUsage());
+        }).join();
+        QCOMPARE(r.starts().size(), 0);
+        for (const auto& g : got) {
+            QVERIFY(!g.ok());
+            QCOMPARE(QString::fromStdString(g.error().code), QString("consent.required"));
+        }
+    }
+
     // MG-4108 US1/SC-001: lanes arrive all the time and every read fails: 8 starts, then none for 30 minutes, then one;
     // its failure begins the next 30 minutes at once; a good read sets the count to zero.
     void folderLimitEightThenThirtyMinutes() {
