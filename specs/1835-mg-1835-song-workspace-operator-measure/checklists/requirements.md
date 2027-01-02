@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain — No markers; the short ledger text gets a stated smallest reading (Input).
-- [ ] Requirements are testable and unambiguous — opened 2026-12-31: a clarification said that the time stays after a switch of branch, FR-008, FR-010 and scenario 6 say that it is the time of the branch; the clarification is corrected, a reader decides (closeout/converge-group-3-outside.md, finding 8).
+- [x] Requirements are testable and unambiguous — opened 2026-12-31: a clarification said that the time stays after a switch of branch, FR-008, FR-010 and scenario 6 say that it is the time of the branch; the clarification is corrected, a reader decides (closeout/converge-group-3-outside.md, finding 8).
 - [x] Success criteria are measurable — SC-001..SC-004 are exact times and counts (Measurable Outcomes).
 - [x] Success criteria are technology-agnostic (no implementation details) — SC-001..SC-004 name times, positions and counts only (Measurable Outcomes).
 - [x] All acceptance scenarios are defined — Story 1 has three and Story 2 three Given/When/Then (Acceptance Scenarios).
