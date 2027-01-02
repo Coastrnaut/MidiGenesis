@@ -126679,11 +126679,11 @@
       "spec_path": "specs/1509-mg-1509-experiment-runner-mg-evidence-musician-measure",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor musician; artifact experiment runner (mg_evidence); class product; drafted by eng. Source CAP-0169; source units: CX013-0313; CX008-0194; CX012-0096. Nearest: MG-756; MG-905; MG-714; MG-721; MG-455. Start: owner-start",
       "acceptance": "AC-1: The matched passage of two candidates can be played with a switch between them. Test backlog.cap_0169.ac01_matched_passage_switch [fail: The comparison plays whole candidates only.]",
-      "state": "pending",
-      "attempts": 1,
+      "state": "pass",
+      "attempts": 2,
       "source_revision": "32a6bad528d2271693fa058399e5a5aab609b721",
       "started_utc": null,
-      "updated_utc": "2027-01-02T08:39:16+00:00",
+      "updated_utc": "2027-01-02T08:44:34+00:00",
       "checks": [
         {
           "name": "configure",
@@ -159459,11 +159459,11 @@
       "spec_path": "specs/2348-mg-2348-extends-mg-166-mgl-robustness",
       "scope": "Rule-8 addition to the passed MG-166 (a change to a passed feature gets a new id). Class rule-8. Source R8-075; source units: P-E-0058; RR12-0027. Start: owner-start",
       "acceptance": "AC-1: hint ascii sharp unicode accidental @ cli-mgl-validate-output [extension]. Test backlog.r8_075.ac01 [fail: planted: MG-166 behaviour reverted to its passed state, so this ask fails] | AC-2: refuse deeply nested input name @ cli-mgl-validate-output [extension]. Test backlog.r8_075.ac02 [fail: planted: MG-166 behaviour reverted to its passed state, so this ask fails]",
-      "state": "pending",
-      "attempts": 1,
+      "state": "pass",
+      "attempts": 2,
       "source_revision": "32a6bad528d2271693fa058399e5a5aab609b721",
       "started_utc": null,
-      "updated_utc": "2027-01-02T08:38:19+00:00",
+      "updated_utc": "2027-01-02T08:44:02+00:00",
       "checks": [
         {
           "name": "configure",
@@ -184166,11 +184166,11 @@
       "spec_path": "specs/2952-mg-2952-additions-mg-726-pcps",
       "scope": "Rule-8 additions to passed MG-726 from the full review (1 asks, sets r8_covered)",
       "acceptance": "AC-1: Fuzzer coverage assertion does not by itself certify the separate formatter/property suite. [r8_covered R-IDEA-31948]",
-      "state": "pending",
-      "attempts": 1,
+      "state": "pass",
+      "attempts": 2,
       "source_revision": "32a6bad528d2271693fa058399e5a5aab609b721",
       "started_utc": null,
-      "updated_utc": "2027-01-02T08:35:41+00:00",
+      "updated_utc": "2027-01-02T08:41:55+00:00",
       "checks": [
         {
           "name": "configure",
@@ -184257,11 +184257,11 @@
       "spec_path": "specs/2954-mg-2954-additions-mg-856-pcps",
       "scope": "Rule-8 additions to passed MG-856 from the full review (3 asks, sets r8_covered)",
       "acceptance": "AC-1: No-Python install/SBOM contract is relevant; pass cannot establish every listed release utility. [r8_covered R-IDEA-31972] | AC-2: Install and SBOM probe exercise a subset of the requested release chain. [r8_covered R-IDEA-32065] | AC-3: Install and SBOM probe do not by themselves exercise all requested release tools. [r8_covered R-IDEA-6009]",
-      "state": "pending",
-      "attempts": 1,
+      "state": "pass",
+      "attempts": 2,
       "source_revision": "32a6bad528d2271693fa058399e5a5aab609b721",
       "started_utc": null,
-      "updated_utc": "2027-01-02T08:36:12+00:00",
+      "updated_utc": "2027-01-02T08:42:25+00:00",
       "checks": [
         {
           "name": "configure",
@@ -184434,11 +184434,11 @@
       "spec_path": "specs/2959-mg-2959-additions-mg-848-pcps",
       "scope": "Rule-8 additions to passed MG-848 from the full review (1 asks, sets r8_covered)",
       "acceptance": "AC-1: Core include guard self-test exists; complete configure-time transitive-link proof requires separate fixture. [r8_covered R-IDEA-6153]",
-      "state": "pending",
-      "attempts": 1,
+      "state": "pass",
+      "attempts": 2,
       "source_revision": "32a6bad528d2271693fa058399e5a5aab609b721",
       "started_utc": null,
-      "updated_utc": "2027-01-02T08:36:22+00:00",
+      "updated_utc": "2027-01-02T08:42:42+00:00",
       "checks": [
         {
           "name": "configure",
@@ -186500,11 +186500,11 @@
       "spec_path": "specs/3001-mg-3001-cap-cli-mcp-cli-mgl-validate-output-eng",
       "scope": "Wrong-target asks grouped by capability cli-mcp|cli-mgl-validate-output (1 asks)",
       "acceptance": "AC-1: duplicate definition gives one root error with cascades grouped; oracle: pass when \"duplicate definition gives one root error with cascades grouped\" holds; planted run where it does not (test must reject) [pending_amend CX015-0206]",
-      "state": "pending",
-      "attempts": 1,
+      "state": "pass",
+      "attempts": 2,
       "source_revision": "32a6bad528d2271693fa058399e5a5aab609b721",
       "started_utc": null,
-      "updated_utc": "2027-01-02T08:38:30+00:00",
+      "updated_utc": "2027-01-02T08:44:17+00:00",
       "checks": [
         {
           "name": "configure",
@@ -192172,11 +192172,11 @@
       "spec_path": "specs/3126-mg-3126-c-r-idea-8033",
       "scope": "can_allocate after the full review; source e5-c-destinations.tsv:31; entry per target; start not stated in the source; per the target spec preconditions",
       "acceptance": "git grep 'measured a benefit' in src returns no hit; oracle: pass when \"git grep 'measured a benefit' in src returns no hit\" holds; planted run where it does not (test must reject)",
-      "state": "pending",
-      "attempts": 1,
+      "state": "pass",
+      "attempts": 2,
       "source_revision": "32a6bad528d2271693fa058399e5a5aab609b721",
       "started_utc": null,
-      "updated_utc": "2027-01-02T08:36:32+00:00",
+      "updated_utc": "2027-01-02T08:42:59+00:00",
       "checks": [
         {
           "name": "configure",
@@ -198866,11 +198866,11 @@
       "spec_path": "specs/3338-mg-3338-full-review-group-draft-07b",
       "scope": "Full-review group DRAFT-07b: asks the full review kept that no batch row carried",
       "acceptance": "AC-1: marked pair not reflagged; claimed reprise still checked against notes [pg codex-wave-010:200] | AC-2: marked pair not reflagged; claimed reprise still checked against notes [pg CX016-0037] | AC-3: marked pair not reflagged; claimed reprise still checked against notes [pg CX016-0097] | AC-4: a decision that a reuse between two album tracks is intended is stored with the pair and respected by the album's duplicate check (from MG-2704 AC-4)",
-      "state": "pending",
-      "attempts": 1,
+      "state": "pass",
+      "attempts": 2,
       "source_revision": "32a6bad528d2271693fa058399e5a5aab609b721",
       "started_utc": null,
-      "updated_utc": "2027-01-02T08:40:40+00:00",
+      "updated_utc": "2027-01-02T08:44:50+00:00",
       "checks": [
         {
           "name": "configure",
@@ -198907,7 +198907,7 @@
         ".autonomy/evidence/MG-1807/20270102T080124Z/manifest.json"
       ],
       "blocker": null,
-      "divergence": null,
+      "divergence": "T006: \"remove track C\" is shown with a mark of a missing track instead; with_other_marks and ws.album.size with marks have no test, only read (reads-g44-b.md).",
       "notes": [
         "full review traces: pg codex-wave-010:200; pg CX016-0037; pg CX016-0097",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G098 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
@@ -243945,11 +243945,11 @@
       "spec_path": "specs/4267-mg-4267-four-checks-registered-again",
       "scope": "The checks of MG-1391, MG-2738, MG-3446 and MG-3447 exist but are no longer registered since cf1b87619f, so these four can't be recorded",
       "acceptance": "AC-1: each of the four checks is registered and runs in the product tests | AC-2: each has a planted fault that it reports | AC-3: a check whose subject no longer exists is named with the reason instead of being registered",
-      "state": "pending",
-      "attempts": 1,
+      "state": "pass",
+      "attempts": 2,
       "source_revision": "32a6bad528d2271693fa058399e5a5aab609b721",
       "started_utc": null,
-      "updated_utc": "2027-01-02T08:36:44+00:00",
+      "updated_utc": "2027-01-02T08:43:16+00:00",
       "checks": [
         {
           "name": "configure",
@@ -265115,11 +265115,11 @@
       "spec_path": "specs/4907-mg-4907-mg2871-diagnosis-reachable",
       "scope": "MG-2871's diagnosis of cut-off replies can't be run by a person; run records feed it, with its six splits. Until then MG-2871 is not recorded",
       "acceptance": "AC-1: a person runs the diagnosis of MG-2871 on the records of a run with a command and sees, for each reply, its status, cause and the notes that can be recovered, and the batch counts; a request whose arrival is uncertain counts as one without a known end, is named with its run, its song or role and its code, and is never shown as an error reply (backlog.mg4907.ac01, cli.mg4907_replies) | AC-2: the aisong and real_validation runs write the same diagnosis into their run records and result.json (backlog.mg4907.ac02) [planted: a reply cut at the output limit reported as delivered]",
-      "state": "pending",
-      "attempts": 1,
+      "state": "pass",
+      "attempts": 2,
       "source_revision": "32a6bad528d2271693fa058399e5a5aab609b721",
       "started_utc": null,
-      "updated_utc": "2027-01-02T08:37:40+00:00",
+      "updated_utc": "2027-01-02T08:43:46+00:00",
       "checks": [
         {
           "name": "configure",
@@ -268628,11 +268628,11 @@
       "spec_path": "specs/5024-mg-5024-replay-sound-rules-mark3",
       "scope": "The history replay reads sound-rules mark 3 as 2 (from research group XPP)",
       "acceptance": "AC-1: a planted history with mark 3 replays with mark 3",
-      "state": "pending",
-      "attempts": 1,
+      "state": "pass",
+      "attempts": 2,
       "source_revision": "32a6bad528d2271693fa058399e5a5aab609b721",
       "started_utc": null,
-      "updated_utc": "2027-01-02T08:36:59+00:00",
+      "updated_utc": "2027-01-02T08:43:31+00:00",
       "checks": [
         {
           "name": "configure",
@@ -281478,7 +281478,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2027-01-02T08:40:40+00:00",
+  "updated_utc": "2027-01-02T08:45:02+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
