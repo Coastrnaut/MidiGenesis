@@ -101,14 +101,12 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     creativity_->setToolTip(tr("30 or less: later sections of the same kind restate earlier material. 70 or more: the lead may leave the chord tones."));
     creativity_->setAccessibleDescription(creativity_->toolTip());  // MG-2791
     // MG-2989
-    const auto dialRow = [this](QSlider* slider, const char* name, int step, QLabel*& text, const char* textName) {
-        slider->setObjectName(QLatin1String(name));
+    const auto dialRow = [this](QSlider* slider, int step, QLabel*& text) {
         slider->setSingleStep(step);
         slider->setPageStep(step);
         slider->setTickInterval(step);
         slider->setTickPosition(QSlider::TicksBelow);
         text = new QLabel(this);
-        text->setObjectName(QLatin1String(textName));
         text->setTextFormat(Qt::PlainText);
         text->setWordWrap(true);
         auto* row = new QVBoxLayout;
@@ -117,8 +115,13 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
         connect(slider, &QSlider::valueChanged, this, &CompositionWizard::snapDials);
         return row;
     };
-    auto* complexityRow = dialRow(complexity_, "wizardComplexity", ai::WizardDialSteps::complexityStep, complexityText_, "wizardComplexityRange");
-    auto* creativityRow = dialRow(creativity_, "wizardCreativity", 20, creativityText_, "wizardCreativityStop");
+    auto* complexityRow = dialRow(complexity_, ai::WizardDialSteps::complexityStep, complexityText_);
+    auto* creativityRow = dialRow(creativity_, 20, creativityText_);
+    // Literal names, so the GUI inventory (mg_repo_check ux-gui-inventory) sees them.
+    complexity_->setObjectName(QStringLiteral("wizardComplexity"));
+    complexityText_->setObjectName(QStringLiteral("wizardComplexityRange"));
+    creativity_->setObjectName(QStringLiteral("wizardCreativity"));
+    creativityText_->setObjectName(QStringLiteral("wizardCreativityStop"));
     instruments_ = new QListWidget(this);
     instruments_->setAccessibleName(tr("Instruments"));
     for (int r = 0; r <= static_cast<int>(TrackRole::Brass); ++r) {

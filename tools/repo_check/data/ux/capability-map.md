@@ -204,6 +204,10 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionTextSize225` | control | View > Text size > 225 % | Global | Both | View menu > Text size > 225 % | 2 | MG-535 fixed studio text size |
 | `wizardDrumsFollowParts` | control | Composition wizard > Drums follow the other parts | Compose | Both | File > New song (wizard) > Drums follow the other parts | 1 | MG-3830: kicks land with the bass and closing fills fit the other parts; off by default |
 | `wizardPrompt` | control | Composition wizard > Prompt | Compose | Both | File > New song (wizard) > Prompt | 1 | MG-535: wraps, at least 3 lines at every text size |
+| `wizardComplexity` | control | Composition wizard > Complexity | Compose | Both | File > New song (wizard) > Complexity | 1 | MG-2989: moves in steps that change the song |
+| `wizardComplexityRange` | control | Composition wizard > Complexity | Compose | Both | File > New song (wizard) > Complexity | 1 | MG-2989: says what the chosen step changes |
+| `wizardCreativity` | control | Composition wizard > Creativity | Compose | Both | File > New song (wizard) > Creativity | 1 | MG-2989: three stops: Restate, As planned, Free lead |
+| `wizardCreativityStop` | control | Composition wizard > Creativity | Compose | Both | File > New song (wizard) > Creativity | 1 | MG-2989: names the chosen stop |
 | `actionNextPanel` | action | View > Next panel (F6) | Global | Both | F6 from any workspace; View menu > Next panel | 1 | MG-528 region focus cycling |
 | `actionPreviousPanel` | action | View > Previous panel (Shift+F6) | Global | Both | Shift+F6 from any workspace; View menu > Previous panel | 1 | MG-528 region focus cycling |
 | `actionKeyboardShortcuts` | action | Tools > Keyboard shortcuts | Global | Both | Tools menu > Keyboard shortcuts (Alt+T, K); Settings > Keyboard | 2 | MG-527 editable bindings; per-user preference, never song data |
@@ -554,6 +558,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `panelHelpText` | control | Every panel > help strip | Global | Both | Top of every panel (dock, Studio page area or Panels tab anchor) | 1 | MG-599 panel help: the panel's catalogue help line |
 | `panelHelpTabText` | control | Every panel > help strip | Global | Both | Top of every panel (dock, Studio page area or Panels tab anchor) | 1 | MG-599 panel help: help line of the current tab inside a tabbed panel |
 | `panelHelpButton` | control | Every panel > help strip | Global | Both | Top of every panel (dock, Studio page area or Panels tab anchor) | 1 | MG-599 panel help: opens the panel reference for this panel (MG-605) |
+| `panelHelpView` | control | Every panel > help strip | Global | Both | Top of every panel (dock, Studio page area or Panels tab anchor), with the help button | 1 | MG-2585 panel help: small view with the panel's name, help, home, Panels group and keys; Escape closes it |
+| `panelHelpLine` | control | Every panel > help strip | Global | Both | Top of every panel (dock, Studio page area or Panels tab anchor), with the help button | 1 | MG-2585 panel help: one line of that view |
 | `panelHelpEmpty` | control | Every panel > help strip | Global | Both | Top of every panel (dock, Studio page area or Panels tab anchor) | 1 | MG-599 panel help: guided empty state shown when the panel has nothing to show |
 | `panelHelpEmptyReason` | control | Every panel > help strip | Global | Both | Top of every panel (dock, Studio page area or Panels tab anchor) | 1 | MG-599 panel help: why the panel is empty (no song, no notes, no stored songs) |
 | `panelHelpPrimary` | control | Every panel > help strip | Global | Both | Top of every panel (dock, Studio page area or Panels tab anchor) | 1 | MG-599 panel help: the one next action of the empty state (New song..., Open..., Compose...) |
