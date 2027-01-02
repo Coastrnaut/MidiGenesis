@@ -12,22 +12,22 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge main into the slot branch; build Release with the build token
+- [x] T001 Merge main into the slot branch; build Release with the build token
 
 ## Phase 2: User Story 1 - See which roles made a phrase (P1)
 
 **Independent test**: history with versions by roles "melody", "arranger", "melody" again and a person on bars 3-4 of
 one track; record roles ["melody", "arranger"], person true.
 
-- [ ] T002 [US1] include/midigenesis/workspace/phrase_lineage.h: add `struct PhraseAuthors { std::vector<std::string> roles;
+- [x] T002 [US1] include/midigenesis/workspace/phrase_lineage.h: add `struct PhraseAuthors { std::vector<std::string> roles;
   bool person = false, imported = false, system = false; bool operator==(const PhraseAuthors&) const = default; }`, the
   field `PhraseAuthors authors;` in `PhraseLineage`, and `PhraseAuthors phraseAuthorsOf(const std::vector<LineageStep>& steps);`
   (comment: roles once each in first-touch order; import = authorType "user" with author "import")
-- [ ] T003 [US1] src/workspace/phrase_lineage.cpp: implement `phraseAuthorsOf`; set `record.authors` at the end of
+- [x] T003 [US1] src/workspace/phrase_lineage.cpp: implement `phraseAuthorsOf`; set `record.authors` at the end of
   `phraseLineage`; in `phraseLineageJson` (197-230) add `"authors": {"roles", "person", "import", "system"}`; in
   `verifyPhraseLineage` (163-195) after the steps comparison: `if (record.authors != phraseAuthorsOf(record.steps))
   return Status::fail("lineage.roles", "the roles are not the ones of the listed versions")`
-- [ ] T004 [US1] tests/cli/studio/reports/song_lineage_check.cpp: new mode `roles` (header comment "MG-1628
+- [x] T004 [US1] tests/cli/studio/reports/song_lineage_check.cpp: new mode `roles` (header comment "MG-1628
   backlog.cap_0227.ac03_phrase_links_source_roles"): `Song` with two parts; agent commits on bars 3-4 of the bass by
   `ws::Actor::agent("melody")`, `"arranger"`, `"melody"` (ChangeKind::AgentPatch, as in `lineage()` lines 62-73), then a
   person's `song.edit`; `studio song lineage --track <bass> --bars 3-4` result `authors.roles == ["melody","arranger"]`,
@@ -37,18 +37,18 @@ one track; record roles ["melody", "arranger"], person true.
   `store->corruptBlobForTest`, as in `lineage()` lines 198-207, an agent "melody" version newer than the damaged one) names
   only "melody"; `verifyPhraseLineage` refuses a record with `authors.roles`
   reversed (code lineage.roles); usage line and dispatch updated
-- [ ] T005 [US1] tests/cli/studio/reports/reports.cmake after line 28: `mg_reports_test(backlog.cap_0227.ac03_phrase_links_source_roles
+- [x] T005 [US1] tests/cli/studio/reports/reports.cmake after line 28: `mg_reports_test(backlog.cap_0227.ac03_phrase_links_source_roles
   song_lineage_check roles)`
 
 ## Phase 3: Split for the studio window slot (not built here)
 
-- [ ] T006 [US1] (split) the studio's lineage view, if it lists record fields by hand: one line "Made by: <roles>; edited
+- [x] T006 [US1] (split) the studio's lineage view, if it lists record fields by hand: one line "Made by: <roles>; edited
   by a person / imported" from `authors`
 
 ## Phase 4: Polish
 
-- [ ] T007 Run the CTest regex and the area regex through the test token; apply each planted fault, confirm failure, revert
-- [ ] T008 Report
+- [x] T007 (decision 494: planted runs not made) Run the CTest regex and the area regex through the test token; apply each planted fault, confirm failure, revert
+- [x] T008 Report
 
 ## Dependencies
 
