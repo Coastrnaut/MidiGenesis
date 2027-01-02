@@ -23,7 +23,7 @@ Code: `bundleVerifyCommand` in `tools/evidence/bundle_commands.cpp`, `releaseCom
 | Requirement | Test | Where |
 |---|---|---|
 | FR-001 | `governance.r6_bundle_verify` | `tests/r6/pipeline/bundle/bundle_verify.cpp`: every planted mismatch is expected with exit code 5 and its named entry |
-| FR-001, FR-003 | `evidence.r7_bundle`, `research.r7_evidence_slim` | `tests/evidence/bundle/oracle.py` and `tests/r6/evidence_slim/cases.txt` (`verify-byte`): text equal to the frozen Python program; exit 0 there, 5 here, named as a declared difference |
+| FR-001, FR-003 | `evidence.r7_bundle`, `research.r7_evidence_slim` | `tests/evidence/bundle/oracle.py`: text equal to the frozen Python program; exit 0 there, 5 here, named as a declared difference. The bundles of `research.r7_evidence_slim` are intact in themselves (`verify-byte` too), so it expects 0 on both sides, unchanged |
 | FR-002, FR-003 | `evidence.r7_release` | `tests/r6/r7/repro_harness.cpp`: each planted defect gives the same text as the frozen program, exit 0 there and 5 here |
 | FR-002 | `evidence.run_all_skips` family | `tests/evidence/run_all_skips/run_all_skips.cpp`: a release made from a development run has defects, exit code 5 |
 | FR-004 | all of the above | the intact bundle and the intact release are expected with 0 |
@@ -34,5 +34,4 @@ Not covered: `bundle compare` and the lineage check still end with 0 on a differ
 ## Project Structure
 
 `specs/5170-mg-5170-bundle-verify-mismatch-exit/`: spec.md, plan.md, quickstart.md, tasks.md, checklists/.
-Changed: the two sources, the test files above, `tests/r6/evidence_slim/evidence_slim.cmake` (a row may name
-the old and the new exit code), `docs/lab/engineering/rounds/round7/equivalence/evidence-slim.md`.
+Changed: the two sources, the test files above (not those of `research.r7_evidence_slim`), `docs/lab/engineering/rounds/round7/equivalence/evidence-slim.md`.

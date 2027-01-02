@@ -6,7 +6,7 @@ gate that holds this commit.
 ## User Story 1
 
 - [ ] T001 [US1] The bundle check ends with 5 on a mismatch: `tools/evidence/bundle_commands.cpp`; `tests/r6/pipeline/bundle/bundle_verify.cpp`. Test `governance.r6_bundle_verify`.
-- [ ] T002 [US1] The comparisons with the frozen program name this one difference: `tests/evidence/bundle/oracle.py`, `tests/r6/evidence_slim/cases.txt`, `tests/r6/evidence_slim/evidence_slim.cmake`. Tests `evidence.r7_bundle`, `research.r7_evidence_slim`.
+- [ ] T002 [US1] The comparisons with the frozen program name this one difference: `tests/evidence/bundle/oracle.py`; the intact bundles of the other comparison stay at 0. Tests `evidence.r7_bundle`, `research.r7_evidence_slim`.
 
 ## User Story 2
 
