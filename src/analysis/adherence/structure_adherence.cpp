@@ -9,6 +9,7 @@
 #include <cstdio>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/brief_adherence.h"
 #include "midigenesis/analysis/key_estimate.h"
 #include "midigenesis/analysis/py_sum.h"
 #include "midigenesis/theory/theory.h"
