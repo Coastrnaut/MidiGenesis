@@ -41,24 +41,24 @@ One feature, about 2.5 h, no split. GUI coverage view: a separate studio window 
 
 ## Phase 5: 59eda7c72e and research's sentences of 2026-12-26 (built 2026-12-31 on feat/night-group-4)
 
-- [ ] T010 Time of the report on 100 songs, under 5% of the batch (backlog.mg_2998.sc03_time; from 59eda7c72e, SC-003).
-- [ ] T011 The report with `--part drums --window-bars` (cli.metrics_batch B11; from 59eda7c72e).
-- [ ] T012 Neither file left when one can't be written, one file for both refused (cli.metrics_batch B11 and studio_metrics_batch.cpp; from
+- [x] T010 Time of the report on 100 songs, under 5% of the batch (backlog.mg_2998.sc03_time; from 59eda7c72e, SC-003).
+- [x] T011 The report with `--part drums --window-bars` (cli.metrics_batch B11; from 59eda7c72e).
+- [x] T012 Neither file left when one can't be written, one file for both refused (cli.metrics_batch B11 and studio_metrics_batch.cpp; from
   59eda7c72e).
-- [ ] T013 [US1] Six songs with 0, 0, 1, 1, 2 and 3 eighth pairs and three songs with another reason: the six win, count 6, text of the 0
+- [x] T013 [US1] Six songs with 0, 0, 1, 1, 2 and 3 eighth pairs and three songs with another reason: the six win, count 6, text of the 0
   (coverage-units in tests/cli/studio/metrics_batch/metrics_batch_check.cpp). Wrong program it catches: a tally by raw text (2, and the
   other reason would win).
-- [ ] T014 [US1] cli.metrics_batch B12: the report's table_sha256 is the table's, in song and window mode; the report of a second list beside
+- [x] T014 [US1] cli.metrics_batch B12: the report's table_sha256 is the table's, in song and window mode; the report of a second list beside
   the first table is refused by the same check. Wrong programs it catches: no line; the hash of something other than the file.
-- [ ] T015 [US1] The tally and the header line in src/analysis/metrics_batch.cpp, the caller in src/cli/studio/studio_metrics_batch.cpp.
-- [ ] T016 Run the feature and regression regexes in a build (feature regex now `^backlog\.mg_2998\.`). Way in: `studio metrics batch --coverage`.
+- [x] T015 [US1] The tally and the header line in src/analysis/metrics_batch.cpp, the caller in src/cli/studio/studio_metrics_batch.cpp.
+- [x] T016 Run the feature and regression regexes in a build (feature regex now `^backlog\.mg_2998\.`). Way in: `studio metrics batch --coverage`.
   No golden changes; generated lists to renew: none (the catalogue text of `--coverage` stays).
 
-- [ ] T017 The report is taken back when the table's save fails, also after both places were found free (backlog.mg_2998.fr004_take_back,
+- [x] T017 The report is taken back when the table's save fails, also after both places were found free (backlog.mg_2998.fr004_take_back,
   tests/cli/studio/metrics_batch/coverage_take_back_check.cpp). B11 of T012 is refused before anything is written, so it doesn't reach that
   line. Wrong programs it catches: no take-back; the table written first; a take-back that removes a report which replaced an older one. Written, not built.
 
-- [ ] T018 One file under two names is refused with isSameFile in src/cli/studio/studio_metrics_batch.cpp, asked before the check for inputs
+- [x] T018 One file under two names is refused with isSameFile in src/cli/studio/studio_metrics_batch.cpp, asked before the check for inputs
   (backlog.mg_2998.fr004_one_file). Wrong programs it catches: the names compared as text (cov.tsv and COV.tsv on Windows: with --overwrite
   the table replaced the report); every pair that differs in case refused, also on a disk that tells them apart; the check asked
   after "already exists". Letter case counts for ASCII letters only, as everywhere in isSameFile. Written, not built.
