@@ -59,8 +59,11 @@
 
 - [ ] T015 Planted fault: lost answers without what was stored, as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4285-stored-not-named-r2.patch; T010, T011 and T017 must fail with it
 - [ ] T020 Planted faults: kept candidates not counted (planted-4285-kept-patch-not-counted.patch) and the verdict "refused" without what was stored (planted-4285-refused-verdict-not-named.patch), in the same folder; T017 must fail with each
+  Note 2027-01-01: the second patch no longer fitted, since MG-4114 changed the lines beside it. The same fault, made anew: C:/GIT/MidiGenesis-tmp/closeout/plants-small/4285-refused-verdict-not-named.patch (not run)
 - [ ] T008 Planted fault: the late refusal for every tool again, as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4285-late-answer-dropped.patch; T002 and T005 must fail with it
 - [ ] T016 Compare both recorded tool lists before and after (quickstart.md of MG-4283, step 2): only its nine descriptions differ, tests/fixtures/mcp/interop/tools.catalog.txt and tests/cli/studio/toolsafety/census.golden.json
+  Note 2027-01-01: no log of this comparison exists, and it can't be made from the recorded lists any more. They were renewed for several features at once (327f0a5ff7 and 3efd6dfc8a, 2026-12-23) and
+  later for others, so the nine lines can't be told apart there. What stands for it: FR-005 is checked at every gate by `mcp.stdio_modern` and `mcp.stdio_legacy`, which compare each tool with its recorded line
 - [ ] T009 Run the tests of quickstart.md, specs/4285-mg-4285-late-answer-names-stored/quickstart.md
 
 ## Dependencies & Execution Order
