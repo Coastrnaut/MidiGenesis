@@ -11,10 +11,10 @@ independent reader confirms them in a written report.
 
 **Independent test**: the two tests of [quickstart.md](quickstart.md).
 
-- [ ] T001 [US1] Code: without a song and without an earlier "don't show again" the start screen opens (FR-001), `shouldShowStartScreen` in `src/shell/start_screen.cpp`
-- [ ] T002 [US1] Code: the focus goes to Compose with AI (FR-002), `src/gui/start_screen.cpp`; the state before any choice reads "Not connected" (FR-003), `connectionStateText` in `src/shell/start_screen.cpp`
-- [ ] T003 [US1] Test: `shownOnLaunchWithAiFocused` checks screen, focus, state and that no contact is allowed (FR-001 to FR-003, SC-002), in `tests/gui/test_start_screen.cpp`; `test_start_screen` Passed in gate 42
-- [ ] T004 [US1] Test: `plainStartShowsTheStartScreen` sees the start screen after the program's own start routine, and none with a song (FR-001, SC-001), in `tests/gui/test_studio_own_profile.cpp`; `test_studio_own_profile` Passed in gate 42
+- [x] T001 [US1] Code: without a song and without an earlier "don't show again" the start screen opens (FR-001), `shouldShowStartScreen` in `src/shell/start_screen.cpp`
+- [x] T002 [US1] Code: the focus goes to Compose with AI (FR-002), `src/gui/start_screen.cpp`; the state before any choice reads "Not connected" (FR-003), `connectionStateText` in `src/shell/start_screen.cpp`
+- [x] T003 [US1] Test: `shownOnLaunchWithAiFocused` checks screen, focus, state and that no contact is allowed (FR-001 to FR-003, SC-002), in `tests/gui/test_start_screen.cpp`; `test_start_screen` Passed in gate 42
+- [x] T004 [US1] Test: `plainStartShowsTheStartScreen` sees the start screen after the program's own start routine, and none with a song (FR-001, SC-001), in `tests/gui/test_studio_own_profile.cpp`; `test_studio_own_profile` Passed in gate 42
 
 ## Dependencies
 

@@ -8,11 +8,11 @@
 
 ## Completeness and clarity
 
-- [ ] CHK001 Is "first launch" defined, so that a later start can be told apart from it? [Clarity, Spec §Clarifications]
-- [ ] CHK002 Are the screen, the focus and the provider state each required on their own? [Completeness, Spec §FR-001 to FR-003]
-- [ ] CHK003 Are the starts without a start screen specified? [Coverage, Spec §Edge Cases]
+- [x] CHK001 Is "first launch" defined, so that a later start can be told apart from it? [Clarity, Spec §Clarifications]
+- [x] CHK002 Are the screen, the focus and the provider state each required on their own? [Completeness, Spec §FR-001 to FR-003]
+- [x] CHK003 Are the starts without a start screen specified? [Coverage, Spec §Edge Cases]
 
 ## Measurability and scope
 
-- [ ] CHK004 Are the exact words of the provider state given, so that they can be compared? [Measurability, Spec §FR-003, SC-002]
-- [ ] CHK005 Does the spec say openly that the work was done under MG-586 and that no packaged program is started? [Assumption, Spec §Background, Assumptions]
+- [x] CHK004 Are the exact words of the provider state given, so that they can be compared? [Measurability, Spec §FR-003, SC-002]
+- [x] CHK005 Does the spec say openly that the work was done under MG-586 and that no packaged program is started? [Assumption, Spec §Background, Assumptions]
