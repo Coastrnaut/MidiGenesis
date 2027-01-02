@@ -163,7 +163,8 @@ Json tally(const Ctx& cx, const std::vector<Row>& rows) {
         fn += static_cast<std::int64_t>(countIn(r.expected, r.flagged, false));
         if (r.hard) {
             ++hn;
-            hnTrue += !r.flagged.empty();
+            // A near miss of the cadence rule has an expected answer of its own; only an unexpected one is a false alarm.
+            hnTrue += countIn(r.flagged, r.expected, false) > 0;
         }
     }
     const Json p = tp + fp ? Json(static_cast<double>(tp) / static_cast<double>(tp + fp)) : Json();
@@ -394,7 +395,19 @@ Json stepPassages(const EntryInput& in) {
     return object({{"bad_groups", m4::strArray(s.badGroups)}, {"source", Json(base)}, {"passages", ps}});
 }
 
+// MG-4624: the analysis version that steps.json names. Version 1 (also when none is named, as in the recorded run) looks
+// for the polarity "negative", which no label has, and so counts no planted near miss; version 2 looks for the labels' own
+// word, "hard_negative". Version 1 is never changed: the recorded result must stay reproducible.
+int analysisVersion(const EntryInput& in) {
+    const Json& v = in.steps["analysis_version"];
+    if (v.isNull()) return 1;
+    if (v.isInt() && (v.asInt() == 1 || v.asInt() == 2)) return static_cast<int>(v.asInt());
+    throw EvidenceError(kExitValidation, "entry.validation.steps", "steps.json names an unknown analysis_version of E51; known: 1, 2");
+}
+
 EntryOutput analyze(const EntryInput& in) {
+    const int version = analysisVersion(in);
+    const Json nearMiss(version == 1 ? "negative" : "hard_negative");
     EntryOutput out;
     Reader rd{in, out};
     const Ctx cx{out, in.c("PASS").asDouble()};
@@ -479,7 +492,7 @@ EntryOutput analyze(const EntryInput& in) {
             const KeySet exp = keys(ps.label["expected"], r, ps.labelName), p = keys(prodJ, r, "theory check of " + ps.pid),
                          q = keys(reff, r, "reference of " + ps.pid), d = keys(det, r, "detector");
             KeySet cands = unite({&exp, &p, &q, &d});
-            const bool neg = plant["rule"] == Json(r) && plant["polarity"] == Json("negative");
+            const bool neg = plant["rule"] == Json(r) && plant["polarity"] == nearMiss;
             if (neg) {
                 Json k(mg::JsonArray{Json(r), Json("planted_negative"),
                                      plant["voices"].isArray() && !plant["voices"].asArray().empty() ? tupleOf(plant["voices"]) : Json::array(),
@@ -606,6 +619,7 @@ EntryOutput analyze(const EntryInput& in) {
     Json secondary = object({{"reference", reference}, {"kappa", kap}, {"disagreements", counts}, {"f1", f1},
                              {"hard_negative_false_alarms", hnfa}, {"cadence_subtypes", subs},
                              {"three_way_agreement", three}});
+    if (version != 1) secondary["analysis_version"] = Json(static_cast<std::int64_t>(version));
     std::vector<std::string> unscored, failing, open;
     for (const auto& r : rules) {
         const std::string v = perRule[r]["verdict"].asString();

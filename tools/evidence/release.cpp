@@ -1039,6 +1039,7 @@ Command releaseCommand() {
         }
         Outcome o = Outcome::ok(doc);
         o.text = dumps(doc, Form::Pretty);
+        if (action == "check" && doc["outcome"].asString() != "verified") o.exit = kExitValidation;  // MG-5170: defects never end with 0
         return o;
     };
     return c;

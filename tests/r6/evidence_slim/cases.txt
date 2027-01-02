@@ -1,6 +1,7 @@
 # MG-964 research.r7_evidence_slim: command forms of scripts/experiments/evidence.py, old (the pre-MG-964 evidence.py of
 # the export of tests/r6/evidence_slim/old_rev.txt, its path lines re-pointed by tests/r6/runner/oracle_evidence.py)
 # against new (the forwarding evidence.py). One line per case: <id>|<argv, ';'-separated>|<exit>|<kind>[|out]
+# <exit> may be <old>><new> where the new side ends otherwise by a declared change (MG-5170: verify names a mismatch).
 # kind: same (both sides exit <exit>), planted (a deliberately wrong expected exit: the driver must report it),
 # new-only (the new side only: a declared change). `out`: stdout is compared too (CRLF read as LF, {SIDE} folded back).
 # `json:k1,k2`: only those top-level stdout JSON keys are compared; `file:<path>`: the sha256 of the written file is
@@ -30,7 +31,7 @@ bundle|bundle;{ROOT}/tests/r6/pipeline/bundle/fixture-run;--out;{WORK}/{SIDE}.zi
 verify|verify;{WORK}/{SIDE}.zip|0|same|out
 verify-missing|verify;{WORK}/no-bundle.zip|3|same
 verify-invalid|verify;{PL}/invalid-bundle.zip|3|same
-verify-byte|verify;{PL}/byte-bundle.zip|0|same|out
+verify-byte|verify;{PL}/byte-bundle.zip|0>5|same|out
 cleanroom-usage|cleanroom|2|same
 cleanroom-identical|cleanroom;--reference;{PL}/bundle-a.zip;--candidate;{PL}/bundle-b.zip;--report-dir;{WORK}/{SIDE}-cr-same|0|same|out
 cleanroom-env-only|cleanroom;--reference;{PL}/bundle-a.zip;--candidate;{PL}/env-bundle.zip;--report-dir;{WORK}/{SIDE}-cr-env|0|same|out

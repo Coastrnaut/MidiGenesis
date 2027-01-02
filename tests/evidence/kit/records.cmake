@@ -14,7 +14,8 @@
 #   replay      a mock run replays equal with 0 real sends; a missing response and an unknown operation version are
 #               unavailable (nothing run for the latter)
 #   bundle_parts  MG-1506: a split bundle passes where it lies; each planted fault is named; no file is written
-#   sha256sums    MG-1506: a SHA256SUMS list and a song index without sizes; altered, missing and unlisted songs named
+#   sha256sums    MG-1506: a SHA256SUMS list and a song index without sizes; altered, missing and unlisted songs named;
+#               MG-1766: an index with sizes names every altered file, also when its size is unchanged
 #   sealed_names  MG-1506: entries with a sealed name are counted and never named; such an argument is refused
 #   fidelity_s8, fidelity_s9, seed_request, refusal: the planted families against their expected verdicts
 # Dev fixtures only; no network, no provider, never out/.
@@ -414,6 +415,30 @@ elseif(MODE STREQUAL "sha256sums")
     ev(empty kit verify --index "${WORK}/empty/SHA256SUMS" --root "${WORK}/empty" --json)
     string(JSON message ERROR_VARIABLE e GET "${empty_OUT}" error message)
     check_eq("${empty_RC}|${message}" "5|1 finding(s): empty_list SHA256SUMS" "sha256sums: an empty list is a finding")
+    # MG-1766: the index form with sizes (path,bytes,sha256); two of three files altered without changing their size
+    set(index "path,bytes,sha256\n")
+    foreach(name one two three)
+        file(WRITE "${WORK}/sized/${name}.txt" "song ${name}\n")
+        file(SIZE "${WORK}/sized/${name}.txt" size)
+        file(SHA256 "${WORK}/sized/${name}.txt" hash)
+        string(APPEND index "${name}.txt,${size},${hash}\n")
+        set(size_${name} "${size}")
+    endforeach()
+    file(WRITE "${WORK}/sized-index.csv" "${index}")
+    ev(sized kit verify --index "${WORK}/sized-index.csv" --root "${WORK}/sized" --json)
+    check_eq("${sized_RC}" "0" "sha256sums: the clean folder passes with an index with sizes")
+    file(WRITE "${WORK}/sized/one.txt" "song ONE\n")
+    file(WRITE "${WORK}/sized/three.txt" "song THREE\n")
+    foreach(name one three)
+        file(SIZE "${WORK}/sized/${name}.txt" size)
+        check_eq("${size}" "${size_${name}}" "sha256sums: ${name}.txt keeps its size")
+    endforeach()
+    ev(same_size kit verify --index "${WORK}/sized-index.csv" --root "${WORK}/sized" --json)
+    err_code(same_size code)
+    check_eq("${code}" "5|evidence.kit.verify" "sha256sums: files altered at equal size fail")
+    string(JSON message ERROR_VARIABLE e GET "${same_size_OUT}" error message)
+    check_eq("${message}" "2 finding(s): sha256_mismatch one.txt; sha256_mismatch three.txt"
+             "sha256sums: every altered file is named, the unchanged one is not")
 elseif(MODE STREQUAL "sealed_names")
     # The folders are planted here and only named like the sealed set; no real one is near this test.
     execute_process(COMMAND "${PLANT}" "${WORK}" RESULT_VARIABLE rc)

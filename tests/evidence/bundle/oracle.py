@@ -39,8 +39,9 @@ def files(base):
         if base.is_dir() else {}
 
 
-def step(name, py_argv, cpp_argv, outs=None, expect=None, err_prefix=False):
-    """outs: (python folder, mg_evidence folder) whose files must match after the step."""
+def step(name, py_argv, cpp_argv, outs=None, expect=None, err_prefix=False, mismatch=False):
+    """outs: (python folder, mg_evidence folder) whose files must match after the step. mismatch: the verify record names a
+    difference; the frozen evidence.py ends with 0 there, mg_evidence with 5 since MG-5170 (a declared difference)."""
     global steps
     steps += 1
     out, err = io.StringIO(), io.StringIO()
@@ -53,7 +54,8 @@ def step(name, py_argv, cpp_argv, outs=None, expect=None, err_prefix=False):
     r = subprocess.run([EXE, *map(str, cpp_argv)], capture_output=True, timeout=300)
     cout, cerr, perr = r.stdout.decode("utf-8"), r.stderr.decode("utf-8").replace("\r\n", "\n"), err.getvalue()
     same_err = cerr.split(":")[:2] == perr.split(":")[:2] if err_prefix else cerr == perr
-    if (prc, out.getvalue()) != (r.returncode, cout) or not same_err:
+    same_exit = (prc, r.returncode) == (0, 5) if mismatch else prc == r.returncode
+    if not same_exit or out.getvalue() != cout or not same_err:
         fails.append(f"{name}: exit {r.returncode} vs {prc}\n--- python\n{out.getvalue()}{perr}--- mg_evidence\n{cout}{cerr}")
     elif outs and files(outs[0]) != files(outs[1]):
         a, b = files(outs[0]), files(outs[1])
@@ -118,7 +120,7 @@ with zipfile.ZipFile(Z) as src, zipfile.ZipFile(bad / "edit.zip", "w") as dst:
         data = src.read(n)
         dst.writestr(n, data.replace(b"E-81", b"E-8X") if n == "content/E-81/manifest.json" else data)
     dst.writestr("content/extra.txt", "unlisted")
-step("verify edited entry", ["verify", bad / "edit.zip"], ["bundle", "verify", bad / "edit.zip"], expect="bundle_mismatch")
+step("verify edited entry", ["verify", bad / "edit.zip"], ["bundle", "verify", bad / "edit.zip"], expect="bundle_mismatch", mismatch=True)
 
 
 def rezip(name, drop=(), change=None):
@@ -137,7 +139,8 @@ for label, path in (("entry missing", rezip("drop.zip", drop=("content/E-82/resu
                     ("no manifest", rezip("noman.zip", drop=("bundle-manifest.json",))),
                     ("manifest schema", rezip("schema.zip", change=lambda n, d: d.replace(b"bundle_manifest.v1", b"bundle_manifest.v0")
                                               if n == "bundle-manifest.json" else d))):
-    step(f"verify {label}", ["verify", path], ["bundle", "verify", path], err_prefix=label == "no manifest")
+    step(f"verify {label}", ["verify", path], ["bundle", "verify", path], err_prefix=label == "no manifest",
+         mismatch=label in ("entry missing", "size", "sha256"))
 (bad / "junk.zip").write_bytes(b"not a zip")
 step("verify not a zip", ["verify", bad / "junk.zip"], ["bundle", "verify", bad / "junk.zip"], err_prefix=True)
 step("verify missing", ["verify", bad / "none.zip"], ["bundle", "verify", bad / "none.zip"], err_prefix=True)

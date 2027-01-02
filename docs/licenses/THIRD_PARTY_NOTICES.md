@@ -48,7 +48,7 @@ need explicit owner approval.
 `resources/analysis/statistics/genre-statistics.json` holds only summary numbers per genre, measured on 22,202 MIDI files
 of the Lakh MIDI Dataset (Raffel 2016, Creative Commons Attribution 4.0, https://colinraffel.com/projects/lmd/) and
 GigaMIDI (Lee et al. 2025, Creative Commons Attribution-NonCommercial 4.0); it holds no notes and no songs. Artist names came from the Million Song Dataset
-(Bertin-Mahieux et al. 2011, http://millionsongdataset.com/), genre labels from the tagtraum annotations (Schreiber 2015)
+(Bertin-Mahieux et al. 2011, http://millionsongdataset.com/, licence not stated by the source), genre labels from the tagtraum annotations (Schreiber 2015)
 and the Last.fm tags, both for non-commercial research only. The MIT license of MidiGenesis covers our own code and does
 not change the terms of these data sets.
 

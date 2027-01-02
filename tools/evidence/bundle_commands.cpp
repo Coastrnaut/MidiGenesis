@@ -44,7 +44,11 @@ Command bundleWriteCommand() {
 Command bundleVerifyCommand() {
     Command c = make("bundle verify", "recompute every hash and both roots of a bundle (evidence.py verify)",
                      "mg.evidence.bundle.verify/1", "BUNDLE", 1, 1);
-    c.run = [](const Args& a) { return Outcome::ok(bundleVerify(absPath(a.positional[0]))); };
+    c.run = [](const Args& a) {
+        Outcome o = Outcome::ok(bundleVerify(absPath(a.positional[0])));
+        if (o.result["outcome"].asString() != "verified") o.exit = kExitValidation;  // MG-5170: the record is printed as before
+        return o;
+    };
     return c;
 }
 

@@ -10,7 +10,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 | kind | conformance |
 | formula | melody line intervals iv (semitones) and inter-onset intervals ioi (ticks); cell j = (iv[4j..4j+3], ioi[4j..4j+3]) for full cells; M = cell 0 (opening motif); m = later cells; r = later cells with class other than other / m; raw = 4 r (1 - r) |
 | units | 0..1 |
-| scope | melody line (Lead track, else the pitched track with the highest mean pitch; top note per onset) |
+| scope | melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset) |
 | direction | closer to an even mix of motif-related and new cells (uncalibrated convention of unity and variety, not a quality score) |
 | unknown when | no later cell (fewer than 8 intervals) |
 | source | Herremans and Chew 2019 S011, Caplin 1998 S017 (MG-267); original implementation |

@@ -150,6 +150,39 @@ void conditionBlocks(mgh::Report& r, const r7e::Entry& e) {
     r.check(reg.exit == 7, "E51-R02", "test overrides are refused in registered mode: " + reg.brief());
 }
 
+// MG-4624: analysis version 2 counts the planted near misses (12 per rule in the development split); version 1, the
+// recorded comparison, counts none and is what a run folder without a version gets.
+void versionBlock(mgh::Report& r, const r7e::Entry& e) {
+    const auto named = [&](const char* folder, const char* version) {
+        const auto run = e.build("perfect", folder);
+        auto steps = mgh::parseJson(mgh::readBytes(run / "steps.json"));
+        steps.members["analysis_version"] = r7e::jnum(version);
+        mgh::writeBytes(run / "steps.json", mgh::canonical(steps));
+        return e.analyzeCase("perfect", run);
+    };
+    const std::string pr = "/result/result/primary/per_rule/", sec = "/result/result/secondary/";
+    const Envelope none = e.run("perfect", "version-none"), one = named("version-1", "1"), two = named("version-2", "2");
+    bool zero = none.exit == 0, all = two.exit == 0, clean = two.exit == 0;
+    for (const auto& rule : kRules) {
+        zero = zero && none.has(pr + rule + "/product/hard_negatives") && none.integer(pr + rule + "/product/hard_negatives") == 0;
+        all = all && two.integer(pr + rule + "/product/hard_negatives") == 12 &&
+              two.integer("/result/result/secondary/reference/" + rule + "/hard_negatives") == 12;
+        clean = clean && two.has(pr + rule + "/product/hard_negative_false_alarms") &&
+                two.integer(pr + rule + "/product/hard_negative_false_alarms") == 0 &&
+                two.num(pr + rule + "/product/precision") == 1.0 && two.num(pr + rule + "/product/recall") == 1.0;
+    }
+    r.check(zero && !none.has(sec + "analysis_version"), "E51-V01",
+            "no version named: version 1, 0 planted near misses, the result names no version: " + none.brief());
+    const auto* a = none.at("/result/result");
+    const auto* b = one.at("/result/result");
+    r.check(a && b && mgh::canonical(*a) == mgh::canonical(*b), "E51-V02", "version 1 by name gives the same result: " + one.brief());
+    r.check(all && two.integer(sec + "analysis_version") == 2, "E51-V03", "version 2 counts 12 of 12 near misses per rule: " + two.brief());
+    r.check(clean, "E51-V04", "version 2, perfect product: no false alarm on a near miss, precision and recall stay 1");
+    const Envelope unknown = named("version-3", "3");
+    r.check(unknown.exit == 5 && unknown.errorCode() == "entry.validation.steps" && contains(unknown.errorMessage(), "analysis_version"),
+            "E51-V05", "an unknown version is refused: " + unknown.brief());
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_e51, int argc, char** argv) {
@@ -164,6 +197,7 @@ MG_TEST_MAIN_ARGS(r6_e51, int argc, char** argv) {
     plantedBlock(r, e);
     e.o10(r, "perfect", "E51-O10");
     conditionBlocks(r, e);
+    versionBlock(r, e);
     std::printf("retired old sites (fake studio removed): %zu\n", sizeof kRetired / sizeof kRetired[0]);
     // ---- block 8 (T027): the registration pin. scripts/experiments/frozen.json is byte-unchanged (sha256 of its LF
     // form, so a CRLF checkout gives the same hash); a registration change fails here before any run of record.

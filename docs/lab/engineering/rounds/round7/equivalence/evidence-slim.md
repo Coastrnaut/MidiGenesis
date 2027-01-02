@@ -21,7 +21,7 @@ gate (owner rule 2026-12-08: one build per agent, no agent test run).
 | `check` | `registry check` | 0, 3 missing registry, 5 malformed or cyclic registry |
 | `registry --write` (without --write: usage) | `registry write` | 0, 2 |
 | `run-all ...` | `run-all` (+ `--runner` beside evidence.py when absent) | 0 plan, 2 usage (two builds, --resume with --dry-run, --jobs 0, unknown --only, no build) |
-| `bundle RUN [--out]`, `verify BUNDLE` | `bundle write`, `bundle verify` | 0, 2 no target, 3 missing run or unreadable zip |
+| `bundle RUN [--out]`, `verify BUNDLE` | `bundle write`, `bundle verify` | 0, 2 no target, 3 missing run or unreadable zip; `verify` 5 on a mismatch since MG-5170 (the old form: 0) |
 | `selfcheck RUN --phase P` (`--test-probe-cmd` -> `--probe-cmd`) | `selfcheck` | 2 usage, 3 missing run |
 | `wording FILE...` | `result wording` | 0, 3 unreadable, 5 violation |
 | `results write|check`; `results` alone | `results write|check`; usage | 0, 2 |
@@ -31,7 +31,7 @@ gate (owner rule 2026-12-08: one build per agent, no agent test run).
 | `tables`, `drift-check` | `tables render`, `tables drift` | 0, 3 |
 | `cleanroom` | `cleanroom` | 0 (verdict in the report), 2 |
 | `reproduce --build-dir` | `reproduce` (+ `--runner`) | 2 without --build-dir |
-| `release assemble|check` | `release` (+ `--runner`) | 2 usage, 3 empty release folder |
+| `release assemble|check` | `release` (+ `--runner`) | 2 usage, 3 empty release folder; `check` 5 when it lists defects since MG-5170 (the old form: 0) |
 | `build-freeze --check-only`, `build-check X` | `build freeze --check-only`, `build check X` | 0, 2 |
 | `cli-reference ...` | none: exit 2 naming the catalog page target (MG-916) | 2 (new-only row) |
 

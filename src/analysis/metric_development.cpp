@@ -88,7 +88,7 @@ MetricSpec devSpec(std::string id, MetricKind kind, std::string formula, std::st
     s.direction = std::move(direction);
     s.targetLow = lo;
     s.targetHigh = hi;
-    s.scope = "melody line (Lead track, else the pitched track with the highest mean pitch; top note per onset)";
+    s.scope = "melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset)";
     s.confidence = std::move(confidence);
     s.unknownWhen = std::move(unknownWhen);
     s.overlap = std::move(overlap);

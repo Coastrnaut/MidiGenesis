@@ -861,6 +861,11 @@ int rangeBoundsCase() {
     TG_CHECK(outCount(industrial, r) == 0);
     for (int program : {38, 39, 89, 81, 50, 62})
         TG_CHECK(inRange("synth", TrackRole::Pad, program, 0) && inRange("synth", TrackRole::Pad, program, 127));
+    // MG-2007: a trumpet (program 56) in the lead role has the brass bounds 54..82; the same note on a synth lead stays allowed.
+    TG_CHECK(inRange("lead", TrackRole::Lead, 56, 54) && inRange("lead", TrackRole::Lead, 56, 82));
+    TG_CHECK(!inRange("lead", TrackRole::Lead, 56, 53) && !inRange("lead", TrackRole::Lead, 56, 83));
+    TG_CHECK(outCount(planted("lead", TrackRole::Lead, 56, {90}), r) == 1);
+    TG_CHECK(inRange("lead", TrackRole::Lead, 81, 90));
     TG_CHECK(inRange("piano", TrackRole::Piano, 0, 21) && inRange("piano", TrackRole::Piano, 0, 108) && !inRange("piano", TrackRole::Piano, 0, 20));
     TG_CHECK(tg::rangeFamilyFor(4, false).low == 28 && tg::rangeFamilyFor(4, false).high == 103);  // electric piano unchanged
     // US2: the program decides. A rules lane with role winds and a bass program gets bass bounds (AC-4).

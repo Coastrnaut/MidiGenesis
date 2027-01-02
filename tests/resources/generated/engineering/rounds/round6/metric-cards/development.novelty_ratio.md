@@ -10,7 +10,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 | kind | descriptor |
 | formula | windows w_p = iv[p..p+3]; raw = windows at p = 1..n-4 whose interval sequence occurs at no earlier position / (n - 4) |
 | units | share of windows |
-| scope | melody line (Lead track, else the pitched track with the highest mean pitch; top note per onset) |
+| scope | melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset) |
 | direction | more of the melody's four-interval figures are heard for the first time |
 | unknown when | fewer than 5 intervals (no window after the first) |
 | source | Herremans and Chew 2019 S011, Caplin 1998 S017 (MG-267); original implementation |

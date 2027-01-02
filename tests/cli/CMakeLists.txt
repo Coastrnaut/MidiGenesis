@@ -1041,6 +1041,10 @@ set_tests_properties(cli.analyze_profile_unknown PROPERTIES FIXTURES_REQUIRED cl
 add_test(NAME cli.analyze_profile_default COMMAND midigenesis analyze "${MG_CLI_OUT}/house.mid")
 set_tests_properties(cli.analyze_profile_default PROPERTIES FIXTURES_REQUIRED cli_house
     PASS_REGULAR_EXPRESSION "\"source\": \"default\".*\"profileNote\": \"no preset recorded")
+# MG-2361: the engines of one method family, for every family of the full list.
+add_test(NAME backlog.r8_088.ac01 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/strategies_by_category.cmake")
+set_tests_properties(backlog.r8_088.ac01 PROPERTIES TIMEOUT 300)
 # MG-252: describe/run one strategy by id; select strategies per role when composing (one per role group + negatives).
 add_test(NAME cli.catalog_describe COMMAND midigenesis catalog arp_up)
 set_tests_properties(cli.catalog_describe PROPERTIES PASS_REGULAR_EXPRESSION "category=arpeggio.*fixture_sha256=[0-9a-f]+")
@@ -1925,6 +1929,16 @@ if(TARGET midigenesis_studio_core)
     endforeach()
 endif()
 
+# MG-1942: one song as MusicXML and as MIDI has one score fingerprint; no claim of editable interchange.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.fingerprint_xml_midi
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DSONG=${MG_FIXTURE_DIR}/mgl/genres/pop.mgl"
+                "-DOTHER=${MG_FIXTURE_DIR}/mgl/genres/rock.mgl" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/fingerprint_xml_midi"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/export/fingerprint_xml_midi.cmake")
+    set_tests_properties(cli.fingerprint_xml_midi PROPERTIES TIMEOUT 600
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()
+
 # MG-2246: `studio export --format production`, the same folder as `midi-export`.
 if(TARGET midigenesis_studio_core)
     add_test(NAME cli.studio_export_production
@@ -2593,6 +2607,20 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     mg_apply_flags(mg2215_bound_stdin)
     add_test(NAME backlog.cap_0574.ac01_bound_stdin_request_read COMMAND mg_qt_tests mg2215_bound_stdin)
     set_tests_properties(backlog.cap_0574.ac01_bound_stdin_request_read PROPERTIES TIMEOUT 120
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-3117 cli.mg3117.open_pipe: the two built programs with a request on a pipe that stays open (about 32 seconds: the documented
+# 30-second limit itself).
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    mg_test_program(mg_qt_tests mg3117_open_pipe cli/studio/core/test_mg3117_open_pipe.cpp)
+    target_link_libraries(mg3117_open_pipe PRIVATE mg_core Qt6::Test Qt6::Core)
+    target_compile_definitions(mg3117_open_pipe PRIVATE MG_R6_SONGS_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs"
+        MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>" MG_STUDIO_CORE_EXE="$<TARGET_FILE:midigenesis_studio_core>")
+    set_target_properties(mg3117_open_pipe PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg3117_open_pipe)
+    add_dependencies(mg3117_open_pipe midigenesis_ws midigenesis_studio_core)
+    add_test(NAME cli.mg3117.open_pipe COMMAND mg_qt_tests mg3117_open_pipe)
+    set_tests_properties(cli.mg3117.open_pipe PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-4128 AC-2: `midigenesis_ws info` and `restore` name the song's recorded provider (in process through mg_ws_cli).

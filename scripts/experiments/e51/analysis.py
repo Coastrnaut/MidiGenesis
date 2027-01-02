@@ -21,6 +21,7 @@ from pathlib import Path
 import validity
 
 EVIDENCE_ENTRY = "E51"
+ANALYSIS_VERSION = 2  # MG-4624: counts the planted near misses ("hard_negative"); the recorded run is version 1
 
 
 def reference():
@@ -84,7 +85,8 @@ def songs(ctx, ref, steps, k):
 def analyze(ctx):
     k = ctx.entry_constants(EVIDENCE_ENTRY)
     code, catalog = ctx.studio("release", "midigenesis_ws", ["--help"])
-    steps = {"root": str(ctx.root), "help_call": ctx.calls, "generate_call": None, "passages": [], "songs": []}
+    steps = {"root": str(ctx.root), "analysis_version": ANALYSIS_VERSION, "help_call": ctx.calls, "generate_call": None,
+             "passages": [], "songs": []}
     ids = {c["id"] for c in ((catalog or {}).get("result") or {}).get("commands", [])}
     if not {"theory check", "theory export-notes"} <= ids:
         ctx.check("theory_commands", "missing", "no studio theory check/export-notes in this build (MG-757)")

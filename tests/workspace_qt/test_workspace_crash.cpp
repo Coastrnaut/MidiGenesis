@@ -6,6 +6,8 @@
 //   intent-committed       (MG-340) the attempt is still "intent"; reopening sends nothing; it can be sent exactly once
 //   dispatch-marked        (MG-340) recovery marks it uncertain; it can never be dispatched again; nothing was sent
 //   after-send             (MG-340) one request in the log; reopening adds none; it can never be dispatched again
+//   correction-before-link (MG-4981) no corrected candidate and no link; the repeat gives one of each
+//   correction-stored      (MG-4981) the corrected candidate has its link to the original; the repeat adds nothing
 // MG-341: after a kill, the reopened workspace lists the request with its outcome and the person's choices (Retry /
 // Abandon with a possible-charge explanation, or Send / Abandon for a never-sent one); nothing is resent until the
 // person retries explicitly, and an acknowledged retry sends exactly one new request.
@@ -20,6 +22,7 @@
 #include <string>
 #include <vector>
 
+#include "correction_song_fixture.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/workspace/request_journal.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -103,7 +106,47 @@ class TestWorkspaceCrash : public QObject {
         }
     }
 
+    // MG-4981: a correction is stored in a song on disk by a second program, which is killed at `scenario`. The song is opened
+    // again twice: once to look, once to ask for the same correction again.
+    void checkCorrection(const QString& scenario, bool stored) {
+        QTemporaryDir dir;
+        const mg::Json reported = runAndKill(QString::fromStdString(path(dir)), scenario);
+        QVERIFY(reported.isObject());
+        // The kill came at the right place: the candidate was written in the open transaction, or everything was stored.
+        if (stored) QCOMPARE(reported["writes"].asInt(), std::int64_t(3));
+        else QCOMPARE(reported["newest"].asString(), std::string(mg::orch::kCandidateStoredEvent));
+        const auto task = TaskId::parse(reported["task"].asString()).value();
+        const std::string original = reported["original"].asString();
+        std::string child = stored ? reported["child"].asString() : std::string();
+        for (const bool again : {false, true}) {
+            auto store = SqliteWorkspaceStore::open(path(dir));
+            QVERIFY2(store.ok(), store.ok() ? "" : store.error().message.c_str());
+            QVERIFY(store.value()->integrityProblems().value().empty());
+            auto song = WorkspaceService::open(*store.value());
+            QVERIFY(song.ok());
+            if (again) {
+                auto r = mgtest::correctOriginal(song.value(), processIdGenerator(), original);
+                QVERIFY2(r.ok(), r.ok() ? "" : r.error().message.c_str());
+                QCOMPARE(r.value().stored.created, !stored);
+                if (stored) QCOMPARE(r.value().stored.recordHash, child);  // the one that is there
+                else child = r.value().stored.recordHash;
+            }
+            const std::size_t expected = stored || again ? 1 : 0;
+            const auto candidates = mg::orch::listCandidates(song.value(), task);
+            const auto links = mg::orch::candidateLineage(song.value(), task);
+            QVERIFY(candidates.ok() && links.ok());
+            QCOMPARE(candidates.value().size(), 1 + expected);
+            QCOMPARE(links.value().size(), expected);
+            if (expected == 0) continue;
+            QCOMPARE(links.value()[0].parent, original);
+            QCOMPARE(links.value()[0].child, child);
+            QVERIFY(std::any_of(candidates.value().begin(), candidates.value().end(), [&](const auto& c) { return c.recordHash == child; }));
+        }
+    }
+
 private slots:
+    void killBeforeTheLinkLeavesNoCorrectedCandidate() { checkCorrection(QStringLiteral("correction-before-link"), false); }
+    void killAfterTheCorrectionKeepsCandidateAndLink() { checkCorrection(QStringLiteral("correction-stored"), true); }
     void killAfterIntentNeverSendsOnRestart() { checkRestart(QStringLiteral("intent-committed"), 0, DispatchState::Intent); }
     void killAfterDispatchMarkNeverRedispatches() { checkRestart(QStringLiteral("dispatch-marked"), 0, DispatchState::Uncertain); }
     void killAfterSendNeverRedispatches() { checkRestart(QStringLiteral("after-send"), 1, DispatchState::Uncertain); }

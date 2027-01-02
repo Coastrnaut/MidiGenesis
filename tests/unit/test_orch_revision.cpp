@@ -19,6 +19,7 @@
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/ranking.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/engine_coverage.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/independent_critic.h"
 #include "midigenesis/orchestration/revision_specialist.h"
@@ -123,6 +124,7 @@ private slots:
     void rejectsPlantedVariants();
     void outsideAndDistance();
     void lockedNoteAndSectionAreReallyTried();
+    void otherSectionsKeepTheirEngine();
 };
 
 void TestOrchRevision::roleProfile() {
@@ -539,6 +541,63 @@ void TestOrchRevision::outsideAndDistance() {
     QVERIFY(!tooClose(line(9), line(10)));  // 1/10, the limit itself, although the computed value is a hair less than 0.1
     QVERIFY(tooClose(line(10), line(11)));  // 1/11
     QVERIFY(tooClose(line(19), line(20)));  // 1/20
+}
+
+// MG-2033: two sections with other engines. Bars of section A are regenerated; every bar of the song keeps the engine that the
+// first plan names for it, read from the song's own record. Planted: one engine for the whole track.
+void TestOrchRevision::otherSectionsKeepTheirEngine() {
+    const auto project = projectFrom("MGL 1\nCOMPOSITION \"Two engines\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\n"
+                                     "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6; IN B { ENGINE contour_wave } }\n"
+                                     "TRACK BASS { ENGINE bass_root_fifth; ROLE bass; IN B { ENGINE bass_walking } }\n");
+    // The engine of each of the eight bars; empty where none or more than one is named.
+    const auto byBar = [](const std::vector<mg::EngineBars>& spans) {
+        std::vector<std::string> out(8);
+        for (const auto& s : spans)
+            for (int bar = s.from; bar <= s.to && bar <= 8; ++bar) out[static_cast<std::size_t>(bar - 1)] = s.engine;
+        return out;
+    };
+    const auto keepsPlan = [&](const mgl::Project& after) {
+        for (const auto& t : after.score.tracks) {
+            const auto now = mgl::engineBars(after.plan, after.score, t);
+            if (!now || byBar(*now) != byBar(mgl::plannedEngineBars(project.plan, t.name))) return false;
+        }
+        return after.score.tracks.size() == 2;
+    };
+    const auto bass = byBar(mgl::plannedEngineBars(project.plan, "BASS"));
+    QCOMPARE(bass[0], std::string("bass_root_fifth"));
+    QCOMPARE(bass[7], std::string("bass_walking"));
+    QVERIFY(keepsPlan(project));
+
+    for (const char* name : {"LEAD", "BASS"}) {
+        mgl::TxOp op;
+        op.kind = mgl::TxOpKind::RegeneratePhrase;
+        op.track = name;
+        op.from = 2;
+        op.to = 3;
+        op.seed = 99;
+        mgl::Transaction tx;
+        tx.baseRevision = mgl::revisionOf(project);
+        tx.ops = {op};
+        mgl::Project copy = project;
+        const auto done = mgl::applyTransaction(copy, tx);
+        QVERIFY2(done.ok, describe(done.diagnostics).c_str());
+        QVERIFY(keepsPlan(copy));
+    }
+    // The same for what the revision role proposes.
+    auto st = makeState(project);
+    const auto s = st->current();
+    const auto res = orch::proposeRevisions(*s, criticOf(*s));
+    QVERIFY2(res.ok(), why(res).c_str());
+    for (const auto& cand : res.candidates) {
+        mgl::Project copy = s->project;
+        QVERIFY(mgl::applyTransaction(copy, cand.transaction).ok);
+        QVERIFY2(keepsPlan(copy), cand.id.c_str());
+    }
+
+    mgl::Project songWide = project;
+    for (const auto& t : std::vector<Track>(songWide.score.tracks))
+        if (t.name == "BASS") mgl::setEngineBars(songWide.plan, songWide.score, t, {{"bass_root_fifth", 1, 8}});
+    QVERIFY(!keepsPlan(songWide));
 }
 
 MG_QTEST_GUILESS_MAIN(test_orch_revision, TestOrchRevision)

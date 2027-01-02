@@ -1059,3 +1059,16 @@ endforeach()
 add_test(NAME cli.mgl_plan_messages_user_path COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
          "-DDIR=${MG_MGL_OUT}/plan_messages_user_path" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_plan_messages_user_path.cmake")
 set_tests_properties(cli.mgl_plan_messages_user_path PROPERTIES PASS_REGULAR_EXPRESSION "mgl_plan_messages_user_path: OK" TIMEOUT 300)
+# MG-2067, MG-2343, MG-4013, MG-4446: statements of our reference texts, each compared with what the program does and then with planted
+# wrong copies. Qt-free, offline, nothing is written.
+mg_test_program(mg_core_tests reference_statements_check "${CMAKE_CURRENT_SOURCE_DIR}/docs/reference_statements/reference_statements_check.cpp")
+target_link_libraries(reference_statements_check PRIVATE mg_core)
+mg_apply_flags(reference_statements_check)
+foreach(_statement IN ITEMS docs.metric_scope_text:metric_scope docs.mgl_reference_directives:directives
+                            mgl.decompile.engines_stated:decompile docs.genre_statistics_notice:statistics)
+    string(REPLACE ":" ";" _statement "${_statement}")
+    list(GET _statement 0 _name)
+    list(GET _statement 1 _mode)
+    add_test(NAME ${_name} COMMAND mg_core_tests reference_statements_check ${_mode} "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(${_name} PROPERTIES TIMEOUT 120)
+endforeach()

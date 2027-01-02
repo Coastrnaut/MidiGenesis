@@ -10,7 +10,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 | kind | descriptor |
 | formula | melody line intervals iv (semitones) and inter-onset intervals ioi (ticks); cell j = (iv[4j..4j+3], ioi[4j..4j+3]) for full cells; M = cell 0 (opening motif); m = later cells; class of a later cell (first match): iv = M.iv with one constant ioi ratio q to M (q = 1 repeat, q > 1 augmentation, q < 1 diminution; otherwise variation); iv = -M.iv inversion; iv = -reverse(M.iv) retrograde; iv = reverse(M.iv) retrograde_inversion; Levenshtein(iv, M.iv) <= 1 variation; else other (developmentCellClasses); raw = distinct classes other than other; normalized = raw / 7 |
 | units | classes (0..7) |
-| scope | melody line (Lead track, else the pitched track with the highest mean pitch; top note per onset) |
+| scope | melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset) |
 | direction | more kinds of motif transformation are used |
 | unknown when | no later cell (fewer than 8 intervals) |
 | source | Herremans and Chew 2019 S011, Caplin 1998 S017 (MG-267); original implementation |

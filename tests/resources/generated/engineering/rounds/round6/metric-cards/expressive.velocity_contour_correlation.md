@@ -10,7 +10,7 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 | kind | descriptor |
 | formula | Pearson(pitch, velocity) over the melody-line notes; normalized = (r + 1) / 2 |
 | units | correlation -1..1 |
-| scope | melody line (Lead track, else the pitched track with the highest mean pitch; top note per onset) |
+| scope | melody line (MG-617: all Lead-role tracks merged, else all non-bass theme tracks, else the highest-mean pitched track; top note per onset) |
 | direction | loudness rises more with the melodic line (negative: louder when lower) |
 | unknown when | fewer than 3 melody notes, constant pitch; unknown with constant velocity (no dynamics recorded) |
 | source | Friberg et al. 2006 S026, Todd 1992 S027 (MG-268); original implementation |

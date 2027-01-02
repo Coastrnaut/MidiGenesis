@@ -179,6 +179,8 @@ def compare_scenario(c, eid, name, old_mod_loader, new_path, make_sim, overrides
     new = load(new_path, f"{eid.lower()}_steps_{name}")
     if patch_new:
         patch_new(new)
+    if eid == "E51":  # MG-4624: the oracle has the recorded comparison, analysis version 1
+        new.ANALYSIS_VERSION = 1
     sim_new = make_sim(d_new, old_mod_loader())
     rec = Recorder(sim_new, dev_bin, overrides)
     res_new, err_new = run_side(lambda: new.analyze(rec))
@@ -671,6 +673,10 @@ def d_class(c, eid, dev_bin, work):
             files[f"scripts/experiments/e{eid[1:]}/analysis.py"] = text
         else:
             files[f"scripts/experiments/e{eid[1:]}/test-overrides.json"] = json.dumps(overrides)
+            if eid == "E51":  # MG-4624: as in compare_scenario, analysis version 1 against the oracle
+                steps = (REPO / "scripts/experiments/e51/analysis.py").read_text(encoding="utf-8")
+                c.expect(steps.count("ANALYSIS_VERSION = 2") == 1, "E51 D: the step list names analysis version 2")
+                files["scripts/experiments/e51/analysis.py"] = steps.replace("ANALYSIS_VERSION = 2", "ANALYSIS_VERSION = 1")
         # E47 was recorded before MG-708: the planted root carries its recorded hash (never re-judged), as test_e47 does
         with EP.EntryRoot(eid, files, recorded=eid == "E47") as p:
             r, res = p.run(dev_bin=dev_bin, timeout=1500)
