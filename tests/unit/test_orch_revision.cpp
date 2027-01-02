@@ -588,6 +588,7 @@ void TestOrchRevision::otherSectionsKeepTheirEngine() {
     const auto s = st->current();
     const auto res = orch::proposeRevisions(*s, criticOf(*s));
     QVERIFY2(res.ok(), why(res).c_str());
+    QVERIFY(!res.candidates.empty());
     for (const auto& cand : res.candidates) {
         mgl::Project copy = s->project;
         QVERIFY(mgl::applyTransaction(copy, cand.transaction).ok);
