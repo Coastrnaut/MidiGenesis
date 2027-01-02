@@ -298,7 +298,7 @@ void complete(mgh::Report& rep, const Bins& bins) {
         if (!e.empty()) e.erase(e.begin());
     });
     c = x.check();
-    rep.check(c.str("outcome") == "defects" && defect(c, "incomplete", "E81"), "RLC-019",
+    rep.check(c.code() == 5 && c.str("outcome") == "defects" && defect(c, "incomplete", "E81"), "RLC-019",
               "US1/AC3 a missing entry is named: " + joined(codes(c)));
     auto nb = x.assemble({"--run", (p.tmp() / "no-bundle").string()});
     rep.check(nb.code() == 3, "RLC-020", "missing run folder: " + nb.brief());
@@ -343,31 +343,31 @@ void verify(mgh::Report& rep, const Bins& bins) {
     const fs::path z = x.run() / "bundle.zip";
     const std::string zb = hb::readText(z);
     auto c = x.check();
-    rep.check(c.str("outcome") == "verified", "RLV-002", "US2/AC1 intact: " + joined(codes(c)));
+    rep.check(c.code() == 0 && c.str("outcome") == "verified", "RLV-002", "US2/AC1 intact: " + joined(codes(c)));
     if (zb.size() > 101) {
         std::string flipped = zb;
         flipped[100] = static_cast<char>(flipped[100] ^ 1);
         mgh::writeBytes(z, flipped);
     }
     c = x.check();
-    rep.check(c.code() == 0 && hasCode(c, "hash_mismatch"), "RLV-003", "US2/AC2 changed bundle byte: " + joined(codes(c)));
+    rep.check(c.code() == 5 && hasCode(c, "hash_mismatch"), "RLV-003", "US2/AC2 changed bundle byte: " + joined(codes(c)));
     mgh::writeBytes(z, zb);
     editJson(rel / "release-manifest.json",
              [](mgh::JsonValue& d) { d.members["bundle"].members["content_root"] = hb::jstring(std::string(64, '0')); });
     c = x.check();
-    rep.check(defect(c, "hash_mismatch", "content_root"), "RLV-004", "manifest root differs: " + joined(codes(c)));
+    rep.check(c.code() == 5 && defect(c, "hash_mismatch", "content_root"), "RLV-004", "manifest root differs: " + joined(codes(c)));
     mgh::writeBytes(rel / "release-manifest.json", saved["release-manifest.json"]);
     editJson(rel / "release-manifest.json",
              [](mgh::JsonValue& d) { d.members["selfcheck"].members["outcome"] = hb::jstring("selfcheck_failed"); });
     c = x.check();
-    rep.check(hasCode(c, "selfcheck_failed"), "RLV-005", "failed self-check: " + joined(codes(c)));
+    rep.check(c.code() == 5 && hasCode(c, "selfcheck_failed"), "RLV-005", "failed self-check: " + joined(codes(c)));
     mgh::writeBytes(rel / "release-manifest.json", saved["release-manifest.json"]);
     editJson(rel / "claim-table.json", [](mgh::JsonValue& d) {
         for (auto& y : d.members["reasons"].items)
             if (hb::text(y.find("id")) == "C01-R1") y.members["after"] = hb::jstring("newly backed");
     });
     c = x.check();
-    rep.check(defect(c, "claim_status_mismatch", "C01-R1"), "RLV-006",
+    rep.check(c.code() == 5 && defect(c, "claim_status_mismatch", "C01-R1"), "RLV-006",
               "US2/AC3 a reason newly backed outside the rules: " + joined(codes(c)));
     mgh::writeBytes(rel / "claim-table.json", saved["claim-table.json"]);
     editJson(rel / "family-table.json", [](mgh::JsonValue& d) {  // a family no recomputation gives
@@ -388,7 +388,7 @@ void verify(mgh::Report& rep, const Bins& bins) {
         d.members["families"].items.push_back(f);
     });
     c = x.check();
-    rep.check(hasCode(c, "holm_mismatch"), "RLV-007", "a stale adjusted p: " + joined(codes(c)));
+    rep.check(c.code() == 5 && hasCode(c, "holm_mismatch"), "RLV-007", "a stale adjusted p: " + joined(codes(c)));
     mgh::writeBytes(rel / "family-table.json", saved["family-table.json"]);
     editJson(rel / "release-manifest.json", [](mgh::JsonValue& d) {
         d.members["drift"].members["outcome"] = hb::jstring("drift");
@@ -401,11 +401,11 @@ void verify(mgh::Report& rep, const Bins& bins) {
     editJson(rel / "release-manifest.json",
              [](mgh::JsonValue& d) { d.members["reproduce"].members["outcome"] = hb::jstring("differs"); });
     c = x.check();
-    rep.check(hasCode(c, "reproduce_differs"), "RLV-009", "reproduce differs: " + joined(codes(c)));
+    rep.check(c.code() == 5 && hasCode(c, "reproduce_differs"), "RLV-009", "reproduce differs: " + joined(codes(c)));
     mgh::writeBytes(rel / "release-manifest.json", saved["release-manifest.json"]);
     mgh::writeBytes(rel / "tables" / "results-summary.md", "changed\n");
     c = x.check();
-    rep.check(defect(c, "hash_mismatch", "results-summary.md"), "RLV-010", "a changed output is named: " + joined(codes(c)));
+    rep.check(c.code() == 5 && defect(c, "hash_mismatch", "results-summary.md"), "RLV-010", "a changed output is named: " + joined(codes(c)));
 }
 
 // ---- reuse (7 sites) --------------------------------------------------------------------------------------------

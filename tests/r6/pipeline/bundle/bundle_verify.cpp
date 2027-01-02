@@ -1,7 +1,7 @@
 // MG-970 (Round 7 HB): governance.r6_bundle_verify, converted from tests/r6/pipeline/bundle/test_bundle_verify.py.
 // `mg_evidence bundle verify|write` as subprocesses: an untouched bundle verifies; a changed run-folder byte changes the
 // content root; a changed, removed or added zip entry and an edited content root are each named with outcome
-// bundle_mismatch (exit 0); a missing path or a file that is not a zip exits 3, a zip without bundle-manifest.json 5,
+// bundle_mismatch (exit 5, MG-5170); a missing path or a file that is not a zip exits 3, a zip without bundle-manifest.json 5,
 // no bundle argument 2; an empty folder or a file path does not bundle (3); odd files are kept byte for byte. The
 // planted zips are written with the test-only tests/r6/hb/hb_zip writer.
 // Assertion ids: specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/map-test_bundle_verify.md.
@@ -113,7 +113,7 @@ void verifyCases(mgh::Report& rep, const Bins& bins, const fs::path& tmp) {
     for (const auto& c : cases) {
         const fs::path dst = tmp / (c.label + ".zip");
         rewrite(z, dst, c.w);
-        const auto v = verify(dst, 0);
+        const auto v = verify(dst, 5);
         if (v.str("outcome") != "bundle_mismatch" || !hasMismatch(v, c.path, c.reason))
             wrong += c.label + ": " + v.str("outcome") + " " + v.brief() + "; ";
     }

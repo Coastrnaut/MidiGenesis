@@ -949,10 +949,11 @@ class Release {
 public:
     Release(Ck& ck, Tools& t, PipelineRoot& p) : ck_(ck), t_(t), p_(p) {}
 
-    // release_check.same_proc: ids base exit equal, +1 want, +2 stdout, +3 error line
+    // release_check.same_proc: ids base exit equal, +1 want, +2 stdout, +3 error line. `defects`: the release check lists
+    // defects; the frozen evidence.py ends with 0 there, mg_evidence with 5 since MG-5170 (a declared difference).
     void sameProc(const std::string& name, int id, const EvidenceRun& ro, const EvidenceRun& rn,
-                  std::optional<int> want = std::nullopt) {
-        ck_.expect(ro.code() == rn.code(), rid(id), name + ": exit old " + std::to_string(ro.code()) + " new " +
+                  std::optional<int> want = std::nullopt, bool defects = false) {
+        ck_.expect(defects ? ro.code() == 0 && rn.code() == 5 : ro.code() == rn.code(), rid(id), name + ": exit old " + std::to_string(ro.code()) + " new " +
                                                         std::to_string(rn.code()) + ": " + tailOf(rn.r.err, 300));
         if (want)
             ck_.expect(rn.code() == *want, rid(id + 1),
@@ -965,10 +966,10 @@ public:
                        name + ": error line old " + tailOf(ro.r.err, 200) + " new " + tailOf(rn.r.err, 200));
     }
     std::pair<EvidenceRun, EvidenceRun> both(const std::string& name, int id, const std::vector<std::string>& args,
-                                             std::optional<int> want = std::nullopt) {
+                                             std::optional<int> want = std::nullopt, bool defects = false) {
         auto ro = t_.tool(false, "release", args);
         auto rn = t_.tool(true, "release", args);
-        sameProc(name, id, ro, rn, want);
+        sameProc(name, id, ro, rn, want, defects);
         return {ro, rn};
     }
     std::string refs() { return p_.git({"show-ref"}).out; }
@@ -1115,7 +1116,8 @@ public:
             fs::copy(base, d, fs::copy_options::recursive, ec);
             plant(d);
             const auto pr = both("check " + name, id,
-                                 {"check", "--release", d.string(), "--bundle", (run / "bundle.zip").string()}, 0);
+                                 {"check", "--release", d.string(), "--bundle", (run / "bundle.zip").string()},
+                                 name == "intact" ? 0 : 5, name != "intact");
             ck_.expect((pr.second.str("outcome") == "verified") == (name == "intact"), rid(id + 4),
                        "check " + name + ": outcome " + pr.second.str("outcome"));
             id += 5;
@@ -1156,7 +1158,7 @@ public:
         ck_.expect(readme.find("## Licence classes\n") != std::string::npos &&
                        readme.find("- `soundfont_render`: ") != std::string::npos,
                    "RL-086", "README has no licence classes section");
-        // planted licence defects: each gives exactly its code and outcome defects (exit 0)
+        // planted licence defects: each gives exactly its code and outcome defects (exit 5, MG-5170)
         const auto editM = [](const fs::path& f, const std::function<void(JsonValue&)>& c) { editJson(f, c, true); };
         const auto first = [](JsonValue& m) -> std::string {
             const auto* o = m.find("outputs");
@@ -1199,7 +1201,7 @@ public:
             if (r.hasDoc)
                 if (const auto* ds = r.doc.find("defects"))
                     for (const auto& x : ds->items) codes.insert(txt(x.find("code")));
-            ck_.expect(r.code() == 0 && r.str("outcome") == "defects" && codes == std::set<std::string>{c.code}, rid(id),
+            ck_.expect(r.code() == 5 && r.str("outcome") == "defects" && codes == std::set<std::string>{c.code}, rid(id),
                        "check " + c.name + ": exit " + std::to_string(r.code()) + " outcome " + r.str("outcome") +
                            ", codes " + std::to_string(codes.size()) + (codes.empty() ? "" : " first " + *codes.begin()));
             ++id;

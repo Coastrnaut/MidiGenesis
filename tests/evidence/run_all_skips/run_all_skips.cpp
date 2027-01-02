@@ -253,7 +253,7 @@ void releaseNothingCompared(mgh::Report& rep, PipelineRoot& p, const fs::path& o
         return;
     const std::vector<std::string> check = {"release", "check", "--release", rel.string(), "--bundle", (out / "bundle.zip").string()};
     const auto dev = p.run(check);
-    rep.check(dev.str("outcome") == "defects" && contains(reproduceDefect(dev), "nothing_compared"), "RSK-054",
+    rep.check(dev.code() == 5 && dev.str("outcome") == "defects" && contains(reproduceDefect(dev), "nothing_compared"), "RSK-054",
               "a release not of record that compared nothing is reported: " + dev.brief());
     std::string text = hb::readText(manifest);
     const std::string no = "\"of_record\": false", yes = "\"of_record\": true";
@@ -261,7 +261,7 @@ void releaseNothingCompared(mgh::Report& rep, PipelineRoot& p, const fs::path& o
     if (!rep.check(pos != std::string::npos, "RSK-055", "the manifest says that it is not of record")) return;
     mgh::writeBytes(manifest, text.replace(pos, no.size(), yes));
     const auto record = p.run(check);
-    rep.check(contains(reproduceDefect(record), "nothing_compared: 0 entries were compared (4 skipped)"), "RSK-056",
+    rep.check(record.code() == 5 && contains(reproduceDefect(record), "nothing_compared: 0 entries were compared (4 skipped)"), "RSK-056",
               "the defect of a release of record names the reason: " + reproduceDefect(record) + record.brief());
 }
 
