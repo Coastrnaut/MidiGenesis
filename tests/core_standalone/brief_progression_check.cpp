@@ -79,7 +79,7 @@ int field() {
     expect(composer::briefHash(a.value()) != composer::briefHash(b.value()), "a stated progression is part of the hash");
     // MG-4498: a made-up access key typed as a chord is refused, in every message without repeating it.
     auto keyed = b.value();
-    keyed.progression[1] = "sk-ant-fake0123456789";
+    keyed.progression[1] = "sk-ant-12345678";
     const std::string keyIssue = composer::briefKeyIssue(keyed);
     expect(!keyIssue.empty() && keyIssue.find("sk-ant") == std::string::npos, "a key typed as a chord is refused and not repeated");
     expect(composer::briefKeyIssue(b.value()).empty(), "chords are no key");
