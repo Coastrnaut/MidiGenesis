@@ -107347,42 +107347,12 @@
       "spec_path": "specs/1147-mg-1147-gen-adapter-c-g5-replay-g6-complete",
       "scope": "G5 deterministic replay on disjoint fixtures, no cross-cell cache; G6 complete mock F16 (16/16 windows; 15/16 is a fail); G7 receipts written into the MG-1134 log. Census replay is an AC here, not an id (R9). Guard: census/mock runs pause in quiet windows and never touch the frozen bin-root",
       "acceptance": "`gen.replay_no_cache`, `gen.mock_f16_complete`: replay byte-equal; planted cross-cell cache hit fails; 15/16 mock fails; receipt rows present in the 1134 tool-result log | selected-suggestion and merge-revision history not covered; selected suggestion and merge revision in history not covered",
-      "state": "pending",
-      "attempts": 5,
+      "state": "pass",
+      "attempts": 6,
       "source_revision": "e6849466322618f3ac898f475f125cbd05d02b8f",
       "started_utc": "2026-12-11T01:06:53+00:00",
-      "updated_utc": "2027-01-02T05:02:09+00:00",
+      "updated_utc": "2027-01-02T05:04:52+00:00",
       "checks": [
-        {
-          "name": "configure",
-          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1445/20261220T204502Z/configure.log",
-          "log_sha256": "aebb5d0b2beff25b8674cd5cfab3d662f9c5e07ff653990973be3214b68a9fb7",
-          "kind": "native-windows",
-          "run_id": "20261220T204502Z",
-          "tests": "^(core\\.final_turn|core\\.full_song_standalone|core\\.role_tool_use|gen\\.mock_f16_complete|gen\\.replay_no_cache|governance\\.qt_free_core)$"
-        },
-        {
-          "name": "build-release",
-          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1445/20261220T204502Z/build-release.log",
-          "log_sha256": "296c2411de60836ae8ca4188bfa131ed75bfc76e5575d16b9b45920a70d5bc10",
-          "kind": "native-windows",
-          "run_id": "20261220T204502Z",
-          "tests": "^(core\\.final_turn|core\\.full_song_standalone|core\\.role_tool_use|gen\\.mock_f16_complete|gen\\.replay_no_cache|governance\\.qt_free_core)$"
-        },
-        {
-          "name": "test-release",
-          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1445/20261220T204502Z/test-release.log",
-          "log_sha256": "a084bcd5456fff1b9a4b32c7cf74dbeec589ae5f35ad5db18e2257106b7ff426",
-          "kind": "native-windows",
-          "run_id": "20261220T204502Z",
-          "tests": "^(core\\.final_turn|core\\.full_song_standalone|core\\.role_tool_use|gen\\.mock_f16_complete|gen\\.replay_no_cache|governance\\.qt_free_core)$"
-        },
         {
           "name": "configure",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
@@ -107415,11 +107385,10 @@
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1445/20261220T204502Z/manifest.json",
         ".autonomy/evidence/MG-1807/20270102T033636Z/manifest.json"
       ],
       "blocker": null,
-      "divergence": null,
+      "divergence": "Recorded before MG-1134, whose only open part is the hand run with a local model (T015). The suggestion and merge history belongs to MG-3508; replaying two cells in reverse order is MG-5434 and isn't tested here.",
       "notes": [
         "Allocated from the engineering allocation draft alloc-eng.md (steer.md 844e3741f + a6314cbee) for the owner, PM session 18:48 EST: 'both research and engineering needs to put all these features on the ledger'. Priority P1. Kind: new. Research table B2. Predecessors as drafted: MG-1146, MG-1134",
         "full review a CX013-0269 (a-review-l2:86): narrow or add acceptance for the residual",
@@ -280750,7 +280719,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2027-01-02T05:02:09+00:00",
+  "updated_utc": "2027-01-02T05:05:38+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
