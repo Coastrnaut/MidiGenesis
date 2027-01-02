@@ -184,6 +184,22 @@ int modes() {
             for (const auto& i : st->items)
                 if (i.constraint == "section.key_estimate") found = !i.judged && !i.satisfied;
             CHECK(found);
+            // The list of asks: the brief's key and the section's are unmeasured with the reason, never met or missed.
+            AdherenceBrief both;
+            both.prompt = briefFor(tonic, m.scale);
+            both.structure = q;
+            const auto told = briefAdherenceJson(both, one);
+            CHECK(told.ok());
+            int unmeasured = 0;
+            for (const auto& row : told.value()["asks"]["items"].asArray()) {
+                const std::string ask = row["ask"].asString();
+                if (ask != "key" && ask != "section.key_estimate") continue;
+                CHECK(row["status"].asString() == "unmeasured");
+                CHECK(row["reason"].asString() == "the estimate from the notes names only major and minor keys, so this mode was not measured");
+                ++unmeasured;
+            }
+            CHECK(unmeasured == 2);
+            CHECK(told.value()["asks"]["unmeasured"].asInt() == 2);
         }
     for (const char* scale : {"major", "minor", "ionian", "aeolian", "harmonic_minor"}) {
         const KeySignature asked{2, scale};
