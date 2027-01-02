@@ -110,6 +110,7 @@ Result<DupScreenSide> screenSide(const Composition& candidate, const Composition
     s.label = label;
     s.provenance = "original";
     s.lines = screenLinesOf(reference);
+    s.ppq = reference.timeMap.ppq();  // MG-4009
     auto r = originalityScreenJson(candidate, {s});
     if (!r.ok()) return Result<DupScreenSide>(r.error());
     DupScreenSide side;
@@ -117,7 +118,7 @@ Result<DupScreenSide> screenSide(const Composition& candidate, const Composition
     side.maxOverlap = r.value()["max_overlap"].asDouble();
     std::set<std::string> hits;
     for (const auto& m : r.value()["matches"].asArray())
-        if (m["hit"].asBool()) hits.insert(m["track"].asString());
+        if (m["hit"].asBool() || m["run_hit"].asBool()) hits.insert(m["track"].asString());
     side.hitTracks.assign(hits.begin(), hits.end());
     return side;
 }

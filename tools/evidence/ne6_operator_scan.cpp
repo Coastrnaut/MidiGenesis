@@ -6,6 +6,7 @@
 // 7 when an input is missing or unreadable.
 #include "cli.h"
 #include "commands.h"
+#include "files.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -83,8 +84,13 @@ int scan(const std::vector<std::string>& words, std::string& out, std::string& e
         return kExitRefused;
     }
     std::vector<fs::path> files;
-    for (fs::recursive_directory_iterator it(operatorDir, ec), end; !ec && it != end; it.increment(ec))
-        if (it->is_regular_file()) files.push_back(it->path());
+    try {
+        for (const auto& f : listAll(operatorDir))  // MG-5003
+            if (f.regular) files.push_back(f.path);
+    } catch (const EvidenceError& e) {
+        err = std::string("error evidence.input.unreadable: ") + e.what() + "\n";
+        return kExitRefused;
+    }
     std::sort(files.begin(), files.end());
     files.push_back(console);
     std::string hits;

@@ -7,11 +7,11 @@
 
 ## What happens today
 
-Read in this version (420db9ac30), not run:
+Read in the version of before (420db9ac30), not run; the places in the source files are in plan.md, "Results":
 
-- The local brief of the brief editor (src/ai/brief.cpp:451-458, `localBrief`) reads only "a/b" as one word. "A funk waltz" gives the
+- The brief editor, which reads a request without AI, reads only "a/b" as one word. "A funk waltz" gives the
   profile's 4/4, marked as the profile's own value. It also takes "1/16" of "1/16 hats" as a metre, which the other reader doesn't.
-- The reader for `generate`, `compose` and the studio's song brief (src/ai/ai.cpp:944-986, `statedMeterInPrompt`) knows fractions and
+- The reader for `generate`, `compose` and the studio's song brief knows fractions and
   "waltz" (3/4). It doesn't know "three-four" or "in six eight" and says nothing about them.
 - A fraction that can't be used is already named on this second route ("metre 0/4 in the text is not used").
 - Run by research on 2026-12-26 (R302, R309): "three-quarter time" gives 4/4 without a word in `generate`, `compose` and `studio song
@@ -173,5 +173,5 @@ A person opens or replays a song from last week and gets the same music, althoug
 ## Assumptions
 
 - MG-4299 makes the preview equal to the file; it reads the metre through the same reader and needs nothing from here.
-- MG-4022 also works in `localBrief`; the order doesn't matter.
+- MG-4022 also changes how the brief editor reads a request without AI; the order doesn't matter.
 - Other languages are out of scope.

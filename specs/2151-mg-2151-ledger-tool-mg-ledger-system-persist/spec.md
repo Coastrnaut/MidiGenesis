@@ -14,9 +14,23 @@
 
 Decided with documented defaults under the standing rule for autonomous work (no owner question).
 
-- Q: What are the command names? → A: `mg_ledger reference add ID --kind K --title T --licence L --from F --on YYYY-MM-DD --by ACTOR --licence-source S`, `mg_ledger reference relabel ID --licence L --from ... --on ... --by ... --licence-source ...` and `mg_ledger reference list [--json]`. Refusals exit 2 with codes ledger.reference.origin_missing (naming the field), ledger.reference.duplicate, ledger.reference.unknown, ledger.reference.kind, ledger.reference.forbidden_path (FR-001..FR-003, FR-006, FR-007).
+- Q: What are the command names? → A: `mg_ledger reference add ID --kind K --title T --licence L --from F --how H --on YYYY-MM-DD --by ACTOR --licence-source S`, `mg_ledger reference relabel ID --licence L --from ... --how ... --on ... --by ... --licence-source ...` and `mg_ledger reference list [--json]`. Refusals exit 2 with codes ledger.reference.origin_missing (naming the field), ledger.reference.duplicate, ledger.reference.unknown, ledger.reference.kind, ledger.reference.forbidden_path (FR-001..FR-003, FR-006, FR-007).
 - Q: How is "obtained on" checked? → A: A calendar date in the form YYYY-MM-DD that exists; anything else is refused as origin_missing for that field (FR-002).
-- Q: Which paths are forbidden in "obtained from" and "licence source"? → A: Any value containing "out/r6-holdout", "holdout-backup", "MidiGenesis-out" or "chart2/lock" (case-insensitive) is refused; nothing is opened (Edge Cases).
+- Q: Which paths are forbidden in "obtained from" and "licence source"? → A: See the session of 2026-12-31 for the values and the fields; nothing is opened (Edge Cases).
+
+### Session 2026-12-31 (research's sentences of 2026-12-25 from the ledger notes; where they differ from the text above, they hold)
+
+- An origin holds obtained_from, obtained_how, obtained_on, recorded_by and licence_source. A field that is empty after removing spaces, tabs and line ends counts as missing. The option of the new field is `--how H` (add and relabel).
+- The check also fails, naming the entry, for a block that is not a list, a double id, a reference without labels, an unknown kind, a bad date and a forbidden value. It passes an origin that is exactly `{"state": "unrecorded"}`. The commands never write that form; only the import of MG-1730 does, and list shows it as "origin: unrecorded".
+- Every value, title and licence included, is refused when, with backslashes read as slashes and any letter case, it contains "holdout", "MidiGenesis-out" or "chart2/lock". The refusal doesn't repeat the value.
+- recorded_by is a role or a project name, never an e-mail address or phone number; any value with an e-mail address is refused with ledger.reference.contact.
+
+Defaults of the builder (reversible, not owner approvals):
+
+- Q: What does an empty id, title or licence give? → A: `ledger.reference.missing`, naming the field. The five origin fields give `ledger.reference.origin_missing`.
+- Q: What counts as a phone number in recorded_by? → A: Seven or more digits that only spaces and the signs + - ( ) . / stand between. It is refused with ledger.reference.contact too. A long number in another field (a DOI, a date) is not refused.
+- Q: What if the stored block is not a list, or the entry to relabel has no list of labels? → A: add and relabel refuse with `ledger.reference.invalid` and write nothing; `validate` names the problem.
+- Q: Does an empty list pass? → A: Yes, it holds no reference.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -52,7 +66,7 @@ the reference.
 ### Functional Requirements
 
 - **FR-001** (AC-1): The ledger tool MUST let the system save a reference with an id, a kind, a title, a licence label and an origin record.
-- **FR-002** (AC-1): An origin record MUST hold: obtained from (a link or a citation), obtained on (a date), recorded by (a named actor), and the licence source (where the label was read). Every field MUST be non-empty.
+- **FR-002** (AC-1): An origin record MUST hold: obtained from (a link or a citation), obtained how (for example downloaded or cited), obtained on (a date), recorded by (a named actor), and the licence source (where the label was read). Every field MUST be non-empty.
 - **FR-003** (AC-1): Saving a reference or a licence label without an origin, or with any empty origin field, MUST be refused with a named reason and MUST leave the ledger unchanged.
 - **FR-004** (AC-1): The ledger check MUST fail for any stored reference or licence label without a complete origin, naming it and the missing field.
 - **FR-005**: A ledger without references MUST behave exactly as today (old route; byte-identical check output).
@@ -62,13 +76,13 @@ the reference.
 ### Key Entities
 
 - **Reference**: id, kind (one of the ids dataset, paper, soundfont, library, other; any other kind is refused with ledger.reference.kind), title, label history (each label with its origin).
-- **Origin record**: obtained from, obtained on, recorded by, licence source.
+- **Origin record**: obtained from, obtained how, obtained on, recorded by, licence source.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: 1 complete reference is saved; each of the 5 incomplete forms (no origin, and each of the 4 fields empty) is refused with 0 bytes of ledger change (test `backlog.cap_0519.ac01_record_origin_datasheet_reference_li`).
+- **SC-001**: 1 complete reference is saved; each of the 6 incomplete forms (no origin, and each of the 5 fields empty) is refused with 0 bytes of ledger change (test `backlog.cap_0519.ac01_record_origin_datasheet_reference_li`).
 - **SC-002**: A planted ledger holding a reference without an origin fails the check, naming it (same test).
 - **SC-003**: The existing ledger tool tests pass unchanged (rerun `^governance\.r6_ledger_cpp_`).
 

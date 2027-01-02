@@ -255,6 +255,8 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             r.familyCounts = compiled.familyCounts;
             r.engineSwaps = mgl::engineSwaps(compiled);
             for (const auto& d : compiled.diagnostics)
+                if (d.code == "mgl.compile.no_sections") r.planHasNoSections = true;  // MG-1830: `midigenesis_ws import` refuses it
+            for (const auto& d : compiled.diagnostics)
                 if (d.severity == mgl::Severity::Warning || d.code == mgl::kVoicingHeardCode) r.warnings.push_back(d.code + ": " + d.message);
             mgl::Project project{*parsed.document, *compiled.composition};
             const Composition score = project.score;

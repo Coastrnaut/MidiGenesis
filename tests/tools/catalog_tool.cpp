@@ -14,6 +14,8 @@
 //   catalog_tool diversity-report <repo root>   MG-253: same, writes the report
 //   catalog_tool diversity-selftest             MG-253: descriptor oracle and planted defects
 //   catalog_tool review-selftest                MG-2142: which strategy pairs are listed for review, with planted distances
+//   catalog_tool r8-127-check ac01|ac02         MG-2400: within-voice interval tokens (ac01); disabled strategies listed
+//                                               with their reason, never run, never in a violation (ac02)
 //   catalog_tool limits-check <repo root>       MG-636: re-measures every engine's minimum section bars and register
 //                                               span; compares tests/resources/generated/reference/catalog/engine-limits.md
 //   catalog_tool limits-report <repo root>      MG-636: same, writes the page
@@ -489,7 +491,7 @@ struct DiversityResult {
     std::vector<CoverageRow> coverage;
     std::size_t aliasChecks = 0, runs = 0;
     std::vector<Violation> violations;
-    std::vector<std::string> disabled;  // listed with reasons, excluded from enforcement
+    std::vector<std::pair<std::string, std::string>> disabled;  // MG-2400: id and reason; listed, excluded from enforcement
 };
 
 DiversityResult analyzeDiversity(const GeneratorRegistry& reg) {
@@ -499,7 +501,7 @@ DiversityResult analyzeDiversity(const GeneratorRegistry& reg) {
     std::map<std::string, std::string> aliasSeen;  // context:seed:fingerprint -> id
     for (std::size_t si = 0; si < all.size(); ++si) {
         const auto& s = all[si];
-        if (!reg.enabled(s.id)) { res.disabled.push_back(s.id); continue; }
+        if (!reg.enabled(s.id)) { res.disabled.emplace_back(s.id, reg.disabledReason(s.id)); continue; }
         // Seeds on the catalog fixture (intra-set).
         auto in = catalogFixtureInput(s);
         std::set<std::string> fps;
@@ -690,7 +692,7 @@ std::string diversityReport(const DiversityResult& r) {
     md += "- Procedure if one is ever found: disable it in the builtin registry (`GeneratorRegistry::setEnabled(id, false)` in\n"
           "  `src/generators/catalog.cpp`, next to the seed-policy table) and record the id and reason in this section; disabled\n"
           "  strategies stay listed, are refused by `run`, and are excluded from enforcement here.\n";
-    for (const auto& id : r.disabled) md += "  - `" + id + "` (disabled)\n";
+    for (const auto& [id, reason] : r.disabled) md += "  - `" + id + "` (disabled: " + (reason.empty() ? std::string("no reason recorded") : reason) + ")\n";
     md += "\n## Measurement history\n\n"
           "A first descriptor (attacked pitch classes, 16th-grid position, inter-onset interval, top-line interval) was measured\n"
           "before the thresholds were fixed. It merged `gv_accent_redistribution` / `gv_swing_curve` (distance 0.000; they differ\n"
@@ -819,7 +821,17 @@ int diversitySelftest() {
     auto counter = std::make_shared<int>(0);
     (void)r.add(info("st_unstable"), [counter](const StrategyInput& in, RandomStream&) -> Result<std::vector<Note>> { return fixedLine(in, 90, (*counter)++ % 2 ? 5 : 6); });
     (void)r.declareSeedPolicy("st_unstable", SeedPolicy::Limited, "planted");
+    // MG-2400 (FR-006): a disabled strategy whose seed policy would fail if it ran (every seed gives one output, not
+    // declared seed-independent) is listed with its reason and is never run.
+    auto disabledCalls = std::make_shared<int>(0);
+    (void)r.add(info("st_disabled"), [disabledCalls](const StrategyInput& in, RandomStream&) -> Result<std::vector<Note>> { ++*disabledCalls; return fixedLine(in, 90, 1); });
+    expect("disabling with a reason is accepted", r.disable("st_disabled", "planted: replaced by st_open_good").ok());
     auto res = analyzeDiversity(r);
+    expect("a disabled strategy is never run", *disabledCalls == 0);
+    expect("a disabled strategy is in no violation",
+           std::none_of(res.violations.begin(), res.violations.end(), [](const Violation& v) { return v.id == "st_disabled"; }));
+    expect("a disabled strategy is listed with its reason",
+           diversityReport(res).find("  - `st_disabled` (disabled: planted: replaced by st_open_good)\n") != std::string::npos);
     expect("open strategy with random lines passes", !hasViolation(res, "st_open_good", "seed"));
     expect("undeclared seed independence", hasViolation(res, "st_undeclared_independent", "seed"));
     expect("false independence declaration", hasViolation(res, "st_false_independent", "seed"));
@@ -928,8 +940,128 @@ int limits(const std::string& root, bool write) {
     return fresh ? 0 : 1;
 }
 
+// ---------------- MG-2400 (backlog.r8_127.ac01, ac02) ----------------
+
+std::string joinInts(const std::vector<int>& v) {
+    std::string out;
+    for (int x : v) out += (out.empty() ? "" : " ") + std::to_string(x);
+    return out;
+}
+
+// ac01: the interval token inside a voice. Two lines a step apart (C5 D5 E5 F5 and C3 D3 E3 F3) interleaved on eighths.
+int r8127ac01() {
+    int bad = 0;
+    auto expect = [&](const std::string& what, bool ok) { if (!ok) { ++bad; std::fprintf(stderr, "r8-127 ac01: wrong: %s\n", what.c_str()); } };
+    Context c = makeContext(0, "major", 4, 4, {"I"}, 1);
+    const Tick e8 = c.timeMap.ppq() / 2;
+    const int high[] = {72, 74, 76, 77}, low[] = {48, 50, 52, 53};
+    std::vector<Note> hiFirst, loFirst, single;
+    for (int k = 0; k < 4; ++k) {
+        hiFirst.push_back({0, (2 * k) * e8, e8, high[k], 90});
+        hiFirst.push_back({0, (2 * k + 1) * e8, e8, low[k], 90});
+        loFirst.push_back({0, (2 * k) * e8, e8, low[k], 90});
+        loFirst.push_back({0, (2 * k + 1) * e8, e8, high[k], 90});
+        single.push_back({0, (2 * k) * e8, e8, high[k], 90});
+    }
+    const auto voice = semanticIntervals(hiFirst, c, IntervalReference::WithinVoice);
+    const auto stream = semanticIntervals(hiFirst, c, IntervalReference::EventStream);
+    std::printf("within-voice tokens: %s\nevent-stream tokens: %s\n", joinInts(voice).c_str(), joinInts(stream).c_str());
+    expect("8 tokens in both readings", voice.size() == 8 && stream.size() == 8);
+    expect("every within-voice token is within 2 semitones (got " + joinInts(voice) + ")",
+           std::all_of(voice.begin(), voice.end(), [](int v) { return v >= -2 && v <= 2; }));
+    expect("within-voice tokens are the steps of each line (0 0 2 2 2 2 1 1)", voice == std::vector<int>{0, 0, 2, 2, 2, 2, 1, 1});
+    expect("the MG-253 tokens show the leaps between the lines (0 -12 12 -12 12 -12 12 -12)", stream == std::vector<int>{0, -12, 12, -12, 12, -12, 12, -12});
+    expect("the MG-253 descriptor is unchanged by the new form",
+           semanticDescriptor(hiFirst, c).shingles == semanticDescriptor(hiFirst, c, IntervalReference::EventStream).shingles);
+    expect("the other interleaving gives the same within-voice tokens", semanticIntervals(loFirst, c, IntervalReference::WithinVoice) == voice);
+    expect("a single line reads the same in both forms",
+           semanticIntervals(single, c, IntervalReference::WithinVoice) == semanticIntervals(single, c, IntervalReference::EventStream) &&
+               semanticDescriptor(single, c, IntervalReference::WithinVoice).shingles == semanticDescriptor(single, c).shingles);
+    // SC-005: the within-voice form costs at most twice the MG-253 form on the same notes (16 bars of three-note chords
+    // under the interleaved lines; best of three rounds of 300 descriptors each).
+    std::vector<Note> big;
+    for (int bar = 0; bar < 16; ++bar)
+        for (const auto& n : hiFirst) {
+            Note m = n;
+            m.start += bar * 4 * c.timeMap.ppq();
+            big.push_back(m);
+            if (n.pitch < 60) for (int add : {4, 7}) { Note h = m; h.pitch += add; big.push_back(h); }
+        }
+    auto best = [&](IntervalReference ref) {
+        double fastest = 1e9;
+        for (int round = 0; round < 3; ++round) {
+            const auto t0 = std::chrono::steady_clock::now();
+            std::size_t sink = 0;
+            for (int k = 0; k < 300; ++k) sink += semanticDescriptor(big, c, ref).shingles.size();
+            fastest = std::min(fastest, std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
+            if (sink == 0) fastest = 1e9;
+        }
+        return fastest;
+    };
+    const double ms253 = best(IntervalReference::EventStream), msVoice = best(IntervalReference::WithinVoice);
+    std::printf("cost: event stream %.4f s, within voice %.4f s, ratio %.2f\n", ms253, msVoice, msVoice / ms253);
+    expect("the within-voice form costs at most twice the MG-253 form", msVoice <= 2.0 * ms253);
+    if (bad) return 1;
+    std::printf("r8-127 ac01: OK\n");
+    return 0;
+}
+
+// ac02: a disabled strategy is listed with its reason, never run and named in no violation.
+int r8127ac02() {
+    int bad = 0;
+    auto expect = [&](const std::string& what, bool ok) { if (!ok) { ++bad; std::fprintf(stderr, "r8-127 ac02: wrong: %s\n", what.c_str()); } };
+    auto info = [](const std::string& id) {
+        StrategyInfo s;
+        s.id = id; s.name = "MG-2400 check " + id; s.category = "melody"; s.roles = {TrackRole::Lead};
+        s.description = "Hand-built MG-2400 check strategy."; s.provenance = "original (MG-2400 check)";
+        return s;
+    };
+    auto randomLine = [](const StrategyInput& in, RandomStream& rng) -> Result<std::vector<Note>> {
+        std::vector<Note> v;
+        Tick beat = in.ctx.beatTicks(in.startBar);
+        for (Tick t = in.ctx.barTick(in.startBar); t < in.ctx.barTick(in.startBar + in.bars); t += beat)
+            v.push_back({0, t, beat, in.low + rng.range(0, 20), 60 + rng.range(0, 60)});
+        return v;
+    };
+    auto calls = std::make_shared<int>(0);
+    auto fixed = [calls](const StrategyInput& in, RandomStream&) -> Result<std::vector<Note>> { ++*calls; return fixedLine(in, 90, 1); };
+    GeneratorRegistry only;
+    (void)only.add(info("st_kept"), randomLine);
+    const std::size_t runsAlone = analyzeDiversity(only).runs;
+
+    GeneratorRegistry r;
+    (void)r.add(info("st_kept"), randomLine);
+    (void)r.add(info("st_off"), fixed);  // its seed policy fails if it runs: one output for every seed, not declared
+    (void)r.add(info("st_switched"), fixed);
+    const auto st = r.disable("st_off", "replaced by X");
+    expect("disable with a reason is accepted", st.ok());
+    expect("the reason is stored", r.disabledReason("st_off") == "replaced by X" && !r.enabled("st_off"));
+    const auto empty = r.disable("st_kept", ""), blank = r.disable("st_kept", " \t "), unknown = r.disable("no_such", "x");
+    expect("an empty reason is refused as registry.bad_reason", !empty.ok() && empty.error().code == "registry.bad_reason");
+    expect("a blank reason is refused as registry.bad_reason", !blank.ok() && blank.error().code == "registry.bad_reason");
+    expect("a refused disable leaves the strategy enabled", r.enabled("st_kept"));
+    expect("an unknown id is refused as registry.unknown", !unknown.ok() && unknown.error().code == "registry.unknown");
+    expect("the existing switch still disables", r.setEnabled("st_switched", false).ok() && !r.enabled("st_switched") && r.disabledReason("st_switched").empty());
+    const auto res = analyzeDiversity(r);
+    const std::string report = diversityReport(res);
+    std::printf("disabled listed: %zu, runs %zu (alone %zu), calls of disabled strategies %d\n", res.disabled.size(), res.runs, runsAlone, *calls);
+    expect("the disabled strategies are never run", *calls == 0);
+    expect("the run count excludes them", res.runs == runsAlone);
+    for (const char* id : {"st_off", "st_switched"})
+        expect(std::string("no violation names ") + id,
+               std::none_of(res.violations.begin(), res.violations.end(), [&](const Violation& v) { return v.id == id; }));
+    expect("st_off is listed with its reason", report.find("  - `st_off` (disabled: replaced by X)\n") != std::string::npos);
+    expect("st_switched is listed as no reason recorded", report.find("  - `st_switched` (disabled: no reason recorded)\n") != std::string::npos);
+    expect("the count line names both", report.find("- Strategies disabled with a reason: 2.\n") != std::string::npos);
+    expect("re-enabling clears the reason", r.setEnabled("st_off", true).ok() && r.enabled("st_off") && r.disabledReason("st_off").empty() &&
+                                                 r.disable("st_off", "again").ok() && r.setEnabled("st_off", true).ok() && r.disabledReason("st_off").empty());
+    if (bad) return 1;
+    std::printf("r8-127 ac02: OK\n");
+    return 0;
+}
+
 int usage() {
-    std::fprintf(stderr, "usage: catalog_tool fixtures|integration-check|integration-report|diversity-check|diversity-report|limits-check|limits-report <repo root> | integration-selftest | diversity-selftest | review-selftest\n");
+    std::fprintf(stderr, "usage: catalog_tool fixtures|integration-check|integration-report|diversity-check|diversity-report|limits-check|limits-report <repo root> | integration-selftest | diversity-selftest | review-selftest | r8-127-check ac01|ac02\n");
     return 2;
 }
 
@@ -945,6 +1077,8 @@ MG_TEST_MAIN_ARGS(catalog_tool, int argc, char** argv) {
     if (cmd == "diversity-report" && argc == 3) return diversity(argv[2], true);
     if (cmd == "diversity-selftest" && argc == 2) return diversitySelftest();
     if (cmd == "review-selftest" && argc == 2) return reviewSelftest();
+    if (cmd == "r8-127-check" && argc == 3 && std::string(argv[2]) == "ac01") return r8127ac01();
+    if (cmd == "r8-127-check" && argc == 3 && std::string(argv[2]) == "ac02") return r8127ac02();
     if (cmd == "limits-check" && argc == 3) return limits(argv[2], false);
     if (cmd == "limits-report" && argc == 3) return limits(argv[2], true);
     if (cmd == "fixtures" && argc == 3) return writeFixtures(argv[2]);

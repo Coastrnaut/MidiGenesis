@@ -198,17 +198,17 @@ std::string shortOf(const fs::path& root, const std::string& value) {
 
 std::string sha256Path(const fs::path& p) {
     std::error_code ec;
-    if (!fs::is_directory(p, ec)) return fileSha256(p).value_or("");
+    if (!fs::is_directory(p, ec)) return fs::exists(p, ec) ? sha256OrRefuse(p, pathToUtf8(p.filename())) : std::string();
     std::vector<std::pair<std::string, fs::path>> files;  // (sort key, file)
-    for (auto it = fs::recursive_directory_iterator(p, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec))
-        if (it->is_regular_file(ec)) {
-            const std::string rel = relativeUtf8(it->path(), p);
-            files.push_back({mg::platform::kCaseInsensitiveFileNames ? lowerAscii(rel) : rel, it->path()});
+    for (const auto& f : listAll(p))  // MG-5003
+        if (f.regular) {
+            const std::string rel = relativeUtf8(f.path, p);
+            files.push_back({mg::platform::kCaseInsensitiveFileNames ? lowerAscii(rel) : rel, f.path});
         }
     std::sort(files.begin(), files.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
     std::string text;
     for (std::size_t i = 0; i < files.size(); ++i)
-        text += (i ? "\n" : "") + fileSha256(files[i].second).value_or("") + "  " + relativeUtf8(files[i].second, p);
+        text += (i ? "\n" : "") + sha256OrRefuse(files[i].second, relativeUtf8(files[i].second, p)) + "  " + relativeUtf8(files[i].second, p);
     return sha256(text);
 }
 

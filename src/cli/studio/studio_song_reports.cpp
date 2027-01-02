@@ -127,6 +127,7 @@ CatalogInfo lineageCatalog() {
         "revision": {"type": "string"}, "token": {"type": "string"},
         "phrase": {"type": "object", "description": "track, track_name, first_bar, last_bar, notes"},
         "steps": {"type": "array", "items": {"type": "object", "description": "every version that changed the phrase, oldest first: revision, sequence, author, author_type, role, model, operation, reason, created_at, parents, notes_added, notes_removed"}},
+        "authors": {"type": "object", "description": "MG-1628: who produced the phrase, from the listed steps only: roles (every assistant role once, in first-touch order), person, import, system"},
         "references": {"type": "object", "description": "declared (reference, licence, declared_by, url, date), status (declared, none_declared), note"},
         "history": {"type": "object", "description": "walked (versions read), status (closed: every one could be read; open), open_at, problem"},
         "note_origins": {"type": "array", "items": {"type": "object", "description": "--notes only, one per note: note, start, bar, pitch, version and author that last wrote it, candidate, candidate_hash and accepted_in (empty: not accepted from a candidate), changed_since, unknown"}}}})json");

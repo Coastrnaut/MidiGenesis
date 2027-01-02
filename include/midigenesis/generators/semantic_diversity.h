@@ -27,6 +27,15 @@ struct SemanticDescriptor {
 };
 
 SemanticDescriptor semanticDescriptor(const std::vector<Note>& notes, const Context& ctx);
+// MG-2400: which earlier note the top-line interval token is measured from. EventStream is the MG-253 descriptor above
+// (the previous onset's top note). WithinVoice measures from the previous note of the top note's own voice: notes are
+// taken by onset (ties by pitch, highest first) and each joins the open voice whose last pitch is nearest, when that is at
+// most 7 semitones and the voice has no note at this onset (ties to the voice started first); otherwise it starts a new
+// voice (interval 0). Only the interval token differs. Enforcement keeps EventStream (MG-2400 FR-003).
+enum class IntervalReference { EventStream, WithinVoice };
+SemanticDescriptor semanticDescriptor(const std::vector<Note>& notes, const Context& ctx, IntervalReference reference);
+// MG-2400: the per-onset interval tokens (-12..12) of the descriptor with this reference, in onset order.
+std::vector<int> semanticIntervals(const std::vector<Note>& notes, const Context& ctx, IntervalReference reference);
 // 1 - |A n B| / |A u B|; 0 when both are empty.
 double semanticDistance(const SemanticDescriptor& a, const SemanticDescriptor& b);
 // Symmetric mean nearest-neighbour distance between two sets of descriptors (each element's minimum distance to

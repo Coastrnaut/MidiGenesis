@@ -57,7 +57,20 @@ before. No golden song changes. One golden line does: `evaluate.adherence` in th
 
 ## Results
 
-Not built yet. The plants and the tests that each must turn red are in tasks.md T017; the logs are named here after the shared build.
+Built and on main. In gate 42 (run 20270101T234137Z at 994a631da9) the tests of the feature passed: `core.metre_words_read`, `_named`, `_write`,
+`_stored`, `cli.metre_words`, `cli.metre_words_planted`, `test_proof_e_gui`.
+
+The places that spec.md describes under "What happens today" were `localBrief` (src/ai/brief.cpp:451-458) and `statedMeterInPrompt`
+(src/ai/ai.cpp:944-986), both at 420db9ac30.
+
+Planted faults (T017): run on 2026-12-26 on the branch fix/closeout-4256-4310 (MidiGenesis-tmp/closeout-4256/logs, group-1.log and group-2.log; read in
+closeout/reads-low-14.md, section D). `core.metre_words_read`, `_named`, `_write`, `_stored` and `test_proof_e_gui` turned red with the expected
+lines. Two limits: the faults shared a build, so "exactly this test red" (SC-001) was not shown, and the red of `cli.metre_words` proves nothing,
+because its own call with 4 bars was refused in the clean run too; the call asks for 16 bars since then and passes. By decision 494 (2026-12-31)
+faults must be planted only for money, keys, consent, privacy and lost work. A metre in words is none of these, so the ordinary tests are enough
+and no further fault is run.
+
+T018: every test of its pattern that belongs to the gate passed there; tests with the labels `full` and `history` run in CI, not in the gate.
 
 ## Complexity Tracking
 

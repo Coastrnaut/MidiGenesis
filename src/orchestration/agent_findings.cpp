@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <map>
 #include <set>
 #include <utility>
 
@@ -458,6 +459,157 @@ Result<bool> findingsViewStale(ws::WorkspaceService& song, const FindingsView& v
     auto head = song.snapshot(view.branch);
     if (!head.ok()) return head.error();
     return head.value().token.str() != view.token;
+}
+
+// ---- MG-2990: recorded anchor and fix status ----
+
+namespace {
+// How the texts name a version: the last eight characters of its id. The first ones hold the time and are the same for weeks.
+std::string revisionMark(const std::string& id) { return id.size() > 8 ? id.substr(id.size() - 8) : id; }
+}  // namespace
+
+std::string anchorText(const AgentFinding& f) {
+    const NavigationTarget& t = f.target;
+    const std::string track = f.track.empty() ? std::string("all tracks") : f.track;
+    std::string out;
+    if (t.wholeSong) out = track + ", whole song";
+    else {
+        const int from = std::max(1, f.bar), to = from + std::max(1, f.bars) - 1;
+        out = track + (from == to ? ", bar " + std::to_string(from) : ", bars " + std::to_string(from) + "-" + std::to_string(to));
+    }
+    return out + " (recorded at revision " + revisionMark(t.revision) + ")";
+}
+
+std::string_view fixKindName(FixKind k) {
+    switch (k) {
+        case FixKind::Present: return "present";
+        case FixKind::PartlyRemoved: return "partly_removed";
+        case FixKind::Removed: return "removed";
+        case FixKind::CannotTell: break;
+    }
+    return "cannot_tell";
+}
+
+std::string FixStatus::text() const {
+    std::string out = anchor + ": ";
+    if (kind == FixKind::Present) return out + "fact present";
+    if (kind == FixKind::CannotTell) return out + "cannot tell: " + reason;
+    out += kind == FixKind::Removed ? "fact removed " : "fact partly removed ";
+    for (std::size_t i = 0; i < removals.size(); ++i) {
+        const Removal& r = removals[i];
+        std::string ids;
+        for (StableId n : r.notes) ids += (ids.empty() ? "" : ", ") + std::to_string(n);
+        out += (i ? "; " : "") + std::string(r.beyondCap ? "by or before revision " : "at revision ") + revisionMark(r.revision) + ": cited note" +
+               (r.notes.size() == 1 ? " " : "s ") + ids + " no longer present";
+    }
+    if (kind == FixKind::PartlyRemoved) out += " (" + std::to_string(present) + " of " + std::to_string(cited) + " still present)";
+    return out;
+}
+
+namespace {
+constexpr std::size_t kFixWalkCap = 500;
+
+bool hasNote(const Composition& c, StableId id) {
+    for (const auto& t : c.tracks)
+        for (const auto& n : t.notes)
+            if (n.id == id) return true;
+    return false;
+}
+}  // namespace
+
+Result<std::vector<FixStatus>> findingFixStatus(ws::WorkspaceService& song, const FindingsView& view) {
+    std::vector<FixStatus> out;
+    auto head = song.history(view.branch, 1);
+    if (!head.ok()) return head.error();
+    if (head.value().empty()) return Error{"orch.findings.branch", "the branch has no version"};
+    const std::string headId = head.value().front().record.id.str();
+    // The first-parent line from the head back to the recorded revision (newest first), at most the cap.
+    std::vector<std::string> line;
+    bool onLine = false, capped = false;
+    bool recordedReadable = !view.revision.empty() && song.snapshotAt(view.revision).ok();
+    if (recordedReadable) {
+        auto walk = song.historyFrom(view.branch, headId, kFixWalkCap);
+        if (!walk.ok()) return walk.error();
+        for (const auto& r : walk.value()) {
+            if (r.record.id.str() == view.revision) {
+                onLine = true;
+                break;
+            }
+            line.push_back(r.record.id.str());
+        }
+        capped = !onLine && walk.value().size() == kFixWalkCap;
+    }
+    std::optional<Composition> headSong;
+    {
+        auto snap = song.snapshotAt(headId);
+        if (!snap.ok()) return snap.error();
+        headSong = snap.value().envelope.score;
+    }
+    std::map<std::string, Composition> songs;  // revision -> score, read once each
+    auto songAt = [&](const std::string& rev) -> Result<const Composition*> {
+        auto it = songs.find(rev);
+        if (it == songs.end()) {
+            auto snap = song.snapshotAt(rev);
+            if (!snap.ok()) return snap.error();
+            it = songs.emplace(rev, snap.value().envelope.score).first;
+        }
+        return &it->second;
+    };
+    for (const AgentFinding& f : view.findings) {
+        FixStatus st;
+        st.anchor = anchorText(f);
+        if (f.noteIds.empty()) {
+            st.reason = "no cited notes";
+        } else if (!recordedReadable) {
+            st.reason = "recorded revision not available";
+        } else if (!onLine && !capped) {
+            st.reason = "recorded revision not on this branch";
+        } else {
+            auto rec = songAt(view.revision);
+            if (!rec.ok()) return rec.error();
+            std::vector<StableId> cited;
+            for (StableId n : f.noteIds)
+                if (hasNote(*rec.value(), n)) cited.push_back(n);
+            if (cited.empty()) {
+                st.reason = "no cited note was present at the recorded revision";
+            } else {
+                st.cited = cited.size();
+                std::vector<StableId> gone;
+                for (StableId n : cited)
+                    if (hasNote(*headSong, n)) ++st.present;
+                    else gone.push_back(n);
+                if (gone.empty()) {
+                    st.kind = FixKind::Present;
+                } else {
+                    st.kind = st.present == 0 ? FixKind::Removed : FixKind::PartlyRemoved;
+                    st.removedNotes = gone;
+                    // For each note, back from the head to the newest version that still holds it: the version after that
+                    // one removed it. `line` is newest first.
+                    std::map<std::size_t, FixStatus::Removal> byVersion;  // index in `line` (line.size(): beyond the cap)
+                    for (StableId n : gone) {
+                        std::size_t at = 0;
+                        bool held = false;
+                        for (std::size_t i = 1; i < line.size() && !held; ++i) {
+                            auto c = songAt(line[i]);
+                            if (!c.ok()) return c.error();
+                            held = hasNote(*c.value(), n);
+                            if (!held) at = i;
+                        }
+                        const bool beyond = capped && !held;
+                        FixStatus::Removal& r = byVersion[beyond ? line.size() : at];
+                        r.revision = beyond ? headId : line[at];
+                        r.beyondCap = beyond;
+                        r.notes.push_back(n);
+                    }
+                    for (auto it = byVersion.rbegin(); it != byVersion.rend(); ++it) st.removals.push_back(std::move(it->second));
+                    st.removedAt = st.removals.front().revision;
+                    st.beyondCap = st.removals.front().beyondCap;
+                }
+            }
+        }
+        out.push_back(std::move(st));
+    }
+    return out;
 }
 
 }  // namespace mg::orch

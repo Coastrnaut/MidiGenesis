@@ -32,6 +32,7 @@ public:
     bool runScreen();  // false when there is nothing to screen, a run is going on or the screen refuses
 
     const std::vector<analysis::ScreenSource>& references() const { return references_; }
+    analysis::ScreenMode mode() const;  // the choice of the page now; the bundle export uses it (MG-4007)
     const std::optional<Json>& report() const { return report_; }  // of the last run
     bool resultIsOld() const { return !oldBecause_.isEmpty(); }
 

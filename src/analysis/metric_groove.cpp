@@ -6,11 +6,13 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <iterator>
 #include <map>
 #include <set>
 
 #include "metric_families.h"
+#include "metric_details_parts.h"
 #include "midigenesis/core/call_guard.h"
 
 namespace mg::analysis {
@@ -46,6 +48,56 @@ std::string fmt(double v) { return std::to_string(v).substr(0, 6); }
 }  // namespace
 
 namespace detail {
+
+namespace {
+// Occupied grid slots per part and how many parts strike each slot (moved unchanged from computeGrooveMetrics, MG-264).
+struct GrooveSlots {
+    std::map<long long, int> count;
+    std::size_t busiest = 0;
+};
+
+GrooveSlots grooveSlots(const std::vector<const Track*>& parts, const SixteenthGrid& g) {
+    std::vector<std::set<long long>> slots;
+    for (auto* t : parts) {
+        std::set<long long> st;
+        for (const auto& n : t->notes) if (n.duration > 0) st.insert(g.slotOf(n.start));
+        slots.push_back(std::move(st));
+    }
+    GrooveSlots gs;
+    for (const auto& st : slots) {
+        gs.busiest = std::max(gs.busiest, st.size());
+        for (long long x : st) ++gs.count[x];
+    }
+    return gs;
+}
+
+// MG-2997: the sampled span of groove.complementary_coverage: bars 0..last onset bar of the grid and their slots.
+struct SampledSpan {
+    std::size_t bars = 0;
+    long long slots = 0;
+};
+
+// groove.complementary_coverage (body moved unchanged from computeGrooveMetrics, MG-264); `span`, when given, receives
+// the sampled bars and slots U (MG-2997 details).
+MetricValue complementaryCoverage(const SixteenthGrid& g, const GrooveSlots& gs, const MetricSpec& spec, SampledSpan* span) {
+    const auto& count = gs.count;
+    const std::size_t busiest = gs.busiest;
+    std::size_t lastBar = 0;
+    for (auto& [x, n] : count) lastBar = std::max(lastBar, g.where(x).first);
+    long long universe = 0;
+    std::size_t sampled = 0;
+    for (std::size_t bi = 0; bi <= lastBar && bi < g.bars.size(); ++bi) {
+        universe += g.slotsIn(bi);
+        ++sampled;
+    }
+    if (span) *span = {sampled, universe};
+    long long denom = universe - static_cast<long long>(busiest);
+    if (denom <= 0) return unknownValue(spec, "the busiest part occupies every grid slot");
+    double r = double(static_cast<long long>(count.size()) - static_cast<long long>(busiest)) / double(denom);
+    return knownValue(spec, r, r, confidenceFor(count.size(), 64),
+                      std::to_string(count.size() - busiest) + " of " + std::to_string(denom) + " slots left by the busiest part are filled by other parts");
+}
+}  // namespace
 
 std::vector<MetricSpec> grooveSpecs() {
     return {
@@ -109,32 +161,10 @@ std::vector<MetricValue> computeGrooveMetrics(const Composition& c, const Rhythm
         return out;
     }
     const SixteenthGrid g = makeSixteenthGrid(c, s);
-    std::vector<std::set<long long>> slots;
-    for (auto* t : parts) {
-        std::set<long long> st;
-        for (const auto& n : t->notes) if (n.duration > 0) st.insert(g.slotOf(n.start));
-        slots.push_back(std::move(st));
-    }
-    std::map<long long, int> count;
-    std::size_t busiest = 0;
-    for (const auto& st : slots) {
-        busiest = std::max(busiest, st.size());
-        for (long long x : st) ++count[x];
-    }
+    const GrooveSlots gs = grooveSlots(parts, g);
+    const std::map<long long, int>& count = gs.count;
     // 2 complementary coverage
-    {
-        std::size_t lastBar = 0;
-        for (auto& [x, n] : count) lastBar = std::max(lastBar, g.where(x).first);
-        long long universe = 0;
-        for (std::size_t bi = 0; bi <= lastBar && bi < g.bars.size(); ++bi) universe += g.slotsIn(bi);
-        long long denom = universe - static_cast<long long>(busiest);
-        if (denom <= 0) out.push_back(unknownValue(specs[1], "the busiest part occupies every grid slot"));
-        else {
-            double r = double(static_cast<long long>(count.size()) - static_cast<long long>(busiest)) / double(denom);
-            out.push_back(knownValue(specs[1], r, r, confidenceFor(count.size(), 64),
-                                     std::to_string(count.size() - busiest) + " of " + std::to_string(denom) + " slots left by the busiest part are filled by other parts"));
-        }
-    }
+    out.push_back(complementaryCoverage(g, gs, specs[1], nullptr));
     // 3 accent agreement
     {
         using Key = std::array<int, 3>;
@@ -219,6 +249,36 @@ std::vector<MetricValue> computeGrooveMetrics(const Composition& c, const Rhythm
                                       "mean inter-part offset " + fmt(sum / double(matches)) + " ms over " + std::to_string(matches) + " near-coincident onset pairs"));
     }
     return out;
+}
+
+// MG-2997: how much of the song groove.complementary_coverage sampled: its grid bars 0..last onset bar and their slots,
+// the song's bars to the last note end, and the share (3 decimals). Null sampled fields when the metric samples nothing
+// (fewer than two parts).
+MetricDetailsPart gridDetails(const Composition& c, const RhythmSettings& s) {
+    MetricDetailsPart d;
+    const auto specs = grooveSpecs();
+    std::vector<const Track*> parts;
+    for (const auto& t : c.tracks) if (hasNotes(t)) parts.push_back(&t);
+    Tick lastEnd = -1;
+    for (const auto& t : c.tracks)
+        for (const auto& n : t.notes)
+            if (n.duration > 0) lastEnd = std::max(lastEnd, n.end());
+    const int fullBars = lastEnd > 0 ? c.timeMap.tickToBar(lastEnd - 1).bar + 1 : 0;
+    d.section["full_bars"] = fullBars;
+    if (parts.size() < 2) {
+        d.value = unknownValue(specs[1], "fewer than two parts with notes");
+        d.section["sampled_bars"] = Json();
+        d.section["sampled_slots"] = Json();
+        d.section["coverage_share"] = Json();
+        return d;
+    }
+    const SixteenthGrid g = makeSixteenthGrid(c, s);
+    SampledSpan span;
+    d.value = complementaryCoverage(g, grooveSlots(parts, g), specs[1], &span);
+    d.section["sampled_bars"] = Json(static_cast<std::uint64_t>(span.bars));
+    d.section["sampled_slots"] = Json(static_cast<std::int64_t>(span.slots));
+    d.section["coverage_share"] = fullBars > 0 ? Json(std::round(double(span.bars) / double(fullBars) * 1000.0) / 1000.0) : Json();
+    return d;
 }
 
 }  // namespace detail

@@ -203,6 +203,22 @@ target_link_libraries(song_metrics_check PRIVATE mg_core)
 mg_apply_flags(song_metrics_check)
 add_test(NAME core.song_metrics COMMAND mg_core_tests song_metrics_check)
 set_tests_properties(core.song_metrics PROPERTIES PASS_REGULAR_EXPRESSION "song_metrics_check: OK")
+# MG-2997: metric details (contributing tracks, repeated blocks and the cap, signed pairs with track and span, sampled
+# coverage), raw and value equal to computeAllMetrics, planted results rejected, SC-003 timing.
+mg_test_program(mg_core_tests metric_details_check core_standalone/metric_details_check.cpp)
+target_link_libraries(metric_details_check PRIVATE mg_core)
+mg_apply_flags(metric_details_check)
+foreach(_mg2997 "ac01_contributing_tracks|harmony" "ac02_repeated_blocks_cap|form" "ac03_signed_track_span|alignment" "ac04_sampled_coverage|grid")
+    string(REPLACE "|" ";" _mg2997 "${_mg2997}")
+    list(GET _mg2997 0 _mg2997_name)
+    list(GET _mg2997 1 _mg2997_mode)
+    add_test(NAME backlog.mg_2997.${_mg2997_name} COMMAND mg_core_tests metric_details_check ${_mg2997_mode})
+    set_tests_properties(backlog.mg_2997.${_mg2997_name} PROPERTIES PASS_REGULAR_EXPRESSION "metric_details_check: OK [(]${_mg2997_mode}[)]" TIMEOUT 300)
+endforeach()
+add_test(NAME backlog.mg_2997.ac01_planted COMMAND mg_core_tests metric_details_check planted)
+# RUN_SERIAL: its SC-003 timing budget (each detail of a 200-bar, 16-track song under 1 s, best of three) must not share
+# the CPU with the parallel ctest run (MG-2997 T019). It writes no files.
+set_tests_properties(backlog.mg_2997.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "metric_details_check: OK planted [(]6 rejected[)]" TIMEOUT 300 RUN_SERIAL TRUE)
 # MG-3527: missing inputs read as unknown (mg.metrics.v2), composites leave them out, the v1 -> v2 migration table.
 mg_test_program(mg_core_tests metric_unknown_inputs_check core_standalone/metric_unknown_inputs_check.cpp)
 target_link_libraries(metric_unknown_inputs_check PRIVATE mg_core)
@@ -2546,7 +2562,15 @@ foreach(_r7seam r7_platform_seam_check r7_campaign_identity_check)
   mg_apply_flags(${_r7seam})
 endforeach()
 add_test(NAME core.r7_platform_seam COMMAND mg_core_tests r7_platform_seam_check)
-set_tests_properties(core.r7_platform_seam PROPERTIES PASS_REGULAR_EXPRESSION "r7_platform_seam_check: OK" TIMEOUT 300)
+set_tests_properties(core.r7_platform_seam PROPERTIES PASS_REGULAR_EXPRESSION "r7_platform_seam_check: OK" TIMEOUT 300 RESOURCE_LOCK r7_platform_seam)
+# MG-2777: the ledger's test names over the seam check (one fixed lock name and folder, so never at the same time).
+# ac01/ac04 macOS seam bodies (memory, load, processor name, file lock): proven on macOS CI; Windows and Linux run the
+# same check on their own bodies. ac02/ac05 SQLite special names refused by the no-follow open: proven on macOS CI,
+# the same refusal checked on every platform.
+foreach(_ac ac01 ac02 ac04 ac05)
+  add_test(NAME backlog.r8_504.${_ac} COMMAND mg_core_tests r7_platform_seam_check)
+  set_tests_properties(backlog.r8_504.${_ac} PROPERTIES PASS_REGULAR_EXPRESSION "r7_platform_seam_check: OK" TIMEOUT 300 RESOURCE_LOCK r7_platform_seam)
+endforeach()
 # MG-5233: off Windows the named process lock lies in one folder per user, whatever TMPDIR says (Windows: a mutex without a folder).
 if(NOT WIN32)
   mg_test_program(mg_core_tests posix_lock_folder_check core_standalone/posix_lock_folder_check.cpp)

@@ -3,6 +3,7 @@
 
 #include <algorithm>
 
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/generators/listen_context.h"
 #include "midigenesis/generators/motif_context.h"
 #include "midigenesis/generators/region_context.h"
@@ -292,6 +293,8 @@ Result<FairPair> makeFairPair(ws::WorkspaceService& song, SessionService& sessio
         NativeVariantOptions options;
         options.contextAware = !listening(setting);
         options.motif = setting == FairSetting::JoinsBarsMotif;
+        edit::RegenReport report;  // MG-1062 FR-007
+        options.report = &report;
         options.listen = listening(setting);  // MG-3560
         options.songMotif = setting == FairSetting::ListensMotif;
         auto ran = jobs.run(job.value().id, nativeVariantGenerator(options), actor);
@@ -299,6 +302,7 @@ Result<FairPair> makeFairPair(ws::WorkspaceService& song, SessionService& sessio
         const auto& row = ran.value().rows.front();
         if (!row.result || row.result->outcome != VariantOutcome::Stored)
             return Error{row.result ? row.result->code : std::string("not run"), "it was not stored (" + (row.result ? row.result->code : std::string("not run")) + ")"};
+        if (options.motif) pair.motifReport = edit::motifReportText(report);
         return row.result->candidate;
     };
     std::string kept = "; side A is kept as an ordinary candidate";

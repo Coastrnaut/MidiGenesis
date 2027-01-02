@@ -78,3 +78,6 @@ MVP is US1 + US2 (the tally and the pinned resend rule); US3 adds the held mark 
 - [ ] T026 [US1] Take out `tallyBatch` with its header text and its test cases: nothing in the product called it, and the one-request batch gets no tally. The two batch codes and a sent item with a network failure are tested on
   `tallyOutcomes` itself (part `tally`)
 - [ ] T025 [US3] When a batch is stopped in the Provider studio, an expired request stands with the cancelled ones, never under "Answered", with the reason that the provider gave; the batch record marks it the same (src/gui/provider_studio.cpp, src/ai/provider/batch_send.cpp; slot `stopNamesExpired` in tests/gui/test_batch_stop.cpp) per FR-008. That its cost stays booked is not said there yet: the words wait for the owner (closeout/night-new-texts.md)
+  Since then (note 2027-01-01): the owner approved them. Numbers 54 (the summary line) and 115 (the highest possible cost stays booked) of C:/GIT/MidiGenesis-tmp/closeout/words-gate-39-v2.md
+  (sha256 eb9a8895d2) are among the 111 texts of point 1 of words-gate-39-final.md (sha256 546bfbbfb2), to which the owner answered "Yes to all three" on 2026-12-31 at 11:43 EST, PM session
+  (decision 497, closeout/owner-answers-1231.txt). The program says both

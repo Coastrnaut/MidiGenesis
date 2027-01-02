@@ -50,6 +50,7 @@ struct LegacyRead {
     std::vector<std::string> warnings;
     mgl::FamilyCounts familyCounts;  // MG-897: MGL plans only (zero otherwise)
     std::vector<gen::EngineSwap> engineSwaps;  // MG-4262: MGL plans only; `warnings` has a sentence about each
+    bool planHasNoSections = false;  // MG-1830: the plan compiled with mgl.compile.no_sections (MGL only); in memory only, never stored
     bool planHoldsKey = false;       // MG-5023: the plan text looks like it holds an access key; every caller that makes a version from it must refuse it (ws.plan.key_text), as importLegacy does
 };
 

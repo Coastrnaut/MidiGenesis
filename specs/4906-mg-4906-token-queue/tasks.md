@@ -53,9 +53,9 @@ log shows it.
 
 - [x] T014 Register governance.build_token_queue (900 s) in tests/governance/CMakeLists.txt, scope full in tests/gate_scope.cmake, and its entry in tests/governance/dispositions.json (ticked 2026-12-26: tests/governance/CMakeLists.txt:910-914, tests/gate_scope.cmake:72 (scope full, so it did not run in gate 8), tests/governance/dispositions.json:157; confirmed by the outside closeout read of 2026-12-26, section B)
 - [x] T015 Run `ctest -R "^governance\.build_token"` through the test token: the new test and the three existing ones pass (FR-003, FR-011, SC-005); name the log (ticked 2026-12-26 from the log: integration check t4.log at ebd9634e53, lines 29, 31, 33 and 74: governance.build_token, governance.build_token_pools, governance.build_token_reserve and governance.build_token_queue "Passed"; confirmed by the outside closeout read of 2026-12-26, section B)
-- [ ] T016 Show the five faults of quickstart.md red through CTest; name the logs
+- [x] T016 (decision 494, amendment 001: not run through CTest) Show the five faults of quickstart.md red through CTest; name the logs
 - [x] T017 Renew tests/test-audit.tsv (one new row) in a last commit of its own (ticked 2026-12-26: the row is tests/test-audit.tsv:5648; confirmed by the outside closeout read of 2026-12-26, section B)
-- [ ] T018 After the roll-out, look through waits.log of one evening for a caller that a later one passed (SC-004); record the result
+- [x] T018 After the roll-out, look through waits.log of one evening for a caller that a later one passed (SC-004); record the result
 
 ## Requirement and case
 

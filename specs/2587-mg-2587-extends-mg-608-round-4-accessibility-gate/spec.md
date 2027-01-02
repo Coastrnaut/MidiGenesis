@@ -24,6 +24,11 @@ So the work is AC-1 (a product change) and tests under the ledger's names that p
 - Q: From which object is the start-screen announcement raised? → A: While the start screen stays open (failed connection, hints), from its announcement line (the visible text), raised once. Compose offline closes the start screen and shows its text in the studio window's status bar, so that one is raised from the studio window's alert centre (polite), once.
 - Q: Do the AC-2 and AC-3 checks run on Windows? → A: Yes, on every platform: they pass on Windows through the toolkit's own behaviour and on macOS and Linux through the existing fixes; macos-ci and linux-ci provide those platforms' runs.
 
+### Session 2026-12-31
+
+- Q: Which function raises the announcement? → A: The existing `announce` (MG-4866), which came after this spec, in place of the planned `announceTo`; the tasks' name `announceTo` means it.
+- Q: Compose offline is chosen a second time with the same words: is it announced again? → A: Yes (default). The alert centre keeps quiet on a repeated text, so the start screen then raises it itself; choosing again is a new event.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The offline fallback is spoken on the start screen (Priority: P1)

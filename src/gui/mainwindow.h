@@ -306,6 +306,7 @@ public:
     Status removeHookMark();
     // MG-3545: opens a song text as one undoable change; lines that could not be read are listed in songTextReport.
     Status importSongText(const QString& path);
+    Status refuseMglPlan(const QString& path);  // MG-2238: fails, with the reason in the status line, when the file is an MGL plan
     Status importMidiFileCommand(midi::OpenOptions options = {});  // chooses the file (the provider or the dialog), then importMidiFile
     void setImportPathProvider(std::function<QString()> f) { importPathProvider_ = std::move(f); }
     void setImportPreviewShown(bool shown) { importPreviewShown_ = shown; }  // tests: also for a path from the provider

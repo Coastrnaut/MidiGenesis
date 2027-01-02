@@ -430,6 +430,52 @@ Result<std::vector<StoredCandidate>> listCandidates(ws::WorkspaceService& servic
     return recordsOf(*rd.value(), task);
 }
 
+Result<std::vector<CandidateRead>> listCandidatesEach(ws::WorkspaceService& service, const ws::TaskId& task) {
+    auto rd = service.store().read();
+    if (!rd.ok()) return rd.error();
+    auto events = rd.value()->events(kMaxCandidateEventsScanned);
+    if (!events.ok()) return events.error();
+    std::vector<CandidateRead> out;
+    const std::string subject = task.str();
+    const auto& evs = events.value();
+    for (auto it = evs.rbegin(); it != evs.rend(); ++it) {  // the order of recordsOf
+        if (it->kind != kCandidateStoredEvent || it->subject.value_or("") != subject) continue;
+        CandidateRead one;
+        auto failed = [&](Error e) {
+            one.error = std::move(e);
+            out.push_back(std::move(one));
+        };
+        auto payload = Json::parse(it->payload);
+        if (!payload.ok() || !payload.value()["record"].isString()) {
+            failed(Error{"cand.record", "a candidate event is malformed"});
+            continue;
+        }
+        one.recordHash = payload.value()["record"].asString();
+        auto bytes = rd.value()->blobs().get(one.recordHash, ws::BlobKind::Candidate);
+        if (!bytes.ok()) {
+            failed(bytes.error());
+            continue;
+        }
+        auto j = Json::parse(bytes.value());
+        if (!j.ok()) {
+            failed(Error{"cand.record", "a candidate record is not JSON"});
+            continue;
+        }
+        auto rec = candidateRecordFromJson(j.value());
+        if (!rec.ok()) {
+            failed(rec.error());
+            continue;
+        }
+        if (rec.value().task != task) {
+            failed(Error{"cand.integrity", "a candidate event names another task's record"});
+            continue;
+        }
+        one.candidate = StoredCandidate{std::move(rec).take(), one.recordHash, false};
+        out.push_back(std::move(one));
+    }
+    return out;
+}
+
 Result<LoadedCandidate> loadCandidate(ws::WorkspaceService& service, std::string_view recordHash) {
     using L = Result<LoadedCandidate>;
     std::optional<CandidateRecord> rec;

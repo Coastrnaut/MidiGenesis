@@ -102,6 +102,26 @@ int core() {
     SC_CHECK(lone.ok());
     const Json lj = seedComparisonToJson(lone.value())["sample"];
     SC_CHECK(!lj["seed_spread"].asBool() && !lj["interval"].asBool() && lj["per_side"].dump() == "[1,1]");
+    // FR-005: the note names the narrow interval below 10 known values on a side, and the chance findings of many metrics.
+    {
+        const std::string few = "fewer than 10 seeds, the interval is too narrow to be read as 95 %";
+        const std::string many = " metrics are compared, so some intervals leave out 0 by chance; a single row is no proof of a difference";
+        const auto noteOf = [](const SeedComparison& c) { return seedComparisonToJson(c)["sample"]["note"].asString(); };
+        const auto has = [](const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; };
+        SC_CHECK(has(noteOf(x1.value()), few) && has(noteOf(x1.value()), "; " + std::to_string(metricCount()) + many));
+        SC_CHECK(!has(noteOf(lone.value()), few) && !has(noteOf(lone.value()), many));  // one seed: no interval is given
+        const BootstrapSettings boot;
+        SeedComparison c;
+        for (std::uint64_t seed = 1; seed <= 10; ++seed) c.seeds.push_back(seed);
+        Values ten(10, 0.5), nine(10, 0.5);
+        nine[3] = std::nullopt;
+        c.rows = {compareSeedValues(ten, ten, boot)};
+        SC_CHECK(!has(noteOf(c), few) && !has(noteOf(c), many));
+        c.rows = {compareSeedValues(ten, nine, boot)};  // ten seeds, nine known values on one side
+        SC_CHECK(c.rows[0].b.ciLow && has(noteOf(c), few) && !has(noteOf(c), many));
+        c.rows = {compareSeedValues(ten, ten, boot), compareSeedValues(ten, ten, boot)};
+        SC_CHECK(!has(noteOf(c), few) && has(noteOf(c), "; 2" + many));
+    }
     for (const auto& m : j["metrics"].asArray()) {
         if (m["spec"]["known"].asInt() == 0) SC_CHECK(m["spec"]["mean"].isNull() && m["difference"].isNull() && m["unknown_any"].asBool());
     }

@@ -16,7 +16,7 @@ bool setHandler() {
     if (::sigaction(SIGINT, nullptr, &old) != 0 || old.sa_handler == SIG_IGN) return false;
     struct sigaction now {};
     now.sa_handler = onInterrupt;
-    ::sigemptyset(&now.sa_mask);
+    sigemptyset(&now.sa_mask);  // without ::, because it is a macro on macOS
     now.sa_flags = SA_RESTART | static_cast<int>(SA_RESETHAND);  // the next one ends the program
     return ::sigaction(SIGINT, &now, nullptr) == 0;
 }

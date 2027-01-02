@@ -6,6 +6,13 @@ target_link_libraries(test_ws_cli PRIVATE mg_ws_cli)
 add_test(NAME backlog.mg_4054.ac01_import_continues_without_journal COMMAND mg_qt_tests test_ws_cli importTornJournalBesideProject)
 set_tests_properties(backlog.mg_4054.ac01_import_continues_without_journal PROPERTIES TIMEOUT 300 ENVIRONMENT
     "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+# MG-1830 (CAP-0326 AC-1): midigenesis_ws import refuses a header-only MGL plan before the target is touched.
+mg_add_qtest(mg_qt_tests test_ws_cli_header_only workspace_qt/test_ws_cli_header_only.cpp)
+target_link_libraries(test_ws_cli_header_only PRIVATE mg_ws_cli)
+target_compile_definitions(test_ws_cli_header_only PRIVATE MG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+add_test(NAME backlog.cap_0326.ac01_refuse_header_only_plan COMMAND mg_qt_tests test_ws_cli_header_only refuseHeaderOnlyPlan)
+set_tests_properties(backlog.cap_0326.ac01_refuse_header_only_plan PROPERTIES TIMEOUT 300 ENVIRONMENT
+    "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 # MG-1635: a damaged library file is kept when the library is rebuilt. Written and compiled, not run.
 mg_add_qtest(mg_qt_tests test_ws_cli_library workspace_qt/test_ws_cli_library.cpp)
 target_link_libraries(test_ws_cli_library PRIVATE mg_ws_cli)

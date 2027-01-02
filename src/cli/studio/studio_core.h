@@ -259,6 +259,7 @@ void addAlbumExportCommands(Registry& r);
 void addAlbumRelationsCommand(Registry& r);  // MG-759 (R6-100): album relations (src/cli/studio/studio_album_relations.cpp)
 void addBenchCommand(Registry& r);  // MG-719 (R6-151): bench run (src/cli/studio/studio_bench.cpp)
 void addMetricCardCommand(Registry& r);  // MG-730 (R6-199): metrics card (src/cli/studio/studio_metric_cards.cpp)
+void addMetricDetailsCommand(Registry& r);  // MG-2997: metrics details (src/cli/studio/studio_metric_details.cpp)
 void addMetricsBatchCommand(Registry& r);
 void addRangeCommands(Registry& r);  // MG-3706: range variants|screen|build (src/cli/studio/studio_range.cpp)  // MG-3703: metrics batch (src/cli/studio/studio_metrics_batch.cpp)
 void addScreenCommand(Registry& r);

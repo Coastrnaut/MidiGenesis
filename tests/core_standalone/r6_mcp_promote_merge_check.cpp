@@ -391,14 +391,60 @@ int checkPromoteConflict() {
     return 0;
 }
 
+// MG-1634 backlog.cap_0254.ac01_promote_refuses_stale_revision: a promote previewed before the person edited main is
+// refused as stale through the assistant's tool, as is a base of another branch and a missing base; nothing is written;
+// the promote with main's new base then works.
+int checkStalePromote() {
+    std::fprintf(stderr, "r6_mcp_promote_merge_check: checkStalePromote\n");
+    std::fflush(stderr);
+    Harness h(Fixture::Candidate, true);
+    CHECK(h.built && !h.candidateRev.empty());
+    auto args = [&](std::optional<std::string> base, bool apply) {
+        Json a = Json::object();
+        a["candidate_revision"] = Json(h.candidateRev);
+        a["candidate_hash"] = Json(h.candidateHash);
+        a["into"] = Json("main");
+        if (base) a["base_revision"] = Json(*base);
+        if (apply) a["apply"] = Json(true);
+        return a;
+    };
+    CHECK(!isError(h.call("song.promote", args(std::nullopt, false))));
+    const std::string t0 = h.mainToken();
+    CHECK(commitScore(*h.svc, "main", song(0, 3, 0, false)));  // the person's edit after the preview
+    const std::string head = h.mainHead();
+    const std::size_t count = h.revisionCount();
+    CHECK(refusedWith(h.call("song.promote", args(t0, true)), "ws.service.stale"));
+    CHECK(h.mainHead() == head && h.revisionCount() == count);
+    const std::string ideaToken = h.svc->snapshot("idea").take().token.str();
+    CHECK(refusedWith(h.call("song.promote", args(ideaToken, true)), "ws.service.stale"));
+    CHECK(h.mainHead() == head && h.revisionCount() == count);
+    CHECK(refusedWith(h.call("song.promote", args(std::nullopt, true)), "mcp.song.base_required"));
+    CHECK(h.mainHead() == head && h.revisionCount() == count);
+    auto ap = h.call("song.promote", args(h.mainToken(), true));
+    CHECK(!isError(ap));
+    CHECK(h.mainHead() != head && h.revisionCount() == count + 1);
+    CHECK(ap["result"]["structuredContent"]["result"]["revision"].asString() == h.mainHead());
+    return 0;
+}
+
 }  // namespace
 
-MG_TEST_MAIN(r6_mcp_promote_merge_check) {
+MG_TEST_MAIN_ARGS(r6_mcp_promote_merge_check, int argc, char** argv) {
+    if (argc > 1) {
+        if (std::string(argv[1]) != "stale_promote") {
+            std::fprintf(stderr, "usage: r6_mcp_promote_merge_check [stale_promote]\n");
+            return 2;
+        }
+        if (int r = checkStalePromote()) return r;
+        std::printf("r6_mcp_promote_merge_check: OK (stale_promote)\n");
+        return 0;
+    }
     if (int r = checkNoGrant()) return r;
     if (int r = checkMergeGranted()) return r;
     if (int r = checkConflicts()) return r;
     if (int r = checkPromote()) return r;
     if (int r = checkPromoteConflict()) return r;
+    if (int r = checkStalePromote()) return r;
     std::printf("r6_mcp_promote_merge_check: OK\n");
     return 0;
 }

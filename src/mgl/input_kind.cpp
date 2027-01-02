@@ -20,16 +20,15 @@ bool endsWithTxt(std::string_view p) {
     return e == ".txt";
 }
 
-// The first line that is not blank or a // comment, after a BOM.
-std::string_view firstContentLine(std::string_view t) {
+// The text from its first character that is not blank and not in a comment (// or /* */), after a BOM.
+std::string_view firstContent(std::string_view t) {
     std::size_t i = t.rfind("\xEF\xBB\xBF", 0) == 0 ? 3 : 0;
-    while (i < t.size()) {
-        std::size_t e = t.find_first_of("\r\n", i);
-        if (e == std::string_view::npos) e = t.size();
-        std::string_view line = t.substr(i, e - i);
-        std::size_t s = line.find_first_not_of(" \t");
-        if (s != std::string_view::npos && line.substr(s, 2) != "//") return line.substr(s);
-        i = e + 1;
+    while ((i = t.find_first_not_of(" \t\r\n", i)) != std::string_view::npos) {
+        const bool block = t.substr(i, 2) == "/*";
+        if (!block && t.substr(i, 2) != "//") return t.substr(i);
+        i = block ? t.find("*/", i + 2) : t.find_first_of("\r\n", i);
+        if (i == std::string_view::npos) break;
+        i += block ? 2 : 1;
     }
     return {};
 }
@@ -37,7 +36,7 @@ std::string_view firstContentLine(std::string_view t) {
 
 InputKind classifyInput(std::string_view bytes, std::string_view path) {
     if (bytes.rfind("MThd", 0) == 0) return InputKind::Midi;
-    const std::string_view first = firstContentLine(bytes);
+    const std::string_view first = firstContent(bytes);
     if (first.rfind("MGL ", 0) == 0 && first.size() > 4 && first[4] >= '0' && first[4] <= '9') {
         if (parseText(bytes).document) return InputKind::MglText;
     } else if (!first.empty() && first[0] == '{') {
