@@ -587,10 +587,11 @@ R cmdPacket(Invocation& inv) {
     // MG-4721: the render staging folder is <key-dir>/staging-<16 hex>, claimed by this run and the only folder it removes
     // (at the end and on every refusal below); a person's own staging folder or any other entry is never touched.
     const fs::path kd(keyDir);
-    fs::create_directories(kd, ec);
+    const auto put = [&inv](const fs::path& p, const std::string& bytes) { return inv.dryRun ? okStatus() : writeBytes(p, bytes); };  // MG-5008
+    if (!inv.dryRun) fs::create_directories(kd, ec);
     if (ec) return R::fail("listen.io", "cannot create the key folder");
     fs::path staging;
-    for (int i = 0; i < 8 && staging.empty(); ++i) {
+    for (int i = 0; i < 8 && staging.empty() && !inv.dryRun; ++i) {
         std::random_device rd;
         char hex[17];
         std::snprintf(hex, sizeof hex, "%08x%08x", static_cast<unsigned>(rd()), static_cast<unsigned>(rd()));
@@ -599,21 +600,21 @@ R cmdPacket(Invocation& inv) {
         else if (ec) break;
     }
     if (staging.empty() && ec) return R::fail("listen.io", "cannot create the key folder");
-    if (staging.empty())  // MG-4721 (owner wording, J4721c): eight fresh names were all taken
+    if (staging.empty() && !inv.dryRun)  // MG-4721 (owner wording, J4721c): eight fresh names were all taken
         return R::fail("listen.io", "no free name for the build's own staging folder in the key folder; nothing was written");
     struct RunOwnedFolder {
         fs::path path;
         ~RunOwnedFolder() {
             std::error_code e;
-            fs::remove_all(path, e);
+            if (!path.empty()) fs::remove_all(path, e);
         }
     } stagingOwned{staging};
     auto writeLog = [&]() {
         std::string t;
         for (const auto& l : log) t += l + "\n";
-        return writeBytes(kd / "build.log", t);
+        return put(kd / "build.log", t);
     };
-    if (auto s = writeBytes(kd / "key.json", keyJson(false)); !s) return s.error();
+    if (auto s = put(kd / "key.json", keyJson(false)); !s) return s.error();
 
     // Render every item once into staging (FR-011a: nothing reaches the packet on a failure).
     std::map<std::string, Rendered> bySource;
@@ -634,7 +635,7 @@ R cmdPacket(Invocation& inv) {
         it.sectionType = found->second.sectionType;
         it.wavBytes = found->second.wav;
         for (const auto& l : found->second.log) logkv("item", it.name + " " + l);
-        if (auto s = writeBytes(staging / it.name, it.wavBytes); !s) {
+        if (auto s = put(staging / it.name, it.wavBytes); !s) {
             (void)writeLog();
             return R::fail("listen.render_failed", "cannot stage " + it.name);
         }
@@ -642,7 +643,7 @@ R cmdPacket(Invocation& inv) {
 
     // Copy into the packet in trial order, then the texts; one shared modification time.
     const auto stamp = std::chrono::floor<std::chrono::seconds>(fs::file_time_type::clock::now());
-    fs::create_directories(fs::path(packet), ec);
+    if (!inv.dryRun) fs::create_directories(fs::path(packet), ec);
     if (ec) return R::fail("listen.io", "cannot create the packet folder");
     std::vector<std::pair<std::string, std::string>> packetFiles;  // name, bytes
     for (const auto& it : items) packetFiles.emplace_back(it.name, it.wavBytes);
@@ -665,14 +666,15 @@ R cmdPacket(Invocation& inv) {
     const std::string manifestText = mf.dump(1) + "\n";
     packetFiles.emplace_back("packet-manifest.json", manifestText);
     for (const auto& [name, bytes] : packetFiles) {
-        if (auto s = writeBytes(fs::path(packet) / name, bytes); !s) return s.error();
+        if (auto s = put(fs::path(packet) / name, bytes); !s) return s.error();
     }
-    for (const auto& [name, bytes] : packetFiles) fs::last_write_time(fs::path(packet) / name, stamp, ec);
+    for (const auto& [name, bytes] : packetFiles)
+        if (!inv.dryRun) fs::last_write_time(fs::path(packet) / name, stamp, ec);
     const std::string manifestSha = sha256Hex(manifestText);
 
     const std::string keyText = keyJson(true);
     const std::string keySha = sha256Hex(keyText);
-    if (auto s = writeBytes(kd / "key.json", keyText); !s) return s.error();
+    if (auto s = put(kd / "key.json", keyText); !s) return s.error();
     Json prov = Json::object();
     prov["schema"] = "mg.listen.provenance/1";
     prov["label"] = kLabel;
@@ -684,11 +686,11 @@ R cmdPacket(Invocation& inv) {
     prov["key_sha256"] = keySha;
     prov["packet_id"] = packetId;
     prov["renderer"] = rj;
-    if (auto s = writeBytes(kd / "provenance.json", prov.dump(1) + "\n"); !s) return s.error();
+    if (auto s = put(kd / "provenance.json", prov.dump(1) + "\n"); !s) return s.error();
     logkv("packet_manifest_sha256", manifestSha);
     logkv("key_sha256", keySha);
     if (auto s = writeLog(); !s) return s.error();
-    fs::remove_all(staging, ec);  // also on every earlier refusal (stagingOwned)
+    if (!staging.empty()) fs::remove_all(staging, ec);  // also on every earlier refusal (stagingOwned)
 
     Json out = Json::object();
     out["schema"] = "mg.listen.packet/1";
@@ -752,10 +754,13 @@ CatalogInfo unblindCatalog() {
         "sheet": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the returned sheet.csv (sheet v2)"},
         "locked_sha256": {"type": "string", "minLength": 64, "maxLength": 64, "description": "the sheet sha256 research locked before unblinding"},
         "of_record": {"type": "boolean", "description": "refuse anything but an owner-run sheet"},
-        "overwrite": {"type": "boolean", "description": "replace earlier results.csv and counts.json with other content"}}})js");
+        "overwrite": {"type": "boolean", "description": "refused here (MG-5012, ruling 363): listen unblind never replaces a result; use save_as"},
+        "save_as": {"type": "string", "maxLength": 4096, "description": "MG-5012: 1 to 40 letters, digits, - or _; write results-NAME.csv and counts-NAME.json instead of results.csv and counts.json (not results or counts)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "label", "synthetic", "packet_id"], "properties": {
         "schema": {"type": "string", "enum": ["mg.listen.unblind/1"]}, "label": {"type": "string"}, "synthetic": {"type": "boolean"},
-        "packet_id": {"type": "string"}, "counts_sha256": {"type": "string"}, "results_sha256": {"type": "string"}}})js");
+        "packet_id": {"type": "string"}, "counts_sha256": {"type": "string"}, "results_sha256": {"type": "string"},
+        "written": {"type": "boolean", "description": "MG-5012: false when the key folder already held this same result"},
+        "results_file": {"type": "string"}, "counts_file": {"type": "string"}}})js");
     c.sideEffect = "write";
     c.baseRevision = "none";
     c.examples = {{{"studio", "listen", "unblind", "--packet-id", "lp1-0123456789abcdef", "--key-dir", "{outdir}/holdout/key", "--sheet",
@@ -775,7 +780,8 @@ void addListenCommands(Registry& r) {
     packet.songOptional = true;
     r.add(std::move(packet));
     CommandRow unblind{"listen unblind",
-                       "experimental research command: join a locked listening sheet with the key; counts only (no test statistic)",
+                       "experimental research command: join a locked listening sheet with the key; counts only (no test statistic); an earlier "
+                       "different result is never replaced (--overwrite is refused); --save-as NAME keeps a second result",
                        nullptr, false, {0, 1, 2, 3, 5, 7}, cmdUnblind};
     unblind.catalog = unblindCatalog();
     unblind.songOptional = true;

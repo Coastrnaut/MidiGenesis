@@ -122,6 +122,7 @@ Result<bool> AiAccountService::removeKey() {
         return !held.ok() && held.error().code == "cred.unsupported" ? Result<bool>(false) : held;
     };
     const auto before = stored();
+    noteKeyChange(target_);
     auto r = store_->remove(target_);
     if (!r.ok() && r.error().code == mg::ai::kCredentialRefusedCode) return r;  // MG-4741: a refused read looked like "no key"
     const auto after = stored();
@@ -133,15 +134,20 @@ Result<bool> AiAccountService::removeKey() {
     return false;
 }
 
-ProviderSettings AiAccountService::removeLocalConnection(ProviderSettings s, TokenRemoval* token) {
-    TokenRemoval outcome = TokenRemoval::None;
-    if (!s.localEndpoint.trimmed().isEmpty()) {
-        const QString target = compatibleTokenTarget(s.localEndpoint.trimmed());
+// MG-4613: each target deleted and read back; StillStored when one of them is left or can't be deleted.
+TokenRemoval AiAccountService::removeTokens(const QStringList& targets) {
+    bool deleted = false, left = false;
+    for (const QString& target : targets) {
         const bool had = store_->read(target).has_value();
         const auto removed = store_->remove(target);
-        if (!removed.ok() || store_->read(target).has_value()) outcome = TokenRemoval::StillStored;
-        else if (had || removed.value()) outcome = TokenRemoval::Deleted;
+        if (!removed.ok() || store_->read(target).has_value()) left = true;
+        else if (had || removed.value()) deleted = true;
     }
+    return left ? TokenRemoval::StillStored : deleted ? TokenRemoval::Deleted : TokenRemoval::None;
+}
+
+ProviderSettings AiAccountService::removeLocalConnection(ProviderSettings s, TokenRemoval* token) {
+    const TokenRemoval outcome = s.localEndpoint.trimmed().isEmpty() ? TokenRemoval::None : removeTokens(compatibleTokenTargets(s.localEndpoint.trimmed()));
     if (token) *token = outcome;
     if (s.provider == ProviderChoice::LocalCompatible) s.provider = ProviderChoice::Offline;
     if (outcome == TokenRemoval::StillStored) return s;
@@ -167,6 +173,49 @@ Result<ProviderSettings> AiAccountService::updateLocalConnection(ProviderSetting
     s.localModel = id.value();
     s.local = local;
     return s;
+}
+
+Result<LocalConnectionSave> AiAccountService::updateLocalConnection(ProviderSettings s, const QString& endpoint, const QString& model,
+                                                                    int contextTokens, std::optional<QString> token) {
+    const ProviderSettings old = s;
+    const QString oldUrl = s.localEndpoint.trimmed();
+    auto saved = updateLocalConnection(std::move(s), endpoint, model, contextTokens);
+    if (!saved.ok()) return Result<LocalConnectionSave>::fail(saved.error().code, saved.error().message);
+    LocalConnectionSave out;
+    out.settings = saved.value();
+    const QString newUrl = out.settings.localEndpoint;
+    const QString oldTarget = oldUrl.isEmpty() ? QString() : compatibleTokenTarget(oldUrl), newTarget = compatibleTokenTarget(newUrl);
+    const bool moved = !oldUrl.isEmpty() && oldTarget != newTarget;
+    if (token && !token->trimmed().isEmpty()) {  // the new token first: until it is stored, the old one is the only one
+        auto w = writeCompatibleToken(*store_, newUrl, *token);
+        if (!w.ok()) {
+            out.tokenRefusal = w.error().code;
+            if (moved) {
+                out.settings = old;
+                out.oldConnectionKept = true;
+            }
+            return out;
+        }
+        out.tokenStored = true;
+    }
+    const QStringList here = compatibleTokenTargets(newUrl);
+    if (out.tokenStored) {  // the same server under another spelling: the new token replaces that one
+        QStringList others = here;
+        others.removeAll(newTarget);
+        if (removeTokens(others) == TokenRemoval::StillStored) out.tokenLeftFor = newTarget;
+    }
+    if (moved && !here.contains(oldTarget)) {  // another server
+        const TokenRemoval r = removeTokens(compatibleTokenTargets(oldUrl));
+        if (r == TokenRemoval::Deleted) out.tokenRemovedFor = oldTarget;
+        else if (r == TokenRemoval::StillStored) out.tokenLeftFor = oldTarget;
+    }
+    return out;
+}
+
+bool AiAccountService::hasLocalToken(const ProviderSettings& s) const {
+    if (s.localEndpoint.trimmed().isEmpty()) return false;
+    const auto v = store_->read(compatibleTokenTarget(s.localEndpoint.trimmed()));
+    return v && !v->trimmed().isEmpty();
 }
 
 mg::ai::PrivacySummaryInput privacyInputFor(const ProviderSettings& s, const mg::ai::PrivacyPolicy& policy, bool transcriptsStored) {

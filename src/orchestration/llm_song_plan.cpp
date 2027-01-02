@@ -17,6 +17,7 @@
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/grammar_decoding.h"
 #include "midigenesis/ai/response_isolation.h"
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/counterexamples.h"
 #include "midigenesis/mgl/diagnostic.h"
@@ -137,6 +138,10 @@ Json approvedRunJson(const ApprovedRun& run) {
     p["roles"] = std::move(roles);
     if (run.leadGenre) p["lead_genre"] = Json(*run.leadGenre);
     if (run.leadSeconds) p["lead_seconds"] = Json(*run.leadSeconds);
+    if (run.asks) {  // MG-4844
+        p["asks"] = Json(JsonObject{{"key", run.asks->key}, {"name", run.asks->name}});
+        if (!run.asks->account.empty()) p["asks"]["account"] = run.asks->account;  // MG-5429
+    }
     return p;
 }
 
@@ -150,6 +155,7 @@ std::optional<ApprovedRun> approvedRunFrom(const Json& p) {
     }
     if (p["lead_genre"].isString()) run.leadGenre = p["lead_genre"].asString();
     if (p["lead_seconds"].isNumber()) run.leadSeconds = p["lead_seconds"].asDouble();
+    if (p["asks"].isObject() && p["asks"]["key"].isString()) run.asks = ApprovedRun::NamedAi{p["asks"]["key"].asString(), p["asks"]["name"].asString(), p["asks"]["account"].asString()};
     return run;
 }
 
@@ -1434,6 +1440,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemp
     if (actor.kind != TaskActorKind::User) return fail("orch.llmplan.not_permitted", "only the person repairs a refused plan");
     if (trimmed(text).empty() || text.size() > kMaxLlmPlanReplyBytes)
         return fail("orch.llmplan.repair_text", "the repaired plan must hold MGL text of at most 64 KiB");
+    if (planTextHoldsKey(text)) return fail("orch.llmplan.repair_text", keyIssueText("plan text"));  // MG-5023: the edit would be stored
     if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was stored");
     auto found = attempt(attemptId);
     if (!found.ok()) return found.error();

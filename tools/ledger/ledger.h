@@ -53,6 +53,11 @@ void holdLedgerLock(const fs::path& ledger);
 // about two seconds. `beforeReplace` runs just before every attempt; when it throws, p is left alone. Throws PythonError
 // on failure, with p left alone.
 void writeFileAtomic(const fs::path& p, std::string_view bytes, const std::function<void()>& beforeReplace = {});
+// MG-4880 (the ledger itself): like writeFileAtomic, but the old file is moved aside before `check` runs on it (the path
+// given, empty when there was none) and the new file is given the name without replacing anything
+// (mg::platform::checkedPlace), so a file another writer put there after the check is never replaced: then throws
+// "stale ledger: the ledger changed during the save; ..." naming the files, and the other writer's file is kept.
+void writeLedgerFile(const fs::path& p, std::string_view bytes, const std::function<void(const fs::path&)>& check);
 // The bytes of p, nullopt when it does not exist. A file another program has locked is tried for about two seconds, then
 // PythonError.
 std::optional<std::string> readIfPresent(const fs::path& p);

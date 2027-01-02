@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/help_request.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/visual_feed.h"
 #include "midigenesis/midi/smf.h"
@@ -51,8 +52,8 @@ Args parseArgs(int argc, char** argv) {
     return a;
 }
 
-int usage() {
-    std::cerr << "usage:\n"
+int usage(std::ostream& os = std::cerr) {
+    os << "usage:\n"
                  "  midigenesis_visualhost probe --projectm ABSOLUTE_PATH\n"
                  "  midigenesis_visualhost render --projectm ABSOLUTE_PATH --package AV_DIR --report FILE.json\n"
                  "      [--preset FILE.milk]... [--preset-dir DIR] [--frames N] [--width W] [--height H] [--sample-every K]\n";
@@ -278,6 +279,11 @@ int cmdRender(const Args& a, int argc, char** argv) {
 }  // namespace
 
 int main(int argc, char** argv) {
+    std::vector<std::string> words(argv + 1, argv + argc);
+    if (takeHelp(words, 0)) {  // MG-4144: before a library or a package is opened
+        usage(std::cout);
+        return 0;
+    }
     Args a = parseArgs(argc, argv);
     if (a.bad) return usage();
     try {

@@ -273,7 +273,12 @@ Snapshot buildSnapshot(mgl::Project project, std::vector<IntentConstraint> const
 // ("section:L") when the material in its bar range [barToTick(startBar), barToTick(startBar + bars)) of `before`
 // changes on any track: notes whose sounding interval overlaps it, controller events in it, chords overlapping it
 // (MG-443 region bounds; a note crossing the section boundary is protected, one ending at its start is not).
+// MG-4818: also "tuning" when the song's tuning differs and one of pitchLocks() is not exempt: the tuning moves every pitched note.
 std::vector<std::string> lockViolations(const Composition& before, const Composition& after, const std::vector<std::string>& exempt = {});
+inline constexpr const char* kTuningLockKey = "tuning";
+// MG-4818: the locks that keep a sounding note at its pitch, as keys: locked tracks and notes outside the drum channel, and locked
+// sections and region locks in whose bars such a track of theirs sounds. Not among them: chord locks and time locks.
+std::vector<std::string> pitchLocks(const Composition& song, const std::vector<std::string>& exempt = {});
 
 // MG-829 (R6-253, RP-178 F2-02): track identity for locks. A track id is usable when it is non-zero and no other track of
 // the song has it. lockViolations matches a locked track of `before` in `after` by its usable id; when the id is not

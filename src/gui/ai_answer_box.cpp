@@ -164,6 +164,44 @@ void AiAnswerBox::letGo() {
     mayGo_ = false;
 }
 
+void AiAnswerBox::exchangeAnswer(AiAnswerBox& other) {
+    const bool open = textOpen(), otherOpen = other.textOpen();
+    std::swap(answer_, other.answer_);
+    std::swap(applied_, other.applied_);
+    std::swap(keptInSong_, other.keptInSong_);
+    std::swap(unused_, other.unused_);
+    std::swap(use_, other.use_);
+    std::swap(takenAt_, other.takenAt_);
+    std::swap(untaken_, other.untaken_);
+    std::swap(takeRefusal_, other.takeRefusal_);
+    std::swap(savedFile_, other.savedFile_);
+    std::swap(saveError_, other.saveError_);
+    std::swap(copyNote_, other.copyNote_);
+    std::swap(draftLine_, other.draftLine_);
+    std::swap(toldKept_, other.toldKept_);
+    std::swap(mayGo_, other.mayGo_);
+    const auto refresh = [](AiAnswerBox& box, bool textShown) {
+        const std::string& text = box.bytes();
+        box.text_->setPlainText(QString::fromUtf8(text.data(), static_cast<qsizetype>(text.size())));
+        box.text_->setVisible(textShown);
+        box.private_->setText(box.answer_ ? personalData(text) : QString());
+        box.where_->clear();
+        box.updateWhere();
+        box.updateControls();
+        box.setVisible(box.hasAnswer());
+    };
+    refresh(*this, otherOpen);
+    refresh(other, open);
+}
+
+void AiAnswerBox::askLike(const AiAnswerBox& other) {
+    dropRunner_ = other.dropRunner_;
+    questionRunner_ = other.questionRunner_;
+    savePathRunner_ = other.savePathRunner_;
+    songInMemory_ = other.songInMemory_;
+    setReadOnly(other.readOnly_);
+}
+
 void AiAnswerBox::setApplied(bool on) {
     const bool was = std::exchange(applied_, on);
     if (on && !songInMemory_) markUsed();  // MG-5284 (N5): a song in memory holds it only once it is stored (songStored)
@@ -444,6 +482,7 @@ void AiAnswerBox::remove() {
     tellKept(ai::apiroute::kDropped);
     clear();
     emit said(tr("The reply was deleted. The song is unchanged."));
+    emit deleted();
 }
 
 bool AiAnswerBox::mayDrop(Leave how) {

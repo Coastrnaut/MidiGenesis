@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/result.h"
 
@@ -21,8 +22,9 @@ struct NamedFile {
 // Empty when every output is a file of its own. Otherwise the reason to refuse, for the first output that is an input
 // ("--out is the plan: song.mgl; nothing was written") or another output. One file under another spelling, a hard
 // link or a symbolic link counts as the same (isSameFile). An empty path is skipped; the .bak that an output would leave is
-// "the backup of --project". Writes nothing.
-std::string outputClash(const std::vector<NamedFile>& outputs, const std::vector<NamedFile>& inputs);
+// "the backup of --project". When the system cannot say whether two are one file, that is a reason too (MG-4870); only a
+// test gives `ask`. Writes nothing.
+std::string outputClash(const std::vector<NamedFile>& outputs, const std::vector<NamedFile>& inputs, FileIdentityQuestion ask = nullptr);
 
 // MG-5327: why a command may not write MIDI to `out`, or empty when it may: the name ends in .mgproj, .mgl or .mgchart (in any
 // case), or the file that is there now is a MidiGenesis project whatever its name (its first bytes say so; a damaged one counts), or
@@ -31,9 +33,16 @@ std::string outputClash(const std::vector<NamedFile>& outputs, const std::vector
 // .mid" and then `projectWay`, the command's own way to save a project ("; --project FILE.mgproj also saves a project"). Writes nothing.
 std::string midiOverSong(const NamedFile& out, const std::string& projectWay = {});
 
+// Empty when `output` is none of `others` (an empty name among them is skipped). `same` when it is one of them or has no name;
+// when the system cannot say, a sentence that says so and what to do (MG-4870). Only a test gives `ask`.
+std::string fileClash(const std::string& output, const std::vector<std::string>& others, const std::string& same, FileIdentityQuestion ask = nullptr);
+
+// The sentence of a refused place in a folder: `inside` when `answer` is Yes, else that it cannot be told, and what to do.
+std::string placeText(SameFile answer, const std::filesystem::path& target, const std::string& inside);
+
 // True when `file` lies in `folder` or below it, by its own name or by the file that its links lead to. False when there is no
-// such folder.
-bool insideFolder(const std::string& file, const std::string& folder);
+// such folder. True also when the system cannot say where the folder or the file is (MG-4870); only a test gives `ask`.
+bool insideFolder(const std::string& file, const std::string& folder, FileIdentityQuestion ask = nullptr);
 
 // Those of `paths` that exist, in the given order.
 std::vector<std::string> existingFiles(const std::vector<std::string>& paths);

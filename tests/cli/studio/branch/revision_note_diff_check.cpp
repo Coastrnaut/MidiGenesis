@@ -334,10 +334,11 @@ MG_TEST_MAIN(revision_note_diff_check) {
            "counts: one move, nothing added or removed" + why(e));
     EXPECT(barsBelowOne(re, 8, ok) == std::set<int>{4} && ok, "only bar 4 below 1.0" + why(e));
 
-    // Without --notes: exactly the earlier keys, and the same values as the --notes result holds for them.
+    // Without --notes: exactly the earlier keys and the two that MG-3017 always adds (locks, region_locks_not_checked), and the
+    // same values as the --notes result holds for them.
     auto plain = studio("b", false);
     EXPECT(plain.code == 0, "diff without --notes runs" + why(plain));
-    const std::vector<std::string> keys = {"counts", "empty", "from", "from_hash", "summary", "to", "to_hash"};
+    const std::vector<std::string> keys = {"counts", "empty", "from", "from_hash", "locks", "region_locks_not_checked", "summary", "to", "to_hash"};
     std::vector<std::string> got;
     for (const auto& [k, v] : plain.env["result"].asObject()) got.push_back(k);
     EXPECT(got == keys, "without --notes the result has exactly today's keys" + why(plain));

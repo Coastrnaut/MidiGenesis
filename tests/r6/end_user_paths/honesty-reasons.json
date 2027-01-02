@@ -817,7 +817,17 @@
         "style_band_pinned.cmake",
         "x8_contour_wave_census.cmake",
         "form_review_cli.cmake",
-        "open_end_cli.cmake"
+        "open_end_cli.cmake",
+        "help_does_nothing.cmake",
+        "midi_instruments_kept.cmake",
+        "option_numbers.cmake",
+        "plan_apply_keeps_rights.cmake",
+        "plan_limits.cmake",
+        "practice_run.cmake",
+        "role_reading_flag.cmake",
+        "short_json_lines.cmake",
+        "small_losses.cmake",
+        "song_folder_spellings.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
@@ -1299,6 +1309,21 @@
         "double_halt.cmake"
       ],
       "reason": "MG-1900 composite rank on planted pools, MG-1764 attempt ledger and MG-2092 fresh isolated cell workspaces (evidence.composite_resists_hack, backlog.cap_0488.ac01, backlog.cap_0290.ac01) and MG-1325 network claim and double halt (backlog.cap_0039.ac01, backlog.cap_0039.ac02): each check appends to a failure list (a JSON read that fails is itself a CMake error), and a non-empty list ends in message(FATAL_ERROR). Every check calls message(FATAL_ERROR) on a failure (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-a)."
+    },
+    {
+      "id": "mg-4111-commit-free-exports",
+      "programs": [
+        "commit_free_exports.cmake"
+      ],
+      "reason": "MG-4111 search of an export, an analysis, an MGL text and a song file for the build's commit (cli.commit_free_exports): a failed export, version read, mgl decompile or generate ends in message(FATAL_ERROR); every file that holds the commit, a missing manifest or build object, a missing MIDI file and a planted commit that is not caught append to a failure list, and a non-empty list ends in message(FATAL_ERROR). The OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-23 (fix/record-build-faults)."
+    },
+    {
+      "id": "mg-4111-drop-commit",
+      "programs": [
+        "drop_commit.cmake",
+        "drop_commit_test.cmake"
+      ],
+      "reason": "MG-4111 publishing check (governance.drop_commit_selftest, governance.drop_commit): in the self-test every planted value whose result differs from the expected one is counted and any count ends in cmake_language(EXIT 1) before the OK line; in the drop test every planted folder whose exit code or named line differs appends to a failure list, and a non-empty list ends in message(FATAL_ERROR). The OK line is printed only as the last statement after every case passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-23 (fix/record-build-faults)."
     },
     {
       "id": "mg-1352-refusal-classes",

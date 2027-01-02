@@ -22,8 +22,8 @@ done. Every box is left open for an outside judge.
 
 ## Requirement Consistency
 
-- [x] CHK006 (g34d) Do the requirements for a repeated run agree between the three commands with fixed names? [Consistency, Spec §FR-006..FR-008]
-- [x] CHK007 (g34d) Is it justified that `audibility plan` has no `--overwrite` while the other two do? [Consistency, Spec §Clarifications]
+- [ ] CHK006 (opened again 2026-12-31: MG-5012 changed this row, its code and its test) Do the requirements for a repeated run agree between the three commands with fixed names? [Consistency, Spec §FR-006..FR-008]
+- [ ] CHK007 (opened again 2026-12-31: MG-5012 changed this row, its code and its test) Is it justified that `audibility plan` has no `--overwrite` while the other two do? [Consistency, Spec §Clarifications]
 
 ## Acceptance Criteria Quality
 

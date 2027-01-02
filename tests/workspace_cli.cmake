@@ -40,6 +40,13 @@ add_test(NAME workspace.rescue_procedure COMMAND mg_qt_tests mg3070_rescue_proce
 add_test(NAME workspace.rescue_procedure_planted COMMAND mg_qt_tests mg3070_rescue_procedure "${PROJECT_SOURCE_DIR}/docs/architecture/README.md" --plants)
 set_tests_properties(workspace.rescue_procedure_planted PROPERTIES PASS_REGULAR_EXPRESSION "mg3070_rescue_procedure: planted OK" TIMEOUT 600 ENVIRONMENT
     "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+# MG-1629 (CAP-0227 AC-4): the size of the archive before it is made, on real songs (the window: gui test mg1629_archive_size).
+mg_test_program(mg_qt_tests archive_estimate_check workspace_qt/archive_estimate_check.cpp)
+target_link_libraries(archive_estimate_check PRIVATE mg_ws_cli mg_core mg_workspace_qt Qt6::Core Qt6::Sql)
+mg_apply_flags(archive_estimate_check)
+add_test(NAME backlog.cap_0227.ac04_archive_size_estimate COMMAND mg_qt_tests archive_estimate_check)
+set_tests_properties(backlog.cap_0227.ac04_archive_size_estimate PROPERTIES PASS_REGULAR_EXPRESSION "archive_estimate_check: OK" TIMEOUT 300 ENVIRONMENT
+    "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 # MG-323 FR-005: the song store never puts a value into SQL text.
 add_test(NAME workspace.sql_values_bound COMMAND ${CMAKE_COMMAND} "-DSOURCES=${PROJECT_SOURCE_DIR}/src/workspace_qt"
          -P "${PROJECT_SOURCE_DIR}/tests/workspace_qt/sql_values_bound.cmake")
@@ -105,4 +112,28 @@ mg_add_qtest(mg_qt_tests test_ws_cli_audit_chain workspace_qt/test_ws_cli_audit_
 target_link_libraries(test_ws_cli_audit_chain PRIVATE mg_ws_cli Qt6::Sql)
 add_test(NAME backlog.cap_0262.ac01_audit_chain_detects_edit COMMAND mg_qt_tests test_ws_cli_audit_chain untouchedChainIsIntact editedRowIsBroken)
 set_tests_properties(backlog.cap_0262.ac01_audit_chain_detects_edit PROPERTIES TIMEOUT 300 ENVIRONMENT
+    "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+
+# MG-3028, MG-3020: a compose that is stopped part-way says what is there and what isn't. Offline.
+mg_add_qtest(mg_qt_tests test_ws_cli_compose_stops workspace_qt/test_ws_cli_compose_stops.cpp)
+target_link_libraries(test_ws_cli_compose_stops PRIVATE mg_ws_cli Qt6::Sql)
+add_test(NAME backlog.mg_1457.compose_names_kept_drafts COMMAND mg_qt_tests test_ws_cli_compose_stops failedStageNamesItsDrafts)
+add_test(NAME backlog.mg_3034.time_limit_shows_timeline COMMAND mg_qt_tests test_ws_cli_compose_stops timeLimitShowsTheTimeline)
+add_test(NAME backlog.mg_3028.ac01_command_cancel COMMAND mg_qt_tests test_ws_cli_compose_stops cancelNamesWhatIsLeft cancelBeforeTheReview cancelDuringTheReview wholeSongShowsNoStop)
+set(_mg3028_tests backlog.mg_1457.compose_names_kept_drafts backlog.mg_3034.time_limit_shows_timeline backlog.mg_3028.ac01_command_cancel)
+# The same through the released programs: the key is sent to a hidden console of the program's own.
+if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
+    mg_test_program(mg_qt_tests compose_stop_path cli/compose/test_compose_stop_path.cpp)
+    target_link_libraries(compose_stop_path PRIVATE Qt6::Core)
+    target_compile_definitions(compose_stop_path PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_WS_MCP_EXE="$<TARGET_FILE:midigenesis_ws_mcp>" MG_SONG="${PROJECT_SOURCE_DIR}/tests/fixtures/album/01_ignition.mgl")
+    mg_apply_flags(compose_stop_path)
+    add_dependencies(compose_stop_path midigenesis_ws midigenesis_ws_mcp)
+    foreach(_mode key kill limit tool)
+        add_test(NAME cli.compose_stop_${_mode} COMMAND mg_qt_tests compose_stop_path ${_mode})
+        set_tests_properties(cli.compose_stop_${_mode} PROPERTIES PASS_REGULAR_EXPRESSION "compose_stop_path: OK ${_mode}")
+        list(APPEND _mg3028_tests cli.compose_stop_${_mode})
+    endforeach()
+endif()
+set_tests_properties(${_mg3028_tests} PROPERTIES TIMEOUT 600 ENVIRONMENT
     "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

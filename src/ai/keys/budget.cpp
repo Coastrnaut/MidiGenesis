@@ -34,7 +34,7 @@ std::string seconds(std::int64_t ms) { return std::to_string((ms + 999) / 1000) 
 // ---------------- prices ----------------
 Result<bool> PriceTable::set(ModelPrice p) {
     if (p.model.empty()) return Result<bool>::fail("budget.price_invalid", "a price needs the exact model id it applies to");
-    if (!validPrice(p.inputPerMTok) || !validPrice(p.outputPerMTok) || !validPrice(p.cacheWritePerMTok) || !validPrice(p.cacheReadPerMTok))
+    if (!validPrice(p.inputPerMTok) || !validPrice(p.outputPerMTok) || !validPrice(p.cacheWritePerMTok) || !validPrice(p.cacheReadPerMTok) || p.maxPromptTokens < 0)
         return Result<bool>::fail("budget.price_invalid", "prices must be finite numbers >= 0 per million tokens");
     prices_[p.model] = std::move(p);
     return true;
@@ -46,7 +46,19 @@ std::optional<ModelPrice> PriceTable::find(const std::string& model) const {
     return it->second;
 }
 
-CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const std::string& model) {
+namespace {
+// `served` is `asked` followed by "-" and eight digits: the same model under its dated name.
+bool datedName(const std::string& served, const std::string& asked) {
+    return !asked.empty() && served.size() == asked.size() + 9 && served.compare(0, asked.size(), asked) == 0 && served[asked.size()] == '-' &&
+           std::all_of(served.end() - 8, served.end(), [](char c) { return c >= '0' && c <= '9'; });
+}
+// MG-4842 (ruling 610): the limit is the one of the model's own price row; no model id is written here (MG-5239).
+bool aboveStoredLimit(const TokenUsage& u, const PriceTable& prices, const std::string& model) {
+    const auto p = prices.find(model);
+    return p && p->maxPromptTokens > 0 && u.inputTokens + u.cacheCreationInputTokens + u.cacheReadInputTokens > p->maxPromptTokens;
+}
+
+CostEstimate costAtStoredPrice(const TokenUsage& u, const PriceTable& prices, const std::string& model) {
     CostEstimate c;
     if (model.empty()) {
         c.reason = "no model id to price";
@@ -78,12 +90,26 @@ CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const s
     c.reason = "estimate from user prices";
     return c;
 }
+}  // namespace
+
+CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const std::string& model) {
+    const auto price = aboveStoredLimit(u, prices, model) ? prices.find(model) : std::nullopt;
+    if (price) return {false, 0, price->currency, kLongPromptReason};
+    return costAtStoredPrice(u, prices, model);
+}
+
+CostEstimate bookedCostOf(const TokenUsage& u, const PriceTable& prices, const std::string& model) {
+    CostEstimate c = costAtStoredPrice(u, prices, model);
+    if (c.known && aboveStoredLimit(u, prices, model)) {
+        c.amount *= 5;
+        c.reason = kLongPromptReason;
+    }
+    return c;
+}
 
 std::string billedModel(const PriceTable& prices, const std::string& asked, const std::string& served) {
     if (served.empty()) return asked;
-    const bool dated = !asked.empty() && served.size() == asked.size() + 9 && served.compare(0, asked.size(), asked) == 0 && served[asked.size()] == '-' &&
-                       std::all_of(served.end() - 8, served.end(), [](char c) { return c >= '0' && c <= '9'; });
-    return dated && !prices.find(served) ? asked : served;
+    return datedName(served, asked) && !prices.find(served) ? asked : served;
 }
 
 std::string formatCost(const CostEstimate& c) {
@@ -144,7 +170,7 @@ PreflightEstimate worstCaseWith(PreflightEstimate worst, const TokenUsage& count
         TokenUsage u;
         (cacheWrite ? u.cacheCreationInputTokens : u.inputTokens) = input;
         u.outputTokens = output;
-        return estimateCost(u, prices, model);
+        return bookedCostOf(u, prices, model);
     };
     const std::int64_t input = good(good(counts.inputTokens) + good(counts.cacheCreationInputTokens) + good(counts.cacheReadInputTokens));
     const std::int64_t output = good(counts.outputTokens);
@@ -231,7 +257,7 @@ AnswerBooking bookAnswer(const PreflightEstimate& reserved, const TokenUsage& us
     for (const std::string& m : models) {
         CostEstimate c;
         if (usage.reported) {
-            c = estimateCost(usage, prices, m);
+            c = bookedCostOf(usage, prices, m);
         } else {
             PreflightEstimate at = reserved;
             if (m != asked) at.cost = heldAt(reserved, prices, m, stored);
@@ -616,6 +642,7 @@ Status planPrecheckGate(const PlanPrecheck& p) {
 
 // ---------------- decorator ----------------
 bool failedBeforeSending(const ProviderFailure& f) {
+    if (f.requestLeft) return false;
     switch (f.kind) {
         case FailureKind::Offline:
         case FailureKind::PolicyRefused:
@@ -634,6 +661,22 @@ bool failedBeforeSending(const ProviderFailure& f) {
         default:
             return false;
     }
+}
+
+bool cliEndedAfterStart(const std::string& code) {
+    if (code.rfind("cli.", 0) != 0) return false;
+    // Refusals of this program: nothing was started, or it was ended before it got the request (cli.job_object).
+    static const std::set<std::string> before = {
+        "cli.answer_folder_unwritable", "cli.api_key_env",       "cli.bare_refused",       "cli.binary_unreadable",    "cli.busy",
+        "cli.cwd_in_repo",              "cli.effort_invalid",    "cli.flag_forbidden",     "cli.flags_missing",        "cli.job_object",
+        "cli.max_turns_invalid",        "cli.model_invalid",     "cli.model_missing",      "cli.not_connected",        "cli.preview_mismatch",
+        "cli.prompt_too_long",          "cli.request_too_large", "cli.start_failed",       "cli.stopped",              "cli.tool_name_invalid", "cli.unsupported_request",
+        "cli.usage_stop",               "cli.usage_unknown",     "cli.version_changed",    "cli.version_unreadable",
+    };
+    if (before.count(code)) return false;
+    for (const char* group : {"cli.calls.", "cli.proof.", "cli.settings.", "cli.usage."})  // "cli.usage_limit" is no part of the last one
+        if (code.rfind(group, 0) == 0) return false;
+    return true;
 }
 
 bool noAnswerFromModel(const ProviderFailure& f) {
@@ -778,6 +821,10 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     if (auto no = readOnlyRefusal())  // MG-4650 (ruling 483, finding 12): nothing is held for a song this window cannot count
         return no;
     if (unpriced_.billable && !est.cost.known) {
+        if (!unpriced_.approvedByPerson && est.cost.reason == kLongPromptReason)  // MG-4842: a price is there, but not for this request
+            return makeFailure(FailureKind::LimitExceeded, kPriceMissingCode,
+                               std::string("the cost of this request is unknown (") + kLongPromptReason +
+                                   "); nothing was sent. Make the request shorter, or allow sending without a price in the Provider studio (Cost and budget)");
         if (!unpriced_.approvedByPerson) return priceMissing(model);
         *approvedUnpriced = true;
     }
@@ -1034,8 +1081,11 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
     // MG-4969: another model answered, and it has no price here or its name is missing: its cost can't be known.
     const std::string planned = pricingModel(req, nullptr);
     const std::string billed = billedModel(prices_, planned, r.model);
+    // MG-4842: so is the cost of an answer to a prompt that turned out longer than the price of its model goes (Claude Haiku 5.5).
+    const CostEstimate atName = r.usage.reported ? estimateCost(r.usage, prices_, billed) : CostEstimate{};
+    const bool tooLong = !r.model.empty() && atName.reason == kLongPromptReason;
     const bool priceUnknown = r.usage.reported && !planned.empty() &&
-                              (r.model.empty() ? expectName_ || !learnedModel_.empty() : billed != planned && !estimateCost(r.usage, prices_, billed).known);
+                              (r.model.empty() ? expectName_ || !learnedModel_.empty() : tooLong || (billed != planned && !atName.known));
     std::string model = priceUnknown || billed == planned ? planned : priced;
     std::optional<PreflightEstimate> held;
     std::optional<AnswerWorstCase> worst;
@@ -1068,15 +1118,16 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
     } else if (r.usage.reported) {
         a.chargedInput = r.usage.inputTokens + r.usage.cacheCreationInputTokens + r.usage.cacheReadInputTokens;
         a.chargedOutput = r.usage.outputTokens;
-        a.cost = estimateCost(r.usage, prices_, model);
-        if (priceUnknown) {  // what was held for the request stays booked
+        a.cost = bookedCostOf(r.usage, prices_, model);
+        if (priceUnknown) {  // what was held for the request stays booked, or what the counts cost when that is more
             const CostEstimate reserved = preflightEstimate(req, prices_, model).cost;
             const double used = a.cost.known ? a.cost.amount : 0.0;
             if (reserved.known && used > reserved.amount) aboveHeld = roundedUp(used);  // the request's cost record books the same amount
             if (reserved.known) a.cost.amount = std::max(reserved.amount, used);
             a.cost.known = reserved.known;
             a.cost.currency = reserved.currency;
-            a.cost.reason = "cost unknown: " + (r.model.empty() ? std::string("the answer named no model") : "no price for " + r.model.substr(0, 60) + ", which answered") +
+            a.cost.reason = "cost unknown: " + (r.model.empty() ? std::string("the answer named no model") : tooLong ? std::string(kLongPromptReason) :
+                                                "no price for " + r.model.substr(0, 60) + ", which answered") +
                             "; worst case counted; " + reserved.reason;
         }
     } else if (!r.ok && r.failure.httpStatus >= 400 && keyRingCostWithoutUsage(r.failure) == KeyRingCost::Release) {

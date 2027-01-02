@@ -1,0 +1,16 @@
+Planted fault of MG-5423 (AC-2): the refusal uses the words for a song without a known end and names nothing that was paid for. Kept as a patch; not applied, not built, not run (needs the owner's yes).
+It must turn core.factory_run red: "MG-5423 paid-one: refused, and the message names what was paid for"; and cli.factory_rerun_uncertain: "song 1: refused, and the message names what was paid for".
+
+diff --git a/src/ai/factory/factory_run.cpp b/src/ai/factory/factory_run.cpp
+index 093f8c577c..0685a8eb40 100644
+--- a/src/ai/factory/factory_run.cpp
++++ b/src/ai/factory/factory_run.cpp
+@@ -1471,7 +1471,7 @@ static SecondPayment secondPayment(const fs::path& runDir, int cell, bool runner
+         if ((!paidPart && s.state != "uncertain") || !storedReply(runDir, cell).empty()) return {};
+         if (paidPart)
+             return {s.attempt, s.state, "paid_part_accepted",
+-                    Status::fail("factory.rerun_paid_part", paidPartMessage(*s.usageLimit, cell, attemptDir({}, cell, s.attempt).generic_string()))};
++                    Status::fail("factory.rerun_paid_part", "the last send of cell " + std::to_string(cell) + " has no known end; the song may already have been paid for. Nothing was sent now.")};
+         return {s.attempt, s.state, "uncertain_accepted",
+                 Status::fail("factory.rerun_uncertain", "the last send of cell " + std::to_string(cell) +
+                                                             " has no known end; the song may already have been paid for (or counted against "

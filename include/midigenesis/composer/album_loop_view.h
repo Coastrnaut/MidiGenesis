@@ -3,6 +3,7 @@
 // computed only from the run's stored decision records (so both show the same run the same way, and nothing is drawn
 // that the records do not hold). Also the runner the studio uses on its worker thread: the album loop services built on
 // one store connection. Part of mg_core: no Qt, no network.
+#include <memory>
 #include <vector>
 
 #include "midigenesis/composer/autonomous_album.h"
@@ -26,7 +27,9 @@ Result<std::vector<orch::DecisionRecord>> albumRunRecords(ws::WorkspaceService& 
 Json albumLoopView(const std::vector<orch::DecisionRecord>& records);
 
 // Builds the album loop services on `store` (one connection, used by one thread) and runs the loop. Errors: those of
-// ws::WorkspaceService::open and AutonomousAlbum::run.
-Result<AlbumRun> runAlbumOnStore(ws::WorkspaceStore& store, const AlbumRunOptions& options);
+// ws::WorkspaceService::open and AutonomousAlbum::run. `notes`: of the service the run works for (MG-1835): the versions stored
+// here count as versions of that one, also when the run stops with an error.
+Result<AlbumRun> runAlbumOnStore(ws::WorkspaceStore& store, const AlbumRunOptions& options,
+                                 std::shared_ptr<ws::WorkspaceService::StoredHereNotes> notes = {});
 
 }  // namespace mg::composer

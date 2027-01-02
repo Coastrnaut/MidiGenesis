@@ -182,7 +182,8 @@ std::map<std::string, analysis::MetricValue> voiceMetrics(const Composition& c) 
 // MG-4190: findings plus counted places, which together give each rate. A repeated leading tone or a crossing of two parts is counted but
 // not reported.
 std::size_t findingsOf(const theory::MetricReport& r, const std::string& metric) {
-    return static_cast<std::size_t>(std::count_if(r.findings.begin(), r.findings.end(), [&](const theory::MetricFinding& f) { return f.metric == metric; }) +
+    // MG-5031: a parallel found by part ("by_part") is reported by the theory check only and counts in no rate.
+    return static_cast<std::size_t>(std::count_if(r.findings.begin(), r.findings.end(), [&](const theory::MetricFinding& f) { return f.metric == metric && !f.witness["by_part"].asBool(false); }) +
                                     std::count_if(r.counted.begin(), r.counted.end(), [&](const theory::CountedPlace& p) { return p.finding.metric == metric; }));
 }
 

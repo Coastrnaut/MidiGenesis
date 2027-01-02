@@ -44,8 +44,9 @@ tests/regen_scope.cmake                                 # registers backlog.mg34
 
 - Feature regex: `^backlog\.mg3494\.ac0[12]$`
 - Regression: `^core\.regen_undo_standalone$|candidate_note_diff|version_diff|^backlog\.r8_201\.`
-- Planted: `planted-missing-change` (one changed id dropped from the list; the comparison must fail),
-  `planted-nonempty-empty` (a list with one entry for a proposal equal to its base must fail ac01).
+- Planted in the product (local, taken back; each must turn the test red): `planted-missing-field` (roll::sameContent without velocity: ac01
+  and ac02), `planted-wrong-way` (rejectDifference from the result to the base: ac01), `planted-nonempty-empty` (an equal proposal lists its
+  notes: ac01).
 
 ## Splits
 

@@ -135,6 +135,8 @@ struct StagedMerge {
 // their numbers in the song that took them, and the version and scope read back from a revision scope "partial-merge <version> <scope>"
 // (nullopt: not one, or unreadable). Whoever compares these tracks with the other version uses the remembered numbers (MG-3559).
 std::string partialScopeText(const MergeScope& scope);
+// MG-4112: a version's plan as merges compare it: "none", its content hash, or "unread-..."; attached or detached does not count.
+std::string mergePlanKey(const RevisionEnvelope& e);
 // MG-4263: writes into the song what this merge settled and which earlier limited merges it knows of; used by merges and promotions.
 void rememberMerge(Composition& song, const StagedMerge& staged);
 // MG-4263 (FR-008): makes each item of `earlierPartial` a question of its own (reason "left_behind_earlier"), so the person can

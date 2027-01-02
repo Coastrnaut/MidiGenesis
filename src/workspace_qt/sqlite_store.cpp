@@ -16,6 +16,7 @@
 #include <QVariant>
 
 #include <algorithm>
+#include <cstdio>
 #include <atomic>
 #include <filesystem>
 #include <fstream>
@@ -31,6 +32,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/song_location.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/schema.h"
@@ -51,6 +53,7 @@ struct SqliteWorkspaceStore::Impl {
     StatementHook hook;
     mutable bool inWrite = false;
     mutable int statementIndex = 0;
+    mutable bool branchesBrokeOff = false;  // MG-4303: a list of branches did
     mutable std::optional<Error> brokeOff;  // MG-5313: why the first list of this read or write ended before its last row
     bool closed = false;            // MG-2784: closeCompacted() closed the connection
     bool readOnlyFallback = false;  // MG-2784: opened read-only without journal helper files
@@ -215,6 +218,9 @@ int versionNumber(const std::string& v) {
 
 // ---------------- blobs ----------------
 
+// Ruling 611: the diagnostic line of a damaged stored copy that the same content repaired.
+static void logBlobRepaired(const std::string& hash) { std::fprintf(stderr, "ws.blob.repaired %s\n", hash.c_str()); }
+
 class SqlBlobStore final : public BlobStore {
 public:
     SqlBlobStore(const Impl& impl, bool writable) : impl_(impl), writable_(writable) {}
@@ -231,8 +237,14 @@ public:
             const QByteArray data = q.value().value(1).toByteArray();
             const std::string stored(data.constData(), static_cast<std::size_t>(data.size()));
             auto k = blobKindFromName(storedKind);
-            if (!k || contentHash(*k, stored) != h)
-                return Result<PutResult>::fail("ws.blob.corrupt", "stored copy of " + h + " no longer matches its hash");
+            if (!k || contentHash(*k, stored) != h) {  // ruling 611: these bytes are the blob; they repair the damaged copy
+                auto up = runSql(impl_, "UPDATE blobs SET kind = ?, size = ?, data = ? WHERE hash = ?",
+                                 {text(std::string(blobKindName(kind))), integer(static_cast<long long>(bytes.size())),
+                                  QVariant(QByteArray(bytes.data(), static_cast<qsizetype>(bytes.size()))), text(h)});
+                if (!up.ok()) return up.error();
+                logBlobRepaired(h);
+                return PutResult{ref, true};
+            }
             if (*k != kind || stored != bytes) return Result<PutResult>::fail("ws.blob.collision", "different content under " + h);
             return PutResult{ref, false};
         }
@@ -326,10 +338,12 @@ Result<std::vector<BranchRecord>> readBranches(const Impl& impl) {
         if (!kind) return corrupt("branch kind");
         out.push_back({id.value(), str(q.value().value(1)), *kind, head.value(), fork.value(), q.value().value(5).toLongLong() != 0, t.value()});
     }
+    if (stoppedEarly(q.value())) impl.branchesBrokeOff = true;
     return out;
 }
 
-Result<std::optional<RevisionRecord>> readRevision(const Impl& impl, const RevisionId& rid) {
+// With `partial` (MG-1641, the salvage) a parent, time or plan state that can't be read is left out and noted there.
+Result<std::optional<RevisionRecord>> readRevision(const Impl& impl, const RevisionId& rid, bool* partial = nullptr) {
     auto q = runSql(impl,
                     "SELECT id, sequence, branch_id, envelope_hash, score_hash, plan_state, plan_hash, constraint_hash, lock_hash, "
                     "author, reason, scope, created_at, engine_version, build_compiler, build_fp_mode, build_type FROM revisions WHERE id = ?",
@@ -349,6 +363,7 @@ Result<std::optional<RevisionRecord>> readRevision(const Impl& impl, const Revis
     if (ps == "none") rec.planState = PlanState::None;
     else if (ps == "attached") rec.planState = PlanState::Attached;
     else if (ps == "detached") rec.planState = PlanState::Detached;
+    else if (partial) *partial = true;
     else return corrupt("plan_state");
     if (!r.value(6).isNull()) rec.planHash = str(r.value(6));
     rec.constraintHash = str(r.value(7));
@@ -356,9 +371,9 @@ Result<std::optional<RevisionRecord>> readRevision(const Impl& impl, const Revis
     rec.author = str(r.value(9));
     rec.reason = str(r.value(10));
     rec.scope = str(r.value(11));
-    auto t = timeOf(r.value(12));
-    if (!t.ok()) return t.error();
-    rec.createdAt = t.value();
+    if (auto t = timeOf(r.value(12)); t.ok()) rec.createdAt = t.value();
+    else if (partial) *partial = true;
+    else return t.error();
     if (!r.value(13).isNull()) rec.engineVersion = str(r.value(13));  // NULL = unknown (written before schema 9)
     rec.buildCompiler = str(r.value(14));  // MG-645: 'unknown' (the column default) when written before schema 10
     rec.buildFpMode = str(r.value(15));
@@ -367,27 +382,28 @@ Result<std::optional<RevisionRecord>> readRevision(const Impl& impl, const Revis
     if (!p.ok()) return p.error();
     while (p.value().next()) {
         auto pid = idOf<IdKind::Revision>(p.value().value(0));
-        if (!pid.ok()) return pid.error();
-        rec.parents.push_back(pid.value());
+        if (pid.ok()) rec.parents.push_back(pid.value());
+        else if (partial) *partial = true;
+        else return pid.error();
     }
+    if (partial && stoppedEarly(p.value())) *partial = true;
     return std::optional<RevisionRecord>(std::move(rec));
 }
 
-// One row of: id, branch_id, revision_id, session_id, draft_hash, reason, created_at.
-Result<CheckpointRecord> checkpointOf(const QSqlQuery& r, const BranchId& branch) {
-    auto id = idOf<IdKind::Checkpoint>(r.value(0));
-    auto rev = idOf<IdKind::Revision>(r.value(2));
-    auto ses = optIdOf<IdKind::Session>(r.value(3));
-    auto reason = checkpointReasonFromName(str(r.value(5)));
-    auto t = timeOf(r.value(6));
-    if (!id.ok()) return id.error();
-    if (!rev.ok()) return rev.error();
-    if (!ses.ok()) return ses.error();
-    if (!t.ok()) return t.error();
-    if (!reason) return corrupt("checkpoint reason");
-    CheckpointRecord c{id.value(), branch, rev.value(), ses.value(), std::nullopt, *reason, t.value()};
-    if (!r.value(4).isNull()) c.draftHash = str(r.value(4));
-    return c;
+Result<CheckpointRecord> checkpointOf(const QSqlQuery& r);
+
+Result<std::vector<CheckpointRecord>> readCheckpointDrafts(const Impl& impl) {  // MG-1624
+    // With one max() SQLite takes the other columns from the row that holds it: the newest checkpoint of each draft.
+    auto q = runSql(impl, "SELECT id, branch_id, revision_id, session_id, draft_hash, reason, max(created_at) FROM checkpoints "
+                          "WHERE draft_hash IS NOT NULL GROUP BY draft_hash ORDER BY draft_hash");
+    if (!q.ok()) return q.error();
+    std::vector<CheckpointRecord> out;
+    while (q.value().next()) {
+        auto c = checkpointOf(q.value());
+        if (!c.ok()) return c.error();
+        out.push_back(std::move(c).take());
+    }
+    return out;
 }
 
 Result<std::optional<CheckpointRecord>> readLatestCheckpoint(const Impl& impl, const BranchId& branch) {
@@ -397,9 +413,27 @@ Result<std::optional<CheckpointRecord>> readLatestCheckpoint(const Impl& impl, c
                     {text(branch.str())});
     if (!q.ok()) return q.error();
     if (!q.value().next()) return std::optional<CheckpointRecord>{};
-    auto c = checkpointOf(q.value(), branch);
+    auto c = checkpointOf(q.value());
     if (!c.ok()) return c.error();
     return std::optional<CheckpointRecord>(std::move(c).take());
+}
+
+Result<CheckpointRecord> checkpointOf(const QSqlQuery& r) {
+    auto id = idOf<IdKind::Checkpoint>(r.value(0));
+    auto branch = idOf<IdKind::Branch>(r.value(1));
+    auto rev = idOf<IdKind::Revision>(r.value(2));
+    auto ses = optIdOf<IdKind::Session>(r.value(3));
+    auto reason = checkpointReasonFromName(str(r.value(5)));
+    auto t = timeOf(r.value(6));
+    if (!id.ok()) return id.error();
+    if (!branch.ok()) return branch.error();
+    if (!rev.ok()) return rev.error();
+    if (!ses.ok()) return ses.error();
+    if (!t.ok()) return t.error();
+    if (!reason) return corrupt("checkpoint reason");
+    CheckpointRecord c{id.value(), branch.value(), rev.value(), ses.value(), std::nullopt, *reason, t.value()};
+    if (!r.value(4).isNull()) c.draftHash = str(r.value(4));
+    return c;
 }
 
 // MG-4387
@@ -411,7 +445,7 @@ Result<std::vector<CheckpointRecord>> readDraftCheckpoints(const Impl& impl, con
     if (!q.ok()) return q.error();
     std::vector<CheckpointRecord> out;
     while (q.value().next()) {
-        auto c = checkpointOf(q.value(), branch);
+        auto c = checkpointOf(q.value());
         if (!c.ok()) return c.error();
         out.push_back(std::move(c).take());
     }
@@ -1203,6 +1237,7 @@ Result<std::vector<EventRecord>> readEventsFor(const Impl& impl, std::string_vie
     Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& id) override { return readTaskDependencies(impl_, id); } \
     Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return readEventsFor(impl_, subject); } \
     Status whole() override { return readWhole(impl_); } /* MG-5313 */                                                      \
+    Status branchesWhole() override { return impl_.branchesBrokeOff ? readWhole(impl_) : okStatus(); } /* MG-4303 */     \
     Result<std::optional<std::string>> viewPreference(std::string_view scope, std::string_view key) override {               \
         return readViewPreference(impl_, scope, key);                                                                    \
     }                                                                                                                    \
@@ -1256,10 +1291,75 @@ Result<SnapshotInventory> readInventory(const Impl& impl) {
     return inv;
 }
 
+// MG-1641: the same lists as above, but one row that can't be read costs only what is wrong with it.
+Result<ReadableHistory> readReadableHistory(const Impl& impl) {
+    ReadableHistory out;
+    const auto textOr = [&](const Result<UtcTime>& t) {
+        if (!t.ok()) out.whole = false;
+        return t.ok() ? t.value() : UtcTime{};
+    };
+    {
+        auto q = runSql(impl, "SELECT id, name, kind, head_revision, forked_from, archived, created_at FROM branches ORDER BY created_at, rowid");
+        if (!q.ok()) return q.error();
+        while (q.value().next()) {
+            const QSqlQuery& r = q.value();
+            auto id = idOf<IdKind::Branch>(r.value(0));
+            auto head = optIdOf<IdKind::Revision>(r.value(3)), fork = optIdOf<IdKind::Revision>(r.value(4));
+            const std::string name = str(r.value(1));
+            const auto kind = branchKindFromName(str(r.value(2)));
+            if (!id.ok() || !head.ok() || !fork.ok() || !kind) out.whole = false;
+            const UtcTime at = textOr(timeOf(r.value(6)));
+            if (!id.ok()) continue;
+            out.branches.push_back({id.value(), name, kind.value_or(name == "main" ? BranchKind::Main : BranchKind::Alternative),
+                                    head.ok() ? head.value() : std::nullopt, fork.ok() ? fork.value() : std::nullopt, r.value(5).toLongLong() != 0, at});
+        }
+        if (stoppedEarly(q.value())) out.whole = false;
+    }
+    {
+        auto q = runSql(impl, "SELECT id, sequence, branch_id, created_at FROM revisions ORDER BY sequence");
+        if (!q.ok()) return q.error();
+        while (q.value().next()) {
+            const QSqlQuery& r = q.value();
+            const long long sequence = r.value(1).toLongLong();
+            out.versions.push_back({str(r.value(0)), sequence > 0 ? static_cast<std::uint64_t>(sequence) : 0, str(r.value(2)), textOr(timeOf(r.value(3)))});
+        }
+        if (stoppedEarly(q.value())) out.whole = false;
+    }
+    if (auto q = runSql(impl, "SELECT kind, subject, payload, created_at FROM events ORDER BY seq"); q.ok()) {
+        while (q.value().next()) {
+            const QSqlQuery& r = q.value();
+            out.records.push_back({str(r.value(0)), str(r.value(1)), str(r.value(2)), textOr(timeOf(r.value(3)))});
+        }
+        if (stoppedEarly(q.value())) out.recordsToEnd = false;
+    } else {
+        out.recordsToEnd = false;
+    }
+    for (const char* sql : {"SELECT DISTINCT base_revision FROM tasks", "SELECT DISTINCT base_revision FROM candidates",
+                            "SELECT base_revision FROM decisions UNION SELECT result_revision FROM decisions WHERE result_revision IS NOT NULL",
+                            "SELECT DISTINCT revision_id FROM checkpoints"}) {
+        auto q = runSql(impl, sql);
+        while (q.ok() && q.value().next()) {
+            if (auto id = idOf<IdKind::Revision>(q.value().value(0)); id.ok()) out.mentions.push_back(id.value());
+            else out.whole = false;
+        }
+        if (!q.ok() || stoppedEarly(q.value())) out.whole = false;
+    }
+    out.whole = out.whole && out.recordsToEnd;
+    return out;
+}
+
 class SqlReader final : public StoreReader {
 public:
     explicit SqlReader(Impl& impl) : impl_(impl), blobs_(impl, false) {}
     Result<SnapshotInventory> inventory() override { return readInventory(impl_); }
+    Result<ReadableHistory> readableHistory() override { return readReadableHistory(impl_); }  // MG-1641
+    Result<std::optional<RevisionRecord>> readableRevision(const RevisionId& id, bool& whole) override {
+        bool partial = false;
+        auto r = readRevision(impl_, id, &partial);
+        whole = whole && !partial;
+        return r;
+    }
+    Result<std::vector<CheckpointRecord>> checkpointDrafts() override { return readCheckpointDrafts(impl_); }
     // MG-338
     Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return readCandidate(impl_, id); }
     Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return readProposal(impl_, id); }
@@ -2149,6 +2249,17 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const s
     // MG-4167: the normal open runs first; the song file is looked at only after a read-only open failed. The planted
     // fault (test only) restores the order before MG-4167: the header read with a plain handle before every read-only open.
     if (options.readOnly && options.headerReadFirstForTest) (void)walWithoutSidecarsHeaderFirst(path);
+    // MG-2278 (FR-002): no writer is active, so the song is read as unchangeable and no helper file is made; the same checks as the
+    // MG-2784 retry below. When they don't hold (a writer came meanwhile), the normal read-only open follows.
+    const bool plantedReadOnlyFault = options.simulateMissingSidecarFailureForTest || !options.simulatedReadOnlyOpenFailureForTest.empty() ||
+                                      options.headerReadFirstForTest;  // the MG-2784/4167 tests prove the retry below
+    if (options.readOnly && options.leaveFolderAsItIs && !plantedReadOnlyFault && walWithoutSidecars(path)) {
+        const FileStamp stamp = fileStamp(path);
+        if (stamp.ok) {
+            auto still = openImpl(path, options, true, false);
+            if (still.ok() && walWithoutSidecars(path) && fileStamp(path) == stamp) return still;
+        }
+    }
     const bool simulate = options.readOnly && options.simulateMissingSidecarFailureForTest &&
                           !sidecarByName(QString::fromUtf8(path.c_str(), static_cast<qsizetype>(path.size())));
     Result<std::unique_ptr<SqliteWorkspaceStore>> first =
@@ -2326,7 +2437,9 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
     if (!sync.ok()) return sync.error();
     if (!fk.ok()) return fk.error();
     EffectiveModes modes{version.value(), jm.value(), sync.value(), fk.value() == 1, options.readOnly};
-    DurabilityRequest request{options.readOnly, options.allowRollbackFallback, isNetworkPath(path)};
+    const auto place = locationRisk(str(QFileInfo(QString::fromStdString(path)).absoluteFilePath()));
+    DurabilityRequest request{options.readOnly, options.allowRollbackFallback, isNetworkPath(path),
+                              place && place->kind == LocationRiskKind::SyncFolder};
     DurabilityReport report = assessDurability(modes, request);
     if (report.refusal) return *report.refusal;
     im.durability = report;
@@ -2370,6 +2483,7 @@ Result<std::unique_ptr<StoreReader>> SqliteWorkspaceStore::read() {
     }
     impl_->inTransaction = true;
     impl_->brokeOff.reset();
+    impl_->branchesBrokeOff = false;
     return std::unique_ptr<StoreReader>(std::make_unique<SqlReader>(*impl_));
 }
 
@@ -2394,6 +2508,7 @@ Result<std::unique_ptr<StoreTransaction>> SqliteWorkspaceStore::write() {
     impl_->inWrite = true;
     impl_->statementIndex = 0;
     impl_->brokeOff.reset();
+    impl_->branchesBrokeOff = false;
     return std::unique_ptr<StoreTransaction>(std::make_unique<SqlTransaction>(*impl_));
 }
 
@@ -2619,8 +2734,8 @@ static Status addCheckLines(const Impl& impl, const char* pragma, const std::str
 }
 
 // Adds what the record checks find. `existingOnly` (MG-4909, a file of an older format): a check whose column the file
-// does not have yet is left out.
-static Status addRecordProblems(const Impl& impl, std::vector<std::string>& out, bool existingOnly) {
+// does not have yet is left out. `namesDamage`: damage that stops a check is a finding of its own, not an error (MG-5015).
+static Status addRecordProblems(const Impl& impl, std::vector<std::string>& out, bool existingOnly, bool namesDamage) {
     for (const auto& c : kRecordChecks) {
         if (existingOnly) {
             const std::string what = c.what;  // "table.column"
@@ -2638,7 +2753,7 @@ static Status addRecordProblems(const Impl& impl, std::vector<std::string>& out,
             // A record check that cannot read a damaged file is itself a corruption finding; keep what was already
             // found instead of reporting the integrity as unknown. Other errors (I/O, busy) stay errors. In an older
             // file the column was there a moment ago, so a statement that fails on it means damage too (MG-4909).
-            if (q.error().code == "ws.store.corrupt" || !out.empty() || (existingOnly && stoppedByDamage(q.error()))) {
+            if (q.error().code == "ws.store.corrupt" || !out.empty() || (namesDamage && stoppedByDamage(q.error()))) {
                 out.push_back(std::string("record_check: could not read ") + c.what + " (" + q.error().code + ")");
                 continue;
             }
@@ -2665,7 +2780,17 @@ Result<std::vector<std::string>> SqliteWorkspaceStore::integrityProblems() {
                       str(fk.value().value(2)));
     SqlBlobStore blobs(*impl_, false);
     for (const auto& p : blobs.verifyAll()) out.push_back(p.code + " " + p.hash);
-    if (auto s = addRecordProblems(*impl_, out, false); !s.ok()) return s.error();
+    if (auto s = addRecordProblems(*impl_, out, false, false); !s.ok()) return s.error();
+    return out;
+}
+
+Result<std::vector<std::string>> SqliteWorkspaceStore::songProblems() {
+    auto out = fileProblems();
+    if (!out.ok()) return out;
+    // fileProblems() leaves the objects out when their table is not complete; in this program's format that is damage.
+    auto cols = pragmaInt(*impl_, "SELECT count(*) FROM pragma_table_info('blobs') WHERE name IN ('hash', 'kind', 'data')");
+    if (cols.ok() && cols.value() != 3) out->push_back("the stored objects could not be read (ws.store.corrupt)");
+    if (auto s = addRecordProblems(*impl_, out.value(), false, true); !s.ok()) return s.error();
     return out;
 }
 
@@ -2731,7 +2856,7 @@ Result<SqliteWorkspaceStore::OlderFormat> SqliteWorkspaceStore::olderFormatInTra
     // A file that another program holds, or that cannot be read, is not a damaged one: such a fault ends the check. Damage
     // that was found before the fault is still named.
     const auto unreadable = [&out](const Error& e) { return out.problems.empty() && !stoppedByDamage(e); };
-    if (auto s = addRecordProblems(*impl_, out.problems, true); !s.ok()) return s.error();
+    if (auto s = addRecordProblems(*impl_, out.problems, true, true); !s.ok()) return s.error();
     auto song = pragmaInt(*impl_, "SELECT count(*) FROM workspace");
     if (!song.ok() && unreadable(song.error())) return song.error();
     if (!song.ok()) out.problems.push_back("song record: " + song.error().code + ": " + song.error().message);
@@ -2857,6 +2982,7 @@ StoreOpener sqliteStoreOpener() {
     return [](const std::string& path, bool readOnly) -> Result<std::unique_ptr<WorkspaceStore>> {
         SqliteOptions o;
         o.readOnly = readOnly;
+        o.leaveFolderAsItIs = readOnly;  // ruling 619: a read leaves the song folder as it is (MG-2278 way, when no writer is active)
         auto s = SqliteWorkspaceStore::open(path, o);
         if (!s.ok()) return s.error();
         return std::unique_ptr<WorkspaceStore>(std::move(s).take());

@@ -227,13 +227,16 @@ struct ParallelOptions {
     // MG-3523: per-job shares of the shared budget (off by default; see SharedBudget). Last, so aggregate
     // initialisers of the fields above are unchanged.
     bool roleShares = false;
+    // MG-4768: true only in tests of the merge's conflict rule. No option of a program, window or tool sets it.
+    bool allowDeclaredOverlap = false;
 };
 
 // MG-1237: the job's explicit declaration, else true for roles harmony_specialist and form_specialist.
 bool changesHarmonicContext(const RoleJob& job);
 
 // Errors before any work: orch.parallel.workers, orch.parallel.duplicate, orch.parallel.unknown_key,
-// orch.parallel.dependent, orch.parallel.job (no work function). Storage errors of the single writer afterwards.
+// orch.parallel.dependent, orch.parallel.job (no work function), and MG-4768 orch.schedule.scope and orch.schedule.overlap (two writing
+// jobs whose declared parts and bars intersect; role_schedule.h). Storage errors of the single writer afterwards.
 // MG-5362 (contract specs/5362-mg-5362-keep-merged-results/contracts/kept-parts.md): a batch that ends without a stored merged
 // draft first stores every finished result that has no candidate yet. An error then says how many were kept.
 Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenerator& ids, const TaskGraph& plan, const ws::Snapshot& base,

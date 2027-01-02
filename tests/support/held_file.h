@@ -48,7 +48,7 @@ public:
     }
     HeldFile(const HeldFile&) = delete;
     HeldFile& operator=(const HeldFile&) = delete;
-    ~HeldFile() { wait(); }
+    ~HeldFile() { release(); }  // the test is done with it: a hold planned for longer ends here
     bool held() const { return held_; }             // false: the test itself failed
     Clock::time_point until() const { return until_; }  // the file is free from here on
     void release() {  // earlier than planned

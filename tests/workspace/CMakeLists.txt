@@ -37,6 +37,21 @@ mg_apply_flags(workspace_envelope_core_check)
 add_test(NAME core.workspace_envelope_standalone COMMAND mg_core_tests workspace_envelope_core_check)
 set_tests_properties(core.workspace_envelope_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_check: OK")
 
+# MG-1638 (CAP-0229 AC-3): a broken draft reopens as a labelled draft; the song heard is the accepted version (Qt-free, every preset).
+mg_test_program(mg_core_tests broken_draft_reopen_check core_standalone/broken_draft_reopen_check.cpp)
+target_link_libraries(broken_draft_reopen_check PRIVATE mg_core)
+mg_apply_flags(broken_draft_reopen_check)
+add_test(NAME backlog.cap_0229.ac03_broken_draft_reopens_as_draft COMMAND mg_core_tests broken_draft_reopen_check)
+set_tests_properties(backlog.cap_0229.ac03_broken_draft_reopens_as_draft PROPERTIES PASS_REGULAR_EXPRESSION "broken_draft_reopen_check: OK" TIMEOUT 300)
+
+# MG-1624 (CAP-0225 AC-6): a one-version export says what stays only in the song workspace (Qt-free, every preset). The command
+# lines are checked by workspace.rescue_procedure, the studio window by the gui test mg1624_window_note.
+mg_test_program(mg_core_tests rescue_note_check core_standalone/rescue_note_check.cpp)
+target_link_libraries(rescue_note_check PRIVATE mg_core)
+mg_apply_flags(rescue_note_check)
+add_test(NAME backlog.cap_0225.ac06_rescue_warns_what_is_lost COMMAND mg_core_tests rescue_note_check)
+set_tests_properties(backlog.cap_0225.ac06_rescue_warns_what_is_lost PROPERTIES PASS_REGULAR_EXPRESSION "rescue_note_check: OK" TIMEOUT 300)
+
 # MG-4053: every way of applying music follows the studio edit's plan rule (Qt-free, every preset).
 mg_test_program(mg_core_tests mg4053_apply_rule_check core_standalone/mg4053_apply_rule_check.cpp)
 target_link_libraries(mg4053_apply_rule_check PRIVATE mg_core)
@@ -80,6 +95,14 @@ target_link_libraries(workspace_lock_override_actor_check PRIVATE mg_core)
 mg_apply_flags(workspace_lock_override_actor_check)
 add_test(NAME core.workspace_lock_override_actor COMMAND mg_core_tests workspace_lock_override_actor_check)
 set_tests_properties(core.workspace_lock_override_actor PROPERTIES PASS_REGULAR_EXPRESSION "workspace_lock_override_actor_check: OK")
+
+# MG-1622 (CAP-0225 AC-4): an agent session's command line can't clear a lock, or go back to before it, without the override flag;
+# with it the version names the agent session. The refusal with the flag is MG-4632.
+mg_test_program(mg_core_tests agent_lock_guard_check core_standalone/agent_lock_guard_check.cpp)
+target_link_libraries(agent_lock_guard_check PRIVATE mg_core)
+mg_apply_flags(agent_lock_guard_check)
+add_test(NAME backlog.cap_0225.ac04_agent_cannot_change_lock COMMAND mg_core_tests agent_lock_guard_check)
+set_tests_properties(backlog.cap_0225.ac04_agent_cannot_change_lock PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "agent_lock_guard_check: OK")
 # MG-4688: going back by the person never changes material locked at the head (Qt-free).
 mg_test_program(mg_core_tests workspace_lock_going_back_check core_standalone/workspace_lock_going_back_check.cpp)
 target_link_libraries(workspace_lock_going_back_check PRIVATE mg_core)
@@ -235,6 +258,14 @@ mg_apply_flags(workspace_durability_core_check)
 add_test(NAME core.workspace_durability_standalone COMMAND mg_core_tests workspace_durability_core_check)
 set_tests_properties(core.workspace_durability_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_durability_check: OK")
 
+# MG-1309 (CAP-0023 AC-1): a song in a synced cloud folder has the warning sync_folder in its durability record (Qt-free, every
+# preset; on real files: backlog.cap_0023.ac01_record in tests/qt/CMakeLists.txt).
+mg_test_program(mg_core_tests sync_folder_record_check core_standalone/sync_folder_record_check.cpp)
+target_link_libraries(sync_folder_record_check PRIVATE mg_core)
+mg_apply_flags(sync_folder_record_check)
+add_test(NAME backlog.cap_0023.ac01_warn_project_synced_cloud_folder COMMAND mg_core_tests sync_folder_record_check)
+set_tests_properties(backlog.cap_0023.ac01_warn_project_synced_cloud_folder PROPERTIES PASS_REGULAR_EXPRESSION "sync_folder_record_check: OK" TIMEOUT 300)
+
 # MG-338: Qt-free atomic revision commit check (decision trail, proposal rules, refusals store nothing), every preset.
 mg_test_program(mg_core_tests workspace_atomic_core_check core_standalone/workspace_atomic_check.cpp)
 target_link_libraries(workspace_atomic_core_check PRIVATE mg_core)
@@ -247,6 +278,14 @@ target_link_libraries(mg2447_lost_save_check PRIVATE mg_core)
 mg_apply_flags(mg2447_lost_save_check)
 add_test(NAME core.mg2447_lost_save COMMAND mg_core_tests mg2447_lost_save_check)
 set_tests_properties(core.mg2447_lost_save PROPERTIES PASS_REGULAR_EXPRESSION "mg2447_lost_save_check: OK" TIMEOUT 300)
+
+# MG-1835 (CAP-0330 AC-1): each confirmed save has its time and its delay, also while a candidate is heard (Qt-free, every preset;
+# the studio's own clock: the gui test mg1835_save_time).
+mg_test_program(mg_core_tests save_confirm_time_check core_standalone/save_confirm_time_check.cpp)
+target_link_libraries(save_confirm_time_check PRIVATE mg_core)
+mg_apply_flags(save_confirm_time_check)
+add_test(NAME backlog.cap_0330.ac01_measure_confirmed_save_time_during_a COMMAND mg_core_tests save_confirm_time_check)
+set_tests_properties(backlog.cap_0330.ac01_measure_confirmed_save_time_during_a PROPERTIES PASS_REGULAR_EXPRESSION "save_confirm_time_check: OK" TIMEOUT 300)
 
 # MG-339: Qt-free durable proposal receipt check (atomic receipt, exact restore, refusals, recovery), every preset.
 mg_test_program(mg_core_tests workspace_receipt_core_check core_standalone/workspace_receipt_check.cpp)
@@ -333,6 +372,18 @@ mg_test_program(mg_core_tests full_song_core_check core_standalone/full_song_che
 target_link_libraries(full_song_core_check PRIVATE mg_core)
 mg_apply_flags(full_song_core_check)
 add_test(NAME core.full_song_standalone COMMAND mg_core_tests full_song_core_check)
+# MG-3034: the run timeline (not-accepted parts in run order, the earliest cascading failure, planted false timelines).
+mg_test_program(mg_core_tests run_timeline_check core_standalone/run_timeline_check.cpp)
+target_link_libraries(run_timeline_check PRIVATE mg_core)
+mg_apply_flags(run_timeline_check)
+add_test(NAME backlog.mg_3034.ac01_rejected_and_stopped_listed COMMAND mg_core_tests run_timeline_check listed)
+add_test(NAME backlog.mg_3034.ac01_earliest_cascading_failure COMMAND mg_core_tests run_timeline_check cascade)
+add_test(NAME backlog.mg_3034.ac01_planted_timeline_rejected COMMAND mg_core_tests run_timeline_check planted)
+add_test(NAME backlog.mg_3034.ac01_real_run_order COMMAND mg_core_tests run_timeline_check order)
+set_tests_properties(backlog.mg_3034.ac01_real_run_order PROPERTIES PASS_REGULAR_EXPRESSION "run_timeline_check: OK order" TIMEOUT 300)
+set_tests_properties(backlog.mg_3034.ac01_rejected_and_stopped_listed PROPERTIES PASS_REGULAR_EXPRESSION "run_timeline_check: OK listed" TIMEOUT 300)
+set_tests_properties(backlog.mg_3034.ac01_earliest_cascading_failure PROPERTIES PASS_REGULAR_EXPRESSION "run_timeline_check: OK cascade" TIMEOUT 300)
+set_tests_properties(backlog.mg_3034.ac01_planted_timeline_rejected PROPERTIES PASS_REGULAR_EXPRESSION "run_timeline_check: OK planted" TIMEOUT 300)
 set_tests_properties(core.full_song_standalone PROPERTIES PASS_REGULAR_EXPRESSION "full_song_check: OK")
 # MG-1342 (specs/1342-mg-1342-privacy-provider-provider-keys-and-connection-researcher-cre): the draft a check accepted is the answer.
 add_test(NAME backlog.cap_0056.ac02_accept_on_check_harness_takes_the_ch COMMAND mg_core_tests full_song_core_check accept-on-check
@@ -438,6 +489,17 @@ target_link_libraries(stale_candidate_check PRIVATE mg_core)
 mg_apply_flags(stale_candidate_check)
 add_test(NAME backlog.cap_0534.ac02_stale_candidate_check COMMAND mg_core_tests stale_candidate_check)
 set_tests_properties(backlog.cap_0534.ac02_stale_candidate_check PROPERTIES PASS_REGULAR_EXPRESSION "stale_candidate_check: OK")
+# MG-5031: a parallel that only shows part by part is reported by the theory check and refuses no proposal.
+add_test(NAME backlog.mg_5031.proposal_still_accepted COMMAND mg_core_tests stale_candidate_check by_part)
+set_tests_properties(backlog.mg_5031.proposal_still_accepted PROPERTIES PASS_REGULAR_EXPRESSION "stale_candidate_check: OK by_part")
+# MG-4967: another section stands in the bars that a part was made for.
+mg_test_program(mg_core_tests moved_section_check workspace/stale_edit/moved_section_check.cpp)
+target_link_libraries(moved_section_check PRIVATE mg_core)
+mg_apply_flags(moved_section_check)
+foreach(_moved IN ITEMS rule refused carry)
+    add_test(NAME core.mg4967.${_moved} COMMAND mg_core_tests moved_section_check ${_moved})
+    set_tests_properties(core.mg4967.${_moved} PROPERTIES PASS_REGULAR_EXPRESSION "moved_section_check: OK")
+endforeach()
 
 # MG-1237: harmonic-context conflicts in parallel role batches (ac1 bars 5-8 named, planted footprint-only merge, ac2
 # no false positives). Qt-free, mock work functions only.
@@ -472,6 +534,17 @@ target_link_libraries(role_schedule_check PRIVATE mg_core)
 mg_apply_flags(role_schedule_check)
 add_test(NAME core.role_task_schedule COMMAND mg_core_tests role_schedule_check)
 set_tests_properties(core.role_task_schedule PROPERTIES PASS_REGULAR_EXPRESSION "role_schedule_check: OK" TIMEOUT 300)
+
+# MG-4768: overlapping role tasks are refused before any call on every route (side by side, whole song, realisation); the songs of every
+# shipped style and windows that meet only by a ringing note still run. Qt-free, counting mock providers only.
+mg_test_program(mg_core_tests mg4768_overlap_routes_check workspace/role_schedule/mg4768_overlap_routes_check.cpp)
+target_link_libraries(mg4768_overlap_routes_check PRIVATE mg_core)
+mg_apply_flags(mg4768_overlap_routes_check)
+add_test(NAME core.mg4768.overlap_refused_on_every_route COMMAND mg_core_tests mg4768_overlap_routes_check routes
+         "${CMAKE_CURRENT_SOURCE_DIR}/workspace/fixtures/concurrent_realisation_plan.mgl" "${PROJECT_SOURCE_DIR}/examples/morning_canon.mgl")
+add_test(NAME core.mg4768.shipped_songs_not_refused COMMAND mg_core_tests mg4768_overlap_routes_check songs)
+set_tests_properties(core.mg4768.overlap_refused_on_every_route core.mg4768.shipped_songs_not_refused PROPERTIES
+    PASS_REGULAR_EXPRESSION "mg4768_overlap_routes_check: OK" TIMEOUT 600)
 
 # MG-1276: concurrent role realisation from one MGL plan (ac1 both arms scored and merge-checked, planted fifths;
 # ac2 offline guards and dry plan). Qt-free, mock providers only.
@@ -559,6 +632,29 @@ target_link_libraries(time_stop_check PRIVATE mg_core)
 mg_apply_flags(time_stop_check)
 add_test(NAME backlog.cap_0228.ac02_time_stop_keeps_last_section COMMAND mg_core_tests time_stop_check)
 set_tests_properties(backlog.cap_0228.ac02_time_stop_keeps_last_section PROPERTIES PASS_REGULAR_EXPRESSION "time_stop_check: OK" TIMEOUT 600)
+# MG-3028 (CAP-0228 AC-1): a cancel keeps the parts written before it, the last playable section and the missing parts.
+mg_test_program(mg_core_tests cancel_stop_check core_standalone/cancel_stop_check.cpp)
+target_link_libraries(cancel_stop_check PRIVATE mg_core)
+mg_apply_flags(cancel_stop_check)
+foreach(_m playable:ac01_cancel_keeps_last_playable_section missing:ac01_cancel_lists_missing_coverage review:ac01_cancel_during_the_review nothing:parts_with_nothing_to_write sent:ac01_cancel_lets_sent_parts_finish planted:ac01_planted_cancel_record_rejected)
+  string(REPLACE ":" ";" _p "${_m}")
+  list(GET _p 0 _mode)
+  list(GET _p 1 _name)
+  add_test(NAME backlog.mg_3028.${_name} COMMAND mg_core_tests cancel_stop_check ${_mode})
+  set_tests_properties(backlog.mg_3028.${_name} PROPERTIES PASS_REGULAR_EXPRESSION "cancel_stop_check: OK ${_mode}" TIMEOUT 600)
+endforeach()
+# MG-3020: each window outcome says accepted, attempted or never attempted, why an unsent window was not sent and which
+# recorded response a provider window came from; the batch summary counts the three states.
+mg_test_program(mg_core_tests window_state_check core_standalone/window_state_check.cpp)
+target_link_libraries(window_state_check PRIVATE mg_core)
+mg_apply_flags(window_state_check)
+foreach(_m states:ac01_window_states_with_response planted:ac02_planted_state_rejected summary:ac03_summary_counts workflow:ac01_declined_song_names_every_part counted:sent_parts_never_read_as_unsent shown:ac01_time_stop_names_unwritten_parts)
+  string(REPLACE ":" ";" _p "${_m}")
+  list(GET _p 0 _mode)
+  list(GET _p 1 _name)
+  add_test(NAME backlog.mg_3020.${_name} COMMAND mg_core_tests window_state_check ${_mode})
+  set_tests_properties(backlog.mg_3020.${_name} PROPERTIES PASS_REGULAR_EXPRESSION "window_state_check: OK ${_mode}" TIMEOUT 300)
+endforeach()
 
 # MG-1637 (CAP-0229 AC-2): a reference licence declaration is saved with the song (workspace version, .mgproj, song
 # text, later edits) and exported with it (bundle manifest); every refusal stores nothing.
@@ -567,6 +663,20 @@ target_link_libraries(licence_declaration_check PRIVATE mg_core)
 mg_apply_flags(licence_declaration_check)
 add_test(NAME backlog.cap_0229.ac02_licence_declaration_persisted COMMAND mg_core_tests licence_declaration_check)
 set_tests_properties(backlog.cap_0229.ac02_licence_declaration_persisted PROPERTIES PASS_REGULAR_EXPRESSION "licence_declaration_check: OK" TIMEOUT 300)
+
+# MG-4351: a plan that is applied to a song keeps its licence declarations, its copyright line and its AI mark, on every way a plan
+# becomes a version, and in the exported package. Qt-free, offline.
+mg_test_program(mg_core_tests plan_keeps_rights_check core_standalone/plan_keeps_rights_check.cpp)
+target_link_libraries(plan_keeps_rights_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(plan_keeps_rights_check)
+foreach(_mg4351 "ac01_declarations_stay;declarations;${PROJECT_SOURCE_DIR}" "ac01_attach_step;attach_step;" "ac02_line_and_mark;line_and_mark;"
+                "ac03_export;export;${CMAKE_CURRENT_BINARY_DIR}/mg4351_export")
+    list(GET _mg4351 0 _mg4351_name)
+    list(GET _mg4351 1 _mg4351_case)
+    list(GET _mg4351 2 _mg4351_arg)
+    add_test(NAME backlog.mg_4351.${_mg4351_name} COMMAND mg_core_tests plan_keeps_rights_check ${_mg4351_case} "${_mg4351_arg}")
+    set_tests_properties(backlog.mg_4351.${_mg4351_name} PROPERTIES PASS_REGULAR_EXPRESSION "plan_keeps_rights_check [a-z_]+: OK" TIMEOUT 600)
+endforeach()
 
 # MG-2181: song workspace guards, one case per acceptance line (atomic failure, checkpoint origin, exact restore and
 # draft isolation, cross-role clashes, no acknowledgement on a failed commit). Qt-free, mock work functions only. The

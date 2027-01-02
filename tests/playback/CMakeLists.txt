@@ -104,10 +104,15 @@ mg_apply_flags(r6_revision_provenance_core_check)
 add_test(NAME core.r6_revision_provenance COMMAND mg_core_tests r6_revision_provenance_core_check)
 set_tests_properties(core.r6_revision_provenance PROPERTIES PASS_REGULAR_EXPRESSION "r6_revision_provenance_check: OK")
 # cli.r6_version_json: `--version --json` of midigenesis (and midigenesis_ws, midigenesis_ws_mcp in Qt trees), the
-# configure-time source commit capture (clean, -dirty, outside git) and the reproducibility manifest's build object.
+# source commit capture (clean, -dirty, outside git), the header taken at every build (MG-4111), the text forms and the
+# reproducibility manifest's build object.
 set(_mg_r6vj_args $<TARGET_FILE:midigenesis> "${CMAKE_COMMAND}" "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_version_json")
 if(MIDIGENESIS_BUILD_QT)
     list(APPEND _mg_r6vj_args $<TARGET_FILE:midigenesis_ws> $<TARGET_FILE:midigenesis_ws_mcp>)
+endif()
+# MG-4111: mg_evidence's text and JSON forms name the same commit as midigenesis.
+if(TARGET mg_evidence)
+    list(APPEND _mg_r6vj_args --mg-evidence $<TARGET_FILE:mg_evidence>)
 endif()
 mg_r7_converted_test(
     NAME cli.r6_version_json

@@ -26,7 +26,7 @@ struct ClaudeCliConfig {
     std::string cliVersion;           // MG-1209: `claude --version` text from the lane (recorded, never run here)
     QString program;                  // the claude executable (or the fake's test runner)
     QStringList programPrefixArgs;    // test seam: e.g. {"fake_claude_cli"} for `mg_core_tests fake_claude_cli ...`
-    QString workRoot;                 // parent of the cell folder; empty = the system temporary folder
+    QString workRoot;                 // parent of the cell folder; empty = the private place of private_work_folder.h (MG-4816)
     int timeoutMs = 600000;           // wall clock per run
     int idleTimeoutMs = 120000;       // no output for this long stops the run
     // MG-3668: when true, a stop (time limit, idle limit, output limit, cancel) ends the child and every process it
@@ -41,6 +41,9 @@ struct ClaudeCliConfig {
     // onNoOutput(true) once when output comes after that. It only tells: the run goes on as before.
     int noOutputMs = 0;
     std::function<void(bool outputCame)> onNoOutput;
+    // MG-4999: the time counts from the last output, not only from the start, and each such silence is told. Claude Code writes its
+    // first line at once and may then be silent until its whole answer is there.
+    bool everySilence = false;
     int maxOutputTokens = 0;          // > 0: CLAUDE_CODE_MAX_OUTPUT_TOKENS
     mg::ai::EnvMap extraEnv;          // added to the child unless credential-named or an isolation name
     QString transcriptDir;            // Q7: when set, the raw output is saved here while it arrives (a run folder under out/)
@@ -94,6 +97,11 @@ bool cliProgramIsPlantedStandIn(const QString& program);
 // MG-3774: the live-call guard of a Claude Code program start: with MG_NO_LIVE_CALLS=1 and a program that is not a
 // planted stand-in, the refusal (provider.live_refused, one stderr line); otherwise nullopt.
 std::optional<mg::Error> cliLiveCallRefusal(const QString& program);
+// MG-5149: true when no file is at `program` (links resolved; a folder counts as present). Checked before the live-call
+// guard, so a program that is gone for a moment (an update) is reported as unreadable, never as a live-call refusal.
+bool cliProgramMissing(const QString& program);
+inline constexpr const char* kCliProgramMissingText =
+    "the Claude Code program wasn't found; it may be updating. Nothing was started. Try again in a moment, or choose the program again";
 
 inline constexpr qint64 kCliMaxOutputBytes = qint64{64} << 20;
 

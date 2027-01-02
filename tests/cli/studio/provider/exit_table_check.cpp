@@ -173,6 +173,17 @@ int modeRuns(const fs::path& fx, const fs::path& work) {
     rc |= check({"select_cloud", "provider select", {"provider", "select", "--project", "p1", "--provider", "claude:fake-model"}, 7,
                  "studio.provider.unavailable_in_cli"});
     if (rc) return rc;
+    {   // MG-4870: the file of --provider is read, so the run file never replaces it
+        const fs::path calls = work / "calls.mock.json";
+        fs::copy_file(fx / "ok.mock.json", calls, ec);
+        CHECK(!ec);
+        const auto size = fs::file_size(calls, ec);
+        rc |= check({"send_over_its_provider_file", "provider send",
+                     {"provider", "send", "--project", "p1", "--prompt", "hi", "--provider", "mock:" + calls.generic_string(), "--out", calls.generic_string(), "--overwrite"}, 2,
+                     "studio.usage.output_is_input"});
+        CHECK(fs::file_size(calls, ec) == size && !ec);
+        if (rc) return rc;
+    }
     // No consent was recorded by anything above (consent only with --i-agree).
     {
         auto show = step({"consent", "show", "--project", "p1"});

@@ -28,7 +28,10 @@ inline constexpr const char* kPlanMirrorKey = "mgl.plan";  // == orch::wb::kPlan
 inline constexpr const char* kDraftBundleSchema = "mg.studio.drafts/1";
 inline constexpr std::size_t kMaxDraftKeyBytes = 64;
 inline constexpr std::size_t kMaxDraftTextBytes = 1024u * 1024u;   // per draft
+// MG-5018: all drafts of a branch as they are stored (DraftBundle::storedBytes), where a quote or a line break takes two bytes.
 inline constexpr std::size_t kMaxDraftBundleBytes = 4u * 1024u * 1024u;
+// Earlier versions added up the texts instead, so they could store up to six bytes for each of 4 MiB, and the names.
+inline constexpr std::size_t kMaxReadableDraftBundleBytes = 6u * kMaxDraftBundleBytes + 1024u * 1024u;
 
 // MG-2441: a plan section whose song section (same name) has another length, after a detach.
 struct SectionLength {
@@ -81,6 +84,10 @@ struct CompileRequest {
         Actor creator = Actor::user();
     };
     std::optional<NewDraft> newDraft;
+    std::string* tuningKept = nullptr;  // MG-4818: receives mgl::tuningKeptText of the compile
+    // MG-4378: the person pressed Apply MGL plan in the studio. In a song whose notes an AI wrote this is their acceptance of
+    // the change, and the song keeps the name of the AI writer. False for a command: the song then refuses.
+    bool personAccepts = false;
 };
 // Parses, checks and compiles `source` with the existing compiler over the bridge head (locks kept or refused by the
 // compiler), then commits kind mgl_compile prepared against `baseToken`. Errors: ws.plan.too_large, ws.plan.invalid
@@ -93,13 +100,16 @@ class DraftBundle {
 public:
     static Result<DraftBundle> parse(std::string_view json);  // ws.draft.schema, ws.draft.limit
     std::string dump() const;                                  // canonical (sorted keys)
-    Status set(std::string key, std::string text);             // ws.draft.key, ws.draft.limit
+    // ws.draft.key, ws.draft.limit: nothing changed. A bundle above the limit (from an earlier version) takes what doesn't make it longer.
+    Status set(std::string key, std::string text);
     void erase(std::string_view key);
     std::optional<std::string> get(std::string_view key) const;
     const std::map<std::string, std::string, std::less<>>& all() const { return drafts_; }
+    std::size_t storedBytes() const;  // == dump().size()
 
 private:
     std::map<std::string, std::string, std::less<>> drafts_;
+    std::size_t entryBytes_ = 0;  // of the entries as stored, without the commas
 };
 
 // MG-4387 (contract specs/4387-mg-4387-drafts-survive-a-stop-after-pause/contracts/record-of-the-run.md): the drafts of the newest
@@ -118,7 +128,10 @@ struct StoredDrafts {
     // Newest first: those newer than `record`, and those under it when `bundle` has no typed text (MG-4743).
     std::vector<UnreadableDraft> unreadable;
     bool underStartMark = false;               // MG-5220: a newer record has a bundle without typed text
+    bool keysRemoved = false;                  // MG-5023: a text of the stored bundle held an access key
 };
+// MG-5023: in a draft that an earlier version stored with a key, kKeyMark (core/key_text.h) stands in the key's place in every reading
+// of this file; the rest stays.
 // Errors: service/store errors, except those about the content of one checkpoint.
 Result<StoredDrafts> storedDrafts(WorkspaceService& service, std::string_view branch);
 // MG-2454: for each key of `stored.bundle` the record that stored that text first: the oldest of the unbroken row of records
@@ -140,8 +153,14 @@ Result<RestoredTexts> restoredTexts(WorkspaceService& service, std::string_view 
 // The bundle of storedDrafts (empty when there is none).
 Result<DraftBundle> latestDrafts(WorkspaceService& service, std::string_view branch);
 // For whoever writes a new text from the one it reads: the same bundle, but an error (ws.blob.*) while a newer draft is damaged,
-// so that nobody takes the new text for the whole of what was there.
-Result<DraftBundle> draftsToExtend(WorkspaceService& service, std::string_view branch);
+// so that nobody takes the new text for the whole of what was there. `keysRemoved`, when given, is that of StoredDrafts.
+Result<DraftBundle> draftsToExtend(WorkspaceService& service, std::string_view branch, bool* keysRemoved = nullptr);
+// MG-5023: the drafts with a text of the person: the plan text, the song brief and the plan of an interrupted run.
+// Refused with ws.draft.key_text when such a text looks like it holds an access key; it is stored nowhere.
+Status draftHoldsNoKey(std::string_view key, std::string_view text);
+// A checkpoint's draft bytes with kKeyMark in place of each key: in those three texts of a draft bundle, or in the whole text when
+// it isn't a bundle. WorkspaceService::checkpoint stores only this, so no writer can carry an old key on.
+std::string checkpointDraftWithoutKeys(std::string draft);
 // Sets one draft key in the latest bundle and records a checkpoint (reason manual or close) by the person.
 Result<CheckpointRecord> saveDraft(WorkspaceService& service, std::string_view branch, std::string key, std::string text,
                                    CheckpointReason reason = CheckpointReason::Manual);

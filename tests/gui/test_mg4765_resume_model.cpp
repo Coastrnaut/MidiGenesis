@@ -5,6 +5,8 @@
 #include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QApplication>
+#include <QCheckBox>
+#include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QTimer>
@@ -226,6 +228,7 @@ struct Song {
 
 // Another choice in the Models panel: stored, and allowed for this session.
 void choose(StudioWindow& s, qt::ProviderChoice provider, const QString& model, bool allow = true) {
+    s.w->models()->setAccountAsk([](const QString&) { return true; });  // MG-5429: a run of a local model names no account; asked in test_mg5429
     auto p = s.stored();
     p.provider = provider;
     if (provider == qt::ProviderChoice::Claude) p.claudeModel = model;
@@ -311,6 +314,10 @@ void TestMg4765ResumeModel::anotherModelIsAsked() {
     const QString before = record(s);
     const std::string notes = toJson(s.w->document()->comp()).dump();
     choose(s, qt::ProviderChoice::Claude, kOther);
+    s.w->composerSession()->providerCheck()->setChecked(false);
+    // MG-4844 amendment 001: the AI of now stands beside the button before the press.
+    QCOMPARE(s.w->composerSession()->findChild<QLabel*>("sessionGoesTo")->text(),
+             "Resume interrupted run: Goes to: Claude API, claude-other-model (paid). Account: " + ModelManager::storedKeyName() + ".");
 
     for (const QString& no : {QStringLiteral("Cancel"), QString(), QStringLiteral("(Escape)")}) {
         Presser answer(no);
@@ -707,7 +714,7 @@ void TestMg4765ResumeModel::savedInputLimitHoldsAfterResume() {
                  said.contains("It is not asked again."), song.told());
 }
 
-// MG-1375: saved role settings that can't be read. A limit in them can't be kept, so no role gets a tool loop, and the window says so.
+// MG-1375 with ruling 612: saved role settings that can't be read. A limit in them can't be kept, so the start is refused by name and nothing is sent.
 void TestMg4765ResumeModel::unreadableRoleSettingsAreSaid() {
     Song song;
     auto& s = song.s;
@@ -723,11 +730,15 @@ void TestMg4765ResumeModel::unreadableRoleSettingsAreSaid() {
         QVERIFY(tx->commit().ok());
     }
     QVERIFY(!orch::RoleConfigService(svc->store()).all().ok());
-    song.run(1, 32, Song::twoRoles());
-    if (QTest::currentTestFailed()) return;
-    for (const auto& l : ws::recordedLoops(svc->store(), {}).value()) QVERIFY2(!l.withTools, song.told());
-    QVERIFY2(service(s)->statusText().contains("The saved settings of the roles could not be read: ") &&
-                 service(s)->statusText().contains("So no role used musical tools in this run."), song.told());
+    // Ruling 612 (MG-1313 against MG-4765, money): unreadable role settings refuse the start by name, and nothing is sent.
+    ComposerSessionService::StartParams p;
+    p.useProvider = p.useTools = true;
+    p.providerCalls = 32;
+    p.roles = Song::twoRoles();
+    const int before = s.requests.count();
+    QVERIFY2(!service(s)->startFromPlanText(kPlan, p), song.told());
+    QCOMPARE(s.requests.count(), before);
+    QVERIFY2(service(s)->statusText().contains("orch.roleconfig.corrupt") && service(s)->statusText().contains("Nothing was sent."), song.told());
 }
 
 // MG-1375: only one of the two reads at the start fails and the other one works: the run goes without tools, so this run says it. Its

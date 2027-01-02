@@ -219,7 +219,7 @@ void providerHooks(const Ctx& c, const MelodyRequest& r, const RoleContext& ctx,
     const auto system = requirePrompt("melody.hooks.system", 2);  // MG-1018 strict lookup
     req.system = system.ok() ? system.value()->text : std::string();
     req.turns = {{"user", user.ok() ? user.value() : std::string()}};
-    req.maxTokens = std::min(ctx.budget.maxOutputTokens, 600);
+    req.maxTokens = ctx.budget.roleOutputLimit > 0 ? ctx.budget.maxOutputTokens : std::min(ctx.budget.maxOutputTokens, 600);  // MG-1313: a saved role limit replaces the default
     const ProviderAnswer ans = askProvider(*ctx.provider, std::move(req), ctx.budget, res.provenance, ctx.tools.get());
     auto fallback = [&](std::string why) {
         res.provenance.source = ProvenanceSource::Offline;

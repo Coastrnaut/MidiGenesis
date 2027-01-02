@@ -2,7 +2,7 @@
 // MG-3655: the verb panel's transport over the Claude API route (mg::ai::apiroute::ApiVerbRoute), the "api" verb route
 // beside the MG-3588 "cli" route. The panel shows the exact outbound text and asks the person to confirm before send();
 // before the first send of a song this transport asks the person, on the GUI thread, to allow the Claude API for that song
-// (naming the model, the key label and the cap). One attempt; nothing is resent; no other key, AI or offline path runs in
+// (naming the model, the account that pays and the cap; MG-4337: a yes counts for that account and key only). One attempt; nothing is resent; no other key, AI or offline path runs in
 // its place. Tests pass a consent runner and a scripted mock provider; nothing reaches a real model or the network.
 #include <QString>
 #include <QWidget>
@@ -55,6 +55,7 @@ public:
     std::vector<ai::apiroute::UnusedAnswer> newSongAnswers() const override;  // MG-5284
     ai::apiroute::UnreadAnswers newSongAnswersUnread() const override;
     std::filesystem::path answersFolder() const override;
+    ConsentMover consentMover() const override;
     void setSongTitle(const std::string& title) override;
     void setSongStored(bool stored) override;  // ruling 450
 
@@ -77,7 +78,11 @@ private:
     bool songStored_ = true;  // ruling 450
 };
 
-// The default consent question (modal, GUI thread): model, key label, cap and this request's worst case; true = allowed.
+// MG-5020: the song's name in the consent question: its title on one line, at most 120 characters (then "..."); without a
+// title the internal id. The consent itself belongs to the id.
+QString shownSongName(const std::string& title, const std::string& projectId);
+
+// The default consent question (modal, GUI thread): model, account, cap and this request's worst case; true = allowed.
 bool askApiConsentBox(const ai::apiroute::Preview& preview, const QString& songName);
 
 // MG-4716: the reopen notice of open Claude API calls: one modal box with one button, OK. `text` is

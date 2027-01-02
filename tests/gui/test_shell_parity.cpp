@@ -8,6 +8,7 @@
 //   undo, reopen.
 // Prints the parity summary (recorded in docs/lab/engineering/rounds/round3/performance/measured-results.md).
 #include "mg_test_main.h"
+#include <algorithm>
 #include <QAction>
 #include <QCheckBox>
 #include <QPlainTextEdit>
@@ -337,7 +338,10 @@ void TestShellParity::providerEntryPointsUseTheOneFactory() {
     p->providerCheck()->setChecked(true);
     QVERIFY2(p->startFromBrief(), qPrintable(p->statusText()));
     QTRY_VERIFY_WITH_TIMEOUT(!p->isRunning(), 60000);
-    QCOMPARE(rec.list(), (std::vector<std::string>{"studio_compose_local", "models_connection_test", "provider_studio_check", "composer_session"}));
+    // MG-4844: the window builds the compose route again when the AI changes; each entry point is counted once in a row.
+    auto built = rec.list();
+    built.erase(std::unique(built.begin(), built.end()), built.end());
+    QCOMPARE(built, (std::vector<std::string>{"studio_compose_local", "models_connection_test", "provider_studio_check", "composer_session"}));
 }
 
 void TestShellParity::endToEndInStudio2() {

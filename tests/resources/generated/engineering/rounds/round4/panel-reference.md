@@ -1863,6 +1863,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** On close
 - **Moved by:** MG-596
 
+<a id="ref-dialog-clikeptrepliesdialog"></a>
+### Claude Code replies
+
+- **Id:** `dialog:CliKeptRepliesDialog` (window or dialog)
+- **What it does:** The list of kept answers of Claude Code and the text of the chosen one.
+- **When you need it:** Rarely; task: song; for composer, producer
+- **On the Studio tab:** The studio header, on every page; region: song menu
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+T, C
+- **Help line:** Choose an entry to read its text and see the place of its file. Copy copies the whole text.
+- **Today:** Tools > Claude Code replies...
+- **Moved by:** MG-596
+
 <a id="ref-dialog-commandpalette"></a>
 ### Command palette
 

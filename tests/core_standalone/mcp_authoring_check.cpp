@@ -207,6 +207,10 @@ int checkJourney() {
     CHECK(!isError(rd));
     const std::string token = sc(rd)["revision_token"].asString();
 
+    // MG-5023: a text with a (made-up) access key becomes no candidate
+    CHECK(isError(h.call("mgl.compile_candidate", compileArgs(std::string(kPlan) + "\n# sk-ant-fake0123456789\n", token))));
+    CHECK(branchCount(*h.svc) == branches && h.person->token() == mainBefore);
+
     // 2. compile the MGL text into a candidate awaiting the person's approval
     auto cc = h.call("mgl.compile_candidate", compileArgs(kPlan, token));
     CHECK(!isError(cc));
@@ -261,7 +265,7 @@ int checkJourney() {
     CHECK(parsed.ok());
 
     // The journey: at most 4 MCP calls, no path or file argument, no shell/file tool exists.
-    CHECK(h.calls.size() <= 4);
+    CHECK(h.calls.size() <= 4 + 1);  // the journey's 4 calls, and the refused text with a key of MG-5023, which is no step of it
     for (const auto& a : h.callArgs) CHECK(!hasPathLikeArgument(a));
     for (const auto* t : h.server->registry().tools()) {
         CHECK(t->name.find("shell") == std::string::npos && t->name.find("file") == std::string::npos);
@@ -390,6 +394,19 @@ int checkSessionTarget() {
     op["session_id"] = Json(sid);
     op["project_id"] = pid;
     CHECK(!isError(h.call("workspace.open_project", op)));
+    // MG-5023: a (made-up) key in a name of the plan makes no candidate in a session either; song.propose could bring it into the song
+    for (const bool onProject : {false, true}) {
+        Json keyed = Json::object();
+        keyed["session_id"] = Json(sid);
+        if (onProject) keyed["project_id"] = pid;
+        std::string plan = kPlan;
+        const auto name = plan.find("COMPOSITION \"");
+        CHECK(name != std::string::npos);
+        keyed["source"] = Json(plan.insert(name + 13, "sk-ant-fake0123456789 "));
+        const auto refused = h.call("mgl.compile_candidate", keyed);
+        CHECK(isError(refused) && refused.dump().find("ws.plan.key_text") != std::string::npos && refused.dump().find("fake0123456789") == std::string::npos);
+    }
+    CHECK(sc(h.call("candidate.list", lc))["candidates"].size() == 2);
     Json changed = Json::object();
     changed["session_id"] = Json(sid);
     changed["project_id"] = pid;

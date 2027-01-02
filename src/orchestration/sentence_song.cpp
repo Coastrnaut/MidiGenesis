@@ -8,6 +8,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/lock_send_check.h"
 #include "midigenesis/workspace/store.h"
 
@@ -59,6 +60,12 @@ Status lockIn(ws::WorkspaceService& service, const std::vector<std::string>& bra
     return okStatus();
 }
 
+// MG-4447: a song that is open read-only can store neither a brief nor a song, so nothing is paid for. Reading alone, as below,
+// would not show it.
+Status readOnlyIn(const ws::WorkspaceService& service) {
+    return service.readOnly() ? Status::fail("ws.service.read_only", "the song is open read-only, so the AI's answer could not be stored") : okStatus();
+}
+
 Error notSent(const Error& why) { return Error{why.code, why.message + ". Nothing was sent"}; }
 
 Status refuseLocked(ws::WorkspaceService& service, const std::vector<std::string>& branches) {
@@ -76,7 +83,34 @@ Status refuseBefore(ws::WorkspaceService& service, const Run& run, const char* s
     for (const auto& s : run.steps.asArray())
         if (s["step"].asString() == step) return Status::fail("proof_e.step_done", std::string("this run already sent its ") + step + "; start a new run");
     if (run.sends >= kMaxSends) return Status::fail("proof_e.send_limit", "this run has used its " + std::to_string(kMaxSends) + " sends");
+    if (auto st = readOnlyIn(service); !st.ok()) return notSent(st.error());  // MG-4447: before the AI brief too
     return refuseLocked(service, {"main", run.branch});
+}
+
+// MG-4447: whether a whole new song of this run could be stored on its own draft line, asked of the workspace service
+// with a stand-in (an empty song by the run's writer) that is staged and never written. Asked before Write's request is
+// shown and again right before it is sent, so a store that would be refused costs no request. Before the AI brief in the
+// same way: a song that could not take the Write (a private mark, for example) would leave a paid brief without use.
+Status canStoreSong(ws::WorkspaceService& service, const Run& run) {
+    if (auto st = readOnlyIn(service); !st.ok()) return notSent(st.error());
+    auto head = service.snapshot(run.branch);
+    if (!head.ok()) return head.error();
+    Composition standIn;
+    standIn.metadata[ws::chartproj::kWriterKey] = run.backend;
+    auto env = ws::envelopeFromScore(std::move(standIn));
+    if (!env.ok()) return env.error();
+    ws::ChangeRequest req;
+    req.branch = run.branch;
+    req.baseToken = head.value().token.str();
+    req.proposed = std::move(env).take();
+    req.kind = ws::ChangeKind::AgentPatch;
+    req.reason = "MG Chart import (proof E writer, run " + run.id + ")";
+    req.scope = "song";
+    req.ownRun = run.id;
+    auto staged = service.stage(req, ws::Actor::agent("writer"));
+    if (!staged.ok())
+        return notSent(Error{staged.error().code, "the AI's song could not be stored on this run's draft line (" + staged.error().message + ")"});
+    return okStatus();
 }
 
 // One send: the sent event before it, the transport once, the outcome event after it. Returns the reply.
@@ -189,7 +223,10 @@ void endRun(ws::WorkspaceService& service, const Run& run) {
 
 }  // namespace
 
-Status lockBeforeSend(ws::WorkspaceService& service, const Run& run) { return lockIn(service, {"main", run.branch}); }
+Status lockBeforeSend(ws::WorkspaceService& service, const Run& run) {
+    if (auto st = readOnlyIn(service); !st.ok()) return st;  // MG-4447
+    return lockIn(service, {"main", run.branch});
+}
 
 Result<Run> startRun(ws::WorkspaceService& service, std::string backend, bool mock, const ws::Actor& person) {
     Status whole = okStatus();
@@ -205,7 +242,7 @@ Result<Run> startRun(ws::WorkspaceService& service, std::string backend, bool mo
     run.branch = "brief/" + run.id;
     run.backend = std::move(backend);
     run.mock = mock;
-    auto b = service.createBranch(run.branch, ws::BranchKind::Draft, "main", person);
+    auto b = service.createRunBranch(run.branch, "main", run.id, person);  // MG-4447: marked as this run's own line
     if (!b.ok()) return b.error();
     return run;
 }
@@ -216,6 +253,7 @@ Result<PreparedSend> prepareBrief(ws::WorkspaceService& service, const Run& run,
     using R = Result<PreparedSend>;
     if (sentence.empty() || sentence.size() > br::kMaxSentenceChars * 4) return R::fail("brief.sentence", "write a sentence of 1 to 4000 characters");
     if (auto st = refuseBefore(service, run, "brief"); !st.ok()) return st.error();
+    if (auto st = canStoreSong(service, run); !st.ok()) return st.error();
     PreparedSend p;
     p.step = "brief";
     p.text = br::interpreterText(sentence);
@@ -246,6 +284,7 @@ Result<br::Brief> sendBrief(ws::WorkspaceService& service, Run& run, const Prepa
     // MG-1365 FR-003: one log line of the local reading beside the run's send records, before the send (counts only).
     if (auto st = ai::personal::checkSend(send.personal, run.personalKept); !st.ok()) return st.error();
     if (auto st = refuseBefore(service, run, send.step.c_str()); !st.ok()) return st.error();
+    if (auto st = canStoreSong(service, run); !st.ok()) return st.error();  // again right before the send and its records
     if (backend != run.backend || sha256Hex(send.text) != send.sha256) return sendOnce(service, run, send, backend, transport, br::kMaxReplyBytes).error();
     {
         auto bid = branchIdOf(service, run.branch);
@@ -279,6 +318,7 @@ Result<PreparedSend> prepareWrite(ws::WorkspaceService& service, const Run& run,
     using R = Result<PreparedSend>;
     if (auto st = br::readyToWrite(approved); !st.ok()) return st.error();
     if (auto st = refuseBefore(service, run, "write"); !st.ok()) return st.error();
+    if (auto st = canStoreSong(service, run); !st.ok()) return st.error();  // MG-4447: before the request is shown
     ai::verbs::VerbInput in;
     in.verb = ai::verbs::Verb::Create;
     in.sentence = approved.sentence;
@@ -310,6 +350,7 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
     run.dialect = prof.value().dialect;
     // MG-4740: before sendOnce, whose refusals end the run: after the unlock the same run goes on.
     if (auto st = refuseLocked(service, {"main", run.branch}); !st.ok()) return st.error();
+    if (auto st = canStoreSong(service, run); !st.ok()) return st.error();  // MG-4447: again right before the send
     auto reply = sendOnce(service, run, send, backend, transport, ai::verbs::kRouteLimitBytes);
     if (!reply.ok()) {
         endRun(service, run);
@@ -358,6 +399,7 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
         req.kind = ws::ChangeKind::AgentPatch;
         req.reason = "MG Chart import (proof E writer, run " + run.id + ")";
         req.scope = "song";
+        req.ownRun = run.id;  // MG-4447: the run's own song on its own draft line
         return service.commit(req, ws::Actor::agent("writer"));
     }();
     if (!imp.ok()) {

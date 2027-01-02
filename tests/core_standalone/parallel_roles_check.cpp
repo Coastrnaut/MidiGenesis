@@ -123,6 +123,13 @@ RoleJob reviewJob(const std::string& key, std::function<int()> delayMs = {}) {
 // MG-5404: the first bass note of bar 5 starts 2 ticks early. It counts in bar 4 for a task of bars 3-6 and in bar 5 for one of bars 5-8;
 // a change by both is still a conflict, and the first change is kept.
 int checkOneEarlyNoteTwoTasks();
+// MG-4768: these batches declare overlapping bars on purpose, to test how the merge treats the results.
+ParallelOptions overlapping(int workers) {
+    ParallelOptions o;
+    o.workers = workers;
+    o.allowDeclaredOverlap = true;
+    return o;
+}
 
 const JobReport* job(const BatchReport& r, const std::string& key) {
     for (const auto& j : r.jobs)
@@ -154,7 +161,7 @@ int checkMergeAndDeterminism() {
                                       reviewJob("review", delay),
                                       addJob("bass2", "bass_specialist", "Bass", 3, 3, 6, delay)};
             SharedBudget budget;
-            auto r = runParallelBatch(*w.svc, ws::processIdGenerator(), w.plan, w.base, jobs, budget, ParallelOptions{workers});
+            auto r = runParallelBatch(*w.svc, ws::processIdGenerator(), w.plan, w.base, jobs, budget, overlapping(workers));
             CHECK(r.ok());
             const BatchReport& rep = r.value();
             CHECK(rep.jobs.size() == 6);
@@ -183,7 +190,7 @@ int checkMergeAndDeterminism() {
                                       {addJob("bass", "bass_specialist", "Bass", 3, 1, 4), addJob("drums", "rhythm_specialist", "Drums", 2, 1, 4),
                                        addJob("pads", "orchestrator", "Pads", 6, 5, 8), addJob("lead", "melody_specialist", "Lead", 7, 5, 8),
                                        reviewJob("review"), addJob("bass2", "bass_specialist", "Bass", 4, 3, 6)},
-                                      *std::make_unique<SharedBudget>(), ParallelOptions{4});
+                                      *std::make_unique<SharedBudget>(), overlapping(4));
         CHECK(again.ok() && again.value().mergedRevision && again.value().mergedHash);
         CHECK(job(again.value(), "bass2")->outcome == JobOutcome::Merged);  // Bass@4 is disjoint from Bass@3
         auto rev = ws::RevisionId::parse(*again.value().mergedRevision);
@@ -209,7 +216,7 @@ int checkMergeAndDeterminism() {
                                             {addJob("bass", "bass_specialist", "Bass", 3, 1, 4), addJob("drums", "rhythm_specialist", "Drums", 2, 1, 4),
                                              addJob("pads", "orchestrator", "Pads", 6, 5, 8), addJob("lead", "melody_specialist", "Lead", 7, 5, 8),
                                              reviewJob("review"), addJob("bass2", "bass_specialist", "Bass", 3, 3, 6)},
-                                            *std::make_unique<SharedBudget>(), ParallelOptions{4});
+                                            *std::make_unique<SharedBudget>(), overlapping(4));
         CHECK(conflictRun.ok());
         auto rev2 = ws::RevisionId::parse(*conflictRun.value().mergedRevision);
         auto env2 = ws::loadStoredCandidate(*w.svc, rev2.value(), *conflictRun.value().mergedHash);
@@ -261,7 +268,7 @@ int checkConflictMatrixAndRefusals() {
     auto mixed = runParallelBatch(*w.svc, ws::processIdGenerator(), w.plan, w.base,
                                   {addJob("bass", "bass_specialist", "Bass", 2, 1, 4), addJob("drums", "rhythm_specialist", "Drums", 2, 1, 4),
                                    outOfScope, failing, throwing, addJob("bass2", "bass_specialist", "Bass", 4, 3, 6)},
-                                  budget, ParallelOptions{3});
+                                  budget, overlapping(3));
     CHECK(mixed.ok());
     CHECK(job(mixed.value(), "bass")->outcome == JobOutcome::Merged);
     CHECK(job(mixed.value(), "drums")->outcome == JobOutcome::Merged);  // same bar, other track: disjoint
@@ -677,7 +684,7 @@ int checkOneEarlyNoteTwoTasks() {
     auto r = runParallelBatch(*w.svc, ws::processIdGenerator(), w.plan, w.base,
                               {with(addJob("bass", "bass_specialist", "Bass", 3, 3, 6), IngestScope::ownedBars("bass_specialist", 3, 6, {"Bass"}), louder),
                                with(addJob("bass2", "bass_specialist", "Bass", 5, 5, 8), IngestScope::ownedBars("bass_specialist", 5, 8, {"Bass"}), gone)},
-                              budget, ParallelOptions{1});
+                              budget, overlapping(1));  // MG-4768: bars 5 and 6 belong to both tasks
     CHECK(r.ok());
     CHECK(job(r.value(), "bass")->outcome == JobOutcome::Merged);
     const JobReport* second = job(r.value(), "bass2");

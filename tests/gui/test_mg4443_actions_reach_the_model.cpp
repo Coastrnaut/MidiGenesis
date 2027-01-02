@@ -8,6 +8,7 @@
 //   - composeReachesTheModel (control): the thread is named, and Generate > Compose, which asks from a job, reaches the same model.
 //   - oneRequestPerPress: three alternatives are three requests, each answer is stored before the next one, the window says which is
 //     being made, its own controls are off, and the song can be edited meanwhile.
+//   - namedModelIsAsked (MG-4844): after a change of the model the first press of Create sends nothing and names the new one.
 //   - lockedBarsAreNotPaidFor (MG-4740): no request when the locks refuse every answer; the window names the lock.
 //   - cancelStopsTheRest: a real click on Cancel ends the request under way; what was stored stays, nothing more is sent.
 //   - oneActionAsks: a second action window can't ask meanwhile; the offline engine works there.
@@ -34,6 +35,7 @@
 #include <QProgressBar>
 #include <QRegularExpression>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QSpinBox>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -54,9 +56,14 @@
 #include "ai_connection.h"
 #include "ai_connection_wiring.h"
 #include "brief_panel.h"
+#include "ai_song_flow.h"
+#include "ai_verb_transport.h"
+#include "composer_session.h"
+#include "midigenesis/mgl/examples.h"
 #include "context_action_dialog.h"
 #include "context_ai_actions.h"
 #include "document.h"
+#include "panels.h"
 #include "midigenesis/core/jobs.h"
 #include "midigenesis/orchestration/approval_inbox.h"
 #include "midigenesis/orchestration/candidate_store.h"
@@ -370,6 +377,11 @@ private slots:
     void oneRequestPerPress();
     void lockedBarsAreNotPaidFor();
     void lockElsewhereSameBytesOfVary();
+    void namedModelIsAsked();
+    void modelsPanelRenamesTheRoute();
+    void paidRouteIsNamed();
+    void startGenerationAfterARestart();
+    void switchedOffAsksNoMore();
     void lockWhileItWaitsForItsTurn();
     void cancelStopsTheRest();
     void oneActionAsks();
@@ -526,6 +538,309 @@ void TestMg4443ActionsReachTheModel::oneRequestPerPress() {
     QCOMPARE(s.asked(), 3);
     QVERIFY2(s.waiting() == 3, qPrintable(dlg->statusText()));
     QVERIFY(!row->isVisible() && dlg->countBox()->isEnabled() && !dlg->requestRuns());
+}
+
+// MG-4844: the window is open while the person connects another model. `told`: the studio hears of the change; otherwise only the settings
+// file holds it, as after a change in a second window.
+void TestMg4443ActionsReachTheModel::namedModelIsAsked() {
+    NamedWindowThread asInMain;
+    const QString other = QStringLiteral("test/other-27b");
+    for (const bool told : {true, false}) {
+        Studio s;
+        s.open();
+        if (QTest::currentTestFailed()) return;
+        s.model.body = answer(41);
+        int questions = 0;
+        s.w->setConsentPrompter([&](const qt::ConsentRequest&) {
+            ++questions;
+            return qt::ConsentScope::Session;
+        });
+        ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 1);
+        QVERIFY(dlg && dlg->createButton()->isEnabled());
+        QVERIFY(dlg->routeBox()->currentText().contains(QString::fromLatin1(kModel)));
+        {
+            QSettings ini(s.o.settingsFile, QSettings::IniFormat);
+            qt::ProviderSettings p = qt::loadProviderSettings(ini);
+            p.localModel = other;
+            qt::saveProviderSettings(ini, p);
+        }
+        if (told) findStudioAiConnection(s.w.get())->configurationChanged();
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        qInfo("%s", qPrintable(dlg->statusText()));
+        QCOMPARE(s.asked(), 0);
+        QCOMPARE(questions, 0);
+        QCOMPARE(s.stored(), 0);
+        QVERIFY2(dlg->statusText().contains("Nothing was sent") && dlg->statusText().contains(QString::fromLatin1(kModel)) &&
+                     dlg->statusText().contains("Press Create candidate again to ask " + other), qPrintable(dlg->statusText()));
+        QVERIFY2(dlg->routeBox()->currentText().contains(other), qPrintable(dlg->routeBox()->currentText()));
+        QVERIFY(dlg->previewText().contains(other));
+        SessionService sessions(s.song().store());
+        ContextActionService actions(s.song(), sessions);
+        const auto refused = actions.list();
+        QVERIFY(refused.ok());
+        QCOMPARE(refused.value().size(), std::size_t(told ? 0 : 1));
+        if (!told) {  // the connection itself refused: the action had been recorded for the old model
+            const auto& r = refused.value().front();
+            QCOMPARE(r.requests, std::int64_t(0));
+            QCOMPARE(QString::fromStdString(r.code), QStringLiteral("ctx.model_changed"));
+            const QString why = QString::fromStdString(r.stateText());
+            QVERIFY2(why.contains(QString::fromLatin1(kModel)) && why.contains(other), qPrintable(why));
+        }
+        // The second press asks the model that the window names now, and the record names it. A double click doesn't reach it.
+        QVERIFY(!dlg->createButton()->isEnabled());
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QCOMPARE(s.asked(), 0);
+        QTRY_VERIFY_WITH_TIMEOUT(dlg->createButton()->isEnabled(), 5000);
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(s.asked(), 1, 20000);
+        QVERIFY(s.model.lastBody().contains(other.toUtf8()));
+        const auto all = actions.list();
+        QVERIFY(all.ok());
+        QCOMPARE(all.value().size(), std::size_t(told ? 1 : 2));
+        int named = 0;
+        for (const auto& a : all.value()) named += QString::fromStdString(a.model) == other && a.requests == 1 ? 1 : 0;
+        QCOMPARE(named, 1);
+        dlg->close();
+    }
+}
+
+// MG-4844: the Models panel tells the windows of every change. The window that is open refuses without a stored action, one that is
+// opened afterwards names the new model at once, and after AI was switched off and on again the window goes on.
+void TestMg4443ActionsReachTheModel::modelsPanelRenamesTheRoute() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    const QString first = QString::fromLatin1(kModel), other = QStringLiteral("test/other-27b");
+    const auto stored = [&s] {
+        SessionService sessions(s.song().store());
+        ContextActionService actions(s.song(), sessions);
+        const auto all = actions.list();
+        return all.ok() ? int(all.value().size()) : -1;
+    };
+    ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 1);
+    QVERIFY(dlg && dlg->createButton()->isEnabled());
+    QCOMPARE(dlg->routeBox()->currentText(), "Goes to: LM Studio on this computer, " + first);
+    auto* note = dlg->findChild<QLabel*>(QStringLiteral("contextActionRouteNote"));
+    QVERIFY(note && note->text().isEmpty());
+
+    QVERIFY(s.w->models()->setProviderModel(other));
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    qInfo("%s", qPrintable(dlg->statusText()));
+    QCOMPARE(s.asked(), 0);
+    QCOMPARE(stored(), 0);
+    QVERIFY2(dlg->statusText().contains("It was " + first + "; now it is " + other), qPrintable(dlg->statusText()));
+
+    s.w->models()->setProvider(qt::ProviderChoice::Offline);
+    QTRY_VERIFY_WITH_TIMEOUT(dlg->createButton()->isEnabled(), 5000);
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    qInfo("%s", qPrintable(dlg->statusText()));
+    QCOMPARE(s.asked(), 0);
+    QCOMPARE(stored(), 0);
+    QVERIFY2(dlg->statusText().contains("Nothing was sent.") && dlg->statusText().contains("press Preview again"), qPrintable(dlg->statusText()));
+    QVERIFY(!dlg->createButton()->isEnabled());
+
+    s.w->models()->setProvider(qt::ProviderChoice::LocalCompatible);
+    QVERIFY(s.w->models()->setProviderModel(first));
+    auto* again = dlg->findChild<QPushButton*>(QStringLiteral("contextActionRefresh"));
+    QVERIFY(again);
+    QTest::mouseClick(again, Qt::LeftButton);
+    QVERIFY2(dlg->createButton()->isEnabled(), qPrintable(dlg->statusText()));
+    QCOMPARE(dlg->routeBox()->currentText(), "Goes to: LM Studio on this computer, " + first);
+    dlg->close();
+
+    // Claude Code is chosen for the AI verbs: this window says that it isn't used here.
+    setVerbRoute("cli", VerbRoute{[] { return true; }, {}, {}});
+    const auto clear = qScopeGuard([] { clearVerbRoute("cli"); });
+    QVERIFY(s.w->models()->setProviderModel(other));
+    dlg = s.action(ContextActionKind::Vary, 1);
+    QVERIFY(dlg);
+    QCOMPARE(dlg->routeBox()->currentText(), "Goes to: LM Studio on this computer, " + other);
+    note = dlg->findChild<QLabel*>(QStringLiteral("contextActionRouteNote"));
+    QVERIFY(note && note->isVisibleTo(dlg));
+    QCOMPARE(note->text(), QStringLiteral("Claude Code isn't used for this action."));
+    QCOMPARE(s.asked(), 0);
+    dlg->close();
+}
+
+// MG-4844: the studio's own words for the Claude API, in the action window and beside the approval of a plan. Nothing is sent.
+void TestMg4443ActionsReachTheModel::paidRouteIsNamed() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    StudioAiConnection* connection = findStudioAiConnection(s.w.get());
+    const auto here = connection->namedNow();
+    QVERIFY(!here.key.isEmpty());
+    QCOMPARE(here.goesTo, QStringLiteral("Goes to: LM Studio on this computer, ") + QString::fromLatin1(kModel));
+
+    QVERIFY(s.o.credentialStore->write(QString::fromLatin1(qt::kClaudeCredentialTarget), mgtest::keyOf(mgtest::kStored)).ok());
+    const QString claude = QString::fromLatin1(mgtest::kStudioModel);
+    {
+        QSettings ini(s.o.settingsFile, QSettings::IniFormat);
+        qt::NetworkSettings n;
+        n.mode = qt::NetworkMode::ApprovedRemote;
+        n.allowlist.push_back({QStringLiteral("api.anthropic.com"), 443, QStringLiteral("Anthropic API"), true});
+        qt::saveNetworkSettings(ini, n);
+        qt::StudioProviderPrefs prices = qt::loadStudioProviderPrefs(ini);
+        prices.priceModel = claude;
+        prices.inputPerMTok = 10.0;
+        prices.outputPerMTok = 50.0;
+        prices.cacheWritePerMTok = 12.5;
+        prices.cacheReadPerMTok = 1.0;
+        prices.budgetMaxCost = 5.0;
+        qt::saveStudioProviderPrefs(ini, prices);
+        qt::ProviderSettings p = qt::loadProviderSettings(ini);
+        p.provider = qt::ProviderChoice::Claude;
+        p.claudeModel = claude;
+        qt::saveProviderSettings(ini, p);
+    }
+    connection->configurationChanged();
+    const auto paid = connection->namedNow();
+    QVERIFY2(paid.unavailable.isEmpty(), qPrintable(paid.unavailable));
+    QCOMPARE(paid.goesTo, "Goes to: Claude API, " + claude + " (paid)");
+    QVERIFY(paid.key != here.key);
+    ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 1);
+    QVERIFY(dlg);
+    QCOMPARE(dlg->routeBox()->currentText(), "Goes to: Claude API, " + claude + " (paid). Account: " + ModelManager::storedKeyName() + ".");
+    dlg->close();
+
+    // A compatible model on another host can cost money too.
+    {
+        QSettings ini(s.o.settingsFile, QSettings::IniFormat);
+        qt::NetworkSettings n;
+        n.mode = qt::NetworkMode::ApprovedRemote;
+        n.allowlist.push_back({QStringLiteral("models.example.test"), 443, QStringLiteral("Hosted models"), true});
+        qt::saveNetworkSettings(ini, n);
+        qt::ProviderSettings p = qt::loadProviderSettings(ini);
+        p.provider = qt::ProviderChoice::LocalCompatible;
+        p.localEndpoint = QStringLiteral("https://models.example.test/v1");
+        p.localModel = QStringLiteral("hosted-model");
+        qt::saveProviderSettings(ini, p);
+    }
+    connection->configurationChanged();
+    const QString hosted = QStringLiteral("Goes to: models.example.test, hosted-model (may be charged)");
+    const auto other = connection->namedNow();
+    QVERIFY2(other.unavailable.isEmpty(), qPrintable(other.unavailable));
+    QCOMPARE(other.goesTo, hosted);
+    dlg = s.action(ContextActionKind::Vary, 1);
+    QVERIFY(dlg);
+    QCOMPARE(dlg->routeBox()->currentText(), hosted);
+    dlg->close();
+
+    s.w->models()->setProvider(qt::ProviderChoice::Offline);
+    const auto none = connection->namedNow();
+    QVERIFY(none.key.isEmpty() && !none.unavailable.isEmpty());
+    QCOMPARE(s.asked(), 0);
+}
+
+// MG-4844 amendment 001, the case as it was found: a plan is approved with a model on this computer and its generation doesn't start. The
+// Claude API is chosen and always allowed, and the studio is started again. No question comes then, so the page itself names the new AI
+// before the press, and a change after that sends nothing.
+void TestMg4443ActionsReachTheModel::startGenerationAfterARestart() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    ai::StructuredResponse plan;
+    for (const auto& e : mgl::modelExamples())
+        if (e.id == "minimal_form") plan.text = e.text;
+    plan.stopReason = ai::StopReason::EndTurn;
+    const auto standIn = std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{plan});
+    const auto page = [&s] { return s.w->findChild<AiSongFlowPanel*>(); };
+    const auto line = [&page] { return page()->findChild<QLabel*>(QStringLiteral("aiSongRolesGoTo"))->text(); };
+    AiSongFlow* flow = s.w->studioShell()->aiSongFlow();
+    flow->setProviderSource([standIn] { return AiSongFlow::Connection{standIn, {}, {}}; });
+    s.w->composeWithAi();
+    composer::SongBrief brief;
+    brief.prompt = "A warm evening song.";
+    flow->setBriefSource([brief] { return brief; });
+    QVERIFY2(flow->askForPlan(), qPrintable(flow->statusText()));
+    flow->waitForIdle();
+    QTRY_COMPARE(flow->step(), composer::AiFlowStep::Review);
+    const QString first = "LM Studio on this computer, " + QString::fromLatin1(kModel);
+    QCOMPARE(line(), "Goes to: " + first + ". The roles send up to 32 requests.");
+    s.w->document()->saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+    QVERIFY(!flow->approvePlan());
+    s.w->document()->saveTracker()->clearFailure();
+    QVERIFY2(flow->canStartGeneration(), qPrintable(flow->statusText()));
+
+    QVERIFY(s.o.credentialStore->write(QString::fromLatin1(qt::kClaudeCredentialTarget), mgtest::keyOf(mgtest::kStored)).ok());
+    const auto choose = [&s](const QString& model) {
+        QSettings ini(s.o.settingsFile, QSettings::IniFormat);
+        qt::NetworkSettings n;
+        n.mode = qt::NetworkMode::ApprovedRemote;
+        n.allowlist.push_back({QStringLiteral("api.anthropic.com"), 443, QStringLiteral("Anthropic API"), true});
+        qt::saveNetworkSettings(ini, n);
+        qt::StudioProviderPrefs prices = qt::loadStudioProviderPrefs(ini);
+        prices.priceModel = model;
+        prices.inputPerMTok = 10.0;
+        prices.outputPerMTok = 50.0;
+        prices.cacheWritePerMTok = 12.5;
+        prices.cacheReadPerMTok = 1.0;
+        prices.budgetMaxCost = 5.0;
+        qt::saveStudioProviderPrefs(ini, prices);
+        qt::ProviderSettings p = qt::loadProviderSettings(ini);
+        p.provider = qt::ProviderChoice::Claude;
+        p.claudeModel = model;
+        qt::saveProviderSettings(ini, p);
+        s.w->consentStore().grant(qt::consentRequestFor(p), qt::ConsentScope::Persistent);  // "Always allow"
+        return s.w->consentStore().grantFor(qt::consentRequestFor(p)) == qt::ConsentScope::Persistent;
+    };
+    const QString claude = QString::fromLatin1(mgtest::kStudioModel);
+    QVERIFY(choose(claude));
+
+    s.w.reset();  // the restart
+    s.w = std::make_unique<MainWindow>(s.o);
+    int questions = 0;
+    s.w->setConsentPrompter([&questions](const qt::ConsentRequest&) { return ++questions, qt::ConsentScope::None; });
+    s.w->show();
+    QVERIFY(QTest::qWaitForWindowExposed(s.w.get()));
+    flow = s.w->studioShell()->aiSongFlow();
+    s.w->composeWithAi();
+    QTRY_VERIFY2(flow->canStartGeneration(), qPrintable(flow->statusText()));
+    QCOMPARE(line(), "Goes to: Claude API, " + claude + " (paid). The roles send up to 32 requests. Account: " + ModelManager::storedKeyName() + ". The plan was approved with " + first + ".");
+
+    QVERIFY(choose(QStringLiteral("claude-other-model")));
+    QVERIFY(!page()->triggerPrimary());  // the studio's own connection stands behind the button here
+    QVERIFY2(flow->statusText().startsWith("Nothing was started or sent: "), qPrintable(flow->statusText()));
+    QVERIFY2(line().startsWith("Goes to: Claude API, claude-other-model (paid)."), qPrintable(line()));
+    QCOMPARE(questions, 0);
+    QCOMPARE(s.asked(), 0);
+    QVERIFY(flow->canStartGeneration() && !s.w->composerSession()->service()->isRunning());
+}
+
+// MG-4844: AI is switched off while the first of three alternatives is asked. Its answer is stored and the other two are not asked.
+// An action whose request failed is not announced as one with candidates.
+void TestMg4443ActionsReachTheModel::switchedOffAsksNoMore() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.model.body = QByteArray("{}");
+    ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 1);
+    QVERIFY(dlg);
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QCOMPARE(s.asked(), 1);
+    QCOMPARE(s.waiting(), 0);
+    qInfo("%s", qPrintable(s.acts->statusText()));
+    QVERIFY2(!s.acts->statusText().contains("wait in Approvals"), qPrintable(s.acts->statusText()));
+    dlg->close();
+
+    s.holdFrom = 2;
+    dlg = s.action(ContextActionKind::Vary, 3);
+    QVERIFY(dlg);
+    {
+        Meanwhile person(s, {{[&] { return s.asked() == 2; }, [&] { s.w->models()->setProvider(qt::ProviderChoice::Offline); }},
+                             {after(200), [&] { s.answerHeld(answer(41)); }}});
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QVERIFY2(person.done(), qPrintable(person.text()));
+    }
+    QTest::qWait(300);
+    QCOMPARE(s.asked(), 2);
+    QCOMPARE(s.waiting(), 1);
+    QVERIFY2(dlg->statusText().contains("1 of 3 alternatives stored") && dlg->statusText().contains("AI was switched off"), qPrintable(dlg->statusText()));
+    dlg->close();
 }
 
 // MG-4740: bars 5 and 6 lie in the verse. A locked verse refuses every answer, so nothing is sent, whenever the person locks it; a locked

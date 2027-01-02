@@ -51,15 +51,15 @@ One increment: labels in the core report, then the CLI parameter, then the plant
 What was missing on main: only the two speeds of FR-003. The comparison with the build before the feature (SC-003) and the hook marked
 on a later place are on main (c7291e2340, the same change as 27cb22459d) and are not repeated here.
 
-- [ ] T011 [US1] Case `recall` in tests/core_standalone/hook_recurrence_check.cpp: the theme recorded in eighths, played in quarters
+- [x] T011 [US1] Case `recall` in tests/core_standalone/hook_recurrence_check.cpp: the theme recorded in eighths, played in quarters
   and later in sixteenths (one change, `four_times_speed`), and the other way round (`quarter_speed`).
-- [ ] T012 [US1] Quarter and four times speed in `recallChanges` (src/analysis/hook_recurrence.cpp).
-- [ ] T013 Run the feature and regression regexes in a build. Wrong programs that T011 catches: three speeds kept; the two new words
+- [x] T012 [US1] Quarter and four times speed in `recallChanges` (src/analysis/hook_recurrence.cpp).
+- [x] T013 Run the feature and regression regexes in a build. Wrong programs that T011 catches: three speeds kept; the two new words
   exchanged. Generated lists to renew: none (the catalogue names `changes` without its words).
-- [ ] T014 [US1] US1 scenario 7 in case `recall`: a rest added inside a return, and rests that let the same speed and half speed fit equally
+- [x] T014 [US1] US1 scenario 7 in case `recall`: a rest added inside a return, and rests that let the same speed and half speed fit equally
   well. Wrong programs it catches: an added rest called exact; the first of two equally good speeds not being 1:1. Written, not built.
 
-- [ ] T015 [US1] No rounding of the scaled gaps and lengths in `recallChanges`, with a case in `recall`: a reference in gaps of 481 ticks, returns at
+- [x] T015 [US1] No rounding of the scaled gaps and lengths in `recallChanges`, with a case in `recall`: a reference in gaps of 481 ticks, returns at
   double and four times speed as even as ticks allow (one change), and with the last onset two ticks late (timing shifted too). Wrong program it
   catches: the scaled gap rounded down. Written, not built.
 

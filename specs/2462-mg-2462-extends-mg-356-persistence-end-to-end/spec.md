@@ -30,29 +30,30 @@ Autonomous spec-ahead run: recommended documented defaults under the owner's sta
 - Q: Where do the AC-2 and AC-3 comparisons run? → A: In the MG-356 end-to-end setting on a real workspace file with a
   killed child process, as new tests `backlog.r8_189.ac02` and `backlog.r8_189.ac03`; the MG-356 test stays as it is.
 
+### Session 2026-12-30
+
+Research's sentences of 2026-12-25 (ledger note, group PDD, SPLIT). They replace the answers above that speak of folding.
+
+- Q: Is a retried request listed twice (AC-1)? → A: AC-1 is withdrawn; nothing is built for it. The request journal keeps at most one receipt per
+  request: an attempt that was retried is no longer dispatched, so its late answer is refused (`ws.journal.state`) and the
+  retry's answer is the only new proposal. The native fallback and the provider's answer of one attempt (MG-2986) stay two entries. No candidate
+  list is folded and no product code changes.
+- Q: How are the two endings compared (AC-2)? → A: For each of the 8 stages one run ends with the normal close and one is killed. Both files are then
+  opened the same way: scan, and the person's Recover wherever the scan offers it or a request is still marked dispatched. Compared are the
+  head's sequence and content hash, the note rows, the undo and redo depth, and per queue the count and the (role, scope, status) of each
+  entry. Ids and times are never compared. A stage in which the child gave no READY line fails.
+- Q: What does stage `dispatched` end with? → A: Both files hold exactly one uncertain request that offers Retry and Abandon, and the request
+  log still has one line.
+- Q: What is a note row, and what may its reader use (AC-3)? → A: (track id, start, duration, pitch, velocity, note id, locked), sorted by all
+  seven, compared as a list with its count. The reader uses SQLite and JSON only.
+- Q: The scan lists Recover among its actions for every song. When is it "offered" here? → A: When the scan asks for attention (the song was not
+  closed normally, or a request waits for a decision), as the studio shows it. (Builder's default, reversible.)
+
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - A retried request shows one candidate, not two (Priority: P1)
+### User Story 1 - withdrawn
 
-A request to a role was left uncertain (the program stopped after sending). The musician chooses Retry. If both the
-original attempt and the retry deliver a result for the same request, the candidate list for that task shows the
-result once, so the musician never reviews or pays attention to the same request twice. The second delivery is kept
-on record but marked as a repeat of the first.
-
-**Why this priority**: Without it a retry after an uncertain send can show duplicate candidates and invite a second
-approval of the same request.
-
-**Independent Test**: Store a candidate from attempt A, then from attempt B that retries A (same request), with a
-different result; the list for the task shows one entry, names the repeat, and the stored records of both remain.
-Planted fault: the MG-356-as-passed list (one entry per stored result) shows two and fails the test.
-
-**Acceptance Scenarios**:
-
-1. **Given** attempt B retries attempt A of the same request, **When** both deliver results, **Then** the candidate
-   list shows exactly one entry for that request and reports one repeat.
-2. **Given** two different requests of the same task, **When** both deliver, **Then** both are listed (no false merge).
-3. **Given** candidates stored before this feature (no request key), **When** listed, **Then** they are listed exactly
-   as before.
+AC-1 (one candidate per retried request) is withdrawn, see Clarifications, Session 2026-12-30.
 
 ---
 
@@ -66,7 +67,7 @@ waiting for review, requests waiting for a decision, queued work).
 
 **Independent Test**: Run the same song life to each stage twice; end one run with a graceful close and kill the
 other; reopen both (recover the killed one) and compare head, note sequence and pending queues. Planted fault: a
-comparison of one path only (MG-356 as passed) is reported inadequate by the test.
+comparison of one path only is reported inadequate by the test.
 
 **Acceptance Scenarios**:
 
@@ -97,59 +98,45 @@ song with the head id unchanged must be detected.
 
 ### Edge Cases
 
-- A retry chain of more than two attempts: all share the first attempt's key; one entry is listed.
-- A retry that delivers the identical result: already deduplicated by MG-363 (same base and result); still one entry.
-- A candidate with a request key whose journal entry is missing: listed on its own, never merged by guess.
-- Stages before any candidate exists: the candidate list is empty in both paths.
-- Graceful close refused (read-only opener): not part of the comparison; reported as not comparable.
+- A request that was sent and has no answer when the song ends: after a normal close the attempt can still be marked dispatched; Recover then marks
+  it uncertain, as after a kill. It is never sent again by itself.
+- Stages before any request exists: the queues are empty in both endings.
+- Undo and an edit after it: the undo and redo depth are compared too.
+- Graceful close refused (read-only opener): not part of the comparison.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The idempotency key of a delivered result MUST be the first attempt of its retry chain, found by following
-  the retry links the request journal already stores; nothing new is stored. The walk stops after 64 links; a longer or broken chain makes the
-  result its own key (never merged by guess).
-- **FR-002**: The candidate list (the request journal's list of results waiting for review) MUST show one entry per
-  idempotency key (the first stored), and report how many later deliveries of the same key were folded into it.
-- **FR-003**: Folded deliveries MUST stay stored and loadable by record hash; nothing is deleted; the candidate list
-  offers only the listed (first stored) entry for review and approval.
-- **FR-004**: Results whose attempt has no journal entry (stored before the journal, or not from a request) MUST be listed
-  one entry each, as before; stored records keep their exact bytes and hashes and no stored field is added.
-- **FR-005**: The end-to-end check MUST run every MG-356 stage in both endings (graceful close; process death followed by
-  the person's Recover) and require equal head revision, note sequence and pending queues (pending proposals, pending
-  request decisions, queued tasks). Session status wording and stored events are not compared: a graceful close and a Recover may
-  record the session's end differently, and opening a store may append events (as MG-356 already excludes them).
+- **FR-001** to **FR-004**: withdrawn with AC-1 (Clarifications, Session 2026-12-30).
+- **FR-005**: The end-to-end check MUST run every MG-356 stage in both endings (normal close; process death), open both files the same way (scan, then
+  the person's Recover where the scan asks for attention or a request is still marked dispatched) and require equal head sequence, content hash,
+  note rows, undo and redo depth, and queues (waiting proposals, requests that need a decision, tasks) by count and by role, scope and status.
+  Ids, times, session status wording and stored events are not compared.
 - **FR-006**: The end-to-end check MUST read the note sequence after reopen with a reader independent of the storing
   code and compare it note by note with the sequence the process acknowledged before it ended.
-- **FR-007**: Each check MUST include a planted case that it rejects (two-key fold missing; one ending only; a changed
+- **FR-007**: Each check MUST include a planted case that it rejects (one ending only; a waiting proposal gone; a changed
   note under an unchanged head id).
 - **FR-008**: Reopening MUST still send nothing (MG-356 kept); tests make no provider call and spend nothing.
 
 ### Key Entities
 
-- **Idempotency key**: the id of the first attempt of a retry chain (each retry's stored link to the attempt it retries, followed to the first).
-- **Folded delivery**: a stored candidate whose key already has a listed candidate.
-- **Note sequence**: the ordered list of (track, start, pitch, duration, velocity) of the head version.
-- **Pending queues**: pending proposals, pending request decisions and queued tasks.
+- **Note row**: (track id, start, duration, pitch, velocity, note id, locked) of one note of the head version.
+- **Queues**: waiting proposals, requests that need a decision (with the choices they offer) and tasks, each by role, scope and status.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: For every retry chain in the test, the candidate list holds exactly one entry; for distinct requests,
-  one entry each (0 false merges).
-- **SC-002**: For all 8 stages, both endings give equal head, note sequence and pending queues.
+- **SC-001**: withdrawn with AC-1.
+- **SC-002**: For all 8 stages, both endings give equal head, note rows, undo and redo depth, and queues; a stage without a READY line fails.
 - **SC-003**: The independent note comparison detects 100% of planted single-note changes.
-- **SC-004**: Every planted case is rejected; existing MG-356 and MG-363 checks pass unchanged.
+- **SC-004**: Every planted case is rejected; the existing MG-356 check passes unchanged.
 
 ## Assumptions
 
-- The retry chain is read from the request journal (MG-340/341): each retry names the attempt it retries. Results land
-  through the journal's receipt (MG-339), which links each stored result to its attempt; that link gives the key.
 - The independent reader decodes the stored version content directly, not through the workspace service's score API.
 
 ## Notes
 
-- Size: about 3 h (AC-1 ~1.5 h, AC-2/AC-3 test work ~1.5 h). Proposed split if it runs over: MG-2462 part 1 (AC-1
-  candidate dedup) and part 2 (AC-2/AC-3 end-to-end comparisons).
+- Size: test work only, about 1.5 h.

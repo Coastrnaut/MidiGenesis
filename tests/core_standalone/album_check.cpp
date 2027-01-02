@@ -231,6 +231,78 @@ std::vector<std::string> ids(const Album& a) {
     return v;
 }
 
+// MG-4798: the two `album check` commands (checkArcForPerson) fail an album by its order only under a profile that the
+// person chose and that isn't classic-v1; checkArc (export bundles) is unchanged; the proposed order uses that profile.
+int checkOrderOnlyWhenChosen() {
+    auto a = fixtureAlbum();
+    CHECK(a.ok());
+    const Album& al = a.value();
+    CHECK(!al.orderProfile && al.arcTemplate == kArcTemplateClassic && orderProfileInForce(al) == kArcTemplateClassic);
+    const auto rd = plannedAll(al);
+
+    // AS1: the order breaks the classic rules and nobody chose one: shown, not counted
+    const ArcReport stored = checkArc(al, rd);
+    CHECK(!stored.pass && stored.violations > 0 && rule(stored, "opener_strongest")->outcome == Outcome::Fail && stored.orderNote.empty());
+    const ArcReport free = checkArcForPerson(al, rd);
+    CHECK(free.violations == 0 && free.findings == stored.findings && free.pass == (stored.findings == 0));
+    std::size_t notCounted = 0;
+    for (const auto& x : free.rules) {
+        if (x.orderDependent) CHECK(x.outcome == Outcome::NotCounted || x.outcome == Outcome::NotApplicable);
+        else CHECK(x.outcome != Outcome::NotCounted);
+        if (x.outcome == Outcome::NotCounted) ++notCounted;
+    }
+    CHECK(notCounted == 6 && outcomeName(Outcome::NotCounted) == "not_counted" && !free.orderNote.empty());
+    CHECK(rule(free, "opener_strongest")->failures > 0 && !rule(free, "opener_strongest")->detail.empty());
+    CHECK(arcReportToJson(free).dump().find("\"not_counted\"") != std::string::npos);
+    CHECK(arcReportToJson(stored).dump().find("order_note") == std::string::npos);  // export bundles keep their bytes
+
+    // classic-v1 never fails an album, also when it is named (MG-2270)
+    Album classic = al;
+    classic.orderProfile = kArcTemplateClassic;
+    CHECK(checkArcForPerson(classic, rd).violations == 0);
+
+    // AS2: a chosen order_profile is the one that counts and the one the proposed order follows, not classic-v1
+    std::vector<TrackReadings> falling = rd;
+    CHECK(falling.size() == 4);
+    for (std::size_t i = 0; i < falling.size(); ++i) falling[i].energy = 0.9 - 0.2 * static_cast<double>(i);
+    Album rise = al;
+    rise.orderProfile = kOrderProfileRise;
+    CHECK(orderProfileInForce(rise) == kOrderProfileRise);
+    const ArcReport counted = checkArcForPerson(rise, falling);
+    CHECK(!counted.pass && counted.violations == 3 && counted.arcTemplate == kOrderProfileRise);
+    CHECK(rule(counted, "rise-v1_order")->outcome == Outcome::Fail && rule(counted, "opener_strongest") == nullptr);
+    CHECK(counted.orderNote.empty());  // another order passes
+    const SequenceResult proposed = sequenceAlbum(rise, falling);
+    CHECK(proposed.order == (std::vector<std::size_t>{3, 2, 1, 0}) && proposed.report.violations == 0);
+    CHECK(proposed.report.arcTemplate == kOrderProfileRise && applySequence(rise, proposed).arcTemplate == kArcTemplateClassic);
+
+    // AS3: an arc_template other than classic-v1 counts as today
+    Album byTemplate = al;
+    byTemplate.arcTemplate = kOrderProfileRise;
+    CHECK(checkArcForPerson(byTemplate, falling).violations == checkArc(byTemplate, falling).violations);
+
+    // AS6: four songs of one energy have no inner peak in any order: said by the check and beside the proposed order
+    std::vector<TrackReadings> flat = rd;
+    for (auto& r : flat) r.energy = 0.5;
+    Album arch = al;
+    arch.orderProfile = kOrderProfileArch;
+    const ArcReport none = checkArcForPerson(arch, flat);
+    CHECK(none.violations == 1 && none.orderNote == "no order of these tracks passes arch-v1");
+    CHECK(sequenceAlbum(arch, flat).report.orderNote == none.orderNote);
+
+    // AS4: a track outside the tempo band still fails
+    auto slow = rd;
+    slow[0].tempo = al.bible.tempoBand.minBpm - 1;
+    const ArcReport band = checkArcForPerson(al, slow);
+    CHECK(!band.pass && band.violations == 0 && band.findings >= 1 && rule(band, "tempo_in_band")->outcome == Outcome::Fail);
+
+    // one track: a rule that cannot run stays not_applicable
+    Album one = al;
+    one.tracks.resize(1);
+    CHECK(rule(checkArcForPerson(one, {rd[0]}), "energy_alternates")->outcome == Outcome::NotApplicable);
+    return 0;
+}
+
 int checkArcAndSequence() {
     auto a = fixtureAlbum();
     CHECK(a.ok());
@@ -581,6 +653,8 @@ int runAll() {
     if (checkReadings()) return 1;
     std::fprintf(stderr, "running checkArcAndSequence\n");
     if (checkArcAndSequence()) return 1;
+    std::fprintf(stderr, "running checkOrderOnlyWhenChosen\n");
+    if (checkOrderOnlyWhenChosen()) return 1;
     std::fprintf(stderr, "running checkServiceAndExport\n");
     if (checkServiceAndExport()) return 1;
     return 0;

@@ -149,7 +149,9 @@ In a song workspace every change is a version. Only **Tools > Storage and cleanu
   after you close and reopen the song.
 - **Edit > Switch branch...** (<kbd>Ctrl+Alt+B</kbd>) makes another branch active, with its own versions, undo and
   pending work. A song opens on the branch that this window last showed, and the status line names the branch when it isn't
-  main. The same command goes back to main.
+  main. The same command goes back to main. Each branch also keeps its own unfinished text in the MGL editor: after a change
+  the editor shows the text of the branch you are on, or nothing. When a song that you open has such a text, what you typed
+  before is not mixed in: a line below the editor offers it, and **Use that text here** puts it in.
 - **Edit > Merge from branch...** picks the branch and what to merge (for example only the active track, or a bar
   range). Where both branches changed the same thing, you choose Keep current, Take incoming, Take base or a manual
   value. The result is one version with both branches as parents, or with only the current one when something stays behind;
@@ -158,6 +160,9 @@ In a song workspace every change is a version. Only **Tools > Storage and cleanu
   that were added in both branches are all kept; a new track that shares its MIDI channel with one moves to a free channel.
 - **Edit > Restore version...** (<kbd>Ctrl+Alt+R</kbd>) shows what would change, then adds the chosen version again as a new version; undo
   returns to the state before the restore.
+- **Applying a plan** (Apply in the MGL editor, Load MGL plan, `midigenesis_ws studio plan apply`, or a plan that you accept from the
+  AI) adds a version with the plan's music. What the song says about rights stays in it: the licence declarations of its
+  references, and the copyright line and the AI mark of a file that you imported.
 - **Edit > Search history...** (<kbd>Ctrl+Alt+H</kbd>) filters versions by author, assistant role, provider, model,
   branch, instrument, section, decision and time. Searching never changes anything.
 - **Tools > Storage and cleanup...** sets a storage budget, previews which stored candidates would be removed and
@@ -166,6 +171,9 @@ In a song workspace every change is a version. Only **Tools > Storage and cleanu
 Manual edits are saved on their own, half a second after the last edit. An edit you make while a save is running stays and
 is saved next. If another version was stored meanwhile, it stays in the window unsaved, and the save status says why. If a save fails (disk full, permission), the song is not marked saved, paid work pauses, and
 **Edit > Retry save** tries again. Your edits stay in the window meanwhile.
+
+Rest the pointer on the save status at the bottom of the window to see when this window last saved the branch you see. After a failed save
+it's still the time of the last good one, and a version that another program stored doesn't change it. A screen reader reads the same words.
 
 A save can also be refused, for example because another window, an AI session or a command has stored a version of the song under
 your edit. The other version is never overwritten. What happens to your edit depends on what started the save:
@@ -193,7 +201,7 @@ failure and when the next backup is due. Manual and named backups are never remo
 Name the folder for new songs in **Settings > Advanced > Folder for new songs**. When it is in a synced folder such as OneDrive, the page suggests
 one that isn't. Songs made before stay where they are.
 **File > Export Portable Archive...** writes one `.mgarchive` file to move a song; keep the song folder itself on a local drive, not a network
-share or cloud-sync folder.
+share or cloud-sync folder. The title of its save dialog says how large the file will be and what takes the most room.
 
 To see whether an archive is the whole song on this computer, run `midigenesis_ws check-archive FILE.mgarchive`. It reads every take's
 MIDI file and note list, compares them with the kept music, restores a temporary copy, compares every version and makes the
@@ -239,6 +247,11 @@ If the song file is damaged, the song opens read-only and nothing is stored into
 ways on: look at it here, restore a backup as a new workspace, or save a recovery copy. A damaged song that an older
 version wrote is not opened and not changed; restore a backup as a new workspace. If the newest version is damaged,
 the newest readable one is shown and named.
+
+Without a good backup, **File > Salvage Damaged Song...** makes a new song folder from the versions that can still be read. The studio offers the
+same when a restore is refused because the backup is damaged. Afterwards it lists every lost version with its number,
+branch, time and reason, the branches that start elsewhere and what isn't carried over. The damaged song isn't changed.
+Open the new song and choose **File > Salvage Report...** to read the list again.
 
 Classic `.mgproj` projects use a recovery journal instead: on start the studio asks *A recovery journal was found.
 Restore the last autosaved state?* **Yes** restores the newest valid snapshot; **No** keeps the journal and the studio asks
@@ -1064,6 +1077,10 @@ Tested by `test_workspace_versions`, `test_document_workspace` and `core.workspa
 
 **Edit > Switch branch...** (<kbd>Ctrl+Alt+B</kbd>) makes another branch active, with its own versions, undo and pending
 work; work prepared for other branches stays with them. The next time, the song opens on the branch you were on.
+The MGL editor changes with the branch: each keeps its own unfinished plan text, and what you typed is stored on the old
+branch first.
+The unfinished texts of one branch can take 4 MiB together as they are stored, where a quote or a line break counts twice. A plan text that has
+no room any more stays only in the window, and the plan panel says so.
 
 Tested by `test_studio_branch_switch` and `core.workspace_branch_switch_standalone`.
 
@@ -1118,7 +1135,9 @@ Tested by `backlog.mg_2609.ac01_history_replayed` and `backlog.mg_2609.ac01_firs
 #### Promote a candidate
 
 **Edit > Promote candidate...** takes a stored candidate either as a named alternative (a new branch you name) or
-stages it into the active branch after a confirmation. The candidate itself is kept unchanged; a conflict points you
+stages it into the active branch after a confirmation. Before you choose, the window lists every note that the candidate changes,
+with bar, beat and length before and after, and every conflict with the active branch with its reason. Enter and Esc
+promote nothing. If the branch changes while the list is open, you get a new list first. The candidate itself is kept unchanged; a conflict points you
 to Merge from branch. If another program changed the active branch after the window last showed it, the confirmation names the changed places.
 **Accept the candidate...** on the A/B page and **Accept part** in the Candidate decisions window name them and ask in the same way.
 
@@ -1134,7 +1153,17 @@ In the composer workbench, the Kept candidates tab offers **Edit as child** for 
 the AI that you left alone as the AI's. The version names the AI model, and an export with the AI mark on carries the mark,
 also when you changed every note of the AI. Songs in which you applied such a child earlier keep the marks they have.
 
-Tested by `backlog.mg_4428.ac01_window_two_authors` and `backlog.mg_4428.ac03_export_and_history_name_model`.
+AI verbs, Kept candidates and the Branch field of the plan editor follow the branch that the window shows; a branch name that
+you typed into the field stays. The AI gets the song of the branch you see, and in a song with several branches the Scope line
+above the text to be sent names it. If you switch before the request leaves, nothing is sent. If you switch while it runs, the
+answer waits for its branch: the tab names that branch, and Apply is on again when you go back to it. Meanwhile you can ask on
+the branch you see: the waiting answer stays as it is, and a line in the tab names its branch. If the branch is gone by
+then, the answer stays in the tab and no branch is changed. If two stored answers of the Claude API wait when you open the song, the
+next one is shown once you apply, put aside or delete the first. Brief and Write in the AI verbs tab always put their song on the
+main line.
+
+Tested by `backlog.mg_4428.ac01_window_two_authors`, `backlog.mg_4428.ac03_export_and_history_name_model` and
+`test_mg4958_results_follow_branch`.
 
 #### Keep history storage in bounds
 

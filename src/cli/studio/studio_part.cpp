@@ -33,6 +33,7 @@ Error wrong(std::string message) { return Error{"studio.validation.part", std::m
 Error refusal(const Error& e) {
     if (e.code == "regen.locked" || e.code == "regen.lock_violation") return Error{"ws.service.locked", e.message + "; nothing was written"};
     if (e.code == "regen.context_section" || e.code == "regen.context_required") return Error{e.code, e.message + "; nothing was written"};  // MG-3852
+    if (e.code == "regen.bad_register" || e.code == "regen.context_conflict") return Error{e.code, e.message + "; nothing was written"};  // MG-4918
     return wrong(e.message);
 }
 
@@ -130,6 +131,14 @@ Result<Json> cmdPartAlternatives(Invocation& inv) {
         if (!chosen) return wrong("--context-section must be a whole number (the first section of the song is 1)");
         request.contextSection = *chosen;
     }
+    request.motif = inv.params["motif"].isBool() && inv.params["motif"].asBool();  // MG-4918
+    for (const auto& [key, bound] : {std::pair{"register_low", &request.registerLow}, std::pair{"register_high", &request.registerHigh}}) {
+        if (const std::string value = text(inv.params, key); !value.empty()) {
+            const auto pitch = wholeNumber(value);
+            if (!pitch) return wrong("--register-low and --register-high must be whole MIDI note numbers (0 to 127)");
+            *bound = *pitch;
+        }
+    }
     auto made = arrange::composeAlternatives(song, request);
     if (!made.ok()) return refusal(made.error());
     const auto part = std::find_if(song.tracks.begin(), song.tracks.end(), [&](const Track& t) { return t.id == request.track; });  // the core found it
@@ -184,7 +193,10 @@ const char* kAlternativesParams = R"js({"type": "object", "additionalProperties"
     "engine": {"type": "string", "minLength": 1, "maxLength": 128, "description": "engine id; without it the one the part was made with"},
     "n": {"type": "string", "minLength": 1, "maxLength": 8, "description": "--n 1 to 5 versions, default 3"},
     "context": {"type": "boolean", "description": "--context: read the music around the bars (the context arm, MG-1061)"},
-    "context_section": {"type": "string", "minLength": 1, "maxLength": 8, "description": "--context-section N: with --context, read the whole section N (the first is 1) on its side instead of one bar (MG-2208)"}}})js";
+    "context_section": {"type": "string", "minLength": 1, "maxLength": 8, "description": "--context-section N: with --context, read the whole section N (the first is 1) on its side instead of one bar (MG-2208)"},
+    "motif": {"type": "boolean", "description": "--motif: with --context, carry on the hook of the bar before the bars (MG-1062)"},
+    "register_low": {"type": "string", "minLength": 1, "maxLength": 8, "description": "--register-low N: with --context and --register-high, the lowest MIDI note (0 to 127) a new note may have (MG-1062)"},
+    "register_high": {"type": "string", "minLength": 1, "maxLength": 8, "description": "--register-high N: with --context and --register-low, the highest MIDI note (0 to 127) a new note may have (MG-1062)"}}})js";
 const char* kAlternativesOutput = R"js({"type": "object", "required": ["base_revision", "track", "name", "versions"], "properties": {
     "base_revision": {"type": "string"}, "track": {"type": "integer"}, "name": {"type": "string"},
     "versions": {"type": "array", "items": {"type": "object", "required": ["id", "candidate_branch", "candidate_hash", "seed", "notes_removed", "notes_added", "event_hash"], "properties": {
@@ -211,7 +223,7 @@ void addPartCommands(Registry& r) {
         cmdPartAdd, kAddParams, kAddOutput,
         {{"studio", "part", "add", "--role", "pad", "--input", "{song}", "--dry-run", "--json"}, 0, "a pad for the whole song (dry run on a copy)"});
     add(r, "part alternatives",
-        "write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N] [--context] [--context-section N]); "
+        "write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N] [--context] [--context-section N] [--motif] [--register-low N --register-high N]); "
         "everything outside the bars stays as it is (needs --base-revision unless --dry-run)",
         cmdPartAlternatives, kAlternativesParams, kAlternativesOutput,
         {{"studio", "part", "alternatives", "--track", "999999", "--start-bar", "0", "--end-bar", "1", "--input", "{song}", "--dry-run", "--json"}, 5,

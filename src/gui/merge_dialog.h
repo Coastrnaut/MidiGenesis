@@ -8,6 +8,7 @@
 #include <QDialog>
 #include <QString>
 #include <optional>
+#include <set>
 #include <vector>
 
 #include "changed_branch.h"
@@ -15,6 +16,7 @@
 
 class QComboBox;
 class QLabel;
+class QListWidget;
 class QPushButton;
 class QSpinBox;
 class QTableWidget;
@@ -33,6 +35,7 @@ public:
     QComboBox* scopeBox() const { return scope_; }
     StableId activeTrack() const { return activeTrack_; }  // MG-4986: the track "Active track only" merges
     QTableWidget* table() const { return table_; }
+    QListWidget* findings() const { return findings_; }  // MG-4773: one checkable line per finding; hidden when there is none
     QPushButton* prepareButton() const { return prepare_; }
     QPushButton* mergeButton() const { return merge_; }
     bool prepare();                  // stages the merge; fills the table
@@ -46,6 +49,13 @@ private:
     bool prepareFrom(const QString& source, const ws::MergeScope& scope);
     ws::ConflictChoice choiceIn(int row) const;
     bool prepareAgain();      // on the branch as it is now; false: nothing to merge, or the person has to look at it first
+    // MG-4773: the problems that the merged song would have (ws::semanticFindings). Merge stores only when each one is ticked.
+    using Ticks = std::set<std::pair<QString, QString>>;  // key and sentence: the key of a chord fit drop does not hold its amount
+    std::vector<ws::ConflictResolution> choices() const;
+    void dropPrepared();  // another source or scope is another merge; it is prepared again
+    void showFindings(const Ticks& ticks);  // and the newer notes that go (MG-4929), of the song that the current choices would store
+    Ticks tickedFindings() const;
+    int openFindings() const;
     bool askChangedBranch();  // true: unchanged since the person saw it, or a yes to the changes
     StudioDocument* doc_;
     StableId activeTrack_ = 0;
@@ -55,6 +65,9 @@ private:
     QSpinBox* toBar_ = nullptr;
     QTableWidget* table_ = nullptr;
     QLabel* status_ = nullptr;
+    QLabel* findingsText_ = nullptr;
+    QListWidget* findings_ = nullptr;
+    QLabel* newerNotes_ = nullptr;
     QPushButton* prepare_ = nullptr;
     QPushButton* merge_ = nullptr;
     std::optional<ws::StagedMerge> staged_;

@@ -636,7 +636,21 @@ Result<std::optional<VariantWork>> VariantJobService::next(const ws::EventId& jo
     w.steering = spec.steering;
     w.remainingRequests = spec.providerBacked() ? spec.limits.maxRequests - view.usage.requests : 0;
     w.remainingTokens = spec.limits.maxTokens > 0 ? spec.limits.maxTokens - view.usage.countedTokens : -1;
+    w.person = options.person;
     return R(std::optional<VariantWork>(std::move(w)));
+}
+
+// MG-4378: the notes of a model's answer that the song refused, and why, as an action keeps them (MG-4131).
+Status VariantJobService::keepRefusedVariant(const VariantWork& work, const VariantJobSpec& spec, const VariantProduct& product, const Error& why) {
+    RefusedAnswer kept = describeRefusedAnswer(work.base.envelope.score, product.roleResult, {IngestIssue{why.code, "", why.message}});
+    kept.of = work.job.str();
+    kept.task = spec.task;
+    kept.title = "Vary";
+    for (std::size_t i = 0; i < work.tracks.size(); ++i) kept.title += (i ? ", " : ": ") + work.tracks[i];
+    if (!work.scope.wholeSong) kept.title += ", bars " + std::to_string(work.scope.fromBar) + "-" + std::to_string(work.scope.toBar);
+    kept.model = product.servedModel.empty() ? spec.model : product.servedModel;
+    kept.mock = spec.mock;
+    return keepRefusedAnswer(*song_, *ids_, kept, now());
 }
 
 Result<VariantResult> VariantJobService::finish(const VariantWork& work, const Result<VariantProduct>& product, std::int64_t elapsedMs) {
@@ -676,32 +690,42 @@ Result<VariantResult> VariantJobService::finish(const VariantWork& work, const R
         } else {
             CandidateStoreOptions opts;
             opts.requireTaskRow = true;
+            if (work.person) opts.step = ws::PersonsStep{*work.person, work.job.str()};  // MG-4378
             auto stored = storeIngestedCandidate(*song_, *ids_, spec.task, withServedModel({work.role, spec.providerProfile, spec.model, spec.mock}, p.servedModel),
                                                  work.base, ir, now(), opts);
-            if (!stored.ok()) return stored.error();
-            // MG-455 links in the provider result path: the stated summary and the audit row of the request.
-            auto trace = traceStoredResult(*song_, *ids_, stored.value(), ir, spec.providerBacked() ? RationaleSource::Result : RationaleSource::NativeEngine,
-                                           p.auditSeq, now());
-            if (!trace.ok()) return trace.error();
-            r.outcome = VariantOutcome::Stored;
-            r.candidate = stored.value().recordHash;
-            r.created = stored.value().created;
-            for (const auto& row : view.rows) {
-                if (row.index >= work.index || !row.result) continue;
-                if (row.result->outcome == VariantOutcome::Stored && row.result->candidate == r.candidate) {
-                    r.sameAs = row.index;
-                    break;
-                }
-            }
-            // MG-1072: the distinctness key of the stored version (work scope, stable ids) and the earliest earlier
-            // stored index with the same key; a key that cannot be computed leaves both unset.
-            r.distinctKey = keyOfCandidate(*song_, r.candidate, work.scope);
-            if (r.distinctKey) {
+            if (!stored.ok()) {
+                if (isStoringTrouble(stored.error())) return stored.error();
+                // MG-4378: the song refused it. That is an outcome: a row without a result would be asked for again.
+                r.outcome = VariantOutcome::Refused;
+                r.code = stored.error().code;
+                r.message = stored.error().message;
+                if (spec.providerBacked())
+                    if (auto s = keepRefusedVariant(work, spec, p, stored.error()); !s.ok()) return s.error();
+            } else {
+                // MG-455 links in the provider result path: the stated summary and the audit row of the request.
+                auto trace = traceStoredResult(*song_, *ids_, stored.value(), ir, spec.providerBacked() ? RationaleSource::Result : RationaleSource::NativeEngine,
+                                               p.auditSeq, now());
+                if (!trace.ok()) return trace.error();
+                r.outcome = VariantOutcome::Stored;
+                r.candidate = stored.value().recordHash;
+                r.created = stored.value().created;
                 for (const auto& row : view.rows) {
-                    if (row.index >= work.index || !row.result || row.result->outcome != VariantOutcome::Stored) continue;
-                    if (row.result->distinctKey == r.distinctKey) {
-                        r.distinctAs = row.index;
+                    if (row.index >= work.index || !row.result) continue;
+                    if (row.result->outcome == VariantOutcome::Stored && row.result->candidate == r.candidate) {
+                        r.sameAs = row.index;
                         break;
+                    }
+                }
+                // MG-1072: the distinctness key of the stored version (work scope, stable ids) and the earliest earlier
+                // stored index with the same key; a key that cannot be computed leaves both unset.
+                r.distinctKey = keyOfCandidate(*song_, r.candidate, work.scope);
+                if (r.distinctKey) {
+                    for (const auto& row : view.rows) {
+                        if (row.index >= work.index || !row.result || row.result->outcome != VariantOutcome::Stored) continue;
+                        if (row.result->distinctKey == r.distinctKey) {
+                            r.distinctAs = row.index;
+                            break;
+                        }
                     }
                 }
             }
@@ -779,6 +803,50 @@ Result<RejectAllResult> VariantJobService::rejectAll(const ws::TaskId& task, con
     if (targets.empty()) return out;
     if (auto s = rejectCandidatesAtomically(*song_, *ids_, targets, rationale, caller, now()); !s.ok()) return s.error();
     return out;
+}
+
+Result<std::vector<NearPair>> VariantJobService::binding(const ws::EventId& job) {
+    auto v = load(job);
+    if (!v.ok()) return v.error();
+    BindingInput in;
+    in.scope.tracks = v.value().spec.tracks;
+    std::optional<std::string> baseRevision;
+    for (const auto& row : v.value().rows) {
+        if (row.state != VariantRowState::Stored || !row.result || row.result->candidate.empty()) continue;
+        auto loaded = loadCandidate(*song_, row.result->candidate);
+        if (!loaded.ok()) return loaded.error();
+        const std::string rev = loaded.value().record.baseRevision.str();
+        if (!baseRevision) {
+            auto base = song_->snapshotAt(rev);
+            if (!base.ok()) return base.error();
+            baseRevision = rev;
+            in.base = base.value().envelope.score;
+            in.plan = base.value().envelope.plan;
+            in.constraints = base.value().envelope.constraints;
+        } else if (rev != *baseRevision) {
+            continue;  // another base: never compared
+        }
+        in.variants.emplace_back(row.index, loaded.value().envelope.score);
+        in.candidates.emplace_back(row.index, row.result->candidate);
+    }
+    if (!baseRevision) return std::vector<NearPair>{};
+    auto view = sessionOfTask(*song_, *sessions_, v.value().spec.task);
+    if (!view.ok()) return view.error();
+    const auto* t = view.value().task(v.value().spec.task);
+    if (!t) return fail("orch.variant.unknown_job", "the job's task is not in its session");
+    const IngestScope scope = ingestScopeOf(t->assignment);
+    if (scope.wholeSong) {
+        int bars = 1;
+        for (const auto& sec : in.base.sections) bars = std::max(bars, sec.startBar + sec.bars);
+        for (const auto& tr : in.base.tracks)
+            for (const auto& n : tr.notes) bars = std::max(bars, in.base.timeMap.tickToBar(n.start).bar + 1);
+        in.scope.fromBar = 1;
+        in.scope.toBar = bars;
+    } else {
+        in.scope.fromBar = scope.fromBar;
+        in.scope.toBar = scope.toBar;
+    }
+    return variantBinding(in);
 }
 
 Result<VariantDifference> VariantJobService::difference(const VariantResult& stored) {

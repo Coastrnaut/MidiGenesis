@@ -23,7 +23,9 @@
 #ifdef _WIN32
 #include <fcntl.h>
 #include <io.h>
+#include <windows.h>
 #else
+#include <poll.h>
 #include <unistd.h>
 #endif
 
@@ -32,7 +34,9 @@
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/help_request.h"
 #include "midigenesis/generators/edit.h"
+#include "midigenesis/mcp/line_input.h"
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/server.h"
 #include "midigenesis/mcp/song_workspace.h"
@@ -53,8 +57,8 @@ void logLine(mg::mcp::LogLevel level, const std::string& text) {
     std::fflush(stderr);
 }
 
-void usage() {
-    std::fprintf(stderr,
+void usage(std::FILE* to = stderr) {
+    std::fprintf(to,
                  "usage: midigenesis_ws_mcp --workspace DIR [--grant-propose] [--grant-merge BRANCH] [--send-rights-confirmed]\n"
                  "                          [--verbose|--quiet]\n"
                  "       midigenesis_ws_mcp --version [--json]\n"
@@ -81,6 +85,27 @@ bool pathLikeBranch(const std::string& b) {
     }
 }
 
+long readInput(char* to, std::size_t room) {
+#ifdef _WIN32
+    return _read(_fileno(stdin), to, static_cast<unsigned>(room));
+#else
+    return static_cast<long>(::read(0, to, room));
+#endif
+}
+// Whether readInput would not wait now: something has arrived, or the input has ended.
+bool inputReady() {
+#ifdef _WIN32
+    const HANDLE in = GetStdHandle(STD_INPUT_HANDLE);
+    if (GetFileType(in) == FILE_TYPE_DISK) return true;
+    if (GetFileType(in) != FILE_TYPE_PIPE) return false;  // typed by hand: read when it is its turn
+    DWORD waiting = 0;
+    return !PeekNamedPipe(in, nullptr, 0, nullptr, &waiting, nullptr) || waiting > 0;
+#else
+    pollfd in{0, POLLIN, 0};
+    return ::poll(&in, 1, 0) > 0;
+#endif
+}
+
 bool writeMessage(const std::string& line) {
     if (std::fwrite(line.data(), 1, line.size(), stdout) != line.size()) return false;
     if (std::fputc('\n', stdout) == EOF) return false;
@@ -99,6 +124,11 @@ int main(int argc, char** cargv) {
 #endif
     namespace mcp = mg::mcp;
     namespace ws = mg::ws;
+    std::vector<std::string> words = argv;
+    if (mg::takeHelp(words, 1)) {  // MG-4144: before a song, a permission or the input is looked at
+        usage(stdout);
+        return 0;
+    }
     int qargc = 1;
     char qname[] = "midigenesis_ws_mcp";
     char* qargv[] = {qname, nullptr};
@@ -122,10 +152,8 @@ int main(int argc, char** cargv) {
                 usage();
                 return 2;
             }
-            std::printf("midigenesis_ws_mcp %s (MCP %s, %s)\n", mcp::serverVersion().c_str(), mcp::kModernRevision, mcp::kLegacyRevision);
-            return 0;
-        } else if (a == "--help" || a == "-h") {
-            usage();
+            std::printf("midigenesis_ws_mcp %s (MCP %s, %s) %s\n", mcp::serverVersion().c_str(), mcp::kModernRevision, mcp::kLegacyRevision,
+                        mg::thisBuild().commitText().c_str());  // MG-4111
             return 0;
         } else if ((a == "--workspace" || a == "--grant-merge") &&
                    (i + 1 >= argc || argv[static_cast<std::size_t>(i + 1)].empty() ||
@@ -201,7 +229,7 @@ int main(int argc, char** cargv) {
             std::fprintf(stderr, "midigenesis_ws_mcp: ws.cli.not_workspace: the directory holds no song workspace\n");
             return 3;
         }
-        auto s = ws::SqliteWorkspaceStore::open(db, ro);
+        auto s = ws::openSongFile(db, ro);  // MG-4859
         if (!s.ok()) {
             std::fprintf(stderr, "midigenesis_ws_mcp: %s: %s\n", s.error().code.c_str(), s.error().message.c_str());
             return 3;
@@ -394,6 +422,8 @@ int main(int argc, char** cargv) {
     auto say = [&](mcp::LogLevel level, const std::string& text) {
         if (static_cast<int>(level) <= static_cast<int>(options.logLevel)) logLine(level, text);
     };
+    mcp::LineInput input(readInput, inputReady);  // MG-3028: a cancel is read while a song is composed
+    options.cancelAsked = [&input](const mg::Json& request) { return input.cancelAsked(request); };
     // MG-4036 send-rights: material: an imported song is refused unless --send-rights-confirmed is given.
     // The host checks every head of the song before each request (checkHeads).
     mcp::McpServer server(std::move(registry), options);
@@ -419,44 +449,11 @@ int main(int argc, char** cargv) {
                                                      mg::Json()})
             .dump();
     };
-    std::string line;
-    bool overflow = false;
-    char buf[65536];
-    for (;;) {
-#ifdef _WIN32
-        const int got = _read(_fileno(stdin), buf, static_cast<unsigned>(sizeof buf));
-#else
-        const auto got = ::read(0, buf, sizeof buf);
-#endif
-        if (got <= 0) break;
-        const std::size_t n = static_cast<std::size_t>(got);
-        for (std::size_t i = 0; i < n; ++i) {
-            const char c = buf[i];
-            if (c != '\n') {
-                if (!overflow) {
-                    if (line.size() > mcp::kMaxMessageBytes) {
-                        overflow = true;
-                        line.clear();
-                    } else {
-                        line.push_back(c);
-                    }
-                }
-                continue;
-            }
-            std::optional<std::string> reply;
-            if (overflow) {
-                reply = mcp::errorResponse(mg::Json(), mcp::ProtocolError{mcp::code::ParseError, "Parse error: message exceeds 1 MiB", mg::Json()}).dump();
-            } else if (!(line.empty() || line == "\r")) {
-                reply = handle(line);
-            }
-            overflow = false;
-            line.clear();
-            if (reply && !writeMessage(*reply)) return 0;
-        }
-    }
-    if (!line.empty() && line != "\r") {
-        auto reply = handle(line);
-        if (reply) (void)writeMessage(*reply);
+    while (const auto line = input.next()) {
+        std::optional<std::string> reply;
+        if (line->tooLong) reply = mcp::errorResponse(mg::Json(), mcp::ProtocolError{mcp::code::ParseError, "Parse error: message exceeds 1 MiB", mg::Json()}).dump();
+        else if (!(line->text.empty() || line->text == "\r")) reply = handle(line->text);
+        if (reply && !writeMessage(*reply)) return 0;
     }
     say(mcp::LogLevel::Info, "end of input after " + std::to_string(server.requestsHandled()) + " requests; exiting");
     return 0;

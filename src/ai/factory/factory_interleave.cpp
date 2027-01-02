@@ -4,8 +4,8 @@
 // the MG-3656 runner and its gates, and every record and envelope carries the order. Nothing is resent or switched.
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <ctime>
-#include <fstream>
 #include <map>
 #include <set>
 
@@ -13,6 +13,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/record_append.h"
 
 namespace fs = std::filesystem;
 
@@ -53,13 +54,6 @@ struct SplitMix64 {
         return z ^ (z >> 31);
     }
 };
-
-void appendLine(const fs::path& file, const std::string& line) {
-    std::error_code ec;
-    fs::create_directories(file.parent_path(), ec);
-    std::ofstream o(file, std::ios::binary | std::ios::app);
-    o << line << "\n";
-}
 
 std::optional<Json> loadJsonFile(const fs::path& p) {
     auto t = platform::readLimited(p, std::size_t{64} << 20);
@@ -169,6 +163,15 @@ Result<std::vector<OrderPosition>> explicitOrder(const Json& order, const std::v
         out.push_back({static_cast<int>(i + 1), r, c});
     }
     return out;
+}
+
+bool appendProgressLine(const fs::path& outDir, const std::string& line) {
+    std::error_code ec;
+    fs::create_directories(outDir, ec);
+    RecordAppendOptions o;
+    o.lockWait = std::chrono::seconds(2);
+    o.addWithoutLock = true;
+    return appendRecordLine(outDir / "progress.tsv", line, o).ok();
 }
 
 Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& load, const RouteResolver& resolve,
@@ -368,7 +371,9 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         const std::string line = std::to_string(p.position) + "\t" + plan.runs[r].name + "\t" + std::to_string(p.cell) + "\t" +
                                  (one.ok() ? (done ? cs.state : std::string("not_sent")) : std::string("refused")) + "\t" +
                                  (one.ok() ? cs.code : one.error().code);
-        appendLine(opt.outDir / "progress.tsv", line);
+        if (!appendProgressLine(opt.outDir, line) && opt.base.print)
+            opt.base.print("position " + std::to_string(p.position) + " (run " + plan.runs[r].name + ", cell " + std::to_string(p.cell) +
+                           ") is missing in progress.tsv: the line could not be written");
         if (!one.ok())
             return R::fail(one.error().code, "position " + std::to_string(p.position) + " (run " + plan.runs[r].name + ", cell " +
                                                  std::to_string(p.cell) + "): " + withSongsSent(one.error().message, songsSent));
@@ -397,11 +402,14 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
             break;
         }
     }
-    int open = 0;
+    int open = 0, openByLimit = 0;
     for (const auto& p : order) {
         const auto [done, cs] = attempted(static_cast<std::size_t>(p.run), p.cell);
         if (done) ++res.handled;
-        if (!done || cs.state == "uncertain" || cs.state == "failed" || cs.state == "refused" || cs.state == "held" || cs.state == "sending") ++open;
+        if (!done || cs.state == "uncertain" || cs.state == "failed" || cs.state == "refused" || cs.state == "held" || cs.state == "sending") {
+            ++open;
+            if (done && cs.usageLimit) ++openByLimit;  // MG-4745
+        }
     }
     if (halt.empty() && !limitedModels.empty()) {
         std::string names;
@@ -409,7 +417,7 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         res.state = halt = "stopped";
         res.code = "factory.model_limit";
         res.message = "the limit for the model family " + names + " was reached; " + std::to_string(limitedPositions) +
-                      " positions of its arms were not sent, the other arms went on; refused cells are sent again only by factory rerun";
+                      " positions of its arms were not sent, the other arms went on; the refused cells stay open; `factory status` on their runs shows what to do";
         res.exitCode = 5;
     }
     if (halt.empty()) {
@@ -419,7 +427,8 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         } else {
             res.state = "incomplete";
             res.code = "factory.uncertain";
-            res.message = std::to_string(open) + " cells are open; settle them with `factory rerun` on their runs";
+            if (open > openByLimit) res.message = std::to_string(open - openByLimit) + " cells are open; settle them with `factory rerun` on their runs";
+            if (openByLimit > 0) res.message += (res.message.empty() ? "" : "; ") + limitOpenCells(openByLimit);
             res.exitCode = 3;
         }
     }

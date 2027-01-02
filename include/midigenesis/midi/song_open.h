@@ -32,6 +32,17 @@ inline constexpr const char* kDefaultsAssumed = "import.defaults_assumed";
 // track), and a tempo change that is not on a bar line (kept at its tick; track -1). Notes: nothing was lost.
 inline constexpr const char* kTrackSplitByChannel = "import.track_split_by_channel";
 inline constexpr const char* kTempoInsideBar = "import.tempo_inside_bar";
+// MG-4868: channels that the file gives an instrument at tick 0 and on which no part plays (only with keepFileSounds).
+inline constexpr const char* kProgramUnused = "import.program_unused";
+// MG-4869 (only with keepFileSounds). Losses: a pedal that goes down at the tick at which a note of its channel ends, whole bars of
+// silence after the last kept event, and texts that seem to be Shift JIS. Notes: the copyright line stays in the song and is not
+// written into an exported file, and a key signature that an exported file spells the other way.
+// Contract: specs/4869-mg-4869-small-losses-kept-or-named/contracts/lines.md.
+inline constexpr const char* kPedalAtNoteEnd = "import.pedal_at_note_end";
+inline constexpr const char* kSilenceAtEnd = "import.silence_at_end";
+inline constexpr const char* kTextUnreadable = "import.text_unreadable";
+inline constexpr const char* kCopyrightKeptHere = "import.copyright_kept_here";
+inline constexpr const char* kKeyRespelled = "import.key_respelled";
 // Whether a report line comes from opening the file (the codes above), in contrast to a warning about its events.
 bool isOpenNote(const std::string& code);
 // MG-4163 follow-up (reader a44): the open-note codes that report a loss (tracks or bytes read past, release velocities
@@ -66,8 +77,11 @@ struct OpenOptions {
     bool acceptMissingEot = false;  // MG-2742: ReadLimits::acceptMissingEot (the person's own imports only): import.missing_eot
     bool noteDefaults = false;      // MG-2742: add kDefaultsAssumed when tempo, meter or key are not set at tick 0
     // MG-4177: ImportOptions::roleReading. NamesV2 only for the studio window's own import; the bass by register then
-    // leaves the parts whose role came from their name, and those named for drums off channel 10, alone.
+    // leaves the parts whose role came from their name, and those named for drums off channel 10, alone. MG-4724: ProgramV2
+    // only where a caller names it (`midigenesis analyze` and `midigenesis_ws import` with --role-reading program_v2); the
+    // bass-by-register line then names the rule (specs/4724-mg-4724-import-program-in-force/contracts/role-reading-v2.md).
     RoleReading roleReading = RoleReading::ProgramV1;
+    bool keepFileSounds = false;  // MG-4868: ImportOptions::keepFileSounds (the person's own imports and exports only)
 };
 
 // readFileBytes, but a file that is too large is refused with its size and the limit.
@@ -84,7 +98,8 @@ inline constexpr std::size_t kMaxTitleBytes = 200;
 std::string titleFromFile(const SmfFile& file, const std::string& path);
 
 // MG-2234: when no track with notes is a bass, the lowest low track that plays one note at a time becomes it. Only the role
-// changes, and the name when `file` names no track so. Returns whether a track was changed, and reports it.
-bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& report);
+// changes, and the name when `file` names no track so. Returns whether a track was changed, and reports it. MG-4724: the
+// report line names the rule under program_v2 (contracts/role-reading-v2.md); under program_v1 and names_v2 it is as before.
+bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& report, RoleReading reading = RoleReading::ProgramV1);
 
 }  // namespace mg::midi

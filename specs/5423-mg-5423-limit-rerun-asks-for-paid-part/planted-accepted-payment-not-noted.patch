@@ -1,0 +1,16 @@
+Planted fault of MG-5423 (AC-3, FR-008): the accepted second payment isn't written into events.log. Kept as a patch; not applied, not built, not run (needs the owner's yes).
+It must turn core.factory_run red: "MG-5423 paid-one: the event log says that the second payment was accepted"; cli.factory_rerun_uncertain: "the event log names the accepted second payment"; and test_factory_panel.
+
+diff --git a/src/ai/factory/factory_run.cpp b/src/ai/factory/factory_run.cpp
+index 093f8c577c..ad6e577696 100644
+--- a/src/ai/factory/factory_run.cpp
++++ b/src/ai/factory/factory_run.cpp
+@@ -2498,7 +2498,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
+                     }
+                     return;
+                 }
+-                if (second.attempt > 0)  // MG-4409, MG-5423: who asks later sees that this second send was accepted
++                if (second.attempt > 0 && second.event != "paid_part_accepted")  // MG-4409, MG-5423: who asks later sees that this second send was accepted
+                     appendEvent(run, started, second.event, cell->number, second.attempt, second.state, "attempt " + std::to_string(attempt));
+                 sendBefore = std::exchange(lastSend, started);
+                 ++res.sends;

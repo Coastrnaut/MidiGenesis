@@ -146,6 +146,14 @@ if(TARGET midigenesis AND TARGET midigenesis_ws)
     set_tests_properties(core.mg_4889.ac01_four_doors PROPERTIES PASS_REGULAR_EXPRESSION "one_plan_four_doors_check ac01_four_doors: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-4736: a proposal made on an older song is refused, whichever revision is named (Qt-free).
+mg_test_program(mg_core_tests mcp_old_proposal_check core_standalone/mcp_old_proposal_check.cpp)
+target_link_libraries(mcp_old_proposal_check PRIVATE mg_mcp)
+mg_apply_flags(mcp_old_proposal_check)
+foreach(_case IN ITEMS older_proposal_refused proposed_again_commits current_proposal_commits)
+    add_test(NAME mcp.mg4736.${_case} COMMAND mg_core_tests mcp_old_proposal_check ${_case})
+    set_tests_properties(mcp.mg4736.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "mcp_old_proposal_check: OK ${_case}" TIMEOUT 300)
+endforeach()
 # MG-4274: every answer names the engine that played (Qt-free).
 mg_test_program(mg_core_tests engine_that_played_check core_standalone/engine_that_played_check.cpp)
 target_link_libraries(engine_that_played_check PRIVATE mg_mcp mg_core)

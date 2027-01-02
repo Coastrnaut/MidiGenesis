@@ -20,6 +20,13 @@ Core-only change in the save-status model and the autosave (mg_core, Qt-free):
   the existing `confirmedByReadBack` flag) (FR-004).
 - `SaveBadge` text unchanged; `saveBadge` copies the two fields into new optional `SaveBadge` fields (FR-006).
 
+Shown in the window (ruling 583, 2026-12-31): `StudioDocument::lastSavedAtMs()` gives the wall-clock moment of the last
+save since the opening. The clock that the autosave reads at each confirmed save (`setClock`) also notes the wall-clock
+moment. A wall-clock moment derived later from the monotonic clock would be wrong after the computer slept. A version stored
+past the autosave (Undo, accept, restore, merge) is recognised by the head: it is another revision than at the opening or at
+the last switch of branch, and its `createdAt` is the time. `switchBranch` carries the time over. `MainWindow::updateSaveBadge`
+writes the sentence into the tooltip and the accessible description. Test: `tests/gui/test_mg1835_time_shown.cpp`.
+
 ## Technical Context
 
 **Language/Version**: C++20
@@ -30,7 +37,7 @@ registered in `tests/workspace_saving.cmake` as `backlog.cap_0330.ac01_measure_c
 **Target Platform**: Windows x64, Linux, macOS
 **Project Type**: library (mg_core)
 **Constraints**: Qt-free; no network; simulated clock; stored songs unchanged
-**Scale/Scope**: about 2 h core; GUI display split MG-1835-gui
+**Scale/Scope**: about 2 h core, 1 h window
 
 ## Constitution Check
 

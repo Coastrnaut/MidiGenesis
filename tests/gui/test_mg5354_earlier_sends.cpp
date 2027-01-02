@@ -268,6 +268,42 @@ private slots:
         w.close();
     }
 
+    // MG-4440 AC-1: the yes of the New song window counts for the stored song, for each AI that was asked, and for no second song.
+    // Planted fault: the stored song keeps no consent (the temporary id).
+    void oneQuestionForOneSong() {
+        QTemporaryDir d;
+        int questions = 0;
+        const auto counted = [&](const std::string& text) {
+            return std::make_shared<ApiRouteVerbTransport>(apiRoute(d, text), [&questions](const ar::Preview&, const QString&) { return ++questions > 0; });
+        };
+        QString first;
+        Cli cli;
+        QVERIFY(cli.open(d));
+        {
+            MainWindow w(windowOptions(d));
+            AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
+            const std::string number = win.panel()->songId();
+            QVERIFY(cli.route->recordConsent(number).ok());
+            QVERIFY(ask(*win.panel(), cli.transport));
+            QVERIFY(ask(*win.panel(), counted(reply())));
+            QCOMPARE(questions, 1);
+            w.document()->setOtherSongQuestion([] { return Status::fail("test.not_now", "not now"); });  // stored, not opened: the window goes on
+            QVERIFY2(win.panel()->applyResult(), qPrintable(win.panel()->statusText()));
+            first = win.savedFolder();
+            QVERIFY2(!first.isEmpty(), qPrintable(win.statusText()));
+            QVERIFY(!cli.route->hasConsent(number));  // a second song of this window asks, whichever AI it uses
+            QVERIFY(ask(*win.panel(), counted(otherReply())));
+            QCOMPARE(questions, 2);
+        }
+        MainWindow w(windowOptions(d));
+        QVERIFY(openSong(w, first));
+        QVERIFY(cli.route->hasConsent(w.document()->workspaceService()->info().id.str()));
+        AiVerbPanel panel(*w.document()->workspaceService(), "main");
+        QVERIFY(ask(panel, counted(otherReply())));
+        QCOMPARE(questions, 2);  // the song was asked for in the window
+        w.close();
+    }
+
     // US1 scenario 6: one New song window stores two songs. The first isn't opened, so the window can store a second one.
     void twoSongsFromOneWindow() {
         QTemporaryDir d;

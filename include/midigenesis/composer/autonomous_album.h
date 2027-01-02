@@ -89,7 +89,20 @@ struct AlbumRepair {
     bool accepted = false;
     std::string reason;    // accepted | held_broken | lock | not_better
     std::string branch;    // the repair attempt's branch ("" for lock)
+    // MG-3016: the album score (satisfied album checks, located faults) before the repair, and of the candidate song when
+    // the track's loop realised one that the album checks measured (accepted, held_broken, not_better with a song).
+    struct Score {
+        int satisfied = 0;
+        std::size_t faults = 0;
+    };
+    Score before;
+    std::optional<Score> after;
+    // The decision log's album_repair step (unchanged by MG-3016: record chains and hashes stay the same).
     Json toJson() const;
+    // MG-3016: the entry of the run result's `repairs`: toJson() plus `name` (the code's meaning in the frozen failure
+    // taxonomy mg-763/1, only with a code), `score_before`, and with a candidate `score_after`, `score_difference`
+    // (after minus before) and `kept` ("after" only for accepted, else "before").
+    Json resultJson() const;
 };
 
 // MG-1111: the album revision a run stored.
@@ -135,7 +148,8 @@ struct AlbumRun {
     std::optional<bool> duplicateGuard;  // chore C57: the options' setting when given ("guard": "on"|"off"), else omitted
     std::optional<AlbumStored> album;    // MG-1111: "album": {"revision", "number"}; absent for no_tracks
     std::vector<std::string> notes() const;  // MG-4262: the sentences about missing tracks and warnings, for a person
-    Json toJson() const;                 // schema mg.auto.album_run/1
+    Json toJson() const;                 // schema mg.auto.album_run/1; also the album_stop record body (unchanged by MG-3016)
+    Json resultJson() const;             // MG-3016: toJson() with each `repairs` entry as AlbumRepair::resultJson()
 };
 
 // Parses an album brief: {"schema": mg.auto.album_brief/1, "album": mg.album/1 with tracks, "plans": {id: MGL text},

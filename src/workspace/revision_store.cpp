@@ -270,7 +270,11 @@ Result<Json> RevisionStore::recordCorrection(const Correction& c) {
 Status RevisionStore::appendJournal(const std::string& title, const Json& entry) {
     std::error_code ec;
     fs::create_directories(root_ / "journal", ec);
-    auto a = appendRecordLine(root_ / "journal" / (title + ".jsonl"), entry.dump());  // MG-4774
+    RecordAppendOptions wait;
+    if (opt_.journalUntil)
+        wait.lockWait = std::max(std::chrono::milliseconds(0),
+                                 std::chrono::duration_cast<std::chrono::milliseconds>(*opt_.journalUntil - std::chrono::steady_clock::now()));
+    auto a = appendRecordLine(root_ / "journal" / (title + ".jsonl"), entry.dump(), wait);  // MG-4774
     return a.ok() ? okStatus() : Status(a.error());
 }
 
@@ -407,14 +411,15 @@ Result<Json> RevisionStore::rollback(const std::string& title, std::int64_t expe
     auto back = pointer(title);
     if (!back.ok() || !back.value() || !(back.value()->pair == prior.value().pair))
         return Error{"revision.readback", "the restored pair did not read back"};
+    if (crash("rollback_swap")) return crashed("rollback_swap");
     Json v = Json::object();
     v["txn"] = txn;
     v["phase"] = "verified";
     v["revision"] = prior.value().id;
     v["generation"] = np.generation;
     auto a2 = appendJournal(title, v);
-    if (!a2.ok()) return a2.error();
     Json out = Json::object();
+    if (!a2.ok()) out["journal_incomplete"] = true;  // MG-4916: the selection has changed, so this is no refusal; recover() ends the journal
     out["revision"] = prior.value().id;
     out["generation"] = np.generation;
     out["pair"] = pairJson(np.pair);

@@ -5,9 +5,8 @@
 ## Summary
 
 A Qt-free builder `orch::runTimeline(const std::vector<WindowReport>& windows)` in a new
-include/midigenesis/orchestration/run_timeline.h and src/orchestration/run_timeline.cpp. It orders the windows in run order
-(stage from `TaskKind` as the MG-1631 time-stop code names it: Harmony/Motif foundation, Bass/Rhythm rhythm, else
-orchestration; then `index % 2` even before odd; then plan order), keeps every window with `!windowAccepted(w)` and marks it by
+include/midigenesis/orchestration/run_timeline.h and src/orchestration/run_timeline.cpp. It orders the windows as the workflow starts them
+(`windowRunOrder` in full_song_workflow.h), keeps every window with `!windowAccepted(w)` and marks it by
 `windowClass(w)` (fullsong_records.h), then finds the earliest cascading failure as the first position p such that every
 window from p to the end is not accepted and the chain length is at least 2. `runTimelineJson` and `runTimelineLine` render
 it. `midigenesis_ws compose` (src/cli_ws/ws_cli.cpp, after `runFullSongWorkflow`) adds `run_timeline` to its JSON and the line

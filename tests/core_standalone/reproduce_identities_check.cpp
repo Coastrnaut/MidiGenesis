@@ -21,6 +21,7 @@
 #include <vector>
 
 #include "studio_core.h"
+#include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/mgl/replay_report.h"
@@ -179,6 +180,11 @@ std::string replaced(std::string text, const std::string& what, const std::strin
     return at == std::string::npos ? std::string() : text.replace(at, what.size(), with);
 }
 
+// MG-4748: a build with uncommitted changes, or without a commit, cannot say that it wrote the record. The checks below that
+// need "the same build" expect that answer from such a build; every other one is the same.
+const bool kCommitted = compareSourceCommit(thisBuild().sourceCommit, thisBuild().sourceCommit).state == "same";
+const std::string kSameBuild = kCommitted ? "same" : "unknown", kBuildMet = kCommitted ? "met" : "unknown", kFairReplay = kCommitted ? "valid" : "limited";
+
 int threeAnswers() {
     Song song(kPlan);
     CHECK(!song.revision.empty());
@@ -187,17 +193,18 @@ int threeAnswers() {
     const Answer own = reproduce(&song, {});
     if (own.code != 0) std::fprintf(stderr, "%s\n", own.text.substr(0, 1500).c_str());
     CHECK(own.code == 0);
-    CHECK(own.state("output") == "identical" && own.state("replay") == "valid" && own.state("invocation") == "repeated");
-    for (const char* check : {"plan", "seed", "settings", "build", "lineage"}) CHECK(own.check(check) == "met");
-    CHECK(own.result()["outcome"].asString() == "reproduced" && own.result()["build_match"].asString() == "same");  // unchanged entries
+    CHECK(own.state("output") == "identical" && own.state("replay") == kFairReplay && own.state("invocation") == "repeated");
+    for (const char* check : {"plan", "seed", "settings", "lineage"}) CHECK(own.check(check) == "met");
+    CHECK(own.check("build") == kBuildMet);
+    CHECK(own.result()["outcome"].asString() == "reproduced" && own.result()["build_match"].asString() == kSameBuild);  // unchanged entries
 
     // Another seed: other notes and no fair replay, but still a repeatable program.
     const Answer seed = reproduce(&song, {"--seed", "6"});
     CHECK(seed.code == 0);
     CHECK(seed.state("output") == "different" && seed.state("replay") == "invalid" && seed.state("invocation") == "repeated");
-    CHECK(seed.check("seed") == "failed" && seed.check("build") == "met" && seed.check("settings") == "met");
+    CHECK(seed.check("seed") == "failed" && seed.check("build") == kBuildMet && seed.check("settings") == "met");
     // The stored seed given by hand is a fair replay.
-    CHECK(reproduce(&song, {"--seed", "5"}).state("replay") == "valid");
+    CHECK(reproduce(&song, {"--seed", "5"}).state("replay") == kFairReplay);
 
     // A replaced setting makes the replay unfair, whatever the notes are.
     const Answer mode = reproduce(&song, {"--engine-mode", "boundary-aware"});
@@ -419,7 +426,7 @@ int plantedBuild() {
     CHECK(differences.asArray()[0]["this_build"].asString() != differences.asArray()[0]["recorded"].asString());
     CHECK(a.result()["lineage"]["builds"].size() == 2);  // the chain names both builds
     // The older version of the same song was written by this build.
-    CHECK(reproduce(&song, {"--revision", song.revision}).result()["build_match"].asString() == "same");
+    CHECK(reproduce(&song, {"--revision", song.revision}).result()["build_match"].asString() == kSameBuild);
     // A version that names no build is unknown, not same and not different.
     Song old(kPlan);
     CHECK(!old.addVersionOfBuild(std::string(ws::kUnknownProvenance), "").empty());

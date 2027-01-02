@@ -21,14 +21,23 @@ inline constexpr const char* kClaudeCredentialTarget = "MidiGenesis/claude-api-k
 inline constexpr const char* kDevKeyEnvironmentVariable = "MIDIGENESIS_DEV_ANTHROPIC_API_KEY";
 inline constexpr int kMinApiKeyLength = 20;
 inline constexpr int kMaxApiKeyLength = 512;
+// MG-4613: the token of a local or compatible server is stored under this prefix + <host>:<port>, 1..512 characters.
+inline constexpr const char* kCompatibleTokenPrefix = "MidiGenesis/compatible-token/";
+inline constexpr int kMaxCompatibleTokenLength = 512;
 
 // Length and characters only (never a network call): printable ASCII without spaces or control characters, length
-// 20..512. Returns an error code: cred.empty, cred.too_short, cred.too_long, cred.bad_chars. For what any credential
-// store holds, the tokens of compatible servers included. A Claude key needs validateClaudeApiKey.
+// 20..512. Returns an error code: cred.empty, cred.too_short, cred.too_long, cred.bad_chars. A Claude key needs
+// validateClaudeApiKey, a server's token validateCompatibleToken.
 Result<QString> validateApiKey(const QString& key);
 // MG-4060: the full shape check of a Claude key (mg::ai::validateClaudeKey): also cred.wrong_provider and
 // cred.web_address. The message never contains the value.
 Result<QString> validateClaudeApiKey(const QString& key);
+// MG-4613: a server's token: 1..512 characters from ! to ~ after trimming; cred.token_invalid. A server's own token may be
+// short, so the 20 characters of a key do not count for it.
+Result<QString> validateCompatibleToken(const QString& token);
+// MG-4613: the one check of every credential store before it writes: validateCompatibleToken for a target under
+// kCompatibleTokenPrefix, validateApiKey for every other target. Returns what is to be stored (trimmed).
+Result<QString> validateStoredSecret(const QString& target, const QString& secret);
 
 // MG-1302: a Claude key that is kept in the memory of one studio window only, never in a file or a key store, and the record that
 // the last key was such a key. The record (usersettings.h, kStoredSessionKey) holds no part of the key; one that can't be read
@@ -50,10 +59,13 @@ public:
     Result<bool> setRecord(bool on) const;
     // Which key of this window is held: 1, 2, ... in the order they were kept; 0: none.
     std::uint64_t number() const;
-    // Amendment 001: a provider batch (by the name of its record) was sent with such a key. The note lies in the settings, never in the
-    // song, and holds no part of the key. Settings that can't be read count as a note.
-    Result<bool> noteBatch(const QString& recordKey, bool on) const;
-    bool sentBatch(const QString& recordKey) const;
+    // Amendment 001: with which kind of key a provider batch (by the name of its record) was sent. The note lies in the settings, never
+    // in the song, and holds no part of the key. None: no note, and none was lost; so the key was not one of a session. Unknown: the
+    // settings can't be read, or they were damaged once and this batch has no note.
+    enum class BatchKey { None, Session, Other, Unknown };
+    // None takes the note away. Session fails when the next start would not find the note.
+    Result<bool> noteBatch(const QString& recordKey, BatchKey sentWith) const;
+    BatchKey batchKey(const QString& recordKey) const;
 
 private:
     QString settingsFile_;
@@ -78,6 +90,12 @@ public:
 private:
     std::shared_ptr<SessionOnlyKey> session_;
 };
+
+// MG-5429 (ruling 639): how often this program has replaced or removed the key under this name since it started. In memory only, and
+// nothing of a key is in it. A window that has named the account without reading its key compares the number at the press. A key that is
+// stored again unchanged doesn't count. A change by another program isn't seen here. Any thread.
+std::uint64_t keyChanges(const QString& target);
+void noteKeyChange(const QString& target);  // beside every write or removal that doesn't go through writeClaudeKey
 
 // MG-4060: the one way to write a Claude key to a store. The full shape check comes first; on a refusal the store is not
 // touched, so the old key stays. On success the key is registered for masking and written once, trimmed. A store error
@@ -152,7 +170,7 @@ public:
 inline constexpr const char* kSecretServiceApplication = "MidiGenesis";
 inline constexpr int kSecretServiceTimeoutMs = 5000;
 
-// The Secret Service store: validates keys with the Windows codes first; refuses with cred.secret_service_unavailable
+// The Secret Service store: validates (validateStoredSecret) first; refuses with cred.secret_service_unavailable
 // (no keyring), cred.secret_service_locked (locked, never prompts), cred.write_failed / cred.delete_failed. Never
 // writes a file.
 class SecretServiceCredentialStore : public CredentialStore {
@@ -173,7 +191,7 @@ private:
 std::shared_ptr<SecretServiceBackend> makeSecretServiceBackend();
 
 // docs/lab/macos.md MAC-SEC-001: the macOS Keychain store. Same policy shape as the Secret Service store, over the
-// same backend interface (a mock in tests): validates keys with the Windows codes first; refuses with
+// same backend interface (a mock in tests): validates (validateStoredSecret) first; refuses with
 // cred.keychain_unavailable (no usable keychain), cred.keychain_locked (locked, or this program may not use the item
 // without asking: it never prompts), cred.write_failed / cred.delete_failed. Never writes a file.
 class KeychainCredentialStore : public CredentialStore {

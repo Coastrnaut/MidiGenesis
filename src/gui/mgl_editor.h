@@ -53,6 +53,9 @@ public:
 
     void setPlanText(const QString& text);
     void setAppliedText(const QString& text);  // MG-5220: a version was made from exactly this text, so it is no draft; empty: none
+    // MG-4469: shows the plan text that the song has for the branch in the window. Nothing is written; what was found out about the text before
+    // goes, its undo steps too. A text that the song doesn't have (`keepShown`) is offered below the editor instead of being dropped.
+    void showStored(const QString& text, bool keepShown = false);
     void forgetTextUndo();  // after a switch of branch: Undo in the editor never brings the other branch's text back
     QString planText() const;
     void setSeed(int seed);
@@ -81,6 +84,11 @@ public:
     // False when nothing could be shown; a fix that is not safe is shown and named in the status line.
     bool previewFix(int row);
     QPushButton* previewFixButton() const { return previewFixBtn_; }
+    // Hands the text to the song as its draft for the next checkpoint; what the song refuses is said beside the plan state.
+    void offerDraft();
+    // MG-4942, MG-5019: the text that somebody typed and that neither a song nor the piece has; none when it is empty or stored.
+    std::optional<QString> textOnlyHere() const;
+    QString textAside() const { return aside_; }  // MG-4469: the text that another one replaced; only this window holds it
     // MG-328: saves the editor text as the workspace draft "mgl.source" (never the accepted plan); refused without a
     // workspace. planStateText() describes the accepted/detached plan and whether the editor text is an uncompiled draft.
     bool saveDraft();
@@ -110,6 +118,9 @@ private:
     QPushButton *checkBtn_, *formatBtn_, *previewBtn_, *applyBtn_, *completeBtn_, *saveDraftBtn_, *fixBtn_, *previewFixBtn_;
     QString appliedText_;         // MG-5220
     QLabel* planState_;           // MG-328
+    bool unstored_ = false;       // MG-4942: typed, and in no draft
+    bool showing_ = false;        // setPlanText puts in a text of the program
+    QString refusal_;             // MG-5023: why the song did not take the text as a draft; empty: it did
     QString previewToken_;        // MG-328: document revision token at the last preview
     QSpinBox* seed_;
     QLabel* status_;
@@ -134,6 +145,12 @@ private:
     void setStatus(const QString& s);
     void insertCompletion(const QString& text);
     void refreshPlanState();
+    void showAside();
+    void useAside();
+    QLabel* asideText_;     // MG-4469: the text that another one replaced, kept until the window is closed
+    QPushButton* asideUse_;
+    QString aside_;
+    bool filling_ = false;  // MG-4469: a stored text is being shown: nothing is typed
     const mgl::Fix* textFixOf(int row) const;  // MG-1397: the row's fix when every edit is a text edit
     void refreshFixButton();
     std::pair<int, int> barsAtCaret() const;  // MG-2708: first and last bar of the section at the caret, or 0 and 0

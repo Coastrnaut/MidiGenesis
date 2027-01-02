@@ -52,7 +52,7 @@ Status checkAgainstBase(const RevisionEnvelope& baseEnv, const RevisionRecord& b
     const std::string w(what);
     if (enc.locks.hash != base.lockHash) return Status::fail("ws.journal.invalid", "the " + w + " changes the locks of its base version");
     if (auto v = orch::lockViolations(baseEnv.score, proposed.score, {}); !v.empty())
-        return Status::fail("ws.journal.invalid", "the " + w + " alters locked material (" + v.front() + ")");
+        return Status::fail("ws.journal.invalid", "the " + w + " alters locked material (" + orch::lockKeyInWords(baseEnv.score, proposed.score, v.front()) + ")");
     if (auto st = orch::checkHeardAsBefore(baseEnv.score, proposed.score); !st.ok()) return Status::fail("ws.journal.invalid", st.error().message);
     return okStatus();
 }

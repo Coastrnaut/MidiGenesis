@@ -6,6 +6,7 @@
 #include <QPointer>
 #include <atomic>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <set>
@@ -322,6 +323,10 @@ public:
     QLabel* branchBadgeLabel() { return branchBadge_; }  // MG-382
     // MG-382: asks for the branch (accessible list dialog) and switches the document to it; `chosen` skips the dialog.
     bool switchBranchInteractive(const QString& chosen = {});
+    // MG-4942, for the Brief tab: keeps an unreadable stored brief in a file and says where (empty: not kept); and a text typed before
+    // the song was open, which gives way to the song's own.
+    QString keepUnreadableBrief(const QString& text);
+    void textGaveWay(const QString& key, const QString& text);
     // MG-386: list of versions -> preview summary -> restore; `chosen` (revision id or name) skips the dialogs.
     bool restoreVersionInteractive(const QString& chosen = {});
     // MG-388: list of assistants' candidates -> keep as named alternative (names) or stage into the active branch
@@ -333,7 +338,16 @@ public:
     // MG-349: verifies `backupDir` completely and restores it into the new folder `target` (never over anything).
     // Returns one plain sentence (success with the number of versions, or the refusal reason). Used by File > Restore
     // Backup as New Workspace... after its two folder prompts.
-    QString restoreBackup(const QString& backupDir, const QString& target);
+    // `code`, when given, gets the code of a refusal (empty: restored).
+    QString restoreBackup(const QString& backupDir, const QString& target, QString* code = nullptr);
+    // MG-5385: the same with its message; a restore that is refused because the copy is damaged offers salvage beside the refusal.
+    void restoreInteractive(const QString& backupDir, const QString& target);
+    // MG-5385: after the person's yes, makes the new song folder `target` from the versions of the damaged song or copy in `folder` that
+    // can still be read, and shows the report. `refusal` is what a restore said before. False: nothing was made.
+    bool salvageInteractive(const QString& folder, const QString& target, const QString& refusal = {});
+    // MG-5385: the report of the salvage that made the open song; false when there is none.
+    bool showSalvageReport();
+    QString takeMarksOfOriginal(const QString& target, const QString& source);
     // MG-1394: asks which copy to restore when the open song has copies from before a file upgrade; an empty folder means
     // that the person chooses a backup folder. False: cancelled.
     bool chooseUpgradeCopy(QString* folder);
@@ -425,6 +439,7 @@ public:
     // Tools > Transcripts: the controls dialog for the open song (read-only for a song opened read-only here; MG-4207),
     // or a status message when no song workspace is open.
     void openTranscriptControls();
+    void openCliKeptReplies();  // MG-4903
     // MG-4207: removes the open song's expired transcripts now (also at song open and hourly, workspaceTranscriptExpiryTimer)
     // and says how many on the status line; returns the count. Nothing when no writable song is open.
     int expireWorkspaceTranscripts();
@@ -497,7 +512,20 @@ private:
     void showUnreadableDrafts(bool opening);  // MG-4743: at the opening of a song, and when another branch is shown
     std::set<std::string> warnedDrafts_;      // the records that a warning of this opening has named
     std::set<std::string> warnedUnchecked_;   // the branches whose drafts a warning of this opening has called not checked
+    // MG-4942: {draft key, text} of each typed text that no song has, and what happens to it.
+    QList<std::pair<QString, QString>> textsOnlyHere() const;
+    QString keepTextInFile(const QString& key, const QString& text, const QString& why);  // a new file in the song folder; its name, or empty
+    QStringList keepTexts(const QList<std::pair<QString, QString>>& texts, QStringList& said);  // returns a sentence for each that has no file
+    bool mayCloseWithTexts();
+    QString textName(const QString& key) const;
+    QMap<QStringList, QString> keptTextFiles_;  // {why, key, text} -> the path
     void announceExportFailure();  // MG-4350
+    void announceReopenedDraft(bool typedTextStays = false);  // MG-1638; true: the editor kept a typed text instead of the draft
+    void endReopenedDraftNotice();
+    void leaveUnreadableDraft(const QString& branchId);  // the notice goes with its branch
+    bool draftNotice_ = false;  // one that names the version shown is in the notice area
+    std::vector<mg::ws::UnreadableDraftNote> unreadableDraft_;                        // the drafts it names
+    std::map<QString, std::vector<mg::ws::UnreadableDraftNote>> unreadableDraftsOf_;  // of branches that were left before the person dismissed it, by id
     bool mayLoseSessionAnswer();   // MG-4399
     bool mayStopSessionRequest();
     bool askToStopRequests();      // MG-4443: that question alone; true: stop them and close

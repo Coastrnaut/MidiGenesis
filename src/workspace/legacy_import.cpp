@@ -9,6 +9,7 @@
 
 #include "midigenesis/composer/song_text.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/mgl/compiler.h"
@@ -180,7 +181,7 @@ Result<LegacyRead> readLegacyMidiBytes(const std::vector<std::uint8_t>& bytes, c
         else if (midi::isOpenNote(w.code)) r.warnings.push_back(w.code + ": " + w.message);  // MG-2234, MG-1602
     }
     for (const auto& [code, n] : codes) r.warnings.push_back(code + " x" + std::to_string(n));
-    for (std::string& remark : theory::completeOpenedSong(opened->song, rep.tracksWithoutProgram)) r.warnings.push_back(std::move(remark));  // MG-3549, MG-3552
+    for (std::string& remark : theory::completeOpenedSong(opened->song, rep.tracksWithoutProgram, rep.sounds ? &*rep.sounds : nullptr)) r.warnings.push_back(std::move(remark));  // MG-3549, MG-3552
     return finish(std::move(r), std::move(opened->song), path);
 }
 
@@ -232,6 +233,7 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             auto text = readText(path);
             if (!text.ok()) return readFail<LegacyRead>(text.error());
             r.sourceSha256 = sha256Hex(text.value());
+            r.planHoldsKey = planTextHoldsKey(text.value());
             auto parsed = mgl::parseAny(text.value());
             auto planError = [](const std::vector<mgl::Diagnostic>& ds) {
                 std::string m;
@@ -309,6 +311,8 @@ Result<ImportOutcome> importLegacy(WorkspaceService& svc, const std::optional<Le
                                    const std::optional<LegacyRead>& journal, const Actor& caller) {
     using R = Result<ImportOutcome>;
     if (!primary && !journal) return R::fail("ws.import.none", "nothing to import: give a project, MIDI file, plan or journal");
+    if ((primary && primary->planHoldsKey) || (journal && journal->planHoldsKey))
+        return R::fail("ws.plan.key_text", keyIssueText("plan text"));  // MG-5023: a version can't be changed later
     auto hist = svc.history("main", 2);
     if (!hist.ok()) return hist.error();
     auto branches = svc.branches();

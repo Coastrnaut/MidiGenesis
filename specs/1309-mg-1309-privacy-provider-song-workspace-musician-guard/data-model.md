@@ -3,7 +3,7 @@
 ## DurabilityRequest (changed)
 | Field | Type | Rule |
 |---|---|---|
-| syncFolder | bool, default false | true when `syncFolderComponent(path)` finds a folder |
+| syncFolder | bool, default false | true when `mg::locationRisk` of the full database path names a synced folder |
 
 ## DurabilityReport.warnings (changed)
 Ordered list of codes: `network_location` (when networkPath), then `sync_folder` (when syncFolder). Present on every

@@ -14,7 +14,7 @@ Instances: 4000 hand-written seed variants, 30 MG-726 invalid-mode cases.
 
 | Q1 code | Q2 locator | Q3 names offending text | Q4 hint |
 |---|---|---|---|
-| 1.000 [0.999, 1.000] (3100/3100) | 0.992 [0.988, 0.994] (3000/3025) | 0.992 [0.987, 0.995] (2078/2095) | 0.774 [0.759, 0.789] (2400/3100) |
+| 1.000 [0.999, 1.000] (3100/3100) | 0.992 [0.988, 0.994] (3000/3025) | 0.992 [0.987, 0.995] (2078/2095) | 0.782 [0.767, 0.796] (2425/3100) |
 
 ## Errors per stage
 
@@ -31,7 +31,7 @@ Instances: 4000 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | motif | 225 | 225 | 1.000 [0.983, 1.000] (225/225) | 0.889 [0.841, 0.924] (200/225) | 1.000 [0.975, 1.000] (150/150) | 1.000 [0.983, 1.000] (225/225) |
 | parse | 470 | 465 | 1.000 [0.992, 1.000] (465/465) | 1.000 [0.992, 1.000] (465/465) | 1.000 [0.990, 1.000] (395/395) | 1.000 [0.992, 1.000] (465/465) |
 | patch | 150 | 150 | 1.000 [0.975, 1.000] (150/150) | 1.000 [0.975, 1.000] (150/150) | 1.000 [0.963, 1.000] (100/100) | 1.000 [0.975, 1.000] (150/150) |
-| schema | 400 | 400 | 1.000 [0.990, 1.000] (400/400) | 1.000 [0.990, 1.000] (375/375) | 1.000 [0.987, 1.000] (300/300) | 0.562 [0.514, 0.610] (225/400) |
+| schema | 400 | 400 | 1.000 [0.990, 1.000] (400/400) | 1.000 [0.990, 1.000] (375/375) | 1.000 [0.987, 1.000] (300/300) | 0.625 [0.577, 0.671] (250/400) |
 | semantic | 360 | 360 | 1.000 [0.989, 1.000] (360/360) | 1.000 [0.989, 1.000] (360/360) | 1.000 [0.986, 1.000] (275/275) | 1.000 [0.989, 1.000] (360/360) |
 | time | 200 | 200 | 1.000 [0.981, 1.000] (200/200) | 1.000 [0.981, 1.000] (200/200) | 1.000 [0.981, 1.000] (200/200) | 1.000 [0.981, 1.000] (200/200) |
 | transaction | 200 | 200 | 1.000 [0.981, 1.000] (200/200) | 1.000 [0.981, 1.000] (200/200) | 1.000 [0.929, 1.000] (50/50) | 0.000 [0.000, 0.019] (0/200) |
@@ -123,7 +123,7 @@ Instances: 4000 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.schema.empty` | schema | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 0.000 [0.000, 0.133] (0/25) |
 | `mgl.schema.enum` | schema | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.schema.identifier` | schema | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
-| `mgl.schema.json_parse` | schema | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | - | - | 0.000 [0.000, 0.133] (0/25) |
+| `mgl.schema.json_parse` | schema | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | - | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.schema.missing_field` | schema | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 0.000 [0.000, 0.133] (0/25) |
 | `mgl.schema.missing_version` | schema | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.schema.not_object` | schema | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
@@ -234,6 +234,7 @@ Instances: 4000 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.compile.tuning_between` | compile | mgl.tuning_table.refused covers it (MG-1424); the recorded quality census keeps its sample |
 | `mgl.compile.tuning_channels` | compile | mgl.tuning_table.refused covers it (MG-1424); the recorded quality census keeps its sample |
 | `mgl.compile.tuning_export_only` | compile | mgl.tuning_table.refused covers it (MG-1424); the recorded quality census keeps its sample |
+| `mgl.compile.tuning_kept` | compile | needs a base composition (locks or another time map); the census compiles without a base |
 | `mgl.decompile.chord` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
 | `mgl.decompile.chord_split` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
 | `mgl.decompile.duplicate_control` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |

@@ -21,16 +21,16 @@ are the test's own built-in modes):
 
 ## Phase 1: Setup
 
-- [ ] T001 Read include/midigenesis/mgl/grammar_export.h:24-58 and src/mgl/examples.cpp:206-273 again on the merged
+- [x] T001 Read include/midigenesis/mgl/grammar_export.h:24-58 and src/mgl/examples.cpp:206-273 again on the merged
   branch; stop and re-plan if the `statement` production or `referenceText` layout changed.
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `struct GrammarPageOnlyStatement { std::string keyword; std::string reason; };` and
+- [x] T002 Add `struct GrammarPageOnlyStatement { std::string keyword; std::string reason; };` and
   `const std::vector<GrammarPageOnlyStatement>& referenceGrammarPageOnly();` to include/midigenesis/mgl/reference_coverage.h
   (a header of its own), with a comment: data for the completeness check only, never part of the reference
   text (FR-003, FR-006).
-- [ ] T003 Define `referenceGrammarPageOnly()` in src/mgl/examples.cpp with CHANNELS, ARRANGE, SCALE, TUNING and CUE, each
+- [x] T003 Define `referenceGrammarPageOnly()` in src/mgl/examples.cpp with CHANNELS, ARRANGE, SCALE, TUNING and CUE, each
   reason "kept out of the plan prompt for its byte budget; described in docs/mgl/grammar.md"; keywords unique
   (data-model: "keywords unique"). Do not touch `referenceText` or any example.
 
@@ -39,30 +39,31 @@ are the test's own built-in modes):
 **Independent test**: `mgl.model_reference_statements` passes on main with 19 statements, 14 `reference` and 5 `grammar_page` lines
 and rejects F1-F3.
 
-- [ ] T004 [US1] Write tests/mgl/model_reference_statements_check.cpp (mg_core only; `mg_test_main.h`): functions
+- [x] T004 [US1] Write tests/mgl/model_reference_statements_check.cpp (mg_core only; `mg_test_main.h`): functions
   `statementKeywords`, `shownInReference`, `describedOnPage`, `verdicts` as plan.md Design 2; output exactly as
   contracts/check-output.md. Include an inline case: a reference text holding only the order line
   ("- One statement per line, in this order: TEMPO, ...") shows no statement.
-- [ ] T005 [US1] In the same file run main first (fail on any FAIL line), then F1, F2, F3 on copies of the inputs; each
+- [x] T005 [US1] In the same file run main first (fail on any FAIL line), then F1, F2, F3 on copies of the inputs; each
   must fail with its keyword; print `mgl_model_reference_statements: OK` only when all hold (FR-007, SC-002).
-- [ ] T006 [US1] Register in tests/mgl/CMakeLists.txt after the MG-724 block (:249-262): `mg_test_program(mg_core_tests
+- [x] T006 [US1] Register in tests/mgl/CMakeLists.txt after the MG-724 block (:249-262): `mg_test_program(mg_core_tests
   model_reference_statements_check "${CMAKE_CURRENT_SOURCE_DIR}/mgl/model_reference_statements_check.cpp")`,
   `target_link_libraries(... PRIVATE mg_core)`, `mg_apply_flags`, `add_test(NAME mgl.model_reference_statements COMMAND
   mg_core_tests model_reference_statements_check "${PROJECT_SOURCE_DIR}")`, PASS_REGULAR_EXPRESSION
   `mgl_model_reference_statements: OK`, TIMEOUT 300. Re-run `cmake --preset windows-msvc-ninja` after the edit.
-- [ ] T007 [US1] Apply F4 and F5 by hand, confirm each fails, revert both.
+- [x] T007 [US1] Apply F4 and F5 by hand, confirm each fails, revert both. (Decision 494, 2026-12-31: not a risk area, so
+  the two hand runs were not made; the ordinary test `mgl.model_reference_statements` with F1 to F3 is enough.)
 
 ## Phase 4: User Story 2 - The reference and the prompts stay byte-identical (P2)
 
 **Independent test**: `test_mgl_schema`, `core.plan_prompt_version_pinned` and `mgl.served_guide_examples_lint_clean`
 pass with no edit to their expected values.
 
-- [ ] T008 [US2] Run the feature regex; confirm `git diff` shows no change to `kModelReferenceSha256`,
+- [x] T008 [US2] Run the feature regex; confirm `git diff` shows no change to `kModelReferenceSha256`,
   `kModelReferenceLintCleanSha256`, any example text or docs/mgl/ (FR-006, SC-003).
 
 ## Phase 5: Polish
 
-- [ ] T009 Run the touched-area tests `mgl\..*` and `ctest --preset agent-ninja-product` through the test token;
+- [x] T009 Run the touched-area tests `mgl\..*` and `ctest --preset agent-ninja-product` through the test token;
   record the counts in the report.
 
 ## Dependencies

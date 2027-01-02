@@ -33,8 +33,8 @@ description: "Task list for MG-4917: --overwrite never destroys what is being re
 
 **Goal**: FR-006. **Independent test**: `tests/cli/studio/listen/listen_cli.cmake`
 
-- [x] T009 (gate 32; g34d) [US2] Add the repeated run, edited results, `--overwrite` and the sheet under the name of the results to `tests/cli/studio/listen/listen_cli.cmake`
-- [x] T010 (gate 32; g34d) [US2] Compare, refuse and write both files together in `src/cli/studio/studio_listen_sheet.cpp`; add `overwrite` to `src/cli/studio/studio_listen.cpp`
+- [ ] T009 (opened again 2026-12-31: MG-5012 changed this row, its code and its test) [US2] Add the repeated run, edited results, `--overwrite` and the sheet under the name of the results to `tests/cli/studio/listen/listen_cli.cmake`
+- [ ] T010 (opened again 2026-12-31: MG-5012 changed this row, its code and its test) [US2] Compare, refuse and write both files together in `src/cli/studio/studio_listen_sheet.cpp`; add `overwrite` to `src/cli/studio/studio_listen.cpp`
 
 ## Phase 5: User Story 3 - my files in a job folder or a variant folder survive (P2)
 
@@ -47,7 +47,7 @@ description: "Task list for MG-4917: --overwrite never destroys what is being re
 
 ## Phase 6: Polish
 
-- [x] T015 (text: docs/cli/README.md:4918 and MG-4755's command-table.md:60, 65, 66, 67; g34d; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) [P] Say it in `docs/cli/README.md` and close the four rows in `specs/4755-mg-4755-output-never-replaces-input/contracts/command-table.md` (SC-002)
+- [ ] T015 (opened again 2026-12-31: MG-5012 changed this row, its code and its test) (earlier: text: docs/cli/README.md:4918 and MG-4755's command-table.md:60, 65, 66, 67; g34d; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) [P] Say it in `docs/cli/README.md` and close the four rows in `specs/4755-mg-4755-output-never-replaces-input/contracts/command-table.md` (SC-002)
 - [ ] T016 Run the plants: `P4917-1` (no check) and `P4917-5` (lists ignored) turn `output_never_input` red, `P4917-2` the range script, `P4917-3` and `P4917-7` (the earlier plan is not kept) the audibility script, `P4917-8` (only two files of a list) `core_host`, `P4917-9` (a new permit counts as an edit) the audibility script, `P4917-4` the listening script, `P4917-6` (`coverage` an output of every command) the range script and `core_host`; then the existing tests of these commands (SC-001, SC-003, SC-004)
 - [x] T017 (gate 32; g34d) Generate `tests/resources/generated/reference/cli/command-catalog.md` again, in a separate last commit
 

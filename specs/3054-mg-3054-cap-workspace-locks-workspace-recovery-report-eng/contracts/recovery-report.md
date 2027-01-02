@@ -2,12 +2,20 @@
 
 ```text
 // include/midigenesis/workspace/recovery_report.h (mg_core, no Qt, no network)
-struct RecoveryReport { ... see data-model.md ... };
-Result<RecoveryReport> recoveryReport(WorkspaceService& service, const RecoveryScan& scan, bool recovered);
-std::string recoveryReportText(const RecoveryReport& r);   // plain English, UTC time
-Json recoveryReportJson(const RecoveryReport& r);          // "schema": "mg.ws.recovery_report/1"
-Status checkRecoveryReport(const RecoveryReport& r, WorkspaceService& service, const RecoveryScan& scan); // oracle
+struct RecoveryReportInput { bool recovered; std::vector<std::string> keptEdits; };
+struct SongRecoveryReport { ... see data-model.md ... };
+Result<SongRecoveryReport> recoveryReport(WorkspaceService&, const RecoveryScan&, const RecoveryReportInput& = {});
+std::string recoveryReportText(const SongRecoveryReport&);   // plain English, UTC time
+Json recoveryReportJson(const SongRecoveryReport&);          // "schema": "mg.ws.recovery_report/1"
+Status checkRecoveryReport(const SongRecoveryReport&, WorkspaceService&, const RecoveryScan&);
 ```
 
-Text example: "Recovered branch main at version 3 (rev_...) saved 2026-12-22T10:00:00.000Z. The recovered workspace equals the last committed version. Not part of it: 1 draft from the last checkpoint, 1 interrupted task waiting for Resume, 0 pending decisions."
-Errors: those of `branches()` and `envelopeHash` (ws.store.*, ws.envelope.*). Nothing is written.
+Text: "Recovered version 3 of 'main', saved 2026-12-22T10:00:00.000Z. It was read back and equals the last saved version. Changes made
+after this version and not saved are not in it. Kept beside the song: 1 draft (mgl.source), 1 interrupted task."
+
+- "Opened" in place of "Recovered" when Recover was not used. The last sentence is left out when nothing is kept.
+- Read-only with a newer version: "It was read back and equals what was saved. A newer version was stored since (version 5)."
+- No match: "It is not the last saved version of this branch." and/or "It differs from what was saved under that number."
+
+Errors: those of the reads (ws.service.*, ws.store.*, ws.blob.*, ws.envelope.*); then there is no report.
+`checkRecoveryReport`: ws.recovery_report.mismatch. Nothing is written.

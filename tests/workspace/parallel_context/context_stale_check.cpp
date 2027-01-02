@@ -161,7 +161,9 @@ int casePlanted() {
 int caseAc2() {
     World w;
     setup(w);
-    auto run = [&](std::vector<RoleJob> jobs) { SharedBudget b; return runParallelBatch(*w.svc, ws::processIdGenerator(), w.plan, w.base, jobs, b); };
+    ParallelOptions inspectMerge;
+    inspectMerge.allowDeclaredOverlap = true;  // MG-4768: one pair below declares the same bars on purpose
+    auto run = [&](std::vector<RoleJob> jobs) { SharedBudget b; return runParallelBatch(*w.svc, ws::processIdGenerator(), w.plan, w.base, jobs, b, inspectMerge); };
     auto allMerged = [](const BatchReport& r) {
         for (const auto& j : r.jobs)
             if (j.outcome != JobOutcome::Merged && j.outcome != JobOutcome::Analysis) return false;
@@ -243,6 +245,7 @@ int caseMergedDraft() {
     for (const bool storeAll : {true, false}) {
         ParallelOptions options;
         options.storeJobCandidates = storeAll;
+        options.allowDeclaredOverlap = true;  // MG-4768: both parts declare the whole song
         SharedBudget budget;
         auto r = runParallelBatch(svc, ws::processIdGenerator(), plan, base, {cut, late}, budget, options);
         CHECK(r.ok());
@@ -293,6 +296,7 @@ int caseDigest() {
         SharedBudget budget;
         ParallelOptions options;
         options.contextCheck = check;
+        options.allowDeclaredOverlap = true;  // MG-4768: one pair below declares the same bars on purpose
         return runParallelBatch(*w.svc, ws::processIdGenerator(), w.plan, w.base, jobs, budget, options);
     };
     // One merged job and one ordinary overlap conflict, none stale: the same digest with the check on, with it off, and

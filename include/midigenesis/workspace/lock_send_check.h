@@ -25,6 +25,7 @@ struct SendReach {
 
 // Empty: a change in reach could be stored, or the reach holds nothing to try; the request may go out. Otherwise a sentence
 // without its full stop: which locks are in the way and how to go on. It never holds the person's reason of a region lock.
+// MG-5098: region locks that cannot be read are answered with the ways out of core/region_locks.h, not with "unlock it".
 std::string lockInTheWayOfSend(const Composition& song, const SendReach& reach);
 
 }  // namespace mg::ws

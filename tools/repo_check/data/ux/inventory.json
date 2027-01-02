@@ -30,6 +30,8 @@
         "action:actionBackupNow",
         "action:actionBackupNamed",
         "action:actionRestoreBackup",
+        "action:actionSalvageSong",
+        "action:actionSalvageReport",
         "action:actionExportArchive",
         "action:actionImportArchive",
         "action:actionBackupStatus",
@@ -79,6 +81,7 @@
         "action:actionSettings",
         "action:actionExtensions",
         "action:actionTranscriptControls",
+        "action:actionCliKeptReplies",
         "action:actionGenerateExtension",
         "action:actionStorageCleanup",
         "action:actionRegisterPlanner",
@@ -310,6 +313,30 @@
       "shortcut_native": "",
       "checkable": false,
       "status_tip": "Check a backup completely and restore it into a new song workspace folder",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionSalvageSong",
+      "menu": "menu:File",
+      "text": "Salvage Damaged Song...",
+      "objectName": "actionSalvageSong",
+      "mnemonic": "V",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Make a new song from the versions of a damaged song that can still be read",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionSalvageReport",
+      "menu": "menu:File",
+      "text": "Salvage Report...",
+      "objectName": "actionSalvageReport",
+      "mnemonic": "L",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Show again what was saved and what was lost when this song was made by a salvage restore",
       "shows_dock": ""
     },
     {
@@ -642,6 +669,18 @@
       "text": "Transcripts...",
       "objectName": "actionTranscriptControls",
       "mnemonic": "T",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionCliKeptReplies",
+      "menu": "menu:Tools",
+      "text": "Claude Code replies...",
+      "objectName": "actionCliKeptReplies",
+      "mnemonic": "C",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": false,
@@ -1526,7 +1565,8 @@
         "control:dockMgl/mglSeed",
         "control:dockMgl/mglPreview",
         "control:dockMgl/mglDiagnostics",
-        "control:dockMgl/mglText"
+        "control:dockMgl/mglText",
+        "control:dockMgl/mglAsideUse"
       ]
     },
     {
@@ -1881,6 +1921,23 @@
   ],
   "dialogs": [
     {
+      "id": "dialog:CliKeptRepliesDialog",
+      "kind": "live",
+      "class": "mg::gui::CliKeptRepliesDialog",
+      "title": "Claude Code replies",
+      "modal": false,
+      "entries": [
+        "action:actionCliKeptReplies"
+      ],
+      "files": [],
+      "controls": [
+        "control:CliKeptRepliesDialog/cliKeptRepliesList",
+        "control:CliKeptRepliesDialog/cliKeptRepliesText",
+        "control:CliKeptRepliesDialog/cliKeptRepliesCopy",
+        "control:CliKeptRepliesDialog/QPushButton:Close"
+      ]
+    },
+    {
       "id": "dialog:CompositionWizard",
       "kind": "live",
       "class": "mg::gui::CompositionWizard",
@@ -2150,8 +2207,23 @@
         "control:PrivateMarksDialog/privateList",
         "control:PrivateMarksDialog/privateRemove",
         "control:PrivateMarksDialog/privateSettle",
+        "control:PrivateMarksDialog/privateOpenCopy",
         "control:PrivateMarksDialog/privateClose"
       ]
+    },
+    {
+      "id": "dialog:PromoteDialog",
+      "kind": "source-scan",
+      "class": "PromoteDialog",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::promoteCandidateInteractive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
     },
     {
       "id": "dialog:QDialog",
@@ -2250,20 +2322,6 @@
       ],
       "files": [
         "src/gui/export_assistant_dialog.cpp"
-      ],
-      "controls": []
-    },
-    {
-      "id": "dialog:QFileDialog:Export portable archive",
-      "kind": "source-scan",
-      "class": "QFileDialog",
-      "title": "Export portable archive",
-      "modal": true,
-      "entries": [
-        "action:actionExportArchive"
-      ],
-      "files": [
-        "src/gui/mainwindow.cpp"
       ],
       "controls": []
     },
@@ -2381,6 +2439,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QFileDialog:Folder of the damaged song or backup",
+      "kind": "live",
+      "class": "QFileDialog",
+      "title": "Folder of the damaged song or backup",
+      "modal": true,
+      "entries": [
+        "action:actionSalvageSong"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:Import MIDI",
       "kind": "live",
       "class": "QFileDialog",
@@ -2417,7 +2489,8 @@
       "modal": true,
       "entries": [
         "action:actionImportArchive",
-        "action:actionRestoreBackup"
+        "action:actionRestoreBackup",
+        "action:actionSalvageSong"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -2645,6 +2718,7 @@
       "modal": true,
       "entries": [
         "dock:dockComposerSession",
+        "dock:dockModels",
         "function:AiAnswerBox::ask",
         "function:AiAnswerBox::remove",
         "function:AiVerbPanel::confirmSend",
@@ -2668,6 +2742,7 @@
         "function:MainWindow::importMidiFile",
         "function:MainWindow::installRecoveryQuestion",
         "function:MainWindow::installUpgradeQuestion",
+        "function:MainWindow::mayCloseWithTexts",
         "function:MainWindow::mayLoseSessionAnswer",
         "function:MainWindow::newSongCommand",
         "function:PrivateMarksDialog::removeChosen",
@@ -2675,8 +2750,10 @@
         "function:ProofEPanel::reviewPersonal",
         "function:StudioAiConnection::offeredCloudRoute",
         "function:TrackManagerPanel::confirmRemoval",
+        "function:askApiConsentBox",
         "function:askBatchClose",
         "function:askKeptEdit",
+        "function:askSalvage",
         "function:askWaitingBatchClose",
         "function:confirmJournalDiscard",
         "function:confirmKeptEditDiscard",
@@ -2696,8 +2773,10 @@
         "src/gui/factory_batch_notice.cpp",
         "src/gui/keys_panel.cpp",
         "src/gui/mainwindow.cpp",
+        "src/gui/panels.cpp",
         "src/gui/private_marks_panel.cpp",
         "src/gui/recovery_prompt.cpp",
+        "src/gui/salvage_dialog.cpp",
         "src/gui/track_manager_panel.cpp"
       ],
       "controls": []
@@ -2873,6 +2952,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox:Model on this computer",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Model on this computer",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::showComposeRecordAtStart"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:Promote candidate",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -2965,7 +3058,7 @@
       "title": "Restore backup",
       "modal": true,
       "entries": [
-        "action:actionRestoreBackup"
+        "function:MainWindow::restoreInteractive"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -2980,6 +3073,35 @@
       "modal": true,
       "entries": [
         "function:MainWindow::restoreVersionInteractive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Salvage report",
+      "kind": "live",
+      "class": "QMessageBox",
+      "title": "Salvage report",
+      "modal": true,
+      "entries": [
+        "action:actionSalvageReport",
+        "function:MainWindow::showSalvageReport"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Salvage restore",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Salvage restore",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::salvageInteractive"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -4256,6 +4378,21 @@
       "has_accessible_name": true,
       "enabled": true,
       "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockMgl/mglAsideUse",
+      "owner": "dock:dockMgl",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Use that text here",
+      "tool_tip": "",
+      "accessible_name": "Use that text here",
+      "spoken_name": "Use that text here",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
       "focusable": true
     },
     {
@@ -6809,6 +6946,21 @@
       "focusable": true
     },
     {
+      "id": "control:PrivateMarksDialog/privateOpenCopy",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Open to AI",
+      "tool_tip": "",
+      "accessible_name": "Open this song to AI; its own private marks stay",
+      "spoken_name": "Open this song to AI; its own private marks stay",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
       "id": "control:PrivateMarksDialog/privateClose",
       "owner": "dialog:PrivateMarksDialog",
       "type": "QPushButton",
@@ -7246,6 +7398,66 @@
     {
       "id": "control:ExtensionsDialog/QPushButton:Close",
       "owner": "dialog:ExtensionsDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Close",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Close",
+      "has_object_name": false,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:CliKeptRepliesDialog/cliKeptRepliesList",
+      "owner": "dialog:CliKeptRepliesDialog",
+      "type": "QListWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Kept answers, newest first",
+      "spoken_name": "Kept answers, newest first",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:CliKeptRepliesDialog/cliKeptRepliesText",
+      "owner": "dialog:CliKeptRepliesDialog",
+      "type": "QPlainTextEdit",
+      "kind": "text",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "The text of the chosen answer",
+      "spoken_name": "The text of the chosen answer",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:CliKeptRepliesDialog/cliKeptRepliesCopy",
+      "owner": "dialog:CliKeptRepliesDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Copy",
+      "tool_tip": "",
+      "accessible_name": "Copy the text of the chosen answer",
+      "spoken_name": "Copy the text of the chosen answer",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:CliKeptRepliesDialog/QPushButton:Close",
+      "owner": "dialog:CliKeptRepliesDialog",
       "type": "QPushButton",
       "kind": "button",
       "text": "Close",
@@ -7845,6 +8057,8 @@
       "action:actionBackupNow",
       "action:actionBackupNamed",
       "action:actionRestoreBackup",
+      "action:actionSalvageSong",
+      "action:actionSalvageReport",
       "action:actionExportArchive",
       "action:actionImportArchive",
       "action:actionBackupStatus",
@@ -7864,6 +8078,7 @@
       "action:actionPadBassGuard",
       "action:actionExtensions",
       "action:actionTranscriptControls",
+      "action:actionCliKeptReplies",
       "action:actionGenerateExtension",
       "action:actionStorageCleanup",
       "action:actionRegisterPlanner",
@@ -7939,6 +8154,7 @@
       "control:CompositionWizard/QPushButton:Cancel",
       "control:KeptPlansWindow/QPushButton:Close",
       "control:ExtensionsDialog/QPushButton:Close",
+      "control:CliKeptRepliesDialog/QPushButton:Close",
       "control:KeyboardShortcutsDialog/QLineEdit:Press shortcut",
       "control:KeyboardShortcutsDialog/QPushButton:Close",
       "control:MidiDevicesDialog/QPushButton:Close",
@@ -7961,11 +8177,11 @@
       "dialog:ImportPreviewDialog",
       "dialog:MergeDialog",
       "dialog:PayloadInspectorDialog",
+      "dialog:PromoteDialog",
       "dialog:QDialog",
       "dialog:QFileDialog:Add reference file",
       "dialog:QFileDialog:Export evaluation",
       "dialog:QFileDialog:Export into",
-      "dialog:QFileDialog:Export portable archive",
       "dialog:QFileDialog:Export preview as MIDI",
       "dialog:QFileDialog:Export song",
       "dialog:QFileDialog:FluidSynth library",
@@ -7994,6 +8210,7 @@
       "dialog:QMessageBox:Import portable archive",
       "dialog:QMessageBox:Is this the same Claude account?",
       "dialog:QMessageBox:Merge from branch",
+      "dialog:QMessageBox:Model on this computer",
       "dialog:QMessageBox:Promote candidate",
       "dialog:QMessageBox:Promote draft",
       "dialog:QMessageBox:Recover",
@@ -8002,6 +8219,7 @@
       "dialog:QMessageBox:Reset choices",
       "dialog:QMessageBox:Restore backup",
       "dialog:QMessageBox:Restore version",
+      "dialog:QMessageBox:Salvage restore",
       "dialog:QMessageBox:Send again",
       "dialog:QMessageBox:Settings file damaged",
       "dialog:QMessageBox:Start a new composer session",
@@ -8015,9 +8233,9 @@
   },
   "counts": {
     "menus": 10,
-    "actions": 94,
+    "actions": 97,
     "docks": 16,
-    "controls": 293,
-    "dialogs": 79
+    "controls": 299,
+    "dialogs": 84
   }
 }

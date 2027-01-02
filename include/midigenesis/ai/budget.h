@@ -33,6 +33,9 @@ struct ModelPrice {
     std::optional<double> cacheWritePerMTok;   // needed only when the usage has cache-creation tokens
     std::optional<double> cacheReadPerMTok;    // needed only when the usage has cache-read tokens
     std::string currency = "USD";              // label only; no conversion
+    // MG-4842 (ruling 610): the price holds up to this many prompt tokens, cached input included; 0 = any size. Above it the
+    // model has a second, higher price that this row can't hold. It comes from the configured table, never from a model id in code.
+    std::int64_t maxPromptTokens = 0;
 };
 
 class PriceTable {
@@ -52,7 +55,16 @@ struct CostEstimate {
     std::string currency;
     std::string reason;  // why unknown, or how the estimate was made
 };
+// The cost of one request (never of a total). MG-4842: above its row's maxPromptTokens (kHaikuPromptLimit for Claude Haiku 5.5), cached input
+// included, a model has a second, higher price that one price row can't hold; the cost is then unknown with kLongPromptReason.
+// https://platform.claude.com/docs/en/about-claude/pricing, read 2026-12-25 (USD per million tokens in, 5-minute cache write, cache read, out):
+// 0.10, 0.125, 0.01, 0.50 up to the limit; 0.50, 0.625, 0.05, 2.50 for the whole request above it.
 CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const std::string& model);
+// What the counts of an answer are booked with, so that never less is booked than they cost. As estimateCost, but a prompt above the row's
+// limit is known: five times the stored price, the step between the two prices above. The reason stays kLongPromptReason.
+CostEstimate bookedCostOf(const TokenUsage& u, const PriceTable& prices, const std::string& model);
+inline constexpr std::int64_t kHaikuPromptLimit = 100000;
+inline constexpr const char* kLongPromptReason = "Claude Haiku 5.5 costs more above 100,000 prompt tokens, and only one price is stored";
 // MG-4969: the model whose price an answer costs: the one that answered. `asked` when the answer names no model, or names the asked
 // one with its date behind it (claude-x-20261201) and that dated name has no price of its own.
 std::string billedModel(const PriceTable& prices, const std::string& asked, const std::string& served);
@@ -502,6 +514,10 @@ private:
 // True when a failure happened before the provider could have transmitted anything (policy, consent, credential,
 // validation, budget, cancellation before sending). Conservative: anything else counts as sent.
 bool failedBeforeSending(const ProviderFailure& f);
+// MG-3020: whether Claude Code may have run before it ended with this code. Only for a record of an older program, which holds the
+// code but not whether the program ran; everything else asks ProviderFailure::requestLeft. A code of Claude Code (cli.*) that isn't
+// known to come before the start counts as "may have run", also one that can come from either side; other codes answer false.
+bool cliEndedAfterStart(const std::string& code);
 // MG-4765: the model could not be asked or refused to work at all (no price, no key, not offered, a limit, no connection), so there
 // is no answer of it. False for a stop by the person, for an answer that can't be used and for a text that is too long to send.
 bool noAnswerFromModel(const ProviderFailure& f);

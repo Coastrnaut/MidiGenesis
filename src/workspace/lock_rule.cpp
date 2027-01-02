@@ -6,6 +6,7 @@
 #include <optional>
 #include <utility>
 
+#include "midigenesis/core/lanes.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/state.h"
@@ -137,6 +138,29 @@ Composition withListeningAidsOf(Composition after, const Composition& before) {
 
 bool isIdentityKey(const std::string& k) { return k.rfind("trackid:", 0) == 0 || k.rfind("trackname:", 0) == 0 || k.rfind("sectionat:", 0) == 0; }
 
+// MG-4841: the locks in `keys` as `song` names them. A track or section whose name another one shares is named by its place, from the
+// identity keys that are only in `in`: "track 'Lead' (id 5), section 'Chorus' at bar 5". `everyPart`: also the parts with a name of their own.
+std::string changedLocksText(const Composition& song, std::vector<std::string> keys, const std::set<std::string>& in, const std::set<std::string>& notIn, bool everyPart) {
+    std::string placed;
+    const auto add = [&](const std::string& identity, const std::string& key, std::ptrdiff_t sameName, const std::string& text) {
+        if (!in.count(identity) || notIn.count(identity) || (sameName < 2 && !everyPart)) return;
+        std::erase(keys, key);
+        placed += (placed.empty() ? "" : ", ") + text;
+    };
+    for (std::size_t i = 0; i < song.tracks.size(); ++i) {
+        const Track& t = song.tracks[i];
+        if (t.locked)
+            add(orch::trackIdentityKey(song, i), "track:" + t.name, std::count_if(song.tracks.begin(), song.tracks.end(), [&](const Track& x) { return x.name == t.name; }),
+                "track " + laneLabel(song, i));
+    }
+    for (const auto& s : song.sections)
+        if (s.locked)
+            add(orch::sectionLockKey(s), "section:" + s.label, std::count_if(song.sections.begin(), song.sections.end(), [&](const Section& x) { return x.label == s.label; }),
+                "section '" + s.label + "' at bar " + std::to_string(s.startBar + 1));
+    const std::string usual = describeLockViolations(song, keys);
+    return usual + (usual.empty() || placed.empty() ? "" : ", ") + placed;
+}
+
 // "clears track:Lead" and "sets section:Chorus": what a step does to the locks, without the identity keys.
 std::string lockChangeText(const Composition& before, const Composition& after, const LockDelta& delta) {
     const auto only = [](const std::set<std::string>& in, const std::set<std::string>& notIn) {
@@ -158,9 +182,12 @@ std::string lockChangeText(const Composition& before, const Composition& after, 
                 if (match[j] && *match[j] == i) k = "chord:" + std::to_string(j);
         }
     }
+    const bool onlyIdentity = cleared.empty() && set.empty();  // MG-4841: as when a lock moves between two tracks of one name
+    const std::string gone = changedLocksText(before, cleared, delta.before, delta.after, onlyIdentity);
+    const std::string added = changedLocksText(after, set, delta.after, delta.before, onlyIdentity);
     std::string out;
-    if (!cleared.empty()) out += "clears " + describeLockViolations(before, cleared);
-    if (!set.empty()) out += (out.empty() ? "sets " : " and sets ") + describeLockViolations(after, set);
+    if (!gone.empty()) out += "clears " + gone;
+    if (!added.empty()) out += (out.empty() ? "sets " : " and sets ") + added;
     return out.empty() ? out : "; this change " + out;
 }
 
@@ -174,6 +201,17 @@ std::string materialText(const Composition& before, const std::vector<std::strin
                                          : describeLockViolations(before, {v}));
     }
     return out;
+}
+
+// "; " and the words for each broken lock whose key alone says too little: a note in another track (MG-4820).
+std::string inWords(const Composition& before, const Composition& after, const std::vector<std::string>& violations) {
+    constexpr std::size_t kMostNamed = 8;
+    std::vector<std::string> named;
+    for (const auto& key : violations)
+        if (auto words = orch::lockKeyInWords(before, after, key); words != key) named.push_back(std::move(words));
+    std::string out;
+    for (std::size_t i = 0; i < named.size() && i < kMostNamed; ++i) out += "; " + named[i];
+    return named.size() > kMostNamed ? out + "; and " + std::to_string(named.size() - kMostNamed) + " more" : out;
 }
 
 Status refuse(const char* code, std::string message) { return Status::fail(code, std::move(message)); }
@@ -243,7 +281,7 @@ Status checkLockRule(const Composition& before, const Composition& changed, cons
     if (step == LockStep::GoingBack) {
         if (auto v = orch::lockViolations(before, withLockMarksOf(after, before)); !v.empty())
             // Owner wording (MG-4688, draft).
-            return refuse("ws.service.locked", "going back would change locked material: " + materialText(before, v) +
+            return refuse("ws.service.locked", "going back would change locked material: " + materialText(before, v) + inWords(before, after, v) +
                                                    "; unlock it first, then go back; nothing was stored");
         return okStatus();  // not asked how locked bars are heard when going back (MG-3561)
     }
@@ -255,14 +293,14 @@ Status checkLockRule(const Composition& before, const Composition& changed, cons
         for (const auto& [label, ids] : lockedSectionNoteChanges(before, after))
             if (std::find(v.begin(), v.end(), "section:" + label) != v.end())
                 msg += "; section:" + label + " notes " + describeNoteIds(ids);
-        return refuse("ws.service.locked", msg);
+        return refuse("ws.service.locked", msg + inWords(before, after, v));
     }
     // RP-179 C07 #6: a lock change changes lock metadata only. The material it unlocks (and any other material locked
     // before it) keeps its content; an unlock and an edit of the unlocked material are two versions.
     if (step == LockStep::LockChange) {
         if (auto v = orch::lockViolations(before, withLockMarksOf(after, before)); !v.empty())
             return refuse("ws.service.lock_change_content",
-                          "a lock_change may change only locks, but it also changes the content of " + describeLockViolations(before, v) +
+                          "a lock_change may change only locks, but it also changes the content of " + describeLockViolations(before, v) + inWords(before, after, v) +
                               "; unlock first, then edit in a separate change; nothing was stored");
     }
     // MG-3561: locked bars are also heard as before. Not asked when going back (undo, redo, restore). A lock change may not

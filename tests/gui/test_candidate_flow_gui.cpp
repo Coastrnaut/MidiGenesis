@@ -177,6 +177,9 @@ private slots:
 
         // a hand edit after the variations were made: variant.stale, nothing kept, nothing applied
         browser.setCandidates({v});
+        // MG-4931 US1 scenario 4 ("Given ... a waiting edit"): the edit waits for the autosave pause, as in the studio window; with the
+        // default pause 0 it would be stored at once and nothing would wait.
+        QVERIFY(doc.setAutosaveOptions({2000, 10000}).ok());
         QVERIFY(doc.apply("hand edit", [](Composition& c) {
             auto& vel = c.tracks[0].notes.front().velocity;
             vel = vel == 33 ? 34 : 33;
@@ -186,6 +189,11 @@ private slots:
         auto stale = browser.useCandidate(0);
         QVERIFY(!stale.ok());
         QCOMPARE(QString::fromStdString(stale.error().code), QString("variant.stale"));
+        // MG-4931: the edit became a version just now, so the text does not say that nothing was changed; the next time nothing was stored.
+        QCOMPARE(browser.statusText(), QString("the song changed after these variations were made. Your latest edits stay saved as a version. "
+                                               "Make variations again."));
+        QVERIFY(!browser.useCandidate(0).ok());
+        QCOMPARE(browser.statusText(), QString("the song changed after these variations were made; nothing was changed. Make variations again."));
         QCOMPARE(edit::canonicalEventHash(doc.comp()), edited);
         QCOMPARE(orch::CandidateFlow::open(*svc, branch).value().list().size(), std::size_t(1));
     }

@@ -342,7 +342,7 @@ one proposal record: role, task, base, candidate branch and hash, state and deci
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `accepted_revision`, `at`, `base_revision`, `budget_session`, `candidate_branch`, `candidate_hash`, `id`, `provider_attempts`, `reason`, `role`, `state`, `task`, `tool`
+- Answer fields: `accepted_revision`, `at`, `base_revision`, `budget_session`, `candidate_branch`, `candidate_hash`, `change`, `id`, `provider_attempts`, `reason`, `role`, `state`, `task`, `tool`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 7 refused
 
 ### studio proposals check
@@ -369,7 +369,7 @@ record the decision to reject a staged proposal (--reason TEXT); the song is unc
 
 - Side effect: write
 - Needs: base revision none
-- Answer fields: `proposal`, `state`
+- Answer fields: `note_difference`, `proposal`, `state`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 7 refused
 
 ### studio critique run
@@ -522,7 +522,7 @@ the studio's export of one revision (--format mid|musicxml|mgproj|archive|packag
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `ai_provenance`, `engine_version`, `files`, `format`, `licence`, `manifest`, `notices`, `outcome`, `render`, `revision`, `written`
+- Answer fields: `ai_provenance`, `archive_estimate`, `engine_version`, `files`, `format`, `licence`, `manifest`, `not_kept`, `notices`, `outcome`, `render`, `revision`, `written`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 6 export, 7 refused
 
 ### studio export verify
@@ -729,7 +729,7 @@ compare two versions (--from REF [--to REF], default the head of --branch) by st
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `bars`, `counts`, `empty`, `f1_rule`, `from`, `from_hash`, `notes`, `summary`, `to`, `to_hash`
+- Answer fields: `bars`, `counts`, `empty`, `f1_rule`, `from`, `from_hash`, `locks`, `notes`, `region_locks_not_checked`, `request`, `summary`, `to`, `to_hash`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio branch merge
@@ -738,7 +738,7 @@ merge --from SOURCE into the target --branch NAME (needs --base-revision unless 
 
 - Side effect: write
 - Needs: base revision required
-- Answer fields: `accept_semantic`, `ancestor_revision`, `answered`, `applied`, `candidate`, `conflicts`, `incoming_revision`, `left_out`, `operation`, `renumbered`, `result`, `semantic`, `stale_parts`, `taken`, `target`
+- Answer fields: `accept_semantic`, `ancestor_revision`, `answered`, `applied`, `candidate`, `changed_since_draft`, `conflicts`, `incoming_revision`, `interference`, `left_out`, `moved_sections`, `newer_notes`, `operation`, `plan_changes`, `renumbered`, `result`, `semantic`, `stale_parts`, `taken`, `target`, `unread_versions`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio branch promote
@@ -747,7 +747,7 @@ promote an assistant candidate into --branch NAME; the person names it with --pr
 
 - Side effect: write
 - Needs: base revision required
-- Answer fields: `accept_semantic`, `ancestor_revision`, `answered`, `applied`, `candidate`, `conflicts`, `incoming_revision`, `left_out`, `operation`, `renumbered`, `result`, `semantic`, `stale_parts`, `taken`, `target`
+- Answer fields: `accept_semantic`, `ancestor_revision`, `answered`, `applied`, `candidate`, `changed_since_draft`, `conflicts`, `incoming_revision`, `interference`, `left_out`, `moved_sections`, `newer_notes`, `operation`, `plan_changes`, `renumbered`, `result`, `semantic`, `stale_parts`, `taken`, `target`, `unread_versions`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio revision restore
@@ -765,7 +765,7 @@ facts of one version (--revision ID, default the head of --branch): hashes, oper
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `album`, `author`, `author_type`, `branch`, `branch_name`, `content_hash`, `created_at`, `draft`, `draft_model`, `draft_role`, `edited`, `notes`, `operation`, `parents`, `plan_audit_id`, `plan_model`, `provider`, `reason`, `restore_target`, `revision`, `role`, `score_hash`, `sequence`, `token`, `tracks`
+- Answer fields: `album`, `author`, `author_type`, `branch`, `branch_name`, `content_hash`, `created_at`, `draft`, `draft_model`, `draft_role`, `edited`, `note_difference`, `notes`, `operation`, `parents`, `plan_audit_id`, `plan_model`, `provider`, `reason`, `restore_target`, `revision`, `role`, `score_hash`, `sequence`, `token`, `tracks`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio history list
@@ -914,7 +914,7 @@ mark a part private: --kind song, --kind track --tracks IDS, --kind section --se
 
 ### studio private remove
 
-remove a private mark (--mark ID, see studio private list); --confirm-visible-to-ai says that AI features may get the part again; refused in a session of an assistant
+remove a private mark (--mark ID, see studio private list); --confirm-visible-to-ai says that AI features may get the part again; asks for a typed yes at a terminal, refused without one
 
 - Side effect: write
 - Needs: base revision none
@@ -923,7 +923,7 @@ remove a private mark (--mark ID, see studio private list); --confirm-visible-to
 
 ### studio private settle
 
-settle marks that can't be read or lost their place: they become one mark on the whole song; refused in a session of an assistant
+settle marks that can't be read or lost their place: they become one mark on the whole song; --open-to-ai instead opens a restored copy that is closed to AI, and marks of its own stay; asks for a typed yes at a terminal, refused without one
 
 - Side effect: write
 - Needs: base revision none
@@ -950,7 +950,7 @@ write one new part that follows the chords, sections and tempo of the song, as a
 
 ### studio part alternatives
 
-write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N] [--context] [--context-section N]); everything outside the bars stays as it is (needs --base-revision unless --dry-run)
+write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N] [--context] [--context-section N] [--motif] [--register-low N --register-high N]); everything outside the bars stays as it is (needs --base-revision unless --dry-run)
 
 - Side effect: write
 - Needs: base revision required
@@ -972,7 +972,7 @@ re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) 
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `build`, `build_differences`, `build_match`, `engine_family`, `engine_mode`, `expected`, `file`, `hosted_variability`, `identities`, `lineage`, `mismatches`, `model_request`, `outcome`, `plan_record`, `plan_saved_by`, `plan_sha256`, `recorded_build`, `recorded_plan_reproduction`, `revision`, `seed`, `seed_distribution`, `seed_scope`, `smf_sha256`, `sound_rules`, `source`, `tracks`, `transform_trace`
+- Answer fields: `build`, `build_differences`, `build_match`, `engine_family`, `engine_mode`, `expected`, `file`, `first_difference`, `hosted_variability`, `identities`, `lineage`, `mismatches`, `model_request`, `outcome`, `plan_record`, `plan_saved_by`, `plan_sha256`, `recorded_build`, `recorded_plan_reproduction`, `revision`, `seed`, `seed_distribution`, `seed_scope`, `smf_sha256`, `sound_rules`, `source`, `source_commit`, `tracks`, `transform_trace`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation
 
 ### studio lab arm
@@ -1278,7 +1278,7 @@ the step a headless song flow reached, its plan and draft head (read-only)
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `approved`, `brief_saved`, `cut_reply`, `draft`, `engine_swap_count`, `engine_swaps`, `flow_step`, `note`, `plan`, `refused_plan`, `revision`, `specialists`, `step`
+- Answer fields: `approved`, `brief_saved`, `cut_reply`, `draft`, `engine_swap_count`, `engine_swaps`, `flow_step`, `note`, `plan`, `refused_plan`, `revision`, `specialists`, `step`, `waiting_plan`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation
 
 ### studio validity metamorphic
@@ -1652,11 +1652,11 @@ experimental research command: the blind listening packet of b5 Revision 3 (draw
 
 ### studio listen unblind
 
-experimental research command: join a locked listening sheet with the key; counts only (no test statistic)
+experimental research command: join a locked listening sheet with the key; counts only (no test statistic); an earlier different result is never replaced (--overwrite is refused); --save-as NAME keeps a second result
 
 - Side effect: write
 - Needs: base revision none
-- Answer fields: `counts_sha256`, `label`, `packet_id`, `results_sha256`, `schema`, `synthetic`
+- Answer fields: `counts_file`, `counts_sha256`, `label`, `packet_id`, `results_file`, `results_sha256`, `schema`, `synthetic`, `written`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 5 validation, 7 refused
 
 ### studio smf dump

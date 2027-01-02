@@ -53,7 +53,12 @@ Result<std::uintmax_t> appendRecordLine(const std::filesystem::path& file, const
 }
 
 Result<std::uintmax_t> appendRecordLine(const std::filesystem::path& file, const std::string& line, const RecordAppendOptions& options) {
-    return appendRecordLine(file, [&line]() -> Result<std::string> { return line; }, options);
+    auto added = appendRecordLine(file, [&line]() -> Result<std::string> { return line; }, options);
+    if (added.ok() || !options.addWithoutLock || added.error().code != "io.lock_timeout") return added;
+    if (auto st = platform::appendDurable(file, "\n" + line + "\n", options.append); !st.ok()) return st.error();
+    std::error_code ec;
+    const auto size = std::filesystem::file_size(file, ec);
+    return ec ? std::uintmax_t{0} : size;
 }
 
 Result<std::vector<RecordLine>> readRecordLines(const std::filesystem::path& file) {

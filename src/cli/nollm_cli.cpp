@@ -14,18 +14,23 @@
 #include "midigenesis/mgl/nollm.h"
 #include "midigenesis/orchestration/nollm_records.h"
 #include "option_table.h"
+#include "command_usage.h"
 
 using namespace mg;
 
 std::string runningProgramSha256();  // factory_post_cli.cpp
 namespace fs = std::filesystem;
 
+void writeNollmUsage(std::ostream& os) {
+    os << "usage:\n"
+                 "  midigenesis nollm generate --seed S --count N --out DIR [--class mixed|take-bounds]\n"
+                 "  midigenesis nollm run FIXTURES --outcomes-sha256 H --out DIR\n";
+}
+
 namespace {
 
 int nollmUsage() {
-    std::cerr << "usage:\n"
-                 "  midigenesis nollm generate --seed S --count N --out DIR [--class mixed|take-bounds]\n"
-                 "  midigenesis nollm run FIXTURES --outcomes-sha256 H --out DIR\n";
+    writeNollmUsage(std::cerr);
     return 2;
 }
 

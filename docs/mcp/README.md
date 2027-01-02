@@ -307,6 +307,10 @@ An assistant can refine the song without sending it back as text:
 2. `workspace.open_project` with that entry, then for example `evolve.refine_keep`, which keeps a `candidate_id`.
 3. `song.propose` with `base_revision` (from `song.read`), `session_id` and `candidate_id` instead of `score`.
 
+A score sent as text can say which version it was made from: `made_from`, the revision token that came with it. When the song has
+changed since, the proposal is refused (`ws.service.stale`) and the newer notes that the score lacks are named, also when
+`base_revision` is the newest token. `mgl.compile_candidate` takes `made_from` with `base_revision` in the same way.
+
 The proposal is refused, and nothing is stored, when the song changed after it was opened or when locked material would
 change (`ws.service.stale`, `ws.service.locked`), and when the id is unknown, discarded, from another session or made from
 other music. The session is only in memory: a candidate that is not proposed is gone when the server stops.

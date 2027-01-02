@@ -44,7 +44,7 @@ Checked again after the design: no change.
    `studio_range.cpp`, `studio_chart.cpp`, `studio_audibility.cpp`).
 3. Asked before the first of several outputs, or before a long or paid step: `studio_lab.cpp`, `studio_song.cpp`, `studio_corpus.cpp`, `studio_validity_sets.cpp`,
    `studio_critique_s5a.cpp`, `studio_album_export.cpp`, `studio_chart.cpp`, `studio_metrics_batch.cpp`.
-4. `studio_listen_sheet.cpp`: equal files are skipped; others need `--overwrite`; `writeFilesTogether` writes both.
+4. `studio_listen_sheet.cpp`: equal files are skipped; others are refused, also with `--overwrite` (MG-5012); `writeFilesTogether` writes both.
 5. `studio_audibility.cpp`: one pass over all job files before the first write.
 6. `studio_range.cpp`: one pass over all variants before the first write.
 
@@ -57,8 +57,8 @@ Checked again after the design: no change.
 | the same, a file of a list or a script | `the output is a file that this command reads: song.mid; choose another name` |
 | `song create`, exit 2 | the same with `; nothing was saved or sent` |
 | `critique` (paid run), exit 2 | the same with `; nothing was sent` |
-| `listen unblind`, exit 7 | `results.csv in the key folder holds other results and was not changed; nothing was written; pass --overwrite to replace the earlier results` |
-| `listen unblind --overwrite`, help | `replace earlier results.csv and counts.json with other content` |
+| `listen unblind`, exit 7 | `results.csv in the key folder already holds a different result; nothing was written. To keep this result as well, run again with --save-as NAME (it writes results-NAME.csv and counts-NAME.json).` (MG-5012) |
+| `listen unblind --overwrite`, exit 2 | refused (`listen.usage`): `listen unblind never replaces a result, so --overwrite is refused here; nothing was read. To keep a second result, run with --save-as NAME (it writes results-NAME.csv and counts-NAME.json).` (MG-5012) |
 | `audibility plan`, warning | `studio.audibility.kept: the earlier plan.json was kept as plan-earlier-1.json` |
 | `audibility plan`, exit 7 | `a file that this command did not write has the name of a job file: PATH; nothing was written; move it away or choose another --root` |
 | `range variants`, exit 7 | `a file with other content has the name of a variant and was not changed: PATH; nothing was written; pass --overwrite to replace it` |

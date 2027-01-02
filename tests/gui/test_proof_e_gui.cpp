@@ -15,6 +15,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QPointer>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -379,6 +380,51 @@ private slots:
         lock(st, false);
         QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));  // the same preview goes out
         QCOMPARE(provider->calls(), 2);
+    }
+
+    // MG-4844: a request prepared for one AI isn't sent to it when the panel names another one by now.
+    void sendsOnlyToTheNamedAi() {
+        const auto made = [](std::shared_ptr<ai::ScriptedModelProvider>& provider, const QString& label) {
+            ai::StructuredResponse r;
+            r.ok = true;
+            r.text = fixture("write_funk_clean.txt");
+            r.stopReason = ai::StopReason::EndTurn;
+            provider = std::make_shared<ai::ScriptedModelProvider>("proof-e-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{r});
+            return std::make_shared<ModelProviderVerbTransport>(provider, label, 1024);
+        };
+        std::shared_ptr<ai::ScriptedModelProvider> askedA, askedB;
+        const std::shared_ptr<VerbTransport> a = made(askedA, QStringLiteral("Stand-in A")), b = made(askedB, QStringLiteral("Stand-in B"));
+        std::shared_ptr<VerbTransport> chosen = a;
+        Studio st;
+        QVERIFY(st.open());
+        setVerbTransportSource([&chosen] { return chosen; });
+        const auto clear = qScopeGuard([] { setVerbTransportSource({}); });
+        ProofEPanel* panel = st.verbs->proofE();
+        panel->setSentence(kFunk);
+        QVERIFY(panel->localBrief());
+        QVERIFY2(panel->write(), qPrintable(panel->statusText()));
+        chosen = b;
+        QVERIFY(!panel->confirmSend());
+        qInfo("%s", qPrintable(panel->statusText()));
+        QVERIFY2(panel->statusText().contains("Nothing was sent") && panel->statusText().contains("prepared for Stand-in A") &&
+                     panel->statusText().contains("now Stand-in B is chosen"), qPrintable(panel->statusText()));
+        QVERIFY(panel->routeText().contains("Stand-in B"));
+        QVERIFY(panel->outboundText().isEmpty());
+        QCOMPARE(askedA->calls() + askedB->calls(), 0);
+        const auto open = orch::sentence::openSongSends(st.song());
+        QVERIFY(open.ok() && open.value().empty());
+        // No AI can be used at this moment: B is not asked either.
+        QVERIFY2(panel->write(), qPrintable(panel->statusText()));
+        chosen = nullptr;
+        QVERIFY(!panel->confirmSend());
+        QVERIFY2(panel->statusText().contains("prepared for Stand-in B") && panel->statusText().contains("no AI can be used now"),
+                 qPrintable(panel->statusText()));
+        QCOMPARE(askedA->calls() + askedB->calls(), 0);
+        chosen = b;
+        QVERIFY2(panel->write(), qPrintable(panel->statusText()));
+        QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
+        QCOMPARE(askedA->calls(), 0);
+        QCOMPARE(askedB->calls(), 1);
     }
 
     void editorKeyboardAndMarks() {

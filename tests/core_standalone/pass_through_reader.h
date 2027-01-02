@@ -18,6 +18,7 @@ public:
     Result<std::optional<WorkspaceRecord>> workspace() override { return in->workspace(); }
     Result<std::vector<BranchRecord>> branches() override { return in->branches(); }
     Status whole() override { return in->whole(); }
+    Status branchesWhole() override { return in->branchesWhole(); }
     Result<std::optional<RevisionRecord>> revision(const RevisionId& id) override { return in->revision(id); }
     Result<std::optional<CheckpointRecord>> latestCheckpoint(const BranchId& branch) override { return in->latestCheckpoint(branch); }
     Result<std::vector<CheckpointRecord>> draftCheckpoints(const BranchId& branch, std::size_t limit) override { return in->draftCheckpoints(branch, limit); }

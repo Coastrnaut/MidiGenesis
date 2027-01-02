@@ -16,6 +16,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/chart_identity.h"
+#include "json_lines.h"
 
 using namespace mg;
 
@@ -82,7 +83,7 @@ int chartLint(const std::vector<std::string>& positional, const std::map<std::st
         const Json rangeReport = analysis::ranges::rangeJson(ranges);  // named: the loop reads it to its end
         for (const auto& [key, value] : rangeReport.asObject()) report[key] = value;
         for (const auto& w : more) report["warnings"].push(chart::warningJson(w));
-        std::cout << report.dump() << "\n";
+        std::cout << cli::jsonLines(report);  // MG-4144
     } else {
         for (const auto& d : found) {
             std::string message = d.message;  // reader messages start with "line N: "; the line is printed once
@@ -169,7 +170,7 @@ int runChartCommand(const std::vector<std::string>& positional, const std::map<s
         inputs[i].smf = std::move(smf).take();
     }
     const Json report = chart::checkIdentity(inputs[0], inputs[1], anchors.value(), dialect);
-    if (opts.count("json")) std::cout << report.dump() << "\n";
+    if (opts.count("json")) std::cout << cli::jsonLines(report);  // MG-4144
     else std::cout << report["text"].asString();
     return chart::identityExitCode(report);
 }

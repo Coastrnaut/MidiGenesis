@@ -84,6 +84,10 @@ public:
     // the current record.
     Result<AssignmentRecord> reassign(const ws::TaskId& task, std::uint32_t expectedVersion, TaskAssignment next, const TaskActor& actor,
                                       std::string reason);
+    // MG-4854: the same checked change written into a transaction the caller owns and commits. The version is still
+    // `expectedVersion` when the assignment was identical and nothing was written.
+    Result<AssignmentRecord> reassignIn(ws::StoreTransaction& tx, const ws::TaskId& task, std::uint32_t expectedVersion, TaskAssignment next,
+                                        const TaskActor& actor, std::string reason);
 
 private:
     ws::WorkspaceStore* store_;

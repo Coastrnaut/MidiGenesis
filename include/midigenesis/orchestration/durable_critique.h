@@ -155,6 +155,8 @@ struct CritiqueLoopConfig {
     // MG-4274: when set, the list of `base` on entry; each round this call keeps or replays writes its bars over in it. A loop
     // that had already stopped replays nothing and leaves the list as it is.
     std::vector<gen::EngineSwap>* engineSwaps = nullptr;
+    // MG-3028: asked before each new round; yes stops the loop as cancelled, and the rounds already kept stay. Empty = never.
+    std::function<bool()> cancelRequested;
 };
 
 class DurableCritiqueLoop {

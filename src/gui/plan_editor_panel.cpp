@@ -424,6 +424,10 @@ bool PlanEditorPanel::createAlternative(const QString& name) {
     return true;
 }
 
+void PlanEditorPanel::setBranch(const QString& name) {
+    if (!name.isEmpty() && !branch_->isModified()) branch_->setText(name);
+}
+
 bool PlanEditorPanel::start(ws::SessionMode mode, const QString& branch) {
     if (planId_.isEmpty()) {
         showResult(tr("save the plan before starting a session."), false);

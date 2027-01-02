@@ -12,6 +12,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include "midigenesis/ai/privacy_summary.h"
@@ -29,6 +30,16 @@ struct KeyTestResult {
 };
 // MG-587 seam: checks a key against the provider (e.g. the models list). Must not store or log the key.
 using KeyTester = std::function<KeyTestResult(const QString& key)>;
+
+// MG-4613: what a save of the local connection did with its token.
+struct LocalConnectionSave {
+    ProviderSettings settings;
+    bool tokenStored = false;     // a token was given and written
+    QString tokenRemovedFor;      // the old server's target when the address moved to another server and its token went
+    QString tokenLeftFor;         // the server's target when an old token of it could not be deleted
+    std::string tokenRefusal;     // cred.token_invalid | cred.token_needs_tls | a store code: the typed token was not stored
+    bool oldConnectionKept = false;  // with a tokenRefusal at another address: `settings` are the old ones, nothing was changed
+};
 
 // MG-1367 AC-3: what is kept of one key check. Never the key, and never the message.
 struct KeyCheckEntry {
@@ -74,17 +85,29 @@ public:
     Result<bool> removeKey();
 
     // Local connection: removes the local provider choice (provider -> offline when it was local), the endpoint, model and
-    // context, and deletes the endpoint's optional token (compatibleTokenTarget). Returns the new settings.
+    // context, and deletes the endpoint's optional token under each of its names (compatibleTokenTargets). Returns the new settings.
     // MG-4824: with StillStored only the provider choice is removed. The address stays, because the token is found by it, so
     // that a second removal can delete it.
     ProviderSettings removeLocalConnection(ProviderSettings s, TokenRemoval* token = nullptr);
     // Endpoint must be loopback (validateLoopbackUrl) and the model id valid; context 0 or > output limit.
     // Errors: local.endpoint, model.*, local.context, local.timeout.
     Result<ProviderSettings> updateLocalConnection(ProviderSettings s, const QString& endpoint, const QString& model, int contextTokens) const;
+    // MG-4613: the same, with the server's token. A non-empty token is stored first, through writeCompatibleToken; an empty
+    // or absent one keeps the stored token. Only then an old token is deleted: the old server's when the address moved to
+    // another server (localhost, 127.0.0.1 and [::1] on one port are one server), and after a new one was stored the same
+    // server's under another spelling. A token that
+    // cannot be stored (tokenRefusal) deletes nothing: at the same address the other fields are saved, at another one the
+    // old connection stays whole (oldConnectionKept).
+    // Errors as above (the address is checked before the token is looked at; nothing is stored then).
+    Result<LocalConnectionSave> updateLocalConnection(ProviderSettings s, const QString& endpoint, const QString& model, int contextTokens,
+                                                      std::optional<QString> token);
+    // MG-4613: whether a token is stored for the saved local address (never the token).
+    bool hasLocalToken(const ProviderSettings& s) const;
 
     const QString& target() const { return target_; }
 
 private:
+    TokenRemoval removeTokens(const QStringList& targets);
     KeyTestResult checkStoredKey(const KeyTester& tester) const;
     void recordKeyCheck(const KeyTestResult& result) const;
 

@@ -159,6 +159,64 @@ private slots:
         QVERIFY(nothingMade("from-cut"));
     }
 
+    // MG-4921: with 70 branches, each with its own newest version, both exports and the check name the same 6 branches, never main.
+    void branchesWithoutReadableCopiesAreNamed() {
+        const QString many = at("many.mgworkspace");
+        QVERIFY(QDir().mkpath(many));
+        {
+            auto opened = mg::ws::openWorkspaceDirectory(u8(many), "test-ws-cli-backup");
+            QVERIFY(opened.ok() && !opened->readOnly);
+            auto svc = mg::ws::WorkspaceService::create(*opened->store, "Many branches");
+            QVERIFY(svc.ok());
+            for (int i = 0; i < 70; ++i) {
+                const std::string name = i ? "b" + std::to_string(100 + i) : "main";
+                if (i) QVERIFY(svc->createBranch(name, mg::ws::BranchKind::Alternative, "main", mg::ws::Actor::user()).ok());
+                mg::Composition score;
+                score.title = name;
+                mg::ws::ChangeRequest change;
+                change.branch = name;
+                change.baseToken = svc->snapshot(name)->token.str();
+                change.proposed = mg::ws::envelopeFromScore(score).value();
+                change.reason = name;
+                QVERIFY(svc->commit(change, mg::ws::Actor::user()).ok());
+            }
+        }
+        const Out made = runCli({"export", u8(many), "--out", u8(at("many.mgarchive")), "--json"});
+        QVERIFY2(made.code == 0, made.err.c_str());
+        const mg::Json listed = made.json()["withoutReadableCopy"];
+        QCOMPARE(listed.size(), std::size_t(6));
+        std::string names;
+        for (const auto& h : listed.asArray()) {
+            QVERIFY(h["branch"].asString() != "main" && h["reason"].asString() == "room" && !h["revision"].asString().empty());
+            names += (names.empty() ? "'" : ", '") + h["branch"].asString() + "'";
+        }
+        const std::string sentence = "the readable copies (MIDI file and list of notes) of 6 branches, because an archive has room for 64: " + names +
+                                     "; a restore returns these branches with every version";
+        const std::string always = "stored AI transcripts, the records of AI exchanges, and AI drafts that were refused or not accepted";
+        const Out text = runCli({"export", u8(many), "--out", u8(at("many-text.mgarchive"))});
+        QVERIFY2(text.code == 0 && text.out.find("\nleft out: " + always + "\nleft out: " + sentence + "\n") != std::string::npos, text.out.c_str());
+
+        const Out checked = runCli({"check-archive", u8(at("many.mgarchive"))});
+        QCOMPARE(checked.code, 0);
+        QVERIFY2(checked.out.rfind("the archive holds the whole song, but 6 branches can only be read with this program: " + names + "\n", 0) == 0, checked.out.c_str());
+        const Out checkedJson = runCli({"check-archive", u8(at("many.mgarchive")), "--json"});
+        QVERIFY(checkedJson.json()["ok"].asBool());
+        QCOMPARE(checkedJson.json()["without_readable_copy"].size(), std::size_t(6));
+
+        QVERIFY(QDir().mkpath(at("studio-out")));
+        const Out studio = runCli({"studio", "export", "--project", u8(many), "--format", "archive", "--out", u8(at("studio-out")), "--json"});
+        QVERIFY2(studio.code == 0, (studio.out + studio.err).c_str());
+        const mg::Json result = studio.json()["result"];
+        QCOMPARE(result["left_out"].asString(), always);
+        QCOMPARE(result["without_readable_copy"].dump(), listed.dump());
+        QVERIFY2(studio.out.find("studio.export.left_out: " + sentence) != std::string::npos, studio.out.c_str());
+
+        // A song with few branches says nothing about copies.
+        const Out few = runCli({"export", u8(song_), "--out", u8(at("few.mgarchive")), "--json"});
+        QVERIFY(few.code == 0 && !few.json().contains("withoutReadableCopy"));
+        QVERIFY(runCli({"check-archive", u8(at("few.mgarchive"))}).out.rfind("the archive is the whole song\n", 0) == 0);
+    }
+
     void refusalsWriteNothing() {
         QCOMPARE(runCli({"backup", u8(at("no-such-song"))}).code, mg::wscli::kExitIo);
         QVERIFY(!QFileInfo::exists(at("no-such-song")));

@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 #include <numeric>
+#include <optional>
 #include <string>
 
 namespace mg::mgl {
@@ -312,8 +313,31 @@ TimelineResult TimelineBuilder::build(const Document& d) {
             const double t0 = 60'000'000.0 / micros0;
             const double sSec = secAt(S), rest = secAt(E) - secAt(inner), span = secAt(inner) - sSec;
             const double target = cue - sSec - rest;
-            const double nominal = secAt(E) - sSec;
-            const int nearest = std::max(1, static_cast<int>(std::lround(last.bars * (cue - sSec) / nominal)));
+            // The bar count of the last section whose own fit tempo comes nearest to t0, if one is allowed at all. Bars come or go at the
+            // section's end; a count that would drop a tempo change inside the section isn't considered.
+            auto fittingBars = [&]() -> std::optional<int> {
+                const Tick bar = (E - S) / last.bars;
+                std::optional<int> best;
+                double bestOff = 0;
+                for (int n = 1; bar > 0; ++n) {
+                    const Tick end = S + bar * n;
+                    if (inner < E && end <= inner) continue;
+                    const Tick upTo = inner < E ? inner : end;
+                    const double left = cue - sSec - (secAt(end) - secAt(upTo));
+                    if (!(left > 0.0)) break;
+                    const double ratio = (secAt(upTo) - sSec) / left, off = std::abs(ratio - 1.0);
+                    if (ratio > 1.15 + 1e-12) break;  // more bars only need a faster tempo
+                    if (off <= 0.15 + 1e-12 && t0 * ratio >= 20.0 && t0 * ratio <= 400.0 && (!best || off < bestOff)) {
+                        best = n;
+                        bestOff = off;
+                    }
+                }
+                return best;
+            };
+            auto barsText = [&] {
+                const auto n = fittingBars();
+                return n ? std::to_string(*n) + " bars in '" + last.name + "' would fit" : "no bar count of '" + last.name + "' would fit";
+            };
             auto num3 = [](double v) {
                 char b[32];
                 std::snprintf(b, sizeof b, "%.3f", v);
@@ -326,13 +350,13 @@ TimelineResult TimelineBuilder::build(const Document& d) {
             } else if (!(target > 0.0)) {
                 sink.error("mgl.cue.unreachable", "the cue at " + num3(cue) + " s cannot be reached: the music after the tempo change at bar " +
                            std::to_string(tl.tickToPosition(inner).ok() ? tl.tickToPosition(inner).value().bar : lastStart) + " alone ends at " +
-                           num3(sSec + rest) + " s; " + std::to_string(nearest) + " bars in '" + last.name + "' would fit",
+                           num3(sSec + rest) + " s; " + barsText(),
                            "/cue_seconds", d.cueLoc, hint);
             } else {
                 const double t = t0 * span / target;
                 if (t < 20.0 || t > 400.0 || std::abs(t / t0 - 1.0) > 0.15 + 1e-12) {
                     sink.error("mgl.cue.unreachable", "the cue needs " + num3(t) + " BPM from bar " + std::to_string(lastStart) + " (more than 15% from " + num3(t0) +
-                               " BPM); " + std::to_string(nearest) + " bars in '" + last.name + "' would fit",
+                               " BPM); " + barsText(),
                                "/cue_seconds", d.cueLoc, hint);
                 } else {
                     const std::uint32_t m = static_cast<std::uint32_t>(std::llround(60'000'000.0 / t));

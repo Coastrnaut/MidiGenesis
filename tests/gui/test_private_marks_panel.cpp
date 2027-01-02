@@ -210,6 +210,7 @@ void TestPrivateMarksPanel::marks() {
     PrivateMarksDialog fix(&damaged, 0, 0, 0);
     QVERIFY(fix.stateLabel()->text().contains(QStringLiteral("can't be read")));
     QVERIFY(fix.settleButton()->isEnabled());
+    QVERIFY(fix.openCopyButton()->isHidden());  // only for a restored copy
     fix.settleButton()->click();
     QCOMPARE(int(damaged.presentPrivateMarks().state), int(PrivateState::Whole));
     QVERIFY(!fix.settleButton()->isEnabled());

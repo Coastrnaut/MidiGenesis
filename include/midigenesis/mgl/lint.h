@@ -86,6 +86,8 @@ std::vector<const Diagnostic*> checkErrorsNotInLint(const LintReport& r, const s
 // Adds them to lintReportJson(r): each is an error finding after the lint's own, `errors` counts them all and `ok` is false when
 // there is one. The list of findings keeps its limit (kMaxLintFindings and one more line).
 void addCheckErrors(Json& report, const std::vector<const Diagnostic*>& errors);
+// MG-4674: only the list of findings, after the ones it has and within its limit; no count and no `ok` changes.
+void addDiagnosticFindings(Json& report, const std::vector<const Diagnostic*>& diagnostics);
 
 // What the lint measured about an engine for a role and register (exposed for tests and tools).
 struct EngineProbe {

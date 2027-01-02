@@ -1,8 +1,6 @@
 # Research: MG-1622
 
-- Decision: refuse agent-session lock changes outright. Rationale: the ledger's fail text is "a lock change from an agent identity commits";
-  recording (MG-1226) is not refusing. Conservative under a security rule; reversible. Alternative: an in-session typed confirmation
-  (rejected for now: an agent's shell can type it; needs an owner ruling on what counts as proof of a person).
-- Decision: keep the agent-session override author label. Rationale: earlier records hold it and must still read and badge correctly.
-- Limit: an agent that clears its markers is classified as a script and keeps the script rules (override flag needed). Stated, not hidden.
-- Ruling needed: confirm the narrowing of MG-1226 (owner PG-02) and whether a stronger person proof is wanted.
+- Decision (PM ruling 2026-12-24): MG-1226 is passed and stays; the refusal of an agent session that passes the flag is MG-4632.
+- Decision: the test stays as a guard of today's rule, because an agent session's clear and restore without the flag had no test of their own.
+- Decision: tests don't inherit agent markers from the shell. Without that, a lock test gives another author in an agent's terminal than in CI.
+- Limit: an agent that clears its markers is classified as a script. Stated, not hidden.

@@ -1,7 +1,8 @@
 // MG-4341: `studio private list|add|remove|settle` (studio family mg.studio.cli/1): the private marks of a song on the command line.
 // The marks are the ones of the window's panel "Private parts" and are changed through the same step of the song service, which records
-// who did it. A session of an assistant may add a mark but neither remove nor settle one. Contract:
+// who did it. A session of an assistant may add a mark but neither remove nor settle one, nor open a copy to AI. Contract:
 // specs/4303-mg-4303-private-marks/contracts/private-marks.md. Qt-free, offline.
+#include <iostream>
 #include <optional>
 #include <string>
 #include <vector>
@@ -63,8 +64,31 @@ Result<Json> marksJson(Invocation& inv) {
 
 Result<Json> cmdList(Invocation& inv) { return marksJson(inv); }
 
-Result<Json> change(Invocation& inv, const ws::PrivateMarksChange& step, const std::string& notice) {
-    auto done = inv.service.changePrivateMarks(step, ws::Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()));
+// What the person types at a real terminal; nullopt without one. An assistant's session never counts as a person.
+std::optional<std::string> askPerson(const Invocation& inv, const std::string& question) {
+    if (inv.host && inv.host->askPerson) return inv.host->askPerson(question);
+    if (ws::detectedCliDriver() != ws::CliDriver::Person) return std::nullopt;
+    std::cerr << question << std::flush;
+    std::string line;
+    if (!std::getline(std::cin, line)) return std::nullopt;
+    return line;
+}
+
+// FR-003: only the person takes protection away. A dry run changes a copy that nobody keeps, so it asks nothing.
+Result<ws::CliDriver> confirmedByPerson(const Invocation& inv, const std::string& what) {
+    using R = Result<ws::CliDriver>;
+    if (ws::detectedCliDriver() == ws::CliDriver::AgentSession) return R::fail("private.not_a_person", ws::kOnlyThePerson);
+    if (inv.dryRun) return ws::CliDriver::Person;
+    const auto typed = askPerson(inv, what + "\nType yes to do it: ");
+    if (!typed) return R::fail("private.not_a_person", ws::kOnlyThePerson);
+    std::string word = *typed;
+    while (!word.empty() && (word.back() == '\r' || word.back() == ' ')) word.pop_back();
+    if (word != "yes") return R::fail("private.confirm_required", "nothing was changed: the answer was not yes");
+    return ws::CliDriver::Person;
+}
+
+Result<Json> change(Invocation& inv, const ws::PrivateMarksChange& step, const std::string& notice, ws::CliDriver driver = ws::detectedCliDriver()) {
+    auto done = inv.service.changePrivateMarks(step, ws::Actor::cli(inv.allowLockOverride, driver));
     if (!done.ok()) return Result<Json>(done.error());
     auto out = marksJson(inv);
     if (!out.ok()) return out;
@@ -139,22 +163,49 @@ Result<Json> cmdRemove(Invocation& inv) {
     const std::string id = str(inv.params, "mark");
     auto head = inv.service.snapshot(inv.branch());
     if (!head.ok()) return Result<Json>(head.error());
-    if (!inv.params["confirm_visible_to_ai"].asBool(false)) {
-        const auto present = inv.service.presentPrivateMarks().marks;
-        for (const auto& m : present.marks)
-            if (m.id == id)
-                return Result<Json>::fail("private.confirm_required", privateRemovalText(m, head->envelope.score) +
-                                                                          " Give --confirm-visible-to-ai if you want that; nothing was changed");
+    std::string what = "Remove the private mark " + id + "?";
+    bool known = false;
+    for (const auto& m : inv.service.presentPrivateMarks().marks.marks) {
+        if (m.id != id) continue;
+        known = true;
+        what = privateRemovalText(m, head->envelope.score);
     }
+    if (!inv.params["confirm_visible_to_ai"].asBool(false) && known)
+        return Result<Json>::fail("private.confirm_required", what + " Nothing was changed; the person removes it under Edit > Private parts, or with "
+                                                                     "--confirm-visible-to-ai and a typed yes at a terminal");
+    const auto driver = confirmedByPerson(inv, what);
+    if (!driver.ok()) return Result<Json>(driver.error());
     ws::PrivateMarksChange step;
     step.remove = {id};
-    return change(inv, step, "");
+    return change(inv, step, "", driver.value());
 }
 
 Result<Json> cmdSettle(Invocation& inv) {
     ws::PrivateMarksChange step;
+    const bool opens = inv.params["open_to_ai"].asBool(false);
+    const bool damaged = inv.service.presentPrivateMarks().marks.damagedHistory;
+    const auto driver = confirmedByPerson(inv, opens && damaged ? "This opens the song to AI features and connected assistants, although a history record is damaged. That record and the private marks stay."
+                                               : opens ? "This opens the restored copy to AI features and connected assistants; its own private marks stay."
+                                                     : "This makes the whole song private under one new mark.");
+    if (!driver.ok()) return Result<Json>(driver.error());
+    if (opens) {
+        step.openCopy = true;
+        return change(inv, step, "", driver.value());  // "ai" says whether an AI gets it now: marks of its own stay
+    }
     step.settle = true;
-    return change(inv, step, "The whole song is private now, under one mark.");
+    auto out = change(inv, step, "The whole song is private now, under one mark.", driver.value());
+    if (const auto now = inv.service.presentPrivateMarks().marks; out.ok() && now.state == PrivateState::Unreadable) {  // never "settled" while it stays closed
+        Json j = std::move(out).take();
+        j["notice"] = std::string(now.damagedHistory ? "The whole song has a private mark now. It is still closed to AI as well, because a history record is damaged."
+                                                     : "The whole song has a private mark now. It is still closed to AI as well, because some private marks can't be read.");
+        return j;
+    }
+    if (out.ok() && out.value()["marks"].asArray().size() > 1) {  // a closed copy keeps its own marks
+        Json j = std::move(out).take();
+        j["notice"] = std::string("The whole song is private now. The marks it had stay.");
+        return j;
+    }
+    return out;
 }
 
 Json schemaOf(const std::string& text) {
@@ -184,6 +235,7 @@ void add(Registry& r, std::string name, std::string summary, bool writes, Handle
         row.flags = {"confirm-visible-to-ai"};
         row.valueOptions = {"mark"};
     }
+    if (row.name == "private settle") row.flags = {"open-to-ai"};
     r.add(std::move(row));
 }
 
@@ -207,14 +259,16 @@ void addPrivateCommands(Registry& r) {
         {{{"studio", "private", "add", "--kind", "song", "--input", "{song}", "--dry-run", "--json"}, 0, "mark the whole song private (dry run on a copy)"}});
     add(r, "private remove",
         "remove a private mark (--mark ID, see studio private list); --confirm-visible-to-ai says that AI features may get the part again; "
-        "refused in a session of an assistant",
+        "asks for a typed yes at a terminal, refused without one",
         true, cmdRemove,
         params("\"required\": [\"mark\"], ", R"js(, "mark": {"type": "string", "minLength": 1, "maxLength": 32, "description": "number of the mark, pmN"},
             "confirm_visible_to_ai": {"type": "boolean", "description": "AI features may get the part again"})js"),
         {{{"studio", "private", "remove", "--mark", "pm1", "--confirm-visible-to-ai", "--input", "{song}", "--dry-run", "--json"}, 7,
           "a song without this mark refuses (private.no_mark) and writes nothing"}});
-    add(r, "private settle", "settle marks that can't be read or lost their place: they become one mark on the whole song; refused in a session of an assistant", true,
-        cmdSettle, params("", ""),
+    add(r, "private settle", "settle marks that can't be read or lost their place: they become one mark on the whole song; --open-to-ai instead opens a restored copy "
+        "that is closed to AI, and marks of its own stay; asks for a typed yes at a terminal, refused without one",
+        true, cmdSettle,
+        params("", R"js(, "open_to_ai": {"type": "boolean", "description": "open a restored copy that is closed to AI"})js"),
         {{{"studio", "private", "settle", "--input", "{song}", "--dry-run", "--json"}, 7, "a song without marks has nothing to settle (private.no_mark)"}});
 }
 

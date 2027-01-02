@@ -30,7 +30,7 @@ inline constexpr const char* kAnnotationHistoryNotice =
     "Earlier versions of this annotation stay in the song's history and in backups or exports made before.";
 
 // Shared rule for person-written text (MG-503..MG-505): at most maxBytes; no control characters (tab, CR and LF allowed
-// when allowLines); no key-shaped text ("sk-" followed by 8 or more key characters). Error: `code` with the reason.
+// when allowLines); no key-shaped text (core/key_text.h). Error: `code` with the reason.
 Status validatePersonText(std::string_view text, std::size_t maxBytes, bool allowLines, const std::string& code);
 
 struct AnnotationContent {

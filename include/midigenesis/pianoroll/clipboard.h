@@ -13,6 +13,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/pianoroll/edit.h"
@@ -35,7 +36,9 @@ struct NoteClipboard {
     Tick inBarOffset = 0;         // earliest start minus the start of its bar
     int firstBar = 0, lastBar = 0;  // 0-based; lastBar = bar of (latest end - 1)
     std::vector<StableId> sourceTracks;  // ascending, distinct
-    bool isPrivate = false;       // MG-4340: a copied note was private in its song
+    bool isPrivate = false;       // MG-4340: a copied note lies in a place that has a private mark in its song
+    bool fromClosedSong = false;  // MG-4303: the song as a whole was closed to AI. pasteEdit marks the new notes for it too; a caller that knows for certain
+                                  // that it pastes into the same song clears it first
     std::optional<std::string> source;   // MG-4036: the `source` of the song the notes were copied from; unset = own song
     bool empty() const { return notes.empty(); }
     std::string describe() const;  // "3 notes from 2 tracks, bar 1" / "5 notes from 1 track, bars 3-4" (1-based)
@@ -43,7 +46,8 @@ struct NoteClipboard {
 };
 
 // Errors: pianoroll.empty_selection, pianoroll.note_missing (a selected note no longer exists).
-Result<NoteClipboard> copyNotes(const Composition& song, const std::vector<NoteTarget>& selection);
+// `present`: the marks that hold for the song now, beside those in `song` (a closed copy has none of its own; MG-4303).
+Result<NoteClipboard> copyNotes(const Composition& song, const std::vector<NoteTarget>& selection, const PrivateMarks& present = {});
 
 enum class MappingMode : std::uint8_t { SameTracks, ActiveTrack, Explicit };
 

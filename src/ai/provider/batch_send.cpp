@@ -4,7 +4,9 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <iterator>
 #include <set>
+#include <string_view>
 #include <utility>
 
 #include "midigenesis/ai/audit.h"
@@ -22,6 +24,8 @@ std::string money(double v, const std::string& currency) {
     std::snprintf(buf, sizeof(buf), "%.6f", v);
     return std::string(buf) + (currency.empty() ? "" : " " + currency);
 }
+
+constexpr const char* kUnsavedText = "the record of an earlier batch is not saved yet; nothing was sent";  // MG-4948
 
 bool validName(const std::string& n) {
     if (n.empty() || n.size() > 64) return false;
@@ -87,6 +91,15 @@ std::string utcNow(std::chrono::system_clock::time_point now) {
     return buf;
 }
 
+// YYYY-MM-DDTHH:MM:SSZ
+bool isUtcTime(const std::string& s) {
+    constexpr std::string_view form = "0000-00-00T00:00:00Z";
+    if (s.size() != form.size()) return false;
+    for (std::size_t i = 0; i < form.size(); ++i)
+        if (form[i] == '0' ? s[i] < '0' || s[i] > '9' : s[i] != form[i]) return false;
+    return true;
+}
+
 Json amountJson(const CostEstimate& c) { return c.known ? Json(c.amount) : Json(); }
 
 // The innermost provider of the privacy filter: keeps the filtered request and answers with a reply given beforehand.
@@ -146,14 +159,16 @@ Json BatchRecord::toJson() const {
         if (r.servedModel) o["served_model"] = Json(*r.servedModel);  // MG-1329: another model, or none, answered
         list.push_back(Json(std::move(o)));
     }
-    return Json(JsonObject{{"batch_id", Json(batchId)},
-                           {"created", Json(created)},
-                           {"destination", Json(destination)},
-                           {"key", Json(key)},
-                           {"model", Json(model)},
-                           {"requests", Json(std::move(list))},
-                           {"schema", Json(kBatchRecordSchema)},
-                           {"state", Json(batchStateName(state))}});
+    JsonObject record{{"batch_id", Json(batchId)},
+                      {"created", Json(created)},
+                      {"destination", Json(destination)},
+                      {"key", Json(key)},
+                      {"model", Json(model)},
+                      {"requests", Json(std::move(list))},
+                      {"schema", Json(kBatchRecordSchema)},
+                      {"state", Json(batchStateName(state))}};
+    if (!stopAccepted.empty()) record["stop_accepted"] = Json(stopAccepted);  // MG-4316: only while a stop is under way
+    return Json(std::move(record));
 }
 
 Result<BatchRecord> BatchRecord::fromJson(const Json& j) {
@@ -176,6 +191,10 @@ Result<BatchRecord> BatchRecord::fromJson(const Json& j) {
         }
     if (!known) return bad("state");
     if (out.batchId.empty() && (out.state == BatchState::Submitted || out.state == BatchState::Finished || out.state == BatchState::Cancelled)) return bad("batch_id");
+    if (j.contains("stop_accepted")) {  // MG-4316
+        out.stopAccepted = j["stop_accepted"].isString() ? j["stop_accepted"].asString() : std::string();
+        if (!isUtcTime(out.stopAccepted) || out.state != BatchState::Submitted) return bad("stop_accepted");
+    }
     if (!j["requests"].isArray() || j["requests"].asArray().empty() || j["requests"].asArray().size() > kMaxBatchRequests) return bad("requests");
     std::set<std::string> names;
     for (const Json& r : j["requests"].asArray()) {
@@ -295,6 +314,11 @@ std::string BatchSender::recordKey(const std::string& batchId) const {
     return it == open_.end() ? std::string() : it->second.record.key;
 }
 
+std::string BatchSender::stopAccepted(const std::string& batchId) const {
+    const auto it = open_.find(batchId);
+    return it == open_.end() ? std::string() : it->second.record.stopAccepted;
+}
+
 BatchState BatchSender::resume(const BatchRecord& record) {
     if (!keys_.insert(record.key).second) return record.state;
     if (record.state == BatchState::Submitted) {
@@ -307,6 +331,26 @@ BatchState BatchSender::resume(const BatchRecord& record) {
     for (const auto& r : uncertain.requests) book(uncertain.model, r, nullptr);
     if (save_) (void)save_(uncertain);  // when this fails, the next session finds "saved" and comes to the same answer
     return uncertain.state;
+}
+
+bool BatchSender::keep(const BatchRecord& record) {
+    if (save_(record).ok()) {
+        unsaved_.erase(record.key);
+        return true;
+    }
+    unsaved_[record.key] = record;
+    return false;
+}
+
+bool BatchSender::saveAgain() {
+    for (auto it = unsaved_.begin(); it != unsaved_.end();) it = save_(it->second).ok() ? unsaved_.erase(it) : std::next(it);
+    return unsaved_.empty();
+}
+
+std::vector<std::string> BatchSender::unsavedRecords() const {
+    std::vector<std::string> out;
+    for (const auto& [key, record] : unsaved_) out.push_back(key);
+    return out;
 }
 
 void BatchSender::setRules(PriceTable prices, PrivacyPolicy policy) {
@@ -327,6 +371,11 @@ BatchOffer BatchSender::offer(const std::vector<BatchItem>& items) {
             o.message = "request " + i.name + ": " + no->message;
             return o;
         }
+    if (!saveAgain()) {  // MG-4948
+        o.code = kBatchRecordUnsavedCode;
+        o.message = kUnsavedText;
+        return o;
+    }
     o.checked = inputFor(items);
     const BatchRouteDecision d = decideBatchRoute(o.checked);
     if (!d.allowed) {
@@ -369,6 +418,7 @@ BatchSendResult BatchSender::send(int offerId, const std::vector<BatchItem>& ite
     if (offered.used) return refuse(kBatchOfferUsedCode, "this offer was already sent once; it was not sent again");
     if (items.empty() || fingerprintsOf(items) != offered.fingerprints)
         return refuse(kBatchOfferChangedCode, "the requests differ from the accepted offer; nothing was sent");
+    if (!saveAgain()) return refuse(kBatchRecordUnsavedCode, kUnsavedText);  // MG-4948
     Open open;
     if (const BatchRouteDecision d = decideBatchRoute(inputFor(items)); !d.allowed) return refuse(d.code, d.message);
     std::vector<BatchItem> filtered;
@@ -397,8 +447,9 @@ BatchSendResult BatchSender::send(int offerId, const std::vector<BatchItem>& ite
     open.record.state = reply.outcome == BatchSubmitReply::Outcome::Accepted  ? BatchState::Submitted
                         : reply.outcome == BatchSubmitReply::Outcome::Refused ? BatchState::Refused
                                                                               : BatchState::Uncertain;
-    // When this second save fails the stored record still says "saved", which a reader treats as an unknown outcome.
-    const bool updated = save_(open.record).ok();
+    // When this second save fails the stored record still says "saved", which a reader treats as an unknown outcome. MG-4948:
+    // it is tried again, because it holds the provider's name for the batch.
+    const bool updated = keep(open.record);
     out.record = open.record;
     if (open.record.state == BatchState::Refused) return refuse(kBatchRefusedCode, "the batch was refused: " + reply.message);
     if (open.record.state == BatchState::Uncertain) {
@@ -424,12 +475,14 @@ void BatchSender::book(const std::string& model, const BatchRequestRecord& worst
         a.usageReported = true;
         a.chargedInput = u.inputTokens + u.cacheCreationInputTokens + u.cacheReadInputTokens;
         a.chargedOutput = u.outputTokens;
-        a.cost = estimateCost(u, prices_, a.model);  // full prices: a batch discount is never assumed
+        a.cost = bookedCostOf(u, prices_, a.model);  // full prices: a batch discount is never assumed
         const std::string billed = billedModel(prices_, a.model, response->model);
         const CostEstimate served = estimateCost(u, prices_, billed);
-        if (response->model.empty() || (billed != a.model && !served.known)) {  // MG-4969: the cost can't be known: the worst case stays booked
+        const bool tooLong = served.reason == kLongPromptReason;  // MG-4842
+        if (response->model.empty() || tooLong || (billed != a.model && !served.known)) {  // MG-4969: the cost can't be known: the worst case stays booked
             if (worst.cost.known && (!a.cost.known || worst.cost.amount > a.cost.amount)) a.cost = worst.cost;
-            a.cost.reason = "cost unknown: " + (response->model.empty() ? std::string("the answer named no model") : "no price for " + clipModelName(billed) + ", which answered") +
+            a.cost.reason = "cost unknown: " + (response->model.empty() ? std::string("the answer named no model") : tooLong ? std::string(kLongPromptReason) :
+                                                "no price for " + clipModelName(billed) + ", which answered") +
                             "; worst case counted; " + a.cost.reason;
         } else if (billed != a.model) {  // MG-1329 FR-013: the provider bills the model that answered
             if (!a.cost.known || served.amount > a.cost.amount) a.cost = served;
@@ -461,14 +514,29 @@ void BatchSender::book(const std::string& model, const BatchRequestRecord& worst
     ledger_.record(std::move(a));
 }
 
-BatchCollected BatchSender::collect(const std::string& batchId) { return close(batchId, false); }
+BatchCollected BatchSender::collect(const std::string& batchId) { return close(batchId); }
 
 BatchCollected BatchSender::cancel(const std::string& batchId) {
-    if (const auto it = open_.find(batchId); it != open_.end() && it->second.record.destination == route_.destination()) route_.cancel(batchId);
-    return close(batchId, true);
+    const auto it = open_.find(batchId);
+    if (it == open_.end() || it->second.record.destination != route_.destination()) return close(batchId);  // says why
+    const BatchStopReply stop = route_.cancel(batchId);
+    bool unsaved = false;
+    BatchRecord& record = it->second.record;
+    if (stop.outcome == BatchStopReply::Outcome::Accepted && record.stopAccepted.empty()) {
+        record.stopAccepted = utcNow(std::chrono::system_clock::now());
+        unsaved = !keep(record);  // MG-4948: an older unsaved state must not be written over the mark
+    }
+    // MG-4316: a stop is refused, for example, because the batch has ended: its answers are shown at once.
+    BatchCollected out = close(batchId);
+    out.stop = stop;
+    if (!out.closed && unsaved && unsaved_.count(record.key) != 0) {  // close() may have saved it at its second try
+        out.recordUnsaved = true;
+        out.unsavedRecord = record.key;
+    }
+    return out;
 }
 
-BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
+BatchCollected BatchSender::close(const std::string& batchId) {
     BatchCollected out;
     const auto it = open_.find(batchId);
     if (it == open_.end()) {
@@ -484,8 +552,11 @@ BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
         out.message = "the batch was sent to " + open.record.destination + ", but the provider address is now " + route_.destination() + "; nothing was contacted";
         return out;
     }
+    (void)saveAgain();  // MG-4948: records of other batches; it holds up nothing here
     const BatchResultsReply reply = route_.results(batchId);
-    if (!cancelled && (!reply.ok || !reply.finished)) {
+    out.notFound = reply.notFound;
+    out.stopAccepted = open.record.stopAccepted;
+    if (!reply.ok || !reply.finished) {
         out.ok = reply.ok;
         out.pending = true;
         out.message = reply.message;
@@ -502,9 +573,9 @@ BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
     if (!matches) {
         out.code = kBatchResultsMismatchCode;
         out.message = "the results name a request that was not sent, or one twice; none of them is used";
-        if (!cancelled) return out;  // still open: its worst case keeps counting
-        for (auto& [name, response] : byName) response = nullptr;
+        return out;  // still open: its worst case keeps counting
     }
+    const bool cancelled = !open.record.stopAccepted.empty() || reply.stopBegun;  // MG-4316: what the provider said, not the button
     for (std::size_t n = 0; n < open.record.requests.size(); ++n) {
         BatchRequestRecord& r = open.record.requests[n];
         BatchItemOutcome o;
@@ -543,9 +614,16 @@ BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
         }
         out.items.push_back(std::move(o));
     }
-    out.ok = matches;
+    out.ok = true;
     open.record.state = cancelled ? BatchState::Cancelled : BatchState::Finished;
-    if (!save_(open.record).ok()) out.message += out.message.empty() ? "the batch record could not be updated" : "; the batch record could not be updated";
+    open.record.stopAccepted.clear();  // before it is kept: only an open batch has the mark
+    out.stopAccepted.clear();
+    out.closed = open.record.state;
+    if (!keep(open.record)) {
+        out.recordUnsaved = true;
+        out.unsavedRecord = open.record.key;
+        out.message += out.message.empty() ? "the batch record could not be updated" : "; the batch record could not be updated";
+    }
     open_.erase(it);
     return out;
 }

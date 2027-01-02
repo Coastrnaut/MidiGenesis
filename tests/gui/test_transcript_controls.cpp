@@ -9,6 +9,7 @@
 // Automated offscreen checks only: not a screen-reader walkthrough and not user research.
 #include "mg_test_main.h"
 #include <QCheckBox>
+#include <QDir>
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
@@ -21,6 +22,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/qt/transcript_cipher.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/service.h"
@@ -115,8 +117,13 @@ private slots:
         QCOMPARE(spin->maximum(), 365);
         // The explanation names every limit.
         const QString info = dlg.findChild<QLabel*>(QStringLiteral("transcriptInfoLabel"))->text();
-        for (const char* needle : {"off unless", "encrypted for your Windows account", "nothing is ever saved unencrypted",
+        for (const char* needle : {"off unless", "encrypted for your Windows account",
                                    "do not move", "exports never include transcripts", "made earlier can remain", "never changes the music"})
+            QVERIFY2(info.contains(QString::fromLatin1(needle)), needle);
+        // MG-4522: some AI text is kept as plain text in other places, and deleting transcripts doesn't reach it.
+        QVERIFY(!info.contains(QStringLiteral("nothing is ever saved unencrypted")));
+        for (const char* needle : {"Claude Code", "AI verbs", "Generate > Compose", "application data folder", "as readable text", "chart", "song plans", "refused",
+                                   "findings", "summaries", "Your own briefs", "do not reach"})
             QVERIFY2(info.contains(QString::fromLatin1(needle)), needle);
         // Accessibility: every interactive control has an object name, accessible name and keyboard focus.
         for (const char* objectName : {"transcriptKeepCheck", "transcriptRetentionSpin", "transcriptApplyButton", "transcriptTable",
@@ -189,6 +196,85 @@ private slots:
         QCOMPARE(cipher.unprotects, 0);  // the controls never decrypt
         QVERIFY(!dlg.findChild<QPushButton*>(QStringLiteral("transcriptDeleteAllButton"))->isEnabled());  // empty list
         QCOMPARE(ProviderAuditLog(store).entries(10)->size(), std::size_t(3));
+    }
+
+    // MG-5040. Planted faults: nothing is named (today's window); the folder goes with the records; an empty folder is named.
+    void recordsOutsideTheSongAreNamed() {
+        for (int c = 0; c < 6; ++c) {  // bit 0: Claude API records, bit 1: Claude Code records; 4: only traces; 5: another song's
+            QTemporaryDir dir;
+            QVERIFY(dir.isValid());
+            const std::filesystem::path base(dir.path().toStdWString()), api = base / "claude-api", cli = base / "claude-cli";
+            const std::string id = "song-1", key = mg::ai::apiroute::projectKey(id);
+            const auto put = [&](const std::filesystem::path& file) {
+                std::filesystem::create_directories(file.parent_path());
+                QFile f(QString::fromStdWString(file.wstring()));
+                if (f.open(QIODevice::WriteOnly)) f.write("SECRET-WORDS\n");
+            };
+            const bool hasApi = c < 4 && (c & 1), hasCli = c < 4 && (c & 2);
+            if (hasApi) put(api / "projects" / key / "calls.jsonl");
+            if (hasCli) put(cli / "projects" / id / "provider" / "claude-cli" / "replies" / "call-1.txt");
+            if (c == 4) {
+                put(api / "projects" / key / "song.json");
+                put(api / "projects" / key / "replies" / "api-call-1.txt");  // the stored answers go with the records (MG-5231)
+                std::filesystem::create_directories(cli / "projects" / id / "provider" / "claude-cli" / "replies");
+            }
+            if (c == 5) {
+                put(api / "projects" / mg::ai::apiroute::projectKey("song-2") / "calls.jsonl");
+                put(cli / "projects" / "song-2" / "provider" / "claude-cli" / "calls.jsonl");
+            }
+            const auto files = [&] {
+                QStringList all;
+                for (QDirIterator it(dir.path(), QDir::Files, QDirIterator::Subdirectories); it.hasNext();) {
+                    QFile f(it.next());
+                    all << f.fileName() + (f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString());
+                }
+                all.sort();
+                return all;
+            };
+            const QStringList before = files();
+
+            MemoryWorkspaceStore store;
+            QVERIFY(WorkspaceService::create(store, "controls").ok());
+            QVERIFY(addAudit(store) > 0);
+            DirectTranscriptPort port(store);
+            TranscriptControlsDialog dlg(port);
+            dlg.setRecordsOutside([&] { return mg::gui::recordsOutsideSong(api, cli, id); });
+            auto* label = dlg.findChild<QLabel*>(QStringLiteral("transcriptOutsideLabel"));
+            QVERIFY(label);
+            const QString text = label->text(), at = QStringLiteral("case %1: ").arg(c);
+            const auto shown = [](const std::filesystem::path& p) { return QDir::toNativeSeparators(QString::fromStdWString(p.wstring())); };
+            const bool any = hasApi || hasCli;
+            QVERIFY2(label->isHidden() == !any && text.isEmpty() == !any, qPrintable(at + text));
+            QVERIFY2(text.contains(QStringLiteral("does not delete them")) == any, qPrintable(at + text));
+            QVERIFY2(text.contains(shown(api / "projects" / key)) == hasApi && text.contains(QStringLiteral("none of the words")) == hasApi, qPrintable(at + text));
+            QVERIFY2(text.contains(shown(cli / "projects" / id)) == hasCli && text.contains(QStringLiteral("plain text")) == hasCli, qPrintable(at + text));
+            QVERIFY(!text.contains(QStringLiteral("SECRET-WORDS")));
+            QVERIFY(label->textFormat() == Qt::PlainText && !label->accessibleName().isEmpty() && (label->textInteractionFlags() & Qt::TextSelectableByKeyboard));
+
+            QString asked;
+            dlg.setConfirmer([&](const QString& q) {
+                asked = q;
+                return true;
+            });
+            dlg.deleteRecords();
+            QCOMPARE(asked, QStringLiteral("Delete all 1 records of AI exchanges and all 0 transcripts? The music, its history, candidates and what was "
+                                           "spent are kept. The song then no longer tells which AI exchange an accepted score came from. The stored answers of the "
+                                           "Claude API for this song are deleted too, also those you didn't use.") +
+                                (any ? QStringLiteral(" The records outside the song stay; this window names their folders.") : QString()));
+            QCOMPARE(dlg.statusText(), QStringLiteral("1 records and 0 transcripts were deleted.") +
+                                           (any ? QStringLiteral(" The records outside the song are still there.") : QString()));
+            QCOMPARE(label->text(), text);  // still named afterwards
+            QCOMPARE(files(), before);
+        }
+        // Without kept answers the sentence about them goes.
+        QTemporaryDir dir;
+        const std::filesystem::path base(dir.path().toStdWString());
+        std::filesystem::create_directories(base / "projects" / "s" / "provider" / "claude-cli");
+        QFile f(dir.filePath(QStringLiteral("projects/s/provider/claude-cli/calls.jsonl")));
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write("{}\n") == 3);
+        f.close();
+        const auto o = mg::gui::recordsOutsideSong(base / "none", base, "s");
+        QVERIFY(o.apiFolder.isEmpty() && !o.cliFolder.isEmpty() && !o.cliAnswers);
     }
 
     void deletionKeepsSongCandidateHistoryAndAudit() {

@@ -8,7 +8,7 @@
 path → `missing` after the source folder is deleted; (b) import skips the second asset → 1 of 2 present; (c) the listing
 check ignores the hash → the edited asset reads `present`; (d) the import writes the source folder into the listing →
 the no-path scan finds it.
-**Split**: none (no GUI part is needed for the acceptance).
+**Split**: none; the person sees the list through MG-2461 AC-3.
 
 ## Phase 1: Setup
 
@@ -18,33 +18,33 @@ the no-path scan finds it.
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add to `include/midigenesis/workspace/archive_import.h`: `enum class ImportedAssetState { Present, Missing,
-  Changed }`, `std::string_view importedAssetStateName(ImportedAssetState)` ("present" | "missing" | "changed"),
+- [x] T002 (log: closeout/logs-group-2/1639-2462-green-30ec261bfa.log, backlog.cap_0229.ac04_moved_archive_opens_offline, 30ec261bfa; read: reads-night-2.md section 28) Add to `include/midigenesis/workspace/archive_import.h`: `enum class ImportedAssetState { Present, Missing,
+  Changed, Unreadable }`, `std::string_view importedAssetStateName(ImportedAssetState)` ("present" | "missing" | "changed" | "unreadable"),
   `struct ImportedAsset`, `struct ImportedAssetList` and `Result<ImportedAssetList> listImportedAssets(const std::string&
   songFolder)` exactly as data-model.md.
 
 ## Phase 3: User Story 1 - moved archive opens with every asset (P1)
 
-- [ ] T003 [US1] Implement `listImportedAssets` in `src/workspace/archive_import.cpp`: read
+- [x] T003 (log: closeout/logs-group-2/1639-2462-green-30ec261bfa.log, backlog.cap_0229.ac04_moved_archive_opens_offline, 30ec261bfa; read: reads-night-2.md section 28) [US1] Implement `listImportedAssets` in `src/workspace/archive_import.cpp`: read
   `songFolder/assets/LICENCES.json` (`kImportedAssetsFolder`, `kImportedLicencesFile`); absent → listing false, note
-  "this song was not imported with assets"; not an array of objects with string name, licence, sha256, or a name failing
+  "no asset listing was found in this song's folder"; not an array of objects with string name, licence, sha256, or a name failing
   `validArchiveAssetName` → unreadable true; for each entry hash `songFolder/assets/<name>` with `sha256File`
-  (`core/project.h:43`): absent → Missing, symlink or hash differs → Changed, else Present. Read nothing else.
-- [ ] T004 [US1] Write `tests/workspace_qt/test_moved_archive_assets.cpp` (QtTest, QTemporaryDir): folder A holds a
+  (`core/project.h:43`): absent → Missing, not readable → Unreadable, symlink or hash differs → Changed, else Present. Read nothing else.
+- [x] T004 (log: closeout/logs-group-2/1639-2462-green-30ec261bfa.log, backlog.cap_0229.ac04_moved_archive_opens_offline, 30ec261bfa; read: reads-night-2.md section 28) [US1] Write `tests/workspace_qt/test_moved_archive_assets.cpp` (QtTest, QTemporaryDir): folder A holds a
   real SQLite song (`SqliteWorkspaceStore::open`, `WorkspaceService::create`, 3 commits) and two asset files
   `render.wav` and `notes.txt`; `exportArchive` with both assets to `A/song.mgarchive`; move the archive to
   `B/Moved song.mgarchive` (B with a space and a non-ASCII letter); delete folder A entirely;
   `importArchiveAsNewWorkspace` into `C/received`; `listImportedAssets(C/received)` gives 2 entries, both Present, with
-  the licences given at export; every file under `C/received` (database and listing) contains neither A's path (both
-  slash spellings) nor the two asset source paths; the imported song opens (`WorkspaceService::open`) and its head equals
+  the licences given at export; every file under `C/received` (database and listing) contains neither A's path (forward slashes,
+  backslashes, backslashes doubled as in JSON) nor the two asset source paths; the imported song opens (`WorkspaceService::open`) and its head equals
   the source head's score hash recorded before deletion.
 
 ## Phase 4: User Story 2 - missing or changed asset is named (P2)
 
-- [ ] T005 [US2] Extend the test: delete `C/received/assets/render.wav` and append a byte to `notes.txt` →
-  `render.wav` Missing, `notes.txt` Changed; a folder without `assets/LICENCES.json` → listing false and empty; a
+- [x] T005 (log: closeout/logs-group-2/1639-2462-green-30ec261bfa.log, backlog.cap_0229.ac04_moved_archive_opens_offline, 30ec261bfa; read: reads-night-2.md section 28) [US2] Extend the test: delete `C/received/assets/render.wav` and change a byte of `notes.txt` (same length), open a third asset so that nobody else can read it →
+  `render.wav` Missing, `notes.txt` Changed, the third Unreadable; a folder without `assets/LICENCES.json` → listing false and empty; a
   listing holding `{"x":1}` → unreadable true and empty.
-- [ ] T006 [US2] Register in `tests/workspace_saving.cmake` inside the existing `if(COMMAND mg_add_qtest AND TARGET
+- [x] T006 (log: closeout/logs-group-2/1639-2462-green-30ec261bfa.log, backlog.cap_0229.ac04_moved_archive_opens_offline, 30ec261bfa; read: reads-night-2.md section 28) [US2] Register in `tests/workspace_saving.cmake` inside the existing `if(COMMAND mg_add_qtest AND TARGET
   mg_workspace_qt)` block after `test_workspace_archive_import`: `mg_add_qtest(mg_qt_tests test_moved_archive_assets
   workspace_qt/test_moved_archive_assets.cpp)`, `target_link_libraries(test_moved_archive_assets PRIVATE
   mg_workspace_qt)`, `add_test(NAME backlog.cap_0229.ac04_moved_archive_opens_offline COMMAND mg_qt_tests
@@ -55,8 +55,8 @@ the no-path scan finds it.
 
 ## Phase 5: Polish
 
-- [ ] T007 Re-configure, build `mg_qt_tests`, run `^backlog\.cap_0229\.ac04_` and the reruns; apply planted faults
-  (a)-(d) one at a time and confirm each fails; run `^governance\.(interface_index|r6_test_honesty)$` (a QtTest driver
+- [ ] T007 Re-configure, build `mg_qt_tests`, run `^backlog\.cap_0229\.ac04_` and the reruns; the planted faults (a)-(d) are patches of the product and run only on the
+  owner's approval; run `^governance\.(interface_index|r6_test_honesty)$` (a QtTest driver
   needs no honesty-reasons entry unless the gate check asks for one).
 
 ## Dependencies

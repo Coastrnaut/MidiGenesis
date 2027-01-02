@@ -39,7 +39,7 @@
 
 ## Phase 6: Polish and proof (after gate 6)
 
-- [ ] T012 Add plants to C:/GIT/MidiGenesis-tmp/spec-handover/mg-4721/make_plants.py: p24 lock off (ALB-077 red), p25 put-back off (ALB-074 red), p26 leftovers removed (ALB-075/076 red), p27 leftover notice off (ALB-075/076 red), and one for the unchanged-export check of the put-back off (ALB-085 red; p33-changed-copy-put-back.patch, a patch file beside make_plants.py); each red with its own failure, then green
+- [x] T012 Add plants to C:/GIT/MidiGenesis-tmp/spec-handover/mg-4721/make_plants.py: p24 lock off (ALB-077 red), p25 put-back off (ALB-074 red), p26 leftovers removed (ALB-075/076 red), p27 leftover notice off (ALB-075/076 red), and one for the unchanged-export check of the put-back off (ALB-085 red; p33-changed-copy-put-back.patch, a patch file beside make_plants.py); each red with its own failure, then green
 - [x] T013 Build midigenesis_ws through the build token and run `workspace.album_cli` plus the MG-4721 targeted set (cycle-time rule 2) through the test token; log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4721/
 - [x] T014 Mac run of ALB-074..077 with ALB-057/071 (lead posts the sha)
 - [x] T015 (`closeout/converge-small-g14.md` at df291d4928) Converge through the Skill tool; owner wording marked in converge.md

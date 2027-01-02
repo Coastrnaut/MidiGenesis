@@ -98,3 +98,11 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
 endif()
+
+# MG-4378: a proposal of the person's AI step has a place in a song whose notes an AI wrote; everything else is refused.
+mg_test_program(mg_core_tests mg4378_proposal_in_ai_song_check core_standalone/mg4378_proposal_in_ai_song_check.cpp)
+target_link_libraries(mg4378_proposal_in_ai_song_check PRIVATE mg_core)
+mg_apply_flags(mg4378_proposal_in_ai_song_check)
+add_test(NAME ws.mg4378_proposal_in_ai_song COMMAND mg_core_tests mg4378_proposal_in_ai_song_check)
+add_test(NAME backlog.mg_4378.ac02 COMMAND mg_core_tests mg4378_proposal_in_ai_song_check)
+set_tests_properties(ws.mg4378_proposal_in_ai_song backlog.mg_4378.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg4378_proposal_in_ai_song_check: OK" TIMEOUT 300)

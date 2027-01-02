@@ -118,9 +118,9 @@ std::string fittedWordsText(const Composition& c) {
     return out;
 }
 
-std::string droppedWordsText(const std::string& words) {
+std::string droppedWordsText(const std::string& words, const std::string& keeper) {
     if (words.empty()) return {};
-    return "The words fitted to the melody were dropped (" + words + "); the version before this one keeps them.";
+    return "The words fitted to the melody were dropped (" + words + ")" + (keeper.empty() ? "." : "; " + keeper + " keeps them.");
 }
 
 }  // namespace mg::midi

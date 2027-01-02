@@ -10,13 +10,13 @@
 ## Requirement Completeness
 
 - [x] CHK001 - Are all decline inputs listed for both recovery screens? [Completeness, Spec §FR-001, §FR-002]
-- [x] CHK002 - Is the only path that may remove the journal named? [Completeness, Spec §FR-004]
+- [x] CHK002 - Is the only path that may remove the journal named? [Completeness, Spec §FR-004] (the classic journal; the song workspace question has no Discard)
 - [x] CHK003 - Is "offered again" defined for both screens? [Clarity, Spec §FR-003]
 
 ## Requirement Clarity
 
 - [x] CHK004 - Is "unchanged" defined by bytes for the journal and for the workspace? [Clarity, Spec §Clarifications]
-- [x] CHK005 - Is the planted case defined so that a reverted product fails the test? [Clarity, Spec §FR-005]
+- [x] CHK005 - Is the planted case defined so that a reverted product fails the test? [Clarity, Spec §Independent Test]
 
 ## Requirement Consistency
 

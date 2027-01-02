@@ -26,7 +26,8 @@ const std::vector<std::pair<const char*, const char*>> kCommands = {
     {"actionCompose", "Generate > Compose..."}, {"actionRegenerate", "Generate > Regenerate selection"},
     {"actionMakeVariations", "Generate > Make variations"}, {"actionExtensions", "Tools > Extensions..."},
     {"actionGenerateExtension", "Tools > Generate into selected track (extension)"},
-    {"actionTranscriptControls", "Tools > Transcripts..."}, {"actionKeyboardShortcuts", "Tools > Keyboard shortcuts..."},
+    {"actionTranscriptControls", "Tools > Transcripts..."}, {"actionCliKeptReplies", "Tools > Claude Code replies..."},  // MG-4903
+    {"actionKeyboardShortcuts", "Tools > Keyboard shortcuts..."},
     {"actionPlay", "Transport > Play/Pause"}, {"actionStop", "Transport > Stop"},
     {"actionReturnToStart", "Transport > Return to start"}, {"actionPreviousBar", "Transport > Previous bar"},
     {"actionNextBar", "Transport > Next bar"}, {"actionAnnouncePosition", "Transport > Announce position"},

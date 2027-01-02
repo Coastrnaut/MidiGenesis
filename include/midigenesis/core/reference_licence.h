@@ -32,6 +32,11 @@ Result<std::vector<LicenceDeclaration>> licenceDeclarationsOf(const Composition&
 // The song with `d` appended (validated). ws.licence.field, ws.licence.full (64 kept), ws.licence.unreadable.
 Result<Composition> withLicenceDeclaration(Composition c, const LicenceDeclaration& d);
 
+// MG-4351: what a song says about rights: the declarations above, `licence` (the copyright line of an imported file) and
+// `ai_provenance` (its AI mark). `to` was made from a plan for the song `from`: each entry of `from` replaces the one of `to`, as text
+// and unread; an entry that `from` does not have changes nothing. Every step that makes a version from a plan calls this.
+void keepSongRights(Composition& to, const Composition& from);
+
 Json licenceDeclarationJson(const LicenceDeclaration& d);  // {reference, licence, declared_by, url, date}
 Json licenceDeclarationsJson(const std::vector<LicenceDeclaration>& list);
 

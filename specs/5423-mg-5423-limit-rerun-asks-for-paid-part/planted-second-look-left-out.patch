@@ -1,0 +1,16 @@
+Planted fault of MG-5423 (FR-004): the look under the lock doesn't know a paid part. Kept as a patch; not applied, not built, not run (needs the owner's yes).
+It must turn core.factory_run red: "MG-5423: the second look, under the lock, refuses it".
+
+diff --git a/src/ai/factory/factory_run.cpp b/src/ai/factory/factory_run.cpp
+index 093f8c577c..277777b678 100644
+--- a/src/ai/factory/factory_run.cpp
++++ b/src/ai/factory/factory_run.cpp
+@@ -1751,7 +1751,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
+         }
+     // MG-4409: once more under the lock: another runner may have died after the first look and left this song without an end.
+     const SecondPayment second = opt.rerunCell ? secondPayment(run, *opt.rerunCell, false) : SecondPayment{};
+-    if (second.attempt > 0 && !opt.acceptUncertain) {
++    if (second.attempt > 0 && second.event != "paid_part_accepted" && !opt.acceptUncertain) {
+         (void)writeStatusTsv(run);
+         return R(second.refusal.error());
+     }

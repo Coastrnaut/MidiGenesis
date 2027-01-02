@@ -725,7 +725,7 @@ int modeLinks(const fs::path& songsDir, const fs::path& work) {
         auto core = mg::album::albumLinks(head.album, scores);
         EXPECT(core.ok() && mg::album::albumLinksToJson(core.value()).dump() == links.dump(), "links equal the core measurement");
         auto readings = albums.readings(head.album).value();
-        const bool orderPass = mg::album::checkArc(head.album, readings).pass;
+        const bool orderPass = mg::album::checkArcForPerson(head.album, readings).pass;  // as album check judges it (MG-4798)
         EXPECT((check.env["result"]["outcome"].asString() == "pass") == orderPass, "the links never change the outcome");
     }
     if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;

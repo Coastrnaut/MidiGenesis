@@ -35,7 +35,12 @@ public:
         auto it = items.find(t);
         return locked || it == items.end() ? std::nullopt : std::optional<QString>(it->second);
     }
-    Result<bool> write(const QString& t, const QString& s) override { items[t] = s; return true; }
+    Result<bool> write(const QString& t, const QString& s) override {
+        const auto v = validateStoredSecret(t, s);  // MG-4613: the check of the real stores
+        if (!v.ok()) return Result<bool>::fail(v.error().code, v.error().message);
+        items[t] = v.value();
+        return true;
+    }
     Result<bool> remove(const QString& t) override {
         if (refuseRemove || locked) return Result<bool>::fail("cred.delete_failed", "the store refused the delete (test)");
         return items.erase(t) > 0;
@@ -225,7 +230,9 @@ void TestAiSettingsPage::localSaveAndRemove() {
     QVERIFY(page.saveLocalConnection().startsWith("Not saved"));
     page.findChild<QLineEdit*>("aiLocalEndpoint")->setText("http://127.0.0.1:5678/v1");
     QVERIFY(page.saveLocalConnection().startsWith("Local connection saved"));
-    store_->items[compatibleTokenTarget("http://127.0.0.1:5678/v1")] = "lmstudio-token-fake-000000";
+    // MG-4613: the token goes under each name of this server. Planted fault: 4613-typed-name-only.
+    for (const char* name : {"http://127.0.0.1:5678/v1", "http://localhost:5678/v1", "http://[::1]:5678/v1"})
+        store_->items[compatibleTokenTarget(name)] = "lmstudio-token-fake-000000";
     QVERIFY(page.removeLocalConnection().contains("token was deleted"));
     QVERIFY(store_->items.empty());
     QVERIFY(page.settings().localEndpoint.isEmpty());

@@ -568,6 +568,15 @@
       "unreachable": "mgl.tuning_table.refused covers it (MG-1424); the recorded quality census keeps its sample"
     },
     {
+      "code": "mgl.compile.tuning_kept",
+      "hint": "sometimes",
+      "rule": "tuning",
+      "severity": "note",
+      "stage": "compile",
+      "template": "the plan has no TUNING, so the song keeps its tuning {x}",
+      "unreachable": "needs a base composition (locks or another time map); the census compiles without a base"
+    },
+    {
       "code": "mgl.compile.unrealized",
       "example": "MGL 1\\x0aGENRE FUNK\\x0aKEY C_MAJOR\\x0aTEMPO 100\\x0aMETER 4/4\\x0aSECTION A 4 BARS { HARMONY h }\\x0aHARMONY h { C | Am | F | G }\\x0aTHEME T { MOTIF C5 E5 G5 E5; RHYTHM 1/4 1/4 1/4 1/4 }\\x0aTRACK BASS { ENGINE bass_octave }",
       "example_kind": "plan",
@@ -1884,11 +1893,11 @@
       "code": "mgl.schema.json_parse",
       "example": "{\"mgl_version\":1,",
       "example_kind": "plan",
-      "hint": "never",
+      "hint": "always",
       "rule": "schema checks",
       "severity": "error",
       "stage": "schema",
-      "template": "unterminated object at offset 17"
+      "template": "unterminated object at offset 17 (json.truncated)"
     },
     {
       "code": "mgl.schema.missing_field",
@@ -2735,6 +2744,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 286,
+  "count": 287,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }

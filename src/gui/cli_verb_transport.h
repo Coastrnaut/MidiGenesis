@@ -39,6 +39,7 @@ public:
     void setProject(const std::string& projectId, const QString& projectDir = {}) override;
     void setSongStored(bool stored) override;  // ruling 488
     void setAskingWindow(QWidget* window) override { asking_ = window; }
+    ConsentMover consentMover() const override;
 
     QString projectDir() const;
     std::string projectId() const;

@@ -21,7 +21,8 @@ inline constexpr const char* kKeyFileDefaultName = "claude-api.txt";  // git-ign
 Result<mg::ai::KeyFileParse> loadKeyFile(const QString& path);
 
 // Adds or replaces one account (mg::ai::upsertKeyFileAccount) and writes the file atomically (QSaveFile), creating
-// it when missing. Error messages never contain the key.
+// it when missing. Error messages never contain the key. MG-4916: windows take turns for the whole read and write; code
+// keyfile.busy when another program holds the file for 2 seconds, and then the file is unchanged.
 Result<bool> saveKeyFileAccount(const QString& path, const QString& email, const QString& key);
 
 // Credential source for the Claude adapter: the active key-file account of `pool` when there is one, otherwise the

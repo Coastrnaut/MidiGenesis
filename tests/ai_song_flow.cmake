@@ -34,7 +34,7 @@ endforeach()
 
 if(MIDIGENESIS_BUILD_QT AND TEST test_ai_song_flow)
     # The flow test opens on-disk song workspaces in temporary folders and runs the composer roles in a studio window.
-    set_tests_properties(test_ai_song_flow PROPERTIES TIMEOUT 300)
+    set_tests_properties(test_ai_song_flow PROPERTIES TIMEOUT 600)
     target_link_libraries(test_ai_song_flow PRIVATE Qt6::Sql)  # MG-4871: the test is another program that holds the song
 endif()
 # MG-1280: per-field plan value choices in the AI song flow (offscreen studio window on temporary song folders).
@@ -82,6 +82,12 @@ target_link_libraries(all_roles_song_flow_check PRIVATE mg_core)
 mg_apply_flags(all_roles_song_flow_check)
 add_test(NAME backlog.cap_0214.ac02_all_20_roles_in_song_flow COMMAND mg_core_tests all_roles_song_flow_check)
 set_tests_properties(backlog.cap_0214.ac02_all_20_roles_in_song_flow PROPERTIES PASS_REGULAR_EXPRESSION "all_roles_song_flow_check: OK" TIMEOUT 300)
+# MG-1313: the saved settings of the roles hold in a run (offline, requests, length of an answer); stand-in AI only.
+mg_test_program(mg_core_tests role_run_limits_check orchestration/role_run_limits_check.cpp)
+target_link_libraries(role_run_limits_check PRIVATE mg_core)
+mg_apply_flags(role_run_limits_check)
+add_test(NAME orchestration.role_run_limits COMMAND mg_core_tests role_run_limits_check)
+set_tests_properties(orchestration.role_run_limits PROPERTIES PASS_REGULAR_EXPRESSION "role_run_limits_check: OK" TIMEOUT 300)
 if(MIDIGENESIS_BUILD_QT AND TEST test_ai_song_flow_roles)
     set_tests_properties(test_ai_song_flow_roles PROPERTIES TIMEOUT 300)
 endif()

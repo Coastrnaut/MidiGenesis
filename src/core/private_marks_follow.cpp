@@ -63,15 +63,38 @@ const Track* sameTrack(const Track& old, const Composition& after, bool rebuilt)
     return byName;
 }
 
-// Where the marked range [start, end) lies now. Empty: the marked bars were deleted.
+// Where the marked range [start, end) lies now.
 struct NewPlace {
-    std::optional<std::pair<Tick, Tick>> range;
+    std::pair<Tick, Tick> range;
+    bool deleted = false;  // the marked bars were deleted; the range is one tick where they were
     std::map<StableId, std::pair<Tick, Tick>> strays;  // track -> place of single notes that were moved far away
 };
 
 NewPlace followRange(const PrivateMark& m, const Composition& before, const Composition& after, const NotesById& now) {
     NewPlace out;
     out.range = std::make_pair(m.start, m.end);
+    if (m.end - m.start == 1) {  // where marked bars were deleted: what appears between the neighbours is that music again
+        std::optional<std::pair<Tick, Tick>> left, right;  // place before, place now
+        for (const auto& t : before.tracks)
+            for (const auto& n : t.notes) {
+                const auto it = now.find(n.id);
+                if (it == now.end()) continue;
+                const auto place = std::make_pair(n.start, it->second.note->start);
+                if (n.start < m.start && (!left || place.first > left->first)) left = place;
+                if (n.start >= m.start && (!right || place.first < right->first)) right = place;
+            }
+        const Tick start = std::max<Tick>(0, m.start + (left ? left->second - left->first : 0));
+        Tick end = start + 1;
+        if (right) {
+            end = std::max(end, m.start + right->second - right->first);
+        } else {
+            for (const auto& t : after.tracks)
+                if (privateMarkCovers(m, t.id))
+                    for (const auto& n : t.notes) end = std::max(end, soundEnd(n));
+        }
+        out.range = std::make_pair(start, end);
+        return out;
+    }
     struct Moved { Tick start; Tick delta; const Note* note; StableId track; };
     std::vector<Moved> inside, outside;
     for (const auto& t : before.tracks)
@@ -100,7 +123,11 @@ NewPlace followRange(const PrivateMark& m, const Composition& before, const Comp
         bool hadNotes = false;
         for (const auto& t : before.tracks)
             for (const auto& n : t.notes) hadNotes = hadNotes || (privateMarkCovers(m, t.id) && inRange(n, m.start, m.end));
-        if (hadNotes && r <= -(m.end - m.start)) out.range.reset();  // the marked bars themselves were deleted
+        if (hadNotes && r <= -(m.end - m.start)) {  // the marked bars themselves were deleted
+            const Tick seam = std::max<Tick>(0, m.start + l);
+            out.range = std::make_pair(seam, seam + 1);
+            out.deleted = true;
+        }
         else if (l == r) out.range = std::make_pair(std::max<Tick>(0, m.start + l), std::max<Tick>(1, m.end + r));
         else out.range = std::make_pair(std::max<Tick>(0, m.start + std::min<Tick>(0, r)), m.end + std::max<Tick>(0, r));
         return out;
@@ -284,21 +311,25 @@ void keepPrivateMarks(const Composition& before, Composition& after, const KeepP
             PrivateMark next = m;
             if (!m.tracks.empty()) {
                 next.tracks.clear();
-                bool missing = false;
+                std::vector<StableId> missing, deletedBefore;
                 for (auto id : m.tracks) {
                     const Track* t = trackById(before, id);
-                    if (!t) continue;
-                    if (const Track* found = sameTrack(*t, after, rebuilt)) next.tracks.push_back(found->id);
-                    else missing = true;
+                    if (!t) deletedBefore.push_back(id);
+                    else if (const Track* found = sameTrack(*t, after, rebuilt)) next.tracks.push_back(found->id);
+                    else missing.push_back(id);
+                }
+                // Deleted by the person, or lost in a rebuilt song? Only the first leaves the other tracks as they were; the mark then stays.
+                const bool newTracks = std::any_of(after.tracks.begin(), after.tracks.end(), [&](const Track& t) { return !t.notes.empty() && !trackById(before, t.id); });
+                if (!options.missingIsGone) {
+                    if (!missing.empty() && (rebuilt || (newTracks && !options.otherVersion))) lost.push_back(m.id);
+                    else next.tracks.insert(next.tracks.end(), missing.begin(), missing.end());
+                    next.tracks.insert(next.tracks.end(), deletedBefore.begin(), deletedBefore.end());
                 }
                 std::sort(next.tracks.begin(), next.tracks.end());
                 next.tracks.erase(std::unique(next.tracks.begin(), next.tracks.end()), next.tracks.end());
-                // Deleted by the person, or lost in a rebuilt song? Only the first leaves the other tracks as they were.
-                const bool newTracks = std::any_of(after.tracks.begin(), after.tracks.end(), [&](const Track& t) { return !t.notes.empty() && !trackById(before, t.id); });
-                if (missing && !options.missingIsGone && (rebuilt || newTracks)) lost.push_back(m.id);
             }
             if (same != marks.end()) marks.erase(same);
-            if (!m.tracks.empty() && next.tracks.empty()) continue;  // gone with its last track, or lost (below)
+            if (!m.tracks.empty() && next.tracks.empty()) continue;  // not on this branch, or lost (below)
             if (m.end > m.start) {
                 if (rebuilt) {
                     if (!rangeFoundAgain(m, before, after)) {
@@ -308,9 +339,9 @@ void keepPrivateMarks(const Composition& before, Composition& after, const KeepP
                 } else {
                     const NewPlace place = followRange(m, before, after, now);
                     strays.insert(strays.end(), place.strays.begin(), place.strays.end());
-                    if (!place.range) continue;
-                    next.start = place.range->first;
-                    next.end = place.range->second;
+                    if (place.deleted && options.missingIsGone) continue;
+                    next.start = place.range.first;
+                    next.end = place.range.second;
                 }
             }
             add(std::move(next));

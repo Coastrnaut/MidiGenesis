@@ -8,6 +8,8 @@
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/footprint.h"
 #include "midigenesis/orchestration/state.h"
+#include "midigenesis/workspace/moved_section.h"
+#include "midigenesis/workspace/stale_edit.h"
 
 namespace mg::orch {
 
@@ -143,6 +145,13 @@ std::vector<ConflictReason> conflictsBetween(const ws::RevisionEnvelope& base, c
     ReadSet r = reads;
     r.noteCells.insert(proposal.cells.begin(), proposal.cells.end());
     addReadReasons(out, staleReasons(r, upstreamChange(base, head)));
+    // MG-4967: the candidate was made for the section that stood in its bars.
+    if (const auto range = ws::changedRange(base.score, candidate.score)) {
+        std::set<int> bars;
+        const int last = base.score.timeMap.tickToBar(std::max(range->first, range->second - 1)).bar;
+        for (int bar = base.score.timeMap.tickToBar(range->first).bar; bar <= last; ++bar) bars.insert(bar);
+        for (const auto& m : ws::movedSections(base.score, head.score, bars)) addUnique(out, {"section", ws::describeMovedSection(m)});
+    }
     // Additions by track name must still find exactly one track.
     for (const auto& add : patch.add) {
         const auto n = std::count_if(head.score.tracks.begin(), head.score.tracks.end(), [&](const Track& t) { return t.name == add.track; });

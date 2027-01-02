@@ -636,12 +636,47 @@ int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path
     return 1;
 }
 
+// MG-4859: asks with every sharing right, so that a song that another window of this program has open is not in the way.
+FileState fileStateNow(const std::filesystem::path& path, bool forWriting) {
+    const HANDLE h = CreateFileW(path.c_str(), forWriting ? GENERIC_READ | GENERIC_WRITE : GENERIC_READ,
+                                 FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    DWORD error = h == INVALID_HANDLE_VALUE ? GetLastError() : 0;
+    if (h != INVALID_HANDLE_VALUE) {
+        char byte = 0;
+        DWORD got = 0;
+        if (!ReadFile(h, &byte, 1, &got, nullptr)) error = GetLastError();
+        CloseHandle(h);
+    }
+    switch (error) {
+        case ERROR_SHARING_VIOLATION:
+        case ERROR_LOCK_VIOLATION:
+        case 391:  // ERROR_CLOUD_FILE_IN_USE
+            return FileState::Held;
+        // ERROR_CLOUD_FILE_...: PROVIDER_NOT_RUNNING, NETWORK_UNAVAILABLE, UNSUCCESSFUL, REQUEST_ABORTED, REQUEST_CANCELED,
+        // PROVIDER_TERMINATED, REQUEST_TIMEOUT, HYDRATION_NOT_AVAILABLE.
+        case 362: case 388: case 389: case 393: case 398: case 404: case 426: case 523:
+            return FileState::OnlineOnly;
+        default:
+            return FileState::Unknown;
+    }
+}
+
 int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
     if (MoveFileExW(tmp.c_str(), target.c_str(), MOVEFILE_WRITE_THROUGH)) return 0;  // without REPLACE_EXISTING
     const DWORD e = GetLastError();
     if (e == ERROR_ALREADY_EXISTS || e == ERROR_FILE_EXISTS) return 1;
     sys = std::system_category().message(static_cast<int>(e));
     return e == ERROR_NOT_SUPPORTED || e == ERROR_INVALID_FUNCTION ? 2 : 3;
+}
+
+std::shared_ptr<void> holdWithoutWriters(const std::filesystem::path& path, std::string& sys) {
+    // MG-4880: read access, read sharing only: no program can open it for writing (or remove it) while this lives
+    HANDLE h = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) {
+        sys = std::system_category().message(static_cast<int>(GetLastError()));
+        return nullptr;
+    }
+    return std::shared_ptr<void>(h, [](void* x) { CloseHandle(static_cast<HANDLE>(x)); });
 }
 
 }  // namespace detail

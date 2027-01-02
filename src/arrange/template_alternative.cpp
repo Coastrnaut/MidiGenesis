@@ -8,6 +8,7 @@
 #include <system_error>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/lock_check.h"
@@ -56,9 +57,11 @@ Result<StoredAlternative> saveTemplateAlternative(ws::WorkspaceService& service,
     const auto person = ws::Actor::user();
     auto branch = service.createBranch(name.value(), ws::BranchKind::Alternative, head.revision.id.str(), person);
     if (!branch.ok()) return branch.error();
+    auto start = service.snapshot(branch->name);  // `head`, or a version of its own that adds private marks (MG-4303)
+    if (!start.ok()) return start.error();
     ws::ChangeRequest req;
     req.branch = branch->name;
-    req.baseToken = head.token.str();  // the new branch's head is `head`
+    req.baseToken = start->token.str();
     req.proposed = std::move(env).take();
     req.kind = ws::ChangeKind::ManualEdit;
     req.reason = reason;
@@ -73,8 +76,9 @@ Status writeTemplateAlternativeFile(const std::string& path, const std::string& 
     if (path.empty()) return Status::fail("template.no_path", "choose a file name for the alternative");
     std::error_code ec;
     const auto target = pathFromUtf8(path);
-    if (std::filesystem::exists(target, ec) || (!openSongPath.empty() && isSameFile(target, pathFromUtf8(openSongPath))))
-        return Status::fail("template.file_exists", "'" + path + "' already exists; the alternative is never written over a file");
+    const std::string there = "'" + path + "' already exists; the alternative is never written over a file";
+    if (std::filesystem::exists(target, ec)) return Status::fail("template.file_exists", there);
+    if (const auto why = fileClash(path, {openSongPath}, there); !why.empty()) return Status::fail("template.file_exists", why);  // MG-4870
     if (auto s = checkAdaptationStorable(song, a); !s.ok()) return s;
     if (!hasPrivateMarks(song)) return saveProject(path, a.result);
     Composition other = withoutPrivateMarks(a.result);  // MG-4340: another song, made from one with private parts

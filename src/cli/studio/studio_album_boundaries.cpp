@@ -12,6 +12,7 @@
 
 #include "midigenesis/analysis/boundary_report.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
@@ -76,9 +77,10 @@ Result<Json> cmdAlbumBoundaries(Invocation& inv) {
             const fs::path dir = pathFromUtf8(out);
             std::error_code ec;
             if (!fs::is_directory(dir, ec)) return Result<Json>::fail("studio.io.output", "the output folder does not exist; create it first");
-            if (!inv.projectDir.empty() && mg::isInsideDir(dir, pathFromUtf8(inv.projectDir), mg::CaseRule::Exact))
-                return Result<Json>::fail("studio.output.inside_project",
-                                          "outputs are copies and are never written inside the project directory; choose a folder outside it");
+            if (!inv.projectDir.empty())
+                if (const auto place = mg::compareInside(dir, pathFromUtf8(inv.projectDir), mg::CaseRule::Exact); place != mg::SameFile::No)
+                    return Result<Json>::fail("studio.output.inside_project",
+                                              mg::placeText(place, dir, "outputs are copies and are never written inside the project directory; choose a folder outside it"));
             const std::string name = "boundary-" + std::to_string(range->index) + "-bar-" + std::to_string(range->bar) + ".mid";
             const fs::path file = dir / pathFromUtf8(name);
             const bool overwrite = inv.params["overwrite"].isBool() && inv.params["overwrite"].asBool();

@@ -159,10 +159,11 @@ Json lintOutputSchema() {
 
 ToolOutcome runLint(const Json& args, ToolContext&) {
     const std::string source = args["source"].asString();
-    auto parsed = mgl::parseAny(source);
+    if (auto refused = planSizeRefused(source)) return *refused;
+    auto parsed = mgl::loadPlanSource(source);  // MG-4674: as mgl.validate; a plan of the first round is upgraded
     ToolOutcome o;
     o.structured = Json::object();
-    if (!parsed.ok()) {  // nothing to lint: report the parse diagnostics as findings
+    if (!parsed.document) {  // nothing to lint: report the parse diagnostics as findings
         std::vector<mgl::Diagnostic> ds = parsed.diagnostics;
         mgl::boundDiagnostics(ds, kMaxDiagnostics);
         mgl::PlanPlaces(nullptr, source).apply(ds);  // MG-4024: the bar is not known, the plan has errors
@@ -208,18 +209,28 @@ ToolOutcome runLint(const Json& args, ToolContext&) {
     // the lint's lint.engine.precondition findings add every refusing cell with its track, section and the engine's limits.
     const auto added = mgl::checkErrorsNotInLint(report, check.diagnostics);
     mgl::addCheckErrors(j, added);  // shared with `midigenesis mgl validate --lint --json` (MG-5331)
+    // MG-4674: what the upgrade of an old plan changed or left out. A plan of today's version has none of these.
+    std::int64_t upgradeWarnings = 0;
+    std::vector<const mgl::Diagnostic*> shown = added, upgrade;
+    for (const auto& d : parsed.diagnostics) {
+        if (d.severity == mgl::Severity::Error || d.code.rfind("mgl.migrate.", 0) != 0) continue;
+        shown.push_back(&d);
+        upgrade.push_back(&d);
+        upgradeWarnings += d.severity == mgl::Severity::Warning;
+    }
+    mgl::addDiagnosticFindings(j, upgrade);
     o.structured["ok"] = j["ok"];
     o.structured["parseOk"] = Json(true);
     o.structured["errors"] = j["errors"];
-    o.structured["warnings"] = j["warnings"];
+    o.structured["warnings"] = Json(j["warnings"].asInt() + upgradeWarnings);
     o.structured["findings"] = j["findings"];
     o.structured["rulesSkipped"] = j["rulesSkipped"];
     if (!flags.empty()) o.structured["flags"] = mgl::songFlagsJson(flags);
     std::string text;
     for (const auto& f : report.findings) text += mgl::formatLintFinding(f) + "\n";
-    for (const auto* d : added) text += "error " + d->code + ": " + d->message + "\n";
+    for (const auto* d : shown) text += std::string(mgl::severityName(d->severity)) + " " + d->code + ": " + d->message + "\n";
     for (const auto& f : flags) text += "flag " + f.code + ": " + f.message + "\n";
-    text += "lint errors=" + std::to_string(report.errors() + added.size()) + " warnings=" + std::to_string(report.warnings());
+    text += "lint errors=" + std::to_string(report.errors() + added.size()) + " warnings=" + std::to_string(static_cast<std::int64_t>(report.warnings()) + upgradeWarnings);
     o.text = text;
     return o;
 }

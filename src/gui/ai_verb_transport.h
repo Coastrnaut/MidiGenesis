@@ -50,6 +50,13 @@ struct VerbSendResult {
     bool stopReasonInferred = false;  // MG-4619: an ok reply that came with no stop reason
 };
 
+// MG-4440: how the consent for the song `from` (of the New song window) becomes that of the song `to`, which was stored from it. `place`:
+// where the consents are; one move for each place is enough.
+struct ConsentMover {
+    std::string place;
+    std::function<Status(const std::string& from, const std::string& to)> move;
+};
+
 class VerbTransport {
 public:
     virtual ~VerbTransport() = default;
@@ -95,6 +102,8 @@ public:
     virtual std::vector<ai::apiroute::UnusedAnswer> newSongAnswers() const { return {}; }
     virtual ai::apiroute::UnreadAnswers newSongAnswersUnread() const { return {}; }
     virtual std::filesystem::path answersFolder() const { return {}; }
+    // MG-4440: usable also after this transport is gone. Without `move`: this transport keeps no consent per song.
+    virtual ConsentMover consentMover() const { return {}; }
 };
 
 // Any ai::ModelProvider as a transport: the request text is the one user turn; the response's request id is the call

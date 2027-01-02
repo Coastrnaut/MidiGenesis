@@ -14,6 +14,7 @@
 #include "midigenesis/orchestration/session_controls.h"
 #include "midigenesis/orchestration/session_gate.h"
 #include "session_mode_fixture.h"
+#include "raw_checkpoint.h"
 
 using namespace mg;
 using namespace mg::orch;
@@ -155,13 +156,13 @@ std::string closeAndReopen() {
     const TaskId form = mgtest::taskId(*w.sessions, w.sid, "form@song");
     SC_CHECK(w.sessions->markDispatchIntent(form, w.sessions->load(w.sid).value().task(form)->transitionCount()).ok());
     const auto census = requestCensus(w.store).value();
-    SC_CHECK(w.song->checkpoint("main", CheckpointReason::Timer, std::string("typed text"), Actor::user()).ok());
+    SC_CHECK(mgtest::storeRawDraft(*w.song, "main", "typed text sk-ant-fake0123456789").ok());  // MG-5023: of an earlier version
     auto closed = w.controls->saveAndClose(w.sid, TaskActor::user());
     SC_CHECK(closed.ok() && closed->checkpoint.has_value());
     SC_CHECK(closed->running.size() == 1 && closed->running[0] == "form@song");
     // MG-4405: the program still runs, so this is no normal close, and the typed text stays in the newest checkpoint.
     const auto last = w.song->latestCheckpoint("main").value();
-    SC_CHECK(last && last->record.reason == CheckpointReason::Stage && last->draft == std::string("typed text"));
+    SC_CHECK(last && last->record.reason == CheckpointReason::Stage && last->draft == std::string("typed text [secret]"));
 
     // Reopen in new service objects: restart rule only; nothing dispatched; resume required.
     auto song2 = WorkspaceService::open(w.store, w.ids).take();

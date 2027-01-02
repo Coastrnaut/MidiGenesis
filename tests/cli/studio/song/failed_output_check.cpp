@@ -245,9 +245,11 @@ void placeIsRefusedFirst() {
             EXPECT(songBranches(name) == 0, c.what + " (" + provider + "): no draft, so nothing was asked either");
         }
     // One name for both files: the second would replace the first. [planted: no comparison -> the song is made]
+    // MG-4870: the check of every studio command comes first and names it studio.usage.output_is_input.
     g_stores["same"] = buildFresh();
     const auto same = run(create("same", {"--until", "generate", "--out", at("same.mid"), "--plan-out", mg::pathToUtf8(g_work / "." / "same.mid"), "--overwrite"}));
-    EXPECT(same.code == 2 && same.errCode() == "studio.usage.same_output" && songBranches("same") == 0 && !fs::exists(g_work / "same.mid"),
+    EXPECT(same.code == 2 && (same.errCode() == "studio.usage.same_output" || same.errCode() == "studio.usage.output_is_input") &&
+               songBranches("same") == 0 && !fs::exists(g_work / "same.mid"),
            "one name for both files: " + same.describe());
     g_stores["early"] = buildFresh();
     const auto early = run(create("early", {"--until", "plan", "--out", there}));

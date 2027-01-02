@@ -172,7 +172,9 @@ std::string ResolvedStrategy::text() const {
     return id;
 }
 
-bool isEngineSentinel(const std::string& engine) { return engine == "import" || engine == "pipeline"; }
+// MG-4378 FR-005 (US2 scenario 3): a lane an MG Chart wrote records the chart writer ("mgchart", chart_smf.cpp), not a strategy, so the
+// offline Regenerate treats it like an imported lane (role default, track origin named) instead of refusing it.
+bool isEngineSentinel(const std::string& engine) { return engine == "import" || engine == "pipeline" || engine == "mgchart"; }
 
 namespace {
 std::string roleDefaultStrategy(TrackRole r) { return r == TrackRole::Drums ? "drums_rock" : r == TrackRole::Bass ? "bass_root_fifth" : "contour_arch"; }

@@ -60,12 +60,12 @@ Result<Json> cmdValidate(Invocation& inv) {
         }
         const Json doc = xstats::validatedMethodsDocument(referenceDir, record);
         Json written = Json::array();
-        if (simulate && p.contains("record_out")) {
+        if (simulate && p.contains("record_out") && !inv.dryRun) {  // MG-5008
             if (!writeLf(recordOut, xstats::pyJsonDumps(record, 1) + "\n"))
                 return Result<Json>::fail("studio.usage.data", "cannot write the coverage record " + std::filesystem::path(recordOut).filename().generic_string());
             written.push(std::filesystem::path(recordOut).filename().generic_string());
         }
-        if (p.contains("out")) {
+        if (p.contains("out") && !inv.dryRun) {
             if (!writeLf(out, xstats::pyJsonDumps(doc, 2) + "\n"))
                 return Result<Json>::fail("studio.usage.data", "cannot write the document " + std::filesystem::path(out).filename().generic_string());
             written.push(std::filesystem::path(out).filename().generic_string());

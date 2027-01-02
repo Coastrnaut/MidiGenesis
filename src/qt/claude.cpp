@@ -352,6 +352,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     if (!key || key->trimmed().isEmpty())
         return afterKeyRead(
             failedResponse(*this, makeFailure(FailureKind::CredentialMissing, "claude.credential_missing", "no Claude API key is available")));
+    if (auto f = refusedKey(req, key->trimmed().toStdString())) return afterKeyRead(failedResponse(*this, *f));  // MG-5429
     if (cancelled_ || (cfg_.cancelRequested && cfg_.cancelRequested()))
         return afterKeyRead(failedResponse(*this, makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled before request")));
     GuardedHttpRequest hr;

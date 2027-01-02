@@ -959,13 +959,17 @@ AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices) {
         c["failure_kind"] = Json(redactTelemetryValue(r.failureKind));
         c["tokens"] = tokensJson(r.usage);
         std::optional<double> usd;
+        std::string pricedAs;
         if (cls == "mock" || cls == "replay" || cls == "offline") {
             usd = 0.0;
         } else if (r.usage.reported) {
-            const auto est = estimateCost(r.usage, prices, r.model);
+            const std::string priced = billedModel(prices, r.requestedModel, r.model);  // MG-4842: the same rule as the song's record
+            const auto est = estimateCost(r.usage, prices, priced);
             if (est.known) usd = est.amount;
+            if (est.known && priced != r.model) pricedAs = priced;
         }
         c["usd"] = usd ? Json(*usd) : Json();
+        if (!pricedAs.empty()) c["priced_as"] = Json(redactTelemetryValue(pricedAs));
         c["millis"] = r.latencyMs ? Json(*r.latencyMs) : Json();
         c["tool_count"] = Json(static_cast<std::int64_t>(r.tools.size()));
         // MG-2646: the effort actually sent (null when none was sent or the audit predates it) and the served identity

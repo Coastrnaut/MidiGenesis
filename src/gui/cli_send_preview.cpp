@@ -371,18 +371,20 @@ QString CliSendPreviewDialog::pressSend() {
     send_->setEnabled(false);
     cancel_->setEnabled(false);
     stop_->setEnabled(true);
-    setStatus(tr("Sending to Claude Code. Press Stop to stop it; a started send counts and is not resent."));
+    setStatus(sendingText());
     stopAsked_ = false;
     route_.forgetStop();  // MG-4805: from here on Stop belongs to this send
     job_ = std::make_shared<CliSendJob>();
     const auto reading = reading_;
+    auto preview = preview_;
+    // MG-4999: the window joins the send's thread before it goes, so it is there whenever this is called.
+    preview.onSilence = [this](bool outputCame) { QMetaObject::invokeMethod(this, [this, outputCame] { silence(outputCame); }, Qt::QueuedConnection); };
     if (synchronous_) {
-        finish(route_.send(preview_, reading));
+        finish(route_.send(preview, reading));
         return QString::fromStdString((*outcome_)->decision.code);
     }
     auto job = job_;
     // MG-4936: the thread owns copies of all it uses. The route outlives the window, which joins the thread before it goes.
-    auto preview = preview_;
     if (preview.lastCheck)  // MG-4805: it asks the window's thread, which doesn't answer while this window waits for the send to end
         preview.lastCheck = [check = std::move(preview.lastCheck), closing = job->closing] {
             return inWindowThread<Status>(closing, check, Status::fail(qt::kCliStoppedBeforeStart, "the window was closed"));
@@ -412,6 +414,19 @@ void CliSendPreviewDialog::pressStop() {
     stopAsked_ = true;
     if (sendRuns()) setStatus(tr("Stopping the request. Nothing is sent again."));
     route_.cancel();
+}
+
+QString CliSendPreviewDialog::sendingText() const {
+    return tr("Sending to Claude Code. Press Stop to stop it; a started send counts and is not resent.");
+}
+
+// MG-4999 (ruling 359): a long silence is said; it stops nothing and sends nothing again.
+void CliSendPreviewDialog::silence(bool outputCame) {
+    if (!sendRuns() || stopAsked_) return;  // what the end or Stop has said stays
+    if (outputCame) return setStatus(sendingText());
+    const int seconds = route_.program() ? route_.program()->noOutputMs / 1000 : 0;
+    sayStatus(tr("Claude Code has written nothing for %1. The request may have gone out; nothing is sent again by itself. It goes on; press Stop to stop it.")
+                  .arg(seconds >= 60 ? tr("%1 min").arg(seconds / 60) : tr("%1 s").arg(seconds)), false);
 }
 
 void CliSendPreviewDialog::finish(qt::CliSendOutcome out) {

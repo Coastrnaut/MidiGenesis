@@ -260,6 +260,23 @@ int checkMgl() {
                                         [](const std::string& w) { return w.rfind(mg::mgl::kVoicingHeardCode, 0) == 0; });
         CHECK(said == (voicing ? 1 : 0));
     }
+    // MG-5023: a plan text with an access key, in a remark or in the title, makes no version.
+    const std::string key = "sk-ant-fake0123456789";
+    std::string titled = ex.front().text;
+    const auto quote = titled.find("COMPOSITION \"");
+    CHECK(quote != std::string::npos);
+    titled.insert(quote + 13, key + " ");
+    for (const std::string& text : {ex.front().text + "\n// " + key + "\n", titled}) {
+        const fs::path keyed = g_dir / "keyed.mgl";
+        writeAll(keyed, text);
+        auto r = readLegacy(u8(keyed), LegacyFormat::Mgl);
+        CHECK(r.ok());
+        MemoryWorkspaceStore store;
+        auto svc = WorkspaceService::create(store, "song");
+        CHECK(svc.ok());
+        const auto refused = importLegacy(svc.value(), r.value(), std::nullopt, Actor::user());
+        CHECK(CODE(refused, "ws.plan.key_text") && refused.error().message.find(key) == std::string::npos && mainLength(svc.value()) == 1);
+    }
     const fs::path bad = g_dir / "bad.mgl";
     writeAll(bad, "this is not a plan {{{");
     CHECK(CODE(readLegacy(u8(bad), LegacyFormat::Mgl), "ws.import.plan"));

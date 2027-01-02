@@ -23,6 +23,7 @@
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/made_from.h"
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/plan_bridge.h"
@@ -163,6 +164,9 @@ ToolOutcome propose(const Json& a, ToolContext& ctx) {
     if (!parsed.ok()) return errorOutcome("mcp.song.score: the score is not JSON");
     auto score = compositionFromJson(parsed.value());  // validated again by the envelope
     if (!score.ok()) return fail(score.error());
+    if (a.contains("made_from"))  // MG-4772
+        if (const auto current = ws::checkMadeFrom(svc, head.value(), a["made_from"].asString(), &score.value()); !current.ok())
+            return fail(current.error());
     return storeProposal(a, ctx, svc, head.value(), std::move(score).take());
 }
 
@@ -174,6 +178,8 @@ ToolOutcome proposeScoreOrCandidate(const Json& a, ToolContext& ctx) {
     const bool score = a.contains("score"), session = a.contains("session_id"), candidate = a.contains("candidate_id");
     if (session != candidate || score == candidate)
         return fail("mcp.song.propose_input", "give the changed song in one way: score, or session_id together with candidate_id; nothing was stored");
+    if (candidate && a.contains("made_from"))
+        return fail("mcp.song.propose_input", "made_from is only used with score: the server knows which version a candidate was made from; nothing was stored");
     if (score) return propose(a, ctx);
 
     if (!ctx.workspace) return fail("mcp.workspace.unavailable", "workspace sessions are not available in this server");
@@ -267,6 +273,9 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
     o.variant = orch::WorkflowVariant::Offline;
     o.workers = 1;
     o.critiqueRounds = static_cast<int>(a["critique_rounds"].asInt(1));
+    o.budget.maxWallMs = a["time_limit_seconds"].asInt(0) * 1000;  // MG-3020: as compose --time-limit; 0 = none
+    o.cancelRequested = ctx.cancelled;                             // MG-3028
+    o.salvageOnStageFailure = true;                                // MG-1457
     gen::ComposeRequest req = orch::referenceStudyRequest();
     const bool custom = a.contains("preset") || a.contains("seed") || a.contains("tempo") || a.contains("key") || a.contains("form") || a.contains("title") ||
                         a["drums_follow_parts"].asBool(false);
@@ -306,6 +315,7 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
     auto r = orch::runFullSongWorkflow(svc, o);
     if (!r.ok()) return fail(r.error());
     const auto& rep = r.value();
+    if (rep.stageFailure) return errorOutcome(rep.stageFailure->text());  // MG-1457
     std::string branch = rep.finalBranch, hash = rep.finalHash;
     for (const auto& st : rep.stages)
         if (st.name == "review" && !st.draftBranch.empty()) {
@@ -325,13 +335,29 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
     out["provider_calls"] = Json(rep.calls);
     noteEngineSwaps(out, rep.engineSwaps);  // MG-4274: of the proposal
     orch::addSongOutcome(out, rep);  // MG-4432: a song with a hole is never reported as done
+    orch::addComposeStop(out, rep);  // MG-3020, MG-3028
+    if (rep.cancelStop) out["cancel_stop"] = rep.toJson()["cancel_stop"];  // MG-3028: the command has it in its report
     std::string note;
     if (orch::songOutcome(rep) != orch::SongOutcome::Complete) {
-        note = orch::songOutcomeSentence(rep);
-        for (const auto& line : orch::songOutcomeDetails(rep)) note += "\n" + line;
+        note = rep.timeStop ? rep.timeStop->message : orch::songOutcomeSentence(rep);
+        if (rep.cancelStop) {  // MG-3028
+            const auto last = rep.cancelStop->lastCompleteSection;
+            if (last && static_cast<std::size_t>(*last) < rep.sections.size()) {
+                const auto& s = rep.sections[static_cast<std::size_t>(*last)];
+                note += "\nThe last complete section is number " + std::to_string(*last + 1) + ", " + s.label + " (bars " + std::to_string(s.fromBar) + "-" +
+                        std::to_string(s.toBar) + ").";
+            } else {
+                note += "\nNo section is complete yet.";
+            }
+        }
+        for (const auto& line : orch::composeDetailLines(rep)) note += "\n" + line;
         note += "\nThe written parts were ";
+    } else if (orch::composeCancelled(rep)) {
+        note = rep.critiqueDetail + ".\nThe parts were ";
     }
-    note += "composed offline by the built-in engines and revised by the critique rounds; stored as draft candidates only. "
+    note += "composed offline by the built-in engines";
+    if (!orch::composeCancelled(rep) && !rep.timeStop) note += " and revised by the critique rounds";
+    note += "; stored as draft candidates only. "
             "The person approves the proposal in the studio; main was not changed";
     if (req.drumsFollowParts) note += ". The drums follow the other parts (drums_follow_parts).";
     out["note"] = Json(std::move(note));
@@ -431,11 +457,15 @@ void registerSongWorkspaceTools(ToolRegistry& r, ProposeInput proposeInput) {
     if (byCandidate) {  // MG-3953
         Json candidateId = parse(kCandidateIdSchema);
         candidateId["description"] = Json("a candidate of this session, made from the project with root_id song");
+        Json madeFrom = parse(kRevisionTokenSchema);  // MG-4772
+        madeFrom["description"] = Json("with score: the revision token that came with the score you changed. If the song has changed since, the "
+                                       "proposal is refused and the newer notes that it lacks are named");
         proposeIn = objectSchema({{"base_revision", parse(kRevisionTokenSchema)},
                                   {"score", stringSchema(2, kMaxScoreText, "the complete changed score as canonical JSON text (from song.read with include_score); "
                                                                            "leave it out when you give a candidate")},
                                   {"session_id", parse(kSessionIdSchema)},
                                   {"candidate_id", candidateId},
+                                  {"made_from", madeFrom},
                                   {"reason", stringSchema(1, 500, "one line describing the change")}},
                                  {"base_revision"});
     }
@@ -485,7 +515,8 @@ void registerSongWorkspaceTools(ToolRegistry& r, ProposeInput proposeInput) {
                           {"title", stringSchema(1, 128, "song title")},
                           {"drums_follow_parts",
                            parse(R"J({"type":"boolean","description":"true: kicks land with the bass and each closing fill fits the other parts, as generate --drums-follow-parts (default false)"})J")},
-                          {"critique_rounds", intSchema(0, 3, "critique/revision rounds (default 1)")}},
+                          {"critique_rounds", intSchema(0, 3, "critique/revision rounds (default 1)")},
+                          {"time_limit_seconds", intSchema(1, 604800, "start no further part after this time; what is written stays in the drafts (default: no limit)")}},
                          {}),
             withEngineSwaps(parse(R"J({"type":"object","required":["title","proposal_branch","proposal_hash","composed_branch","critique_stop","stages","tracks","bars","notes","provider_calls","note"],"properties":{
               "title":{"type":"string"},"proposal_branch":{"type":"string"},"proposal_hash":{"type":"string"},"composed_branch":{"type":"string"},
@@ -493,7 +524,8 @@ void registerSongWorkspaceTools(ToolRegistry& r, ProposeInput proposeInput) {
               "provider_calls":{"type":"integer","enum":[0]},"note":{"type":"string"},
               "outcome":{"type":"string","enum":["complete","incomplete","paused","stopped"]},"complete":{"type":"boolean"},
               "missing_parts":{"type":"array","items":{"type":"object"}},"left_empty":{"type":"array","items":{"type":"object"}},
-              "sections":{"type":"array","items":{"type":"object"}}}})J")),
+              "sections":{"type":"array","items":{"type":"object"}},
+              "windows":{"type":"array","items":{"type":"object"}},"cancelled":{"type":"boolean"},"cancel_stop":{"type":"object"},"time_stop":{"type":"boolean"}}})J")),
             {"candidate.write"}, SideEffect::CandidateWrite, composeDraft);
 }
 
@@ -505,6 +537,14 @@ void registerSongMergeTools(ToolRegistry& r) {
       "operation":{"type":"string","enum":["merge","promote"]},"applied":{"type":"boolean"},"target":{"type":"object"},
       "incoming_revision":{"type":"string"},"ancestor_revision":{"type":"string"},"taken":{"type":"array","items":{"type":"string"}},
       "conflicts":{"type":"array","items":{"type":"object"}},"renumbered":{"type":"array","items":{"type":"object"}},"stale_parts":{"type":"array","items":{"type":"object","required":["track","track_name","from","kinds","bars"],"properties":{"track":{"type":"integer"},"track_name":{"type":"string"},"from":{"type":"string","enum":["song","draft"]},"kinds":{"type":"array","items":{"type":"string"}},"bars":{"type":"array","items":{"type":"integer"}}}}},"left_out":{"type":"array","items":{"type":"object","required":["part","reason"],"properties":{"part":{"type":"string"},"reason":{"type":"string"}}}},"candidate":{"type":"object"},"result":{"type":"object"}}})J");
+    // MG-4929: a merge names the newer notes that it takes out, only when there are any.
+    out["properties"]["newer_notes"] = parse(R"J({"type":"object","required":["since_version","since_revision","parts"],"properties":{"since_version":{"type":"integer"},"since_revision":{"type":"string"},"parts":{"type":"array","items":{"type":"object"}}}})J");
+    out["properties"]["unread_versions"] = parse(R"J({"type":"array","items":{"type":"integer"}})J");  // MG-4930
+    out["properties"]["changed_since_draft"] = parse(R"J({"type":"string"})J");
+    Json promoteOut = out;  // MG-4737: only a promotion also says what else changed in the song since the draft, and only when something did
+    promoteOut["properties"]["interference"] = parse(R"J({"type":"array","items":{"type":"object"}})J");
+    promoteOut["properties"]["moved_sections"] = parse(R"J({"type":"array","items":{"type":"string"}})J");  // MG-4967
+    promoteOut["properties"]["plan_changes"] = parse(R"J({"type":"array","items":{"type":"string"}})J");
     addTool(r, "song.merge", "Merge a branch into the granted branch",
             "Stages the studio's three-way merge of `from` (branch, revision id or named version) into `into` and reports the "
             "items taken, the conflicts (locked material and plan changes are conflicts) and the target token. With apply it "
@@ -531,7 +571,7 @@ void registerSongMergeTools(ToolRegistry& r) {
                           {"base_revision", token},
                           {"apply", apply}},
                          {"candidate_revision", "candidate_hash", "into"}),
-            out, {"project.mutate"}, SideEffect::ProjectMutation, promoteTool);
+            promoteOut, {"project.mutate"}, SideEffect::ProjectMutation, promoteTool);
 }
 
 std::set<std::string, std::less<>> songHostUnlistedTools(bool proposeGranted) {

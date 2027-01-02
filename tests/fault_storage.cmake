@@ -36,6 +36,11 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     # MG-2112 AC-2: an older verified version exports unchanged when the newest version's stored content is damaged.
     add_test(NAME backlog.cap_0497.ac02_export_older_verified_revision_when_ COMMAND mg_qt_tests test_fault_corruption olderVerifiedRevisionExports)
     set_tests_properties(backlog.cap_0497.ac02_export_older_verified_revision_when_ PROPERTIES TIMEOUT 300 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    # MG-1641: salvage restore keeps every intact version of a damaged song and lists what was lost.
+    mg_add_qtest(mg_qt_tests test_salvage_restore workspace_qt/test_salvage_restore.cpp)
+    target_link_libraries(test_salvage_restore PRIVATE mg_workspace_qt Qt6::Sql)
+    add_test(NAME backlog.cap_0229.ac06_salvage_lists_damaged_versions COMMAND mg_qt_tests test_salvage_restore)
+    set_tests_properties(backlog.cap_0229.ac06_salvage_lists_damaged_versions PROPERTIES TIMEOUT 600 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 
 # MG-565: concurrent edit race on a real song file through the single writer queue: every interleaving of the person's

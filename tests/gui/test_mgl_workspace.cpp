@@ -6,6 +6,8 @@
 #include <QPushButton>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <map>
+#include <string>
 
 #include "composer_workbench.h"
 #include "document.h"
@@ -39,6 +41,7 @@ private slots:
     void draftSurvivesReopen();
     void workbenchLoadsThroughCompile();
     void legacyUnchanged();
+    void aPlanKeepsTheRights();  // MG-4351
 };
 
 void TestMglWorkspace::applyAttachesAndEditDetaches() {
@@ -141,6 +144,44 @@ void TestMglWorkspace::legacyUnchanged() {
     const QString st = doc.planStatus().state;  // legacy: no workspace plan state, at most the stored plan text
     QVERIFY(st.isEmpty() || st == "legacy");
     QVERIFY(!doc.attached());
+}
+
+// MG-4351: Apply in the MGL editor and Load MGL plan, in a song folder and in a song without one. What the song says about rights
+// (two licence declarations, the copyright line and the AI mark of an imported file) is the same afterwards.
+void TestMglWorkspace::aPlanKeepsTheRights() {
+    const std::map<std::string, std::string> rights{
+        {"reference_licences", R"([{"date":"2026-12-18","declared_by":"Song author","licence":"CC BY 4.0","reference":"Loop pack","url":"https://example.org/a"},)"
+                               R"({"date":"2024-02-29","declared_by":"Song author","licence":"Public domain","reference":"Old road","url":"https://example.org/b"}])"},
+        {"licence", "(c) 2026 Somebody"},
+        {"ai_provenance", "MidiGenesis AI provenance: test"}};
+    const QString other = QString::fromUtf8(kPlan).replace(QStringLiteral("REGISTER C5..C6"), QStringLiteral("REGISTER C4..C5"));
+    for (const bool inFolder : {true, false})
+        for (const bool byEditor : {true, false}) {
+            const std::string what = std::string(inFolder ? "song folder, " : "no folder, ") + (byEditor ? "Apply" : "Load MGL plan");
+            QTemporaryDir dir;
+            StudioDocument doc;
+            if (inFolder) QVERIFY(doc.attachWorkspace(dir.path()).ok());
+            ComposerWorkbench wbPanel(&doc, nullptr);
+            QVERIFY(wbPanel.loadPlanText(QString::fromUtf8(kPlan), 3));
+            QVERIFY(doc.apply("what the song says about rights", [&](Composition& c) {
+                for (const auto& [name, text] : rights) c.metadata[name] = text;
+                return okStatus();
+            }));
+            const auto tracks = doc.comp().tracks;
+            if (byEditor) {
+                MglEditorPanel ed(&doc);
+                ed.setPlanText(other);
+                QVERIFY2(ed.previewPlan(), what.c_str());
+                QVERIFY2(ed.applyPlan() || ed.applyPlan(), qPrintable(ed.statusText()));  // MG-4123: the song was edited since the plan; the second Apply confirms
+            } else {
+                QVERIFY2(wbPanel.loadPlanText(other, 3), what.c_str());
+            }
+            QVERIFY2(doc.comp().tracks != tracks, what.c_str());  // the plan arrived
+            for (const auto& [name, text] : rights) {
+                const auto it = doc.comp().metadata.find(name);
+                QVERIFY2(it != doc.comp().metadata.end() && it->second == text, (what + ": " + name).c_str());
+            }
+        }
 }
 
 MG_QTEST_MAIN(test_mgl_workspace, TestMglWorkspace)

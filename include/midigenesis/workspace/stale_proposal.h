@@ -3,6 +3,7 @@
 // against the branch head. A proposal whose chords, key, meter or tempo, form, own tracks or other read tracks changed
 // inside its bars since its base revision is context-stale; acceptance refuses it with ws.proposal.context_stale and
 // names the changed bars. Track names and section labels are not part of the read set. Qt-free.
+// MG-4967: another section in the part's bars (swapped, moved, put in front) is a form change; another label alone is not.
 // Contract: specs/1238-mg-1238-proposals-record-the-base-revision-of-their-context/contracts/proposal-context.md.
 #include <string>
 #include <string_view>
@@ -30,6 +31,8 @@ struct ContextFinding {
     ContextKind kind = ContextKind::Chords;
     std::vector<int> bars;           // 1-based, ascending, unique
     std::vector<StableId> tracks;    // scope / track kinds: the one track
+    std::vector<std::string> moved;  // MG-4967, form kind: "sections bars 9-12: was C, is B"
+    bool onlyMoved = false;          // the section borders are as before; `bars` are the bars of `moved`
     bool operator==(const ContextFinding&) const = default;
 };
 

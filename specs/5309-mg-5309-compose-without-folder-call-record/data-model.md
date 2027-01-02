@@ -10,7 +10,7 @@ No schema change. All tables are those of the workspace schema (0001, 0002).
 | `compose-calls/workspace.lock` | the record lock: held by the one studio that begins or replaces the record | that studio, for that moment | never |
 | `compose-calls/migration-backups/` | safety copy that the store makes before it brings an older record to a new form (as with a song) | the first writing call after an update | the person |
 | `compose-calls/running/<12 hex>/workspace.lock` | sign of life of one window (process number, program version, start time) | the window before its first row | the window when it ends in order; else the studio that found it ended, after its rows were changed |
-| `compose-calls-begun.txt` | sign of earlier entries; one plain sentence, no path | the first entry, after the store and its period | never |
+| `compose-calls-begun.txt` | sign of earlier entries; one plain sentence, no path | the first entry that may cost, after the store and its period and before its row; again when such rows stand without it (ruling 596) | never |
 | `compose-calls/calls.sqlite.damaged-<UTC time>` | a damaged record, kept | Start a new count after a yes | the person |
 
 ## Rows

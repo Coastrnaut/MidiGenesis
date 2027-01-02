@@ -95,4 +95,9 @@ Result<Composition> withLicenceDeclaration(Composition c, const LicenceDeclarati
     return c;
 }
 
+void keepSongRights(Composition& to, const Composition& from) {
+    for (const char* key : {kLicenceMetadataKey, "licence", "ai_provenance"})
+        if (const auto it = from.metadata.find(key); it != from.metadata.end()) to.metadata[key] = it->second;
+}
+
 }  // namespace mg

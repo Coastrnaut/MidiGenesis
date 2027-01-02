@@ -6,9 +6,11 @@
 // left out on purpose: opening a store may append a durability event and an import appends restore events. Test-only;
 // Qt-free (used by the child process and the Qt test alike).
 #include <string>
+#include <vector>
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/workspace/request_journal.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::test {
@@ -88,6 +90,45 @@ inline Result<Json> persistenceFingerprint(ws::WorkspaceStore& store) {
     }
     j["candidates"] = cs;
     return R(std::move(j));
+}
+
+// MG-2462: what waits for the person or for the program, without ids and times, so that two runs of one song's life can be
+// compared: "proposal <role> <scope> pending", "request <role> <scope> <outcome>: <choices>", "task <role> <scope> <status>"
+// (every task), each group in the store's order.
+inline Result<std::vector<std::string>> pendingQueues(ws::WorkspaceStore& store) {
+    std::vector<std::string> out;
+    const auto name = [](const ws::TaskRecord& t) { return t.role + " " + t.scope + " "; };
+    auto decisions = ws::RequestJournal(store).pendingDecisions(1000);
+    if (!decisions.ok()) return decisions.error();
+    auto rd = store.read();
+    if (!rd.ok()) return rd.error();
+    auto waiting = rd.value()->proposals(ws::ProposalStatus::Pending, 1000);
+    if (!waiting.ok()) return waiting.error();
+    for (const auto& p : waiting.value()) {
+        auto c = rd.value()->candidate(p.candidate);
+        if (!c.ok()) return c.error();
+        if (!c.value()) return Error{"test.queue", "a proposal names a candidate that is not stored"};
+        auto t = rd.value()->task(c.value()->task);
+        if (!t.ok()) return t.error();
+        if (!t.value()) return Error{"test.queue", "a candidate names a task that is not stored"};
+        out.push_back("proposal " + name(*t.value()) + std::string(ws::proposalStatusName(p.status)));
+    }
+    for (const auto& d : decisions.value()) {
+        auto t = rd.value()->task(d.attempt.task);
+        if (!t.ok()) return t.error();
+        if (!t.value()) return Error{"test.queue", "a request names a task that is not stored"};
+        std::string line = "request " + name(*t.value()) + std::string(ws::outcomeName(d.outcome)) + ":";
+        for (const auto choice : d.choices) line += " " + std::string(ws::resolutionName(choice));
+        out.push_back(line);
+    }
+    auto sessions = rd.value()->sessions();
+    if (!sessions.ok()) return sessions.error();
+    for (const auto& s : sessions.value()) {
+        auto tasks = rd.value()->tasks(s.id);
+        if (!tasks.ok()) return tasks.error();
+        for (const auto& t : tasks.value()) out.push_back("task " + name(t) + std::string(ws::taskStatusName(t.status)));
+    }
+    return out;
 }
 
 }  // namespace mg::test

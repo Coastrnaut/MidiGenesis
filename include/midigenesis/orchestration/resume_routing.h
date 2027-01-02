@@ -46,6 +46,14 @@ struct ResumeOverview {
 // Read-only. Errors: ws.store.*, ws.toolloop.integrity.
 Result<ResumeOverview> resumeOverview(ws::WorkspaceStore& store);
 
+// MG-4854: a checked switch that is not stored yet.
+struct PreparedSwitch {
+    ws::TaskId task;
+    std::uint32_t expectedVersion = 0;
+    TaskAssignment next;
+    std::string reason;
+};
+
 class ResumeRouter {
 public:
     using Clock = std::function<ws::UtcTime()>;
@@ -54,6 +62,8 @@ public:
     // Errors: orch.resume.not_permitted, orch.resume.same_profile, orch.resume.consent, orch.resume.unresolved, and the
     // MG-360 assignment errors (orch.assign.profile, orch.assign.role_offline_only, orch.assign.state, ...).
     Result<AssignmentRecord> switchProvider(const ws::TaskId& task, std::string targetProfile, bool consentConfirmed, const ws::Actor& actor);
+    // MG-4854: the checks of switchProvider without a write (same errors, before those of the assignment itself).
+    Result<PreparedSwitch> prepareSwitch(const ws::TaskId& task, std::string targetProfile, bool consentConfirmed, const ws::Actor& actor);
 
 private:
     ws::WorkspaceStore* store_;

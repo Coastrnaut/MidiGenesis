@@ -54,6 +54,9 @@ Result<std::vector<RegionLock>> regionLocksOf(const Composition& c);
 // Validates every lock, rejects duplicate ids (region.duplicate) and more than 256 locks (region.too_many), sorts by id
 // and writes the canonical value; erases the key when `locks` is empty. On error `c` is unchanged.
 Status setRegionLocks(Composition& c, std::vector<RegionLock> locks);
+// MG-5098 (and MG-4362 US7): what a person reads when the stored locks cannot be read and stop a request. Nobody can unlock them.
+inline constexpr const char* kRegionLocksUnreadable = "the region locks of this song cannot be read, so nobody can tell what is protected";
+std::string regionLocksWayOut(std::string_view then);  // the two ways out, then "then <then>"; without a full stop
 std::string regionLockJson(const RegionLock& l);  // canonical compact JSON of one lock
 std::string regionLockDigest(const RegionLock& l);  // first 16 hex digits of SHA-256 of regionLockJson
 bool regionLockCovers(const RegionLock& l, StableId trackId);

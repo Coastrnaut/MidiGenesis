@@ -29,6 +29,7 @@
 #include <string>
 #include <vector>
 
+#include "account_in_use.h"
 #include "ai_answer_box.h"
 #include "lock_in_the_way.h"
 #include "document.h"
@@ -39,6 +40,7 @@
 #include "midigenesis/orchestration/cancellation.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/lead_composer.h"
+#include "midigenesis/orchestration/role_configuration.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/workspace/service.h"
@@ -76,9 +78,16 @@ public:
         QString unavailable;
         QString model;  // MG-4765: the model's name; empty: the one in `request`
         QString noPrice;  // MG-4765: why every request would be refused, when the model has no price
+        QString profile;  // MG-1313: the provider profile id ("" = unknown); a role saved with another one runs offline
     };
     using ProviderSupplier = std::function<ProviderAccess()>;
     using ConsentPrompter = std::function<qt::ConsentScope(const qt::ConsentRequest&)>;
+    // MG-4844: the AI that a session would ask now, read from the settings without asking anybody. key: "" = none can be used.
+    struct NamedAi {
+        QString key, who, unavailable;
+        AccountInUse account;  // MG-5429
+        QString text() const { return key.isEmpty() ? tr("No AI can be used (%1), so the roles run offline.").arg(unavailable) : tr("Goes to: %1.").arg(who) + account.text(); }
+    };
 
     struct StartParams {
         QString genre;  // empty = the lead composer chooses
@@ -87,6 +96,7 @@ public:
         int maxSteps = 16;
         int providerCalls = 4;
         bool useProvider = false;
+        AccountInUse account;  // MG-5429: the one that the person saw or agreed to; a run's record keeps its mark
         // MG-611: provider roles use their musical tools when the provider reports tool use (default on). A tool loop
         // makes up to orch::kDefaultRoleToolTurns provider calls per role, within providerCalls.
         bool useTools = true;
@@ -114,6 +124,12 @@ public:
 
     void setPlanSupplier(std::function<QString()> f) { planSupplier_ = std::move(f); }
     void setProviderSupplier(ProviderSupplier f) { providerSupplier_ = std::move(f); }
+    void setNamedAiSource(std::function<NamedAi()> f) { namedNow_ = std::move(f); }
+    std::optional<NamedAi> namedAi() const { return namedNow_ ? std::optional<NamedAi>(namedNow_()) : std::nullopt; }
+    // What the person saw named before the press. A start whose AI is another one by then sends nothing and says so.
+    void setShownAi(std::optional<NamedAi> shown) { shownAi_ = std::move(shown); }
+    const std::optional<NamedAi>& shownAi() const { return shownAi_; }  // MG-5429: after a Yes with the account that got it
+    bool resumableAsksAi() const { return resume_ && resume_->params.useProvider && resumeInfo().available; }
     // MG-4105: the current network settings as a key (the window's Models panel); read when a run takes its provider.
     void setNetworkKeySource(std::function<QString()> f) { networkKey_ = std::move(f); }
     // MG-4227: whether the stored network mode is Offline (the status then says Offline stopped the run).
@@ -205,8 +221,8 @@ public:
     // charges) a record of a sent request. Empty: they can be read.
     // MG-5313: `partRead`, for a model that doesn't charge: such a record only when it can be read in part.
     QString unreadableRecords(bool sendsToo = true, bool partRead = false);
-    // The person's Resume action. `provider` and `model` as in startFromPlanText (null: the provider supplier with consent).
-    bool resumeRun(std::shared_ptr<ai::ModelProvider> provider = nullptr, const QString& model = {});
+    // The person's Resume action. `provider`, `model` and `profile` as in startFromPlanText (null: the provider supplier with consent).
+    bool resumeRun(std::shared_ptr<ai::ModelProvider> provider = nullptr, const QString& model = {}, const QString& profile = {});
     // Test seam: which task a role's loops are recorded on (default: the durable session's task of the role).
     void setDurableLoopTaskResolver(orch::LoopTaskResolver f) { loopTaskResolver_ = std::move(f); }
     QString runId() const { return QString::fromStdString(runId_); }
@@ -221,8 +237,9 @@ public:
     // MG-592: starts from the given MGL plan text (the AI song flow's approved plan) instead of the MGL plan panel. With
     // p.useProvider and a non-null `provider` (already consented by the caller's connection), that provider is used for
     // this session instead of asking the provider supplier; otherwise the usual choice applies.
-    // `model` names the model of `provider` for the run's record (MG-4765).
-    bool startFromPlanText(const QString& planText, const StartParams& p, std::shared_ptr<ai::ModelProvider> provider = nullptr, const QString& model = {});
+    // `model` names the model of `provider` for the run's record (MG-4765); `profile` is its profile id (MG-1313).
+    bool startFromPlanText(const QString& planText, const StartParams& p, std::shared_ptr<ai::ModelProvider> provider = nullptr, const QString& model = {},
+                           const QString& profile = {});
     // MG-4043: why a session from this plan would not start over what is locked in the open song; empty when no lock is in the
     // way (a plan with an error of its own included). Changes and sends nothing.
     QString lockInTheWayOf(const QString& planText) const { return lockObstacleOf(planText).why; }
@@ -233,6 +250,7 @@ public:
         std::shared_ptr<ai::ModelProvider> provider;  // keeps any consent gate and its inner provider alive
         QString notice;
         QString profile, model;
+        QString profileId;  // MG-1313
     };
     ProviderGrant grantProvider();
     void cancel();
@@ -269,6 +287,9 @@ public:
     QString providerModeText() const { return providerMode_; }
     // MG-537: why a requested provider is not used in the current session ("Offline: ..."); empty otherwise.
     QString providerNotice() const { return providerNotice_; }
+    // MG-1313: "Offline by the saved settings: Lead composer (set to offline)." for this session's run with an AI; empty when no
+    // role stays offline because of what the person saved.
+    QString roleNotice() const { return roleNotice_; }
     // Read the coordinator and state only while !isRunning(): a run changes them on its own thread.
     const orch::Coordinator* coordinator() const { return coordinator_.get(); }
     // MG-4207: the author of the change approved last (with the exchange it came from, when known), set before
@@ -344,6 +365,26 @@ private:
     std::shared_ptr<ai::ModelProvider> innerProvider_;
     std::shared_ptr<ai::ModelProvider> overrideProvider_;  // MG-592: one session's provider from startFromPlanText
     QString overrideModel_;                                // MG-4765: and its model's name
+    // MG-1313: what the person saved for the roles, read once at the start of a run with an AI.
+    struct RoleSettings {
+        std::vector<orch::StoredRoleConfiguration> saved;
+        orch::RoleRunLimits fixed;  // handed to offline, and for a resumed run what held at its start
+    };
+    Result<RoleSettings> readRoleSettings() const;
+    static orch::RoleRunLimits limitsFor(const RoleSettings& s, const QString& profile, const QString& model);
+    QString overrideProfile_, runProfile_;  // provider profile ids: of overrideProvider_, and of the run's provider
+    QString roleNotice_, storedNotice_;
+    // MG-1313: an offline role of a resumed run that was answered before the stop.
+    struct StoredRole {
+        std::string role, reason;
+        bool complete = false;  // it came to its end; the run isn't done before this answer is used
+    };
+    std::vector<StoredRole> storedRoles_;
+    bool storedPaid_ = false;
+    void noteStoredRoles(const orch::SessionConfig& cfg);
+    enum class StoredUse { NotReached, Used, NotUsable, Failed };  // NotUsable: its words were judged (MG-5293); Failed: they could not be taken up now
+    StoredUse storedUse(const std::string& role) const;
+    void tellStoredRoles();
     // MG-832 (R6-256, RP-178 F5-02): per run, Cancel and close stop the provider request in flight through the run's
     // cancellation signal and provider binding (MG-371); the gate refuses requests after the cancel (nothing sent) and
     // forwards the cancel to the chain only while a request is in flight, so an idle cancel never touches the shared
@@ -402,6 +443,7 @@ private:
         std::optional<Error> unreadNow() { const std::scoped_lock l(mutex); return unread; }
     };
     std::shared_ptr<NotRecorded> notRecorded_ = std::make_shared<NotRecorded>();
+    std::shared_ptr<std::atomic<bool>> otherAccount_ = std::make_shared<std::atomic<bool>>(false);  // MG-5429: this run met another account and stops
     bool mayBeItsSong() const;  // away, but nobody can tell whether it is another song
     int runSong_ = 0;       // StudioDocument::shownSong() of the run
     int runLastSong_ = 0;   // StudioDocument::lastSong() when the run started
@@ -416,6 +458,7 @@ private:
     std::unique_ptr<orch::CancellationSignal> runSignal_;
     std::unique_ptr<orch::CancellationSignal::ProviderBinding> runBinding_;
     void releaseRunProvider();
+    void offlineRun(const QString& why);
     QFutureWatcher<void>* watcher_;
     QString status_, providerMode_ = "offline";
     QString providerNotice_;  // MG-537
@@ -460,6 +503,7 @@ private:
     bool itsFolderOpen() const;      // MG-4399: the open song folder has the session's branch
     bool answerBroughtNothing() const;  // MG-4399: the answer that could not be stored has no change in the list
     bool savingAnswers_ = false, retryQueued_ = false;  // MG-4399: a try is under way or comes from the event loop
+    std::vector<ws::SessionOfflineRole> setOffline_;  // MG-1313: roles of the run that are offline by what the person saved
     std::vector<ws::SessionOfflineRole> runOffline_;  // MG-4735: offlineRoles() while the run goes on
     struct UnstoredRejection {  // MG-2900
         ws::RevisionId version;
@@ -513,6 +557,8 @@ private:
     Status storeDecisions();  // also lifts the stored pause of the run
     QString placeForAnswers(const std::vector<std::string>& runRoles);
     std::optional<ProviderAccess> nextAccess_;
+    std::function<NamedAi()> namedNow_;  // MG-4844
+    std::optional<NamedAi> shownAi_;
     QString lockChangeText() const;
     bool recordUnreadable_ = false;  // MG-4783: the song holds a run record that this program can't read
     bool runSentNothing() const;
@@ -534,6 +580,7 @@ private:
         std::vector<Model> earlierModels;
         bool asksModel = true;             // MG-5313: false only when the record says that the run uses no model
         bool neverRan = false;             // MG-4871: the start was refused after this record was made; no run of the plan
+        orch::RoleRunLimits roleLimits;    // MG-1313: what held at the start
         std::optional<bool> padBassGuard;  // MG-1544: the setting the run started with (unset: a record from before it)
         std::string toolsOffWhy;           // MG-1375: the role settings could not be read; empty: they were
         bool toolsOffSinceResume = false;  // MG-1375: that was at a resume; the part before it had them
@@ -593,6 +640,7 @@ private:
     QString refusalText_;
     static Status savingFailsCheck(const StudioDocument::SaveNote& note);  // MG-4707: the run waits while saving the song fails (openSendGate)
     ws::SessionRecord buildRecord() const;
+    std::vector<ws::SessionOfflineRole> offlineRolesNow() const;  // reads the coordinator: never while its thread works
     std::vector<ws::SessionOfflineRole> offlineRoles() const;                              // MG-4735
     static QString offlineRolesText(const std::vector<ws::SessionOfflineRole>& roles);
     bool approveRestored(int row);
@@ -614,10 +662,14 @@ public:
 
     ComposerSessionService* service() const { return svc_; }
     void setPlanSupplier(std::function<QString()> f) { svc_->setPlanSupplier(std::move(f)); }
+    void setNamedAiSource(std::function<ComposerSessionService::NamedAi()> f) { svc_->setNamedAiSource(std::move(f)); }
     void setProviderSupplier(ProviderSupplier f) { svc_->setProviderSupplier(std::move(f)); }
     void setOfflineSource(std::function<bool()> f) { svc_->setOfflineSource(std::move(f)); }                       // MG-4227
     void setNetworkKeySource(std::function<QString()> f) { svc_->setNetworkKeySource(std::move(f)); }  // MG-4105
-    void networkSettingsChanged() { svc_->networkSettingsChanged(); }                                 // MG-4105
+    void networkSettingsChanged() {
+        svc_->networkSettingsChanged();  // MG-4105
+        nameAi(false);                   // MG-4844: beside Resume the line follows the settings; beside Start it changes at the press
+    }
     void setConsent(qt::ConsentStore* store, ConsentPrompter prompter) { svc_->setConsent(store, std::move(prompter)); }
 
     // Actions (the buttons call these). Return false when refused (reason in statusText()).
@@ -628,7 +680,7 @@ public:
     void cancel() { svc_->cancel(); }
     AiAnswerBox* answerBox() const { return answer_; }  // MG-5292
     bool mayLoseAnswer() { return answer_->mayDrop(AiAnswerBox::Leave::Close); }
-    bool resumeRun() { return svc_->resumeRun(); }  // MG-611 follow-up
+    bool resumeRun();  // MG-611 follow-up
     bool approveRow(int row) { return svc_->approveRow(row); }
     bool rejectRow(int row) { return svc_->rejectRow(row); }
     bool isRunning() const { return svc_->isRunning(); }
@@ -679,7 +731,12 @@ private:
     AiAnswerBox* answer_ = nullptr;  // MG-5292
     QLabel *budget_, *plan_, *statusLabel_;
 
+    QLabel* goesTo_ = nullptr;  // MG-4844: which AI the roles would ask
+    std::optional<ComposerSessionService::NamedAi> named_;
+
     void build();
+    void nameAi(bool again);
+    bool startNamed(const std::function<bool()>& start);
     ComposerSessionService::StartParams params() const;
     void refreshViews();
 };

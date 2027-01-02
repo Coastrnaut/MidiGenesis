@@ -53,6 +53,7 @@
 #include "spec_lifecycle.h"
 #include "text.h"
 #include "validate.h"
+#include "midigenesis/core/help_request.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -66,8 +67,8 @@ namespace {
 
 using namespace mgledger;
 
-int usage(const std::string& why) {
-    std::fprintf(stderr, "mg_ledger: %s\nusage: mg_ledger [--root DIR] validate\n"
+void writeUsage(std::FILE* to) {
+    std::fputs("usage: mg_ledger [--root DIR] validate\n"
                          "       mg_ledger [--root DIR] roundtrip IN OUT\n"
                          "       mg_ledger [--root DIR] record ID MANIFEST [--tests REGEX] [--replace]\n"
                          "       mg_ledger [--root DIR] set ID STATE [--blocker T] [--next T] [--divergence T] [--note T]"
@@ -88,8 +89,21 @@ int usage(const std::string& why) {
                          "       mg_ledger [--root DIR] note --from-tsv FILE [--apply]\n"
                          "       mg_ledger [--root DIR] respec --from-tsv FILE [--apply]\n"
                          "       mg_ledger [--root DIR] compact --parent REV [--path P] [--keep ID]... [--dry-run]\n"
-                         "       mg_ledger [--root DIR] restore ID\n", why.c_str());
+                         "       mg_ledger [--root DIR] restore ID\n", to);
+}
+
+int usage(const std::string& why) {
+    std::fprintf(stderr, "mg_ledger: %s\n", why.c_str());
+    writeUsage(stderr);
     return 2;
+}
+
+// MG-4144: true when the line asks for help. premerge and generated-files print pages of their own.
+bool asksForHelp(std::vector<std::string> args) {
+    if (!mg::takeHelp(args, 0)) return false;
+    std::size_t i = 0;
+    while (i + 1 < args.size() && args[i] == "--root") i += 2;
+    return i >= args.size() || (args[i] != "premerge" && args[i] != "generated-files");
 }
 
 int internalError(const std::string& why) {
@@ -337,6 +351,10 @@ int runCommand(const std::string& cmd, const std::vector<std::string>& rest, con
 
 int main(int argc, char** argv) {
     std::vector<std::string> args(argv + 1, argv + argc);
+    if (asksForHelp(args)) {
+        writeUsage(stdout);
+        return 0;
+    }
     std::optional<std::filesystem::path> root;
     size_t i = 0;
     while (i < args.size() && args[i].rfind("--", 0) == 0) {

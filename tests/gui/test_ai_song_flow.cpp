@@ -9,6 +9,8 @@
 // planner runs only after that choice.
 // MG-1982: a plan without notes is said in the status line of plan review, with what the person can do, also after the
 // song is opened again; the step then offers a new plan.
+// MG-4416: a stored plan that can't be read in this copy of the song is not offered for review: the page stands at the step Plan, says
+// so and sends nothing.
 #include "mg_test_main.h"
 #include <algorithm>
 #include <atomic>
@@ -25,6 +27,9 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSqlDatabase>
+#include <QSqlQuery>
+#include <QSqlError>
 #include <QSpinBox>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -35,6 +40,7 @@
 #include <QTimer>
 #include <QtTest>
 #include <memory>
+#include <mutex>
 
 #include "ai_song_flow.h"
 #include "brief_panel.h"
@@ -153,6 +159,30 @@ const std::vector<LockCase>& lockCases() {
         {"region", "rl1", [](Composition& c, bool on) { setRegions(c, on); }}};
     return all;
 }
+
+// The scripted AI, and every text it was given.
+class ListeningProvider : public ai::ScriptedModelProvider {
+public:
+    using ai::ScriptedModelProvider::ScriptedModelProvider;
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        std::string all = req.system;
+        for (const auto& t : req.turns) {
+            all += "\n" + t.text;
+            for (const auto& block : t.contentBlocks) all += "\n" + block.dump();
+        }
+        const std::scoped_lock lock(m_);
+        heard_.push_back(std::move(all));
+        return ai::ScriptedModelProvider::send(req);
+    }
+    std::vector<std::string> heard() {
+        const std::scoped_lock lock(m_);
+        return heard_;
+    }
+
+private:
+    std::mutex m_;
+    std::vector<std::string> heard_;
+};
 
 // A window over a song folder with the AI song page open. The AI is scripted; `connections` counts how often it was asked for.
 struct Page {
@@ -325,6 +355,8 @@ private slots:
     void fallbackIsAnnouncedBeforeOffline();
     void grammarOptionConstrainsOrRefuses();
     void planWithoutNotesIsExplained();
+    void damagedPlan_data();
+    void damagedPlan();
     void layersAreChosenBeforeAsking();
     void lockedSongIsNotAsked();
     void lockThatThePlanKeepsIsAsked();
@@ -333,6 +365,10 @@ private slots:
     void cancelStopsTheRepair();
     void cancelNamesTheCharge();
     void lockWhileARequestWaits();
+    void rolesAskOnlyTheNamedAi();
+    void planRequestNamesItsAi();
+    void startGenerationNamesItsAi();
+    void olderApprovalNamesThePlansModel();
     void editedKeyAndNameAreUsedOrRefused();
     void refusedSectionNameStoresNothing();
     void retryRateLimitedPlanStep();
@@ -355,7 +391,197 @@ private slots:
     void approvedRolesAreUsedAfterReopen();  // MG-3985 FR-013
     void onlyApprovedRolesAskTheAi();         // MG-3985 FR-013
     void approvalWithoutRolesIsAskedAbout();  // MG-3985 FR-014
+    void rightsAreNotSent();  // MG-4351
 };
+
+// MG-4844: the page names the AI that the roles will ask. Another one, chosen since or while the recipient question is open, is not
+// asked: nothing is approved, the page names it, and the next press goes on.
+void TestAiSongFlow::rolesAskOnlyTheNamedAi() {
+    Page p(ownSong());
+    AiSongFlow::NamedAi now{"a", "Goes to: LM Studio on this computer, model-a", {}};
+    p.flow->setNamedAiSource([&now] { return now; });
+    QVERIFY(p.ask());
+    QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+    auto* line = p.panel->findChild<QLabel*>(QStringLiteral("aiSongRolesGoTo"));
+    QVERIFY(line && line->isVisibleTo(p.panel));
+    QCOMPARE(line->text(), QStringLiteral("Goes to: LM Studio on this computer, model-a. The roles send up to 32 requests."));
+    const int asked = p.connections, sent = int(p.mock->calls());
+    const std::string before = p.song();
+
+    now = {"b", "Goes to: Claude API, model-b (paid)", {}};
+    QVERIFY(!p.panel->triggerPrimary());
+    qInfo("%s", qPrintable(p.flow->statusText()));
+    QCOMPARE(p.connections, asked);
+    QVERIFY2(p.flow->statusText().contains("Nothing was started or sent") && p.flow->statusText().contains("model-a") &&
+                 p.flow->statusText().contains("model-b (paid)"), qPrintable(p.flow->statusText()));
+    QVERIFY(line->text().contains("model-b (paid)"));
+    QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+
+    // The change comes while the connection asks its own question.
+    p.flow->setProviderSource([&p, &now] {
+        now = {"c", "Goes to: Claude API, model-c (paid)", {}};
+        return AiSongFlow::Connection{p.mock, {}, {}};
+    });
+    QVERIFY(!p.panel->triggerPrimary());
+    QVERIFY(line->text().contains("model-c (paid)"));
+    QCOMPARE(int(p.mock->calls()), sent);
+    QCOMPARE(p.song(), before);
+    QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+
+    QVERIFY2(p.panel->triggerPrimary(), qPrintable(p.flow->statusText()));  // unchanged since: the plan is approved
+    QCOMPARE(p.flow->step(), composer::AiFlowStep::Generate);
+}
+
+// MG-4844 amendment 002: the page names the AI beside "Ask AI for a plan". Another one, chosen since or while the connection asks its own
+// question, gets nothing: no request is recorded or sent, the page names it, and the next press goes on. The same for a new plan.
+void TestAiSongFlow::planRequestNamesItsAi() {
+    Page p(ownSong());
+    AiSongFlow::NamedAi now{{}, {}, "networking is off", {}};
+    p.flow->setNamedAiSource([&now] { return now; });
+    composerTabs(*p.w)->setCurrentWidget(p.panel);
+    settle();
+    QCOMPARE(p.flow->step(), composer::AiFlowStep::Brief);
+    auto* line = p.panel->findChild<QLabel*>(QStringLiteral("aiSongRolesGoTo"));
+    QVERIFY(line && line->isVisibleTo(p.panel));
+    QCOMPARE(line->text(), QStringLiteral("No AI can be used (networking is off)."));
+    now = {"a", "Goes to: LM Studio on this computer, model-a", {}, {}};
+    p.panel->showConnection();  // an AI was connected
+    const QString first = "Goes to: LM Studio on this computer, model-a. One request for the plan; one repair request may follow.";
+    QCOMPARE(line->text(), first);
+
+    now = {"b", "Goes to: Claude API, model-b (paid)", {}, {}};
+    p.panel->showConnection();
+    QCOMPARE(line->text(), first);  // a name that the person has seen changes only at the press
+    const auto requests = [&p] { return events(p.svc(), orch::kLlmPlanRequestEvent); };
+    QVERIFY(!p.panel->triggerPrimary());
+    const QString said = p.flow->statusText();
+    QVERIFY2(said.startsWith("Nothing was asked or sent: ") && said.contains("model-a") && said.contains("model-b (paid)") &&
+                 said.contains("Press Ask AI for a plan again"), qPrintable(said));
+    QCOMPARE(p.connections, 0);  // no question about the recipient either
+    QVERIFY(line->text().startsWith("Goes to: Claude API, model-b (paid)."));
+
+    bool change = true;
+    p.flow->setProviderSource([&] {  // while the connection asks its own question
+        ++p.connections;
+        if (std::exchange(change, false)) now = {"c", "Goes to: Claude API, model-c (paid)", {}, {}};
+        return AiSongFlow::Connection{p.mock, {}, {}};
+    });
+    QVERIFY(!p.panel->triggerPrimary());
+    QCOMPARE(p.connections, 1);
+    QVERIFY(line->text().startsWith("Goes to: Claude API, model-c (paid)."));
+    QVERIFY(!p.flow->isBusy());
+    QCOMPARE(int(p.mock->calls()), 0);
+    QCOMPARE(requests(), std::size_t(0));
+
+    QVERIFY2(p.panel->triggerPrimary(), qPrintable(p.flow->statusText()));  // unchanged since
+    p.flow->waitForIdle();
+    settle();
+    QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+    const int sent = int(p.mock->calls());
+    QVERIFY(sent >= 1 && requests() == std::size_t(1));
+
+    now = {"d", "Goes to: Claude API, model-d (paid)", {}, {}};  // "Ask for a new plan"; the plan in review stays
+    QVERIFY(!p.flow->askForPlan());
+    QVERIFY2(p.flow->statusText().contains("Press Ask for a new plan again"), qPrintable(p.flow->statusText()));
+    QVERIFY(p.flow->proposal() && p.flow->step() == composer::AiFlowStep::Review);
+    QVERIFY(int(p.mock->calls()) == sent && requests() == std::size_t(1));
+}
+
+// MG-4844 amendment 001: the page names the AI beside Start generation, also after a restart, and says when the plan was approved with
+// another one. An AI that was chosen since, or while the recipient question is open, is not asked.
+void TestAiSongFlow::startGenerationNamesItsAi() {
+    Page p(ownSong());
+    const auto ai = [](const char* key, const QString& who) { return AiSongFlow::NamedAi{key, "Goes to: " + who, {}, who}; };
+    AiSongFlow::NamedAi now = ai("a|model-a", "Claude API, model-a (paid)");
+    const auto named = [&now] { return now; };
+    p.flow->setNamedAiSource(named);
+    QVERIFY2(p.approveWithoutARun(), qPrintable(p.flow->statusText()));
+    const auto line = [&p] {
+        auto* l = p.panel->findChild<QLabel*>(QStringLiteral("aiSongRolesGoTo"));
+        return l && l->isVisibleTo(p.panel) ? l->text() : QStringLiteral("(not shown)");
+    };
+    QCOMPARE(line(), QStringLiteral("Goes to: Claude API, model-a (paid). The roles send up to 32 requests."));  // approved with this one
+    const auto reopened = [&] {
+        p.reopen();
+        p.flow->setNamedAiSource(named);
+        (void)p.flow->begin();
+        settle();
+    };
+    now = {{}, {}, "networking is off", {}};
+    reopened();
+    QCOMPARE(line(), QStringLiteral("No AI can be used (networking is off), so the roles run offline. The plan was approved with Claude API, model-a (paid)."));
+    now = ai("a2|model-a", "Claude API, model-a (paid)");
+    reopened();
+    QVERIFY2(line().endsWith("The plan was approved with the same model at another address."), qPrintable(line()));
+
+    now = ai("b|model-b", "Claude API, model-b (paid)");
+    reopened();
+    const int asked = p.connections, sent = int(p.mock->calls());
+    const std::size_t approvals = events(p.svc(), orch::kLlmPlanAdoptedEvent);
+    QCOMPARE(line(), QStringLiteral("Goes to: Claude API, model-b (paid). The roles send up to 32 requests. The plan was approved with Claude API, model-a (paid)."));
+
+    now = ai("c|model-c", "Claude API, model-c (paid)");  // between the line and the press
+    QVERIFY(!p.panel->triggerPrimary());
+    const QString said = p.flow->statusText();
+    QVERIFY2(said.startsWith("Nothing was started or sent: ") && said.contains("model-b") && said.contains("model-c") && said.contains("Press Start generation again"),
+             qPrintable(said));
+    QCOMPARE(p.connections, asked);  // no recipient question either
+    QVERIFY(line().startsWith("Goes to: Claude API, model-c (paid)."));
+
+    p.flow->setProviderSource([&] {  // while the connection asks its own question
+        ++p.connections;
+        now = ai("d|model-d", "Claude API, model-d (paid)");
+        return AiSongFlow::Connection{p.mock, {}, {}};
+    });
+    QVERIFY(!p.panel->triggerPrimary());
+    QCOMPARE(p.connections, asked + 1);
+    QVERIFY(line().startsWith("Goes to: Claude API, model-d (paid)."));
+    QCOMPARE(int(p.mock->calls()), sent);
+    QCOMPARE(events(p.svc(), orch::kLlmPlanRunEvent), std::size_t(0));
+    QVERIFY(p.flow->canStartGeneration());
+
+    QVERIFY2(p.panel->triggerPrimary(), qPrintable(p.flow->statusText()));  // unchanged since
+    QCOMPARE(events(p.svc(), orch::kLlmPlanAdoptedEvent), approvals);
+    QCOMPARE(line(), QStringLiteral("(not shown)"));
+}
+
+// MG-4844 amendment 001: an approval without the AI's name (an earlier version), and one that was given when no AI could be used.
+void TestAiSongFlow::olderApprovalNamesThePlansModel() {
+    for (const bool none : {false, true}) {
+        Page p(ownSong());
+        AiSongFlow::NamedAi now{{}, {}, "networking is off", {}};
+        p.flow->setNamedAiSource([&now] { return now; });
+        QVERIFY2(p.approveWithoutARun(), qPrintable(p.flow->statusText()));
+        if (!none) {
+            std::optional<ws::EventRecord> approval;
+            {
+                auto rd = std::move(p.svc().store().read()).take();
+                for (const auto& e : rd->events(100000).value())
+                    if (e.kind == orch::kLlmPlanAdoptedEvent) approval = e;
+            }
+            QVERIFY(approval);
+            Json payload = Json::parse(approval->payload).value();
+            Json without = Json::object();
+            for (const auto& [key, value] : payload["run"].asObject())
+                if (key != "asks") without[key] = value;
+            payload["run"] = without;
+            approval->id = ws::processIdGenerator().next<ws::IdKind::Event>().value();
+            approval->payload = payload.dump();
+            auto tx = std::move(p.svc().store().write()).take();
+            QVERIFY(tx->appendEvent(*approval).ok() && tx->commit().ok());
+        }
+        const std::string author = orch::SongSessionPlanner(p.svc()).attempt(p.flow->attempt().toStdString()).value()->provenance.model;
+        p.reopen();
+        now = {"b|model-b", "Goes to: Claude API, model-b (paid)", {}, "Claude API, model-b (paid)"};
+        p.flow->setNamedAiSource([&now] { return now; });
+        (void)p.flow->begin();
+        settle();
+        const QString more = none               ? QStringLiteral(" The plan was approved when no AI could be used.")
+                             : author.empty() ? QString()
+                                              : " The plan was made by " + QString::fromStdString(author) + "; its approval doesn't say which AI was named then.";
+        QCOMPARE(p.flow->rolesGoTo(), "Goes to: Claude API, model-b (paid). The roles send up to 32 requests." + more);
+    }
+}
 
 void TestAiSongFlow::journey() {
     QTemporaryDir d;
@@ -794,6 +1020,79 @@ void TestAiSongFlow::planWithoutNotesIsExplained() {
     QCOMPARE(flow->step(), composer::AiFlowStep::Review);
     QVERIFY2(!panel->statusLabel()->text().contains(advice), qPrintable(panel->statusLabel()->text()));
     QVERIFY(!panel->newPlanButton()->isVisibleTo(panel));
+}
+
+void TestAiSongFlow::damagedPlan_data() {
+    QTest::addColumn<bool>("parts");
+    QTest::newRow("its text was changed") << false;
+    QTest::newRow("its parts were changed") << true;
+}
+
+// [planted: today's step Review -> the window reads a plan that isn't there]
+void TestAiSongFlow::damagedPlan() {
+    QFETCH(bool, parts);
+    QTemporaryDir d;
+    QString folder;
+    std::string hash;
+    {
+        auto w = std::make_unique<MainWindow>(opts(d, "damaged.mgworkspace"));
+        w->show();
+        AiSongFlow* flow = w->studioShell()->aiSongFlow();
+        auto mock = mockProvider(exampleMgl());
+        flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+        QVERIFY(w->composeWithAi());
+        settle();
+        composer::SongBrief brief;
+        brief.prompt = "A calm song.";
+        qobject_cast<BriefPanel*>(tab(*w, "brief"))->setBrief(brief);
+        QVERIFY(flow->askForPlan());
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(flow->step(), composer::AiFlowStep::Review);
+        auto plans = orch::SongSessionPlanner(*w->document()->workspaceService()).history();
+        QVERIFY(plans.ok() && plans.value().size() == 1);
+        const auto& made = plans.value().front().provenance;
+        hash = parts ? made.draftHash : made.mglHash;
+        folder = w->document()->workspaceFolder();
+        QVERIFY(w->close());
+    }
+    {
+        QSqlDatabase c = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg4416_damage"));
+        c.setDatabaseName(folder + "/workspace.sqlite");
+        QVERIFY(c.open());
+        QSqlQuery q(c);
+        // The table checks that the size names the bytes, so a damage keeps both in step.
+        q.prepare(QStringLiteral("UPDATE blobs SET data = ?, size = ? WHERE hash = ?"));
+        q.addBindValue(QByteArray("MGL 1\n"));
+        q.addBindValue(6);
+        q.addBindValue(QString::fromStdString(hash));
+        QVERIFY2(q.exec() && q.numRowsAffected() == 1, qPrintable(q.lastError().text()));
+    }
+    QSqlDatabase::removeDatabase(QStringLiteral("mg4416_damage"));
+
+    auto w = std::make_unique<MainWindow>(opts(d, "damaged.mgworkspace"));
+    w->show();
+    QVERIFY(w->document()->workspaceService());
+    AiSongFlow* flow = w->studioShell()->aiSongFlow();
+    auto mock = mockProvider(exampleMgl());
+    flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+    QVERIFY(w->composeWithAi());
+    settle();
+    auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+    QVERIFY(panel);
+    QCOMPARE(flow->step(), composer::AiFlowStep::Plan);
+    QVERIFY2(panel->statusLabel()->text().contains("The stored plan can't be read in this copy of the song; nothing was sent. Ask for a plan when you are ready."),
+             qPrintable(panel->statusLabel()->text()));
+    QCOMPARE(mock->calls(), 0);
+    // The page still answers. MG-5015: the song check finds the damaged stored copy, so this window holds the song read-only;
+    // asking again names that and sends nothing (the command line's repair of the same bytes, ruling 611, is core.mg4416.damaged_plan).
+    composer::SongBrief brief;
+    brief.prompt = "A calm song, once more.";
+    qobject_cast<BriefPanel*>(tab(*w, "brief"))->setBrief(brief);
+    QVERIFY(w->document()->workspaceReadOnly());
+    QVERIFY(!panel->triggerPrimary());
+    QVERIFY2(panel->statusLabel()->text().contains("this song is open read-only in this window"), qPrintable(panel->statusLabel()->text()));
+    QCOMPARE(mock->calls(), 0);
 }
 
 // MG-4043: a lock that no plan from the brief can keep is told before anything is asked or paid.
@@ -2026,6 +2325,55 @@ void TestAiSongFlow::refusedSectionNameStoresNothing() {
     p.flow->waitForIdle();
     settle();
     QVERIFY2(p.flow->step() != composer::AiFlowStep::Review, qPrintable(p.flow->statusText()));
+}
+
+// MG-4351: an imported song goes through "Compose with AI", from the plan to the roles. What it says about rights is in no request, and the
+// question whether it may be sent comes as often, and in the same words, as for the same song without these entries.
+void TestAiSongFlow::rightsAreNotSent() {
+    const std::map<std::string, std::string> rights{
+        {"reference_licences", R"([{"date":"2026-12-18","declared_by":"QXDECLARER","licence":"QXTERMS","reference":"QXREFERENCE","url":"https://example.org/qxaddress"}])"},
+        {"licence", "QXCOPYRIGHT"},
+        {"ai_provenance", "MidiGenesis AI provenance: QXMARK"}};
+    std::vector<QStringList> questions;
+    std::vector<std::size_t> requests;
+    for (const bool with : {false, true}) {
+        Composition song = ownSong();
+        song.metadata["source"] = "smf-import";
+        if (with)
+            for (const auto& [name, text] : rights) song.metadata[name] = text;
+        Page p(song);
+        ai::StructuredResponse answer;
+        answer.text = exampleMgl();
+        answer.stopReason = ai::StopReason::EndTurn;
+        answer.usage.inputTokens = 800;
+        answer.usage.outputTokens = 100;
+        answer.usage.reported = true;
+        const auto ai = std::make_shared<ListeningProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{answer});
+        p.mock = ai;
+        QStringList asked;
+        p.w->composerSession()->service()->setRightsPrompter([&](const QString& question) {
+            asked << question;
+            return true;
+        }, p.dir.path());
+        QVERIFY2(p.ask(), qPrintable(p.flow->statusText()));
+        QVERIFY2(p.flow->approvePlan(), qPrintable(p.flow->statusText()));
+        p.flow->waitForIdle();
+        settle();
+        const auto heard = ai->heard();
+        QVERIFY(heard.size() > 1);  // the plan and at least one role
+        for (const std::string& text : heard) {
+            QVERIFY2(text.find("QX") == std::string::npos && text.find("qxaddress") == std::string::npos, text.substr(0, 400).c_str());
+            for (const auto& [name, unused] : rights)
+                if (name != "licence") QVERIFY2(text.find(name) == std::string::npos, name.c_str());  // "licence" is a word a prompt may use
+        }
+        QCOMPARE(asked.size(), 1);
+        questions.push_back(asked);
+        requests.push_back(heard.size());
+        const auto& kept = p.doc().comp().metadata;
+        for (const auto& [name, text] : rights) QCOMPARE(kept.count(name), std::size_t(with ? 1 : 0));
+    }
+    QCOMPARE(questions[0], questions[1]);
+    QCOMPARE(requests[0], requests[1]);
 }
 
 MG_QTEST_MAIN(test_ai_song_flow, TestAiSongFlow)

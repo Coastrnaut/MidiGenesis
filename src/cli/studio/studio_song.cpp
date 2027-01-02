@@ -42,6 +42,7 @@
 #include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/name_list.h"
 #include "midigenesis/workspace/plan_bridge.h"
@@ -360,11 +361,90 @@ Json planJson(const orch::PlanAttemptView& v, const std::string& source) {
     return p;
 }
 
+// ---------------- MG-4416: a plan that was paid for and stored, but not taken up ----------------
+struct WaitingPlan {
+    std::optional<orch::PlanAttemptView> plan;   // the newest stored plan of the flow that can be read
+    std::string damaged;                         // no `plan`: the request whose stored plan can't be used
+    std::string damagedWhy;                      // which check it failed
+    std::optional<orch::PlanAttemptView> newer;  // a later request of the flow that brought no readable plan
+};
+
+// For a flow that has not reached the step "plan". The planner gives a stored plan without its text or its parts when they are
+// missing here or don't match their fingerprint. A plan that was made for another brief than the flow's is not used either.
+Result<WaitingPlan> waitingPlan(ws::WorkspaceService& svc, const std::string& draft, const Json& rec) {
+    orch::SongSessionPlanner planner(svc);
+    WaitingPlan out;
+    for (const char* field : {"attempt", "set_aside"}) {
+        if (!rec[field].isString()) continue;
+        auto v = planner.attempt(rec[field].asString());
+        if (!v.ok()) return v.error();
+        if (!v.value()) continue;
+        const bool stored = v.value()->status == orch::LlmPlanStatus::Proposed;
+        const std::string why = v.value()->mgl.empty() ? "its text is missing in this copy of the song or doesn't match its fingerprint"
+                                : !v.value()->draft    ? "its parts are missing in this copy of the song or don't match their fingerprint"
+                                : draftName(v.value()->provenance.briefHash) != draft ? "it was made for another brief"
+                                                                                      : "";
+        if (stored && why.empty()) {
+            out.plan = std::move(v).take();
+            out.damaged.clear();
+            out.damagedWhy.clear();
+            return out;
+        }
+        if (stored && out.damaged.empty()) {
+            out.damaged = v.value()->attempt;
+            out.damagedWhy = why;
+        }
+        if (!out.newer) out.newer = std::move(v).take();
+    }
+    out.newer.reset();
+    return out;
+}
+
+std::string withoutPlanText(const orch::PlanAttemptView& v) {
+    switch (v.status) {
+        case orch::LlmPlanStatus::ProviderFailed: return "failed";
+        case orch::LlmPlanStatus::Refused: return "refused";
+        case orch::LlmPlanStatus::Proposed: return "its plan can't be read";
+        default: return "its outcome is unknown";
+    }
+}
+
+void dropField(Json& rec, const char* field) {
+    JsonObject kept = rec.asObject();
+    kept.erase(field);
+    rec = Json(std::move(kept));
+}
+void takeOffAbandoned(Json& rec, const std::string& attempt) {
+    Json kept = Json::array();
+    for (const auto& a : std::as_const(rec)["abandoned"].asArray())
+        if (a.asString() != attempt) kept.push(a);
+    rec["abandoned"] = kept;
+}
+void abandon(Json& rec, const std::string& attempt) {  // once each, the last one at the end
+    takeOffAbandoned(rec, attempt);
+    rec["abandoned"].push(attempt);
+}
+
 // ---------------- song create ----------------
 // MG-4278: what the record of the flow says about engine swaps; nothing when it was made before that was recorded.
 void copySwaps(const Json& record, Json& answer) {
     for (const char* key : {"engine_swap_count", "engine_swaps"})
         if (record.contains(key)) answer[key] = record[key];
+}
+
+// MG-4378: the refusal of a call that would write over notes an AI wrote, before anything is asked, booked or saved.
+R refusedByAiNotes(Invocation& inv, const std::string& draft, const Json& rec, bool planWaits) {
+    Json er = Json::object();
+    er["draft"] = draft;
+    er["step"] = rec["reached"].isString() ? rec["reached"].asString() : std::string();
+    er["calls"] = 0;
+    inv.errorResult = er;
+    std::string message = "this song holds notes that an AI wrote, and this command would write over them; nothing was sent, booked or changed. "
+                          "Start a new song folder, name a line without AI notes with --branch, or use the AI song flow in the studio, where each "
+                          "change waits for your approval.";
+    if (planWaits || (rec["source"].isString() && rec["source"].asString() == orch::kPlanSourceModel))
+        message += " The plan of this flow is kept on " + draft + ": write it to a file with --until review --plan-out FILE --resume; nothing is sent.";
+    return fail(ws::chartproj::kProtectedCode, message);
 }
 
 R cmdSongCreate(Invocation& inv) {
@@ -380,6 +460,7 @@ R cmdSongCreate(Invocation& inv) {
     const bool abandonUncertain = prm["abandon_uncertain"].isBool() && prm["abandon_uncertain"].asBool();
     const bool fallbackOffline = prm["fallback"].isString() && prm["fallback"].asString() == "offline";
     if (prm["fallback"].isString() && !fallbackOffline) return fail("studio.usage.fallback", "--fallback takes the value offline");
+    const std::string givenUp = prm["abandon_stored_plan"].isString() ? prm["abandon_stored_plan"].asString() : std::string();  // MG-4416
     const std::string spec = prm["provider"].isString() ? prm["provider"].asString() : std::string("offline");
     // MG-1715: --lane offline runs the offline stages only; a provider is refused, never switched to. --out-dir DIR writes
     // DIR/song.mid and DIR/song.mgl at generate. Both checked before anything is saved or sent.
@@ -453,27 +534,60 @@ R cmdSongCreate(Invocation& inv) {
     const std::string target = inv.branch();
     std::optional<Json> record;
     const auto placesOk = [&]() -> Status {  // MG-4834: before a draft is stored or a provider is asked
-        if (untilIdx < stepIndex("generate")) return okStatus();
-        if (!outPath.empty() && !planOutPath.empty() && isSameFile(pathFromUtf8(outPath), pathFromUtf8(planOutPath)))
+        if (untilIdx < stepIndex("review")) return okStatus();
+        const bool makesFiles = untilIdx >= stepIndex("generate");  // MG-4378: with --until review only the plan's file is written
+        if (makesFiles && !outPath.empty() && !planOutPath.empty() && isSameFile(pathFromUtf8(outPath), pathFromUtf8(planOutPath)))
             return Status::fail("studio.usage.same_output", "--out and --plan-out name the same file; give each its own name; nothing was changed");
-        for (const std::string& path : {outPath, planOutPath})
+        for (const std::string& path : {makesFiles ? outPath : std::string(), planOutPath})
             if (!path.empty())
                 if (auto place = inv.checkOutputPlace(path, true); !place.ok()) return place;
         return okStatus();
     };
-    if (auto existing = findBranch(svc, draft)) {
+    const auto existing = findBranch(svc, draft);
+    if (existing) {
         auto rec = loadFlow(svc, draft);
         if (!rec.ok()) return R(rec.error());
         record = rec.value();
         if (record && !resume)
             return fail("studio.song.exists", "the flow of this brief already exists on draft branch " + draft +
                                                   "; add --resume to continue it (nothing was changed)");
-        if (auto place = placesOk(); !place.ok()) return R(place.error());
-    } else {
-        if (auto place = placesOk(); !place.ok()) return R(place.error());
+    }
+    const int reachedBefore = record && (*record)["reached"].isString() ? stepIndex((*record)["reached"].asString()) : -1;
+    const auto refuse = [&](const char* code, const std::string& attempt, const std::string& message) {
+        Json er = Json::object();
+        er["draft"] = draft;
+        er["attempt"] = attempt.empty() ? Json() : Json(attempt);
+        inv.errorResult = er;
+        return fail(code, message);
+    };
+    // MG-4416: a plan by a model that this flow has stored, but never taken up. --resume takes it up and sends nothing; only its own ID
+    // (--abandon-stored-plan) lets a new request, which costs again, pass it by.
+    WaitingPlan waiting;
+    if (record && reachedBefore < stepIndex("plan")) {
+        auto w = waitingPlan(svc, draft, *record);
+        if (!w.ok()) return R(w.error());
+        waiting = std::move(w).take();
+    }
+    if (!givenUp.empty() && (!waiting.plan || waiting.plan->attempt != givenUp))
+        return refuse("studio.song.plan_stored", waiting.plan ? waiting.plan->attempt : std::string(),
+                      (waiting.plan ? "no plan with this ID waits; the one that waits is " + waiting.plan->attempt : std::string("no stored plan waits in this song")) +
+                          "; nothing was sent");
+    if (waiting.plan && givenUp.empty() && abandonUncertain && untilIdx >= stepIndex("plan"))
+        return refuse("studio.song.plan_stored", waiting.plan->attempt,
+                      "a paid plan is stored in this song (request " + waiting.plan->attempt +
+                          ") and not used yet; nothing was sent. Run the command with --resume alone to take it up free, or with --abandon-stored-plan " +
+                          waiting.plan->attempt + " to give this paid plan up and ask for another one, which costs again");
+    const bool takesUp = waiting.plan && givenUp.empty() && untilIdx >= stepIndex("plan");
+    // MG-4378: the plan is asked for and booked before the song is made, so a song that can't be made is refused first.
+    const bool asksForPlan = prov.provider && !takesUp && reachedBefore < stepIndex("plan") && untilIdx >= stepIndex("plan");
+    if (const bool makesSong = reachedBefore < stepIndex("generate") && untilIdx >= stepIndex("generate"); asksForPlan || makesSong)
+        if (auto start = svc.snapshot(existing ? draft : target); start.ok() && ws::chartproj::holdsAiNotes(start->envelope.score))
+            return refusedByAiNotes(inv, draft, record.value_or(Json::object()), waiting.plan.has_value());
+    if (auto place = placesOk(); !place.ok()) return R(place.error());
+    if (!existing) {
         // MG-1379: a new flow that will ask a provider for its plan checks consent and budget first (read-only, the same
         // check and error as the send), so a refused launch leaves no draft branch, flow record or saved brief.
-        if (prov.provider && untilIdx >= 1) {
+        if (asksForPlan) {
             orch::PlanPromptOptions firstAsk = promptOptions;
             firstAsk.markDefaults = true;  // MG-1965: a new flow's record is "marked" (set below)
             const std::string model = prm["model"].isString() ? prm["model"].asString() : std::string(kDefaultRequestModel);
@@ -509,11 +623,10 @@ R cmdSongCreate(Invocation& inv) {
     }
     // MG-1965 (new songs only): a flow record without the field was made before the marks and keeps its request text.
     promptOptions.markDefaults = rec["plan_defaults"].isString() && rec["plan_defaults"].asString() == "marked";
-    const int reachedBefore = rec["reached"].isString() ? stepIndex(rec["reached"].asString()) : -1;
     if (!accept.empty() && reachedBefore >= 3)
         return fail("studio.usage.accept_plan_value", "the plan of " + draft + " was already adopted with its recorded decisions (see studio song status); "
                                                       "--accept-plan-value cannot change it; nothing was changed");
-    if (choosesPrompt && reachedBefore >= 1)
+    if (choosesPrompt && (reachedBefore >= 1 || takesUp))
         return fail("studio.usage.plan_prompt", "the plan of " + draft + " was already made; --plan-prompt cannot change it; nothing was changed");
 
     const orch::PlanDraft base = baseDraft(in);
@@ -593,52 +706,53 @@ R cmdSongCreate(Invocation& inv) {
     // ---- 2. plan ----
     std::optional<orch::PlanAttemptView> view;
     std::string genreUsed;
-    if (reachedBefore < 1) {
-        // Resume rule: an attempt of this flow whose outcome is unknown is never resent or replaced silently.
-        if (rec["attempt"].isString()) {
+    if (takesUp) {  // MG-4416 FR-001: nothing is asked, sent or booked
+        std::string said = "the stored plan of request " + waiting.plan->attempt + (inv.dryRun ? " would be taken up; nothing is sent" : " was taken up; nothing was sent");
+        if (waiting.newer) {
+            said += "; the newer request " + waiting.newer->attempt + " brought no plan (" + withoutPlanText(*waiting.newer) + ") and was not resent";
+            abandon(rec, waiting.newer->attempt);
+            dropField(rec, "replies");  // the newer request's
+        }
+        rec["attempt"] = waiting.plan->attempt;
+        rec["source"] = waiting.plan->provenance.source;
+        rec["fallback"] = out["fallback"];
+        dropField(rec, "set_aside");
+        takeOffAbandoned(rec, waiting.plan->attempt);
+        if (auto s = saveRec("plan"); !s.ok())
+            return fail(s.error().code, s.error().message + "; the song could not note that the stored plan of request " + waiting.plan->attempt +
+                                            " is used. Nothing was sent and the plan stays in the song: give the same command with --resume again");
+        inv.warnings.push_back(said);
+    } else if (reachedBefore < 1) {
+        if (waiting.plan) {  // MG-4416: --abandon-stored-plan names it (checked above); it goes on waiting until a newer plan is there
+            rec["set_aside"] = waiting.plan->attempt;
+            abandon(rec, waiting.plan->attempt);
+            if (waiting.newer) {
+                abandon(rec, waiting.newer->attempt);
+                inv.warnings.push_back("the newer request " + waiting.newer->attempt + " brought no plan (" + withoutPlanText(*waiting.newer) + ") and was not resent");
+            }
+        } else if (rec["attempt"].isString()) {
+            // Resume rule: an attempt of this flow whose outcome is unknown is never resent or replaced silently.
             auto prev = planner.attempt(rec["attempt"].asString());
             if (!prev.ok()) return R(prev.error());
+            std::string id, why;
             if (prev.value() && prev.value()->status == orch::LlmPlanStatus::Uncertain) {
-                if (!abandonUncertain) {
-                    Json er = Json::object();
-                    er["draft"] = draft;
-                    er["attempt"] = prev.value()->attempt;
-                    inv.errorResult = er;
-                    return fail("studio.song.uncertain", "plan request " + prev.value()->attempt +
-                                                             " was recorded but its outcome is unknown; nothing was resent. Add "
-                                                             "--abandon-uncertain to record it as abandoned and ask again");
-                }
-                rec["abandoned"].push(prev.value()->attempt);
-            } else if (prev.value() && prev.value()->status == orch::LlmPlanStatus::Proposed) {
-                // MG-4363 FR-010: a plan the provider delivered and the planner stored, but this flow never took up (the
-                // command ended before the plan step): never asked again by itself.
-                if (!abandonUncertain) {
-                    Json er = Json::object();
-                    er["draft"] = draft;
-                    er["attempt"] = prev.value()->attempt;
-                    inv.errorResult = er;
-                    return fail("studio.song.uncertain", "plan request " + prev.value()->attempt +
-                                                             " has a stored answer that this song flow did not take up; nothing was resent. Add "
-                                                             "--abandon-uncertain to record it as abandoned and ask again (a new request, "
-                                                             "booked and paid again; the stored answer cannot be taken up yet)");
-                }
-                rec["abandoned"].push(prev.value()->attempt);
+                id = prev.value()->attempt;
+                why = "plan request " + id + " was recorded but its outcome is unknown; nothing was resent. Add --abandon-uncertain to record it as abandoned and ask again";
             } else if (prev.value() && prev.value()->status == orch::LlmPlanStatus::Refused &&
                        std::as_const(rec)["refused_plan"]["attempt"].asString() != prev.value()->attempt) {
                 // MG-4363 FR-010: the planner stored the refusal of a paid plan, but this flow could not record it (a full
                 // disk). A refusal that the flow recorded (refused_plan) is asked again on a rerun, as before.
-                if (!abandonUncertain) {
-                    Json er = Json::object();
-                    er["draft"] = draft;
-                    er["attempt"] = prev.value()->attempt;
-                    inv.errorResult = er;
-                    return fail("studio.song.uncertain", "plan request " + prev.value()->attempt +
-                                                             " was answered with a plan that was refused, and this song flow could not record "
-                                                             "that; nothing was resent. Add --abandon-uncertain to record it as abandoned and "
-                                                             "ask again (a new request, booked and paid again)");
-                }
-                rec["abandoned"].push(prev.value()->attempt);
+                id = prev.value()->attempt;
+                why = "plan request " + id + " was answered with a plan that was refused, and this song flow could not record that; nothing was resent. Add "
+                      "--abandon-uncertain to record it as abandoned and ask again (a new request, booked and paid again)";
+            } else if (!waiting.damaged.empty()) {  // MG-4416 FR-003
+                id = waiting.damaged;
+                why = "the stored plan of request " + id + " can't be used: " + waiting.damagedWhy + "; nothing was sent. "
+                      "Use a copy of the song that still holds it, or add --abandon-uncertain to ask again (a new request, booked and paid again)";
             }
+            if (!id.empty() && !abandonUncertain) return refuse("studio.song.uncertain", id, why);
+            if (!id.empty()) abandon(rec, id);
+            dropField(rec, "set_aside");
         }
         std::optional<orch::LlmPlanOutcome> outcome;
         std::string fallbackReason;
@@ -666,6 +780,13 @@ R cmdSongCreate(Invocation& inv) {
             const std::string model = prm["model"].isString() ? prm["model"].asString() : std::string(kDefaultRequestModel);
             const std::string session = prm["session"].isString() ? prm["session"].asString() : std::string(kDefaultBudgetSession);
             orch::PlanProviderLabel who = orch::labelOf(*prov.provider, model);
+            // MG-4416: a second payment is said before anything is booked, also with --json.
+            if (const std::string passed = waiting.plan ? waiting.plan->attempt : waiting.damaged; !passed.empty() && !inv.dryRun) {
+                const std::string line = "the stored paid plan of request " + passed + " is not used: a new request follows, which is booked and paid again. "
+                                         "The stored plan stays in the song";
+                if (inv.err) *inv.err << line << std::endl;
+                else inv.warnings.push_back(line);
+            }
             auto ask = planner.begin(base, briefHash, who, orch::planTokensForLayers(base.brief.layers));  // the request is recorded before the send
             if (!ask.ok())
                 return ask.error().code == ws::kPartReadCode ? fail(ask.error().code, ask.error().message + "; nothing was sent") : R(ask.error());  // MG-5313
@@ -732,6 +853,7 @@ R cmdSongCreate(Invocation& inv) {
                 if (!st.ok()) return R(st.error());
                 if (st->status == orch::LlmPlanStatus::NeedsRepair) continue;  // one repair turn, the planner's bound
                 outcome = st->outcome;
+                if (inv.arrived && outcome && outcome->status == orch::LlmPlanStatus::Proposed) inv.arrived->storedPlan = draft;  // MG-4416 FR-008
             }
             rec["replies"] = replies;  // MG-4205
             if (received.isObject()) {
@@ -818,6 +940,7 @@ R cmdSongCreate(Invocation& inv) {
         rec["attempt"] = outcome->attempt;
         rec["source"] = outcome->provenance.source;
         rec["fallback"] = out["fallback"];
+        dropField(rec, "set_aside");
         if (auto s = saveRec("plan"); !s.ok()) return R(s.error());
         // MG-4363: from here the song keeps the plan made from the replies; a later error names the draft instead.
         if (inv.arrived && outcome->provenance.source == orch::kPlanSourceModel) inv.arrived->keep(draft);
@@ -832,6 +955,10 @@ R cmdSongCreate(Invocation& inv) {
     }
     const std::string source = rec["source"].asString();
     out["plan"] = planJson(*view, source);
+    if (takesUp) {
+        out["plan"]["taken_up"] = true;
+        out["plan"]["reply_count"] = rec["replies"].isArray() ? Json(static_cast<std::int64_t>(rec["replies"].size())) : Json("unknown");
+    }
     if (rec["replies"].isArray()) out["plan"]["replies"] = rec["replies"];  // MG-4205
     if (mgl::countsApart(view->flags)) inv.warnings.push_back("the plan is valid, but it is not counted as a success: " + mgl::songFlagsText(view->flags));  // MG-1982
     genreUsed = source == orch::kPlanSourceOffline ? offlineGenreUsed(base) : (in.brief.genre ? lower(*in.brief.genre) : !in.planGenre.empty() ? in.planGenre : std::string(kDefaultGenre));
@@ -942,7 +1069,14 @@ R cmdSongCreate(Invocation& inv) {
         rec["plan_value_decisions"] = out["plan"]["decisions"];
         if (auto s = saveRec(reachedBefore < 2 ? std::string("review") : rec["reached"].asString()); !s.ok()) return R(s.error());
     }
-    if (untilIdx == 2) return finish("review", "reached");
+    if (untilIdx == 2) {
+        if (!planOutPath.empty()) {  // MG-4378: "after review", as the help says; before, only generate wrote it
+            auto w = inv.writeOutput(planOutPath, genText.value(), "mgl");
+            if (!w.ok()) return w;
+            out["plan_output"] = w.value();
+        }
+        return finish("review", "reached");
+    }
 
     // ---- 4. generate: adopt (durable Guided session on the draft) and compile with --seed on the draft ----
     std::uint64_t generateSeed = inv.seed.value_or(1);
@@ -1181,7 +1315,18 @@ R cmdSongStatus(Invocation& inv) {
     out["revision"]["branch"] = draft;
     out["revision"]["id"] = head->revision.id.str();
     out["revision"]["content_hash"] = head->revision.envelopeHash;
-    out["note"] = snap->note;
+    std::string waits;  // MG-4416 FR-009
+    if (stepIndex(out["step"].asString()) < stepIndex("plan")) {
+        auto w = waitingPlan(svc, draft, r);
+        if (!w.ok()) return R(w.error());
+        if (const std::string id = w->plan ? w->plan->attempt : w->damaged; !id.empty()) {
+            out["waiting_plan"] = Json::object();
+            out["waiting_plan"]["attempt"] = id;
+            out["waiting_plan"]["readable"] = w->plan.has_value();
+            waits = w->plan ? "A paid plan waits (request " + id + "): song create --resume takes it up; nothing is sent." : "The stored plan of request " + id + " can't be read.";
+        }
+    }
+    out["note"] = waits.empty() ? snap->note : snap->note.empty() ? waits : waits + " " + snap->note;
     if (r["revision"].isString()) out["specialists"] = orch::songSpecialistsJson(orch::songSpecialistsWithoutRoles());  // MG-3517
     return out;
 }
@@ -1200,6 +1345,7 @@ const char* kCreateParams = R"js({"type": "object", "additionalProperties": fals
     "approve": {"type": "boolean", "description": "--approve: the person's approval of step 5"},
     "resume": {"type": "boolean", "description": "--resume: continue the flow of this brief from its stored step"},
     "abandon_uncertain": {"type": "boolean", "description": "--abandon-uncertain: record an uncertain plan request as abandoned and ask again"},
+    "abandon_stored_plan": {"type": "string", "minLength": 1, "maxLength": 128, "description": "--abandon-stored-plan ID: give up the paid plan ID that waits in this song and ask for a new one; the new one costs again"},
     "accept_plan_value": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"type": "string", "minLength": 1, "maxLength": 32}, "description": "--accept-plan-value FIELD (repeatable): take the plan's value for that conflict field (tempo, meter, key); another name exits 2 (studio.usage.accept_plan_value)"},
     "fallback": {"type": "string", "minLength": 1, "maxLength": 16, "description": "--fallback offline: the announced built-in plan after a provider failure (another value exits 2)"},
     "provider": {"type": "string", "minLength": 1, "maxLength": 4100, "description": "offline (default), mock:<mock script file> or replay:<session audit file>"},
@@ -1221,7 +1367,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "draft": {"type": "string"}, "brief_sha256": {"type": "string"}, "brief_file": {"type": "object"}, "seed": {"type": "integer"},
     "layers": {"type": "object", "description": "when a number was chosen: chosen, plan_max_tokens (the answer tokens the plan may take), cost"},
     "resumed": {"type": "boolean"}, "calls": {"type": "integer"},
-    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); from_plan (the tempo or metre that nobody chose and that the plan decided), flags (no notes, silent section, ...; no flag is no proof of a good song) repair (failed checks, changed and dropped statements) length_fit (the plan's length against the brief's, only when it is outside the allowed range) and rejected_turns (each model reply the checks rejected: turn, codes, text_sha256 = the local draft content hash, text = present | not_in_copy | no_plan; never the text) when there are any"},
+    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); from_plan (the tempo or metre that nobody chose and that the plan decided), flags (no notes, silent section, ...; no flag is no proof of a good song) repair (failed checks, changed and dropped statements) length_fit (the plan's length against the brief's, only when it is outside the allowed range) and rejected_turns (each model reply the checks rejected: turn, codes, text_sha256 = the local draft content hash, text = present | not_in_copy | no_plan; never the text) when there are any; taken_up true: a stored plan that waited was used and nothing was sent, with reply_count (a number, or unknown when it was not stored)"},
     "review": {"type": "object", "description": "restored: the brief fields restored on the reviewed plan"},
     "generation_plan_sha256": {"type": "string"},
     "revision": {"type": "object", "description": "branch, id, content_hash of the draft head"},
@@ -1259,6 +1405,7 @@ const char* kStatusParams = R"js({"type": "object", "additionalProperties": fals
 const char* kStatusOutput = R"js({"type": "object", "required": ["draft", "step", "flow_step", "brief_saved", "note"], "properties": {
     "draft": {"type": "string", "description": "empty when the song has no flow"}, "step": {"type": "string", "description": "the last step reached, empty when none"}, "flow_step": {"type": "string"}, "brief_saved": {"type": "boolean"},
     "approved": {"type": "boolean"}, "plan": {"type": "object"}, "revision": {"type": "object"}, "note": {"type": "string"},
+    "waiting_plan": {"type": "object", "description": "when a plan by a model is stored and not used yet: attempt (the ID of its request), readable (false: its text or its parts are missing or changed)"},
     "engine_swap_count": {"type": "integer", "minimum": 0, "description": "of the made song, as song create says it"}, "engine_swaps": {"type": "array", "items": {"type": "object"}},
     "refused_plan": {"type": "object", "description": "when the flow's plan was refused after its repair turn: attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit"},
     "cut_reply": {"type": "object", "description": "MG-4205: when the flow's plan reply was cut at the output limit: cut, stop_reason, bytes, sha256, turn (never the text)"},

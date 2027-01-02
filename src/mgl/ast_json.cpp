@@ -774,11 +774,14 @@ LoadResult fromJson(const Json& j, const LoadLimits& limits) {
     return finish(sink, std::move(d));
 }
 
-LoadResult loadJson(std::string_view text, const LoadLimits& limits) {
+PlanJson readPlanJson(std::string_view text, const LoadLimits& limits) {
+    if (text.substr(0, 3) == "\xEF\xBB\xBF") text.remove_prefix(3);
+    PlanJson out;
     DiagnosticSink sink(limits.maxDiagnostics);
     if (text.size() > limits.maxBytes) {
         sink.error("mgl.schema.too_large", "document is " + std::to_string(text.size()) + " bytes; limit is " + std::to_string(limits.maxBytes));
-        return finish(sink, std::nullopt);
+        out.diagnostics = sink.take();
+        return out;
     }
     Json::Limits jl;
     jl.maxBytes = limits.maxBytes;
@@ -792,9 +795,17 @@ LoadResult loadJson(std::string_view text, const LoadLimits& limits) {
         else if (c == "json.too_many") code = "mgl.schema.too_many_elements";
         else if (c == "json.too_large") code = "mgl.schema.too_large";
         sink.error(code, parsed.error().message + " (" + c + ")", "", {}, "the document must be one well-formed JSON object");
-        return finish(sink, std::nullopt);
+        out.diagnostics = sink.take();
+        return out;
     }
-    return fromJson(parsed.value(), limits);
+    out.json = std::move(parsed).take();
+    return out;
+}
+
+LoadResult loadJson(std::string_view text, const LoadLimits& limits) {
+    PlanJson read = readPlanJson(text, limits);
+    if (!read.json) return {std::nullopt, std::move(read.diagnostics)};
+    return fromJson(*read.json, limits);
 }
 
 Json toJson(const Document& d) {

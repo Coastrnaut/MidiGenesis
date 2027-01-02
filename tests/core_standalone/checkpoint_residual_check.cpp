@@ -22,6 +22,7 @@
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/startup_recovery.h"
 #include "session_mode_fixture.h"
+#include "raw_checkpoint.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -242,6 +243,14 @@ int ac03() {
     auto rep2 = w.pause->resume(w.sid, TaskActor::user());
     CHECK(rep2.ok());
     CHECK(resumeOk(rep2.value(), beforePausing, w.latest()));
+    // MG-5023: an old draft with a key isn't carried on with it; the rest of the text is.
+    CHECK(w.pause->requestPause(w.sid, TaskActor::user(), "again").ok());
+    CHECK(bundle.set("mgl.source", "MGL 1\n# sk-ant-fake0123456789 here").ok());
+    CHECK(mgtest::storeRawDraft(*w.song, "draft-1", bundle.dump()).ok());
+    CHECK(w.latest()->draft == bundle.dump());  // control: it is there
+    CHECK(w.pause->resume(w.sid, TaskActor::user()).ok());
+    CHECK(bundle.set("mgl.source", "MGL 1\n# [secret] here").ok());
+    CHECK(w.latest()->draft == bundle.dump());
     // Read-only: refused as before, no checkpoint (a second song, paused).
     World r;
     CHECK(r.ready);

@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <exception>
+#include <utility>
 
 #include "midigenesis/qt/paid_work_gate.h"  // MG-4707
 #include "midigenesis/ai/grammar_decoding.h"
@@ -15,6 +16,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QScopeGuard>
+#include <QShowEvent>
 #include <QSpinBox>
 #include <QThread>
 #include <QTimer>
@@ -189,10 +191,11 @@ bool AiSongFlow::begin() {
     }
     const auto& s = snap.value();
     proposal_.reset();
+    named_.reset();
     const QString before = std::exchange(attempt_, {});
     acceptPlanValue_.clear();  // MG-1280: a choice is not remembered across a reopen
     refused_ = s.latest && orch::planTextCanBeRepaired(*s.latest);
-    if (s.latest && (s.latest->status == orch::LlmPlanStatus::Proposed || s.latest->status == orch::LlmPlanStatus::OfflineFallback) &&
+    if (s.latest && s.step != composer::AiFlowStep::Plan && (s.latest->status == orch::LlmPlanStatus::Proposed || s.latest->status == orch::LlmPlanStatus::OfflineFallback) &&
         s.latest->draft) {
         orch::LlmPlanOutcome o;
         o.status = s.latest->status;
@@ -209,6 +212,7 @@ bool AiSongFlow::begin() {
     composer::AiFlowStep step = s.step;
     if (step == composer::AiFlowStep::Generate && composer_ && composer_->hasSession() && !composer_->isRunning())
         step = composer::AiFlowStep::Approve;
+    if (step == composer::AiFlowStep::Review && !proposal_) step = composer::AiFlowStep::Plan;  // MG-4416: nothing to review
     setStep(step);
     emit planValueChoicesChanged();
     switch (step) {
@@ -272,7 +276,7 @@ void AiSongFlow::sayNotAsked(const LockInTheWay& lock) {
 }
 
 std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
-    const std::function<std::optional<PlanQuestion>(ws::WorkspaceService&)>& question, QString* namesNote) {
+    const QString& button, const std::function<std::optional<PlanQuestion>(ws::WorkspaceService&)>& question, QString* namesNote) {
     if (isBusy()) {
         setStatus(tr("The flow is busy; wait for the current step or cancel it."));
         return std::nullopt;
@@ -306,6 +310,7 @@ std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
         setStatus(qs(no->message));
         return std::nullopt;
     }
+    if (anotherPlanAi(button)) return std::nullopt;  // MG-4844: before anything is saved, recorded or sent
     if (unstoredAnswer_ && answerDropCheck_ && !answerDropCheck_()) {  // MG-5292: after the refusals, before anything is saved, recorded or sent
         setStatus(tr("Nothing was sent. The earlier reply is kept above."));
         return std::nullopt;
@@ -319,6 +324,7 @@ std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
     base_ = std::move(q->base);
     briefHash_ = std::move(q->briefHash);
     Connection c = provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
+    if (c.provider && anotherPlanAi(button)) return std::nullopt;  // MG-4844: the questions took time
     if (c.provider && composer_ && ai::mayCharge(*c.provider))
         if (const QString no = composer_->unreadableRecords(); !no.isEmpty()) {
             setStatus(no);
@@ -351,9 +357,17 @@ std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
     return c;
 }
 
+QString AiSongFlow::layerLimits() const {
+    if (!layerLimits_ || layers() == 0) return {};
+    const orch::PlanPromptOptions options = planner_ ? planner_->promptOptions() : orch::PlanPromptOptions{};
+    const composer::SongBrief b = brief_ ? brief_() : composer::SongBrief{};
+    return layerLimits_(layers(), orch::llmPlanRequest(composer::planDraftFromBrief(b), {}, orch::kDefaultLlmPlanMaxTokens, {}, options));
+}
+
 bool AiSongFlow::askForPlan() {
     QString namesNote;
     const auto c = clearedToSend(
+        step() == composer::AiFlowStep::Review ? tr("Ask for a new plan") : tr("Ask AI for a plan"),
         [this](ws::WorkspaceService& svc) -> std::optional<PlanQuestion> {
             composer::SongBrief b = brief_ ? brief_() : composer::SongBrief{};
             // MG-1982 T017: "Ask for a new plan" is offered for a plan in review also when the song was opened again, where the
@@ -448,7 +462,11 @@ void AiSongFlow::sendAsync() {
     std::shared_ptr<ai::ModelProvider> p = inFlight_;
     ai::StructuredRequest req = ask_->request;
     // MG-4740: the request may wait for its turn or for a rate limit; the locks are asked again when it is about to leave.
-    req.lastCheck = [this, closing = closing_, base = *base_] {
+    // MG-5429: and the account, also when the key file's next one would take over from a refused one.
+    const AccountInUse account = named_ ? named_->account : AccountInUse();
+    req.keyCheck = account.keyCheck();
+    req.lastCheck = [this, closing = closing_, base = *base_, account]() -> Status {
+        if (Status st = account.still(); !st.ok()) return st;
         return inWindowThread<Status>(closing, [this, base]() -> Status {
             sendLock_ = lockInTheWayOf(base);
             if (!sendLock_.isEmpty()) return Status::fail(orch::kPlanLocked, sendLock_.why.toStdString());
@@ -565,7 +583,7 @@ void AiSongFlow::onReply() {
     // MG-4379: and so is a lost limit, with the way to confirm it.
     // MG-4735: and so is a spending limit, with its value, what is used and where it is set; and a wait that the provider asked for (MG-4822).
     const bool limit = reply.failure.kind == ai::FailureKind::LimitExceeded && (code.rfind("budget.", 0) == 0 || code == "consent.max_requests");
-    const bool told = !reply.ok && (limit || code == "net.uncertain_delivery" || code == kNotAskedAgain || code == mg::qt::kPersistencePausedCode || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode ||
+    const bool told = !reply.ok && (limit || code == "net.uncertain_delivery" || code == kNotAskedAgain || code == AccountInUse::kChangedCode || code == mg::qt::kPersistencePausedCode || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode ||
                                     ai::factory::networkHolds(code));
     const std::string shown = ai::messageWithRemedy(reply.failure);  // MG-1303: a billing refusal and an overload say what to do
     showOutcome(*step->outcome, told || (!reply.ok && shown != reply.failure.message) ? qs(shown) : QString());
@@ -583,6 +601,7 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out, const QString& det
         case orch::LlmPlanStatus::Proposed:
         case orch::LlmPlanStatus::OfflineFallback: {
             proposal_ = out;
+            named_.reset();  // MG-4844
             attempt_ = qs(out.attempt);
             acceptPlanValue_.clear();  // MG-1280: a new proposal starts with every choice off
             chosenRoles_.reset();      // MG-1589: and with the default role choice
@@ -729,7 +748,7 @@ bool AiSongFlow::retryAvailable() const {
 
 bool AiSongFlow::retryPlanStep() {
     std::string failed;  // the rate-limited attempt
-    const auto c = clearedToSend([this, &failed](ws::WorkspaceService&) -> std::optional<PlanQuestion> {
+    const auto c = clearedToSend(tr("Retry this step"), [this, &failed](ws::WorkspaceService&) -> std::optional<PlanQuestion> {
         auto h = planner_->history();
         if (!retryAvailable() || !h.ok() || h.value().empty()) {
             setStatus(tr("Nothing was sent: only a rate-limited plan request can be retried."));
@@ -858,6 +877,104 @@ QString AiSongFlow::unusedLine() const {
     return reviewed && reviewed->refusal.isEmpty() ? reviewed->unused : QString();
 }
 
+namespace {
+constexpr int kRoleCalls = 32;  // of one generation, shared by its roles
+
+QString namedText(const AiSongFlow::NamedAi& ai) {
+    return ai.key.isEmpty() ? AiSongFlow::tr("No AI can be used (%1), so the roles run offline.").arg(ai.unavailable)
+                            : AiSongFlow::tr("%1. The roles send up to %2 requests.").arg(ai.goesTo).arg(kRoleCalls) + ai.account.text();
+}
+}  // namespace
+
+QString AiSongFlow::rolesGoTo() {
+    const bool review = step() == composer::AiFlowStep::Review && proposal_ && proposal_->provenance.source == orch::kPlanSourceModel;
+    const bool start = step() == composer::AiFlowStep::Generate && startable_ && startSource_ == orch::kPlanSourceModel;
+    if (!(review || start) || !namedNow_) return {};
+    if (!named_) named_ = nameAnew();
+    return namedText(*named_) + (start ? approvedWith() : QString());
+}
+
+namespace {
+QString planText(const AiSongFlow::NamedAi& ai) {
+    return ai.key.isEmpty() ? AiSongFlow::tr("No AI can be used (%1).").arg(ai.unavailable)
+                            : AiSongFlow::tr("%1. One request for the plan; one repair request may follow.").arg(ai.goesTo) + ai.account.text();
+}
+bool beforeThePlan(composer::AiFlowStep s) { return s == composer::AiFlowStep::Brief || s == composer::AiFlowStep::Plan; }
+}  // namespace
+
+AiSongFlow::NamedAi AiSongFlow::nameAnew() {
+    const ws::WorkspaceService* svc = song();
+    if (const std::string id = svc ? svc->info().id.str() : std::string(); id != std::exchange(knownAccountSong_, id)) knownAccount_.reset();
+    NamedAi ai = namedNow_();
+    if (ai.account.text().isEmpty()) return ai;  // no Claude account
+    if (knownAccount_) ai.account = *knownAccount_;
+    else if (ai.account.named()) knownAccount_ = ai.account;
+    return ai;
+}
+
+QString AiSongFlow::planGoesTo() {
+    if (!beforeThePlan(step()) || !namedNow_) return {};
+    if (!named_) named_ = nameAnew();
+    return planText(*named_);
+}
+
+void AiSongFlow::nameThePlansAi(bool anew) {
+    if (beforeThePlan(step()) && !isBusy() && named_ && (anew || named_->key.isEmpty())) named_.reset();
+}
+
+bool AiSongFlow::anotherPlanAi(const QString& button) {
+    if (!namedNow_) return false;
+    const NamedAi now = namedNow_();
+    const NamedAi before = named_ ? *named_ : nameAnew();
+    named_ = now;
+    if (now.key.isEmpty()) return false;  // none can be used now: the reason is told as always, and nothing is sent
+    if (now.key == before.key) {
+        named_ = before;
+        return accountRefused(before.account);
+    }
+    if (now.account.named()) knownAccount_ = now.account;  // the refused press names it
+    setStatus(tr("Nothing was asked or sent: the AI has changed since this page named it. Before: %1 Now: %2 Press %3 again to go on with it.")
+                  .arg(planText(before), planText(now), button));
+    return true;
+}
+
+QString AiSongFlow::approvedWith() const {
+    if (approvedAi_) {
+        if (qs(approvedAi_->key) == named_->key) return {};
+        if (approvedAi_->key.empty()) return tr(" The plan was approved when no AI could be used.");
+        if (qs(approvedAi_->name) == named_->who) return tr(" The plan was approved with the same model at another address.");
+        return tr(" The plan was approved with %1.").arg(qs(approvedAi_->name));
+    }
+    // An approval of an earlier version names no AI; the plan names the model that wrote it.
+    if (startAuthor_.empty() || qs(startAuthor_) == named_->key.section(QLatin1Char('|'), 1)) return {};
+    return tr(" The plan was made by %1; its approval doesn't say which AI was named then.").arg(qs(startAuthor_));
+}
+
+// After a No the page goes on naming the account from before, so the next press asks again.
+bool AiSongFlow::accountRefused(AccountInUse account, const QString& earlier) {
+    std::optional<NamedAi> shown = named_;  // the window may name it anew while the question is open
+    QString why;
+    const bool yes = account.agreed(&why, earlier);
+    if (yes && !account.mark().empty()) knownAccount_ = account;
+    else if (yes && account.named()) knownAccount_.reset();  // ruling 639: no key is stored at all, which the connection tells; the page names it anew
+    if (yes && shown) shown->account = std::move(account);
+    named_ = std::move(shown);
+    if (!yes) setStatus(tr("Nothing was started or sent: %1.").arg(why));
+    return !yes;
+}
+
+bool AiSongFlow::anotherAi(const QString& button) {
+    if (rolesGoTo().isEmpty()) return false;
+    const NamedAi now = namedNow_();
+    if (now.key == named_->key) return !now.key.isEmpty() && accountRefused(named_->account);
+    const QString before = namedText(*named_);
+    named_ = now;
+    if (now.account.named()) knownAccount_ = now.account;
+    setStatus(tr("Nothing was started or sent: the AI has changed since this plan was shown. Before: %1 Now: %2 Press %3 again to go on with it.")
+                  .arg(before, namedText(now), button));
+    return true;
+}
+
 bool AiSongFlow::approvePlan() {
     if (isBusy()) return false;
     ws::WorkspaceService* svc = song();
@@ -866,6 +983,8 @@ bool AiSongFlow::approvePlan() {
         setStatus(tr("There is no stored plan to approve yet."));
         return false;
     }
+    // MG-4844: the roles ask the AI that is named beside the button, and no other.
+    if (anotherAi(tr("Approve plan and generate"))) return false;
     // MG-1589: the chosen roles are checked first, so an invalid choice approves and starts nothing.
     auto roles = orch::aiSongRolesFor(chosenRoles());
     if (!roles.ok()) {
@@ -933,9 +1052,12 @@ bool AiSongFlow::approvePlan() {
     const Connection connection =
         !had.ok() && had.error().code != "orch.llmplan.has_run" ? connectionFor(proposal_->provenance.source) : Connection{};
     if (!proposal_ || proposal_->attempt != attempt) return false;  // the song was changed while the question stood there
+    if (anotherAi(tr("Approve plan and generate"))) return false;    // MG-4844: the question took time
+    if (!proposal_ || proposal_->attempt != attempt) return false;   // MG-5429: so did the one about the account
     const bool asksModel = connection.provider != nullptr;
     // MG-3985: kept with the approval, so that Start generation uses the same roles later.
-    orch::ApprovedRun run{chosenRoles(), {}, {}};
+    orch::ApprovedRun run{chosenRoles(), {}, {}, {}};
+    if (named_ && !rolesGoTo().isEmpty()) run.asks = orch::ApprovedRun::NamedAi{named_->key.toStdString(), named_->who.toStdString(), named_->account.mark()};  // MG-4844
     if (leadBrief) {
         run.leadGenre = leadBrief->genre;
         run.leadSeconds = leadBrief->durationSeconds;
@@ -995,10 +1117,11 @@ bool AiSongFlow::startRun(const orch::PlanAdoption& adopted, const Connection& c
     ComposerSessionService::StartParams p;
     p.seed = 1;
     std::shared_ptr<ai::ModelProvider> roleProvider;
-    QString generationNote, roleModel;
+    QString generationNote, roleModel, profile;
     if (adopted.provenance.source == orch::kPlanSourceModel) {
         roleProvider = connection.provider;  // without one the generation runs offline and the status says so
         roleModel = connection.model;
+        profile = connection.profile;  // MG-1313
         if (!roleProvider) generationNote = tr(" The roles run offline: %1.").arg(connection.unavailable);
     } else {
         generationNote = tr(" The roles run offline (the plan came from the offline fallback).");
@@ -1020,13 +1143,14 @@ bool AiSongFlow::startRun(const orch::PlanAdoption& adopted, const Connection& c
         }
     }
     p.useProvider = roleProvider != nullptr;
+    if (roleProvider && named_) p.account = named_->account;  // MG-5429
     // MG-611: the roles use their musical tools when the connection reports tool use; each tool loop is recorded on the
     // adopted session's task of the same role. MG-607 follow-up 2026-12-02: the generation gets the session maximum of 32
     // provider calls, shared fairly between the roles that may use the provider (Coordinator::fairCallShare), so every
     // generation role gets a short tool loop instead of the first few roles spending the budget (the connection's spend
     // limit still applies); without tool use the single requests stay within the same cap.
     p.useTools = true;
-    p.providerCalls = 32;
+    p.providerCalls = kRoleCalls;
     // MG-614 (research EP-1): the generation specialists (form, melody, bass, rhythm, orchestrator) run too, each on its own
     // track with its tool set and the guard facts of that track, inside the same 32 calls shared fairly.
     p.roles = roles;  // MG-1589: the person's choice (default: orch::aiSongSessionRoles())
@@ -1036,7 +1160,8 @@ bool AiSongFlow::startRun(const orch::PlanAdoption& adopted, const Connection& c
                               .arg(p.providerCalls)
                               .arg(ComposerSessionService::toolCostNote());
     composer_->setDurableLoopSession(adopted.start.session.record.id);
-    const bool started = composer_->startFromPlanText(mgl, p, roleProvider, roleModel);
+    const bool started = composer_->startFromPlanText(mgl, p, roleProvider, roleModel, profile);
+    if (started && !composer_->roleNotice().isEmpty()) generationNote += QLatin1Char(' ') + composer_->roleNotice();  // MG-1313
     generating_ = started;  // set after the start: a refused start must not look like a finished generation
     if (started) startedRoles_ = p.roles;
     runToNote_ = started ? adopted.provenance.attempt : std::string();
@@ -1166,7 +1291,21 @@ bool AiSongFlow::startGeneration() {
         setStatus(tr("Not started: %1. Nothing was sent.").arg(qs(mgl.error().message)));
         return false;
     }
+    (void)rolesGoTo();  // names the AI and its account, if the page hasn't yet
+    if (named_) named_->account.readAtPress();  // ruling 620: named from the settings; its key is read by this press
+    const std::string shownAccount = named_ ? named_->account.mark() : std::string();
+    if (anotherAi(tr("Start generation"))) return false;  // MG-4844: up to 32 requests go to the AI that the page names, or none
     const Connection connection = connectionFor(v.provenance.source);
+    if (anotherAi(tr("Start generation"))) return false;  // the recipient question took time
+    const bool askedBefore = agreedPlan_ == v.attempt && !agreedAccount_.mark().empty() && agreedAccount_.same();
+    if (connection.provider && named_ && !askedBefore && named_->account.mark() == shownAccount) {  // MG-5429: else this press has asked already
+        const AccountInUse approved = named_->account.agreedWith(v.approvedRun && v.approvedRun->asks ? v.approvedRun->asks->account : std::string());
+        if (!approved.same() && accountRefused(approved, tr("the account that this plan was approved with"))) return false;
+    }
+    if (connection.provider && named_) {
+        agreedPlan_ = v.attempt;
+        agreedAccount_ = named_->account;
+    }
     if (connection.provider) {
         adopted = planner_->resumeApproved(v.attempt, *sessions, true);
         if (!adopted.ok()) return refused();
@@ -1228,6 +1367,9 @@ void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
     startable_ = ran_ = unclear_ = false;
     approvedRoles_.reset();
     unreadCode_.clear();
+    startSource_.clear();
+    startAuthor_.clear();
+    approvedAi_.reset();
     planSections_.clear();
     planSectionsNote_.clear();
     if (showPlan) planTextNote_.clear();
@@ -1237,6 +1379,9 @@ void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
         if (snap.ok() && snap.value().latest && snap.value().latest->adoptedPlan) {
             const orch::PlanAttemptView& v = *snap.value().latest;
             if (v.approvedRun) approvedRoles_ = v.approvedRun->roles;  // MG-3985
+            if (v.approvedRun) approvedAi_ = v.approvedRun->asks;      // MG-4844
+            startSource_ = v.provenance.source;
+            startAuthor_ = v.provenance.model;
             orch::PlanEditor editor(*svc);
             auto loaded = editor.load(*v.adoptedPlan);
             if (!loaded.ok()) {
@@ -1475,7 +1620,10 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     connect(flow_, &AiSongFlow::stepChanged, this, [this] { refreshRoles(); });
     connect(flow_, &AiSongFlow::planValueChoicesChanged, this, [this] { refreshRoles(); });
     connect(flow_, &AiSongFlow::rolesChanged, this, [this] { refreshRoles(); });
-    connect(flow_, &AiSongFlow::planSectionsChanged, this, [this] { refreshRoles(); });  // MG-3985: Start generation is offered or not
+    connect(flow_, &AiSongFlow::planSectionsChanged, this, [this] {  // MG-3985, MG-4844: Start generation is offered or not
+        refreshRoles();
+        refreshGoesTo();
+    });
     connect(flow_, &AiSongFlow::statusChanged, this, [this] { refreshRoles(); });
     // MG-3775: the adopted plan's sections and where each stands (generate and approve only).
     sections_ = new QListWidget(this);
@@ -1486,6 +1634,12 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     sections_->setMaximumHeight(140);
     lay->addWidget(sections_);
     connect(flow_, &AiSongFlow::planSectionsChanged, this, [this] { refreshSections(); });
+    goesTo_ = new QLabel(this);
+    goesTo_->setObjectName(QStringLiteral("aiSongRolesGoTo"));
+    goesTo_->setAccessibleName(tr("The AI that the roles ask"));
+    goesTo_->setTextFormat(Qt::PlainText);
+    goesTo_->setWordWrap(true);
+    lay->addWidget(goesTo_);
     auto* row = new QHBoxLayout;
     primary_ = new QPushButton(this);
     primary_->setObjectName(QStringLiteral("aiSongPrimary"));
@@ -1537,6 +1691,21 @@ void AiSongFlowPanel::refreshSections() {
         sections_->addItem(tr("%1: bars %2-%3 - %4").arg(qs(r.label)).arg(r.fromBar).arg(r.toBar).arg(qs(r.state)));
     if (!flow_->planSectionsNote().isEmpty()) sections_->addItem(flow_->planSectionsNote());
     sections_->setVisible(sections_->count() > 0);
+}
+
+void AiSongFlowPanel::showConnection() {
+    flow_->nameThePlansAi(false);
+    refresh();
+}
+
+void AiSongFlowPanel::refreshGoesTo() {
+    // A page out of sight names nothing yet: the AI may change before the person comes to it.
+    const QString plan = isVisible() ? flow_->planGoesTo() : QString();
+    goesTo_->setText(plan.isEmpty() ? flow_->rolesGoTo() : plan);
+    const QString what = plan.isEmpty() ? tr("The AI that the roles ask") : tr("The AI that is asked for the plan");
+    // The spoken name holds the shown text too, so a screen reader hears which AI it is (accessibility rule label.hidden).
+    goesTo_->setAccessibleName(goesTo_->text().isEmpty() ? what : what + QStringLiteral(": ") + goesTo_->text());
+    goesTo_->setVisible(!goesTo_->text().isEmpty());
 }
 
 void AiSongFlowPanel::refreshRoles() {
@@ -1611,6 +1780,7 @@ void AiSongFlowPanel::refreshLayers() {
 
 void AiSongFlowPanel::showEvent(QShowEvent* e) {
     QWidget::showEvent(e);
+    if (!e->spontaneous()) flow_->nameThePlansAi(true);  // MG-4844: not when the window comes back from the taskbar
     refresh();  // a fallback announced while the tab was hidden counts as shown only now
 }
 
@@ -1648,6 +1818,7 @@ void AiSongFlowPanel::refresh() {
     }
     steps_->setText(lines.join(QLatin1Char('\n')));
     status_->setText(flow_->statusText());
+    refreshGoesTo();
     openNetworkMode_->follow(status_->text());
     switch (flow_->step()) {
         case composer::AiFlowStep::Brief:

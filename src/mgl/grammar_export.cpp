@@ -78,7 +78,7 @@ std::vector<GrammarProduction> buildProductions() {
          {"mgl.sem.unknown_scale"}, {{"SCALE", kOncePerDocument}}, kStmt, {"SCALE BLUES"},
          "The scale the engines use on the tonic of KEY; chord numerals and key changes keep to KEY."});
     add({"tuning", "statement", R"('TUNING' , word , number , { number })", "TuningStmt", {"mgl.parse.duplicate_statement", "mgl.parse.expected", "mgl.parse.bad_enum"},
-         {"mgl.sem.bad_tuning_name", "mgl.sem.tuning_length", "mgl.sem.tuning_value", "mgl.compile.tuning_channels", "mgl.compile.tuning_between", "mgl.compile.tuning_export_only"},
+         {"mgl.sem.bad_tuning_name", "mgl.sem.tuning_length", "mgl.sem.tuning_value", "mgl.compile.tuning_channels", "mgl.compile.tuning_between", "mgl.compile.tuning_export_only", "mgl.compile.tuning_kept"},
          {{"TUNING", kOncePerDocument}}, kStmt, {"TUNING EDO19 0 189.474 378.947 505.263 694.737 884.211 1073.684"},
          "MG-1424: the cents of each degree of the scale in use above the tonic (or 12 values, one per semitone), first 0; at most once. "
          "The exported MIDI plays it with pitch bends on separate channels; the built-in sound does not."});

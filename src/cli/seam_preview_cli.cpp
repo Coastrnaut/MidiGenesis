@@ -14,18 +14,23 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
+#include "command_usage.h"
 
 using namespace mg;
 namespace fs = std::filesystem;
+
+void writeSeamPreviewUsage(std::ostream& os) {
+    os << "usage: midigenesis seam-preview --seam N [--bars B] --out DIR FILE.mid|FILE.mgproj\n"
+                 "  Seam N is the start of section N+1 (1 <= N < sections); B bars before it (1..4, default 1) are edited.\n"
+                 "  Writes untouched, tension, texture and combined takes (whole song and audition window) and\n"
+                 "  seam-preview.json into DIR, which must be new or empty. Offline and read-only on FILE.\n";
+}
 
 namespace {
 
 int seamPreviewUsage(const std::string& why) {
     if (!why.empty()) std::cerr << "error: " << why << "\n";
-    std::cerr << "usage: midigenesis seam-preview --seam N [--bars B] --out DIR FILE.mid|FILE.mgproj\n"
-                 "  Seam N is the start of section N+1 (1 <= N < sections); B bars before it (1..4, default 1) are edited.\n"
-                 "  Writes untouched, tension, texture and combined takes (whole song and audition window) and\n"
-                 "  seam-preview.json into DIR, which must be new or empty. Offline and read-only on FILE.\n";
+    writeSeamPreviewUsage(std::cerr);
     return 2;
 }
 

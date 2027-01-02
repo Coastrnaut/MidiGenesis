@@ -385,6 +385,51 @@ private slots:
                  QString("cli.rate_limited"));
         QCOMPARE(code(parse(QByteArray(base).replace(weekly, throttle))), QString("cli.weekly_limit"));  // 429 with a rejected window
     }
+    // MG-4745: when a usage limit ends a send, with and without a result line, for a pinned and an alias arm; an answer that
+    // came after the limit's sign is never called refused.
+    void usageStops() {
+        CliExpectations alias;
+        alias.modelAlias = "opus";
+        for (const CliExpectations& e : {pinned(), alias}) {
+            for (const char* f : {"usage_stop_first.jsonl", "usage_stop_thinking.jsonl", "usage_stop_text.jsonl", "usage_stop_continued.jsonl", "usage_stop_no_result.jsonl"}) {
+                const CliStreamRecord r = parseFixture(f, e);
+                QVERIFY2(code(r) == QString("cli.weekly_limit"), (std::string(f) + ": " + r.response.failure.code).c_str());
+                QVERIFY2(r.response.failure.kind == FailureKind::SpendLimit && !r.response.failure.retryable && !r.response.ok, f);
+                QVERIFY2(r.limit.resetsAt == (std::string(f) == "usage_stop_no_result.jsonl" ? 0 : std::int64_t{4070908800}), f);
+                QCOMPARE(QString::fromStdString(streamRecordJson(r)["limit"]["kind"].asString()), QString("weekly"));
+            }
+            QCOMPARE(code(parseFixture("usage_stop_other_model.jsonl", e)), QString("cli.model_swap"));
+            const CliStreamRecord paid = parseFixture("usage_event_answer.jsonl", e);
+            QVERIFY2(paid.response.ok && paid.limit.kind.empty(), paid.response.failure.code.c_str());
+            CliStreamRecord cut = parseFixture("usage_event_answer_no_result.jsonl", e);
+            QCOMPARE(code(cut), QString("cli.uncertain"));
+            QVERIFY(cut.limit.kind.empty() && !streamRecordJson(cut).contains("limit"));
+            const std::string note = "; the weekly usage limit was named before the last answer";
+            QVERIFY2(QString::fromStdString(cut.response.failure.message).endsWith(QString::fromStdString(note)), cut.response.failure.message.c_str());
+            QVERIFY(cliMarkNoResultBreak(cut, 1, true));
+            QVERIFY2(code(cut) == QString("cli.network") && QString::fromStdString(cut.response.failure.message).endsWith(QString::fromStdString(note)),
+                     cut.response.failure.message.c_str());
+            // extra usage was reported with the rejection: the request may have gone on, so nothing is known
+            const CliStreamRecord extra = parseFixture("usage_event_extra_no_result.jsonl", e);
+            QCOMPARE(code(extra), QString("cli.uncertain"));
+            QVERIFY(extra.limit.kind.empty());
+            QCOMPARE(QString::fromStdString(cliLimitOfReply(readAll(fixture("usage_stop_no_result.jsonl")).toStdString()).kind), QString("weekly"));
+            QVERIFY(cliLimitOfReply(readAll(fixture("usage_event_answer.jsonl")).toStdString()).kind.empty());
+            // a line after the sign that can't be read may be an answer: without a result line nothing is certain
+            const CliStreamRecord unread = parseCliStream((readAll(fixture("usage_stop_no_result.jsonl")).trimmed() + "\n{\"type\":\"assis").toStdString(), e, true);
+            QCOMPARE(code(unread), QString("cli.malformed"));
+            QVERIFY(unread.limit.kind.empty());
+        }
+        // an answer after the event, then an error with other words: this error is not the limit
+        QByteArray late = readAll(fixture("usage_event_answer.jsonl"));
+        late.replace("\"is_error\":false", "\"is_error\":true").replace("\"stop_reason\":\"end_turn\"", "\"stop_reason\":\"stop_sequence\"");
+        const qsizetype words = late.lastIndexOf("\"result\":\"SONG");
+        QVERIFY(words > 0);
+        late.replace(words, late.indexOf("\",\"stop_reason\"", words) - words, "\"result\":\"API Error: planted");
+        QCOMPARE(code(parseCliStream(late.toStdString(), pinned(), true)), QString("cli.error_result"));
+        const CliLimit back = cliLimitFromJson(streamRecordJson(parseFixture("usage_stop_first.jsonl"))["limit"]);
+        QVERIFY(back.kind == "weekly" && back.source == "event" && back.resetsAt == 4070908800);
+    }
     void retryLineIsNoContinuation() {
         const std::string retry = "{\"type\":\"user\",\"isSynthetic\":true,\"refusal_retry\":true,\"message\":{\"role\":\"user\",\"content\":[]}}";
         const std::string cont = "{\"type\":\"user\",\"isSynthetic\":true,\"message\":{\"role\":\"user\",\"content\":[]}}";
