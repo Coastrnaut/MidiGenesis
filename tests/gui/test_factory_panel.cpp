@@ -929,7 +929,22 @@ void TestFactoryPanel::runPageCostIsTheRunnersCost() {
     QCOMPARE(shown([](JsonObject& r) { r["cost_usd_eq"] = Json(); }), QStringLiteral("unknown"));
     QCOMPARE(shown([](JsonObject& r) { r["cost_usd_eq"] = Json(-1); }), QStringLiteral("unknown"));
     QCOMPARE(shown([](JsonObject& r) { r["cost_usd_eq"] = Json("2"); }), QStringLiteral("unknown"));
-    QCOMPARE(shown([](JsonObject& r) { r.erase("cost_usd_eq"); r["cost_usd"] = Json(3.0); }), QString());  // no outcome yet; the old name is nobody's
+    QCOMPARE(shown([](JsonObject& r) { r.erase("cost_usd_eq"); r["cost_usd"] = Json(3.0); }), QStringLiteral("unknown"));  // the old name is nobody's
+    // A song that was sent and has no answer: nothing while a runner is at it, "unknown" when nobody is any more, also without its record.
+    const fs::path lock = run / "runner.lock";
+    put(lock, R"({"pid":1,"start_time":"x","host":"another-computer.test","owner":"other","epoch":9,"heartbeat_at":)" +
+                  std::to_string(std::time(nullptr)) + "}");
+    QCOMPARE(shown([](JsonObject& r) { r["state"] = Json("sending"); }), QString());
+    QCOMPARE(page->cells()->item(0, 3)->text(), QStringLiteral("sending"));
+    QVERIFY(fs::remove(lock));
+    page->refresh();
+    QCOMPARE(page->cells()->item(0, 3)->text(), QStringLiteral("uncertain"));
+    QCOMPARE(page->cells()->item(0, 7)->text(), QStringLiteral("unknown"));
+    const Json kept = record();
+    QVERIFY(fs::remove(file));
+    page->refresh();
+    QCOMPARE(page->cells()->item(0, 7)->text(), QStringLiteral("unknown"));
+    put(file, kept.dump(2));
     (void)shown([](JsonObject& r) {
         r["usage"] = Json(JsonObject{{"reported", Json(true)}, {"input_tokens", Json(10)}, {"cache_creation_input_tokens", Json(200)},
                                      {"cache_read_input_tokens", Json(3000)}, {"output_tokens", Json(40000)}});
