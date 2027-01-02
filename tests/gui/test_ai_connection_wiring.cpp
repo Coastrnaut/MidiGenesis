@@ -307,7 +307,9 @@ void TestAiConnectionWiring::returnsToTheRollAfterRetry() {
     const int checks = wiring->checksStarted();
     QTest::mouseClick(retry, Qt::LeftButton);
     QCOMPARE(QApplication::focusWidget(), roll);
-    QCOMPARE(lines(), 6);
+    // The alert list keeps only the newest 20, so the sixth line is looked for at its end, once.
+    QCOMPARE(history.back().text, back);
+    QVERIFY(!history[history.size() - 2].text.startsWith("Back to editing: "));
     QVERIFY2(status().endsWith(back), qPrintable(status()));
     QCOMPARE(wiring->checksStarted(), checks);
 
