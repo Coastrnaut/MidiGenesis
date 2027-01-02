@@ -2050,12 +2050,19 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             return Stop{"paused", "factory.config_dir_changed", other, "config_dir_changed", ""};  // MG-3911: approved anew for another login
         return std::nullopt;
     };
+    auto takenAway = [&]() -> std::optional<Stop> {  // MG-5386: another plan took this run's songs over since it started, or the old folder doesn't name this one any more
+        const std::string ending = "; no further song was started, and the songs so far are saved";
+        Status s = checkTakenOver(run, workSongs, ending);
+        if (s.ok()) s = checkTakeOverStands(run, workSongs, ending);
+        return s.ok() ? std::nullopt : std::optional<Stop>(Stop{"paused", s.error().code, s.error().message, "", ""});
+    };
     // MG-4672: the only place where this run asks for a usage reading. Reading the usage starts Claude Code, so the approval is asked for
     // right before it, and the reader asks the same question again before each start of its own (UsageConsent). `gone`: why there is no
     // reading; the caller ends the run for it.
     auto askUsage = [&](const std::function<std::optional<UsageReading>()>& read, std::optional<Stop>& gone) -> std::optional<UsageReading> {
         const UsageConsent consent([&]() -> std::optional<Error> {
-            if (!gone) gone = consentGone();
+            if (!gone && (gone = consentGone()))
+                if (auto taken = takenAway()) gone = std::move(taken);  // MG-5386: a take-over ends the approval too, and it is the true reason
             return gone ? std::optional<Error>(Error{gone->code, gone->message}) : std::nullopt;
         });
         if (UsageConsent::refusal()) return std::nullopt;
@@ -2063,12 +2070,6 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         try { r = read(); } catch (...) { r.reset(); }
         if (gone) r.reset();
         return r;
-    };
-    auto takenAway = [&]() -> std::optional<Stop> {  // MG-5386: another plan took this run's songs over since it started, or the old folder doesn't name this one any more
-        const std::string ending = "; no further song was started, and the songs so far are saved";
-        Status s = checkTakenOver(run, workSongs, ending);
-        if (s.ok()) s = checkTakeOverStands(run, workSongs, ending);
-        return s.ok() ? std::nullopt : std::optional<Stop>(Stop{"paused", s.error().code, s.error().message, "", ""});
     };
     // MG-4562: a song is booked, but the way to the program's start (a new sender, the check of the program) can take seconds: the last
     // look. Without m, which another job may hold through a usage reading; stopComing says what an ended song has found meanwhile, and
